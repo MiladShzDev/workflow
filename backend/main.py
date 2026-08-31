@@ -1,0 +1,42 @@
+from datetime import datetime
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+from api.task import router as task_router
+from api.workspace import router as workspace_router
+
+
+app = FastAPI(
+    title="MyAgent",
+    version="0.1.0",
+)
+
+
+class HealthResponse(BaseModel):
+    status: str
+    service: str
+    timestamp: str
+
+
+@app.get("/health", response_model=HealthResponse)
+async def health():
+    return HealthResponse(
+        status="ok",
+        service="myagent-agent",
+        timestamp=datetime.now().isoformat(),
+    )
+
+
+@app.get("/api/v1/info")
+async def info():
+    return {
+        "name": "MyAgent",
+        "version": "0.1.0",
+        "platform": "macOS",
+        "agent": "ready",
+    }
+
+
+app.include_router(task_router)
+app.include_router(workspace_router)
