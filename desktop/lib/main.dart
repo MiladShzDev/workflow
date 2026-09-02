@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'services/workspace_service.dart';
 import 'services/task_service.dart';
+import 'screens/provider_panel.dart';
+import 'package:provider/provider.dart';
+
+import 'services/bridge_server.dart';
+import 'webviews/ai_webview_manager.dart';
 
 const background = Color(0xFF0D0D0F);
 const sidebar = Color(0xFF121214);
@@ -10,8 +15,17 @@ const surfaceLight = Color(0xFF202023);
 const border = Color(0xFF2A2A2E);
 const primary = Color(0xFFB9A0FF);
 
-void main() {
-  runApp(const MyAgentApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await BridgeServer.start();
+
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AIWebViewManager(),
+      child: const MyAgentApp(),
+    ),
+  );
 }
 
 class MyAgentApp extends StatelessWidget {
@@ -781,9 +795,20 @@ class TopBar extends StatelessWidget {
           ),
 
           IconButton(
-            tooltip: 'Settings',
-            onPressed: () {},
-            icon: const Icon(Icons.settings_outlined, color: Colors.white54),
+            tooltip: 'AI Providers',
+            onPressed: () {
+
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ProviderPanel(),
+                ),
+              );
+
+            },
+            icon: const Icon(
+              Icons.smart_toy_outlined,
+              color: Colors.white54,
+            ),
           ),
         ],
       ),

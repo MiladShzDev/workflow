@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from api.task import router as task_router
 from api.workspace import router as workspace_router
+from api.providers import router as providers_router
 
 
 app = FastAPI(
@@ -40,3 +41,4 @@ async def info():
 
 app.include_router(task_router)
 app.include_router(workspace_router)
+app.include_router(providers_router)
