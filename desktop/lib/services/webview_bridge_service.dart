@@ -3,95 +3,55 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-
 class WebViewBridgeService {
-
-
   static final Map<String, WebViewController> _controllers = {};
 
-
-
-  static void register(
-      String provider,
-      WebViewController controller,
-      ) {
-
+  static void register(String provider, WebViewController controller) {
     _controllers[provider] = controller;
-
   }
 
-
-
-  static bool exists(
-      String provider,
-      ) {
-
+  static bool exists(String provider) {
     return _controllers.containsKey(provider);
-
   }
 
-
-
-
-  static Future<bool> send(
-      String provider,
-      String prompt,
-      ) async {
-
-
-    final controller =
-    _controllers[provider];
-
+  static Future<bool> send(String provider, String prompt) async {
+    final controller = _controllers[provider];
 
     if (controller == null) {
-
       return false;
-
     }
 
+    final escaped = prompt
+        .replaceAll('\\', '\\\\')
+        .replaceAll("'", "\\'")
+        .replaceAll('\n', '\\n');
 
-
-    final escaped =
-    prompt
-        .replaceAll(
-      '\\',
-      '\\\\',
-    )
-        .replaceAll(
-      "'",
-      "\\'",
-    )
-        .replaceAll(
-      '\n',
-      '\\n',
-    );
-
-
-
-    final result =
-    await controller.runJavaScriptReturningResult(
-      '''
+    final result = await controller.runJavaScriptReturningResult('''
       (() => {
 
         const text = '$escaped';
 
 
-        const input =
-          document.querySelector(
-            'textarea'
-          )
-          ||
-          document.querySelector(
-            '[contenteditable="true"]'
-          );
+        const inputs = [
+  ...document.querySelectorAll('textarea'),
+  ...document.querySelectorAll('[contenteditable="true"]')
+];
 
+
+const input =
+  inputs.find(
+    el => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    }
+  );
 
 
         if (!input) {
 
-          return "NO_INPUT";
+  return "NO_VISIBLE_INPUT";
 
-        }
+}
 
 
 
@@ -138,6 +98,56 @@ class WebViewBridgeService {
         );
 
 
+       setTimeout(() => {
+
+
+  const buttons =
+    Array.from(
+      document.querySelectorAll(
+        "button"
+      )
+    );
+
+
+  const sendButton =
+    buttons.find(
+      b => {
+
+        const label =
+          (
+            b.getAttribute("aria-label")
+            ||
+            ""
+          ).toLowerCase();
+
+
+        const title =
+          (
+            b.getAttribute("title")
+            ||
+            ""
+          ).toLowerCase();
+
+
+        return (
+          label.includes("send")
+          ||
+          title.includes("send")
+        );
+
+      }
+    );
+
+
+
+  if(sendButton){
+
+    sendButton.click();
+
+  }
+
+
+},1000);
 
         return JSON.stringify({
           value:text,
@@ -147,48 +157,21 @@ class WebViewBridgeService {
 
 
       })();
-      ''',
-    );
+      ''');
 
+    debugPrint("SEND RESULT: $result");
 
-
-    debugPrint(
-      "SEND RESULT: $result",
-    );
-
-
-
-    return result.toString().contains(
-      "length",
-    );
-
+    return result.toString().contains("length");
   }
 
+  static Future<String?> readLastResponse(String provider) async {
+    final controller = _controllers[provider];
 
-
-
-
-
-  static Future<String?> readLastResponse(
-      String provider,
-      ) async {
-
-
-    final controller =
-    _controllers[provider];
-
-
-    if(controller == null){
-
+    if (controller == null) {
       return null;
-
     }
 
-
-
-    final result =
-    await controller.runJavaScriptReturningResult(
-      '''
+    final result = await controller.runJavaScriptReturningResult('''
       (() => {
 
 
@@ -212,14 +195,8 @@ class WebViewBridgeService {
 
 
       })();
-      ''',
-    );
-
-
+      ''');
 
     return result.toString();
-
   }
-
-
 }
