@@ -48,6 +48,7 @@ class ProviderRanker:
         ]
 
 
+
     def _score(
         self,
         provider,
@@ -57,49 +58,71 @@ class ProviderRanker:
         score = 0
 
 
-        capabilities = provider.capabilities()
-
-
-        if "coding" in capabilities:
-            score += 10
-
-
-        if "architecture" in capabilities:
-            score += 8
-
-
-        if "research" in capabilities:
-            score += 7
-
-
-        if "search" in capabilities:
-            score += 7
-
-
-        if "ui_design" in capabilities:
-            score += 6
-
-
-        if "debugging" in capabilities:
-            score += 5
-
-
         name = provider.name.lower()
-
 
         task = task.lower()
 
 
-        if "flutter" in task and name == "chatgpt_web":
-            score += 5
+        capabilities = provider.capabilities()
 
 
-        if "search" in task and name == "perplexity_web":
-            score += 10
+
+        if "flutter" in task:
+
+            if name == "chatgpt_web":
+                score += 20
 
 
-        if "research" in task and name == "gemini_web":
-            score += 8
+
+        if "search" in task:
+
+            if name == "perplexity_web":
+                score += 20
+
+
+
+        if "research" in task:
+
+            if name == "gemini_web":
+                score += 20
+
+
+
+        if any(
+            word in task
+            for word in [
+                "code",
+                "coding",
+                "bug",
+                "debug",
+                "implementation",
+                "architecture",
+                "system design",
+            ]
+        ):
+
+            if "coding" in capabilities:
+                score += 10
+
+            if "architecture" in capabilities:
+                score += 8
+
+
+
+        if any(
+            word in task
+            for word in [
+                "hello",
+                "hi",
+                "test",
+                "simple",
+                "say",
+            ]
+        ):
+
+            if name == "chatgpt_web":
+                score += 20
+
 
 
         return score

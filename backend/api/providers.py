@@ -10,10 +10,14 @@ from agent.providers.copilot_web import CopilotWebProvider
 from agent.providers.perplexity_web import PerplexityWebProvider
 
 from agent.providers.core.webview_controller import WebViewController
+from agent.core.request_state import RequestStateManager
+from agent.execution.request_worker import RequestWorker
+from agent.router.provider_registry import init_registry
 
 import httpx
 import asyncio
 import time
+import uuid
 
 
 router = APIRouter(
@@ -23,6 +27,8 @@ router = APIRouter(
 
 
 manager = ProviderManager()
+
+request_manager = RequestStateManager()
 
 
 manager.register(
@@ -46,6 +52,11 @@ manager.register(
 )
 
 
+init_registry(manager)
+
+
+request_worker = RequestWorker()
+
 
 class ControllerRequest(BaseModel):
 
@@ -62,6 +73,7 @@ class PromptRequest(BaseModel):
 async def flutter_bridge_sender(
     provider: str,
     prompt: str,
+    request_id: str,
 ):
 
     async with httpx.AsyncClient(
@@ -73,6 +85,7 @@ async def flutter_bridge_sender(
             json={
                 "provider": provider,
                 "prompt": prompt,
+                "request_id": request_id,
             },
         )
 
@@ -168,12 +181,12 @@ def create_controller(
         provider
     )
 
-
     controller.attach(
-        lambda prompt:
+        lambda prompt, request_id=None:
         flutter_bridge_sender(
             provider,
             prompt,
+            request_id,
         )
     )
 
@@ -280,46 +293,58 @@ async def send_prompt(
         provider: str,
         request: PromptRequest,
 ):
-    target = manager.get(
-        provider
-    )
 
-    if target is None:
-        return {
-            "success": False,
-            "provider": provider,
-            "reason": "Provider not found",
-        }
+    request_id = str(uuid.uuid4())
 
-    send_result = await target.send(
-        request.prompt
-    )
-
-    if isinstance(send_result, dict):
-
-        if send_result.get(
-                "success"
-        ) is False:
-            return {
-                "success": False,
-                "provider": provider,
-                "result": send_result,
-            }
-
-    response = await wait_for_response(
+    request_manager.create(
+        request_id,
         provider,
-        timeout=60,
+        request.prompt,
     )
+
+    request_manager.update_status(
+        request_id,
+        "queued",
+    )
+
+    result = await request_worker.process(
+        request_id=request_id,
+        project_id="default",
+        capability="coding",
+        task=request.prompt,
+        request_manager=request_manager,
+    )
+
 
     return {
         "success": True,
+        "request_id": request_id,
         "provider": provider,
-        "result": {
-            "send": send_result,
-            "response": response,
-        },
+        "result": result,
     }
 
+
+@router.get("/request/{request_id}")
+async def get_request_status(
+        request_id: str,
+):
+
+    state = request_manager.get(
+        request_id
+    )
+
+
+    if state is None:
+        return {
+            "success": False,
+            "reason": "Request not found",
+        }
+
+
+    return {
+        "success": True,
+        "request": state,
+    }
 
 @router.post("/{provider}/disconnect")
 async def disconnect_provider(

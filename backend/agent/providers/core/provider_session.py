@@ -22,10 +22,10 @@ class ProviderSession:
 
         self.controller = None
 
-
     async def send(
-        self,
-        prompt: str,
+            self,
+            prompt: str,
+            request_id: str,
     ):
 
         if self.controller is None:
@@ -35,7 +35,7 @@ class ProviderSession:
                 "provider": self.provider_name,
             }
 
-
         return await self.controller.send(
-            prompt
+            prompt,
+            request_id,
         )

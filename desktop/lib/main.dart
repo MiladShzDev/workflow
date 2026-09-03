@@ -105,18 +105,22 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   void sendMessage() async {
+    debugPrint('=== SEND MESSAGE CALLED ===');
     final text = controller.text.trim();
-
-    if (text.isEmpty) return;
-
+    debugPrint('=== TEXT: "$text" ===');
+    if (text.isEmpty) {
+      debugPrint('=== TEXT IS EMPTY ===');
+      return;
+    }
     controller.clear();
-
+    debugPrint('=== CALLING TASK SERVICE ===');
     try {
       final result = await TaskService.createTask(text);
-
+      debugPrint('=== TASK SERVICE RETURNED ===');
+      debugPrint('=== RESULT: $result ===');
       if (!mounted) return;
-
       if (result == null) {
+        debugPrint('=== RESULT IS NULL ===');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Connection error'),
@@ -125,14 +129,12 @@ class _AgentShellState extends State<AgentShell> {
         );
         return;
       }
-
       await loadTasks();
-
       if (!mounted) return;
-
       final status = result['status'] as String? ?? 'unknown';
       final message = result['message'] as String? ?? 'Task processed';
-
+      debugPrint('=== STATUS: $status ===');
+      debugPrint('=== MESSAGE: $message ===');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
@@ -159,9 +161,10 @@ class _AgentShellState extends State<AgentShell> {
           ),
         ),
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
+      debugPrint('=== SEND MESSAGE ERROR: $error ===');
+      debugPrint('=== STACK TRACE: $stackTrace ===');
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Connection error'),
@@ -193,36 +196,35 @@ class _AgentShellState extends State<AgentShell> {
                     });
                   },
                   onOpenWorkspace: () async {
-                  final messenger = ScaffoldMessenger.of(context);
+                    final messenger = ScaffoldMessenger.of(context);
 
-                  final path = await WorkspaceService.pickFolder();
+                    final path = await WorkspaceService.pickFolder();
 
-                  if (path == null || !mounted) return;
+                    if (path == null || !mounted) return;
 
-                  final success =
-                      await WorkspaceService.sendWorkspace(path);
+                    final success = await WorkspaceService.sendWorkspace(path);
 
-                  if (!mounted) return;
+                    if (!mounted) return;
 
-                  if (success) {
-                    setState(() {
-                      workspace = path;
-                    });
+                    if (success) {
+                      setState(() {
+                        workspace = path;
+                      });
 
-                    messenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Workspace connected successfully'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  } else {
-                    messenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Failed to connect workspace'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Workspace connected successfully'),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    } else {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Failed to connect workspace'),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
                   },
                 ),
               ),
@@ -254,8 +256,9 @@ class _AgentShellState extends State<AgentShell> {
 
                         if (path == null || !mounted) return;
 
-                        final success =
-                            await WorkspaceService.sendWorkspace(path);
+                        final success = await WorkspaceService.sendWorkspace(
+                          path,
+                        );
 
                         if (!mounted) return;
 
@@ -339,11 +342,7 @@ class _AgentSidebarState extends State<AgentSidebar> {
   final Set<String> _expandedPaths = <String>{};
 
   List<_WorkspaceNode> _buildTreeProperly() {
-    final root = _WorkspaceNode(
-      name: '',
-      path: '',
-      isDirectory: true,
-    );
+    final root = _WorkspaceNode(name: '', path: '', isDirectory: true);
 
     final sortedEntries = [...widget.workspaceEntries]
       ..sort((a, b) {
@@ -372,14 +371,10 @@ class _AgentSidebarState extends State<AgentSidebar> {
 
       for (var i = 0; i < parts.length; i++) {
         final part = parts[i];
-        currentPath = currentPath.isEmpty
-            ? part
-            : '$currentPath/$part';
+        currentPath = currentPath.isEmpty ? part : '$currentPath/$part';
 
         final isLast = i == parts.length - 1;
-        final isDirectory = isLast
-            ? entry['type'] == 'directory'
-            : true;
+        final isDirectory = isLast ? entry['type'] == 'directory' : true;
 
         var child = parent.children.cast<_WorkspaceNode?>().firstWhere(
           (node) => node?.name == part,
@@ -453,9 +448,7 @@ class _AgentSidebarState extends State<AgentSidebar> {
         ),
 
         if (expanded)
-          ...node.children.map(
-            (child) => _buildNode(child, depth + 1),
-          ),
+          ...node.children.map((child) => _buildNode(child, depth + 1)),
       ],
     );
   }
@@ -496,10 +489,7 @@ class _AgentSidebarState extends State<AgentSidebar> {
                 const Expanded(
                   child: Text(
                     'MyAgent',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                 ),
 
@@ -552,15 +542,11 @@ class _AgentSidebarState extends State<AgentSidebar> {
                   title: widget.workspace == 'No workspace selected'
                       ? 'Open workspace'
                       : widget.workspace.split('/').last,
-                  selected:
-                      widget.workspace != 'No workspace selected',
+                  selected: widget.workspace != 'No workspace selected',
                   onTap: widget.onOpenWorkspace,
                 ),
 
-                if (tree.isNotEmpty)
-                  ...tree.map(
-                    (node) => _buildNode(node, 1),
-                  ),
+                if (tree.isNotEmpty) ...tree.map((node) => _buildNode(node, 1)),
 
                 const SizedBox(height: 20),
 
@@ -568,33 +554,25 @@ class _AgentSidebarState extends State<AgentSidebar> {
 
                 if (widget.tasks.isEmpty)
                   const Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'No tasks yet',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.white38,
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.white38),
                       ),
                     ),
                   ),
 
-                ...widget.tasks.reversed.take(8).map(
-                  (task) {
-                    final title = task['task'] as String? ?? 'Untitled task';
+                ...widget.tasks.reversed.take(8).map((task) {
+                  final title = task['task'] as String? ?? 'Untitled task';
 
-                    return SidebarItem(
-                      icon: Icons.chat_bubble_outline_rounded,
-                      title: title,
-                      onTap: () => widget.onSelectTask(title),
-                    );
-                  },
-                ),
+                  return SidebarItem(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    title: title,
+                    onTap: () => widget.onSelectTask(title),
+                  );
+                }),
               ],
             ),
           ),
@@ -797,18 +775,11 @@ class TopBar extends StatelessWidget {
           IconButton(
             tooltip: 'AI Providers',
             onPressed: () {
-
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const ProviderPanel(),
-                ),
-              );
-
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const ProviderPanel()));
             },
-            icon: const Icon(
-              Icons.smart_toy_outlined,
-              color: Colors.white54,
-            ),
+            icon: const Icon(Icons.smart_toy_outlined, color: Colors.white54),
           ),
         ],
       ),
@@ -943,16 +914,10 @@ class AgentHome extends StatelessWidget {
                         const Text(
                           'Your autonomous coding agent for macOS',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white54,
-                          ),
+                          style: TextStyle(fontSize: 14, color: Colors.white54),
                         ),
                         const SizedBox(height: 34),
-                        TaskComposer(
-                          controller: controller,
-                          onSend: onSend,
-                        ),
+                        TaskComposer(controller: controller, onSend: onSend),
                         const SizedBox(height: 14),
                         Wrap(
                           alignment: WrapAlignment.center,
@@ -971,16 +936,14 @@ class AgentHome extends StatelessWidget {
                               icon: Icons.code_rounded,
                               label: 'Write code',
                               onTap: () {
-                                controller.text =
-                                    'Implement this feature';
+                                controller.text = 'Implement this feature';
                               },
                             ),
                             SuggestionChip(
                               icon: Icons.rate_review_outlined,
                               label: 'Review code',
                               onTap: () {
-                                controller.text =
-                                    'Review the current project';
+                                controller.text = 'Review the current project';
                               },
                             ),
                           ],
@@ -1060,10 +1023,7 @@ class TaskComposer extends StatelessWidget {
               decoration: const InputDecoration(
                 hintText:
                     'Describe a task... e.g. "Fix the authentication bug"',
-                hintStyle: TextStyle(
-                  color: Colors.white38,
-                  fontSize: 14,
-                ),
+                hintStyle: TextStyle(color: Colors.white38, fontSize: 14),
                 border: InputBorder.none,
                 isCollapsed: true,
               ),
@@ -1079,10 +1039,7 @@ class TaskComposer extends StatelessWidget {
                 backgroundColor: primary,
                 foregroundColor: Colors.black,
               ),
-              icon: const Icon(
-                Icons.arrow_upward_rounded,
-                size: 20,
-              ),
+              icon: const Icon(Icons.arrow_upward_rounded, size: 20),
             ),
           ),
         ],
@@ -1176,10 +1133,7 @@ class StatusCard extends StatelessWidget {
             const SizedBox(width: 12),
             SizedBox(
               height: 38,
-              child: ElevatedButton(
-                onPressed: onPressed,
-                child: Text(action!),
-              ),
+              child: ElevatedButton(onPressed: onPressed, child: Text(action!)),
             ),
           ],
         ],

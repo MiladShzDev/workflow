@@ -1,0 +1,74 @@
+import asyncio
+
+
+class EventManager:
+
+    def __init__(self):
+        self.listeners = {}
+
+
+    async def publish(
+        self,
+        event: dict,
+    ):
+        request_id = event.get(
+            "request_id"
+        )
+
+        if request_id not in self.listeners:
+            return
+
+        queues = list(
+            self.listeners[request_id]
+        )
+
+        for queue in queues:
+            await queue.put(
+                event
+            )
+
+
+    def subscribe(
+        self,
+        request_id: str,
+    ):
+        queue = asyncio.Queue()
+
+        if request_id not in self.listeners:
+            self.listeners[request_id] = []
+
+        self.listeners[request_id].append(
+            queue
+        )
+
+        return queue
+
+
+    def unsubscribe(
+        self,
+        request_id: str,
+        queue=None,
+    ):
+        if request_id not in self.listeners:
+            return
+
+        if queue is None:
+            del self.listeners[
+                request_id
+            ]
+            return
+
+        queues = self.listeners[
+            request_id
+        ]
+
+        if queue in queues:
+            queues.remove(queue)
+
+        if not queues:
+            del self.listeners[
+                request_id
+            ]
+
+
+event_manager = EventManager()

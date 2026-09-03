@@ -1,27 +1,13 @@
-from agent.providers.chatgpt_web import ChatGPTWebProvider
-from agent.providers.claude_web import ClaudeWebProvider
-from agent.providers.gemini_web import GeminiWebProvider
-from agent.providers.copilot_web import CopilotWebProvider
-from agent.providers.perplexity_web import PerplexityWebProvider
+from agent.provider_manager import ProviderManager
 
 
 class ProviderRegistry:
 
-    def __init__(self):
-
-        self.providers = {
-
-            "chatgpt_web": ChatGPTWebProvider(),
-
-            "claude_web": ClaudeWebProvider(),
-
-            "gemini_web": GeminiWebProvider(),
-
-            "copilot_web": CopilotWebProvider(),
-
-            "perplexity_web": PerplexityWebProvider(),
-
-        }
+    def __init__(
+        self,
+        manager: ProviderManager,
+    ):
+        self.manager = manager
 
 
     def get(
@@ -29,7 +15,7 @@ class ProviderRegistry:
         name: str,
     ):
 
-        return self.providers.get(
+        return self.manager.get(
             name
         )
 
@@ -39,7 +25,7 @@ class ProviderRegistry:
     ):
 
         return list(
-            self.providers.values()
+            self.manager.providers.values()
         )
 
 
@@ -50,7 +36,7 @@ class ProviderRegistry:
 
         result = []
 
-        for provider in self.providers.values():
+        for provider in self.manager.providers.values():
 
             if capability in provider.capabilities():
 
@@ -58,17 +44,32 @@ class ProviderRegistry:
                     provider
                 )
 
-
         return result
 
 
-_registry = ProviderRegistry()
+
+_registry = None
+
+
+
+def init_registry(
+    manager: ProviderManager,
+):
+
+    global _registry
+
+    _registry = ProviderRegistry(
+        manager
+    )
 
 
 
 def get_provider(
     name: str,
 ):
+
+    if _registry is None:
+        return None
 
     return _registry.get(
         name
@@ -78,6 +79,9 @@ def get_provider(
 
 def get_all_providers():
 
+    if _registry is None:
+        return []
+
     return _registry.all()
 
 
@@ -85,6 +89,9 @@ def get_all_providers():
 def get_providers_for_capability(
     capability: str,
 ):
+
+    if _registry is None:
+        return []
 
     return _registry.by_capability(
         capability

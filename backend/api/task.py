@@ -6,7 +6,11 @@ from agent.filesystem import FileSystemManager
 from api.workspace import workspace_manager, filesystem
 
 
-router = APIRouter(prefix="/api/v1/task", tags=["task"])
+router = APIRouter(
+    prefix="/api/v1/task",
+    tags=["task"],
+)
+
 
 runner = TaskRunner(
     workspace_manager=workspace_manager,
@@ -19,8 +23,12 @@ class TaskRequest(BaseModel):
 
 
 @router.post("")
-async def create_task(request: TaskRequest):
-    return runner.run(request.task)
+async def create_task(
+    request: TaskRequest,
+):
+    return await runner.run(
+        request.task,
+    )
 
 
 @router.get("")

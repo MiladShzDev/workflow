@@ -3,24 +3,22 @@ from typing import Callable, Awaitable, Optional
 
 class WebViewController:
 
-
     def __init__(
         self,
         provider: str,
     ):
         self.provider = provider
-        self._sender: Optional[
-            Callable[[str], Awaitable[dict]]
-        ] = None
 
+        self._sender: Optional[
+            Callable[[str, str], Awaitable[dict]]
+        ] = None
 
 
     def attach(
         self,
-        sender: Callable[[str], Awaitable[dict]],
+        sender: Callable[[str, str], Awaitable[dict]],
     ):
         self._sender = sender
-
 
 
     def connected(
@@ -30,13 +28,14 @@ class WebViewController:
         return self._sender is not None
 
 
-
     async def send(
         self,
         prompt: str,
+        request_id: str,
     ):
 
         if self._sender is None:
+
             return {
                 "provider": self.provider,
                 "status": "controller_not_connected",
@@ -44,5 +43,6 @@ class WebViewController:
 
 
         return await self._sender(
-            prompt
+            prompt,
+            request_id,
         )

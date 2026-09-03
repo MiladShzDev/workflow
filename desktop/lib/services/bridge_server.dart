@@ -77,8 +77,8 @@ class BridgeServer {
       await WebViewBridgeService.send(
         data['provider'],
         data['prompt'],
+        data['request_id'],
       );
-
 
 
       return Response.ok(

@@ -50,14 +50,14 @@ class BaseAIProvider(ABC):
 
         return self.connection.status()
 
-
     async def send(
-        self,
-        message: str,
+            self,
+            message: str,
+            request_id: str,
     ) -> str:
-
         return await self.session.send(
-            message
+            message,
+            request_id,
         )
 
 
