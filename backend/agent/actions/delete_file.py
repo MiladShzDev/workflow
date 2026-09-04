@@ -1,0 +1,58 @@
+from agent.actions.models import (
+    Action,
+    ActionRequest,
+    ActionResult,
+)
+
+from agent.filesystem import FileSystemManager
+
+
+class DeleteFileAction(Action):
+
+    name = "delete_file"
+
+
+    def __init__(
+        self,
+        filesystem: FileSystemManager,
+    ):
+        self._filesystem = filesystem
+
+
+    def execute(
+        self,
+        request: ActionRequest,
+    ) -> ActionResult:
+
+        path = request.parameters.get("path")
+
+
+        if not path:
+            return ActionResult(
+                success=False,
+                message="File path is required",
+            )
+
+
+        try:
+
+            self._filesystem.delete_file(
+                path
+            )
+
+
+            return ActionResult(
+                success=True,
+                message=f"Deleted file: {path}",
+                data={
+                    "path": path,
+                },
+            )
+
+
+        except Exception as exc:
+
+            return ActionResult(
+                success=False,
+                message=str(exc),
+            )

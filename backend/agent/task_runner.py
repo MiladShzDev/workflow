@@ -1,20 +1,30 @@
 from datetime import datetime
 
-from agent.filesystem import FileSystemManager
+from agent.actions.models import ActionRequest
 from agent.workspace import WorkspaceManager
+from agent.actions.executor import ActionExecutor
+from agent.planner.planner import ActionPlanner
 
 
 class TaskRunner:
+
     def __init__(
         self,
         workspace_manager: WorkspaceManager,
-        filesystem_manager: FileSystemManager,
+        action_executor: ActionExecutor,
+        planner: ActionPlanner,
     ):
         self._workspace_manager = workspace_manager
-        self._filesystem_manager = filesystem_manager
+        self._action_executor = action_executor
+        self._planner = planner
         self.history = []
 
-    async def run(self, task: str) -> dict:
+
+    async def run(
+        self,
+        task: str,
+    ) -> dict:
+
         task = task.strip()
 
         result = {
@@ -27,87 +37,62 @@ class TaskRunner:
 
         self.history.append(result)
 
+
         if not task:
             result["status"] = "failed"
             result["message"] = "Task cannot be empty"
             return result
+
 
         if not self._workspace_manager.is_configured():
             result["status"] = "failed"
             result["message"] = "Workspace is not configured"
             return result
 
+
         try:
-            if task.lower().startswith("create file "):
-                relative_path = task[12:].strip()
 
-                if not relative_path:
-                    result["status"] = "failed"
-                    result["message"] = "File path is required"
-                    return result
+            action_request = self._planner.plan(
+                task
+            )
 
-                self._filesystem_manager.write_text(
-                    relative_path,
-                    "",
+
+            if action_request:
+
+                action_result = self._action_executor.execute(
+                    action_request
                 )
 
-                result["status"] = "completed"
-                result["message"] = f"Created file: {relative_path}"
+
+                result["data"] = action_result.data
+
+
+                if action_result.success:
+                    result["status"] = "completed"
+                    result["message"] = action_result.message
+                else:
+                    result["status"] = "failed"
+                    result["message"] = action_result.message
+
+
                 return result
 
-            from api.providers import (
-                request_manager,
-                request_worker,
-            )
 
-            import uuid
-
-            request_id = str(uuid.uuid4())
-
-            request_manager.create(
-                request_id,
-                "auto",
-                task,
-            )
-
-            request_manager.update_status(
-                request_id,
-                "queued",
-            )
-
-            execution_result = await request_worker.process(
-                request_id=request_id,
-                project_id="default",
-                capability="coding",
-                task=task,
-                request_manager=request_manager,
-            )
-
-            result["request_id"] = request_id
-            result["execution"] = execution_result
-
-            if execution_result.get("status") == "completed":
-                result["status"] = "completed"
-                result["message"] = "Task completed"
-            elif execution_result.get("status") == "timeout":
-                result["status"] = "failed"
-                result["message"] = "Timeout waiting for ChatGPT response"
-            else:
-                result["status"] = "failed"
-                result["message"] = execution_result.get(
-                    "execution",
-                    {},
-                ).get(
-                    "result",
-                    "Task execution failed",
-                )
+            result["status"] = "failed"
+            result["message"] = "No action plan available"
 
             return result
+
 
         except Exception as exc:
+
             result["status"] = "failed"
             result["message"] = str(exc)
+
             return result
 
-    def get_history(self) -> list[dict]:
+
+
+    def get_history(self):
+
         return self.history

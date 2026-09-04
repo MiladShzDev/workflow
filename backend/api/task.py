@@ -2,8 +2,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from agent.task_runner import TaskRunner
-from agent.filesystem import FileSystemManager
-from api.workspace import workspace_manager, filesystem
+from core.agent_container import container
 
 
 router = APIRouter(
@@ -13,8 +12,9 @@ router = APIRouter(
 
 
 runner = TaskRunner(
-    workspace_manager=workspace_manager,
-    filesystem_manager=filesystem,
+    workspace_manager=container.workspace_manager,
+    action_executor=container.action_executor,
+    planner=container.planner,
 )
 
 
