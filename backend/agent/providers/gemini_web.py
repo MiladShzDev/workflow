@@ -20,8 +20,10 @@ class GeminiWebProvider(BaseAIProvider):
     async def send(
         self,
         prompt: str,
+        request_id: str,
     ) -> str:
 
         return await super().send(
-            prompt
+            prompt,
+            request_id,
         )

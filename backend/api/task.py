@@ -1,38 +1,26 @@
 from fastapi import APIRouter
-from pydantic import BaseModel
 
-from agent.task_runner import TaskRunner
 from core.agent_container import container
+from agent.task_runner import TaskRunner
 
 
-router = APIRouter(
-    prefix="/api/v1/task",
-    tags=["task"],
-)
+router = APIRouter()
 
 
 runner = TaskRunner(
     workspace_manager=container.workspace_manager,
-    action_executor=container.action_executor,
+    orchestrator=container.orchestrator,
     planner=container.planner,
 )
 
 
-class TaskRequest(BaseModel):
-    task: str
+@router.post("/task")
+async def create_task(payload: dict):
+    task = payload.get("task", "")
+
+    return await runner.run(task)
 
 
-@router.post("")
-async def create_task(
-    request: TaskRequest,
-):
-    return await runner.run(
-        request.task,
-    )
-
-
-@router.get("")
-async def list_tasks():
-    return {
-        "tasks": runner.get_history()
-    }
+@router.get("/task/history")
+async def get_task_history():
+    return runner.get_history()

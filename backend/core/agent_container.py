@@ -1,5 +1,8 @@
 from agent.workspace import WorkspaceManager
 from agent.filesystem import FileSystemManager
+from agent.orchestrator import Orchestrator
+from agent.command_executor import CommandExecutor
+from agent.actions.command import CommandAction
 from agent.actions.read_file import ReadFileAction
 from agent.actions.registry import ActionRegistry
 from agent.actions.executor import ActionExecutor
@@ -22,12 +25,18 @@ class AgentContainer:
             self.workspace_manager
         )
 
+        self.command_executor = CommandExecutor()
+
         self.action_registry = ActionRegistry()
 
         self._register_actions()
 
         self.action_executor = ActionExecutor(
             self.action_registry
+        )
+
+        self.orchestrator = Orchestrator(
+            self.action_executor
         )
 
         self.planner = ActionPlanner()
@@ -78,6 +87,13 @@ class AgentContainer:
         self.action_registry.register(
             SearchFilesAction(
                 self.filesystem
+            )
+        )
+
+        self.action_registry.register(
+            CommandAction(
+                self.command_executor,
+                self.workspace_manager
             )
         )
 
