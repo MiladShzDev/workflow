@@ -1,5 +1,3 @@
-import asyncio
-
 from agent.execution.execution_engine import ExecutionEngine
 
 
@@ -7,9 +5,9 @@ class RequestWorker:
 
     def __init__(
         self,
+        engine: ExecutionEngine,
     ):
-        self.engine = ExecutionEngine()
-
+        self.engine = engine
 
     async def process(
         self,
@@ -25,9 +23,7 @@ class RequestWorker:
             "running",
         )
 
-
         try:
-
             result = await self.engine.execute(
                 project_id,
                 capability,
@@ -35,15 +31,12 @@ class RequestWorker:
                 request_id,
             )
 
-
             request_manager.set_response(
                 request_id,
                 result,
             )
 
-
             return result
-
 
         except Exception as exc:
 

@@ -14,6 +14,8 @@ from agent.actions.move_file import MoveFileAction
 from agent.actions.create_directory import CreateDirectoryAction
 from agent.actions.list_files import ListFilesAction
 from agent.actions.search_files import SearchFilesAction
+from agent.execution.execution_engine import ExecutionEngine
+from agent.execution.request_worker import RequestWorker
 
 
 class AgentContainer:
@@ -40,6 +42,14 @@ class AgentContainer:
         )
 
         self.planner = ActionPlanner()
+
+        self.execution_engine = ExecutionEngine(
+            self.action_executor
+        )
+
+        self.request_worker = RequestWorker(
+            self.execution_engine
+        )
 
     def _register_actions(self):
         self.action_registry.register(

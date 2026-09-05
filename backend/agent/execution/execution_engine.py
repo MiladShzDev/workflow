@@ -1,3 +1,4 @@
+from agent.actions.executor import ActionExecutor
 from agent.context.project_context import ProjectContext
 from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
@@ -6,9 +7,13 @@ from agent.router.ai_router import AIRouter
 
 class ExecutionEngine:
 
-    def __init__(self):
+    def __init__(
+        self,
+        action_executor: ActionExecutor,
+    ):
         self.router = AIRouter()
         self.bridge = ProviderBridge()
+        self.action_executor = action_executor
 
     async def execute(
         self,
@@ -75,6 +80,7 @@ class ExecutionEngine:
                         "reason",
                         "Provider execution failed",
                     ),
+                    "actions": [],
                 }
 
                 await event_manager.publish(
@@ -96,12 +102,96 @@ class ExecutionEngine:
                     "context": context.get_context(),
                 }
 
+            action_results = []
+
+            for action_data in bridge_result.get(
+                "actions",
+                [],
+            ):
+                if not isinstance(action_data, dict):
+                    continue
+
+                action_name = action_data.get("name")
+
+                if not isinstance(action_name, str):
+                    continue
+
+                parameters = action_data.get(
+                    "parameters",
+                    {},
+                )
+
+                if not isinstance(parameters, dict):
+                    parameters = {}
+
+                from agent.actions.models import ActionRequest
+
+                action_request = ActionRequest(
+                    name=action_name,
+                    parameters=parameters,
+                )
+
+                action_result = self.action_executor.execute(
+                    action_request
+                )
+
+                action_results.append(
+                    {
+                        "name": action_request.name,
+                        "success": action_result.success,
+                        "message": action_result.message,
+                        "data": action_result.data,
+                    }
+                )
+
+                if not action_result.success:
+                    execution_result = {
+                        "success": False,
+                        "provider": provider,
+                        "result": bridge_result.get(
+                            "result",
+                            "",
+                        ),
+                        "reason": action_result.message,
+                        "actions": action_results,
+                        "metadata": bridge_result.get(
+                            "metadata",
+                            {},
+                        ),
+                        "raw": bridge_result.get("raw"),
+                    }
+
+                    await event_manager.publish(
+                        {
+                            "type": "execution_failed",
+                            "request_id": request_id,
+                            "provider": provider,
+                            "result": execution_result,
+                        }
+                    )
+
+                    return {
+                        "project": project_id,
+                        "task": task,
+                        "provider": provider,
+                        "status": "failed",
+                        "route": route,
+                        "execution": execution_result,
+                        "context": context.get_context(),
+                    }
+
             execution_result = {
                 "success": True,
                 "provider": provider,
-                "result": bridge_result.get("result", ""),
-                "actions": bridge_result.get("actions", []),
-                "metadata": bridge_result.get("metadata", {}),
+                "result": bridge_result.get(
+                    "result",
+                    "",
+                ),
+                "actions": action_results,
+                "metadata": bridge_result.get(
+                    "metadata",
+                    {},
+                ),
                 "raw": bridge_result.get("raw"),
             }
 
@@ -135,6 +225,7 @@ class ExecutionEngine:
                 "provider": provider,
                 "result": "",
                 "reason": str(exc),
+                "actions": [],
             }
 
             await event_manager.publish(

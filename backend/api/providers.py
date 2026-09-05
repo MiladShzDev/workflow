@@ -11,7 +11,7 @@ from agent.providers.perplexity_web import PerplexityWebProvider
 
 from agent.providers.core.webview_controller import WebViewController
 from agent.core.request_state import RequestStateManager
-from agent.execution.request_worker import RequestWorker
+from core.agent_container import container
 from agent.router.provider_registry import init_registry
 
 import httpx
@@ -55,7 +55,7 @@ manager.register(
 init_registry(manager)
 
 
-request_worker = RequestWorker()
+request_worker = container.request_worker
 
 
 class ControllerRequest(BaseModel):
