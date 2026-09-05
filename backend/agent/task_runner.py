@@ -44,11 +44,6 @@ class TaskRunner:
             result["message"] = "Task cannot be empty"
             return result
 
-        if not self._workspace_manager.is_configured():
-            result["status"] = "failed"
-            result["message"] = "Workspace is not configured"
-            return result
-
         try:
             execution = await self._request_worker.process(
                 request_id=str(result["id"]),
@@ -70,7 +65,7 @@ class TaskRunner:
 
             if status == "completed":
                 result["status"] = "completed"
-                result["message"] = "All actions completed successfully"
+                result["message"] = "Task completed successfully"
             else:
                 result["status"] = "failed"
                 result["message"] = (
