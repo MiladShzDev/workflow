@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'services/workspace_service.dart';
-import 'services/task_service.dart';
-import 'screens/provider_panel.dart';
 import 'package:provider/provider.dart';
 
+import 'screens/provider_panel.dart';
 import 'services/bridge_server.dart';
+import 'services/task_service.dart';
+import 'services/workspace_service.dart';
 import 'webviews/ai_webview_manager.dart';
+import 'webviews/provider_runtime.dart';
 
 const background = Color(0xFF0D0D0F);
 const sidebar = Color(0xFF121214);
@@ -46,7 +47,9 @@ class MyAgentApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const AgentShell(),
+      home: const ProviderRuntime(
+        child: AgentShell(),
+      ),
     );
   }
 }
@@ -74,14 +77,16 @@ class _AgentShellState extends State<AgentShell> {
     loadTasks();
   }
 
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   Future<void> loadTasks() async {
     final loadedTasks = await TaskService.getTasks();
-
     if (!mounted) return;
-
-    setState(() {
-      tasks = loadedTasks;
-    });
+    setState(() => tasks = loadedTasks);
   }
 
   Future<void> checkBackend() async {
@@ -89,38 +94,25 @@ class _AgentShellState extends State<AgentShell> {
       final response = await http
           .get(Uri.parse('http://127.0.0.1:8765/health'))
           .timeout(const Duration(seconds: 2));
-
       if (!mounted) return;
-
-      setState(() {
-        connected = response.statusCode == 200;
-      });
+      setState(() => connected = response.statusCode == 200);
     } catch (_) {
       if (!mounted) return;
-
-      setState(() {
-        connected = false;
-      });
+      setState(() => connected = false);
     }
   }
 
-  void sendMessage() async {
-    debugPrint('=== SEND MESSAGE CALLED ===');
+  Future<void> sendMessage() async {
     final text = controller.text.trim();
-    debugPrint('=== TEXT: "$text" ===');
-    if (text.isEmpty) {
-      debugPrint('=== TEXT IS EMPTY ===');
-      return;
-    }
+    if (text.isEmpty) return;
+
     controller.clear();
-    debugPrint('=== CALLING TASK SERVICE ===');
+
     try {
       final result = await TaskService.createTask(text);
-      debugPrint('=== TASK SERVICE RETURNED ===');
-      debugPrint('=== RESULT: $result ===');
       if (!mounted) return;
+
       if (result == null) {
-        debugPrint('=== RESULT IS NULL ===');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Connection error'),
@@ -129,12 +121,13 @@ class _AgentShellState extends State<AgentShell> {
         );
         return;
       }
+
       await loadTasks();
       if (!mounted) return;
+
       final status = result['status'] as String? ?? 'unknown';
       final message = result['message'] as String? ?? 'Task processed';
-      debugPrint('=== STATUS: $status ===');
-      debugPrint('=== MESSAGE: $message ===');
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
@@ -161,9 +154,7 @@ class _AgentShellState extends State<AgentShell> {
           ),
         ),
       );
-    } catch (error, stackTrace) {
-      debugPrint('=== SEND MESSAGE ERROR: $error ===');
-      debugPrint('=== STACK TRACE: $stackTrace ===');
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -172,6 +163,40 @@ class _AgentShellState extends State<AgentShell> {
         ),
       );
     }
+  }
+
+  Future<void> openWorkspace() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final path = await WorkspaceService.pickFolder();
+    if (path == null || !mounted) return;
+
+    final success = await WorkspaceService.sendWorkspace(path);
+    if (!mounted) return;
+
+    if (!success) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Failed to connect workspace'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final entries = await WorkspaceService.scanWorkspace();
+    if (!mounted) return;
+
+    setState(() {
+      workspace = path;
+      workspaceEntries = entries;
+    });
+
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Workspace connected successfully'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -185,50 +210,13 @@ class _AgentShellState extends State<AgentShell> {
                 width: MediaQuery.sizeOf(context).width < 900 ? 220 : 270,
                 child: AgentSidebar(
                   workspace: workspace,
-                  onNewChat: () {
-                    controller.clear();
-                  },
+                  onNewChat: () => controller.clear(),
                   workspaceEntries: workspaceEntries,
                   tasks: tasks,
-                  onSelectTask: (task) {
-                    setState(() {
-                      selectedTask = task;
-                    });
-                  },
-                  onOpenWorkspace: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-
-                    final path = await WorkspaceService.pickFolder();
-
-                    if (path == null || !mounted) return;
-
-                    final success = await WorkspaceService.sendWorkspace(path);
-
-                    if (!mounted) return;
-
-                    if (success) {
-                      setState(() {
-                        workspace = path;
-                      });
-
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Workspace connected successfully'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    } else {
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Failed to connect workspace'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    }
-                  },
+                  onSelectTask: (task) => setState(() => selectedTask = task),
+                  onOpenWorkspace: openWorkspace,
                 ),
               ),
-
             Expanded(
               child: Column(
                 children: [
@@ -236,12 +224,9 @@ class _AgentShellState extends State<AgentShell> {
                     connected: connected,
                     onRefresh: checkBackend,
                     onToggleSidebar: () {
-                      setState(() {
-                        sidebarCollapsed = !sidebarCollapsed;
-                      });
+                      setState(() => sidebarCollapsed = !sidebarCollapsed);
                     },
                   ),
-
                   Expanded(
                     child: AgentHome(
                       connected: connected,
@@ -249,48 +234,9 @@ class _AgentShellState extends State<AgentShell> {
                       selectedTask: selectedTask,
                       controller: controller,
                       onSend: sendMessage,
-                      onOpenWorkspace: () async {
-                        final messenger = ScaffoldMessenger.of(context);
-
-                        final path = await WorkspaceService.pickFolder();
-
-                        if (path == null || !mounted) return;
-
-                        final success = await WorkspaceService.sendWorkspace(
-                          path,
-                        );
-
-                        if (!mounted) return;
-
-                        if (success) {
-                          final entries =
-                              await WorkspaceService.scanWorkspace();
-
-                          if (!mounted) return;
-
-                          setState(() {
-                            workspace = path;
-                            workspaceEntries = entries;
-                          });
-
-                          messenger.showSnackBar(
-                            const SnackBar(
-                              content: Text('Workspace connected successfully'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        } else {
-                          messenger.showSnackBar(
-                            const SnackBar(
-                              content: Text('Failed to connect workspace'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      },
+                      onOpenWorkspace: openWorkspace,
                     ),
                   ),
-
                   const StatusBar(),
                 ],
               ),
@@ -302,21 +248,7 @@ class _AgentShellState extends State<AgentShell> {
   }
 }
 
-class _WorkspaceNode {
-  final String name;
-  final String path;
-  final bool isDirectory;
-  final List<_WorkspaceNode> children;
-
-  _WorkspaceNode({
-    required this.name,
-    required this.path,
-    required this.isDirectory,
-    List<_WorkspaceNode>? children,
-  }) : children = children ?? [];
-}
-
-class AgentSidebar extends StatefulWidget {
+class AgentSidebar extends StatelessWidget {
   final String workspace;
   final VoidCallback onNewChat;
   final VoidCallback onOpenWorkspace;
@@ -335,128 +267,7 @@ class AgentSidebar extends StatefulWidget {
   });
 
   @override
-  State<AgentSidebar> createState() => _AgentSidebarState();
-}
-
-class _AgentSidebarState extends State<AgentSidebar> {
-  final Set<String> _expandedPaths = <String>{};
-
-  List<_WorkspaceNode> _buildTreeProperly() {
-    final root = _WorkspaceNode(name: '', path: '', isDirectory: true);
-
-    final sortedEntries = [...widget.workspaceEntries]
-      ..sort((a, b) {
-        final aDir = a['type'] == 'directory';
-        final bDir = b['type'] == 'directory';
-
-        if (aDir != bDir) return aDir ? -1 : 1;
-
-        final aPath = a['path'] as String? ?? '';
-        final bPath = b['path'] as String? ?? '';
-
-        return aPath.toLowerCase().compareTo(bPath.toLowerCase());
-      });
-
-    for (final entry in sortedEntries) {
-      final rawPath = entry['path'] as String? ?? '';
-      if (rawPath.isEmpty) continue;
-
-      final parts = rawPath
-          .split('/')
-          .where((part) => part.isNotEmpty)
-          .toList();
-
-      var parent = root;
-      var currentPath = '';
-
-      for (var i = 0; i < parts.length; i++) {
-        final part = parts[i];
-        currentPath = currentPath.isEmpty ? part : '$currentPath/$part';
-
-        final isLast = i == parts.length - 1;
-        final isDirectory = isLast ? entry['type'] == 'directory' : true;
-
-        var child = parent.children.cast<_WorkspaceNode?>().firstWhere(
-          (node) => node?.name == part,
-          orElse: () => null,
-        );
-
-        if (child == null) {
-          child = _WorkspaceNode(
-            name: part,
-            path: currentPath,
-            isDirectory: isDirectory,
-          );
-          parent.children.add(child);
-        }
-
-        parent = child;
-      }
-    }
-
-    void sortChildren(_WorkspaceNode node) {
-      node.children.sort((a, b) {
-        if (a.isDirectory != b.isDirectory) {
-          return a.isDirectory ? -1 : 1;
-        }
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      });
-
-      for (final child in node.children) {
-        sortChildren(child);
-      }
-    }
-
-    sortChildren(root);
-    return root.children;
-  }
-
-  Widget _buildNode(_WorkspaceNode node, int depth) {
-    final expanded = _expandedPaths.contains(node.path);
-
-    if (!node.isDirectory) {
-      return Padding(
-        padding: EdgeInsets.only(left: depth * 16.0),
-        child: SidebarItem(
-          icon: Icons.insert_drive_file_outlined,
-          title: node.name,
-          onTap: () {},
-        ),
-      );
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(left: depth * 16.0),
-          child: SidebarItem(
-            icon: expanded
-                ? Icons.keyboard_arrow_down_rounded
-                : Icons.keyboard_arrow_right_rounded,
-            title: node.name,
-            onTap: () {
-              setState(() {
-                if (expanded) {
-                  _expandedPaths.remove(node.path);
-                } else {
-                  _expandedPaths.add(node.path);
-                }
-              });
-            },
-          ),
-        ),
-
-        if (expanded)
-          ...node.children.map((child) => _buildNode(child, depth + 1)),
-      ],
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final tree = _buildTreeProperly();
-
     return Container(
       decoration: const BoxDecoration(
         color: sidebar,
@@ -465,7 +276,6 @@ class _AgentSidebarState extends State<AgentSidebar> {
       child: Column(
         children: [
           const SizedBox(height: 18),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Row(
@@ -483,16 +293,13 @@ class _AgentSidebarState extends State<AgentSidebar> {
                     size: 22,
                   ),
                 ),
-
                 const SizedBox(width: 11),
-
                 const Expanded(
                   child: Text(
                     'MyAgent',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                 ),
-
                 IconButton(
                   onPressed: () {},
                   icon: const Icon(
@@ -503,16 +310,14 @@ class _AgentSidebarState extends State<AgentSidebar> {
               ],
             ),
           ),
-
           const SizedBox(height: 25),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: SizedBox(
               width: double.infinity,
               height: 44,
               child: FilledButton.icon(
-                onPressed: widget.onNewChat,
+                onPressed: onNewChat,
                 style: FilledButton.styleFrom(
                   backgroundColor: primary,
                   foregroundColor: Colors.black,
@@ -528,31 +333,33 @@ class _AgentSidebarState extends State<AgentSidebar> {
               ),
             ),
           ),
-
           const SizedBox(height: 24),
-
           Expanded(
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
                 const SidebarSectionTitle(title: 'WORKSPACE'),
-
                 SidebarItem(
                   icon: Icons.folder_open_rounded,
-                  title: widget.workspace == 'No workspace selected'
+                  title: workspace == 'No workspace selected'
                       ? 'Open workspace'
-                      : widget.workspace.split('/').last,
-                  selected: widget.workspace != 'No workspace selected',
-                  onTap: widget.onOpenWorkspace,
+                      : workspace.split('/').last,
+                  selected: workspace != 'No workspace selected',
+                  onTap: onOpenWorkspace,
                 ),
-
-                if (tree.isNotEmpty) ...tree.map((node) => _buildNode(node, 1)),
-
+                if (workspaceEntries.isNotEmpty)
+                  ...workspaceEntries.take(40).map(
+                    (entry) => SidebarItem(
+                      icon: entry['type'] == 'directory'
+                          ? Icons.folder_outlined
+                          : Icons.insert_drive_file_outlined,
+                      title: entry['path'] as String? ?? '',
+                      onTap: () {},
+                    ),
+                  ),
                 const SizedBox(height: 20),
-
                 const SidebarSectionTitle(title: 'RECENT'),
-
-                if (widget.tasks.isEmpty)
+                if (tasks.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                     child: Align(
@@ -563,20 +370,17 @@ class _AgentSidebarState extends State<AgentSidebar> {
                       ),
                     ),
                   ),
-
-                ...widget.tasks.reversed.take(8).map((task) {
+                ...tasks.reversed.take(8).map((task) {
                   final title = task['task'] as String? ?? 'Untitled task';
-
                   return SidebarItem(
                     icon: Icons.chat_bubble_outline_rounded,
                     title: title,
-                    onTap: () => widget.onSelectTask(title),
+                    onTap: () => onSelectTask(title),
                   );
                 }),
               ],
             ),
           ),
-
           Container(
             margin: const EdgeInsets.all(14),
             padding: const EdgeInsets.all(13),
@@ -585,29 +389,28 @@ class _AgentSidebarState extends State<AgentSidebar> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: border),
             ),
-            child: Row(
+            child: const Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.smart_toy_outlined,
                   size: 20,
                   color: Colors.white70,
                 ),
-
-                const SizedBox(width: 10),
-
-                const Expanded(
+                SizedBox(width: 10),
+                Expanded(
                   child: Text(
                     'Agent',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
-
-                Container(
+                SizedBox(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.green,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.green,
+                    ),
                   ),
                 ),
               ],
@@ -677,9 +480,7 @@ class SidebarItem extends StatelessWidget {
                   size: 18,
                   color: selected ? Colors.white : Colors.white54,
                 ),
-
                 const SizedBox(width: 11),
-
                 Expanded(
                   child: Text(
                     title,
@@ -726,16 +527,12 @@ class TopBar extends StatelessWidget {
             onPressed: onToggleSidebar,
             icon: const Icon(Icons.menu_rounded, color: Colors.white60),
           ),
-
           const SizedBox(width: 8),
-
           const Text(
             'Coding Agent',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-
           const Spacer(),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
@@ -753,9 +550,7 @@ class TopBar extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-
                 const SizedBox(width: 8),
-
                 Text(
                   connected ? 'Agent online' : 'Agent offline',
                   style: const TextStyle(fontSize: 12, color: Colors.white70),
@@ -763,21 +558,18 @@ class TopBar extends StatelessWidget {
               ],
             ),
           ),
-
           const SizedBox(width: 8),
-
           IconButton(
             tooltip: 'Reconnect',
             onPressed: onRefresh,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white54),
           ),
-
           IconButton(
             tooltip: 'AI Providers',
             onPressed: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const ProviderPanel()));
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProviderPanel()),
+              );
             },
             icon: const Icon(Icons.smart_toy_outlined, color: Colors.white54),
           ),
@@ -815,10 +607,7 @@ class AgentHome extends StatelessWidget {
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 30,
-                  vertical: 30,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 820),
                   child: Column(
@@ -826,17 +615,6 @@ class AgentHome extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (selectedTask != null) ...[
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: IconButton(
-                            tooltip: 'Back',
-                            onPressed: () {
-                              Navigator.of(context).maybePop();
-                            },
-                            icon: const Icon(Icons.arrow_back_rounded),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(22),
@@ -927,38 +705,27 @@ class AgentHome extends StatelessWidget {
                             SuggestionChip(
                               icon: Icons.bug_report_outlined,
                               label: 'Fix a bug',
-                              onTap: () {
-                                controller.text =
-                                    'Find and fix the current bug';
-                              },
+                              onTap: () => controller.text = 'Find and fix the current bug',
                             ),
                             SuggestionChip(
                               icon: Icons.code_rounded,
                               label: 'Write code',
-                              onTap: () {
-                                controller.text = 'Implement this feature';
-                              },
+                              onTap: () => controller.text = 'Implement this feature',
                             ),
                             SuggestionChip(
                               icon: Icons.rate_review_outlined,
                               label: 'Review code',
-                              onTap: () {
-                                controller.text = 'Review the current project';
-                              },
+                              onTap: () => controller.text = 'Review the current project',
                             ),
                           ],
                         ),
                       ],
-
                       const SizedBox(height: 38),
-
                       StatusCard(
                         icon: connected
                             ? Icons.check_circle_outline_rounded
                             : Icons.link_off_rounded,
-                        title: connected
-                            ? 'Agent is ready'
-                            : 'Agent backend is offline',
+                        title: connected ? 'Agent is ready' : 'Agent backend is offline',
                         description: connected
                             ? 'Workspace, terminal and Git tools will appear here.'
                             : 'Start the local FastAPI service to enable coding tasks.',
@@ -1006,30 +773,21 @@ class TaskComposer extends StatelessWidget {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.only(
-              left: 18,
-              top: 14,
-              right: 70,
-              bottom: 58,
-            ),
+            padding: const EdgeInsets.only(left: 18, top: 14, right: 70, bottom: 58),
             child: TextField(
               controller: controller,
               minLines: 3,
               maxLines: 7,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
-              textAlign: TextAlign.start,
-              textAlignVertical: TextAlignVertical.top,
               decoration: const InputDecoration(
-                hintText:
-                    'Describe a task... e.g. "Fix the authentication bug"',
+                hintText: 'Describe a task... e.g. "Fix the authentication bug"',
                 hintStyle: TextStyle(color: Colors.white38, fontSize: 14),
                 border: InputBorder.none,
                 isCollapsed: true,
               ),
             ),
           ),
-
           Positioned(
             right: 10,
             bottom: 10,
@@ -1104,23 +862,16 @@ class StatusCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(icon, color: Colors.white54, size: 22),
-
           const SizedBox(width: 13),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
-
                 const SizedBox(height: 4),
-
                 Text(
                   description,
                   style: const TextStyle(color: Colors.white54, fontSize: 12),
@@ -1128,7 +879,6 @@ class StatusCard extends StatelessWidget {
               ],
             ),
           ),
-
           if (action != null) ...[
             const SizedBox(width: 12),
             SizedBox(
@@ -1157,27 +907,12 @@ class StatusBar extends StatelessWidget {
       child: const Row(
         children: [
           Icon(Icons.smart_toy_outlined, size: 14, color: Colors.white38),
-
           SizedBox(width: 7),
-
-          Text(
-            'MyAgent',
-            style: TextStyle(color: Colors.white38, fontSize: 11),
-          ),
-
+          Text('MyAgent', style: TextStyle(color: Colors.white38, fontSize: 11)),
           SizedBox(width: 16),
-
-          Text(
-            'Model: Auto',
-            style: TextStyle(color: Colors.white38, fontSize: 11),
-          ),
-
+          Text('Model: Auto', style: TextStyle(color: Colors.white38, fontSize: 11)),
           Spacer(),
-
-          Text(
-            'Local Agent',
-            style: TextStyle(color: Colors.white38, fontSize: 11),
-          ),
+          Text('Local Agent', style: TextStyle(color: Colors.white38, fontSize: 11)),
         ],
       ),
     );
