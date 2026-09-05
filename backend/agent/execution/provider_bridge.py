@@ -75,21 +75,80 @@ class ProviderBridge:
                 raw_result
             )
 
-            actions = ActionExtractor.extract(
+            extracted_actions = ActionExtractor.extract(
                 parsed_result["text"]
             )
 
-            result = {
-                "success": True,
-                "provider": provider_name,
-                "result": parsed_result["text"],
-                "actions": [
+            parsed_actions = []
+
+            for action_data in parsed_result.get("actions", []):
+                if not isinstance(action_data, dict):
+                    continue
+
+                action_name = action_data.get("action")
+
+                if not isinstance(action_name, str):
+                    action_name = action_data.get("name")
+
+                if not isinstance(action_name, str) or not action_name.strip():
+                    continue
+
+                parameters = action_data.get("parameters")
+
+                if not isinstance(parameters, dict):
+                    parameters = {
+                        key: value
+                        for key, value in action_data.items()
+                        if key not in {"action", "name"}
+                    }
+
+                parsed_actions.append(
+                    {
+                        "name": action_name.strip(),
+                        "parameters": parameters,
+                    }
+                )
+
+            actions = parsed_actions
+
+            if not actions:
+                actions = [
                     {
                         "name": action.name,
                         "parameters": action.parameters,
                     }
-                    for action in actions
-                ],
+                    for action in extracted_actions
+                ]
+
+            text = parsed_result["text"].strip()
+
+            if not text and not actions:
+                result = {
+                    "success": False,
+                    "provider": provider_name,
+                    "reason": "Provider returned an empty response",
+                    "result": "",
+                    "actions": [],
+                    "metadata": parsed_result["metadata"],
+                    "raw": raw_result,
+                }
+
+                await event_manager.publish(
+                    {
+                        "type": "provider_error",
+                        "request_id": request_id,
+                        "provider": provider_name,
+                        "result": result,
+                    }
+                )
+
+                return result
+
+            result = {
+                "success": True,
+                "provider": provider_name,
+                "result": text,
+                "actions": actions,
                 "metadata": parsed_result["metadata"],
                 "raw": raw_result,
             }
