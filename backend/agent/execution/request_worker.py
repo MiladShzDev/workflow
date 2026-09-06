@@ -16,6 +16,7 @@ class RequestWorker:
         capability: str,
         task: str,
         request_manager,
+        provider_name: str | None = None,
     ):
 
         request_manager.update_status(
@@ -29,6 +30,7 @@ class RequestWorker:
                 capability,
                 task,
                 request_id,
+                provider_name=provider_name,
             )
 
             request_manager.set_response(

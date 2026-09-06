@@ -1,3 +1,6 @@
+from typing import Any
+
+
 class ProviderSession:
 
     def __init__(
@@ -7,14 +10,12 @@ class ProviderSession:
         self.provider_name = provider_name
         self.controller = None
 
-
     def attach(
         self,
         controller,
     ):
 
         self.controller = controller
-
 
     def detach(
         self,
@@ -23,10 +24,10 @@ class ProviderSession:
         self.controller = None
 
     async def send(
-            self,
-            prompt: str,
-            request_id: str,
-    ):
+        self,
+        prompt: str,
+        request_id: str,
+    ) -> Any:
 
         if self.controller is None:
             return {

@@ -1,23 +1,21 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
-
-from agent.provider_manager import ProviderManager
-
-from agent.providers.chatgpt_web import ChatGPTWebProvider
-from agent.providers.claude_web import ClaudeWebProvider
-from agent.providers.gemini_web import GeminiWebProvider
-from agent.providers.copilot_web import CopilotWebProvider
-from agent.providers.perplexity_web import PerplexityWebProvider
-
-from agent.providers.core.webview_controller import WebViewController
-from agent.core.request_state import RequestStateManager
-from core.agent_container import container
-from agent.router.provider_registry import init_registry
-
-import httpx
 import asyncio
 import time
 import uuid
+
+import httpx
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+from agent.core.request_state import RequestStateManager
+from agent.provider_manager import ProviderManager
+from agent.providers.chatgpt_web import ChatGPTWebProvider
+from agent.providers.claude_web import ClaudeWebProvider
+from agent.providers.core.webview_controller import WebViewController
+from agent.providers.copilot_web import CopilotWebProvider
+from agent.providers.gemini_web import GeminiWebProvider
+from agent.providers.perplexity_web import PerplexityWebProvider
+from agent.router.provider_registry import init_registry
+from core.agent_container import container
 
 
 router = APIRouter(
@@ -27,7 +25,6 @@ router = APIRouter(
 
 
 manager = ProviderManager()
-
 request_manager = RequestStateManager()
 
 
@@ -63,11 +60,9 @@ class ControllerRequest(BaseModel):
     controller: str
 
 
-
 class PromptRequest(BaseModel):
 
     prompt: str
-
 
 
 async def flutter_bridge_sender(
@@ -75,102 +70,109 @@ async def flutter_bridge_sender(
     prompt: str,
     request_id: str,
 ):
+    try:
+        async with httpx.AsyncClient(
+            timeout=90.0
+        ) as client:
 
-    async with httpx.AsyncClient(
-        timeout=30.0
-    ) as client:
+            response = await client.post(
+                "http://127.0.0.1:9876/send",
+                json={
+                    "provider": provider,
+                    "prompt": prompt,
+                    "request_id": request_id,
+                },
+            )
 
-        response = await client.post(
-            "http://127.0.0.1:9876/send",
-            json={
-                "provider": provider,
-                "prompt": prompt,
-                "request_id": request_id,
-            },
-        )
+            response.raise_for_status()
 
-        return response.json()
+            return response.json()
 
+    except Exception as exc:
+        return {
+            "success": False,
+            "provider": provider,
+            "reason": str(exc),
+            "response": "",
+        }
 
 
 async def flutter_bridge_response(
     provider: str,
 ):
+    try:
+        async with httpx.AsyncClient(
+            timeout=10.0
+        ) as client:
 
-    async with httpx.AsyncClient(
-        timeout=10.0
-    ) as client:
+            response = await client.get(
+                "http://127.0.0.1:9876/response",
+                params={
+                    "provider": provider,
+                },
+            )
 
-        response = await client.get(
-            "http://127.0.0.1:9876/response",
-            params={
-                "provider": provider,
-            },
-        )
+            response.raise_for_status()
 
-        return response.json()
+            return response.json()
 
+    except Exception as exc:
+        return {
+            "success": False,
+            "response": "",
+            "reason": str(exc),
+        }
 
 
 async def wait_for_response(
     provider: str,
     timeout: int = 60,
 ):
-
-    start = time.time()
+    start = time.monotonic()
 
     last_response = ""
 
-    while time.time() - start < timeout:
+    while time.monotonic() - start < timeout:
 
-        try:
+        data = await flutter_bridge_response(
+            provider
+        )
 
-            data = await flutter_bridge_response(
-                provider
-            )
+        if data.get("success") is False:
+            await asyncio.sleep(2)
+            continue
 
+        response = data.get(
+            "response",
+            "",
+        )
 
-            response = data.get(
+        if isinstance(response, dict):
+            response = response.get(
                 "response",
-                ""
+                "",
             )
 
+        if isinstance(response, str):
+            response = response.strip()
+        else:
+            response = ""
 
-            if isinstance(response, dict):
+        if response and response != last_response:
+            return {
+                "success": True,
+                "response": response,
+            }
 
-                response = response.get(
-                    "response",
-                    ""
-                )
-
-
-            if response:
-
-                if response != last_response:
-
-                    return {
-                        "success": True,
-                        "response": response,
-                    }
-
-
-            last_response = response
-
-
-        except Exception:
-
-            pass
-
+        last_response = response
 
         await asyncio.sleep(2)
-
 
     return {
         "success": False,
         "response": "",
         "reason": "timeout_waiting_for_response",
     }
-
 
 
 def create_controller(
@@ -195,6 +197,7 @@ def create_controller(
 
 @router.get("")
 async def list_providers():
+
     return {
         "providers": manager.list_providers()
     }
@@ -202,13 +205,15 @@ async def list_providers():
 
 @router.post("/{provider}/register")
 async def register_provider(
-        provider: str,
+    provider: str,
 ):
+
     target = manager.get(
         provider
     )
 
     if target is None:
+
         return {
             "success": False,
             "provider": provider,
@@ -231,14 +236,16 @@ async def register_provider(
 
 @router.post("/{provider}/controller")
 async def update_controller(
-        provider: str,
-        request: ControllerRequest,
+    provider: str,
+    request: ControllerRequest,
 ):
+
     target = manager.get(
         provider
     )
 
     if target is None:
+
         return {
             "success": False,
             "provider": provider,
@@ -261,13 +268,15 @@ async def update_controller(
 
 @router.post("/{provider}/bridge")
 async def connect_bridge(
-        provider: str,
+    provider: str,
 ):
+
     target = manager.get(
         provider
     )
 
     if target is None:
+
         return {
             "success": False,
             "provider": provider,
@@ -290,11 +299,13 @@ async def connect_bridge(
 
 @router.post("/{provider}/send")
 async def send_prompt(
-        provider: str,
-        request: PromptRequest,
+    provider: str,
+    request: PromptRequest,
 ):
 
-    request_id = str(uuid.uuid4())
+    request_id = str(
+        uuid.uuid4()
+    )
 
     request_manager.create(
         request_id,
@@ -313,8 +324,8 @@ async def send_prompt(
         capability="coding",
         task=request.prompt,
         request_manager=request_manager,
+        provider_name=provider,
     )
-
 
     return {
         "success": True,
@@ -326,35 +337,37 @@ async def send_prompt(
 
 @router.get("/request/{request_id}")
 async def get_request_status(
-        request_id: str,
+    request_id: str,
 ):
 
     state = request_manager.get(
         request_id
     )
 
-
     if state is None:
+
         return {
             "success": False,
             "reason": "Request not found",
         }
-
 
     return {
         "success": True,
         "request": state,
     }
 
+
 @router.post("/{provider}/disconnect")
 async def disconnect_provider(
-        provider: str,
+    provider: str,
 ):
+
     target = manager.get(
         provider
     )
 
     if target is None:
+
         return {
             "success": False,
             "provider": provider,
