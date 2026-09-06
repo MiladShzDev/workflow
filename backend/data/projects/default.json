@@ -336,6 +336,62 @@
     {
       "task": "Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
       "time": "2026-09-06T04:02:04.229578"
+    },
+    {
+      "task": "Reply with exactly: STANDALONE_TASK_OK",
+      "time": "2026-09-06T04:44:02.045755"
+    },
+    {
+      "task": "Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T04:57:03.141964"
+    },
+    {
+      "task": "Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T04:59:03.086556"
+    },
+    {
+      "task": "Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T05:00:19.717975"
+    },
+    {
+      "task": "Reply with exactly: STANDALONE_TASK_OK_3",
+      "time": "2026-09-06T05:05:04.381430"
+    },
+    {
+      "task": "Reply with exactly: DOM_DEBUG_OK",
+      "time": "2026-09-06T05:08:39.557412"
+    },
+    {
+      "task": "Reply with exactly: FINAL_DOM_TEST_OK",
+      "time": "2026-09-06T05:18:14.345897"
+    },
+    {
+      "task": "Create a file named agent_action_final_test.txt with content ACTION_PIPELINE_OK. Return only JSON action format.",
+      "time": "2026-09-06T07:26:57.336671"
+    },
+    {
+      "task": "Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
+      "time": "2026-09-06T07:32:17.008262"
+    },
+    {
+      "task": "Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
+      "time": "2026-09-06T07:40:07.289294"
+    },
+    {
+      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:08:23.154869"
+    },
+    {
+      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:09:46.927050"
+    },
+    {
+      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:12:32.280928"
+    },
+    {
+      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:16:08.502524"
     }
   ],
   "decisions": [],
@@ -840,7 +896,107 @@
       "provider": "chatgpt_web",
       "event": "execution completed: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
       "time": "2026-09-06T04:03:04.385726"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK",
+      "time": "2026-09-06T04:44:02.046081"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T04:57:03.142677"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T04:58:03.514428"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T04:59:03.086898"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T04:59:58.449032"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T05:00:19.718347"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Reply with exactly: STANDALONE_TASK_OK_2",
+      "time": "2026-09-06T05:01:19.918925"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_3",
+      "time": "2026-09-06T05:05:04.381825"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: DOM_DEBUG_OK",
+      "time": "2026-09-06T05:08:39.557894"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: FINAL_DOM_TEST_OK",
+      "time": "2026-09-06T05:18:14.346371"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Reply with exactly: FINAL_DOM_TEST_OK",
+      "time": "2026-09-06T05:18:24.494964"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named agent_action_final_test.txt with content ACTION_PIPELINE_OK. Return only JSON action format.",
+      "time": "2026-09-06T07:26:57.337093"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Create a file named agent_action_final_test.txt with content ACTION_PIPELINE_OK. Return only JSON action format.",
+      "time": "2026-09-06T07:27:01.466453"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
+      "time": "2026-09-06T07:32:17.008825"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
+      "time": "2026-09-06T07:40:07.289857"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:08:23.155291"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:09:46.927562"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:09:53.080359"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:12:32.281503"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
+      "time": "2026-09-06T08:16:08.503123"
     }
   ],
-  "updated_at": "2026-09-06T04:03:04.385740"
+  "updated_at": "2026-09-06T08:16:08.503127"
 }

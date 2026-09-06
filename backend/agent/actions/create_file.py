@@ -22,7 +22,10 @@ class CreateFileAction(Action):
         request: ActionRequest,
     ) -> ActionResult:
 
-        path = request.parameters.get("path")
+        path = (
+            request.parameters.get("path")
+            or request.parameters.get("filename")
+        )
 
         if not path:
             return ActionResult(
@@ -30,10 +33,18 @@ class CreateFileAction(Action):
                 message="File path is required",
             )
 
+        content = request.parameters.get(
+            "content",
+            "",
+        )
+
+        if content is None:
+            content = ""
+
         try:
             self._filesystem.write_text(
                 path,
-                "",
+                str(content),
             )
 
             return ActionResult(

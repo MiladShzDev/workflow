@@ -8,7 +8,10 @@ import 'event_client.dart';
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
 
-  static void register(String provider, WebViewController controller) {
+  static void register(
+      String provider,
+      WebViewController controller,
+      ) {
     _controllers[provider] = controller;
   }
 
@@ -17,14 +20,16 @@ class WebViewBridgeService {
   }
 
   static Future<Map<String, dynamic>> send(
-    String provider,
-    String prompt,
-    String requestId,
-  ) async {
+      String provider,
+      String prompt,
+      String requestId,
+      ) async {
     final controller = _controllers[provider];
 
     if (controller == null) {
-      debugPrint("SEND FAILED: controller not found for $provider");
+      debugPrint(
+        "SEND FAILED: controller not found for $provider",
+      );
 
       return {
         "success": false,
@@ -123,7 +128,9 @@ class WebViewBridgeService {
 })();
 ''');
 
-    debugPrint("SEND RESULT: $result");
+    debugPrint(
+      "SEND RESULT: $result",
+    );
 
     if (result.toString() == "NO_INPUT") {
       return {
@@ -145,7 +152,11 @@ class WebViewBridgeService {
       };
     }
 
-    final response = await observeResponse(provider, requestId, prompt);
+    final response = await observeResponse(
+      provider,
+      requestId,
+      prompt,
+    );
 
     if (response == null || response.trim().isEmpty) {
       return {
@@ -166,60 +177,95 @@ class WebViewBridgeService {
   }
 
   static Future<String?> observeResponse(
-    String provider,
-    String requestId,
-    String prompt,
-  ) async {
+      String provider,
+      String requestId,
+      String prompt,
+      ) async {
     final controller = _controllers[provider];
 
     if (controller == null) {
       return null;
     }
 
-    debugPrint("OBSERVER STARTED FOR $provider REQUEST $requestId");
+    debugPrint(
+      "OBSERVER STARTED FOR $provider REQUEST $requestId",
+    );
 
-    final initialText = await _readPageText(controller);
+    final initialText =
+    await _readProviderResponse(controller, provider);
 
-    if (initialText == null) {
-      return null;
-    }
-
-    final initialSignature = _extractResponseSignature(provider, initialText);
+    final initialSignature =
+    initialText == null
+        ? null
+        : _normalize(initialText);
 
     const timeout = Duration(seconds: 60);
     const interval = Duration(seconds: 2);
 
-    final deadline = DateTime.now().add(timeout);
+    final deadline =
+    DateTime.now().add(timeout);
+
+    String? lastSignature;
+    String? lastResponse;
+    int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
       try {
         await Future.delayed(interval);
 
-        final text = await _readPageText(controller);
+        final response =
+        await _readProviderResponse(
+          controller,
+          provider,
+        );
 
-        if (text == null) {
+        if (response == null ||
+            response.trim().isEmpty) {
           continue;
         }
 
-        debugPrint("PAGE TEXT LENGTH: ${text.length}");
+        debugPrint(
+          "RESPONSE LENGTH: ${response.length}",
+        );
 
-        final currentSignature = _extractResponseSignature(provider, text);
+        final signature =
+        _normalize(response);
 
-        if (currentSignature == null) {
+        if (signature.isEmpty) {
           continue;
         }
 
-        if (currentSignature == initialSignature) {
+        if (initialSignature != null &&
+            signature == initialSignature) {
           continue;
         }
 
-        final response = _extractLatestResponse(provider, text);
-
-        if (response == null || response.trim().isEmpty) {
+        if (_normalize(response) ==
+            _normalize(prompt)) {
           continue;
         }
 
-        if (_normalize(response) == _normalize(prompt)) {
+        if (signature == lastSignature) {
+          stableCount++;
+        } else {
+          lastSignature = signature;
+          lastResponse = response;
+          stableCount = 1;
+        }
+
+        debugPrint(
+          "RESPONSE STABILITY: $stableCount/2",
+        );
+
+        if (stableCount < 2) {
+          continue;
+        }
+
+        final finalResponse =
+        lastResponse?.trim();
+
+        if (finalResponse == null ||
+            finalResponse.isEmpty) {
           continue;
         }
 
@@ -227,125 +273,160 @@ class WebViewBridgeService {
           "type": "execution_completed",
           "request_id": requestId,
           "provider": provider,
-          "data": {"response": response},
+          "data": {
+            "response": finalResponse,
+          },
         };
 
         try {
           await EventClient.send(event);
 
-          debugPrint("EXECUTION COMPLETED EVENT SENT");
+          debugPrint(
+            "EXECUTION COMPLETED EVENT SENT",
+          );
         } catch (error) {
-          debugPrint("EVENT SEND ERROR: $error");
+          debugPrint(
+            "EVENT SEND ERROR: $error",
+          );
         }
 
-        return response;
+        return finalResponse;
       } catch (error) {
-        debugPrint("OBSERVER ERROR: $error");
+        debugPrint(
+          "OBSERVER ERROR: $error",
+        );
       }
     }
 
-    debugPrint("OBSERVER TIMEOUT FOR $provider REQUEST $requestId");
+    debugPrint(
+      "OBSERVER TIMEOUT FOR $provider REQUEST $requestId",
+    );
 
     return null;
   }
 
-  static Future<String?> _readPageText(WebViewController controller) async {
+  static Future<String?> _readProviderResponse(
+      WebViewController controller,
+      String provider,
+      ) async {
+    if (provider == "chatgpt_web") {
+      return _readChatGPTResponse(controller);
+    }
+
+    return _readPageText(controller);
+  }
+
+  static Future<String?> _readChatGPTResponse(
+      WebViewController controller,
+      ) async {
     try {
-      final result = await controller.runJavaScriptReturningResult('''
+      final result =
+      await controller.runJavaScriptReturningResult('''
+(() => {
+
+  const messages = Array.from(
+    document.querySelectorAll(
+      "[data-message-author-role='assistant']"
+    )
+  );
+
+  if (messages.length === 0) {
+    return "";
+  }
+
+  const last =
+    messages[messages.length - 1];
+
+  const text =
+    (last.innerText || "").trim();
+
+  if (!text) {
+    return "";
+  }
+
+  return text;
+
+})();
+''');
+
+
+      final response =
+      result.toString().trim();
+
+
+      if (response.isEmpty) {
+        return null;
+      }
+
+
+      return response;
+
+    } catch (error) {
+
+      debugPrint(
+        "CHATGPT RESPONSE READ ERROR: $error",
+      );
+
+      return null;
+    }
+  }
+
+  static Future<String?> _readPageText(
+      WebViewController controller,
+      ) async {
+    try {
+      final result =
+      await controller.runJavaScriptReturningResult('''
 (() => {
   return document.body.innerText;
 })();
 ''');
 
-      return result.toString();
-    } catch (error) {
-      debugPrint("READ PAGE ERROR: $error");
+      final text =
+      result.toString().trim();
 
-      return null;
-    }
-  }
-
-  static String? _extractLatestResponse(String provider, String text) {
-    if (provider == "chatgpt_web") {
-      return _extractChatGPTResponse(text);
-    }
-
-    return _extractGenericResponse(text);
-  }
-
-  static String? _extractChatGPTResponse(String text) {
-    const marker = "ChatGPT said:";
-
-    final index = text.lastIndexOf(marker);
-
-    if (index == -1) {
-      return null;
-    }
-
-    var response = text.substring(index + marker.length);
-
-    const footers = [
-      "ChatGPT can make mistakes.",
-      "ChatGPT may make mistakes.",
-      "Check important info.",
-    ];
-
-    var endIndex = response.length;
-
-    for (final footer in footers) {
-      final footerIndex = response.indexOf(footer);
-
-      if (footerIndex != -1 && footerIndex < endIndex) {
-        endIndex = footerIndex;
+      if (text.isEmpty) {
+        return null;
       }
-    }
 
-    response = response.substring(0, endIndex);
+      return text;
+    } catch (error) {
+      debugPrint(
+        "READ PAGE ERROR: $error",
+      );
 
-    response = response.trim();
-
-    if (response.isEmpty) {
       return null;
     }
-
-    return response;
   }
 
-  static String? _extractGenericResponse(String text) {
-    final lines = text
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
 
-    if (lines.isEmpty) {
-      return null;
-    }
 
-    return lines.last;
+
+  static String _normalize(
+      String value,
+      ) {
+    return value
+        .replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    )
+        .trim()
+        .toLowerCase();
   }
 
-  static String? _extractResponseSignature(String provider, String text) {
-    final response = _extractLatestResponse(provider, text);
-
-    if (response == null) {
-      return null;
-    }
-
-    return _normalize(response);
-  }
-
-  static String _normalize(String value) {
-    return value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
-  }
-
-  static Future<String?> readLastResponse(String provider) async {
-    final controller = _controllers[provider];
+  static Future<String?> readLastResponse(
+      String provider,
+      ) async {
+    final controller =
+    _controllers[provider];
 
     if (controller == null) {
       return null;
     }
 
-    return _readPageText(controller);
+    return _readProviderResponse(
+      controller,
+      provider,
+    );
   }
 }
