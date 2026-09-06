@@ -3,6 +3,7 @@ from datetime import datetime
 from agent.workspace import WorkspaceManager
 from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
+from agent.execution.request_worker import RequestWorker
 
 
 class TaskRunner:
@@ -12,17 +13,18 @@ class TaskRunner:
         workspace_manager: WorkspaceManager,
         orchestrator: Orchestrator,
         planner: ActionPlanner,
+        request_worker: RequestWorker,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
         self._planner = planner
+        self._request_worker = request_worker
         self.history = []
 
     async def run(
         self,
         task: str,
     ) -> dict:
-
         task = task.strip()
 
         result = {
@@ -48,42 +50,49 @@ class TaskRunner:
             return result
 
         try:
-            action_requests = self._planner.plan(task)
-
-            if not action_requests:
-                result["status"] = "failed"
-                result["message"] = "No action plan available"
-                return result
-
-            action_results = self._orchestrator.execute(
-                action_requests
+            execution = await self._request_worker.process(
+                request_id=str(result["id"]),
+                project_id="default",
+                capability="coding",
+                task=task,
+                request_manager=_TaskRequestManagerAdapter(result),
+                provider_name=None,
             )
 
-            for action_request, action_result in zip(
-                action_requests,
-                action_results,
-            ):
-                action_data = {
-                    "name": action_request.name,
-                    "success": action_result.success,
-                    "message": action_result.message,
-                    "data": action_result.data,
-                }
+            if not isinstance(execution, dict):
+                result["status"] = "failed"
+                result["message"] = "Invalid execution result"
+                return result
 
-                result["actions"].append(action_data)
+            result["data"] = execution
 
-                if action_result.data:
-                    result["data"].update(
-                        action_result.data
+            status = execution.get("status")
+
+            if status == "completed":
+                result["status"] = "completed"
+                result["message"] = "All actions completed successfully"
+            else:
+                result["status"] = "failed"
+                result["message"] = (
+                    execution.get("execution", {}).get(
+                        "reason",
+                        execution.get(
+                            "message",
+                            "Task execution failed",
+                        ),
                     )
+                )
 
-                if not action_result.success:
-                    result["status"] = "failed"
-                    result["message"] = action_result.message
-                    return result
+            execution_actions = execution.get(
+                "execution",
+                {},
+            ).get(
+                "actions",
+                [],
+            )
 
-            result["status"] = "completed"
-            result["message"] = "All actions completed successfully"
+            if isinstance(execution_actions, list):
+                result["actions"] = execution_actions
 
             return result
 
@@ -94,3 +103,26 @@ class TaskRunner:
 
     def get_history(self):
         return self.history
+
+
+class _TaskRequestManagerAdapter:
+
+    def __init__(
+        self,
+        result: dict,
+    ):
+        self._result = result
+
+    def update_status(
+        self,
+        request_id: str,
+        status: str,
+    ):
+        self._result["status"] = status
+
+    def set_response(
+        self,
+        request_id: str,
+        response: dict,
+    ):
+        self._result["data"] = response

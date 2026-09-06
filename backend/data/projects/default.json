@@ -316,6 +316,26 @@
     {
       "task": "Reply with exactly: PIPELINE_TEST_2026",
       "time": "2026-09-06T01:55:02.958828"
+    },
+    {
+      "task": "Reply with exactly: AGENT_TASK_TEST_2026",
+      "time": "2026-09-06T02:39:48.370867"
+    },
+    {
+      "task": "Reply with exactly: AGENT_TASK_TEST_2026",
+      "time": "2026-09-06T03:15:19.063155"
+    },
+    {
+      "task": "Create a file named agent_e2e_test.txt with content AGENT_E2E_OK",
+      "time": "2026-09-06T03:18:39.079593"
+    },
+    {
+      "task": "Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
+      "time": "2026-09-06T04:01:10.627051"
+    },
+    {
+      "task": "Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
+      "time": "2026-09-06T04:02:04.229578"
     }
   ],
   "decisions": [],
@@ -775,7 +795,52 @@
       "provider": "chatgpt_web",
       "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
       "time": "2026-09-06T01:55:07.080753"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: AGENT_TASK_TEST_2026",
+      "time": "2026-09-06T02:39:48.371419"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Reply with exactly: AGENT_TASK_TEST_2026",
+      "time": "2026-09-06T02:40:48.650100"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Reply with exactly: AGENT_TASK_TEST_2026",
+      "time": "2026-09-06T03:15:19.063695"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Reply with exactly: AGENT_TASK_TEST_2026",
+      "time": "2026-09-06T03:16:19.312088"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK",
+      "time": "2026-09-06T03:18:39.079866"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK",
+      "time": "2026-09-06T03:19:39.303381"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
+      "time": "2026-09-06T04:01:10.627672"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
+      "time": "2026-09-06T04:02:04.229997"
+    },
+    {
+      "provider": "chatgpt_web",
+      "event": "execution completed: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
+      "time": "2026-09-06T04:03:04.385726"
     }
   ],
-  "updated_at": "2026-09-06T01:55:07.080776"
+  "updated_at": "2026-09-06T04:03:04.385740"
 }
