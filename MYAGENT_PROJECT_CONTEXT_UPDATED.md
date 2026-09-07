@@ -70,9 +70,11 @@ Workspace
 
 > AI Provider نباید مستقیماً فایل یا پوشه روی سیستم کاربر را تغییر دهد.
 
-Provider فقط باید پاسخ/تصمیم/کد/Command/Action تولید کند.
+Provider فقط نقش هوش، تحلیل، تولید کد و پیشنهاد را دارد.
 
-سپس Agent Core باید خروجی Provider را به ساختار قابل‌اعتماد تبدیل کند و فقط Actionهای معتبر را به Local Agent بدهد.
+Provider هیچ عملیات واقعی روی Workspace انجام نمی‌دهد.
+
+Agent Core پاسخ Provider را تحلیل می‌کند و بخش‌های قابل اجرا را استخراج کرده و به Local Agent می‌دهد.
 
 ---
 
@@ -1929,21 +1931,15 @@ Validate شود
 توسط Local Agent اجرا شود
 ```
 
-اولویت بعدی:
+اولویت فعلی:
 
 ```text
-agent/execution/provider_bridge.py
-```
-
-سپس:
-
-```text
-ResponseParser
-ActionExtractor
 ActionValidator
+        ↓
+ActionExecutor Integration
+        ↓
+Provider Response → Local Agent End-to-End Test
 ```
-
-و بعد اتصال کامل Provider Response به Local Agent.
 
 هیچ Provider نباید مستقیماً فایل سیستم را تغییر دهد.
 
@@ -2092,3 +2088,51 @@ Filesystem / Terminal / Workspace
 `Provider Response → ResponseParser → ActionExtractor → ActionValidator → ActionExecutor`
 
 همچنین اصلاحات فعلی باید در ادامه با مسیر واقعی `api/providers.py` یکپارچه شوند تا Provider انتخاب‌شده توسط درخواست، واقعاً همان Provider اجراکننده باشد.
+
+
+# 2026-09-06 — اصلاح معماری اجرایی
+
+تصمیم نهایی معماری:
+
+Providerهای هوش مصنوعی هیچ عملیات واقعی روی سیستم کاربر انجام نمی‌دهند.
+
+مسیر اجرایی نهایی:
+
+```text
+Provider Response
+        ↓
+Response Analysis
+        ↓
+Code / Command / File Operation Extraction
+        ↓
+ActionRequest
+        ↓
+Action Validation
+        ↓
+Local Agent Execution
+        ↓
+Workspace Result
+```
+
+مسئولیت‌ها:
+
+```text
+AI Provider:
+- reasoning
+- planning
+- coding
+- analysis
+- response generation
+
+Agent Core:
+- response parsing
+- action extraction
+- validation
+- orchestration
+
+Local Agent:
+- filesystem
+- terminal
+- git
+- workspace changes
+```

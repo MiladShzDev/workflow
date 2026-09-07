@@ -19,11 +19,11 @@ class GeminiWebProvider(BaseAIProvider):
 
     async def send(
         self,
-        prompt: str,
+        message: str,
         request_id: str,
     ) -> str:
 
         return await super().send(
-            prompt,
+            message,
             request_id,
         )

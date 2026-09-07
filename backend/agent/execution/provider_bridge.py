@@ -76,7 +76,7 @@ class ProviderBridge:
             )
 
             extracted_actions = ActionExtractor.extract(
-                parsed_result["text"]
+                parsed_result
             )
 
             parsed_actions = []
@@ -110,6 +110,15 @@ class ProviderBridge:
                 )
 
             actions = parsed_actions
+
+            if not actions and extracted_actions:
+                actions = [
+                    {
+                        "name": action.name,
+                        "parameters": action.parameters,
+                    }
+                    for action in extracted_actions
+                ]
 
             if not actions:
                 actions = [

@@ -1,5 +1,4 @@
 from agent.providers.core.base_provider import BaseAIProvider
-from agent.response_parser import ResponseParser
 
 
 class ChatGPTWebProvider(BaseAIProvider):
@@ -19,20 +18,12 @@ class ChatGPTWebProvider(BaseAIProvider):
             "ui_design",
         ]
 
-
     async def send(
-        self,
-        prompt: str,
-        request_id: str,
-    ) -> str:
-
-
-        result = await super().send(
-            prompt,
+            self,
+            message: str,
+            request_id: str,
+    ):
+        return await super().send(
+            message,
             request_id,
-        )
-
-
-        return ResponseParser.extract(
-            result
         )

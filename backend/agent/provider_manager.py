@@ -1,17 +1,21 @@
 from typing import Any
 
-from agent.providers.base import AIProvider
+from agent.providers.core.base_provider import BaseAIProvider
 
 
 class ProviderManager:
 
     def __init__(self):
-        self.providers: dict[str, AIProvider] = {}
+        self.providers: dict[str, BaseAIProvider] = {}
 
-    def register(self, provider: AIProvider):
+    def register(
+        self,
+        provider: BaseAIProvider,
+    ):
         self.providers[provider.name] = provider
 
     def list_providers(self):
+
         return [
             {
                 "name": provider.name,
@@ -20,30 +24,51 @@ class ProviderManager:
             for provider in self.providers.values()
         ]
 
-    def get(self, name: str) -> AIProvider | None:
+    def get(
+        self,
+        name: str,
+    ) -> BaseAIProvider | None:
+
         return self.providers.get(name)
 
-    def attach(self, name: str, controller: Any) -> bool:
+    def attach(
+        self,
+        name: str,
+        controller: Any,
+    ) -> bool:
+
         provider = self.get(name)
 
         if provider is None:
             return False
 
         provider.attach(controller)
+
         return True
 
-    def detach(self, name: str) -> bool:
+    def detach(
+        self,
+        name: str,
+    ) -> bool:
+
         provider = self.get(name)
 
         if provider is None:
             return False
 
         provider.detach()
+
         return True
 
-    def get_available_provider(self) -> AIProvider | None:
+    def get_available_provider(
+        self,
+    ) -> BaseAIProvider | None:
+
         for provider in self.providers.values():
-            if provider.status().get("available"):
+
+            if provider.status().get(
+                "available"
+            ):
                 return provider
 
         return None
