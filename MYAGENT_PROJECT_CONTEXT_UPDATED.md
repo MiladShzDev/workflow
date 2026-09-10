@@ -83,6 +83,8 @@ Provider فقط reasoning/planning/coding/research/analysis/decision/response ge
 - Desktop ListTile Material isolation hardening
 - Provider E2E regression پس از آخرین Desktop UI hardening
 - Bounded Multi-Provider Execution Contract
+- Decision/Aggregation Layer پایه
+- Multi-Provider Execution + Decision/Aggregation integration در `ExecutionEngine`
 
 ## Request Lifecycle
 
@@ -315,7 +317,7 @@ Commits:
 
 ```text
 1b317efbb83c4f07c0ddd8b49d55147291d59a3d
-fc97fcadfee000738774241266b3e6951e7d9300
+fc97fcadfee0007387748ce45e3827b1ed92f0a4
 ea712c4d17faecb035f80a8185063b5d68db08ee
 ```
 
@@ -505,7 +507,7 @@ PROVIDER_E2E_OK
 Commit:
 
 ```text
-d192de0d376b9799aef16b0e2de55329fa1fa7d6
+d192de0d376b979a9ef16b0e2de55329fa1fa7d6
 ```
 
 ### ListTile Material isolation
@@ -679,22 +681,113 @@ Validation وضعیت Repository:
 اجرای واقعی unittest در این محیط در دسترس نبود؛ بنابراین نتیجه تست‌ها به‌صورت موفق اعلام نشده است.
 ```
 
+## Decision/Aggregation Layer — 2026-09-10
+
+برای انتخاب deterministic یک نتیجه از خروجی چند Provider، `backend/agent/core/decision_aggregator.py` اضافه شد.
+
+قرارداد فعلی:
+
+- فقط Provider resultهای موفق وارد aggregation می‌شوند.
+- نتیجه canonicalized بر اساس متن response گروه‌بندی می‌شود.
+- بیشترین support به‌عنوان winner انتخاب می‌شود و در tie ترتیب Providerهای ورودی deterministic حفظ می‌شود.
+- `consensus` زمانی true است که حداقل دو Provider همان نتیجه canonicalized را ارائه کرده باشند.
+- فقط actionهای Provider منتخب حفظ می‌شوند و actionهای Providerهای دیگر merge نمی‌شوند.
+- نبودن result معتبر یا نبودن Provider موفق، fail-closed است.
+
+فایل تست:
+
+```text
+backend/tests/test_decision_aggregator.py
+```
+
+پوشش تستی:
+
+- majority result selection
+- حذف Provider failed از aggregation
+- fail-closed در نبود Provider موفق
+- جلوگیری از merge شدن actionها
+- fail-closed برای result structure نامعتبر
+
+Commits:
+
+```text
+25e91eb05c8dc10cc20a7ebd5a9932f3f90664aa
+ e2f002c2db2e9f451d534819e286fcad74518835
+```
+
+## Multi-Provider Execution Integration — 2026-09-10
+
+`MultiProviderExecutor` و `DecisionAggregator` به مسیر اصلی `ExecutionEngine` متصل شدند، بدون حذف مسیر single-provider موجود.
+
+قرارداد integration:
+
+```text
+Provider candidates
+→ MultiProviderExecutor
+→ DecisionAggregator
+→ selected provider result
+→ ActionProtocol.normalize_many_strict
+→ Orchestrator
+→ ActionValidator
+→ ActionExecutor
+→ Workspace
+```
+
+اصول حفظ‌شده:
+
+- مسیر single-provider قبلی و fallback semantics آن حفظ شده است.
+- Multi-Provider فقط به‌صورت strategy صریح وارد execution می‌شود و fan-out ضمنی روی همه Requestها ایجاد نمی‌کند.
+- `request_id` در کل execution حفظ می‌شود.
+- failure یک Provider مانع استفاده از resultهای Providerهای دیگر نیست.
+- فقط result منتخب اجازه ورود به Action Boundary را دارد.
+- هیچ actionی در `MultiProviderExecutor` یا `DecisionAggregator` اجرا نمی‌شود.
+- actionهای چند Provider هرگز merge نمی‌شوند.
+- cancellation با `CancelledError` به RequestWorker منتقل می‌شود.
+
+Validation محلی:
+
+```text
+python -m py_compile \\
+  agent/execution/execution_engine.py \\
+  agent/execution/multi_provider_executor.py \\
+  agent/core/decision_aggregator.py
+
+python -m unittest \\
+  tests/test_multi_provider_executor.py \\
+  tests/test_decision_aggregator.py
+
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.051s
+
+OK
+```
+
+Commit implementation:
+
+```text
+6f73c19445011697750a65f9a55cb290b0ac0fb1
+```
+
+نتیجه: compilation و 9 regression test مرتبط با Multi-Provider و Decision/Aggregation با موفقیت اجرا شدند.
+
 ## وضعیت فعلی Repository — 2026-09-10
 
 - آخرین تغییر UI: `6542359a58532f6798056a3efda41db8e017fe01`
 - Multi-Provider Execution Contract: `77cf9709ad3a876946863dfb648a4ef95212e14a`
-- فایل implementation: `backend/agent/execution/multi_provider_executor.py`
-- فایل regression test: `backend/tests/test_multi_provider_executor.py`
-- Provider execution اکنون contract مستقل، bounded و failure-isolated دارد، اما هنوز به مسیر اصلی `ExecutionEngine` به‌عنوان strategy فعال متصل نشده است.
-- Decision/Aggregation هنوز مرحله بعدی است.
+- Decision/Aggregation Layer: `e2f002c2db2e9f451d534819e286fcad74518835`
+- Multi-Provider Execution Integration: `6f73c19445011697750a65f9a55cb290b0ac0fb1`
+- فایل‌های اصلی: `backend/agent/execution/multi_provider_executor.py`, `backend/agent/core/decision_aggregator.py`, `backend/agent/execution/execution_engine.py`
+- regressionهای مستقیم Multi-Provider و Decision/Aggregation در محیط محلی اجرا شده و 9 تست با موفقیت گذشته‌اند.
+- مسیر اصلی اکنون امکان اجرای Multi-Provider و aggregation را دارد، در حالی که single-provider path قبلی حفظ شده است.
 - آخرین Provider E2E واقعی با `chatgpt_web` موفق بوده و warningهای UI نیز در همان regression مشاهده نشده‌اند.
 
 ## مرحله بعد
 
-1. اجرای regression suite جدید در محیط محلی Backend و ثبت خروجی واقعی.
-2. اتصال `MultiProviderExecutor` به `ExecutionEngine` بدون شکستن single-provider و fallback semantics فعلی.
-3. تعریف envelope پایدار برای per-provider result، action candidate، metadata، latency و failure reason.
-4. سپس پیاده‌سازی Decision/Aggregation با سیاست روشن برای consensus، ranking، partial failure و جلوگیری از duplicate action execution.
+1. اضافه‌کردن integration regression مستقیم برای `ExecutionEngine` با چند Provider fake.
+2. پوشش partial failure، consensus، no-consensus و جلوگیری از duplicate action execution در سطح Engine.
+3. validation cancellation/timeout در Multi-Provider path و بررسی interaction آن با `RequestWorker` semaphore.
+4. سپس اتصال strategy چند Provider به routing/configuration واقعی بدون fan-out ناخواسته روی Requestهای عادی.
 5. حفظ fail-closed Action Boundary و عدم اجرای مستقیم هیچ خروجی LLM.
 
 اصل اجباری همچنان این است که هیچ خروجی LLM مستقیماً اجرا نشود و تمام actionها از `ActionProtocol` و `ActionValidator` عبور کنند.
