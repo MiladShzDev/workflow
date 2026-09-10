@@ -1,4 +1,7 @@
 from datetime import datetime, timezone
+from typing import Any
+
+from agent.storage.request_store import RequestStore
 
 
 class RequestStateManager:
@@ -16,12 +19,13 @@ class RequestStateManager:
         "failed": frozenset(),
     }
 
-    def __init__(self):
-        self.requests = {}
+    def __init__(self, store: RequestStore | None = None):
+        self.store = store or RequestStore()
+        self.requests: dict[str, dict[str, Any]] = self.store.load_all()
 
     def create(self, request_id: str, provider: str, prompt: str):
-        now = datetime.now(timezone.utc).isoformat()
-        self.requests[request_id] = {
+        now = self._now()
+        state = {
             "request_id": request_id,
             "provider": provider,
             "prompt": prompt,
@@ -30,6 +34,8 @@ class RequestStateManager:
             "created_at": now,
             "updated_at": now,
         }
+        self.requests[request_id] = state
+        self.store.save(request_id, state)
 
     def update_status(self, request_id: str, status: str) -> bool:
         state = self.requests.get(request_id)
@@ -44,7 +50,8 @@ class RequestStateManager:
             return False
 
         state["status"] = status
-        state["updated_at"] = datetime.now(timezone.utc).isoformat()
+        state["updated_at"] = self._now()
+        self.store.save(request_id, state)
         return True
 
     def set_response(self, request_id: str, response):
@@ -71,7 +78,13 @@ class RequestStateManager:
 
         if state["status"] not in self.TERMINAL_STATUSES:
             self.update_status(request_id, target_status)
+        else:
+            state["updated_at"] = self._now()
+            self.store.save(request_id, state)
         return True
 
     def get(self, request_id: str):
         return self.requests.get(request_id)
+
+    def _now(self) -> str:
+        return datetime.now(timezone.utc).isoformat()
