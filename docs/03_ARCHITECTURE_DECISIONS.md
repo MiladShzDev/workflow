@@ -1,0 +1,50 @@
+# MYAGENT — Architecture Decision Records
+
+این فایل مرجع تصمیمات معماری الزام‌آور است. تصمیمات جدید باید با وضعیت واقعی Repository و contractها سازگار باشند.
+
+## ADR-001 — Provider بدون Workspace Mutation
+**Status:** Accepted
+
+Provider فقط reasoning/generation/planning انجام می‌دهد و مستقیماً filesystem/workspace را تغییر نمی‌دهد.
+
+**Rationale:** کاهش trust boundary، کنترل امنیت و auditability.
+
+## ADR-002 — Canonical Action Pipeline
+**Status:** Accepted
+
+تمام mutationها از مسیر `Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor` عبور می‌کنند.
+
+**Rationale:** raw model output قابل اعتماد نیست و باید canonicalize و validate شود.
+
+## ADR-003 — ActionExecutor Execution Boundary
+**Status:** Accepted
+
+ActionExecutor مرز نهایی اجرای Action است و ActionRegistry منبع Actionهای مجاز است.
+
+## ADR-004 — Multi-Provider Selection Before Execution
+**Status:** Accepted
+
+Providerها می‌توانند parallel و bounded اجرا شوند، اما Actionهای آن‌ها merge نمی‌شوند؛ فقط winner پس از Decision/Aggregation وارد execution می‌شود.
+
+## ADR-005 — Deterministic Aggregation
+**Status:** Accepted
+
+Selection بر اساس `majority_support_then_input_order` است. Tie بر اساس input order حل می‌شود.
+
+## ADR-006 — RequestWorker Lifecycle Ownership
+**Status:** Accepted
+
+RequestWorker کنترل concurrency، cancellation و timeout execution را بر عهده دارد و terminal lifecycle باید consistent باقی بماند.
+
+## ADR-007 — Fail-Closed at Execution Boundaries
+**Status:** Accepted
+
+Malformed/unauthorized actions و نبود Provider موفق نباید به execution ناامن یا مبهم منجر شود.
+
+## ADR-008 — Documentation as Architecture
+**Status:** Accepted
+
+Architecture، contracts، current phase، validation و history از هم تفکیک می‌شوند. Changelog فقط history است و مرجع تصمیم‌گیری نیست.
+
+## ADR Process
+هر ADR باید شامل Context، Decision، Consequences و Status باشد. تغییر تصمیم پذیرفته‌شده باید ADR جدید یا superseding record داشته باشد؛ تاریخچه قبلی حذف نمی‌شود.
