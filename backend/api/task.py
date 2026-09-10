@@ -50,6 +50,35 @@ async def get_task_status(request_id: str):
     }
 
 
+@router.post("/task/{request_id}/cancel")
+async def cancel_task(request_id: str):
+    result = runner.get_status(request_id)
+
+    if result is None:
+        return {
+            "success": False,
+            "request_id": request_id,
+            "status": "not_found",
+            "message": "Task not found",
+        }
+
+    if result["status"] in {"completed", "failed", "cancelled"}:
+        return {
+            "success": False,
+            "request": result,
+            "message": "Task is already in a terminal state",
+        }
+
+    cancelled = runner.cancel(request_id)
+    updated = runner.get_status(request_id)
+
+    return {
+        "success": cancelled,
+        "request": updated,
+        "message": "Task cancelled" if cancelled else "Task could not be cancelled",
+    }
+
+
 @router.get("/task")
 async def get_task_history():
     tasks = runner.get_history()
