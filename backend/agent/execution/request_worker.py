@@ -1,13 +1,21 @@
 import asyncio
+import os
 
 from agent.execution.execution_engine import ExecutionEngine
 
 
 class RequestWorker:
 
-    def __init__(self, engine: ExecutionEngine):
+    def __init__(self, engine: ExecutionEngine, max_concurrent_requests: int | None = None):
         self.engine = engine
         self._tasks: dict[str, asyncio.Task] = {}
+        configured_limit = max_concurrent_requests
+        if configured_limit is None:
+            configured_limit = int(os.getenv("MYAGENT_MAX_CONCURRENT_REQUESTS", "2"))
+        if configured_limit < 1:
+            raise ValueError("max_concurrent_requests must be at least 1")
+        self.max_concurrent_requests = configured_limit
+        self._semaphore = asyncio.Semaphore(configured_limit)
 
     async def process(
         self,
@@ -18,33 +26,59 @@ class RequestWorker:
         request_manager,
         provider_name: str | None = None,
     ):
-        if request_manager.get(request_id) is None:
+        state = request_manager.get(request_id)
+        if state is None:
             return {"success": False, "status": "failed", "error": "Request not found"}
 
-        if request_manager.get(request_id).get("status") == "cancelled":
-            return {"success": False, "status": "cancelled", "reason": "Request cancelled before execution"}
-
-        request_manager.update_status(request_id, "running")
+        if state.get("status") == "cancelled":
+            return {
+                "success": False,
+                "status": "cancelled",
+                "reason": "Request cancelled before execution",
+            }
 
         try:
-            result = await self.engine.execute(
-                project_id,
-                capability,
-                task,
-                request_id,
-                provider_name=provider_name,
-            )
+            async with self._semaphore:
+                state = request_manager.get(request_id)
+                if state is None:
+                    return {
+                        "success": False,
+                        "status": "failed",
+                        "error": "Request not found",
+                    }
 
-            state = request_manager.get(request_id)
-            if state is not None and state.get("status") == "cancelled":
-                return {
-                    "success": False,
-                    "status": "cancelled",
-                    "reason": "Request cancelled",
-                }
+                if state.get("status") == "cancelled":
+                    return {
+                        "success": False,
+                        "status": "cancelled",
+                        "reason": "Request cancelled before execution",
+                    }
 
-            request_manager.set_response(request_id, result)
-            return result
+                if not request_manager.update_status(request_id, "running"):
+                    return {
+                        "success": False,
+                        "status": "failed",
+                        "error": "Request could not enter running state",
+                    }
+
+                result = await self.engine.execute(
+                    project_id,
+                    capability,
+                    task,
+                    request_id,
+                    provider_name=provider_name,
+                )
+
+                state = request_manager.get(request_id)
+                if state is not None and state.get("status") == "cancelled":
+                    return {
+                        "success": False,
+                        "status": "cancelled",
+                        "reason": "Request cancelled",
+                    }
+
+                request_manager.set_response(request_id, result)
+                return result
         except asyncio.CancelledError:
             request_manager.cancel(request_id, "Request cancelled")
             raise
