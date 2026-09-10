@@ -6,30 +6,8 @@ from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
 from agent.execution.request_worker import RequestWorker
 from agent.context.project_context import ProjectContext
+from agent.core.request_state import RequestStateManager
 
-class _TaskRequestManagerAdapter:
-
-    def __init__(
-        self,
-        result: dict,
-    ):
-        self.result = result
-
-
-    def update_status(
-        self,
-        request_id: str,
-        status: str,
-    ):
-        self.result["status"] = status
-
-
-    def set_response(
-        self,
-        request_id: str,
-        response: dict,
-    ):
-        self.result["data"] = response
 
 class TaskRunner:
 
@@ -39,121 +17,107 @@ class TaskRunner:
         orchestrator: Orchestrator,
         planner: ActionPlanner,
         request_worker: RequestWorker,
-        context,
+        context: ProjectContext,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
         self._planner = planner
         self._request_worker = request_worker
-
         self.context = context
-
+        self.request_manager = RequestStateManager()
 
     async def run(
         self,
         task: str,
         provider_name: str | None = None,
     ) -> dict[str, Any]:
-
         task = task.strip()
 
-        history = self.context.get_context().get(
-            "tasks",
-            []
+        if not task:
+            return {
+                "id": None,
+                "task": "",
+                "status": "failed",
+                "message": "Task cannot be empty",
+                "created_at": datetime.now().isoformat(),
+                "data": {},
+                "actions": [],
+            }
+
+        history = self.context.get_context().get("tasks", [])
+        request_id = str(len(history) + 1)
+        self.request_manager.create(request_id, provider_name or "auto", task)
+
+        submitted = await self._request_worker.submit(
+            request_id=request_id,
+            project_id="default",
+            capability="coding",
+            task=task,
+            request_manager=self.request_manager,
+            provider_name=provider_name,
         )
 
-        result: dict[str, Any] = {
-            "id": len(history) + 1,
+        if not submitted:
+            self.request_manager.update_status(request_id, "failed")
+            return {
+                "id": request_id,
+                "task": task,
+                "status": "failed",
+                "message": "Task could not be queued",
+                "created_at": datetime.now().isoformat(),
+                "data": {},
+                "actions": [],
+            }
+
+        state = self.request_manager.get(request_id) or {}
+
+        return {
+            "id": request_id,
             "task": task,
-            "status": "queued",
-            "message": "Task received by agent",
-            "created_at": datetime.now().isoformat(),
+            "status": state.get("status", "queued"),
+            "message": "Task queued successfully",
+            "created_at": state.get("created_at", datetime.now().isoformat()),
             "data": {},
             "actions": [],
         }
 
+    def get_status(self, request_id: str) -> dict[str, Any] | None:
+        state = self.request_manager.get(request_id)
+        if state is None:
+            return None
 
-        if not task:
-            result["status"] = "failed"
-            result["message"] = "Task cannot be empty"
-            return result
+        response = state.get("response")
+        data = response if isinstance(response, dict) else {}
+        actions = []
+        execution = data.get("execution") if isinstance(data, dict) else None
+        if isinstance(execution, dict):
+            actions = execution.get("actions", [])
 
+        return {
+            "id": request_id,
+            "task": state.get("prompt", ""),
+            "status": state.get("status", "unknown"),
+            "message": self._message_for(state),
+            "created_at": state.get("created_at"),
+            "updated_at": state.get("updated_at"),
+            "data": data,
+            "actions": actions,
+        }
 
-        try:
+    def _message_for(self, state: dict[str, Any]) -> str:
+        status = state.get("status")
+        if status == "queued":
+            return "Task queued successfully"
+        if status == "running":
+            return "Task is running"
+        if status == "completed":
+            return "Task completed successfully"
+        if status == "failed":
+            response = state.get("response")
+            if isinstance(response, dict):
+                return str(response.get("message") or response.get("error") or "Task execution failed")
+            return "Task execution failed"
+        return "Task status unavailable"
 
-            execution = await self._request_worker.process(
-                request_id=str(result["id"]),
-                project_id="default",
-                capability="coding",
-                task=task,
-                request_manager=_TaskRequestManagerAdapter(result),
-                provider_name=provider_name,
-            )
-
-
-            if not isinstance(execution, dict):
-
-                result["status"] = "failed"
-                result["message"] = "Invalid execution result"
-
-                return result
-
-
-            result["data"] = {
-                key: value
-                for key, value in execution.items()
-                if key != "context"
-            }
-
-
-            if execution.get("status") == "completed":
-
-                result["status"] = "completed"
-                result["message"] = (
-                    "Task completed successfully"
-                )
-
-            else:
-
-                result["status"] = "failed"
-                result["message"] = execution.get(
-                    "message",
-                    "Task execution failed",
-                )
-
-
-            execution_data = execution.get(
-                "execution",
-                {}
-            )
-
-
-            if isinstance(
-                execution_data,
-                dict
-            ):
-
-                result["actions"] = execution_data.get(
-                    "actions",
-                    []
-                )
-
-
-            return result
-
-
-        except Exception as exc:
-
-            result["status"] = "failed"
-            result["message"] = str(exc)
-
-            return result
-
-    def get_history(
-        self,
-    ) -> list:
-
-        return self.context.get_context().get(
-            "tasks",
-            [],
-        )
+    def get_history(self) -> list:
+        return self.context.get_context().get("tasks", [])
