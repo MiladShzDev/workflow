@@ -1,11 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class TaskService {
   static const String baseUrl = 'http://127.0.0.1:8765';
+  static const Duration requestTimeout = Duration(seconds: 10);
+  static const Duration pollInterval = Duration(milliseconds: 500);
+  static const Duration pollTimeout = Duration(minutes: 3);
+
   static Future<Map<String, dynamic>?> createTask(String task) async {
     debugPrint('TASK SEND: $task');
+
     try {
       final response = await http
           .post(
@@ -13,18 +20,82 @@ class TaskService {
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'task': task}),
           )
-          .timeout(const Duration(seconds: 180));
+          .timeout(requestTimeout);
+
       debugPrint('TASK HTTP STATUS: ${response.statusCode}');
-      debugPrint('TASK RESPONSE BODY: ${response.body}');
+
       if (response.statusCode != 200) {
         debugPrint('TASK ERROR: HTTP ${response.statusCode}');
         return null;
       }
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      debugPrint('TASK RESPONSE JSON: $data');
-      return data;
+
+      final queued = jsonDecode(response.body) as Map<String, dynamic>;
+      debugPrint('TASK QUEUED: $queued');
+
+      final requestId = queued['id']?.toString();
+      if (requestId == null || requestId.isEmpty) {
+        return queued;
+      }
+
+      return await waitForCompletion(requestId, initial: queued);
     } catch (error) {
       debugPrint('TASK REQUEST ERROR: $error');
+      return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>> waitForCompletion(
+    String requestId, {
+    Map<String, dynamic>? initial,
+  }) async {
+    final deadline = DateTime.now().add(pollTimeout);
+
+    var last = initial ?? <String, dynamic>{
+      'id': requestId,
+      'status': 'queued',
+    };
+
+    while (DateTime.now().isBefore(deadline)) {
+      final status = await getTaskStatus(requestId);
+
+      if (status != null) {
+        last = status;
+        final state = status['status']?.toString();
+        if (state == 'completed' || state == 'failed') {
+          return status;
+        }
+      }
+
+      await Future<void>.delayed(pollInterval);
+    }
+
+    return {
+      ...last,
+      'status': 'failed',
+      'message': 'Task polling timeout',
+    };
+  }
+
+  static Future<Map<String, dynamic>?> getTaskStatus(
+    String requestId,
+  ) async {
+    try {
+      final response = await http
+          .get(Uri.parse('$baseUrl/api/v1/task/$requestId'))
+          .timeout(requestTimeout);
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      final request = payload['request'];
+      if (request is! Map<String, dynamic>) {
+        return null;
+      }
+
+      return request;
+    } catch (_) {
       return null;
     }
   }
@@ -34,9 +105,11 @@ class TaskService {
       final response = await http
           .get(Uri.parse('$baseUrl/api/v1/task'))
           .timeout(const Duration(seconds: 5));
+
       if (response.statusCode != 200) {
         return [];
       }
+
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final tasks = data['tasks'] as List<dynamic>? ?? [];
       return tasks.whereType<Map<String, dynamic>>().toList();
