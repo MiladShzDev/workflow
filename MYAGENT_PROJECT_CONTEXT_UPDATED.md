@@ -39,6 +39,8 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Observability Lifecycle Accuracy & Metrics Semantics
 - E2E Metrics Accuracy برای Requestهای واقعی API
 - Request History / Observability Hardening
+- Desktop Request History Integration
+- Desktop Request History Error/Empty/Pagination Hardening
 
 ## Request Lifecycle
 
@@ -361,9 +363,81 @@ GET /api/v1/task?status=completed&limit=5
 
 نتیجه: مرحله `Request History / Observability Hardening` با موفقیت تکمیل شد و History، filtering و pagination در سطح تست واحد و API واقعی تأیید شدند.
 
+## Desktop Request History Integration — 2026-09-11
+
+Request History از Backend به Desktop متصل شد.
+
+- `desktop/lib/services/task_service.dart` متد `getTasks()` را به `GET /api/v1/task` با `status`, `limit` و `offset` متصل می‌کند.
+- `desktop/lib/screens/task_history_viewer.dart` برای نمایش History واقعی Requestها اضافه شد.
+- History در وضعیت‌های `completed`, `failed`, `cancelled`, `running` و `queued` نمایش داده می‌شود.
+- Refresh و pagination با `offset/limit` پشتیبانی می‌شوند.
+- History از state واقعی Backend مصرف می‌شود و lifecycle را در Desktop تغییر نمی‌دهد.
+- History Viewer از داخل Execution Viewer قابل دسترسی است.
+
+Commits:
+
+```text
+202e6b17ad0ffee81bbecd51d8883165eefe1ea0
+7aa06df742399f3279906d14679454e729c35d7f
+f8968f61dfc20e5a9b0e5819cff89c65f2f2c9b4
+```
+
+Validation:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+```
+
+نتیجه اولیه پس از Integration دو lint از نوع `info` درباره `unnecessary_underscores` داشت.
+
+## Desktop Request History Error/Empty/Pagination Hardening — 2026-09-11
+
+لایه History برای تفکیک failure واقعی از History خالی و مدیریت بهتر pagination سخت‌سازی شد.
+
+- `TaskService` نتیجه History را به قرارداد ساختاریافته‌تری تبدیل کرد تا `success`, `count`, `offset`, `limit` و خطا قابل تشخیص باشند.
+- خطای network/API دیگر به‌عنوان Empty History تفسیر نمی‌شود.
+- `TaskHistoryViewer` دارای Error State و Retry است.
+- Empty State از Error State جدا شده است.
+- pagination بر اساس نتیجه واقعی backend مدیریت می‌شود.
+- نمایش statusهای `running` و `queued` با وضعیت‌های مجزا انجام می‌شود.
+- دو lint `unnecessary_underscores` در `task_history_viewer.dart` اصلاح شدند.
+
+Commits:
+
+```text
+1b317efbb83c4f07c0ddd8b49d55147291d59a3d
+fc97fcadfee0007387748ce45e3827b1ed92f0a4
+ ea712c4d17faecb035f80a8185063b5d68db08ee
+```
+
+Validation نهایی:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+```
+
+نتیجه:
+
+```text
+No issues found! (ran in 1.0s)
+```
+
+API واقعی History نیز با موفقیت پاسخ داده و دو Request موجود را بر اساس `created_at` از جدیدترین به قدیمی‌ترین برگردانده است:
+
+```text
+completed → Local Task
+failed    → Provider Task
+```
+
+نتیجه: مرحله Desktop Request History از نظر سرویس، UI، Error/Empty State، pagination و static analysis با موفقیت تکمیل شد.
+
 ## وضعیت فعلی — 2026-09-11
 
 مسیر Request Lifecycle اکنون دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، API metrics و History hardened است.
+
+در Desktop نیز Request History به API متصل شده و Error/Empty/Pagination hardening آن با `flutter analyze` موفق اعتبارسنجی شده است.
 
 وضعیت Provider Web همچنان وابسته به اتصال واقعی WebView Provider است؛ نبود Provider متصل در E2E اخیر باعث failure کنترل‌شده شد و به‌عنوان خطای محیط اتصال، نه خطای lifecycle یا metrics، ثبت شده است.
 
