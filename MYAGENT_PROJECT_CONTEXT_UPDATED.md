@@ -44,6 +44,8 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Provider Response Contract Validation و Command Normalization
 - Command Execution Security Hardening
 - Provider Execution Integration Validation
+- Provider Action Boundary Fail-Closed Hardening
+- Provider Action Pipeline Regression Validation
 
 ## Request Lifecycle
 
@@ -214,7 +216,7 @@ curl -s http://127.0.0.1:8765/api/v1/metrics/requests
 نتیجه:
 
 ```text
-{"success":true,"metrics":{"total_requests":0,"completed_requests":0,"failed_requests":0,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.0}}
+{\"success\":true,\"metrics\":{\"total_requests\":0,\"completed_requests\":0,\"failed_requests\":0,\"cancelled_requests\":0,\"queued_requests\":0,\"running_requests\":0,\"average_duration_seconds\":0.0}}
 ```
 
 نتیجه اعتبارسنجی: endpoint با موفقیت در دسترس است، پاسخ ساختاری صحیح دارد و collector خالی را بدون خطا snapshot می‌کند.
@@ -287,7 +289,7 @@ OK
 Baseline:
 
 ```text
-{"total_requests":1,"completed_requests":0,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.000695}
+{\"total_requests\":1,\"completed_requests\":0,\"failed_requests\":1,\"cancelled_requests\":0,\"queued_requests\":0,\"running_requests\":0,\"average_duration_seconds\":0.000695}
 ```
 
 یک Main Task واقعی بدون Provider متصل ایجاد شد و به‌درستی با `failed` خاتمه یافت؛ این failure ناشی از نبود Provider متصل بود و correctness metrics را تأیید کرد.
@@ -303,7 +305,7 @@ Request با موفقیت `completed` شد.
 Metrics نهایی:
 
 ```text
-{"total_requests":2,"completed_requests":1,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.0013815}
+{\"total_requests\":2,\"completed_requests\":1,\"failed_requests\":1,\"cancelled_requests\":0,\"queued_requests\":0,\"running_requests\":0,\"average_duration_seconds\":0.0013815}
 ```
 
 نتیجه: افزایش `total_requests`، ثبت failure و ثبت completion مطابق lifecycle واقعی تأیید شد.
@@ -336,9 +338,9 @@ Validation:
 cd /Users/milad/Documents/Develop/myagent/backend
 source .venv/bin/activate
 
-python -m py_compile \
-  agent/core/request_state.py \
-  agent/task_runner.py \
+python -m py_compile \\
+  agent/core/request_state.py \\
+  agent/task_runner.py \\
   api/task.py
 
 python -m unittest tests.test_request_history_hardening -v
@@ -456,7 +458,7 @@ Commits:
 1959f07e8878b01a9597f4e57f162d21f6e2c415
 ```
 
-Validation:
+Validation: 
 
 ```bash
 cd /Users/milad/Documents/Develop/myagent/backend
@@ -570,15 +572,61 @@ OK
 
 نتیجه: مرحله `Provider Execution Integration Validation` با موفقیت تکمیل شد. مسیر Provider → ResponsePipeline/Semantic Layer → ActionProtocol → ActionValidator/ActionExecutor → Workspace و rejection امنیتی command به‌صورت integration test تأیید شدند.
 
+## Provider Action Boundary Fail-Closed Hardening — 2026-09-11
+
+مرز امنیتی Provider → Local Agent برای جلوگیری از عبور silent malformed actionها سخت‌سازی شد.
+
+- `backend/agent/actions/protocol.py` متد `ActionProtocol.normalize_many_strict(values)` اضافه شد.
+- در حالت strict، ورودی غیر-list با `ValueError("Actions must be a list")` رد می‌شود.
+- هر action که قابل normalize نباشد با `ValueError("Invalid action at index {index}")` رد می‌شود؛ action نامعتبر silently حذف نمی‌شود.
+- valid actionها همچنان canonicalize و deduplicate می‌شوند.
+- رفتار legacy `normalize_many()` بدون تغییر باقی مانده تا قراردادهای موجود شکسته نشود.
+- `backend/agent/execution/provider_bridge.py` خروجی `pipeline_result["actions"]` را پیش از تبدیل به action dict از `normalize_many_strict()` عبور می‌دهد.
+- malformed provider response باعث شکست Provider result با `success=False` و `actions=[]` می‌شود و وارد execution pipeline نمی‌شود.
+- این تغییر fail-closed بودن مرز Provider را تثبیت می‌کند و تضمین می‌کند actionهای malformed با حذف بی‌صدا به execution راه پیدا نکنند.
+
+Commits:
+
+```text
+024a530db5f5c2ccd3eec5484c61ded6182cadf3
+9a3b5d2c074b1203935489a560378c9f56f3e3a5
+57ee8fe6653e5a139e1f7eb255bc1876baf2e792
+```
+
+Validation واقعی:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+
+python -m unittest tests.test_action_protocol -v
+python -m unittest tests.test_action_pipeline -v
+python -m unittest tests.test_actions -v
+```
+
+نتیجه:
+
+```text
+test_action_protocol: Ran 7 tests — OK
+test_action_pipeline: Ran 8 tests — OK
+test_actions: Ran 20 tests — OK
+```
+
+مجموعاً 35 تست مربوط به Protocol، Pipeline و Action execution/validation با موفقیت اجرا شدند.
+
+نتیجه: مرحله `Provider Action Boundary Fail-Closed Hardening` با موفقیت تکمیل شد و malformed/non-list provider actions، canonicalization، deduplication، validation و execution boundary به‌صورت regression تست شدند.
+
 ## وضعیت فعلی — 2026-09-11
 
 مسیر Request Lifecycle اکنون دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، API metrics و History hardened است.
 
 در Desktop نیز Request History به API متصل شده و Error/Empty/Pagination hardening آن با `flutter analyze` موفق اعتبارسنجی شده است.
 
-Provider Response Contract با تست اختصاصی پوشش داده شده، command normalization اصلاح شده و مسیر Provider تا Workspace اکنون با integration test واقعی برای action execution و security rejection پوشش داده شده است.
+Provider Response Contract با تست اختصاصی پوشش داده شده، command normalization اصلاح شده و مسیر Provider تا Workspace با integration test واقعی برای action execution و security rejection پوشش داده شده است.
 
 Command Execution علاوه بر allowlist و `shell=False`، نسبت به destructive `find` options و خروج از Workspace در argumentهای filesystem-sensitive نیز سخت‌گیری می‌کند و regressionهای امنیتی آن با ۱۵ تست موفق اعتبارسنجی شده‌اند.
+
+مرز Provider → Local Agent اکنون در برابر malformed action نیز fail-closed است؛ actionهای malformed یا non-list در ProviderBridge قبل از execution رد می‌شوند و silent dropping دیگر در این boundary رخ نمی‌دهد.
 
 وضعیت Provider Web همچنان وابسته به اتصال واقعی WebView Provider است؛ WebView capture برای ChatGPT قبلاً E2E شده، اما E2E کامل Provider-to-Workspace با Provider واقعی هنوز باید با اتصال واقعی Provider اجرا شود.
 
