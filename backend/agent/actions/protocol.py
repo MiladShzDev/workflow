@@ -84,6 +84,30 @@ class ActionProtocol:
         return cls.deduplicate(result)
 
     @classmethod
+    def normalize_many_strict(
+        cls,
+        values: Any,
+    ) -> list[ActionRequest]:
+        """Normalize an executable action list and fail closed on malformed input."""
+
+        if not isinstance(values, list):
+            raise ValueError("Actions must be a list")
+
+        result = []
+
+        for index, value in enumerate(values):
+            action = cls.normalize(value)
+
+            if action is None:
+                raise ValueError(
+                    f"Invalid action at index {index}"
+                )
+
+            result.append(action)
+
+        return cls.deduplicate(result)
+
+    @classmethod
     def deduplicate(
         cls,
         actions: list[ActionRequest],
