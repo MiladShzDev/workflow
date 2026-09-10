@@ -15,6 +15,7 @@ runner = TaskRunner(
     planner=container.action_planner,
     request_worker=container.request_worker,
     context=container.project_context,
+    request_manager=container.request_manager,
 )
 
 
