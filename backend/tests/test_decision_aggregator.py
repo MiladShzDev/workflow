@@ -19,16 +19,36 @@ class DecisionAggregatorTests(unittest.TestCase):
         })
 
         self.assertTrue(result["success"])
+        self.assertEqual(result["contract_version"], 1)
         self.assertEqual(result["selected_provider"], "a")
         self.assertTrue(result["consensus"])
+        self.assertFalse(result["no_consensus"])
         self.assertEqual(result["support"], 2)
         self.assertEqual(result["result"], "Same answer")
+        self.assertEqual(result["selection"]["strategy"], "majority_support_then_input_order")
 
-    def test_failed_provider_is_excluded(self):
+    def test_no_consensus_is_explicit_and_tie_uses_input_order(self):
+        result = self.aggregator.aggregate({
+            "request_id": "request-no-consensus",
+            "results": [
+                {"provider": "first", "success": True, "result": "alpha"},
+                {"provider": "second", "success": True, "result": "beta"},
+            ],
+        })
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["selected_provider"], "first")
+        self.assertFalse(result["consensus"])
+        self.assertTrue(result["no_consensus"])
+        self.assertEqual(result["support"], 1)
+        self.assertEqual(result["successful_provider_count"], 2)
+        self.assertEqual(result["selection"]["no_consensus"], True)
+
+    def test_failed_provider_is_excluded_and_partial_failure_is_explicit(self):
         result = self.aggregator.aggregate({
             "request_id": "request-2",
             "results": [
-                {"provider": "a", "success": False, "result": "Same answer"},
+                {"provider": "a", "success": False, "result": "Same answer", "reason": "timeout"},
                 {"provider": "b", "success": True, "result": "Valid answer"},
             ],
         })
@@ -37,19 +57,25 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["selected_provider"], "b")
         self.assertEqual(result["support"], 1)
         self.assertEqual(result["successful_provider_count"], 1)
+        self.assertEqual(result["failed_provider_count"], 1)
+        self.assertTrue(result["partial_failure"])
+        self.assertEqual(result["failed_providers"], ["a"])
 
     def test_no_successful_provider_fails_closed(self):
         result = self.aggregator.aggregate({
             "request_id": "request-3",
             "results": [
-                {"provider": "a", "success": False, "result": ""},
-                {"provider": "b", "success": False, "result": ""},
+                {"provider": "a", "success": False, "result": "", "reason": "timeout"},
+                {"provider": "b", "success": False, "result": "", "reason": "disconnected"},
             ],
         })
 
         self.assertFalse(result["success"])
+        self.assertEqual(result["contract_version"], 1)
         self.assertIsNone(result["selected_provider"])
         self.assertEqual(result["actions"], [])
+        self.assertEqual(result["provider_count"], 2)
+        self.assertEqual(result["failed_provider_count"], 2)
 
     def test_selected_actions_are_not_merged(self):
         result = self.aggregator.aggregate({
@@ -65,7 +91,7 @@ class DecisionAggregatorTests(unittest.TestCase):
                     "provider": "b",
                     "success": True,
                     "result": "same",
-                    "actions": [{"name": "create_file"}],
+                    "actions": [{"name": "create_file", "parameters": {"path": "other"}}],
                 },
             ],
         })
@@ -75,6 +101,8 @@ class DecisionAggregatorTests(unittest.TestCase):
             [{"name": "create_file"}],
         )
         self.assertEqual(result["support"], 2)
+        self.assertEqual(len(result["candidate_results"]), 2)
+        self.assertEqual(result["candidate_results"][1]["provider"], "b")
 
     def test_invalid_results_fail_closed(self):
         result = self.aggregator.aggregate({
@@ -84,6 +112,7 @@ class DecisionAggregatorTests(unittest.TestCase):
 
         self.assertFalse(result["success"])
         self.assertEqual(result["reason"], "Invalid provider results")
+        self.assertEqual(result["actions"], [])
 
 
 if __name__ == "__main__":
