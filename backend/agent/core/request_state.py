@@ -1,82 +1,77 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class RequestStateManager:
 
-    def __init__(
-        self,
-    ):
+    TERMINAL_STATUSES = frozenset({
+        "completed",
+        "failed",
+    })
+
+    ALLOWED_TRANSITIONS = {
+        "created": frozenset({"queued", "failed"}),
+        "queued": frozenset({"running", "failed"}),
+        "running": frozenset({"completed", "failed"}),
+        "completed": frozenset(),
+        "failed": frozenset(),
+    }
+
+    def __init__(self):
         self.requests = {}
 
-
-    def create(
-        self,
-        request_id: str,
-        provider: str,
-        prompt: str,
-    ):
-
+    def create(self, request_id: str, provider: str, prompt: str):
+        now = datetime.now(timezone.utc).isoformat()
         self.requests[request_id] = {
             "request_id": request_id,
             "provider": provider,
             "prompt": prompt,
             "status": "created",
             "response": None,
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": now,
+            "updated_at": now,
         }
 
+    def update_status(self, request_id: str, status: str) -> bool:
+        state = self.requests.get(request_id)
+        if state is None:
+            return False
 
-    def update_status(
-        self,
-        request_id: str,
-        status: str,
-    ):
+        current = state["status"]
+        if current == status:
+            return True
 
-        if request_id in self.requests:
-            self.requests[request_id]["status"] = status
+        if status not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
+            return False
 
+        state["status"] = status
+        state["updated_at"] = datetime.now(timezone.utc).isoformat()
+        return True
 
-    def set_response(
-        self,
-        request_id: str,
-        response,
-    ):
+    def set_response(self, request_id: str, response):
+        state = self.requests.get(request_id)
+        if state is None:
+            return False
 
-        if request_id not in self.requests:
-            return
-
-        self.requests[request_id]["response"] = response
+        state["response"] = response
 
         if isinstance(response, dict):
             execution_status = response.get("status")
-
             if execution_status == "completed":
-                self.requests[request_id]["status"] = "completed"
-                return
+                target_status = "completed"
+            elif execution_status in {"failed", "no_provider_available"}:
+                target_status = "failed"
+            elif response.get("success") is True:
+                target_status = "completed"
+            elif response.get("success") is False:
+                target_status = "failed"
+            else:
+                target_status = "completed"
+        else:
+            target_status = "completed"
 
-            if execution_status in {
-                "failed",
-                "no_provider_available",
-            }:
-                self.requests[request_id]["status"] = "failed"
-                return
+        if state["status"] not in self.TERMINAL_STATUSES:
+            self.update_status(request_id, target_status)
+        return True
 
-            if response.get("success") is True:
-                self.requests[request_id]["status"] = "completed"
-                return
-
-            if response.get("success") is False:
-                self.requests[request_id]["status"] = "failed"
-                return
-
-        self.requests[request_id]["status"] = "completed"
-
-
-    def get(
-        self,
-        request_id: str,
-    ):
-
-        return self.requests.get(
-            request_id
-        )
+    def get(self, request_id: str):
+        return self.requests.get(request_id)
