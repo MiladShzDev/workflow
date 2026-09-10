@@ -34,6 +34,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Desktop Main Task Cancellation UI
 - Request Observability / Metrics پایه
 - Request Observability Metrics API
+- Metrics API Validation پایه
 
 ## Request Lifecycle
 
@@ -196,19 +197,24 @@ Commits این مرحله:
 ce5a36fadd78fc30d1f68f93fe0d4f4dd6575755
 ```
 
-Validation موردنیاز روی محیط محلی:
+## Metrics API Validation — 2026-09-10
+
+Endpoint متریک‌ها روی Backend در حال اجرا به‌صورت مستقیم اعتبارسنجی شد.
+
+دستور اجراشده:
 
 ```bash
 cd /Users/milad/Documents/Develop/myagent/backend
-source .venv/bin/activate
-python -m py_compile api/metrics.py main.py
+curl -s http://127.0.0.1:8765/api/v1/metrics/requests
 ```
 
-پس از اجرای Backend، endpoint زیر باید پاسخ `success=true` و snapshot متریک‌ها را برگرداند:
+نتیجه:
 
 ```text
-GET http://127.0.0.1:8765/api/v1/metrics/requests
+{"success":true,"metrics":{"total_requests":0,"completed_requests":0,"failed_requests":0,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.0}}
 ```
+
+نتیجه اعتبارسنجی: endpoint با موفقیت در دسترس است، پاسخ ساختاری صحیح دارد و collector خالی را بدون خطا snapshot می‌کند.
 
 ## E2Eهای ثبت‌شده
 
@@ -246,6 +252,13 @@ Stress timeout: OK
 Stress cancellation: OK
 ```
 
+Metrics API validation:
+
+```text
+GET /api/v1/metrics/requests
+success=true
+```
+
 ## وضعیت فعلی
 
 Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics پایه و API read-only برای metrics است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
@@ -277,7 +290,7 @@ Flutter Desktop
 ## مرحله بعدی
 
 ```text
-Metrics API Validation & Desktop Observability Surface
+Desktop Observability Surface
 ```
 
 ## محیط اجرا
