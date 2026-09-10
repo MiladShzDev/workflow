@@ -55,6 +55,8 @@ class DecisionAggregator:
             "result": winner.get("result", ""),
             "actions": list(winner.get("actions", [])),
             "metadata": winner.get("metadata", {}),
+            "raw": winner.get("raw"),
+            "semantic": winner.get("semantic"),
             "providers": [
                 item.get("provider")
                 for item in successful
