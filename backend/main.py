@@ -3,10 +3,11 @@ from datetime import datetime
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from api.events import router as events_router
+from api.metrics import router as metrics_router
+from api.providers import router as providers_router
 from api.task import router as task_router
 from api.workspace import router as workspace_router
-from api.providers import router as providers_router
-from api.events import router as events_router
 
 app = FastAPI(
     title="MyAgent",
@@ -43,3 +44,4 @@ app.include_router(task_router)
 app.include_router(workspace_router)
 app.include_router(providers_router)
 app.include_router(events_router)
+app.include_router(metrics_router)
