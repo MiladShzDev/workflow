@@ -158,15 +158,20 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 : Column(
                     children: [
                       Expanded(child: currentView!),
-                      _RequestLifecyclePanel(
-                        provider: currentProvider,
-                        controller: promptController,
-                        status: requestStatus,
-                        requestId: requestId,
-                        response: requestResponse,
-                        error: requestError,
-                        sending: sending,
-                        onSend: runPrompt,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 320),
+                        child: SingleChildScrollView(
+                          child: _RequestLifecyclePanel(
+                            provider: currentProvider,
+                            controller: promptController,
+                            status: requestStatus,
+                            requestId: requestId,
+                            response: requestResponse,
+                            error: requestError,
+                            sending: sending,
+                            onSend: runPrompt,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -197,6 +202,21 @@ class _RequestLifecyclePanel extends StatelessWidget {
     required this.sending,
     required this.onSend,
   });
+
+  Widget _scrollableText(String value) {
+    return Container(
+      constraints: const BoxConstraints(maxHeight: 140),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF18181B),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFF2A2A2E)),
+      ),
+      child: SingleChildScrollView(
+        child: SelectableText(value),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -271,10 +291,7 @@ class _RequestLifecyclePanel extends StatelessWidget {
           ),
           if (error != null) ...[
             const SizedBox(height: 8),
-            Text(
-              error!,
-              style: const TextStyle(color: Colors.redAccent),
-            ),
+            _scrollableText(error!),
           ],
           if (response.isNotEmpty && status == 'completed') ...[
             const SizedBox(height: 8),
@@ -283,7 +300,7 @@ class _RequestLifecyclePanel extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            SelectableText(response),
+            _scrollableText(response),
           ],
         ],
       ),
