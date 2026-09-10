@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/metrics_service.dart';
+import 'task_history_viewer.dart';
 
 class TaskExecutionViewer extends StatefulWidget {
   final Map<String, dynamic>? task;
@@ -61,13 +62,31 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'TASK EXECUTION',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'TASK EXECUTION',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const TaskHistoryViewer(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.history_rounded),
+                tooltip: 'Task history',
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Text(
