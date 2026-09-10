@@ -241,6 +241,71 @@ class ExecutionEngine:
             )
 
         if not actions:
+            semantic = execution_result.get(
+                "semantic"
+            )
+
+            explanation_only = (
+                isinstance(semantic, dict)
+                and semantic.get(
+                    "requires_execution"
+                ) is False
+            )
+
+            if explanation_only:
+                execution = {
+                    "success": True,
+                    "provider": provider,
+                    "result": self._json_safe(
+                        execution_result.get(
+                            "result",
+                            "",
+                        )
+                    ),
+                    "actions": [],
+                    "metadata": self._json_safe(
+                        execution_result.get(
+                            "metadata",
+                            {},
+                        )
+                    ),
+                    "raw": self._json_safe(
+                        execution_result.get(
+                            "raw"
+                        )
+                    ),
+                    "semantic": self._json_safe(
+                        semantic
+                    ),
+                }
+
+                context.update_task(
+                    task_index,
+                    "completed",
+                    completion_message,
+                    execution,
+                    [],
+                )
+
+                await event_manager.publish(
+                    {
+                        "type": "execution_result_ready",
+                        "request_id": request_id,
+                        "provider": provider,
+                        "result": execution,
+                    }
+                )
+
+                return {
+                    "project": project_id,
+                    "task": task,
+                    "provider": provider,
+                    "status": "completed",
+                    "route": route,
+                    "execution": execution,
+                    "context": context.get_context(),
+                }
+
             execution = {
                 "success": False,
                 "provider": provider,
@@ -259,9 +324,7 @@ class ExecutionEngine:
                     )
                 ),
                 "semantic": self._json_safe(
-                    execution_result.get(
-                        "semantic"
-                    )
+                    semantic
                 ),
             }
 
