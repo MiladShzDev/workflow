@@ -6,9 +6,17 @@ from agent.execution.execution_engine import ExecutionEngine
 
 class RequestWorker:
 
-    def __init__(self, engine: ExecutionEngine, max_concurrent_requests: int | None = None):
+    DEFAULT_TIMEOUT_SECONDS = 180.0
+
+    def __init__(
+        self,
+        engine: ExecutionEngine,
+        max_concurrent_requests: int | None = None,
+        timeout_seconds: float | None = None,
+    ):
         self.engine = engine
         self._tasks: dict[str, asyncio.Task] = {}
+
         configured_limit = max_concurrent_requests
         if configured_limit is None:
             configured_limit = int(os.getenv("MYAGENT_MAX_CONCURRENT_REQUESTS", "2"))
@@ -16,6 +24,18 @@ class RequestWorker:
             raise ValueError("max_concurrent_requests must be at least 1")
         self.max_concurrent_requests = configured_limit
         self._semaphore = asyncio.Semaphore(configured_limit)
+
+        configured_timeout = timeout_seconds
+        if configured_timeout is None:
+            configured_timeout = float(
+                os.getenv(
+                    "MYAGENT_REQUEST_TIMEOUT_SECONDS",
+                    str(self.DEFAULT_TIMEOUT_SECONDS),
+                )
+            )
+        if configured_timeout <= 0:
+            raise ValueError("timeout_seconds must be greater than 0")
+        self.timeout_seconds = configured_timeout
 
     async def process(
         self,
@@ -61,12 +81,15 @@ class RequestWorker:
                         "error": "Request could not enter running state",
                     }
 
-                result = await self.engine.execute(
-                    project_id,
-                    capability,
-                    task,
-                    request_id,
-                    provider_name=provider_name,
+                result = await asyncio.wait_for(
+                    self.engine.execute(
+                        project_id,
+                        capability,
+                        task,
+                        request_id,
+                        provider_name=provider_name,
+                    ),
+                    timeout=self.timeout_seconds,
                 )
 
                 state = request_manager.get(request_id)
@@ -79,6 +102,15 @@ class RequestWorker:
 
                 request_manager.set_response(request_id, result)
                 return result
+        except asyncio.TimeoutError:
+            result = {
+                "success": False,
+                "status": "failed",
+                "reason": "Request execution timed out",
+                "timeout_seconds": self.timeout_seconds,
+            }
+            request_manager.set_response(request_id, result)
+            return result
         except asyncio.CancelledError:
             request_manager.cancel(request_id, "Request cancelled")
             raise
