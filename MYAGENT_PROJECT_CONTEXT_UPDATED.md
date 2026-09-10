@@ -29,6 +29,8 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Async `RequestWorker`
 - Status Polling برای Main Task و Provider API
 - Explicit Request Cancellation
+- RequestWorker Concurrency Control
+- Request Execution Timeout Policy
 
 ## Request Lifecycle
 
@@ -44,23 +46,33 @@ created → queued → running → completed
 
 ## RequestWorker Concurrency Control — 2026-09-10
 
-`backend/agent/execution/request_worker.py` اکنون اجرای همزمان Requestها را با `asyncio.Semaphore` محدود می‌کند.
+`backend/agent/execution/request_worker.py` اجرای همزمان Requestها را با `asyncio.Semaphore` محدود می‌کند.
 
 - سقف پیش‌فرض اجرای همزمان: `2`
-- مقدار سقف از متغیر محیطی `MYAGENT_MAX_CONCURRENT_REQUESTS` قابل تنظیم است.
+- مقدار سقف از `MYAGENT_MAX_CONCURRENT_REQUESTS` قابل تنظیم است.
 - مقدار کمتر از `1` با `ValueError` رد می‌شود.
-- Request تا زمان دریافت semaphore در وضعیت `queued` باقی می‌ماند و فقط پس از دریافت ظرفیت وارد `running` می‌شود.
-- Cancellation برای Request منتظر semaphore نیز معتبر است و با لغو `asyncio.Task` از اجرای آن جلوگیری می‌شود.
+- Request تا دریافت semaphore در `queued` باقی می‌ماند و فقط پس از دریافت ظرفیت وارد `running` می‌شود.
+- Cancellation برای Request منتظر semaphore نیز معتبر است.
 - بعد از پایان execution ظرفیت semaphore آزاد می‌شود.
-- یک `RequestWorker` مشترک در `AgentContainer` همچنان نقطه کنترل concurrency برای Main Task و Provider API است.
+- یک `RequestWorker` مشترک در `AgentContainer` نقطه کنترل concurrency برای Main Task و Provider API است.
 
-این طراحی از ایجاد اجرای نامحدود Provider/Local Task جلوگیری می‌کند و semantics وضعیت `queued` را با ظرفیت واقعی Worker هم‌راستا نگه می‌دارد.
+## Request Execution Timeout Policy — 2026-09-10
+
+`RequestWorker` اکنون برای کل اجرای `ExecutionEngine` محدودیت زمانی دارد و timeout با `asyncio.wait_for` اعمال می‌شود.
+
+- timeout پیش‌فرض: `180` ثانیه.
+- مقدار timeout از `MYAGENT_REQUEST_TIMEOUT_SECONDS` قابل تنظیم است.
+- مقدار timeout کمتر یا مساوی صفر با `ValueError` رد می‌شود.
+- timeout شامل زمان واقعی اجرای `ExecutionEngine` پس از ورود Request به `running` است و انتظار برای semaphore را شامل نمی‌شود.
+- در timeout، coroutine اجرای Engine لغو می‌شود و Request به وضعیت terminal `failed` منتقل می‌شود.
+- پاسخ timeout شامل `status=failed`، دلیل `Request execution timed out` و مقدار `timeout_seconds` است.
+- semantics موجود Cancellation حفظ شده و `CancelledError` همچنان مسیر مستقل cancellation را طی می‌کند.
+- semaphore در همه مسیرها با context manager آزاد می‌شود و timeout باعث اشغال دائمی ظرفیت Worker نمی‌شود.
 
 Commit این مرحله:
 
 ```text
-a60c7c197800ec8d3ea33381af98537cf5d0eb02
- a4271cc0c707c4ec86fe2bdd44ba321c1877f8de
+c6ff4fca8db50420fbd688e8548a26d7f06cb29f
 ```
 
 ## E2Eهای ثبت‌شده
@@ -80,7 +92,7 @@ queued → completed
 
 ## وضعیت فعلی
 
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation و concurrency limit است:
+Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit و timeout policy است:
 
 ```text
 FastAPI
@@ -89,7 +101,8 @@ Shared RequestStateManager ↔ RequestStore
   ↓
 Shared RequestWorker
   ├── asyncio.Semaphore(max=2)
-  └── asyncio.Task per request
+  ├── asyncio.Task per request
+  └── asyncio.wait_for(timeout=180s)
   ↓
 Agent Core
   ↓
@@ -99,8 +112,6 @@ Provider WebView / Local Agent
 ## مرحله بعدی
 
 ```text
-Timeout Policy و Resource Limits
-        ↓
 Desktop Main Task Cancellation UI
         ↓
 Request Observability / Metrics
