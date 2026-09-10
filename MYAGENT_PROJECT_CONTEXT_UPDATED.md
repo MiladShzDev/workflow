@@ -253,6 +253,26 @@ No issues found! (ran in 0.9s)
 
 ---
 
+# 2026-09-10 — اصلاح Provider Explanation-Only در ExecutionEngine
+
+در اعتبارسنجی E2E مسیر اصلی مشخص شد که پاسخ موفق Provider با `actions=[]` به‌اشتباه failure می‌شد، حتی زمانی که Semantic Layer پاسخ را `explanation_only` و `requires_execution=False` تشخیص داده بود.
+
+اصلاح در `backend/agent/execution/execution_engine.py` انجام شد:
+
+- وقتی Provider پاسخ موفقی دارد و Semantic نتیجه `requires_execution=False` است، نبود Action به معنی failure نیست.
+- پاسخ reasoning/explanation بدون عملیات Workspace به‌صورت `completed` ثبت می‌شود.
+- `execution.result`, `semantic`, `raw` و `metadata` همچنان در نتیجه حفظ می‌شوند.
+- فقط پاسخ‌هایی که Action لازم دارند ولی Action معتبر استخراج نشده است، همچنان failure می‌شوند.
+- هیچ bypassای برای `ActionValidator` یا اجرای Workspace ایجاد نشده است.
+
+Commit کد:
+
+```text
+96bcc87339706ec1bca442268c08b4653e860c0e
+```
+
+---
+
 ## محیط اجرای پروژه
 
 Backend:
@@ -295,16 +315,16 @@ Workspace تست:
 
 ## نقطه فعلی توسعه
 
-Regression مربوط به `WebViewBridgeService` و lint مربوط به `ProviderPanel` اصلاح و commit شده‌اند و `flutter analyze` بدون issue است.
+Regression مربوط به `WebViewBridgeService` و lint مربوط به `ProviderPanel` اصلاح شده و `flutter analyze` بدون issue است. همچنین Provider explanation-only در `ExecutionEngine` اصلاح شده است تا پاسخ‌هایی که نیاز به اجرای Action ندارند، پس از Capture موفق، `completed` شوند.
 
-مرحله بعدی طبق معماری پروژه، اعتبارسنجی واقعی مسیر کامل زیر است و پس از آن باید lifecycle به جریان اصلی Task/Agent UI متصل شود؛ بدون ایجاد polling یا منطق موازی و تکراری جدید:
+اکنون باید همان E2E اصلی دوباره اجرا شود:
 
 ```text
 Flutter UI
  ↓
-POST /api/v1/providers/{provider}/send
+POST /api/v1/providers/{provider}/send یا POST /api/v1/task
  ↓
-request_id
+request_id / Task
  ↓
 queued → running
  ↓
@@ -314,7 +334,11 @@ Provider WebView
  ↓
 Response Capture
  ↓
+Semantic Response
+ ↓
 completed / failed
  ↓
 Flutter UI
 ```
+
+در صورت موفقیت این مسیر، مرحله بعد اتصال lifecycle به جریان اصلی Task/Agent UI خواهد بود؛ بدون ایجاد polling یا منطق موازی و تکراری جدید.
