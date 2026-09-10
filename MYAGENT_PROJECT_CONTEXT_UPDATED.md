@@ -79,6 +79,8 @@ Provider فقط reasoning/planning/coding/research/analysis/decision/response ge
 - Provider Action Pipeline Regression Validation
 - Semantic file-content extraction hardening
 - Real Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → Workspace E2E
+- Desktop UI lifecycle overflow hardening
+- Desktop ListTile Material isolation hardening
 
 ## Request Lifecycle
 
@@ -402,7 +404,7 @@ Commits:
 
 ```text
 024a530db5f5c2ccd3eec5484c61ded6182cadf3
-9a3b5d2c074b1203935489a560378c9f56e3a5
+9a3b5d2c074b1203935489a560378c9f56f3e3a5
 57ee8fe6653e5a139e1f7eb255bc1876baf2e792
 ```
 
@@ -505,31 +507,133 @@ User
 
 این مرحله همچنین نشان داد که Provider Web response capture در Claude با موفقیت پاسخ را دریافت و پایدار می‌کند و Local Agent عملیات فایل را انجام می‌دهد.
 
+## Desktop UI Hardening — 2026-09-10
+
+### Lifecycle panel overflow
+
+در `desktop/lib/screens/provider_panel.dart` یک `RenderFlex overflowed by 44589 pixels on the bottom` مشاهده شد. علت، رشد نامحدود متن response/error در `_RequestLifecyclePanel` داخل `Column` بود.
+
+اصلاح:
+
+- lifecycle panel با `ConstrainedBox(maxHeight: 320)` محدود شد.
+- متن‌های طولانی با `SingleChildScrollView` و سقف `140px` نمایش داده می‌شوند.
+- این تغییر فقط layout Desktop را سخت‌سازی کرد و lifecycle/backend contract را تغییر نداد.
+
+Commit:
+
+```text
+d192de0d376b9799aef16b0e2de55329fa1fa7d6
+```
+
+### ListTile Material isolation
+
+Flutter runtime warning زیر مشاهده شد:
+
+```text
+ListTile background color or ink splashes may be invisible.
+```
+
+ابتدا `ListTile`های موجود در `task_execution_viewer.dart` و `task_history_viewer.dart` با `Material(color: Colors.transparent)` ایزوله شدند.
+
+Commits:
+
+```text
+9159cc65442bb3f7d16b2c09a44be84fbd3d0416
+a1eb3211d20b8e437b065136fb324ffe5bfb3e658
+```
+
+در بررسی runtime مشخص شد warning باقی‌مانده از `desktop/lib/screens/workspace_explorer.dart` می‌آید؛ `ListTile` داخل `Container` رنگ‌دار قرار داشت و Material محلی نداشت.
+
+اصلاح نهایی:
+
+- `WorkspaceExplorer` برای هر `ListTile` از `Material(color: Colors.transparent)` استفاده می‌کند.
+- رفتار `onTap`، خواندن فایل و `onFileOpen` بدون تغییر حفظ شده است.
+
+Commit:
+
+```text
+6542359a58532f6798056a3efda41db8e017fe01
+```
+
+## Validation نهایی فعلی Desktop — 2026-09-10
+
+پس از commit `6542359a58532f6798056a3efda41db8e017fe01` کاربر روی macOS اجرای واقعی را انجام داد:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+```
+
+نتیجه:
+
+```text
+No issues found! (ran in 1.1s)
+```
+
+سپس:
+
+```text
+flutter run -d macos
+```
+
+نتیجه واقعی:
+
+```text
+✓ Built build/macos/Build/Products/Debug/desktop.app
+Syncing files to device macOS... 39ms
+```
+
+هر پنج WebView provider نیز initialize/start شدند:
+
+```text
+https://chat.openai.com
+https://claude.ai
+https://gemini.google.com
+https://copilot.microsoft.com
+https://www.perplexity.ai
+```
+
+در خروجی ارائه‌شده پس از این fix:
+
+- `RenderFlex overflowed by 44589 pixels` مشاهده نشد.
+- `ListTile background color or ink splashes may be invisible` مشاهده نشد.
+- WebViewهای Provider بدون crash اولیه load شدند.
+- `Failed to foreground app; open returned 1` توسط macOS در شروع اجرا گزارش شد، اما application build و device sync با موفقیت انجام شد.
+
+نکته: این validation فقط startup/runtime UI را پوشش می‌دهد. E2E واقعی Provider پس از commit `6542359a...` در همین اجرای ارائه‌شده مجدداً انجام نشده است؛ بنابراین E2E قبلی همچنان معتبر است، اما به‌عنوان regression بعد از آخرین UI fix هنوز ثبت نمی‌شود.
+
 ## وضعیت فعلی — 2026-09-10
 
 مسیر اصلی Request Lifecycle دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، Metrics API و History hardened است.
 
-Desktop دارای Request cancellation، metrics surface و Request History با Error/Empty/Pagination hardening است.
+Desktop دارای Request cancellation، metrics surface، Request History با Error/Empty/Pagination hardening و UI hardening برای overflow و Material/ListTile warning است.
 
 Provider Response Contract، command normalization، command security و Provider action boundary به‌صورت regression/integration تست شده‌اند.
 
 Semantic file-content preservation اکنون در `ActionMapper` و `IntentConverter` پوشش داده شده و تست واحد آن موفق است.
 
-مهم‌تر از همه، E2E واقعی Provider Web تا Workspace با `claude_web` و فایل واقعی `e2e_provider_test.txt` با محتوای دقیق `PROVIDER_E2E_OK` موفق شده است.
+E2E واقعی Provider Web تا Workspace با `claude_web` و فایل واقعی `e2e_provider_test.txt` با محتوای دقیق `PROVIDER_E2E_OK` موفق شده است؛ این E2E قبل از آخرین fix `WorkspaceExplorer` اجرا شده و باید یک بار دیگر به‌عنوان regression اجرا شود.
 
-یک issue مستقل UI نیز در اجرای اخیر مشاهده شد:
+## Commitهای آخرین مرحله UI
 
 ```text
-ListTile background color or ink splashes may be invisible.
-RenderFlex overflowed by 44589 pixels on the bottom.
+d192de0d376b9799aef16b0e2de55329fa1fa7d6  fix provider lifecycle panel overflow
+9159cc65442bb3f7d16b2c09a44be84fbd3d0416  harden task execution ListTile Material
+1eb3211d20b8e437b065136fb324ffe5bfb3e658  harden task history ListTile Material
+6542359a58532f6798056a3efda41db8e017fe01  fix workspace ListTile Material isolation
 ```
 
-این issue مانع موفقیت E2E backend/provider نشد، اما باید به‌صورت مرحله مستقل در Desktop UI بررسی و اصلاح شود.
+## وضعیت فعلی Repository
+
+- آخرین تغییر کد ثبت‌شده: `6542359a58532f6798056a3efda41db8e017fe01`
+- آخرین validation ارائه‌شده: `flutter analyze` موفق و `flutter run -d macos` موفق تا مرحله build/sync
+- warningهای UI و overflow در اجرای ارائه‌شده پس از fix مشاهده نشدند.
+- E2E regression بعد از آخرین UI commit هنوز انجام نشده است.
 
 ## مرحله بعد
 
-1. اصلاح مستقل Desktop UI overflow و warningهای `ListTile` بدون تغییر در lifecycle/backend contracts.
-2. اجرای regression suite مرتبط Backend پس از UI fix.
+1. اجرای مجدد E2E واقعی `claude_web` بعد از commit `6542359a58532f6798056a3efda41db8e017fe01` و تأیید دوباره ایجاد/محتوای فایل Workspace.
+2. اجرای regression suite متناسب Backend در صورت تغییرات بعدی integration.
 3. گسترش E2E واقعی از `claude_web` به سایر Providerهای Web در صورت آماده بودن session/login و selectors پایدار.
 4. بررسی دقیق persistence response/action برای Requestهای موفق Provider و failure handling.
 5. سپس hardening بیشتر برای multi-provider execution و aggregation/decision layer.
