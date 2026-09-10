@@ -35,6 +35,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Request Observability / Metrics پایه
 - Request Observability Metrics API
 - Metrics API Validation پایه
+- Desktop Request Metrics Surface
 
 ## Request Lifecycle
 
@@ -216,6 +217,30 @@ curl -s http://127.0.0.1:8765/api/v1/metrics/requests
 
 نتیجه اعتبارسنجی: endpoint با موفقیت در دسترس است، پاسخ ساختاری صحیح دارد و collector خالی را بدون خطا snapshot می‌کند.
 
+## Desktop Observability Surface — 2026-09-10
+
+سطح مشاهده‌پذیری متریک‌های Request به Desktop متصل شد.
+
+- `desktop/lib/services/metrics_service.dart` به endpoint رسمی `GET /api/v1/metrics/requests` متصل شد.
+- `desktop/lib/screens/task_execution_viewer.dart` به‌صورت read-only متریک‌های lifecycle را در کنار جزئیات execution نمایش می‌دهد.
+- متریک‌های نمایش‌داده‌شده شامل Total، Completed، Failed، Cancelled، Running و Average duration هستند.
+- Refresh متریک‌ها از همان execution viewer انجام می‌شود و state Backend تغییر نمی‌کند.
+- `TaskExecutionViewer` هنگام نبودن task از دسترسی ناامن به `task!` جلوگیری می‌کند و از `task` یا `execution` به‌صورت ایمن source می‌گیرد.
+
+Commits این مرحله:
+
+```text
+36f9c24d16759693aa2c49a7965c561e60957544
+b625199913490dabcbaf82d2bf079444ba16df7c
+```
+
+Validation موردنیاز محلی:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+```
+
 ## E2Eهای ثبت‌شده
 
 ChatGPT WebView:
@@ -261,7 +286,7 @@ success=true
 
 ## وضعیت فعلی
 
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics پایه و API read-only برای metrics است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
+Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics پایه و API read-only برای metrics است و Desktop نیز کنترل cancellation و مشاهده متریک‌های Request را در execution viewer دارد:
 
 ```text
 FastAPI
@@ -284,13 +309,14 @@ Provider WebView / Local Agent
 Flutter Desktop
   ├── queueTask()
   ├── waitForCompletion()
-  └── cancelTask()
+  ├── cancelTask()
+  └── TaskExecutionViewer → Request Metrics
 ```
 
 ## مرحله بعدی
 
 ```text
-Desktop Observability Surface
+Observability Lifecycle Accuracy & Metrics Semantics
 ```
 
 ## محیط اجرا
