@@ -33,6 +33,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Request Execution Timeout Policy
 - Desktop Main Task Cancellation UI
 - Request Observability / Metrics پایه
+- Request Observability Metrics API
 
 ## Request Lifecycle
 
@@ -177,6 +178,38 @@ Cancellation هم برای Request در حال اجرا و هم برای Request
 
 نتیجه: مرحله `End-to-End Stress Validation` برای مسیرهای اصلی concurrency، timeout و cancellation با موفقیت تکمیل شد.
 
+## Request Observability Integration / Metrics API — 2026-09-10
+
+متریک‌های lifecycle از collector داخلی به API رسمی FastAPI متصل شدند.
+
+- فایل `backend/api/metrics.py` اضافه شد.
+- endpoint `GET /api/v1/metrics/requests` یک snapshot از `request_metrics` مشترک process را برمی‌گرداند.
+- پاسخ API شامل `success=true` و شیء `metrics` است.
+- این API فقط read-only است و state یا lifecycle Requestها را تغییر نمی‌دهد.
+- Router جدید در `backend/main.py` ثبت شد.
+- API مستقیماً از collector موجود استفاده می‌کند و collector یا Worker جدیدی ایجاد نمی‌کند.
+
+Commits این مرحله:
+
+```text
+721647546e183a20f8ecf7b13702af82b19f337b
+ce5a36fadd78fc30d1f68f93fe0d4f4dd6575755
+```
+
+Validation موردنیاز روی محیط محلی:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+python -m py_compile api/metrics.py main.py
+```
+
+پس از اجرای Backend، endpoint زیر باید پاسخ `success=true` و snapshot متریک‌ها را برگرداند:
+
+```text
+GET http://127.0.0.1:8765/api/v1/metrics/requests
+```
+
 ## E2Eهای ثبت‌شده
 
 ChatGPT WebView:
@@ -215,11 +248,14 @@ Stress cancellation: OK
 
 ## وضعیت فعلی
 
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics پایه و اعتبارسنجی Stress برای مسیرهای اصلی lifecycle است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
+Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics پایه و API read-only برای metrics است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
 
 ```text
 FastAPI
-  ↓
+  ├── /api/v1/task
+  ├── /api/v1/providers
+  └── /api/v1/metrics/requests
+       ↓
 Shared RequestStateManager ↔ RequestStore
   ↓
 Shared RequestWorker
@@ -241,7 +277,7 @@ Flutter Desktop
 ## مرحله بعدی
 
 ```text
-Request Observability Integration / Metrics API
+Metrics API Validation & Desktop Observability Surface
 ```
 
 ## محیط اجرا
