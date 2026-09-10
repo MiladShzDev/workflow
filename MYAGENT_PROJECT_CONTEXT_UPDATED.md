@@ -42,6 +42,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Desktop Request History Integration
 - Desktop Request History Error/Empty/Pagination Hardening
 - Provider Response Contract Validation و Command Normalization
+- Command Execution Security Hardening
 
 ## Request Lifecycle
 
@@ -492,6 +493,46 @@ OK
 
 نتیجه: قرارداد Provider Response و مسیر normalization دستورات با موفقیت اعتبارسنجی شد و shell prompt اضافی دیگر وارد `ActionRequest.command` نمی‌شود.
 
+## Command Execution Security Hardening — 2026-09-11
+
+مسیر اجرای command برای رعایت کامل‌تر Workspace Boundary و جلوگیری از commandهای destructive سخت‌سازی شد.
+
+- `backend/agent/command_executor.py` گزینه‌های destructive مربوط به `find` شامل `-delete`, `-ok` و `-okdir` را مسدود می‌کند و `-exec`/`-execdir` همچنان blocked هستند.
+- اعتبارسنجی argumentهای command از allowlist خود command جدا شده و Workspace Boundary را در runtime بررسی می‌کند.
+- مسیرهای absolute و parent traversal که از Workspace خارج می‌شوند reject می‌شوند.
+- symlink escape نیز با resolve کردن مسیر واقعی reject می‌شود.
+- `ActionValidator` اکنون argumentهای command را با Workspace فعال validate می‌کند و در صورت نبود Workspace، command execution را متوقف می‌کند.
+- `shell=False` و اجرای command به‌صورت argument list حفظ شده‌اند.
+- فایل `backend/tests/test_command_security.py` regressionهای امنیتی برای `find -delete`, `find -execdir`, `find -ok`, absolute path، parent traversal، symlink escape و مسیرهای مجاز اضافه می‌کند.
+
+Commits:
+
+```text
+e717b9ed28414ca62b1f0f68b2be6c824120916c
+941a7de16d87a130062b917c8c103f481d7746e1
+4cdc51fcf5ce706eec59567215a8dc3fabea0b05
+```
+
+Validation واقعی:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+python -m unittest tests.test_command_executor tests.test_command_security
+```
+
+نتیجه:
+
+```text
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.007s
+
+OK
+```
+
+نتیجه: مرحله `Command Execution Security Hardening` با موفقیت تکمیل و regressionهای command execution و Workspace Boundary تأیید شدند.
+
 ## وضعیت فعلی — 2026-09-11
 
 مسیر Request Lifecycle اکنون دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، API metrics و History hardened است.
@@ -500,8 +541,10 @@ OK
 
 Provider Response Contract نیز اکنون با تست اختصاصی پوشش داده شده و command normalization در Semantic Layer اصلاح شده است. خروجی command از مسیر Parser و SemanticAnalyzer به action canonical `command` می‌رسد و shell prompt `$ ` در مسیر نهایی باقی نمی‌ماند.
 
+Command Execution اکنون علاوه بر allowlist و `shell=False`، نسبت به destructive `find` options و خروج از Workspace در argumentهای filesystem-sensitive نیز سخت‌گیری می‌کند و regressionهای امنیتی آن با ۱۵ تست موفق اعتبارسنجی شده‌اند.
+
 وضعیت Provider Web همچنان وابسته به اتصال واقعی WebView Provider است؛ نبود Provider متصل در E2E اخیر باعث failure کنترل‌شده شد و به‌عنوان خطای محیط اتصال، نه خطای lifecycle یا metrics، ثبت شده است.
 
 ## مرحله بعد
 
-مرحله بعدی باید با بررسی وضعیت واقعی Repository و قراردادهای موجود تعیین شود و بدون ایجاد abstraction غیرضروری، روی hardening مسیرهای عملیاتی و integration تمرکز کند.
+مرحله بعدی با توجه به وضعیت واقعی Repository باید روی **integration عمیق‌تر Provider → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor** و سپس E2E واقعی عملیات Provider متمرکز شود؛ بدون عبور مستقیم خروجی LLM از لایه‌های validation و بدون ایجاد abstraction غیرضروری.
