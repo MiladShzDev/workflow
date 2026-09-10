@@ -38,6 +38,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Desktop Request Metrics Surface
 - Observability Lifecycle Accuracy & Metrics Semantics
 - E2E Metrics Accuracy برای Requestهای واقعی API
+- Request History / Observability Hardening
 
 ## Request Lifecycle
 
@@ -278,161 +279,94 @@ OK
 
 اعتبارسنجی lifecycle metrics با API واقعی Backend انجام شد.
 
-ابتدا snapshot اولیه:
-
-```text
-{"total_requests":0,"completed_requests":0,"failed_requests":0,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.0}
-```
-
-یک Request واقعی Provider نیز ایجاد شد و به دلیل نبود Provider متصل، مطابق lifecycle واقعی به `failed` رسید:
-
-```text
-status=no_provider_available
-route.provider=null
-reason=No connected provider available
-```
-
-Snapshot پس از آن:
+Baseline:
 
 ```text
 {"total_requests":1,"completed_requests":0,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.000695}
 ```
 
-این نتیجه تأیید کرد که Request واقعی ایجادشده، failure lifecycle و duration execution در Metrics API منعکس می‌شوند.
+یک Main Task واقعی بدون Provider متصل ایجاد شد و به‌درستی با `failed` خاتمه یافت؛ این failure ناشی از نبود Provider متصل بود و correctness metrics را تأیید کرد.
 
-سپس یک Request واقعی Local برای مسیر موفق ایجاد شد:
+سپس یک Local Task واقعی اجرا شد:
 
 ```text
 یک فایل به نام metrics_e2e_test.txt بساز و داخل آن METRICS_E2E_LOCAL_OK بنویس
 ```
 
-Snapshot قبل از آن:
+Request با موفقیت `completed` شد.
 
-```text
-{"total_requests":1,"completed_requests":0,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.000695}
-```
-
-Snapshot پس از اجرای موفق Local Task:
+Metrics نهایی:
 
 ```text
 {"total_requests":2,"completed_requests":1,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.0013815}
 ```
 
-نتیجه قطعی: `total_requests` از 1 به 2 و `completed_requests` از 0 به 1 افزایش یافت و `failed_requests=1` قبلی بدون تغییر باقی ماند؛ بنابراین Metrics API با lifecycle واقعی Requestهای failed و completed هم‌تراز است.
+نتیجه: افزایش `total_requests`، ثبت failure و ثبت completion مطابق lifecycle واقعی تأیید شد.
 
-## E2Eهای ثبت‌شده
+## Request History / Observability Hardening — 2026-09-11
 
-ChatGPT WebView:
+History Requestها از state پایدار Requestها استخراج و از وابستگی به task list موقت جدا شد.
 
-```text
-WEBVIEW_CAPTURE_OK_FINAL
-```
+- `RequestStateManager.list_requests()` برای ارائه History مرکزی اضافه شد.
+- History با ترتیب جدیدترین Request به قدیمی‌ترین Request ارائه می‌شود.
+- فیلتر `status` پشتیبانی می‌شود.
+- `limit` و `offset` برای pagination محدود و قابل‌کنترل اضافه شده‌اند.
+- پارامترهای query نامعتبر reject می‌شوند.
+- `TaskRunner.get_history()` از `RequestStateManager` استفاده می‌کند و منبع History واحد با lifecycle/persistence دارد.
+- `GET /api/v1/task` اکنون History واقعی Requestها را با `id`, `task`, `status`, `message`, `created_at`, `updated_at` ارائه می‌کند.
+- Persistence موجود در `RequestStore` حفظ شده و History پس از restart از state پایدار قابل بازیابی است.
 
-Main Task lifecycle:
-
-```text
-MAIN_TASK_LIFECYCLE_RETEST_OK
-queued → completed
-```
-
-Desktop static validation:
+Commits:
 
 ```text
-flutter analyze
-No issues found!
+d4a43999038539ab14147117b5f28c2a5b95ba49
+852aee025ff4bea7b245241266b3e6951e7d9300
+7567dff99f065dbff41cf2813b6573bf58c0ed7c
+c314e3359502a96804f058f737c0cd8560789a53
 ```
 
-Request Metrics validation:
-
-```text
-RequestMetrics validation: OK
-```
-
-End-to-End Stress Validation:
-
-```text
-Stress concurrency: OK
-Stress timeout: OK
-Stress cancellation: OK
-```
-
-Metrics API validation:
-
-```text
-GET /api/v1/metrics/requests
-success=true
-```
-
-Metrics E2E Accuracy:
-
-```text
-failed Request → failed_requests +1
-successful Local Request → completed_requests +1
-total_requests → +1 per created Request
-```
-
-## وضعیت فعلی
-
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics lifecycle-accurate و API read-only برای metrics است و Desktop نیز کنترل cancellation و مشاهده متریک‌های Request را در execution viewer دارد:
-
-```text
-FastAPI
-  ├── /api/v1/task
-  ├── /api/v1/providers
-  └── /api/v1/metrics/requests
-       ↓
-Shared RequestStateManager ↔ RequestStore
-  ↓
-Shared RequestWorker
-  ├── asyncio.Semaphore(max=2)
-  ├── asyncio.Task per request
-  ├── asyncio.wait_for(timeout=180s)
-  └── RequestMetrics
-  ↓
-Agent Core
-  ↓
-Provider WebView / Local Agent
-  ↓
-Flutter Desktop
-  ├── queueTask()
-  ├── waitForCompletion()
-  ├── cancelTask()
-  └── TaskExecutionViewer → Request Metrics
-```
-
-## مرحله بعدی
-
-```text
-Request History / Observability Hardening
-```
-
-## محیط اجرا
-
-Backend:
-
-```text
-/Users/milad/Documents/Develop/myagent/backend
-```
+Validation:
 
 ```bash
 cd /Users/milad/Documents/Develop/myagent/backend
 source .venv/bin/activate
-uvicorn main:app --reload --port 8765
+
+python -m py_compile \
+  agent/core/request_state.py \
+  agent/task_runner.py \
+  api/task.py
+
+python -m unittest tests.test_request_history_hardening -v
 ```
 
-Flutter:
+نتیجه:
 
 ```text
-/Users/milad/Documents/Develop/myagent/desktop
+Ran 4 tests
+OK
 ```
 
-```bash
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter run -d macos
-```
-
-Workspace تست:
+API واقعی نیز اعتبارسنجی شد:
 
 ```text
-/Users/milad/Documents/Develop/test
+GET /api/v1/task?limit=5
+→ count=2
+→ newest completed request first
+→ older failed request second
+
+GET /api/v1/task?status=completed&limit=5
+→ count=1
+→ only completed request returned
 ```
+
+نتیجه: مرحله `Request History / Observability Hardening` با موفقیت تکمیل شد و History، filtering و pagination در سطح تست واحد و API واقعی تأیید شدند.
+
+## وضعیت فعلی — 2026-09-11
+
+مسیر Request Lifecycle اکنون دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، API metrics و History hardened است.
+
+وضعیت Provider Web همچنان وابسته به اتصال واقعی WebView Provider است؛ نبود Provider متصل در E2E اخیر باعث failure کنترل‌شده شد و به‌عنوان خطای محیط اتصال، نه خطای lifecycle یا metrics، ثبت شده است.
+
+## مرحله بعد
+
+مرحله بعدی باید با بررسی وضعیت واقعی Repository و قراردادهای موجود تعیین شود و بدون ایجاد abstraction غیرضروری، روی hardening مسیرهای عملیاتی و integration تمرکز کند.
