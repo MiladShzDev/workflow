@@ -3,27 +3,16 @@ import 'package:flutter/material.dart';
 import '../services/provider_service.dart';
 import '../webviews/ai_webview_manager.dart';
 
-
 class ProviderPanel extends StatefulWidget {
-
-  const ProviderPanel({
-    super.key,
-  });
+  const ProviderPanel({super.key});
 
   @override
-  State<ProviderPanel> createState() =>
-      _ProviderPanelState();
+  State<ProviderPanel> createState() => _ProviderPanelState();
 }
 
-
 class _ProviderPanelState extends State<ProviderPanel> {
-
-  final AIWebViewManager manager =
-      AIWebViewManager();
-
-  final TextEditingController promptController =
-      TextEditingController();
-
+  final AIWebViewManager manager = AIWebViewManager();
+  final TextEditingController promptController = TextEditingController();
 
   final Map<String, String> providers = {
     'chatgpt_web': 'https://chat.openai.com',
@@ -32,7 +21,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
     'copilot_web': 'https://copilot.microsoft.com',
     'perplexity_web': 'https://www.perplexity.ai',
   };
-
 
   String? selected;
   Widget? currentView;
@@ -44,13 +32,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
   String? requestError;
   bool sending = false;
 
-
   @override
   void dispose() {
     promptController.dispose();
     super.dispose();
   }
-
 
   Future<void> runPrompt() async {
     final provider = selected;
@@ -69,17 +55,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
     });
 
     try {
-      final queued = await ProviderService.sendPrompt(
-        provider,
-        prompt,
-      );
-
+      final queued = await ProviderService.sendPrompt(provider, prompt);
       final id = queued['request_id'] as String?;
 
       if (id == null || id.isEmpty) {
-        throw Exception(
-          'Provider request did not return request_id',
-        );
+        throw Exception('Provider request did not return request_id');
       }
 
       if (!mounted) return;
@@ -111,19 +91,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
         requestError = error.toString();
       });
     } finally {
-      if (!mounted) return;
-
-      setState(() {
-        sending = false;
-      });
+      if (mounted) {
+        setState(() {
+          sending = false;
+        });
+      }
     }
   }
 
-
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Row(
@@ -133,47 +110,43 @@ class _ProviderPanelState extends State<ProviderPanel> {
             child: Column(
               children: [
                 const SizedBox(height: 20),
-                ...providers.keys.map(
-                  (provider) {
-                    final active = selected == provider;
+                ...providers.keys.map((provider) {
+                  final active = selected == provider;
 
-                    return Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: sending
-                              ? null
-                              : () {
-                                  setState(() {
-                                    selected = provider;
-                                    currentProvider = provider;
-                                    currentView = manager.buildView(
-                                      provider,
-                                      providers[provider]!,
-                                    );
-                                    requestStatus = 'idle';
-                                    requestId = null;
-                                    requestResponse = '';
-                                    requestError = null;
-                                  });
-                                },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                active ? Colors.deepPurple : null,
-                          ),
-                          child: Text(provider),
+                  return Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: sending
+                            ? null
+                            : () {
+                                setState(() {
+                                  selected = provider;
+                                  currentProvider = provider;
+                                  currentView = manager.buildView(
+                                    provider,
+                                    providers[provider]!,
+                                  );
+                                  requestStatus = 'idle';
+                                  requestId = null;
+                                  requestResponse = '';
+                                  requestError = null;
+                                });
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              active ? Colors.deepPurple : null,
                         ),
+                        child: Text(provider),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
               ],
             ),
           ),
-
           const VerticalDivider(width: 1),
-
           Expanded(
             child: currentView == null
                 ? const Center(
@@ -203,7 +176,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
     );
   }
 }
-
 
 class _RequestLifecyclePanel extends StatelessWidget {
   final String? provider;
