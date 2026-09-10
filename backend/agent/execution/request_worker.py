@@ -18,6 +18,12 @@ class RequestWorker:
         request_manager,
         provider_name: str | None = None,
     ):
+        if request_manager.get(request_id) is None:
+            return {"success": False, "status": "failed", "error": "Request not found"}
+
+        if request_manager.get(request_id).get("status") == "cancelled":
+            return {"success": False, "status": "cancelled", "reason": "Request cancelled before execution"}
+
         request_manager.update_status(request_id, "running")
 
         try:
@@ -28,8 +34,20 @@ class RequestWorker:
                 request_id,
                 provider_name=provider_name,
             )
+
+            state = request_manager.get(request_id)
+            if state is not None and state.get("status") == "cancelled":
+                return {
+                    "success": False,
+                    "status": "cancelled",
+                    "reason": "Request cancelled",
+                }
+
             request_manager.set_response(request_id, result)
             return result
+        except asyncio.CancelledError:
+            request_manager.cancel(request_id, "Request cancelled")
+            raise
         except Exception as exc:
             result = {
                 "success": False,
@@ -51,7 +69,8 @@ class RequestWorker:
         if existing is not None and not existing.done():
             return False
 
-        request_manager.update_status(request_id, "queued")
+        if not request_manager.update_status(request_id, "queued"):
+            return False
 
         task_handle = asyncio.create_task(
             self.process(
@@ -67,6 +86,19 @@ class RequestWorker:
         task_handle.add_done_callback(
             lambda completed: self._cleanup_task(request_id, completed)
         )
+        return True
+
+    def cancel(self, request_id: str, request_manager) -> bool:
+        state = request_manager.get(request_id)
+        if state is None or state.get("status") in request_manager.TERMINAL_STATUSES:
+            return False
+
+        if not request_manager.cancel(request_id):
+            return False
+
+        task = self._tasks.get(request_id)
+        if task is not None and not task.done():
+            task.cancel()
         return True
 
     def _cleanup_task(self, request_id: str, task: asyncio.Task):
