@@ -156,6 +156,10 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["status"], "completed")
         self.assertEqual(result["provider"], "provider_a")
         self.assertEqual(result["execution"]["actions"], [])
+        self.assertEqual(
+            result["execution"]["semantic"],
+            {"requires_execution": False},
+        )
         engine.orchestrator.execute.assert_not_called()
         self.assertEqual(context.tasks[0]["status"], "completed")
 
@@ -203,7 +207,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         engine.orchestrator.execute.assert_not_called()
         self.assertEqual(context.tasks[0]["status"], "failed")
 
-    async def test_selected_malformed_action_fails_closed_before_orchestrator(self):
+    async def test_selected_unknown_action_is_rejected_by_action_executor_without_workspace_effect(self):
         engine, context = self._engine()
 
         execution = {
@@ -222,6 +226,20 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
             ],
         }
 
+        engine.orchestrator.execute = unittest.mock.Mock(
+            return_value=[
+                type(
+                    "ActionResult",
+                    (),
+                    {
+                        "success": False,
+                        "message": "Action not registered",
+                        "data": {},
+                    },
+                )()
+            ]
+        )
+
         with patch.object(
             engine.multi_provider_executor,
             "execute",
@@ -237,9 +255,9 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["provider"], "provider_a")
-        self.assertEqual(result["execution"]["actions"], [])
-        self.assertIn("Invalid selected provider actions", result["execution"]["reason"])
-        engine.orchestrator.execute.assert_not_called()
+        self.assertEqual(result["execution"]["actions"][0]["name"], "unknown_action")
+        self.assertFalse(result["execution"]["actions"][0]["success"])
+        engine.orchestrator.execute.assert_called_once()
         self.assertEqual(context.tasks[0]["status"], "failed")
 
 
