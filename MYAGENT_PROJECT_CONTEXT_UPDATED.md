@@ -224,6 +224,40 @@ GET /providers/request/{request_id}
 
 ---
 
+# 2026-09-10 — Desktop Provider Request Polling آماده شد
+
+لایه Desktop برای مصرف lifecycle asynchronous Provider API تکمیل شد.
+
+تغییرات انجام‌شده:
+
+- `desktop/lib/services/provider_service.dart` به قابلیت دریافت وضعیت Request مجهز شد.
+- متد `getRequestStatus(requestId)` endpoint زیر را مصرف می‌کند:
+
+```text
+GET /api/v1/providers/request/{request_id}
+```
+
+- متد `waitForCompletion(requestId)` با polling کنترل‌شده هر 500ms تا رسیدن به وضعیت terminal (`completed` یا `failed`) Request را دنبال می‌کند.
+- متد `sendPromptAndWait(provider, prompt)` ابتدا Request را enqueue می‌کند، `request_id` را استخراج می‌کند و سپس lifecycle را تا completion دنبال می‌کند.
+- `sendPrompt()` رفتار asynchronous خود را حفظ کرده و همچنان پاسخ فوری queue شامل `request_id` را برمی‌گرداند.
+- برای polling درخواست‌ها timeout ده‌ثانیه‌ای در هر درخواست HTTP در نظر گرفته شده است.
+- هیچ تغییری در Backend lifecycle ایجاد نشد و Desktop مستقیماً با قرارداد فعلی Backend یکپارچه شد.
+
+Commit:
+
+```text
+433d4945cdff70310f2dfb97c11ffd3c3414de88
+```
+
+وضعیت این مرحله:
+
+- [✓] Desktop می‌تواند Request ID دریافت کند.
+- [✓] Desktop می‌تواند وضعیت asynchronous Request را polling کند.
+- [✓] Desktop می‌تواند lifecycle را تا `completed/failed` دنبال کند.
+- [✓] API enqueue موجود بدون تغییر باقی مانده است.
+
+---
+
 ## وضعیت فعلی پروژه
 
 [✓] Canonical Local Semantic Execution Path
@@ -246,7 +280,11 @@ GET /providers/request/{request_id}
 [✓] Request ID واحد در مسیر Provider Execution
 [✓] Polling endpoint برای Request state
 [✓] تست lifecycle asynchronous با اجرای مستقیم و PYTHONPATH صحیح
+[✓] Desktop Provider request polling service
+[✓] Desktop wait-for-completion lifecycle helper
 
 ## نقطه فعلی توسعه
 
-چرخه عمر Request در مسیر Provider اکنون asynchronous، transition-controlled و قابل polling است. `POST /api/v1/providers/{provider}/send` پس از ایجاد Request آن را queue می‌کند و `request_id` را بلافاصله برمی‌گرداند؛ اجرای واقعی با همان شناسه در background انجام می‌شود و وضعیت تا `completed` یا `failed` قابل پیگیری است. تست اختصاصی lifecycle نیز اکنون با موفقیت اجرا می‌شود.
+چرخه عمر Request در Backend asynchronous، transition-controlled و قابل polling است و اکنون Desktop نیز لایه سرویس لازم برای مصرف همین lifecycle را دارد. `ProviderService.sendPrompt()` همچنان Request را به‌صورت asynchronous enqueue می‌کند و `request_id` را دریافت می‌کند؛ `getRequestStatus()` وضعیت را می‌خواند و `waitForCompletion()` تا رسیدن به `completed` یا `failed` polling می‌کند. متد `sendPromptAndWait()` نیز این دو مرحله را به‌صورت یک API سطح بالاتر ترکیب می‌کند.
+
+مرحله بعدی باید اتصال همین lifecycle service به جریان واقعی UI و نمایش وضعیت‌های `queued → running → completed/failed` به کاربر باشد، بدون تغییر قرارداد Backend.
