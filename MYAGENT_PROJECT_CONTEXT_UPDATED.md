@@ -122,12 +122,7 @@ python -m py_compile agent/actions/validator.py
 python -m unittest tests/test_git_action.py -v
 ```
 
-نتیجه:
-
-```text
-Ran 3 tests in 0.050s
-OK
-```
+نتیجه: `Ran 3 tests ... OK`
 
 ---
 
@@ -149,20 +144,11 @@ provider=chatgpt_web
 request_id=webview-capture-e2e-005
 ```
 
-نتیجه:
-
-```json
-{
-  "success": true,
-  "provider": "chatgpt_web",
-  "request_id": "webview-capture-e2e-005",
-  "response": "WEBVIEW_CAPTURE_OK_FINAL"
-}
-```
+نتیجه: `WEBVIEW_CAPTURE_OK_FINAL`
 
 ---
 
-# 2026-09-10 — Request Lifecycle و Asynchronous Queue تکمیل شد
+# 2026-09-10 — Request Lifecycle و Asynchronous Queue
 
 چرخه عمر Request transition-controlled است:
 
@@ -173,24 +159,9 @@ created → queued → running → completed
 
 - `RequestStateManager` وضعیت و transitionها را کنترل می‌کند.
 - `RequestWorker.submit()` اجرای background را با `asyncio.create_task()` مدیریت می‌کند.
-- `POST /api/v1/providers/{provider}/send` Request را queue کرده و سریع `request_id` و `queued` را برمی‌گرداند.
-- `GET /api/v1/providers/request/{request_id}` برای polling استفاده می‌شود.
+- Provider API Request را queue کرده و `request_id` و `queued` را سریع برمی‌گرداند.
+- endpointهای lifecycle برای polling در دسترس هستند.
 - `set_response()` نتیجه را به وضعیت terminal تبدیل می‌کند.
-
-تست lifecycle:
-
-```text
-cd /Users/milad/Documents/Develop/myagent/backend
-source .venv/bin/activate
-PYTHONPATH=. python tests/test_request_lifecycle.py
-```
-
-نتیجه:
-
-```text
-Ran 2 tests in 0.004s
-OK
-```
 
 ---
 
@@ -210,14 +181,7 @@ OK
 
 `desktop/lib/screens/provider_panel.dart` به `ProviderService` متصل شد.
 
-UI اکنون:
-
-- Prompt را برای Provider انتخاب‌شده ارسال می‌کند.
-- `request_id` را دریافت و نمایش می‌دهد.
-- وضعیت‌های `queued`, `running`, `completed`, `failed` را نمایش می‌دهد.
-- در completion پاسخ Provider را نمایش می‌دهد.
-- در failure خطا را نمایش می‌دهد.
-- هنگام اجرای Request از ارسال همزمان ناخواسته جلوگیری می‌کند.
+UI وضعیت‌های `queued`, `running`, `completed`, `failed` را نمایش می‌دهد و هنگام اجرای Request از ارسال همزمان ناخواسته جلوگیری می‌کند.
 
 ---
 
@@ -225,31 +189,20 @@ UI اکنون:
 
 `desktop/lib/services/webview_bridge_service.dart` به implementation کامل canonical بازگردانده شد و `provider_panel.dart` نیز از `return` داخل `finally` پاک‌سازی شد.
 
-Commitهای اصلاح کد:
-
-```text
-deca0790732b38b484608af520c41f9dbba76ba8
-009b548a8bf1374467c90ff82c627f5e5aa5378b
-```
-
-اعتبارسنجی:
+اعتبارسنجی Flutter:
 
 ```text
 cd /Users/milad/Documents/Develop/myagent/desktop
 flutter analyze
 ```
 
-نتیجه:
-
-```text
-No issues found! (ran in 0.9s)
-```
+نتیجه: `No issues found!`
 
 ---
 
 # 2026-09-10 — E2E اصلی Task با ChatGPT WebView موفق شد
 
-مسیر اصلی Task با Provider `chatgpt_web` با موفقیت اجرا شد و Task `29` با پاسخ دقیق `TASK_E2E_OK_FINAL` به وضعیت `completed` رسید.
+Task `29` با پاسخ دقیق `TASK_E2E_OK_FINAL` به وضعیت `completed` رسید.
 
 زنجیره موفق:
 
@@ -273,14 +226,7 @@ Explanation-Only Handling
 Task completed
 ```
 
-endpoint زیر در معماری فعلی وجود ندارد و `404` آن failure محسوب نمی‌شود:
-
-```text
-GET /api/v1/providers/chatgpt_web/status
-→ 404 Not Found
-```
-
-endpoint lifecycle معتبر Provider همان زیر است:
+endpoint lifecycle معتبر Provider:
 
 ```text
 GET /api/v1/providers/request/{request_id}
@@ -290,80 +236,19 @@ GET /api/v1/providers/request/{request_id}
 
 # 2026-09-10 — اتصال Main Task Flow به Request Lifecycle
 
-مرحله اتصال lifecycle موفق به جریان اصلی Agent/Desktop UI پیاده‌سازی شد.
-
-## Backend
-
-`backend/agent/task_runner.py` اکنون از `RequestStateManager` استفاده می‌کند و اجرای Task اصلی را از طریق `RequestWorker.submit()` به‌صورت asynchronous queue می‌کند.
-
-رفتار جدید:
-
-```text
-POST /api/v1/task
- ↓
-TaskRunner.run()
- ↓
-RequestStateManager.create()
- ↓
-RequestWorker.submit()
- ↓
-queued response
-```
-
-و وضعیت/نتیجه از مسیر زیر قابل دریافت است:
+`backend/agent/task_runner.py` اجرای Task اصلی را از طریق `RequestWorker.submit()` به‌صورت asynchronous queue می‌کند و endpoint زیر برای وضعیت اضافه شده است:
 
 ```text
 GET /api/v1/task/{request_id}
 ```
 
-`TaskRunner.get_status()` وضعیت `queued/running/completed/failed`، پیام، زمان‌ها، نتیجه execution و Actionهای نهایی را ارائه می‌کند.
-
-`backend/api/task.py` endpoint زیر را دارد:
-
-```text
-GET /api/v1/task/{request_id}
-```
-
-## Desktop
-
-`desktop/lib/services/task_service.dart` به lifecycle جدید متصل شد:
-
-- `POST /api/v1/task` اکنون request اولیه queue را دریافت می‌کند.
-- `getTaskStatus(requestId)` وضعیت Task اصلی را از endpoint جدید می‌خواند.
-- `waitForCompletion(requestId)` هر 500ms وضعیت را بررسی می‌کند.
-- timeout polling برابر 3 دقیقه است.
-- timeout هر درخواست HTTP برابر 10 ثانیه است.
-- `createTask()` اکنون enqueue و polling را برای UI اصلی ترکیب می‌کند.
-
-در نتیجه Main Agent UI بدون ایجاد polling دوم یا منطق Provider-specific، همان lifecycle مرکزی Backend را مصرف می‌کند.
-
-Commitهای این مرحله:
-
-```text
-91adb7b038887038ce3cf01dacac3027b5a7d995
-04d4668543d1c705be56764032b98fbf738c420d
-422f97ae2cec4b57f093d79aebdfcb5c533e10b3
-```
+`desktop/lib/services/task_service.dart` نیز enqueue و polling را برای Main Task انجام می‌دهد.
 
 ---
 
 # 2026-09-10 — اعتبارسنجی E2E چرخه عمر Main Task تکمیل شد
 
-پس از اجرای مجدد Backend با `uvicorn --reload`، چرخه کامل Main Task با Provider `chatgpt_web` مجدداً به‌صورت واقعی بررسی شد.
-
-Task آزمایشی:
-
-```text
-MAIN_TASK_LIFECYCLE_RETEST_OK
-```
-
-Request ID:
-
-```text
-31
-```
-
-نتیجه ثبت‌شده:
+Task آزمایشی `MAIN_TASK_LIFECYCLE_RETEST_OK` با Request ID `31` موفق شد:
 
 ```text
 POST /api/v1/task
@@ -375,72 +260,97 @@ GET /api/v1/task/31
 → result=MAIN_TASK_LIFECYCLE_RETEST_OK
 ```
 
-پاسخ نهایی Provider از WebView دریافت و در Main Task state ثبت شد:
+این تست تأیید کرد state مربوط به Main Task پس از queue شدن باقی می‌ماند و endpoint وضعیت، Request را تا terminal state بازیابی می‌کند.
 
-```json
-{
-  "success": true,
-  "provider": "chatgpt_web",
-  "result": "MAIN_TASK_LIFECYCLE_RETEST_OK",
-  "actions": [],
-  "semantic": {
-    "intent": "explanation_only",
-    "requires_execution": false
-  }
-}
+---
+
+# 2026-09-10 — پایدارسازی Request Identity و یکپارچه‌سازی State Management
+
+مرحله بعدی معماری Request Lifecycle اجرا شد.
+
+## Request Identity
+
+`TaskRunner` دیگر از شمارنده وابسته به `len(history) + 1` استفاده نمی‌کند. هر Request اصلی اکنون با `uuid.uuid4()` شناسه یکتا دریافت می‌کند تا در اجرای همزمان، collision بین Requestها رخ ندهد.
+
+## Shared Request State
+
+`RequestStateManager` اکنون به صورت singleton داخل `AgentContainer` ساخته می‌شود:
+
+```text
+AgentContainer
+ ├── RequestStateManager
+ └── RequestWorker
 ```
 
-این تست تأیید می‌کند که state مربوط به Main Task پس از queue شدن باقی می‌ماند و endpoint `GET /api/v1/task/{request_id}` همان Request را تا وضعیت terminal قابل بازیابی می‌کند.
+هر دو مسیر Main Task و Provider API از همین state manager مشترک استفاده می‌کنند:
+
+```text
+Main Task API ─────┐
+                   ├── Shared RequestStateManager
+Provider API ──────┘
+                   ↓
+              RequestWorker
+```
+
+در نتیجه دیگر برای Main Task و Provider Panel دو registry مستقل برای Request state وجود ندارد.
+
+## تغییرات Backend
+
+- `backend/core/agent_container.py` یک `RequestStateManager` مرکزی ایجاد می‌کند.
+- `backend/agent/task_runner.py` همان manager را از Container دریافت می‌کند.
+- `backend/agent/task_runner.py` برای هر Task از UUID استفاده می‌کند.
+- `backend/api/task.py` manager مرکزی را به `TaskRunner` تزریق می‌کند.
+- `backend/api/providers.py` به جای ساختن manager محلی از `container.request_manager` استفاده می‌کند.
+
+Commitهای این مرحله:
+
+```text
+9823c2ce78367a4e5004ae1368196d8a8fc445ba
+3cf777822eea430c1d926d740d5e3e36746a1125
+4e19e0a552123542a038d95b8ac7c6d8ab9545c8
+```
 
 ---
 
 ## وضعیت فعلی پروژه
 
-دو جریان lifecycle در Backend/Flutter فعال هستند:
+Backend اکنون یک Request State مرکزی و یک Request Worker مشترک دارد:
 
 ```text
-Provider Panel
-    ↓
-POST /api/v1/providers/{provider}/send
-    ↓
-RequestWorker
-    ↓
-Provider WebView
-    ↓
-GET /api/v1/providers/request/{request_id}
+Flutter Desktop
+      ↓
+FastAPI
+      ↓
+┌───────────────────────────────┐
+│ Shared RequestStateManager    │
+│ Shared RequestWorker          │
+└───────────────────────────────┘
+      ↓
+   Agent Core
+      ↓
+Provider WebView / Local Agent
 ```
 
-و جریان اصلی Agent:
+Main Task و Provider Request هر دو lifecycle کنترل‌شده دارند و Request identity برای Main Task دیگر وابسته به history length نیست.
+
+## اعتبارسنجی انجام‌شده
+
+آخرین E2E موفق قبل از این refactor:
 
 ```text
-Main Agent UI
-    ↓
-POST /api/v1/task
-    ↓
-TaskRunner
-    ↓
-RequestWorker
-    ↓
-Agent Core / Provider / Local Agent
-    ↓
-GET /api/v1/task/{request_id}
-    ↓
-Main Agent UI
+Task 31
+MAIN_TASK_LIFECYCLE_RETEST_OK
+queued → completed
 ```
 
-چرخه Main Task در E2E واقعی با Task `31` با موفقیت به `completed` رسید.
+پس از refactor این مرحله باید با یک Request جدید و UUID واقعی یک smoke test محدود انجام شود؛ سپس تمرکز پروژه به سمت **Request Context persistence، cancellation/timeout semantics و کنترل concurrency در RequestWorker** خواهد رفت.
 
-مسیر اجرای Action همچنان فقط از طریق Local Agent و `ActionValidator` انجام می‌شود.
-
----
-
-## محیط اجرای پروژه
+## محیط اجرا
 
 Backend:
 
 ```text
 /Users/milad/Documents/Develop/myagent/backend
-http://127.0.0.1:8765
 ```
 
 ```bash
@@ -460,20 +370,14 @@ cd /Users/milad/Documents/Develop/myagent/desktop
 flutter run -d macos
 ```
 
-Flutter Bridge:
-
-```text
-127.0.0.1:9876
-```
-
 Workspace تست:
 
 ```text
 /Users/milad/Documents/Develop/test
 ```
 
----
+Bridge:
 
-## مرحله بعدی
-
-مرحله بعدی باید روی پایدارسازی Request Identity و State Management در سطح Agent Core متمرکز شود؛ به‌خصوص جلوگیری از تولید شناسه‌های وابسته به `len(history) + 1` در `TaskRunner` و یکپارچه‌سازی مالکیت `RequestStateManager` بین Main Task و Provider Request، بدون شکستن lifecycle فعلی.
+```text
+127.0.0.1:9876
+```
