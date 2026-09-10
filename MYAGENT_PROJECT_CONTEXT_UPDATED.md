@@ -185,6 +185,7 @@ PYTHONPATH=. python tests/test_request_lifecycle.py
 
 ```text
 Ran 2 tests in 0.004s
+
 OK
 ```
 
@@ -235,6 +236,21 @@ deca0790732b38b484608af520c41f9dbba76ba8
 009b548a8bf1374467c90ff82c627f5e5aa5378b
 ```
 
+اعتبارسنجی نهایی Flutter:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+```
+
+نتیجه:
+
+```text
+No issues found! (ran in 0.9s)
+```
+
+بنابراین وضعیت فعلی Desktop از نظر `flutter analyze` بدون issue است.
+
 ---
 
 ## محیط اجرای پروژه
@@ -279,17 +295,9 @@ Workspace تست:
 
 ## نقطه فعلی توسعه
 
-Regression مربوط به `WebViewBridgeService` و lint مربوط به `ProviderPanel` در Repository اصلاح و commit شده‌اند.
+Regression مربوط به `WebViewBridgeService` و lint مربوط به `ProviderPanel` اصلاح و commit شده‌اند و `flutter analyze` بدون issue است.
 
-اعتبارسنجی لازم روی checkout محلی:
-
-```bash
-cd /Users/milad/Documents/Develop/myagent/desktop
-git pull
-flutter analyze
-```
-
-در صورت موفقیت، مرحله بعدی اعتبارسنجی واقعی مسیر کامل زیر و سپس اتصال lifecycle به جریان اصلی Task/Agent UI است:
+مرحله بعدی طبق معماری پروژه، اعتبارسنجی واقعی مسیر کامل زیر است و پس از آن باید lifecycle به جریان اصلی Task/Agent UI متصل شود؛ بدون ایجاد polling یا منطق موازی و تکراری جدید:
 
 ```text
 Flutter UI
