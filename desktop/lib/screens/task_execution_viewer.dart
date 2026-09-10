@@ -161,14 +161,11 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
                     itemBuilder: (context, index) {
                       return Card(
                         color: const Color(0xff18181B),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: ListTile(
-                            leading: const Icon(Icons.play_circle_outline),
-                            title: Text(
-                              actions[index].toString(),
-                              style: const TextStyle(fontSize: 13),
-                            ),
+                        child: ListTile(
+                          leading: const Icon(Icons.play_circle_outline),
+                          title: Text(
+                            actions[index].toString(),
+                            style: const TextStyle(fontSize: 13),
                           ),
                         ),
                       );
