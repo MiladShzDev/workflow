@@ -290,7 +290,7 @@ GET /api/v1/providers/request/{request_id}
 
 # 2026-09-10 — اتصال Main Task Flow به Request Lifecycle
 
-مرحله بعدی پروژه برای اتصال lifecycle موفق به جریان اصلی Agent/Desktop UI پیاده‌سازی شد.
+مرحله اتصال lifecycle موفق به جریان اصلی Agent/Desktop UI پیاده‌سازی شد.
 
 ## Backend
 
@@ -318,7 +318,7 @@ GET /api/v1/task/{request_id}
 
 `TaskRunner.get_status()` وضعیت `queued/running/completed/failed`، پیام، زمان‌ها، نتیجه execution و Actionهای نهایی را ارائه می‌کند.
 
-`backend/api/task.py` اکنون endpoint زیر را دارد:
+`backend/api/task.py` endpoint زیر را دارد:
 
 ```text
 GET /api/v1/task/{request_id}
@@ -347,9 +347,56 @@ Commitهای این مرحله:
 
 ---
 
+# 2026-09-10 — اعتبارسنجی E2E چرخه عمر Main Task تکمیل شد
+
+پس از اجرای مجدد Backend با `uvicorn --reload`، چرخه کامل Main Task با Provider `chatgpt_web` مجدداً به‌صورت واقعی بررسی شد.
+
+Task آزمایشی:
+
+```text
+MAIN_TASK_LIFECYCLE_RETEST_OK
+```
+
+Request ID:
+
+```text
+31
+```
+
+نتیجه ثبت‌شده:
+
+```text
+POST /api/v1/task
+→ status=queued
+→ request_id=31
+
+GET /api/v1/task/31
+→ status=completed
+→ result=MAIN_TASK_LIFECYCLE_RETEST_OK
+```
+
+پاسخ نهایی Provider از WebView دریافت و در Main Task state ثبت شد:
+
+```json
+{
+  "success": true,
+  "provider": "chatgpt_web",
+  "result": "MAIN_TASK_LIFECYCLE_RETEST_OK",
+  "actions": [],
+  "semantic": {
+    "intent": "explanation_only",
+    "requires_execution": false
+  }
+}
+```
+
+این تست تأیید می‌کند که state مربوط به Main Task پس از queue شدن باقی می‌ماند و endpoint `GET /api/v1/task/{request_id}` همان Request را تا وضعیت terminal قابل بازیابی می‌کند.
+
+---
+
 ## وضعیت فعلی پروژه
 
-در حال حاضر دو جریان lifecycle در Backend/Flutter وجود دارند که از یک الگوی مشترک RequestWorker و RequestStateManager استفاده می‌کنند:
+دو جریان lifecycle در Backend/Flutter فعال هستند:
 
 ```text
 Provider Panel
@@ -380,6 +427,8 @@ GET /api/v1/task/{request_id}
     ↓
 Main Agent UI
 ```
+
+چرخه Main Task در E2E واقعی با Task `31` با موفقیت به `completed` رسید.
 
 مسیر اجرای Action همچنان فقط از طریق Local Agent و `ActionValidator` انجام می‌شود.
 
@@ -427,30 +476,4 @@ Workspace تست:
 
 ## مرحله بعدی
 
-مرحله بعدی باید فقط اعتبارسنجی کنترل‌شده lifecycle جدید Main Agent UI باشد و سپس E2E اجرای یک Action واقعی از مسیر اصلی Agent، با حفظ این زنجیره:
-
-```text
-Main Agent UI
- ↓
-POST /api/v1/task
- ↓
-TaskRunner
- ↓
-RequestWorker
- ↓
-ExecutionEngine
- ↓
-Semantic / Provider
- ↓
-ActionProtocol
- ↓
-ActionExecutor
- ↓
-ActionValidator
- ↓
-Workspace
- ↓
-Task completed
-```
-
-در E2E بعدی نباید منطق polling جدیدی در Provider یا UI اضافه شود و نباید هیچ Action خارج از `ActionValidator` اجرا شود.
+مرحله بعدی باید روی پایدارسازی Request Identity و State Management در سطح Agent Core متمرکز شود؛ به‌خصوص جلوگیری از تولید شناسه‌های وابسته به `len(history) + 1` در `TaskRunner` و یکپارچه‌سازی مالکیت `RequestStateManager` بین Main Task و Provider Request، بدون شکستن lifecycle فعلی.
