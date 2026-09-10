@@ -32,6 +32,7 @@ class RequestLifecycleTests(unittest.IsolatedAsyncioTestCase):
         request_id = "request-lifecycle-test"
 
         manager.create(request_id, "chatgpt_web", "test prompt")
+
         submitted = await worker.submit(
             request_id=request_id,
             project_id="default",
@@ -42,21 +43,47 @@ class RequestLifecycleTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertTrue(submitted)
-        self.assertIn(manager.get(request_id)["status"], {"queued", "running"})
+        self.assertIn(
+            manager.get(request_id)["status"],
+            {"queued", "running"},
+        )
 
         await asyncio.sleep(0)
-        self.assertEqual(manager.get(request_id)["status"], "completed")
-        self.assertTrue(manager.get(request_id)["response"]["success"])
+        self.assertIn(
+            manager.get(request_id)["status"],
+            {"running", "completed"},
+        )
+
+        await worker._tasks[request_id]
+
+        self.assertEqual(
+            manager.get(request_id)["status"],
+            "completed",
+        )
+        self.assertTrue(
+            manager.get(request_id)["response"]["success"]
+        )
 
     async def test_invalid_state_transition_is_rejected(self):
         manager = RequestStateManager()
         request_id = "request-transition-test"
 
-        manager.create(request_id, "chatgpt_web", "test prompt")
+        manager.create(
+            request_id,
+            "chatgpt_web",
+            "test prompt",
+        )
 
-        self.assertTrue(manager.update_status(request_id, "queued"))
-        self.assertFalse(manager.update_status(request_id, "completed"))
-        self.assertEqual(manager.get(request_id)["status"], "queued")
+        self.assertTrue(
+            manager.update_status(request_id, "queued")
+        )
+        self.assertFalse(
+            manager.update_status(request_id, "completed")
+        )
+        self.assertEqual(
+            manager.get(request_id)["status"],
+            "queued",
+        )
 
 
 if __name__ == "__main__":
