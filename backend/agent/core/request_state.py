@@ -9,14 +9,16 @@ class RequestStateManager:
     TERMINAL_STATUSES = frozenset({
         "completed",
         "failed",
+        "cancelled",
     })
 
     ALLOWED_TRANSITIONS = {
-        "created": frozenset({"queued", "failed"}),
-        "queued": frozenset({"running", "failed"}),
-        "running": frozenset({"completed", "failed"}),
+        "created": frozenset({"queued", "failed", "cancelled"}),
+        "queued": frozenset({"running", "failed", "cancelled"}),
+        "running": frozenset({"completed", "failed", "cancelled"}),
         "completed": frozenset(),
         "failed": frozenset(),
+        "cancelled": frozenset(),
     }
 
     def __init__(self, store: RequestStore | None = None):
@@ -82,6 +84,18 @@ class RequestStateManager:
             state["updated_at"] = self._now()
             self.store.save(request_id, state)
         return True
+
+    def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
+        state = self.requests.get(request_id)
+        if state is None or state["status"] in self.TERMINAL_STATUSES:
+            return False
+
+        state["response"] = {
+            "success": False,
+            "status": "cancelled",
+            "reason": reason,
+        }
+        return self.update_status(request_id, "cancelled")
 
     def get(self, request_id: str):
         return self.requests.get(request_id)
