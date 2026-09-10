@@ -135,6 +135,76 @@ Prompt:
 
 ---
 
+# 2026-09-10 — Request Lifecycle و Asynchronous Queue تکمیل شد
+
+چرخه عمر Request بین Provider API، `RequestStateManager` و `RequestWorker` یکپارچه شد و مسیر Provider دیگر منتظر پایان اجرای WebView نمی‌ماند.
+
+تغییرات انجام‌شده:
+
+- `backend/agent/core/request_state.py` بازطراحی شد.
+- وضعیت‌های Request اکنون transition-controlled هستند:
+
+```text
+created → queued → running → completed
+                    └──────→ failed
+```
+
+- انتقال غیرمجاز وضعیت پذیرفته نمی‌شود.
+- `created_at` و `updated_at` با timestamp timezone-aware ثبت می‌شوند.
+- `set_response()` نتیجه Execution را به وضعیت terminal مناسب (`completed` یا `failed`) تبدیل می‌کند.
+- `backend/agent/execution/request_worker.py` به قابلیت asynchronous submission مجهز شد.
+- `RequestWorker.submit()` با `asyncio.create_task()` اجرای واقعی را در background آغاز می‌کند و reference مربوط به Task را برای lifecycle مدیریت می‌کند.
+- `RequestWorker.process()` همچنان به عنوان مسیر اجرای مستقیم برای `TaskRunner` حفظ شده است.
+- `backend/api/providers.py` در `POST /api/v1/providers/{provider}/send` اکنون Request را ایجاد و queue می‌کند و بلافاصله `request_id` و وضعیت `queued` را برمی‌گرداند.
+- اجرای واقعی همچنان با همان `request_id` به `ExecutionEngine`، Provider/WebView و ResponsePipeline منتقل می‌شود.
+- endpoint زیر برای polling وضعیت Request باقی مانده و اکنون برای lifecycle asynchronous کاربرد واقعی دارد:
+
+```text
+GET /api/v1/providers/request/{request_id}
+```
+
+تست هدفمند اضافه شد:
+
+```text
+backend/tests/test_request_lifecycle.py
+```
+
+سناریوهای تست:
+
+- `submit()` قبل از completion کنترل را به caller برمی‌گرداند و Request در `queued/running` قرار می‌گیرد.
+- همان Request پس از اجرای Worker به `completed` می‌رسد و response ثبت می‌شود.
+- transition غیرمجاز `queued → completed` مستقیماً توسط `RequestStateManager` رد می‌شود.
+
+مسیر فعلی lifecycle:
+
+```text
+POST /providers/{provider}/send
+ ↓
+RequestStateManager.create()
+ ↓
+RequestWorker.submit()
+ ↓
+queued
+ ↓
+asyncio background task
+ ↓
+running
+ ↓
+ExecutionEngine
+ ↓
+Provider/WebView
+ ↓
+ResponsePipeline / ActionExecutor
+ ↓
+completed / failed
+ ↓
+RequestStateManager.set_response()
+ ↓
+GET /providers/request/{request_id}
+```
+
+---
+
 ## وضعیت فعلی پروژه
 
 [✓] Canonical Local Semantic Execution Path
@@ -152,7 +222,11 @@ Prompt:
 [✓] Command execution policy
 [✓] Git integration با sandbox
 [✓] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
+[✓] Request lifecycle state machine
+[✓] Asynchronous Provider request submission
+[✓] Request ID واحد در مسیر Provider Execution
+[✓] Polling endpoint برای Request state
 
 ## نقطه فعلی توسعه
 
-مسیر Response Capture واقعی ChatGPT WebView اکنون تکمیل و با تست E2E تأیید شده است. پاسخ `WEBVIEW_CAPTURE_OK_FINAL` از POST `/send` با موفقیت دریافت شد. Metadata شناخته‌شده `ChatGPT said:` نیز قبل از نهایی‌شدن پاسخ رد می‌شود.
+چرخه عمر Request در مسیر Provider اکنون asynchronous و قابل polling است. `POST /api/v1/providers/{provider}/send` پس از ایجاد Request آن را queue می‌کند و `request_id` را بلافاصله برمی‌گرداند؛ اجرای واقعی با همان شناسه در background انجام می‌شود و وضعیت تا `completed` یا `failed` قابل پیگیری است.
