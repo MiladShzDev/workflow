@@ -82,6 +82,7 @@ Provider فقط reasoning/planning/coding/research/analysis/decision/response ge
 - Desktop UI lifecycle overflow hardening
 - Desktop ListTile Material isolation hardening
 - Provider E2E regression پس از آخرین Desktop UI hardening
+- Bounded Multi-Provider Execution Contract
 
 ## Request Lifecycle
 
@@ -633,24 +634,67 @@ User
 
 یادداشت: `Failed to foreground app; open returned 1` در یکی از startupهای macOS قبلی مشاهده شده بود، اما build/sync موفق بود؛ در اجرای حاضر نیز معیارهای build، sync، WebView initialization و E2E موفق بودند.
 
+## Bounded Multi-Provider Execution Contract — 2026-09-10
+
+برای ورود کنترل‌شده به Multi-Provider Execution، `backend/agent/execution/multi_provider_executor.py` اضافه شد.
+
+قرارداد فعلی:
+
+- Providerها مستقل و با `asyncio.gather` اجرا می‌شوند.
+- concurrency محلی این مرحله به‌صورت پیش‌فرض روی `2` محدود است و مقدار نامعتبر کمتر از `1` با `ValueError` رد می‌شود.
+- Provider تکراری در یک execution فقط یک‌بار اجرا می‌شود و ترتیب اولین occurrence حفظ می‌شود.
+- `request_id` بدون تغییر به تمام Providerها منتقل و در envelope هر نتیجه نیز حفظ می‌شود.
+- failure یک Provider باعث حذف نتایج Providerهای دیگر نمی‌شود؛ نتیجه هر Provider مستقل ثبت می‌شود.
+- نتیجه non-dict یا exception Provider به failure envelope تبدیل می‌شود.
+- `asyncio.CancelledError` عمداً swallow نمی‌شود تا cancellation واقعی RequestWorker حفظ شود.
+- این لایه هیچ actionای را اجرا نمی‌کند و Workspace را تغییر نمی‌دهد؛ actionها همچنان فقط پس از `ProviderBridge` و از مسیر `ActionProtocol` / `ActionValidator` / `ActionExecutor` قابل اجرا هستند.
+- مقدار `success` در envelope کلی زمانی `true` است که حداقل یک Provider با موفقیت پاسخ داده باشد؛ partial success در سطح aggregation برای مرحله Decision/Aggregation باقی می‌ماند.
+
+فایل تست:
+
+```text
+backend/tests/test_multi_provider_executor.py
+```
+
+پوشش تستی اضافه‌شده:
+
+- deduplication Providerها
+- bounded concurrency
+- حفظ `request_id`
+- isolation خطای یک Provider
+- fail-closed برای لیست Provider خالی
+- reject کردن concurrency نامعتبر
+
+Commits:
+
+```text
+f60b962306d4d10c07206d6f31d6d20026b6994d
+77cf9709ad3a876946863dfb648a4ef95212e14a
+```
+
+Validation وضعیت Repository:
+
+```text
+فایل‌های جدید در GitHub ایجاد و سپس fetch/بازبینی شدند.
+اجرای واقعی unittest در این محیط در دسترس نبود؛ بنابراین نتیجه تست‌ها به‌صورت موفق اعلام نشده است.
+```
+
 ## وضعیت فعلی Repository — 2026-09-10
 
-- آخرین تغییر کد UI: `6542359a58532f6798056a3efda41db8e017fe01`
-- آخرین تغییر مستندات: commit همین به‌روزرسانی مستندات.
-- `flutter analyze` در آخرین regression: موفق.
-- `flutter run -d macos` در آخرین regression: build و sync موفق.
-- هر پنج Provider WebView initialize/start شدند.
-- Provider E2E regression با `chatgpt_web` موفق شد.
-- Request ID آخرین regression: `aa3e6cf9-dae8-414f-b2f8-d39500b4beab`.
-- فایل `/Users/milad/Documents/Develop/test/e2e_provider_test.txt` با محتوای دقیق `PROVIDER_E2E_OK` ایجاد/بررسی شد.
-- warningهای `ListTile` و overflow در آخرین اجرای ارائه‌شده مشاهده نشدند.
+- آخرین تغییر UI: `6542359a58532f6798056a3efda41db8e017fe01`
+- Multi-Provider Execution Contract: `77cf9709ad3a876946863dfb648a4ef95212e14a`
+- فایل implementation: `backend/agent/execution/multi_provider_executor.py`
+- فایل regression test: `backend/tests/test_multi_provider_executor.py`
+- Provider execution اکنون contract مستقل، bounded و failure-isolated دارد، اما هنوز به مسیر اصلی `ExecutionEngine` به‌عنوان strategy فعال متصل نشده است.
+- Decision/Aggregation هنوز مرحله بعدی است.
+- آخرین Provider E2E واقعی با `chatgpt_web` موفق بوده و warningهای UI نیز در همان regression مشاهده نشده‌اند.
 
 ## مرحله بعد
 
-1. اجرای regression suite متناسب Backend در صورت تغییرات بعدی integration.
-2. گسترش E2E واقعی از `chatgpt_web` و `claude_web` به سایر Providerهای Web در صورت آماده بودن session/login و selectors پایدار.
-3. بررسی دقیق persistence response/action برای Requestهای موفق Provider و failure handling.
-4. hardening بیشتر برای multi-provider execution، aggregation و decision layer.
+1. اجرای regression suite جدید در محیط محلی Backend و ثبت خروجی واقعی.
+2. اتصال `MultiProviderExecutor` به `ExecutionEngine` بدون شکستن single-provider و fallback semantics فعلی.
+3. تعریف envelope پایدار برای per-provider result، action candidate، metadata، latency و failure reason.
+4. سپس پیاده‌سازی Decision/Aggregation با سیاست روشن برای consensus، ranking، partial failure و جلوگیری از duplicate action execution.
 5. حفظ fail-closed Action Boundary و عدم اجرای مستقیم هیچ خروجی LLM.
 
 اصل اجباری همچنان این است که هیچ خروجی LLM مستقیماً اجرا نشود و تمام actionها از `ActionProtocol` و `ActionValidator` عبور کنند.
