@@ -85,7 +85,57 @@ Ran 3 tests in 0.050s
 OK
 ```
 
-وضعیت فعلی پروژه:
+---
+
+# 2026-09-10 — ChatGPT WebView Response Capture E2E تکمیل شد
+
+در تست واقعی WebView، ارسال Prompt به `chatgpt_web` از طریق Bridge با موفقیت انجام شد.
+
+تست‌های اولیه نشان دادند که DOM پاسخ واقعی را در اختیار Bridge قرار می‌دهد، اما Observer ممکن بود متن UI/metadata مانند `ChatGPT said:` را به عنوان پاسخ نهایی قبول کند.
+
+اصلاح انجام‌شده:
+
+- `desktop/lib/services/webview_bridge_service.dart` در `_looksLikeTransientProviderState` به‌روزرسانی شد.
+- مقدار metadata شناخته‌شده `chatgpt said:` به `transientExactValues` اضافه شد تا پاسخ نهایی محسوب نشود.
+- تغییر مستقیماً در Repository اعمال و commit شد.
+
+تست نهایی E2E:
+
+```text
+POST http://127.0.0.1:9876/send
+provider=chatgpt_web
+request_id=webview-capture-e2e-005
+```
+
+Prompt:
+
+```text
+فقط این متن را دقیقاً پاسخ بده: WEBVIEW_CAPTURE_OK_FINAL
+```
+
+نتیجه:
+
+```json
+{
+  "success": true,
+  "provider": "chatgpt_web",
+  "request_id": "webview-capture-e2e-005",
+  "response": "WEBVIEW_CAPTURE_OK_FINAL"
+}
+```
+
+نتیجه این مرحله:
+
+- [✓] Prompt injection به WebView
+- [✓] دسترسی Bridge به Controller مربوط به `chatgpt_web`
+- [✓] Capture پاسخ واقعی از DOM
+- [✓] رد metadata/UI text شناخته‌شده مانند `ChatGPT said:`
+- [✓] Observer پاسخ نهایی صحیح را برگرداند
+- [✓] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
+
+---
+
+## وضعیت فعلی پروژه
 
 [✓] Canonical Local Semantic Execution Path
 [✓] Multi-action semantic execution
@@ -101,11 +151,8 @@ OK
 [✓] Provider fallback / health recovery
 [✓] Command execution policy
 [✓] Git integration با sandbox
+[✓] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
 
-موارد اصلی باقی‌مانده:
+## نقطه فعلی توسعه
 
-[ ] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
-
-نقطه فعلی توسعه:
-
-Git اکنون به عنوان یک Action کنترل‌شده در Local Agent قرار دارد. اجرای Git فقط در Workspace معتبر و با allowlist محدود انجام می‌شود و قبل از اجرا از مسیر `ActionValidator` عبور می‌کند. مرحله بعدی اصلی، تست واقعی End-to-End برای Response Capture در ChatGPT WebView است.
+مسیر Response Capture واقعی ChatGPT WebView اکنون تکمیل و با تست E2E تأیید شده است. پاسخ `WEBVIEW_CAPTURE_OK_FINAL` از POST `/send` با موفقیت دریافت شد. Metadata شناخته‌شده `ChatGPT said:` نیز قبل از نهایی‌شدن پاسخ رد می‌شود.
