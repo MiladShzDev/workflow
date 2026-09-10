@@ -1,9 +1,15 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+from agent.actions.command import CommandAction
+from agent.actions.create_file import CreateFileAction
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
+from agent.command_executor import CommandExecutor
 from agent.execution.execution_engine import ExecutionEngine
+from agent.filesystem import FileSystemManager
 from agent.orchestrator import Orchestrator
 from agent.response.models import ProviderAction
 from agent.workspace import WorkspaceManager
@@ -59,15 +65,37 @@ class FakeContext:
 
 class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
+    def setUp(self):
+        self._temp_dirs = []
+
+    def tearDown(self):
+        for temp_dir in self._temp_dirs:
+            temp_dir.cleanup()
+
     def _engine(self):
+        temp_dir = tempfile.TemporaryDirectory()
+        self._temp_dirs.append(temp_dir)
+
+        workspace_manager = WorkspaceManager()
+        workspace_manager.set_workspace(temp_dir.name)
+        filesystem = FileSystemManager(workspace_manager)
+        command_executor = CommandExecutor()
+
         registry = ActionRegistry()
-        executor = ActionExecutor(registry)
+        registry.register(CreateFileAction(filesystem))
+        registry.register(CommandAction(command_executor, workspace_manager))
+
+        executor = ActionExecutor(
+            registry,
+            workspace_manager=workspace_manager,
+            command_executor=command_executor,
+        )
         orchestrator = Orchestrator(executor)
         context = FakeContext()
-        return ExecutionEngine(orchestrator, context), context
+        return ExecutionEngine(orchestrator, context), context, Path(temp_dir.name)
 
     async def test_provider_response_reaches_executor_through_canonical_pipeline(self):
-        engine, context = self._engine()
+        engine, context, workspace = self._engine()
 
         provider = FakeProvider(
             {
@@ -93,22 +121,21 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 provider_name="fake_provider",
             )
 
-        self.assertEqual(result["status"], "failed")
+        action_result = result["execution"]["actions"][0]
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(action_result["name"], "create_file")
+        self.assertTrue(action_result["success"])
+        self.assertEqual(action_result["message"], "Created file: integration.txt")
         self.assertEqual(
-            result["execution"]["actions"][0]["name"],
-            "create_file",
-        )
-        self.assertFalse(result["execution"]["actions"][0]["success"])
-        self.assertEqual(
-            result["execution"]["actions"][0]["message"],
-            "Workspace manager is required",
+            (workspace / "integration.txt").read_text(encoding="utf-8"),
+            "",
         )
         self.assertEqual(provider.sent[0][1], "provider-integration-001")
-        self.assertEqual(context.tasks[0]["status"], "failed")
+        self.assertEqual(context.tasks[0]["status"], "completed")
         self.assertEqual(context.provider_events[0]["provider"], "fake_provider")
 
     async def test_provider_unsafe_action_is_rejected_before_workspace_execution(self):
-        engine, context = self._engine()
+        engine, context, workspace = self._engine()
 
         provider = FakeProvider(
             {
@@ -139,8 +166,9 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
         action_result = result["execution"]["actions"][0]
         self.assertEqual(result["status"], "failed")
         self.assertFalse(action_result["success"])
-        self.assertIn("blocked", action_result["message"].lower())
+        self.assertEqual(action_result["message"], "Command is not allowed")
         self.assertEqual(context.tasks[0]["status"], "failed")
+        self.assertEqual(list(workspace.iterdir()), [])
 
 
 if __name__ == "__main__":
