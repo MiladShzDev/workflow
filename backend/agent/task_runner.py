@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -18,13 +19,14 @@ class TaskRunner:
         planner: ActionPlanner,
         request_worker: RequestWorker,
         context: ProjectContext,
+        request_manager: RequestStateManager,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
         self._planner = planner
         self._request_worker = request_worker
         self.context = context
-        self.request_manager = RequestStateManager()
+        self.request_manager = request_manager
 
     async def run(
         self,
@@ -44,8 +46,7 @@ class TaskRunner:
                 "actions": [],
             }
 
-        history = self.context.get_context().get("tasks", [])
-        request_id = str(len(history) + 1)
+        request_id = str(uuid.uuid4())
         self.request_manager.create(request_id, provider_name or "auto", task)
 
         submitted = await self._request_worker.submit(
