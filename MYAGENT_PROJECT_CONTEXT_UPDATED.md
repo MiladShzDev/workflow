@@ -36,6 +36,8 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Request Observability Metrics API
 - Metrics API Validation پایه
 - Desktop Request Metrics Surface
+- Observability Lifecycle Accuracy & Metrics Semantics
+- E2E Metrics Accuracy برای Requestهای واقعی API
 
 ## Request Lifecycle
 
@@ -108,7 +110,7 @@ c6ff4fca8db50420fbd688e8548a26d7f06cb29f
 - هنگام اجرای Task، اجرای Task جدید مسدود می‌شود و UI وضعیت `Running...` را نمایش می‌دهد.
 - دکمه `Cancel task` برای Request فعال در UI اضافه شده است.
 - cancellation پس از موفقیت، state محلی UI را آزاد می‌کند و نتیجه از backend lifecycle مستقل باقی می‌ماند.
-- nullability مربوط به `WorkspaceService.pickFolder()` اصلاح شد تا مسیر انتخاب Workspace فقط پس از دریافت مقدار غیر-null مصرف شود.
+- nullability مربوط به `WorkspaceService.pickFolder()` اصلاح شد تا مسیر انتخاب Workspace فقط پس از دریافت مقدار non-null مصرف شود.
 - `flutter analyze` پس از اصلاحات با نتیجه `No issues found!` اجرا شد.
 
 Commit سرویس Task:
@@ -123,14 +125,14 @@ Commit سرویس Task:
 
 - `RequestMetrics` یک collector مستقل و thread-safe است.
 - زمان شروع واقعی execution پس از ورود Request به `running` ثبت می‌شود.
-- در پایان execution، duration بر اساس وضعیت terminal ثبت می‌شود.
+- در پایان execution، duration ثبت می‌شود.
 - شمارنده‌های `total_requests`, `completed_requests`, `failed_requests`, `cancelled_requests`, `queued_requests` و `running_requests` ارائه می‌شوند.
 - `average_duration_seconds` از executionهای دارای duration محاسبه می‌شود.
 - timeout، failure و cancellation از طریق وضعیت نهایی Request در metrics منعکس می‌شوند.
 - متریک‌ها در Worker قرار گرفته‌اند و منطق اصلی ExecutionEngine یا Action execution را تغییر نمی‌دهند.
 - collector یک instance مشترک `request_metrics` در سطح process دارد و snapshot/reset ارائه می‌کند.
 
-اعتبارسنجی انجام‌شده:
+اعتبارسنجی اولیه:
 
 ```text
 RequestMetrics validation: OK
@@ -155,8 +157,6 @@ requests=5
 max_concurrent_observed=2
 ```
 
-پنج Request به‌صورت همزمان submit شدند و با سقف concurrency برابر `2` بدون عبور از ظرفیت تعیین‌شده اجرا شدند.
-
 ### Timeout
 
 ```text
@@ -166,8 +166,6 @@ terminal_status=failed
 timeout_policy=0.1s
 ```
 
-سه Request با Engine کند اجرا شدند و هر سه مطابق سیاست timeout به وضعیت terminal `failed` منتقل شدند.
-
 ### Cancellation
 
 ```text
@@ -175,8 +173,6 @@ Stress cancellation: OK
 running_request=cancelled
 queued_request=cancelled
 ```
-
-Cancellation هم برای Request در حال اجرا و هم برای Request منتظر semaphore با موفقیت اعتبارسنجی شد و هر دو به وضعیت terminal `cancelled` رسیدند.
 
 نتیجه: مرحله `End-to-End Stress Validation` برای مسیرهای اصلی concurrency، timeout و cancellation با موفقیت تکمیل شد.
 
@@ -234,12 +230,95 @@ Commits این مرحله:
 b625199913490dabcbaf82d2bf079444ba16df7c
 ```
 
-Validation موردنیاز محلی:
+Validation:
 
 ```bash
 cd /Users/milad/Documents/Develop/myagent/desktop
 flutter analyze
 ```
+
+نتیجه: `No issues found!`
+
+## Observability Lifecycle Accuracy & Metrics Semantics — 2026-09-11
+
+semantics متریک‌ها برای هم‌ترازی دقیق با lifecycle واقعی Request اصلاح و اعتبارسنجی شد.
+
+- `RequestMetrics.request_created()` اکنون `total_requests` را در لحظه ایجاد Request افزایش می‌دهد.
+- شمارنده‌های status بر اساس transitionهای واقعی lifecycle مدیریت می‌شوند.
+- `RequestStateManager.create()` و `update_status()` متریک مشترک را به‌صورت مستقیم به lifecycle متصل می‌کنند.
+- `request_finished()` فقط duration execution را ثبت می‌کند و دیگر terminal counter را دوباره افزایش نمی‌دهد.
+- duration فقط از زمان شروع واقعی execution محاسبه می‌شود؛ Requestهایی که قبل از execution terminate می‌شوند duration مصنوعی دریافت نمی‌کنند.
+- Requestهای queued/cancelled بدون execution نیز در شمارنده‌های lifecycle منعکس می‌شوند.
+
+Commits:
+
+```text
+2f824b2a30bc976a90cf2e1dfe511e0f4d58d12b
+80fa4969153824d4d51a4bf29e3d1fce300c2ee3
+7ed75387bf3df68d7a9b385452b857844f40c97e
+```
+
+Validation:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/backend
+python -m unittest tests.test_request_metrics_lifecycle -v
+```
+
+نتیجه:
+
+```text
+Ran 3 tests
+OK
+```
+
+و discovery همان تست نیز با نتیجه `Ran 3 tests ... OK` اجرا شد.
+
+## E2E Metrics Accuracy — 2026-09-11
+
+اعتبارسنجی lifecycle metrics با API واقعی Backend انجام شد.
+
+ابتدا snapshot اولیه:
+
+```text
+{"total_requests":0,"completed_requests":0,"failed_requests":0,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.0}
+```
+
+یک Request واقعی Provider نیز ایجاد شد و به دلیل نبود Provider متصل، مطابق lifecycle واقعی به `failed` رسید:
+
+```text
+status=no_provider_available
+route.provider=null
+reason=No connected provider available
+```
+
+Snapshot پس از آن:
+
+```text
+{"total_requests":1,"completed_requests":0,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.000695}
+```
+
+این نتیجه تأیید کرد که Request واقعی ایجادشده، failure lifecycle و duration execution در Metrics API منعکس می‌شوند.
+
+سپس یک Request واقعی Local برای مسیر موفق ایجاد شد:
+
+```text
+یک فایل به نام metrics_e2e_test.txt بساز و داخل آن METRICS_E2E_LOCAL_OK بنویس
+```
+
+Snapshot قبل از آن:
+
+```text
+{"total_requests":1,"completed_requests":0,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.000695}
+```
+
+Snapshot پس از اجرای موفق Local Task:
+
+```text
+{"total_requests":2,"completed_requests":1,"failed_requests":1,"cancelled_requests":0,"queued_requests":0,"running_requests":0,"average_duration_seconds":0.0013815}
+```
+
+نتیجه قطعی: `total_requests` از 1 به 2 و `completed_requests` از 0 به 1 افزایش یافت و `failed_requests=1` قبلی بدون تغییر باقی ماند؛ بنابراین Metrics API با lifecycle واقعی Requestهای failed و completed هم‌تراز است.
 
 ## E2Eهای ثبت‌شده
 
@@ -284,9 +363,17 @@ GET /api/v1/metrics/requests
 success=true
 ```
 
+Metrics E2E Accuracy:
+
+```text
+failed Request → failed_requests +1
+successful Local Request → completed_requests +1
+total_requests → +1 per created Request
+```
+
 ## وضعیت فعلی
 
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics پایه و API read-only برای metrics است و Desktop نیز کنترل cancellation و مشاهده متریک‌های Request را در execution viewer دارد:
+Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics lifecycle-accurate و API read-only برای metrics است و Desktop نیز کنترل cancellation و مشاهده متریک‌های Request را در execution viewer دارد:
 
 ```text
 FastAPI
@@ -316,7 +403,7 @@ Flutter Desktop
 ## مرحله بعدی
 
 ```text
-Observability Lifecycle Accuracy & Metrics Semantics
+Request History / Observability Hardening
 ```
 
 ## محیط اجرا
