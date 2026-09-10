@@ -72,6 +72,8 @@ Workspace / Local Action
 
 قابلیت‌های Local Agent شامل secure workspace boundary، filesystem actions، ActionRegistry، ActionExecutor، ActionValidator، Orchestrator و ActionPlanner است. هیچ خروجی مدل بدون عبور از ActionValidator نباید اجرا شود.
 
+`ActionPlanner` مسئول orchestration و ordering عملیات است و NLU را انجام نمی‌دهد.
+
 ---
 
 # 2026-09-10 — Provider Architecture و Routing
@@ -97,6 +99,8 @@ Capabilityها از `backend/agent/providers/capabilities.py` به عنوان So
 `ActionProtocol` قرارداد canonical برای تبدیل خروجی‌های مختلف Provider به `ActionRequest` است. Aliasهای Action و پارامترهای متداول normalize می‌شوند و Actionهای تکراری حذف می‌شوند.
 
 `ExecutionEngine` برای Local Task مستقیماً از Semantic Layer به ActionProtocol و سپس Execution عبور می‌کند و برای Provider Task مسیر Provider/WebView/ResponsePipeline را حفظ می‌کند.
+
+پاسخ Provider که `explanation_only` و `requires_execution=False` باشد بدون Action نیز به‌درستی `completed` می‌شود؛ این مسیر هیچ bypassای برای `ActionValidator` ایجاد نمی‌کند.
 
 ---
 
@@ -185,7 +189,6 @@ PYTHONPATH=. python tests/test_request_lifecycle.py
 
 ```text
 Ran 2 tests in 0.004s
-
 OK
 ```
 
@@ -203,7 +206,7 @@ OK
 
 ---
 
-# 2026-09-10 — اتصال Request Lifecycle به Desktop UI
+# 2026-09-10 — اتصال Request Lifecycle به Desktop Provider UI
 
 `desktop/lib/screens/provider_panel.dart` به `ProviderService` متصل شد.
 
@@ -220,14 +223,7 @@ UI اکنون:
 
 # 2026-09-10 — رفع Regression در Flutter WebView Bridge
 
-در `flutter analyze` مشخص شد `desktop/lib/services/webview_bridge_service.dart` به‌صورت ناقص باقی مانده بود و در نتیجه `WebViewBridgeService`، `_normalize` و سایر اعضای مورد استفاده تعریف نمی‌شدند. همچنین `provider_panel.dart` دارای lint مربوط به `return` داخل `finally` بود.
-
-اصلاح انجام‌شده:
-
-- `desktop/lib/services/webview_bridge_service.dart` به implementation کامل canonical بازگردانده شد.
-- `register`, `exists`, `send`, `observeResponse`, `readLastResponse` و helperهای JavaScript decoding/normalization برقرار شدند.
-- filtering مربوط به `chatgpt said:` حفظ شد.
-- `provider_panel.dart` طوری اصلاح شد که `finally` فقط در صورت `mounted` بودن `setState` کند و `return` داخل `finally` نداشته باشد.
+`desktop/lib/services/webview_bridge_service.dart` به implementation کامل canonical بازگردانده شد و `provider_panel.dart` نیز از `return` داخل `finally` پاک‌سازی شد.
 
 Commitهای اصلاح کد:
 
@@ -236,7 +232,7 @@ deca0790732b38b484608af520c41f9dbba76ba8
 009b548a8bf1374467c90ff82c627f5e5aa5378b
 ```
 
-اعتبارسنجی نهایی Flutter:
+اعتبارسنجی:
 
 ```text
 cd /Users/milad/Documents/Develop/myagent/desktop
@@ -249,75 +245,13 @@ flutter analyze
 No issues found! (ran in 0.9s)
 ```
 
-بنابراین وضعیت فعلی Desktop از نظر `flutter analyze` بدون issue است.
-
----
-
-# 2026-09-10 — اصلاح Provider Explanation-Only در ExecutionEngine
-
-در اعتبارسنجی E2E مسیر اصلی مشخص شد که پاسخ موفق Provider با `actions=[]` به‌اشتباه failure می‌شد، حتی زمانی که Semantic Layer پاسخ را `explanation_only` و `requires_execution=False` تشخیص داده بود.
-
-اصلاح در `backend/agent/execution/execution_engine.py` انجام شد:
-
-- وقتی Provider پاسخ موفقی دارد و Semantic نتیجه `requires_execution=False` است، نبود Action به معنی failure نیست.
-- پاسخ reasoning/explanation بدون عملیات Workspace به‌صورت `completed` ثبت می‌شود.
-- `execution.result`, `semantic`, `raw` و `metadata` همچنان در نتیجه حفظ می‌شوند.
-- فقط پاسخ‌هایی که Action لازم دارند ولی Action معتبر استخراج نشده است، همچنان failure می‌شوند.
-- هیچ bypassای برای `ActionValidator` یا اجرای Workspace ایجاد نشده است.
-
-Commit کد:
-
-```text
-96bcc87339706ec1bca442268c08b4653e860c0e
-```
-
 ---
 
 # 2026-09-10 — E2E اصلی Task با ChatGPT WebView موفق شد
 
-پس از اصلاح Explanation-Only و راه‌اندازی مجدد Backend، مسیر اصلی Task با Provider `chatgpt_web` با موفقیت اجرا شد.
+مسیر اصلی Task با Provider `chatgpt_web` با موفقیت اجرا شد و Task `29` با پاسخ دقیق `TASK_E2E_OK_FINAL` به وضعیت `completed` رسید.
 
-دستور اجراشده در Backend:
-
-```text
-cd /Users/milad/Documents/Develop/myagent/backend
-source .venv/bin/activate
-curl -s -X POST 'http://127.0.0.1:8765/api/v1/task' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "task": "فقط این متن را دقیقاً پاسخ بده: TASK_E2E_OK_FINAL",
-    "provider_name": "chatgpt_web"
-  }'
-```
-
-نتیجه نهایی Task `29`:
-
-```json
-{
-  "id": 29,
-  "status": "completed",
-  "message": "Task completed successfully",
-  "data": {
-    "provider": "chatgpt_web",
-    "status": "completed",
-    "execution": {
-      "success": true,
-      "provider": "chatgpt_web",
-      "result": "TASK_E2E_OK_FINAL",
-      "actions": [],
-      "semantic": {
-        "intent": "explanation_only",
-        "requires_execution": false,
-        "operations": [],
-        "explanation": "TASK_E2E_OK_FINAL"
-      }
-    }
-  },
-  "actions": []
-}
-```
-
-بنابراین زنجیره زیر اکنون در Backend به‌صورت E2E موفق ثبت شده است:
+زنجیره موفق:
 
 ```text
 POST /api/v1/task
@@ -339,28 +273,115 @@ Explanation-Only Handling
 Task completed
 ```
 
-همچنین endpoint آزمایشی زیر وجود ندارد و پاسخ `404 Not Found` برای آن مشاهده شد؛ این موضوع failure محسوب نمی‌شود چون در معماری فعلی status از مسیر lifecycle request ارائه می‌شود:
+endpoint زیر در معماری فعلی وجود ندارد و `404` آن failure محسوب نمی‌شود:
 
 ```text
 GET /api/v1/providers/chatgpt_web/status
 → 404 Not Found
 ```
 
----
-
-## وضعیت Git محلی
-
-در پایان اجرای E2E، شاخه محلی `main` با `origin/main` همگام گزارش شد. چند تغییر runtime محلی در Backend وجود دارد که شامل فایل‌های `__pycache__` و `data/projects/default.json` هستند:
+endpoint lifecycle معتبر Provider همان زیر است:
 
 ```text
-agent/__pycache__/task_runner.cpython-314.pyc
-agent/__pycache__/workspace.cpython-314.pyc
-api/__pycache__/task.cpython-314.pyc
-api/__pycache__/workspace.cpython-314.pyc
-data/projects/default.json
+GET /api/v1/providers/request/{request_id}
 ```
 
-این تغییرات runtime در این مرحله commit یا push نشده‌اند.
+---
+
+# 2026-09-10 — اتصال Main Task Flow به Request Lifecycle
+
+مرحله بعدی پروژه برای اتصال lifecycle موفق به جریان اصلی Agent/Desktop UI پیاده‌سازی شد.
+
+## Backend
+
+`backend/agent/task_runner.py` اکنون از `RequestStateManager` استفاده می‌کند و اجرای Task اصلی را از طریق `RequestWorker.submit()` به‌صورت asynchronous queue می‌کند.
+
+رفتار جدید:
+
+```text
+POST /api/v1/task
+ ↓
+TaskRunner.run()
+ ↓
+RequestStateManager.create()
+ ↓
+RequestWorker.submit()
+ ↓
+queued response
+```
+
+و وضعیت/نتیجه از مسیر زیر قابل دریافت است:
+
+```text
+GET /api/v1/task/{request_id}
+```
+
+`TaskRunner.get_status()` وضعیت `queued/running/completed/failed`، پیام، زمان‌ها، نتیجه execution و Actionهای نهایی را ارائه می‌کند.
+
+`backend/api/task.py` اکنون endpoint زیر را دارد:
+
+```text
+GET /api/v1/task/{request_id}
+```
+
+## Desktop
+
+`desktop/lib/services/task_service.dart` به lifecycle جدید متصل شد:
+
+- `POST /api/v1/task` اکنون request اولیه queue را دریافت می‌کند.
+- `getTaskStatus(requestId)` وضعیت Task اصلی را از endpoint جدید می‌خواند.
+- `waitForCompletion(requestId)` هر 500ms وضعیت را بررسی می‌کند.
+- timeout polling برابر 3 دقیقه است.
+- timeout هر درخواست HTTP برابر 10 ثانیه است.
+- `createTask()` اکنون enqueue و polling را برای UI اصلی ترکیب می‌کند.
+
+در نتیجه Main Agent UI بدون ایجاد polling دوم یا منطق Provider-specific، همان lifecycle مرکزی Backend را مصرف می‌کند.
+
+Commitهای این مرحله:
+
+```text
+91adb7b038887038ce3cf01dacac3027b5a7d995
+04d4668543d1c705be56764032b98fbf738c420d
+422f97ae2cec4b57f093d79aebdfcb5c533e10b3
+```
+
+---
+
+## وضعیت فعلی پروژه
+
+در حال حاضر دو جریان lifecycle در Backend/Flutter وجود دارند که از یک الگوی مشترک RequestWorker و RequestStateManager استفاده می‌کنند:
+
+```text
+Provider Panel
+    ↓
+POST /api/v1/providers/{provider}/send
+    ↓
+RequestWorker
+    ↓
+Provider WebView
+    ↓
+GET /api/v1/providers/request/{request_id}
+```
+
+و جریان اصلی Agent:
+
+```text
+Main Agent UI
+    ↓
+POST /api/v1/task
+    ↓
+TaskRunner
+    ↓
+RequestWorker
+    ↓
+Agent Core / Provider / Local Agent
+    ↓
+GET /api/v1/task/{request_id}
+    ↓
+Main Agent UI
+```
+
+مسیر اجرای Action همچنان فقط از طریق Local Agent و `ActionValidator` انجام می‌شود.
 
 ---
 
@@ -390,7 +411,7 @@ cd /Users/milad/Documents/Develop/myagent/desktop
 flutter run -d macos
 ```
 
-Bridge:
+Flutter Bridge:
 
 ```text
 127.0.0.1:9876
@@ -404,10 +425,32 @@ Workspace تست:
 
 ---
 
-## نقطه فعلی توسعه
+## مرحله بعدی
 
-تا این مرحله، Capture واقعی ChatGPT WebView، Request Lifecycle، Queue، Provider Polling، اتصال Desktop UI، Semantic Layer، ActionProtocol، Action Validation، Git Sandbox و E2E اصلی `POST /api/v1/task` با `chatgpt_web` تکمیل و اعتبارسنجی شده‌اند.
+مرحله بعدی باید فقط اعتبارسنجی کنترل‌شده lifecycle جدید Main Agent UI باشد و سپس E2E اجرای یک Action واقعی از مسیر اصلی Agent، با حفظ این زنجیره:
 
-آخرین E2E موفق با Task `29` نشان داد پاسخ واقعی ChatGPT می‌تواند از WebView عبور کند، در Semantic Layer به `explanation_only` تبدیل شود و بدون نیاز به Action با وضعیت `completed` به Task اصلی بازگردد.
+```text
+Main Agent UI
+ ↓
+POST /api/v1/task
+ ↓
+TaskRunner
+ ↓
+RequestWorker
+ ↓
+ExecutionEngine
+ ↓
+Semantic / Provider
+ ↓
+ActionProtocol
+ ↓
+ActionExecutor
+ ↓
+ActionValidator
+ ↓
+Workspace
+ ↓
+Task completed
+```
 
-مرحله بعد باید روی اتصال همین lifecycle موفق به جریان اصلی Agent/Desktop UI و سپس پوشش کنترل‌شده Action execution در E2E تمرکز کند؛ بدون ایجاد polling یا منطق موازی و تکراری جدید.
+در E2E بعدی نباید منطق polling جدیدی در Provider یا UI اضافه شود و نباید هیچ Action خارج از `ActionValidator` اجرا شود.
