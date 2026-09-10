@@ -175,6 +175,25 @@ backend/tests/test_request_lifecycle.py
 - همان Request پس از اجرای Worker به `completed` می‌رسد و response ثبت می‌شود.
 - transition غیرمجاز `queued → completed` مستقیماً توسط `RequestStateManager` رد می‌شود.
 
+رفع نهایی تست asynchronous:
+
+- اجرای مستقیم تست با `PYTHONPATH=.` برای resolve شدن package `agent` استفاده شد.
+- انتظار تست برای completion به‌جای وابستگی به تعداد `asyncio.sleep(0)` به Task واقعی `RequestWorker` متصل شد.
+- نتیجه اعتبارسنجی نهایی:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+PYTHONPATH=. python tests/test_request_lifecycle.py
+```
+
+نتیجه:
+
+```text
+Ran 2 tests in 0.004s
+OK
+```
+
 مسیر فعلی lifecycle:
 
 ```text
@@ -226,7 +245,8 @@ GET /providers/request/{request_id}
 [✓] Asynchronous Provider request submission
 [✓] Request ID واحد در مسیر Provider Execution
 [✓] Polling endpoint برای Request state
+[✓] تست lifecycle asynchronous با اجرای مستقیم و PYTHONPATH صحیح
 
 ## نقطه فعلی توسعه
 
-چرخه عمر Request در مسیر Provider اکنون asynchronous و قابل polling است. `POST /api/v1/providers/{provider}/send` پس از ایجاد Request آن را queue می‌کند و `request_id` را بلافاصله برمی‌گرداند؛ اجرای واقعی با همان شناسه در background انجام می‌شود و وضعیت تا `completed` یا `failed` قابل پیگیری است.
+چرخه عمر Request در مسیر Provider اکنون asynchronous، transition-controlled و قابل polling است. `POST /api/v1/providers/{provider}/send` پس از ایجاد Request آن را queue می‌کند و `request_id` را بلافاصله برمی‌گرداند؛ اجرای واقعی با همان شناسه در background انجام می‌شود و وضعیت تا `completed` یا `failed` قابل پیگیری است. تست اختصاصی lifecycle نیز اکنون با موفقیت اجرا می‌شود.
