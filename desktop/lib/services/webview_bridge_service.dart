@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -9,9 +10,9 @@ class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
 
   static void register(
-      String provider,
-      WebViewController controller,
-      ) {
+    String provider,
+    WebViewController controller,
+  ) {
     _controllers[provider] = controller;
   }
 
@@ -20,10 +21,10 @@ class WebViewBridgeService {
   }
 
   static Future<Map<String, dynamic>> send(
-      String provider,
-      String prompt,
-      String requestId,
-      ) async {
+    String provider,
+    String prompt,
+    String requestId,
+  ) async {
     final controller = _controllers[provider];
 
     if (controller == null) {
@@ -177,10 +178,10 @@ class WebViewBridgeService {
   }
 
   static Future<String?> observeResponse(
-      String provider,
-      String requestId,
-      String prompt,
-      ) async {
+    String provider,
+    String requestId,
+    String prompt,
+  ) async {
     final controller = _controllers[provider];
 
     if (controller == null) {
@@ -192,18 +193,17 @@ class WebViewBridgeService {
     );
 
     final initialText =
-    await _readProviderResponse(controller, provider);
+        await _readProviderResponse(controller, provider);
 
-    final initialSignature =
-    initialText == null
+    final initialSignature = initialText == null
         ? null
         : _normalize(initialText);
 
     const timeout = Duration(seconds: 60);
-    const interval = Duration(seconds: 2);
+    const interval = Duration(seconds: 1);
+    const requiredStableSamples = 3;
 
-    final deadline =
-    DateTime.now().add(timeout);
+    final deadline = DateTime.now().add(timeout);
 
     String? lastSignature;
     String? lastResponse;
@@ -214,58 +214,62 @@ class WebViewBridgeService {
         await Future.delayed(interval);
 
         final response =
-        await _readProviderResponse(
-          controller,
-          provider,
-        );
+            await _readProviderResponse(controller, provider);
 
         if (response == null ||
             response.trim().isEmpty) {
           continue;
         }
 
-        debugPrint(
-          "RESPONSE LENGTH: ${response.length}",
-        );
+        final finalCandidate = response.trim();
 
-        final signature =
-        _normalize(response);
+        if (_isInvalidResponseCandidate(
+          finalCandidate,
+          prompt,
+          initialSignature,
+        )) {
+          continue;
+        }
+
+        final signature = _normalize(finalCandidate);
 
         if (signature.isEmpty) {
           continue;
         }
 
-        if (initialSignature != null &&
-            signature == initialSignature) {
-          continue;
-        }
-
-        if (_normalize(response) ==
-            _normalize(prompt)) {
-          continue;
-        }
+        debugPrint(
+          "RESPONSE LENGTH: ${finalCandidate.length}",
+        );
 
         if (signature == lastSignature) {
           stableCount++;
         } else {
           lastSignature = signature;
-          lastResponse = response;
+          lastResponse = finalCandidate;
           stableCount = 1;
         }
 
         debugPrint(
-          "RESPONSE STABILITY: $stableCount/2",
+          "RESPONSE STABILITY: "
+          "$stableCount/$requiredStableSamples",
         );
 
-        if (stableCount < 2) {
+        if (stableCount < requiredStableSamples) {
           continue;
         }
 
-        final finalResponse =
-        lastResponse?.trim();
+        final finalResponse = lastResponse?.trim();
 
         if (finalResponse == null ||
             finalResponse.isEmpty) {
+          continue;
+        }
+
+        if (_isInvalidResponseCandidate(
+          finalResponse,
+          prompt,
+          initialSignature,
+        )) {
           continue;
         }
 
@@ -305,10 +309,56 @@ class WebViewBridgeService {
     return null;
   }
 
+  static bool _isInvalidResponseCandidate(
+    String response,
+    String prompt,
+    String? initialSignature,
+  ) {
+    final signature = _normalize(response);
+
+    if (signature.isEmpty) {
+      return true;
+    }
+
+    if (initialSignature != null &&
+        signature == initialSignature) {
+      return true;
+    }
+
+    if (signature == _normalize(prompt)) {
+      return true;
+    }
+
+    return _looksLikeTransientProviderState(response);
+  }
+
+  static bool _looksLikeTransientProviderState(
+    String response,
+  ) {
+    final normalized = _normalize(response);
+
+    const transientExactValues = {
+      "analyzing",
+      "thinking",
+      "loading",
+      "typing",
+      "generating",
+      "searching",
+      "working",
+      "just a moment",
+    };
+
+    if (transientExactValues.contains(normalized)) {
+      return true;
+    }
+
+    return false;
+  }
+
   static Future<String?> _readProviderResponse(
-      WebViewController controller,
-      String provider,
-      ) async {
+    WebViewController controller,
+    String provider,
+  ) async {
     if (provider == "chatgpt_web") {
       return _readChatGPTResponse(controller);
     }
@@ -317,13 +367,12 @@ class WebViewBridgeService {
   }
 
   static Future<String?> _readChatGPTResponse(
-      WebViewController controller,
-      ) async {
+    WebViewController controller,
+  ) async {
     try {
       final result =
-      await controller.runJavaScriptReturningResult('''
+          await controller.runJavaScriptReturningResult('''
 (() => {
-
   const messages = Array.from(
     document.querySelectorAll(
       "[data-message-author-role='assistant']"
@@ -331,38 +380,50 @@ class WebViewBridgeService {
   );
 
   if (messages.length === 0) {
-    return "";
+    return JSON.stringify({
+      "found": false,
+      "text": ""
+    });
   }
 
-  const last =
-    messages[messages.length - 1];
+  const last = messages[messages.length - 1];
 
   const text =
-    (last.innerText || "").trim();
+    (last.innerText || last.textContent || "").trim();
 
   if (!text) {
-    return "";
+    return JSON.stringify({
+      "found": true,
+      "text": ""
+    });
   }
 
-  return text;
-
+  return JSON.stringify({
+    "found": true,
+    "text": text
+  });
 })();
 ''');
 
+      final decoded = _decodeJavaScriptResult(result);
 
-      final response =
-      result.toString().trim();
+      if (decoded is Map<String, dynamic>) {
+        final text = decoded["text"];
 
+        if (text is String && text.trim().isNotEmpty) {
+          return text.trim();
+        }
 
-      if (response.isEmpty) {
         return null;
       }
 
+      if (decoded is String &&
+          decoded.trim().isNotEmpty) {
+        return decoded.trim();
+      }
 
-      return response;
-
+      return null;
     } catch (error) {
-
       debugPrint(
         "CHATGPT RESPONSE READ ERROR: $error",
       );
@@ -372,24 +433,23 @@ class WebViewBridgeService {
   }
 
   static Future<String?> _readPageText(
-      WebViewController controller,
-      ) async {
+    WebViewController controller,
+  ) async {
     try {
       final result =
-      await controller.runJavaScriptReturningResult('''
+          await controller.runJavaScriptReturningResult('''
 (() => {
-  return document.body.innerText;
+  return document.body.innerText || "";
 })();
 ''');
 
-      final text =
-      result.toString().trim();
+      final text = _decodeJavaScriptString(result);
 
-      if (text.isEmpty) {
+      if (text == null || text.trim().isEmpty) {
         return null;
       }
 
-      return text;
+      return text.trim();
     } catch (error) {
       debugPrint(
         "READ PAGE ERROR: $error",
@@ -399,26 +459,75 @@ class WebViewBridgeService {
     }
   }
 
+  static dynamic _decodeJavaScriptResult(
+    Object? result,
+  ) {
+    if (result == null) {
+      return null;
+    }
 
+    final raw = result.toString().trim();
 
+    if (raw.isEmpty) {
+      return null;
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+
+      if (decoded is String) {
+        try {
+          return jsonDecode(decoded);
+        } catch (_) {
+          return decoded;
+        }
+      }
+
+      return decoded;
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  static String? _decodeJavaScriptString(
+    Object? result,
+  ) {
+    if (result == null) {
+      return null;
+    }
+
+    final raw = result.toString().trim();
+
+    if (raw.isEmpty) {
+      return null;
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+
+      if (decoded is String) {
+        return decoded;
+      }
+
+      return decoded.toString();
+    } catch (_) {
+      return raw;
+    }
+  }
 
   static String _normalize(
-      String value,
-      ) {
+    String value,
+  ) {
     return value
-        .replaceAll(
-      RegExp(r'\s+'),
-      ' ',
-    )
+        .replaceAll(RegExp(r'\s+'), ' ')
         .trim()
         .toLowerCase();
   }
 
   static Future<String?> readLastResponse(
-      String provider,
-      ) async {
-    final controller =
-    _controllers[provider];
+    String provider,
+  ) async {
+    final controller = _controllers[provider];
 
     if (controller == null) {
       return null;
