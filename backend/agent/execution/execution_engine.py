@@ -1,5 +1,6 @@
 from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
+from agent.execution.multi_provider_executor import MultiProviderExecutor
 from agent.orchestrator import Orchestrator
 from agent.router.ai_router import AIRouter
 from agent.context.context_tracker import ContextTracker
@@ -7,6 +8,7 @@ from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 from agent.semantic.action_mapper import ActionMapper
 from agent.actions.protocol import ActionProtocol
+from agent.core.decision_aggregator import DecisionAggregator
 
 
 class ExecutionEngine:
@@ -18,6 +20,10 @@ class ExecutionEngine:
     ):
         self.router = AIRouter()
         self.bridge = ProviderBridge()
+        self.multi_provider_executor = MultiProviderExecutor(
+            self.bridge
+        )
+        self.decision_aggregator = DecisionAggregator()
 
         self.semantic_analyzer = SemanticAnalyzer()
         self.intent_converter = IntentConverter()
@@ -34,6 +40,7 @@ class ExecutionEngine:
         task: str,
         request_id: str,
         provider_name: str | None = None,
+        provider_names: list[str] | None = None,
     ) -> dict:
 
         context = self.context
@@ -45,6 +52,17 @@ class ExecutionEngine:
         task_index = len(
             context.get_context()["tasks"]
         ) - 1
+
+        if provider_names is not None:
+            return await self._execute_multi_provider(
+                project_id=project_id,
+                capability=capability,
+                task=task,
+                request_id=request_id,
+                provider_names=provider_names,
+                task_index=task_index,
+                context=context,
+            )
 
         if provider_name is None:
             local_actions, semantic_intent = (
@@ -190,6 +208,189 @@ class ExecutionEngine:
             started_event_type=None,
             completion_message="provider execution completed",
             failure_message="provider action execution failed",
+        )
+
+    async def _execute_multi_provider(
+        self,
+        project_id: str,
+        capability: str,
+        task: str,
+        request_id: str,
+        provider_names: list[str],
+        task_index: int,
+        context,
+    ) -> dict:
+        unique_providers = list(dict.fromkeys(provider_names))
+        route = {
+            "strategy": "multi_provider",
+            "capability": capability,
+            "task": task,
+            "providers": unique_providers,
+        }
+
+        for provider in unique_providers:
+            self.context_tracker.provider_used(
+                provider,
+                "execution_started",
+            )
+
+            await event_manager.publish(
+                {
+                    "type": "execution_started",
+                    "request_id": request_id,
+                    "provider": provider,
+                    "task": task,
+                    "strategy": "multi_provider",
+                }
+            )
+
+        execution = await self.multi_provider_executor.execute(
+            unique_providers,
+            task,
+            request_id,
+        )
+
+        decision = self.decision_aggregator.aggregate(
+            execution
+        )
+
+        if not decision.get("success", False):
+            failure = {
+                "success": False,
+                "provider": None,
+                "result": "",
+                "actions": [],
+                "metadata": {},
+                "candidate_results": decision.get(
+                    "candidate_results",
+                    [],
+                ),
+                "reason": decision.get(
+                    "reason",
+                    "Multi-provider decision failed",
+                ),
+            }
+
+            context.update_task(
+                task_index,
+                "failed",
+                "multi-provider decision failed",
+                failure,
+                [],
+            )
+
+            await event_manager.publish(
+                {
+                    "type": "execution_result_ready",
+                    "request_id": request_id,
+                    "provider": None,
+                    "result": failure,
+                }
+            )
+
+            return {
+                "project": project_id,
+                "task": task,
+                "provider": None,
+                "status": "failed",
+                "route": route,
+                "execution": failure,
+                "decision": decision,
+                "context": context.get_context(),
+            }
+
+        selected_provider = decision.get(
+            "selected_provider"
+        )
+        selected_actions = decision.get(
+            "actions",
+            [],
+        )
+
+        try:
+            selected_actions = ActionProtocol.normalize_many_strict(
+                selected_actions
+            )
+        except Exception as exc:
+            failure = {
+                "success": False,
+                "provider": selected_provider,
+                "result": decision.get(
+                    "result",
+                    "",
+                ),
+                "actions": [],
+                "metadata": decision.get(
+                    "metadata",
+                    {},
+                ),
+                "reason": f"Invalid selected provider actions: {exc}",
+            }
+
+            context.update_task(
+                task_index,
+                "failed",
+                "multi-provider action validation failed",
+                failure,
+                [],
+            )
+
+            await event_manager.publish(
+                {
+                    "type": "execution_result_ready",
+                    "request_id": request_id,
+                    "provider": selected_provider,
+                    "result": failure,
+                }
+            )
+
+            return {
+                "project": project_id,
+                "task": task,
+                "provider": selected_provider,
+                "status": "failed",
+                "route": route,
+                "execution": failure,
+                "decision": decision,
+                "context": context.get_context(),
+            }
+
+        return await self._execute_actions(
+            project_id=project_id,
+            task=task,
+            request_id=request_id,
+            provider=selected_provider,
+            route={
+                **route,
+                "selected_provider": selected_provider,
+                "consensus": decision.get(
+                    "consensus",
+                    False,
+                ),
+                "support": decision.get(
+                    "support",
+                    0,
+                ),
+            },
+            actions=selected_actions,
+            task_index=task_index,
+            context=context,
+            execution_result={
+                "result": decision.get(
+                    "result",
+                    "",
+                ),
+                "metadata": decision.get(
+                    "metadata",
+                    {},
+                ),
+                "raw": None,
+                "semantic": None,
+            },
+            event_type="response_action_executed",
+            started_event_type=None,
+            completion_message="multi-provider execution completed",
+            failure_message="multi-provider action execution failed",
         )
 
     def _build_local_actions(
