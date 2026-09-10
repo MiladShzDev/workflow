@@ -41,6 +41,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Request History / Observability Hardening
 - Desktop Request History Integration
 - Desktop Request History Error/Empty/Pagination Hardening
+- Provider Response Contract Validation و Command Normalization
 
 ## Request Lifecycle
 
@@ -433,11 +434,71 @@ failed    → Provider Task
 
 نتیجه: مرحله Desktop Request History از نظر سرویس، UI، Error/Empty State، pagination و static analysis با موفقیت تکمیل شد.
 
+## Provider Response Contract Validation & Command Normalization — 2026-09-11
+
+قرارداد خروجی Provider در مسیر Semantic Layer تا ActionProtocol با تست اختصاصی اعتبارسنجی شد و یک ناسازگاری در normalization دستورات shell اصلاح شد.
+
+- فایل `backend/tests/test_provider_response_contract.py` اضافه شد و قرارداد response pipeline را برای structured action، ProviderAction alias، command text، explanation-only و unknown action پوشش می‌دهد.
+- Structured actionها از طریق `ActionProtocol` به action canonical تبدیل می‌شوند؛ برای نمونه `write` به `write_file` و aliasهای پارامتری `filename/body` به `path/content` تبدیل می‌شوند.
+- `ProviderAction` نیز از همان مسیر canonicalization عبور می‌کند.
+- command text با الگوی shell prompt مانند `$ python ...` باید بدون prefix `$ ` به action canonical `command` تبدیل شود.
+- explanation-only response بدون action باقی می‌ماند و `requires_execution=False` حفظ می‌شود.
+- unknown action در Semantic/Protocol pipeline باقی می‌ماند اما `ActionExecutor` آن را قبل از execution با خطای `Action not found` رد می‌کند.
+- ریشه bug در `SemanticAnalyzer._extract_command()` بود؛ parser قبلاً `$ ` را حذف می‌کرد اما مسیر semantic متن خام را دوباره به command تبدیل می‌کرد و prefix را برمی‌گرداند.
+- `backend/agent/semantic/analyzer.py` اکنون قبل از بازگرداندن command، prefix `$ ` را به‌صورت deterministic حذف می‌کند.
+
+Commits:
+
+```text
+3cd3387cba2229ad83a5458ae7468b8b8d1b2b25
+1959f07e8878b01a9597f4e57f162d21f6e2c415
+```
+
+Validation:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+
+python - <<'PY'
+from agent.response.pipeline import ResponsePipeline
+
+pipeline = ResponsePipeline()
+
+text = "$ python -m unittest tests.test_provider_response_contract"
+
+print("EXTRACTED:", pipeline.parser._extract_commands(text))
+print("SEMANTIC:", pipeline.semantic_analyzer._extract_command(text))
+print("PROCESSED:", pipeline.process({"response": text})["actions"])
+PY
+
+python -m unittest tests.test_provider_response_contract -v
+```
+
+نتیجه بررسی مستقیم pipeline:
+
+```text
+EXTRACTED: ['python -m unittest tests.test_provider_response_contract']
+SEMANTIC: python -m unittest tests.test_provider_response_contract
+PROCESSED: [ActionRequest(name='command', parameters={'command': 'python -m unittest tests.test_provider_response_contract'})]
+```
+
+نتیجه تست:
+
+```text
+Ran 5 tests in 0.000s
+OK
+```
+
+نتیجه: قرارداد Provider Response و مسیر normalization دستورات با موفقیت اعتبارسنجی شد و shell prompt اضافی دیگر وارد `ActionRequest.command` نمی‌شود.
+
 ## وضعیت فعلی — 2026-09-11
 
 مسیر Request Lifecycle اکنون دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، API metrics و History hardened است.
 
 در Desktop نیز Request History به API متصل شده و Error/Empty/Pagination hardening آن با `flutter analyze` موفق اعتبارسنجی شده است.
+
+Provider Response Contract نیز اکنون با تست اختصاصی پوشش داده شده و command normalization در Semantic Layer اصلاح شده است. خروجی command از مسیر Parser و SemanticAnalyzer به action canonical `command` می‌رسد و shell prompt `$ ` در مسیر نهایی باقی نمی‌ماند.
 
 وضعیت Provider Web همچنان وابسته به اتصال واقعی WebView Provider است؛ نبود Provider متصل در E2E اخیر باعث failure کنترل‌شده شد و به‌عنوان خطای محیط اتصال، نه خطای lifecycle یا metrics، ثبت شده است.
 
