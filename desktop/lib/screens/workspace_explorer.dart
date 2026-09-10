@@ -156,66 +156,72 @@ class _WorkspaceExplorerState
 
 
 
-                      return ListTile(
+                      return Material(
 
-                        dense:true,
+                        color: Colors.transparent,
 
+                        child: ListTile(
 
-                        leading:
-                        Icon(
-
-                          type == 'directory'
-
-                              ? Icons.folder_outlined
-
-                              : Icons.description_outlined,
-
-                          size:18,
-
-                        ),
+                          dense:true,
 
 
-                        title:
-                        Text(
+                          leading:
+                          Icon(
 
-                          path,
+                            type == 'directory'
 
-                          overflow:
-                          TextOverflow.ellipsis,
+                                ? Icons.folder_outlined
 
-                          style:
-                          const TextStyle(
-                            fontSize:13,
+                                : Icons.description_outlined,
+
+                            size:18,
+
                           ),
 
+
+                          title:
+                          Text(
+
+                            path,
+
+                            overflow:
+                            TextOverflow.ellipsis,
+
+                            style:
+                            const TextStyle(
+                              fontSize:13,
+                            ),
+
+                          ),
+
+
+                          onTap:
+                              () async {
+
+
+                            if(type != 'file'){
+                              return;
+                            }
+
+
+                            final content =
+                            await FileSystemService.readFile(path);
+
+
+
+                            if(content != null){
+
+                              widget.onFileOpen?.call(
+                                path,
+                                content,
+                              );
+
+                            }
+
+
+                          },
+
                         ),
-
-
-                        onTap:
-                            () async {
-
-
-                          if(type != 'file'){
-                            return;
-                          }
-
-
-                          final content =
-                          await FileSystemService.readFile(path);
-
-
-
-                          if(content != null){
-
-                            widget.onFileOpen?.call(
-                              path,
-                              content,
-                            );
-
-                          }
-
-
-                        },
 
                       );
 
