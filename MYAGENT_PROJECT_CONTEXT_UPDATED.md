@@ -137,7 +137,7 @@ Capture واقعی پاسخ ChatGPT از DOM و انتقال آن از WebView B
 - Observer از چند sample متوالی برای تثبیت پاسخ استفاده می‌کند.
 - metadata/UI text شناخته‌شده مانند `ChatGPT said:` رد می‌شود.
 
-تست نهایی ثبت‌شده:
+تست ثبت‌شده:
 
 ```text
 POST http://127.0.0.1:9876/send
@@ -273,6 +273,97 @@ Commit کد:
 
 ---
 
+# 2026-09-10 — E2E اصلی Task با ChatGPT WebView موفق شد
+
+پس از اصلاح Explanation-Only و راه‌اندازی مجدد Backend، مسیر اصلی Task با Provider `chatgpt_web` با موفقیت اجرا شد.
+
+دستور اجراشده در Backend:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+curl -s -X POST 'http://127.0.0.1:8765/api/v1/task' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "task": "فقط این متن را دقیقاً پاسخ بده: TASK_E2E_OK_FINAL",
+    "provider_name": "chatgpt_web"
+  }'
+```
+
+نتیجه نهایی Task `29`:
+
+```json
+{
+  "id": 29,
+  "status": "completed",
+  "message": "Task completed successfully",
+  "data": {
+    "provider": "chatgpt_web",
+    "status": "completed",
+    "execution": {
+      "success": true,
+      "provider": "chatgpt_web",
+      "result": "TASK_E2E_OK_FINAL",
+      "actions": [],
+      "semantic": {
+        "intent": "explanation_only",
+        "requires_execution": false,
+        "operations": [],
+        "explanation": "TASK_E2E_OK_FINAL"
+      }
+    }
+  },
+  "actions": []
+}
+```
+
+بنابراین زنجیره زیر اکنون در Backend به‌صورت E2E موفق ثبت شده است:
+
+```text
+POST /api/v1/task
+ ↓
+Task Intake
+ ↓
+Provider Selection
+ ↓
+Request Execution
+ ↓
+ChatGPT WebView Bridge
+ ↓
+Response Capture
+ ↓
+Semantic Analysis
+ ↓
+Explanation-Only Handling
+ ↓
+Task completed
+```
+
+همچنین endpoint آزمایشی زیر وجود ندارد و پاسخ `404 Not Found` برای آن مشاهده شد؛ این موضوع failure محسوب نمی‌شود چون در معماری فعلی status از مسیر lifecycle request ارائه می‌شود:
+
+```text
+GET /api/v1/providers/chatgpt_web/status
+→ 404 Not Found
+```
+
+---
+
+## وضعیت Git محلی
+
+در پایان اجرای E2E، شاخه محلی `main` با `origin/main` همگام گزارش شد. چند تغییر runtime محلی در Backend وجود دارد که شامل فایل‌های `__pycache__` و `data/projects/default.json` هستند:
+
+```text
+agent/__pycache__/task_runner.cpython-314.pyc
+agent/__pycache__/workspace.cpython-314.pyc
+api/__pycache__/task.cpython-314.pyc
+api/__pycache__/workspace.cpython-314.pyc
+data/projects/default.json
+```
+
+این تغییرات runtime در این مرحله commit یا push نشده‌اند.
+
+---
+
 ## محیط اجرای پروژه
 
 Backend:
@@ -315,30 +406,8 @@ Workspace تست:
 
 ## نقطه فعلی توسعه
 
-Regression مربوط به `WebViewBridgeService` و lint مربوط به `ProviderPanel` اصلاح شده و `flutter analyze` بدون issue است. همچنین Provider explanation-only در `ExecutionEngine` اصلاح شده است تا پاسخ‌هایی که نیاز به اجرای Action ندارند، پس از Capture موفق، `completed` شوند.
+تا این مرحله، Capture واقعی ChatGPT WebView، Request Lifecycle، Queue، Provider Polling، اتصال Desktop UI، Semantic Layer، ActionProtocol، Action Validation، Git Sandbox و E2E اصلی `POST /api/v1/task` با `chatgpt_web` تکمیل و اعتبارسنجی شده‌اند.
 
-اکنون باید همان E2E اصلی دوباره اجرا شود:
+آخرین E2E موفق با Task `29` نشان داد پاسخ واقعی ChatGPT می‌تواند از WebView عبور کند، در Semantic Layer به `explanation_only` تبدیل شود و بدون نیاز به Action با وضعیت `completed` به Task اصلی بازگردد.
 
-```text
-Flutter UI
- ↓
-POST /api/v1/providers/{provider}/send یا POST /api/v1/task
- ↓
-request_id / Task
- ↓
-queued → running
- ↓
-ExecutionEngine
- ↓
-Provider WebView
- ↓
-Response Capture
- ↓
-Semantic Response
- ↓
-completed / failed
- ↓
-Flutter UI
-```
-
-در صورت موفقیت این مسیر، مرحله بعد اتصال lifecycle به جریان اصلی Task/Agent UI خواهد بود؛ بدون ایجاد polling یا منطق موازی و تکراری جدید.
+مرحله بعد باید روی اتصال همین lifecycle موفق به جریان اصلی Agent/Desktop UI و سپس پوشش کنترل‌شده Action execution در E2E تمرکز کند؛ بدون ایجاد polling یا منطق موازی و تکراری جدید.
