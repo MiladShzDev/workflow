@@ -12,20 +12,61 @@ router = APIRouter(
 runner = TaskRunner(
     workspace_manager=container.workspace_manager,
     orchestrator=container.orchestrator,
-    planner=container.planner,
+    planner=container.action_planner,
     request_worker=container.request_worker,
+    context=container.project_context,
 )
 
 
 @router.post("/task")
-async def create_task(payload: dict):
-    task = payload.get("task", "")
+async def create_task(
+    payload: dict,
+):
 
-    return await runner.run(task)
+    task = payload.get(
+        "task",
+        "",
+    )
+
+    provider_name = payload.get(
+        "provider_name",
+    )
+
+    return await runner.run(
+        task,
+        provider_name=provider_name,
+    )
 
 
 @router.get("/task")
 async def get_task_history():
+
+    tasks = runner.get_history()
+
     return {
-        "tasks": runner.get_history(),
+        "count": len(tasks),
+        "tasks": [
+            {
+                "id": index + 1,
+                "task": task.get(
+                    "task",
+                    "",
+                ),
+                "status": task.get(
+                    "status",
+                    "unknown",
+                ),
+                "message": task.get(
+                    "message",
+                    "",
+                ),
+                "created_at": task.get(
+                    "created_at",
+                    task.get(
+                        "time",
+                    ),
+                ),
+            }
+            for index, task in enumerate(tasks)
+        ],
     }

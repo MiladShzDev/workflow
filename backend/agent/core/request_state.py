@@ -3,7 +3,9 @@ from datetime import datetime
 
 class RequestStateManager:
 
-    def __init__(self):
+    def __init__(
+        self,
+    ):
         self.requests = {}
 
 
@@ -40,9 +42,34 @@ class RequestStateManager:
         response,
     ):
 
-        if request_id in self.requests:
-            self.requests[request_id]["response"] = response
-            self.requests[request_id]["status"] = "completed"
+        if request_id not in self.requests:
+            return
+
+        self.requests[request_id]["response"] = response
+
+        if isinstance(response, dict):
+            execution_status = response.get("status")
+
+            if execution_status == "completed":
+                self.requests[request_id]["status"] = "completed"
+                return
+
+            if execution_status in {
+                "failed",
+                "no_provider_available",
+            }:
+                self.requests[request_id]["status"] = "failed"
+                return
+
+            if response.get("success") is True:
+                self.requests[request_id]["status"] = "completed"
+                return
+
+            if response.get("success") is False:
+                self.requests[request_id]["status"] = "failed"
+                return
+
+        self.requests[request_id]["status"] = "completed"
 
 
     def get(

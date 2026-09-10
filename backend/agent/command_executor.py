@@ -1,3 +1,4 @@
+import shlex
 import subprocess
 
 
@@ -26,12 +27,15 @@ class CommandExecutor:
         "chown",
     }
 
-    def _validate_command(
+    def is_allowed(
         self,
         command: str,
     ) -> bool:
 
-        parts = command.strip().split()
+        try:
+            parts = shlex.split(command.strip())
+        except ValueError:
+            return False
 
         if not parts:
             return False
@@ -45,7 +49,6 @@ class CommandExecutor:
             return False
 
         return True
-
 
     def execute(
         self,
@@ -65,8 +68,7 @@ class CommandExecutor:
                 "return_code": None,
             }
 
-
-        if not self._validate_command(command):
+        if not self.is_allowed(command):
             return {
                 "success": False,
                 "message": "Command is not allowed",
@@ -74,7 +76,6 @@ class CommandExecutor:
                 "stderr": "",
                 "return_code": None,
             }
-
 
         try:
             process = subprocess.run(
@@ -98,7 +99,6 @@ class CommandExecutor:
                 "return_code": process.returncode,
             }
 
-
         except subprocess.TimeoutExpired as exc:
             return {
                 "success": False,
@@ -107,7 +107,6 @@ class CommandExecutor:
                 "stderr": exc.stderr or "",
                 "return_code": None,
             }
-
 
         except OSError as exc:
             return {

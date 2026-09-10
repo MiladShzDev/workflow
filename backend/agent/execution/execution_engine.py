@@ -1,24 +1,25 @@
-from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionRequest
-from agent.context.project_context import ProjectContext
 from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
-from agent.planner.planner import ActionPlanner
+from agent.orchestrator import Orchestrator
 from agent.router.ai_router import AIRouter
+from agent.response.pipeline import ResponsePipeline
+from agent.context.context_tracker import ContextTracker
 
 
 class ExecutionEngine:
 
     def __init__(
         self,
-        action_executor: ActionExecutor,
-        planner: ActionPlanner,
+        orchestrator: Orchestrator,
+        context,
     ):
         self.router = AIRouter()
         self.bridge = ProviderBridge()
-        self.action_executor = action_executor
-        self.planner = planner
+        self.response_pipeline = ResponsePipeline()
 
+        self.orchestrator = orchestrator
+        self.context = context
+        self.context_tracker = ContextTracker(context)
 
     async def execute(
         self,
@@ -29,89 +30,56 @@ class ExecutionEngine:
         provider_name: str | None = None,
     ) -> dict:
 
-        context = ProjectContext(
-            project_id
-        )
+        context = self.context
 
-        context.add_task(
+        self.context_tracker.task_started(
             task
         )
 
+        task_index = len(
+            context.get_context()["tasks"]
+        ) - 1
 
-        planned_actions = self.planner.plan(
-            task
-        )
-
-
-        if planned_actions:
-
-            action_results = []
-
-            await event_manager.publish(
-                {
-                    "type": "local_execution_started",
-                    "request_id": request_id,
-                    "task": task,
-                }
+        if provider_name is None:
+            pipeline_result = (
+                self.response_pipeline.process(
+                    task
+                )
             )
 
-
-            for request in planned_actions:
-
-                result = self.action_executor.execute(
-                    request
-                )
-
-                action_results.append(
-                    {
-                        "name": request.name,
-                        "success": result.success,
-                        "message": result.message,
-                        "data": result.data,
-                    }
-                )
-
-
-                if not result.success:
-                    break
-
-
-            execution = {
-                "success": True,
-                "provider": "local",
-                "result": "",
-                "actions": action_results,
-                "metadata": {},
-                "raw": None,
-            }
-
-
-            await event_manager.publish(
-                {
-                    "type": "execution_result_ready",
-                    "request_id": request_id,
-                    "provider": "local",
-                    "result": execution,
-                }
+            local_actions = pipeline_result.get(
+                "actions",
+                [],
             )
 
-
-            return {
-                "project": project_id,
-                "task": task,
-                "provider": "local",
-                "status": "completed",
-                "route": {
-                    "provider": "local",
-                    "reason": "Handled by ActionPlanner",
-                },
-                "execution": execution,
-                "context": context.get_context(),
-            }
-
+            if local_actions:
+                return await self._execute_actions(
+                    project_id=project_id,
+                    task=task,
+                    request_id=request_id,
+                    provider="local",
+                    route={
+                        "provider": "local",
+                        "reason": "Handled by ActionPipeline",
+                    },
+                    actions=local_actions,
+                    task_index=task_index,
+                    context=context,
+                    execution_result={
+                        "result": "",
+                        "metadata": {},
+                        "raw": None,
+                        "semantic": pipeline_result.get(
+                            "intent"
+                        ),
+                    },
+                    event_type="action_executed",
+                    started_event_type="local_execution_started",
+                    completion_message="local execution completed",
+                    failure_message="local action execution failed",
+                )
 
         if provider_name:
-
             route = {
                 "provider": provider_name,
                 "capability": capability,
@@ -121,22 +89,34 @@ class ExecutionEngine:
             provider = provider_name
 
         else:
-
             route = self.router.select_provider(
                 capability,
                 task,
             )
 
             if route["provider"] is None:
+                context.update_task(
+                    task_index,
+                    "failed",
+                    "no provider available",
+                    {},
+                    [],
+                )
+
                 return {
                     "project": project_id,
                     "task": task,
                     "status": "no_provider_available",
                     "route": route,
+                    "context": context.get_context(),
                 }
 
             provider = route["provider"]
 
+        self.context_tracker.provider_used(
+            provider,
+            "execution_started",
+        )
 
         await event_manager.publish(
             {
@@ -147,18 +127,23 @@ class ExecutionEngine:
             }
         )
 
-
         bridge_result = await self.bridge.execute(
             provider,
             task,
             request_id,
         )
 
-
         if not bridge_result.get(
             "success",
-            False
+            False,
         ):
+            context.update_task(
+                task_index,
+                "failed",
+                "provider execution failed",
+                bridge_result,
+                [],
+            )
 
             return {
                 "project": project_id,
@@ -170,66 +155,221 @@ class ExecutionEngine:
                 "context": context.get_context(),
             }
 
-
-        action_results = []
-
-
-        for action_data in bridge_result.get(
+        provider_actions = bridge_result.get(
             "actions",
             []
-        ):
+        )
 
-            if not isinstance(
-                action_data,
-                dict
-            ):
-                continue
+        from agent.actions.protocol import ActionProtocol
 
+        provider_actions = ActionProtocol.normalize_many(
+            provider_actions
+        )
 
-            request = ActionRequest(
-                name=action_data.get(
-                    "name",
-                    ""
+        return await self._execute_actions(
+            project_id=project_id,
+            task=task,
+            request_id=request_id,
+            provider=provider,
+            route=route,
+            actions=provider_actions,
+            task_index=task_index,
+            context=context,
+            execution_result={
+                "result": bridge_result.get(
+                    "result",
+                    "",
                 ),
-                parameters=action_data.get(
-                    "parameters",
-                    {}
+                "metadata": bridge_result.get(
+                    "metadata",
+                    {},
                 ),
-            )
+                "raw": bridge_result.get(
+                    "raw",
+                ),
+                "semantic": bridge_result.get(
+                    "semantic",
+                ),
+            },
+            event_type="response_action_executed",
+            started_event_type=None,
+            completion_message="provider execution completed",
+            failure_message="provider action execution failed",
+        )
 
+    async def _execute_actions(
+        self,
+        project_id: str,
+        task: str,
+        request_id: str,
+        provider: str,
+        route: dict,
+        actions: list,
+        task_index: int,
+        context,
+        execution_result: dict,
+        event_type: str,
+        started_event_type: str | None,
+        completion_message: str,
+        failure_message: str,
+    ) -> dict:
 
-            result = self.action_executor.execute(
-                request
-            )
-
-
-            action_results.append(
+        if started_event_type:
+            await event_manager.publish(
                 {
-                    "name": request.name,
-                    "success": result.success,
-                    "message": result.message,
-                    "data": result.data,
+                    "type": started_event_type,
+                    "request_id": request_id,
+                    "task": task,
                 }
             )
 
+        if not actions:
+            execution = {
+                "success": False,
+                "provider": provider,
+                "result": execution_result.get(
+                    "result",
+                    "",
+                ),
+                "actions": [],
+                "metadata": execution_result.get(
+                    "metadata",
+                    {},
+                ),
+                "raw": self._json_safe(
+                    execution_result.get(
+                        "raw"
+                    )
+                ),
+                "semantic": self._json_safe(
+                    execution_result.get(
+                        "semantic"
+                    )
+                ),
+            }
+
+            context.update_task(
+                task_index,
+                "failed",
+                failure_message,
+                execution,
+                [],
+            )
+
+            await event_manager.publish(
+                {
+                    "type": "execution_result_ready",
+                    "request_id": request_id,
+                    "provider": provider,
+                    "result": execution,
+                }
+            )
+
+            return {
+                "project": project_id,
+                "task": task,
+                "provider": provider,
+                "status": "failed",
+                "route": route,
+                "execution": execution,
+                "context": context.get_context(),
+            }
+
+        action_results_raw = self.orchestrator.execute(
+            actions
+        )
+
+        action_results = []
+
+        for request, result in zip(
+            actions,
+            action_results_raw,
+        ):
+            if result.success:
+                file_path = result.data.get(
+                    "path"
+                )
+
+                if file_path:
+                    self.context_tracker.file_changed(
+                        file_path,
+                        request.name,
+                    )
+
+            action_result = {
+                "name": request.name,
+                "success": result.success,
+                "message": result.message,
+                "data": self._json_safe(
+                    result.data
+                ),
+            }
+
+            action_results.append(
+                action_result
+            )
+
+            await event_manager.publish(
+                {
+                    "type": event_type,
+                    "request_id": request_id,
+                    "action": request.name,
+                    "success": result.success,
+                    "message": result.message,
+                }
+            )
+
+        execution_success = (
+            len(action_results_raw) == len(actions)
+            and all(
+                result.success
+                for result in action_results_raw
+            )
+        )
 
         execution = {
-            "success": True,
+            "success": execution_success,
             "provider": provider,
-            "result": bridge_result.get(
-                "result",
-                ""
+            "result": self._json_safe(
+                execution_result.get(
+                    "result",
+                    "",
+                )
             ),
             "actions": action_results,
-            "metadata": bridge_result.get(
-                "metadata",
-                {}
+            "metadata": self._json_safe(
+                execution_result.get(
+                    "metadata",
+                    {},
+                )
             ),
-            "raw": bridge_result.get(
-                "raw"
+            "raw": self._json_safe(
+                execution_result.get(
+                    "raw"
+                )
+            ),
+            "semantic": self._json_safe(
+                execution_result.get(
+                    "semantic"
+                )
             ),
         }
 
+        context.update_task(
+            task_index,
+            (
+                "completed"
+                if execution_success
+                else "failed"
+            ),
+            (
+                completion_message
+                if execution_success
+                else failure_message
+            ),
+            execution,
+            action_results,
+        )
 
         await event_manager.publish(
             {
@@ -240,13 +380,57 @@ class ExecutionEngine:
             }
         )
 
-
         return {
             "project": project_id,
             "task": task,
             "provider": provider,
-            "status": "completed",
+            "status": (
+                "completed"
+                if execution_success
+                else "failed"
+            ),
             "route": route,
             "execution": execution,
             "context": context.get_context(),
         }
+
+    def _json_safe(self, value):
+        if value is None:
+            return None
+
+        if isinstance(value, dict):
+            return {
+                str(key): self._json_safe(item)
+                for key, item in value.items()
+            }
+
+        if isinstance(value, (list, tuple)):
+            return [
+                self._json_safe(item)
+                for item in value
+            ]
+
+        if isinstance(value, set):
+            return [
+                self._json_safe(item)
+                for item in value
+            ]
+
+        to_dict = getattr(
+            value,
+            "to_dict",
+            None,
+        )
+
+        if callable(to_dict):
+            return self._json_safe(
+                to_dict()
+            )
+
+        if isinstance(
+            value,
+            (str, int, float, bool),
+        ):
+            return value
+
+        return str(value)

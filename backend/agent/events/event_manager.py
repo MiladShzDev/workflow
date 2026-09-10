@@ -5,22 +5,35 @@ class EventManager:
 
     def __init__(self):
         self.listeners = {}
+        self.global_listeners = []
 
 
     async def publish(
         self,
         event: dict,
     ):
+
+        for listener in list(
+            self.global_listeners
+        ):
+            await listener.handle(
+                event
+            )
+
+
         request_id = event.get(
             "request_id"
         )
 
+
         if request_id not in self.listeners:
             return
+
 
         queues = list(
             self.listeners[request_id]
         )
+
 
         for queue in queues:
             await queue.put(
@@ -32,16 +45,30 @@ class EventManager:
         self,
         request_id: str,
     ):
+
         queue = asyncio.Queue()
+
 
         if request_id not in self.listeners:
             self.listeners[request_id] = []
+
 
         self.listeners[request_id].append(
             queue
         )
 
+
         return queue
+
+
+    def subscribe_global(
+        self,
+        listener,
+    ):
+
+        self.global_listeners.append(
+            listener
+        )
 
 
     def unsubscribe(
@@ -49,23 +76,33 @@ class EventManager:
         request_id: str,
         queue=None,
     ):
+
         if request_id not in self.listeners:
             return
 
+
         if queue is None:
+
             del self.listeners[
                 request_id
             ]
+
             return
+
 
         queues = self.listeners[
             request_id
         ]
 
+
         if queue in queues:
-            queues.remove(queue)
+            queues.remove(
+                queue
+            )
+
 
         if not queues:
+
             del self.listeners[
                 request_id
             ]

@@ -1,8 +1,9 @@
-import json
 import re
 from typing import Any
 
 from agent.actions.models import ActionRequest
+from agent.actions.protocol import ActionProtocol
+from agent.response.json_repair import JsonRepair
 
 
 class ActionExtractor:
@@ -13,18 +14,27 @@ class ActionExtractor:
             return []
 
         if isinstance(response, dict):
-            return ActionExtractor._from_object(response)
+            return ActionProtocol.normalize_many(
+                ActionExtractor._from_object(response)
+            )
 
         if isinstance(response, list):
-            return ActionExtractor._from_list(response)
+            return ActionProtocol.normalize_many(
+                response
+            )
 
         if isinstance(response, str):
-            return ActionExtractor._from_text(response)
+            return ActionProtocol.normalize_many(
+                ActionExtractor._from_text(response)
+            )
 
         return []
 
     @staticmethod
-    def _from_text(text: str) -> list[ActionRequest]:
+    def _from_text(
+        text: str,
+    ) -> list[ActionRequest]:
+
         text = text.strip()
 
         if not text:
@@ -39,93 +49,98 @@ class ActionExtractor:
         )
 
         for block in blocks:
-            parsed = ActionExtractor._parse_json(block)
+            parsed = JsonRepair.parse(block)
 
             if parsed is not None:
                 requests.extend(
-                    ActionExtractor.extract(parsed)
+                    ActionExtractor.extract(
+                        parsed
+                    )
                 )
 
         if requests:
             return requests
 
-        parsed = ActionExtractor._parse_json(text)
+        parsed = JsonRepair.parse(text)
 
         if parsed is not None:
-            return ActionExtractor.extract(parsed)
+            return ActionExtractor.extract(
+                parsed
+            )
 
         return []
 
     @staticmethod
-    def _parse_json(text: str):
-        try:
-            return json.loads(text.strip())
-        except (json.JSONDecodeError, TypeError):
-            return None
+    def _from_object(
+        data: dict,
+    ) -> list[ActionRequest]:
 
-    @staticmethod
-    def _from_object(data: dict) -> list[ActionRequest]:
         actions = data.get("actions")
 
         if isinstance(actions, list):
-            return ActionExtractor._from_list(actions)
+            return ActionExtractor._from_list(
+                actions
+            )
 
         action_name = data.get("action")
 
-        if isinstance(action_name, str) and action_name.strip():
-            parameters = data.get("parameters", {})
+        if not isinstance(
+            action_name,
+            str,
+        ):
+            action_name = data.get("name")
 
-            if not isinstance(parameters, dict):
-                parameters = {}
+        if isinstance(
+            action_name,
+            str,
+        ) and action_name.strip():
+
+            parameters = data.get(
+                "parameters"
+            )
+
+            if not isinstance(
+                parameters,
+                dict,
+            ):
+                parameters = {
+                    key: value
+                    for key, value in data.items()
+                    if key not in {
+                        "action",
+                        "name",
+                    }
+                }
 
             return [
                 ActionRequest(
                     name=action_name.strip(),
-                    parameters=parameters,
+                    parameters=dict(
+                        parameters
+                    ),
                 )
             ]
 
         return []
 
     @staticmethod
-    def _from_list(items: list) -> list[ActionRequest]:
+    def _from_list(
+        items: list,
+    ) -> list[ActionRequest]:
+
         requests: list[ActionRequest] = []
 
         for item in items:
-            if isinstance(item, ActionRequest):
-                requests.append(item)
+
+            action = ActionProtocol.normalize(
+                item
+            )
+
+            if action is None:
                 continue
-
-            if not isinstance(item, dict):
-                continue
-
-            action_name = item.get("action")
-
-            if not isinstance(action_name, str):
-                action_name = item.get("name")
-
-            if not isinstance(action_name, str):
-                continue
-
-            action_name = action_name.strip()
-
-            if not action_name:
-                continue
-
-            parameters = item.get("parameters")
-
-            if not isinstance(parameters, dict):
-                parameters = {
-                    key: value
-                    for key, value in item.items()
-                    if key not in {"action", "name"}
-                }
 
             requests.append(
-                ActionRequest(
-                    name=action_name,
-                    parameters=parameters,
-                )
+                action
             )
 
         return requests

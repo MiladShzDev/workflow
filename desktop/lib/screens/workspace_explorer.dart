@@ -76,9 +76,7 @@ class _WorkspaceExplorerState
         children: [
 
 
-          SizedBox(
-
-            width: 260,
+          Expanded(
 
 
             child: Column(

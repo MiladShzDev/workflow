@@ -1,11 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from agent.storage.context_store import ContextStore
 
 
 class ProjectContext:
-
 
     def __init__(
         self,
@@ -45,6 +44,37 @@ class ProjectContext:
         self.data["tasks"].append({
             "task": task,
             "time": self._now(),
+            "status": "queued",
+            "message": "",
+            "result": {},
+            "actions": [],
+        })
+
+        self._save()
+
+
+    def update_task(
+        self,
+        task_index: int,
+        status: str,
+        message: str,
+        result: dict,
+        actions: list,
+    ):
+        tasks = self.data.get(
+            "tasks",
+            []
+        )
+
+        if task_index < 0 or task_index >= len(tasks):
+            return
+
+        tasks[task_index].update({
+            "status": status,
+            "message": message,
+            "result": result,
+            "actions": actions,
+            "updated_at": self._now(),
         })
 
         self._save()
@@ -104,4 +134,6 @@ class ProjectContext:
 
 
     def _now(self):
-        return datetime.utcnow().isoformat()
+        return datetime.now(
+            timezone.utc
+        ).isoformat()

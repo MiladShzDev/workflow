@@ -1,12 +1,15 @@
 from typing import Any
 
-from agent.actions.extractor import ActionExtractor
 from agent.events.event_manager import event_manager
-from agent.response_parser import ResponseParser
 from agent.router.provider_registry import get_provider
+from agent.response.pipeline import ResponsePipeline
 
 
 class ProviderBridge:
+
+    def __init__(self):
+        self.response_pipeline = ResponsePipeline()
+
 
     async def execute(
         self,
@@ -15,9 +18,13 @@ class ProviderBridge:
         request_id: str,
     ) -> dict[str, Any]:
 
-        provider = get_provider(provider_name)
+        provider = get_provider(
+            provider_name
+        )
+
 
         if provider is None:
+
             result = {
                 "success": False,
                 "provider": provider_name,
@@ -37,7 +44,13 @@ class ProviderBridge:
 
             return result
 
-        if not provider.status().get("connected", False):
+
+
+        if not provider.status().get(
+            "connected",
+            False,
+        ):
+
             result = {
                 "success": False,
                 "provider": provider_name,
@@ -57,6 +70,8 @@ class ProviderBridge:
 
             return result
 
+
+
         await event_manager.publish(
             {
                 "type": "provider_started",
@@ -65,82 +80,58 @@ class ProviderBridge:
             }
         )
 
+
         try:
+
             raw_result = await provider.send(
                 prompt,
                 request_id,
             )
 
-            parsed_result = ResponseParser.parse(
-                raw_result
-            )
 
-            extracted_actions = ActionExtractor.extract(
-                parsed_result
-            )
-
-            parsed_actions = []
-
-            for action_data in parsed_result.get("actions", []):
-                if not isinstance(action_data, dict):
-                    continue
-
-                action_name = action_data.get("action")
-
-                if not isinstance(action_name, str):
-                    action_name = action_data.get("name")
-
-                if not isinstance(action_name, str) or not action_name.strip():
-                    continue
-
-                parameters = action_data.get("parameters")
-
-                if not isinstance(parameters, dict):
-                    parameters = {
-                        key: value
-                        for key, value in action_data.items()
-                        if key not in {"action", "name"}
-                    }
-
-                parsed_actions.append(
-                    {
-                        "name": action_name.strip(),
-                        "parameters": parameters,
-                    }
+            pipeline_result = (
+                self.response_pipeline.process(
+                    raw_result
                 )
+            )
 
-            actions = parsed_actions
 
-            if not actions and extracted_actions:
-                actions = [
-                    {
-                        "name": action.name,
-                        "parameters": action.parameters,
-                    }
-                    for action in extracted_actions
-                ]
+            structured_response = (
+                pipeline_result["response"]
+            )
 
-            if not actions:
-                actions = [
-                    {
-                        "name": action.name,
-                        "parameters": action.parameters,
-                    }
-                    for action in extracted_actions
-                ]
 
-            text = parsed_result["text"].strip()
+            actions = [
+                {
+                    "name": action.name,
+                    "parameters": action.parameters,
+                }
+                for action in pipeline_result["actions"]
+            ]
+
+
+            text = (
+                structured_response.explanation.strip()
+            )
+
 
             if not text and not actions:
+
                 result = {
                     "success": False,
                     "provider": provider_name,
-                    "reason": "Provider returned an empty response",
+                    "reason": (
+                        "Provider returned "
+                        "an empty response"
+                    ),
                     "result": "",
                     "actions": [],
-                    "metadata": parsed_result["metadata"],
+                    "metadata": (
+                        structured_response.metadata
+                    ),
                     "raw": raw_result,
                 }
+
 
                 await event_manager.publish(
                     {
@@ -151,16 +142,33 @@ class ProviderBridge:
                     }
                 )
 
+
                 return result
 
+
+
             result = {
+
                 "success": True,
+
                 "provider": provider_name,
+
                 "result": text,
+
                 "actions": actions,
-                "metadata": parsed_result["metadata"],
+
+                "semantic": (
+                    pipeline_result["intent"].to_dict()
+                ),
+
+                "metadata": (
+                    structured_response.metadata
+                ),
+
                 "raw": raw_result,
             }
+
+
 
             await event_manager.publish(
                 {
@@ -171,9 +179,14 @@ class ProviderBridge:
                 }
             )
 
+
             return result
 
+
+
         except Exception as exc:
+
+
             result = {
                 "success": False,
                 "provider": provider_name,
@@ -181,6 +194,7 @@ class ProviderBridge:
                 "result": "",
                 "actions": [],
             }
+
 
             await event_manager.publish(
                 {
@@ -190,5 +204,6 @@ class ProviderBridge:
                     "result": result,
                 }
             )
+
 
             return result

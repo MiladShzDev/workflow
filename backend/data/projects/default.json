@@ -2,1268 +2,623 @@
   "project": {},
   "tasks": [
     {
-      "task": "create authentication system",
-      "time": "2026-09-01T07:15:31.064822"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T01:59:26.792339"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T03:25:10.003431"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T03:29:04.078125"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T03:32:44.129017"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T03:35:11.377110"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T06:28:22.445051"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T06:43:05.384286"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:01:51.304292"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:04:40.499236"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:23:32.014258"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:40:31.690554"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:41:49.856603"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:43:15.897093"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:49:26.791336"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:55:23.519996"
-    },
-    {
-      "task": "Say hello only",
-      "time": "2026-09-03T07:57:00.392813"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T07:57:50.739799"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T08:02:09.644112"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T08:06:13.330725"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T08:07:52.392798"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T08:10:50.822390"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T18:52:47.870459"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T19:30:00.918994"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T19:38:19.608054"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T19:43:23.021141"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T19:48:07.538842"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T19:49:39.585435"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-03T21:12:23.362070"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-03T21:14:08.099223"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-03T23:59:29.758455"
-    },
-    {
-      "task": "create a file test.txt",
-      "time": "2026-09-04T00:00:55.428744"
-    },
-    {
-      "task": "create a file test.py",
-      "time": "2026-09-04T00:10:48.332018"
-    },
-    {
-      "task": "create a file test.txt",
-      "time": "2026-09-04T00:11:38.370090"
-    },
-    {
-      "task": "create a file app.txt",
-      "time": "2026-09-04T00:13:29.999285"
-    },
-    {
-      "task": "Say my name",
-      "time": "2026-09-04T00:21:11.325354"
-    },
-    {
-      "task": "test coding task",
-      "time": "2026-09-04T04:06:28.290733"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-04T22:22:41.052208"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-04T22:35:50.086006"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-04T22:43:46.651931"
-    },
-    {
-      "task": "create a file named integration_test.txt with content pipeline-ok",
-      "time": "2026-09-04T22:44:16.558749"
-    },
-    {
-      "task": "create a file named integration_test_2.txt with content pipeline-ok-2",
-      "time": "2026-09-04T22:45:26.864597"
-    },
-    {
-      "task": "create a file named integration_test_3.txt with content pipeline-ok-3",
-      "time": "2026-09-04T22:47:47.980151"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-04T22:49:55.386719"
-    },
-    {
-      "task": "create a file named integration_test_4.txt with content pipeline-ok-4",
-      "time": "2026-09-04T22:53:12.948547"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-04T22:54:20.359792"
-    },
-    {
-      "task": "create a file named integration_test_5.txt with content pipeline-ok-5",
-      "time": "2026-09-04T22:54:48.942564"
-    },
-    {
-      "task": "create a file named integration_test_6.txt with content pipeline-ok-6",
-      "time": "2026-09-04T22:55:11.273609"
-    },
-    {
-      "task": "create a file named integration_test_7.txt with content pipeline-ok-7",
-      "time": "2026-09-04T22:55:49.379272"
-    },
-    {
-      "task": "create a file named integration_test_7.txt with content pipeline-ok-7",
-      "time": "2026-09-04T22:56:12.597344"
-    },
-    {
-      "task": "create a file named integration_test_7.txt with content pipeline-ok-7",
-      "time": "2026-09-04T22:57:08.811449"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-05T00:41:22.697631"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-05T00:41:54.926613"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-05T00:42:08.188495"
-    },
-    {
-      "task": "hello",
-      "time": "2026-09-05T02:00:27.962849"
-    },
-    {
-      "task": "This request must be handled by Claude. Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:32:40.471245"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:38:44.412978"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:39:23.219516"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:45:29.229806"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:45:53.427804"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:46:55.397871"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:51:05.039764"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:51:33.429392"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:52:15.759615"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:52:47.506770"
-    },
-    {
-      "task": "Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:53:52.166624"
-    },
-    {
-      "task": "test",
-      "time": "2026-09-05T06:44:45.643043"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_OK",
-      "time": "2026-09-05T06:45:49.452078"
-    },
-    {
-      "task": "Create a file named provider_pipeline_test.txt with content PROVIDER_ACTION_OK",
-      "time": "2026-09-05T06:46:15.028315"
-    },
-    {
-      "task": "Reply with exactly: BACKEND_PIPELINE_TEST_OK",
-      "time": "2026-09-05T06:55:48.404673"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_OK",
-      "time": "2026-09-05T06:59:42.322063"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-05T07:07:00.758131"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-05T07:15:02.921853"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:39:09.541657"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:44:13.402505"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:45:17.744958"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:52:12.428891"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:53:04.391531"
-    },
-    {
-      "task": "Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:55:02.958828"
-    },
-    {
-      "task": "Reply with exactly: AGENT_TASK_TEST_2026",
-      "time": "2026-09-06T02:39:48.370867"
-    },
-    {
-      "task": "Reply with exactly: AGENT_TASK_TEST_2026",
-      "time": "2026-09-06T03:15:19.063155"
-    },
-    {
-      "task": "Create a file named agent_e2e_test.txt with content AGENT_E2E_OK",
-      "time": "2026-09-06T03:18:39.079593"
-    },
-    {
-      "task": "Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
-      "time": "2026-09-06T04:01:10.627051"
-    },
-    {
-      "task": "Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
-      "time": "2026-09-06T04:02:04.229578"
-    },
-    {
-      "task": "Reply with exactly: STANDALONE_TASK_OK",
-      "time": "2026-09-06T04:44:02.045755"
-    },
-    {
-      "task": "Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T04:57:03.141964"
-    },
-    {
-      "task": "Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T04:59:03.086556"
-    },
-    {
-      "task": "Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T05:00:19.717975"
-    },
-    {
-      "task": "Reply with exactly: STANDALONE_TASK_OK_3",
-      "time": "2026-09-06T05:05:04.381430"
-    },
-    {
-      "task": "Reply with exactly: DOM_DEBUG_OK",
-      "time": "2026-09-06T05:08:39.557412"
-    },
-    {
-      "task": "Reply with exactly: FINAL_DOM_TEST_OK",
-      "time": "2026-09-06T05:18:14.345897"
-    },
-    {
-      "task": "Create a file named agent_action_final_test.txt with content ACTION_PIPELINE_OK. Return only JSON action format.",
-      "time": "2026-09-06T07:26:57.336671"
-    },
-    {
-      "task": "Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T07:32:17.008262"
-    },
-    {
-      "task": "Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T07:40:07.289294"
-    },
-    {
-      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:08:23.154869"
-    },
-    {
-      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:09:46.927050"
-    },
-    {
-      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:12:32.280928"
-    },
-    {
-      "task": "Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:16:08.502524"
-    },
-    {
-      "task": "Return exactly this text and nothing else: PROVIDER_PIPELINE_OK_2026",
-      "time": "2026-09-06T19:36:45.784291"
-    },
-    {
-      "task": "Create a file named action_pipeline_check.txt with content ACTION_EXECUTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T19:38:57.149655"
-    },
-    {
-      "task": "Create a file named action_pipeline_check.txt with content ACTION_EXECUTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T19:39:54.791423"
-    },
-    {
-      "task": "Create a file named action_pipeline_check.txt with content ACTION_EXECUTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T19:57:54.985839"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-06T22:42:42.892000"
-    },
-    {
-      "task": "Create a file named direct_test.txt with content DIRECT_ACTION_OK. Return only JSON action format.",
-      "time": "2026-09-07T02:43:16.456376"
-    },
-    {
-      "task": "Create a file named hello.py with content: def hello_world(): print(\"hello\"). Return only JSON action format.",
-      "time": "2026-09-07T02:44:23.343203"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:48:23.762813"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:49:14.484187"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:50:31.770264"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:51:53.867793"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:55:32.717492"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:00:19.272049"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:01:26.389229"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:03:04.828782"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:05:29.570096"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:06:13.806320"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:08:05.548894"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:16:22.365321"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:21:38.502730"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:58:58.184969"
-    },
-    {
-      "task": "create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:59:46.870608"
-    },
-    {
-      "task": "یک فایل تست با نام agent_test.txt ایجاد کن",
-      "time": "2026-09-07T04:34:24.124061"
-    },
-    {
-      "task": "create a python file with hello function",
-      "time": "2026-09-07T04:48:30.321334"
-    },
-    {
-      "task": "create file ttyyuuu.txt",
-      "time": "2026-09-07T04:50:18.888889"
-    },
-    {
-      "task": "create file mmxx.txt and write hello milad in this file",
-      "time": "2026-09-07T04:53:28.467582"
-    },
-    {
-      "task": "create a python file named router_test.py",
-      "time": "2026-09-07T05:04:01.851980"
-    },
-    {
-      "task": "create file test_agent.txt",
-      "time": "2026-09-07T07:53:35.268171"
+      "task": "یک جمله کوتاه درباره هوش مصنوعی بنویس",
+      "time": "2026-09-08T08:50:50.693423",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "یک جمله کوتاه درباره هوش مصنوعی بنویس",
+        "provider": "chatgpt_web",
+        "status": "completed",
+        "route": {
+          "provider": "chatgpt_web",
+          "reason": "Ranked best connected provider for coding",
+          "fallback": [
+            "claude_web",
+            "copilot_web"
+          ]
+        },
+        "execution": {
+          "success": true,
+          "provider": "chatgpt_web",
+          "result": "هوش مصنوعی، فناوری‌ای است که توانایی یادگیری و حل مسائل را به ماشین‌ها می‌دهد.",
+          "actions": [],
+          "metadata": {},
+          "raw": {
+            "success": true,
+            "provider": "chatgpt_web",
+            "request_id": "1",
+            "response": "هوش مصنوعی، فناوری‌ای است که توانایی یادگیری و حل مسائل را به ماشین‌ها می‌دهد."
+          }
+        }
+      },
+      "actions": [],
+      "updated_at": "2026-09-08T08:50:58.804920"
+    },
+    {
+      "task": "فایل test_agent.py را ایجاد کن و کد زیر را داخل آن قرار بده\nprint(\"Hello Agent\")",
+      "time": "2026-09-08T08:51:42.790309",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "فایل test_agent.py را ایجاد کن و کد زیر را داخل آن قرار بده\nprint(\"Hello Agent\")",
+        "provider": "chatgpt_web",
+        "status": "completed",
+        "route": {
+          "provider": "chatgpt_web",
+          "reason": "Ranked best connected provider for coding",
+          "fallback": [
+            "claude_web",
+            "copilot_web"
+          ]
+        },
+        "execution": {
+          "success": true,
+          "provider": "chatgpt_web",
+          "result": "Data analysis isn't available right now. Do you want to continue without it?",
+          "actions": [],
+          "metadata": {},
+          "raw": {
+            "success": true,
+            "provider": "chatgpt_web",
+            "request_id": "2",
+            "response": "Data analysis isn't available right now. Do you want to continue without it?"
+          }
+        }
+      },
+      "actions": [],
+      "updated_at": "2026-09-08T08:51:52.888611"
+    },
+    {
+      "task": "فایل test_agent.py را ایجاد کن و کد زیر را داخل آن قرار بده\nprint(\"Hello Agent\")",
+      "time": "2026-09-08T09:02:11.153020",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "فایل test_agent.py را ایجاد کن و کد زیر را داخل آن قرار بده\nprint(\"Hello Agent\")",
+        "provider": "chatgpt_web",
+        "status": "completed",
+        "route": {
+          "provider": "chatgpt_web",
+          "reason": "Ranked best connected provider for coding",
+          "fallback": [
+            "claude_web",
+            "copilot_web"
+          ]
+        },
+        "execution": {
+          "success": true,
+          "provider": "chatgpt_web",
+          "result": "Data analysis isn't available right now. Do you want to continue without it?",
+          "actions": [],
+          "metadata": {},
+          "raw": {
+            "success": true,
+            "provider": "chatgpt_web",
+            "request_id": "3",
+            "response": "Data analysis isn't available right now. Do you want to continue without it?"
+          }
+        }
+      },
+      "actions": [],
+      "updated_at": "2026-09-08T09:02:21.330797"
+    },
+    {
+      "task": "فایل test_agent.py را ایجاد کن و کد زیر را داخل آن قرار بده\nprint(\"Hello Agent\")",
+      "time": "2026-09-08T22:30:06.050544",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "فایل test_agent.py را ایجاد کن و کد زیر را داخل آن قرار بده\nprint(\"Hello Agent\")",
+        "provider": "chatgpt_web",
+        "status": "completed",
+        "route": {
+          "provider": "chatgpt_web",
+          "reason": "Ranked best connected provider for coding",
+          "fallback": [
+            "claude_web",
+            "copilot_web"
+          ]
+        },
+        "execution": {
+          "success": true,
+          "provider": "chatgpt_web",
+          "result": "Data analysis isn't available right now. Do you want to continue without it?",
+          "actions": [],
+          "metadata": {},
+          "raw": {
+            "success": true,
+            "provider": "chatgpt_web",
+            "result": "Data analysis isn't available right now. Do you want to continue without it?",
+            "actions": [],
+            "semantic": {
+              "intent": "explanation_only",
+              "requires_execution": false,
+              "operations": [],
+              "commands": [],
+              "explanation": "Data analysis isn't available right now. Do you want to continue without it?"
+            },
+            "metadata": {},
+            "raw": {
+              "success": true,
+              "provider": "chatgpt_web",
+              "request_id": "4",
+              "response": "Data analysis isn't available right now. Do you want to continue without it?"
+            }
+          }
+        }
+      },
+      "actions": [],
+      "updated_at": "2026-09-08T22:30:16.237229"
+    },
+    {
+      "task": "create file test_pipeline.py with content print(\"Pipeline OK\")",
+      "time": "2026-09-08T22:40:38.403010",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "create file test_pipeline.py with content print(\"Pipeline OK\")",
+        "provider": "local",
+        "status": "completed",
+        "route": {
+          "provider": "local",
+          "reason": "Handled by ActionPlanner"
+        },
+        "execution": {
+          "success": true,
+          "provider": "local",
+          "result": "",
+          "actions": [
+            {
+              "name": "create_file",
+              "success": true,
+              "message": "Created file: test_pipeline.py",
+              "data": {
+                "path": "test_pipeline.py"
+              }
+            }
+          ],
+          "metadata": {},
+          "raw": null
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: test_pipeline.py",
+          "data": {
+            "path": "test_pipeline.py"
+          }
+        }
+      ],
+      "updated_at": "2026-09-08T22:40:38.404215"
+    },
+    {
+      "task": "create file test_response_pipeline.py with content print(\"Pipeline Provider OK\")",
+      "time": "2026-09-08T23:02:36.090376",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "create file test_response_pipeline.py with content print(\"Pipeline Provider OK\")",
+        "provider": "local",
+        "status": "completed",
+        "route": {
+          "provider": "local",
+          "reason": "Handled by ActionPlanner"
+        },
+        "execution": {
+          "success": true,
+          "provider": "local",
+          "result": "",
+          "actions": [
+            {
+              "name": "create_file",
+              "success": true,
+              "message": "Created file: test_response_pipeline.py",
+              "data": {
+                "path": "test_response_pipeline.py"
+              }
+            }
+          ],
+          "metadata": {},
+          "raw": null
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: test_response_pipeline.py",
+          "data": {
+            "path": "test_response_pipeline.py"
+          }
+        }
+      ],
+      "updated_at": "2026-09-08T23:02:36.091831"
+    },
+    {
+      "task": "analyze this request and create file provider_pipeline_test.py with content print(\"Provider Pipeline OK\")",
+      "time": "2026-09-08T23:03:09.986556",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "analyze this request and create file provider_pipeline_test.py with content print(\"Provider Pipeline OK\")",
+        "provider": "local",
+        "status": "completed",
+        "route": {
+          "provider": "local",
+          "reason": "Handled by ActionPlanner"
+        },
+        "execution": {
+          "success": true,
+          "provider": "local",
+          "result": "",
+          "actions": [
+            {
+              "name": "create_file",
+              "success": true,
+              "message": "Created file: provider_pipeline_test.py",
+              "data": {
+                "path": "provider_pipeline_test.py"
+              }
+            }
+          ],
+          "metadata": {},
+          "raw": null
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_pipeline_test.py",
+          "data": {
+            "path": "provider_pipeline_test.py"
+          }
+        }
+      ],
+      "updated_at": "2026-09-08T23:03:09.987758"
+    },
+    {
+      "task": "create file provider_pipeline_force_test.py with content print(\"Provider Pipeline Forced OK\")",
+      "time": "2026-09-08T23:08:38.211692",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "create file provider_pipeline_force_test.py with content print(\"Provider Pipeline Forced OK\")",
+        "provider": "local",
+        "status": "completed",
+        "route": {
+          "provider": "local",
+          "reason": "Handled by ActionPlanner"
+        },
+        "execution": {
+          "success": true,
+          "provider": "local",
+          "result": "",
+          "actions": [
+            {
+              "name": "create_file",
+              "success": true,
+              "message": "Created file: provider_pipeline_force_test.py",
+              "data": {
+                "path": "provider_pipeline_force_test.py"
+              }
+            }
+          ],
+          "metadata": {},
+          "raw": null
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_pipeline_force_test.py",
+          "data": {
+            "path": "provider_pipeline_force_test.py"
+          }
+        }
+      ],
+      "updated_at": "2026-09-08T23:08:38.213340"
+    },
+    {
+      "task": "explain this request and create file provider_pipeline_force_test2.py with content print(\"Provider Forced OK\")",
+      "time": "2026-09-08T23:10:01.702146",
+      "status": "completed",
+      "message": "Task completed successfully",
+      "result": {
+        "project": "default",
+        "task": "explain this request and create file provider_pipeline_force_test2.py with content print(\"Provider Forced OK\")",
+        "provider": "local",
+        "status": "completed",
+        "route": {
+          "provider": "local",
+          "reason": "Handled by ActionPlanner"
+        },
+        "execution": {
+          "success": true,
+          "provider": "local",
+          "result": "",
+          "actions": [
+            {
+              "name": "create_file",
+              "success": true,
+              "message": "Created file: provider_pipeline_force_test2.py",
+              "data": {
+                "path": "provider_pipeline_force_test2.py"
+              }
+            }
+          ],
+          "metadata": {},
+          "raw": null
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_pipeline_force_test2.py",
+          "data": {
+            "path": "provider_pipeline_force_test2.py"
+          }
+        }
+      ],
+      "updated_at": "2026-09-08T23:10:01.703287"
+    },
+    {
+      "task": "say hello only",
+      "time": "2026-09-09T00:16:18.355841",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "create file provider_pipeline_real_test.py with content print(\"REAL PIPELINE OK\")",
+      "time": "2026-09-09T00:16:49.506352",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "create file provider_pipeline_real_test2.py with content print(\"REAL PIPELINE OK\")",
+      "time": "2026-09-09T00:27:23.624651",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "create file provider_pipeline_real_test2.py with content print(\"REAL PIPELINE OK\")",
+      "time": "2026-09-09T00:29:02.769034",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "return a JSON action to create file json_provider_test.py with content print(\"JSON ACTION OK\")",
+      "time": "2026-09-09T00:31:33.267975",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "respond with json markdown action for creating markdown_provider_test.py containing print(\"MARKDOWN OK\")",
+      "time": "2026-09-09T00:31:50.125366",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "return a JSON action to create file json_provider_test2.py with content print(\"JSON ACTION OK 2\")",
+      "time": "2026-09-09T00:49:48.677870",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "return a JSON action to create file json_provider_test3.py with content print(\"JSON ACTION OK 3\")",
+      "time": "2026-09-09T00:53:23.476665",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "یک فایل test_agent.txt بساز و داخل آن hello بنویس",
+      "time": "2026-09-09T06:41:11.249626",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "یک فایل provider_test.txt بساز و داخل آن hello provider بنویس",
+      "time": "2026-09-09T06:41:36.580780",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+      "time": "2026-09-10T00:21:30.916594+00:00",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+      "time": "2026-09-10T00:24:37.111567+00:00",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+      "time": "2026-09-10T00:29:03.343468+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: practical_test.txt",
+            "data": {
+              "path": "practical_test.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "file_operation",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "practical_test.txt",
+                "content": "MYAGENT PRACTICAL TEST"
+              }
+            }
+          ],
+          "explanation": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: practical_test.txt",
+          "data": {
+            "path": "practical_test.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-10T00:29:03.347127+00:00"
+    },
+    {
+      "task": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+      "time": "2026-09-10T00:34:56.356270+00:00",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+      "time": "2026-09-10T00:55:20.898508+00:00",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    },
+    {
+      "task": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+      "time": "2026-09-10T00:59:27.861121+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: practical_test.txt",
+            "data": {
+              "path": "practical_test.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "file_operation",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "practical_test.txt",
+                "content": "MYAGENT PRACTICAL TEST"
+              }
+            }
+          ],
+          "explanation": "یک فایل به نام practical_test.txt بساز\n\ncontent:\nMYAGENT PRACTICAL TEST",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: practical_test.txt",
+          "data": {
+            "path": "practical_test.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-10T00:59:27.864868+00:00"
     }
   ],
-  "decisions": [],
-  "files_changed": [],
+  "decisions": [
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-09-10T00:29:03.346679+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-09-10T00:59:27.864455+00:00"
+    }
+  ],
+  "files_changed": [
+    {
+      "file": "practical_test.txt",
+      "action": "create_file",
+      "time": "2026-09-10T00:29:03.345882+00:00"
+    },
+    {
+      "file": "practical_test.txt",
+      "action": "create_file",
+      "time": "2026-09-10T00:59:27.863963+00:00"
+    }
+  ],
   "provider_history": [
     {
-      "provider": "chatgpt_web",
-      "event": "started: create authentication system",
-      "time": "2026-09-01T07:15:31.065063"
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-09-10T00:29:03.347538+00:00"
     },
     {
-      "provider": "chatgpt_web",
-      "event": "execution started: create login system",
-      "time": "2026-09-01T07:18:34.382260"
-    },
-    {
-      "provider": "claude_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T01:59:26.792790"
-    },
-    {
-      "provider": "claude_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T03:25:10.003797"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T03:29:04.078341"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T03:32:44.129329"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T03:35:11.377361"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T06:28:22.445307"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T06:43:05.384470"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:01:51.304530"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:04:40.499546"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:23:32.014567"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:40:31.690882"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:41:49.856823"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:43:15.897300"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:49:26.791667"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:55:23.520408"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say hello only",
-      "time": "2026-09-03T07:57:00.392975"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T07:57:50.740210"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T08:02:09.644509"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T08:06:13.331015"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T08:07:52.393143"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T08:10:50.822667"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T18:52:47.870952"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T19:30:00.919362"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T19:38:19.608873"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T19:43:23.021375"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T19:48:07.539117"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T19:49:39.585818"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-03T21:12:23.362797"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-03T21:14:08.100048"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-03T23:59:29.759071"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file test.txt",
-      "time": "2026-09-04T00:00:55.429630"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file test.py",
-      "time": "2026-09-04T00:10:48.333120"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file test.txt",
-      "time": "2026-09-04T00:11:38.370496"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file app.txt",
-      "time": "2026-09-04T00:13:29.999586"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Say my name",
-      "time": "2026-09-04T00:21:11.325818"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "started: test coding task",
-      "time": "2026-09-04T04:06:28.291426"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-04T22:22:41.052814"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-04T22:35:50.086318"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-04T22:43:46.652137"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test.txt with content pipeline-ok",
-      "time": "2026-09-04T22:44:16.559173"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_2.txt with content pipeline-ok-2",
-      "time": "2026-09-04T22:45:26.864931"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_3.txt with content pipeline-ok-3",
-      "time": "2026-09-04T22:47:47.980582"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-04T22:49:55.387114"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_4.txt with content pipeline-ok-4",
-      "time": "2026-09-04T22:53:12.948917"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-04T22:54:20.360193"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_5.txt with content pipeline-ok-5",
-      "time": "2026-09-04T22:54:48.943046"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_6.txt with content pipeline-ok-6",
-      "time": "2026-09-04T22:55:11.274026"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_7.txt with content pipeline-ok-7",
-      "time": "2026-09-04T22:55:49.380127"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_7.txt with content pipeline-ok-7",
-      "time": "2026-09-04T22:56:12.597746"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file named integration_test_7.txt with content pipeline-ok-7",
-      "time": "2026-09-04T22:57:08.811826"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-05T00:41:22.698111"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-05T00:41:54.927095"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-05T00:42:08.188852"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: hello",
-      "time": "2026-09-05T02:00:27.963369"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: This request must be handled by Claude. Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:32:40.472084"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:38:44.413313"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:39:23.220064"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:45:29.230227"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:45:53.428228"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_OK",
-      "time": "2026-09-05T02:46:55.398300"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:51:05.040412"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:51:33.429848"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:52:15.760068"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:52:47.507178"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: CLAUDE_PIPELINE_OK",
-      "time": "2026-09-05T02:53:52.167049"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: test",
-      "time": "2026-09-05T06:44:45.643411"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_OK",
-      "time": "2026-09-05T06:45:49.452424"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_OK",
-      "time": "2026-09-05T06:45:49.603445"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named provider_pipeline_test.txt with content PROVIDER_ACTION_OK",
-      "time": "2026-09-05T06:46:15.028657"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named provider_pipeline_test.txt with content PROVIDER_ACTION_OK",
-      "time": "2026-09-05T06:46:15.044838"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: BACKEND_PIPELINE_TEST_OK",
-      "time": "2026-09-05T06:55:48.405269"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: BACKEND_PIPELINE_TEST_OK",
-      "time": "2026-09-05T06:55:48.531245"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_OK",
-      "time": "2026-09-05T06:59:42.322550"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_OK",
-      "time": "2026-09-05T06:59:42.426964"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-05T07:07:00.758722"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-05T07:07:00.869126"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-05T07:15:02.922724"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-05T07:15:11.064394"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:39:09.542050"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:44:13.403736"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:44:17.561097"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:45:17.745710"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:45:25.890010"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:52:12.429192"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:52:26.650421"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:53:04.391959"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:54:04.588857"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:55:02.959140"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: PIPELINE_TEST_2026",
-      "time": "2026-09-06T01:55:07.080753"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: AGENT_TASK_TEST_2026",
-      "time": "2026-09-06T02:39:48.371419"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: AGENT_TASK_TEST_2026",
-      "time": "2026-09-06T02:40:48.650100"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: AGENT_TASK_TEST_2026",
-      "time": "2026-09-06T03:15:19.063695"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: AGENT_TASK_TEST_2026",
-      "time": "2026-09-06T03:16:19.312088"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK",
-      "time": "2026-09-06T03:18:39.079866"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK",
-      "time": "2026-09-06T03:19:39.303381"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
-      "time": "2026-09-06T04:01:10.627672"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
-      "time": "2026-09-06T04:02:04.229997"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named agent_e2e_test.txt with content AGENT_E2E_OK. Return only JSON action format.",
-      "time": "2026-09-06T04:03:04.385726"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK",
-      "time": "2026-09-06T04:44:02.046081"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T04:57:03.142677"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T04:58:03.514428"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T04:59:03.086898"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T04:59:58.449032"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T05:00:19.718347"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: STANDALONE_TASK_OK_2",
-      "time": "2026-09-06T05:01:19.918925"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: STANDALONE_TASK_OK_3",
-      "time": "2026-09-06T05:05:04.381825"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: DOM_DEBUG_OK",
-      "time": "2026-09-06T05:08:39.557894"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Reply with exactly: FINAL_DOM_TEST_OK",
-      "time": "2026-09-06T05:18:14.346371"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Reply with exactly: FINAL_DOM_TEST_OK",
-      "time": "2026-09-06T05:18:24.494964"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named agent_action_final_test.txt with content ACTION_PIPELINE_OK. Return only JSON action format.",
-      "time": "2026-09-06T07:26:57.337093"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named agent_action_final_test.txt with content ACTION_PIPELINE_OK. Return only JSON action format.",
-      "time": "2026-09-06T07:27:01.466453"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T07:32:17.008825"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named final_action_test.txt with content FINAL_ACTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T07:40:07.289857"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:08:23.155291"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:09:46.927562"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:09:53.080359"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:12:32.281503"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named final_action_test_2.txt with content FINAL_ACTION_OK_2. Return only JSON action format.",
-      "time": "2026-09-06T08:16:08.503123"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Return exactly this text and nothing else: PROVIDER_PIPELINE_OK_2026",
-      "time": "2026-09-06T19:36:45.784825"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Return exactly this text and nothing else: PROVIDER_PIPELINE_OK_2026",
-      "time": "2026-09-06T19:36:53.966048"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named action_pipeline_check.txt with content ACTION_EXECUTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T19:38:57.150141"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named action_pipeline_check.txt with content ACTION_EXECUTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T19:39:54.791811"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named action_pipeline_check.txt with content ACTION_EXECUTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T19:57:54.986259"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named action_pipeline_check.txt with content ACTION_EXECUTION_OK. Return only JSON action format.",
-      "time": "2026-09-06T19:58:03.145340"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-06T22:42:42.892716"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-06T22:42:55.045218"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named direct_test.txt with content DIRECT_ACTION_OK. Return only JSON action format.",
-      "time": "2026-09-07T02:43:16.456766"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named direct_test.txt with content DIRECT_ACTION_OK. Return only JSON action format.",
-      "time": "2026-09-07T02:43:26.602869"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: Create a file named hello.py with content: def hello_world(): print(\"hello\"). Return only JSON action format.",
-      "time": "2026-09-07T02:44:23.343511"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: Create a file named hello.py with content: def hello_world(): print(\"hello\"). Return only JSON action format.",
-      "time": "2026-09-07T02:44:31.514144"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:48:23.763223"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:49:14.484720"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:50:31.771047"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:50:43.871622"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:51:53.868210"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T02:55:32.718096"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:00:19.272608"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:00:31.470171"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:01:26.389558"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:01:40.486432"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:03:04.829359"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:05:29.570516"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:05:41.744114"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:06:13.806779"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:08:05.549452"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:16:22.365655"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:16:32.514731"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution started: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:21:38.503220"
-    },
-    {
-      "provider": "chatgpt_web",
-      "event": "execution completed: create a file hello.py with a function hello_world that prints hello",
-      "time": "2026-09-07T03:21:48.660608"
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-09-10T00:59:27.865211+00:00"
     }
   ],
-  "updated_at": "2026-09-07T07:53:35.268180"
+  "updated_at": "2026-09-10T00:59:27.865215+00:00"
 }

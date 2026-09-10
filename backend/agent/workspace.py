@@ -1,20 +1,23 @@
 from pathlib import Path
 
-
 class WorkspaceManager:
+
+    DEFAULT_WORKSPACE = (
+            Path(__file__).resolve().parents[2].parent / "test"
+    )
 
     def __init__(self):
         self._workspace: Path | None = None
 
         self._auto_workspace = (
-            Path.cwd()
+            self.DEFAULT_WORKSPACE
+            .expanduser()
             .resolve()
         )
 
-
     def set_workspace(
-        self,
-        path: str
+            self,
+            path: str
     ) -> Path:
 
         workspace = (
@@ -37,7 +40,6 @@ class WorkspaceManager:
 
         return workspace
 
-
     def get_workspace(self) -> Path:
 
         if self._workspace is not None:
@@ -45,10 +47,8 @@ class WorkspaceManager:
 
         return self._auto_workspace
 
-
     def is_configured(self) -> bool:
         return True
-
 
     def list_entries(self) -> list[dict]:
 
@@ -57,11 +57,11 @@ class WorkspaceManager:
         entries = []
 
         for path in sorted(
-            workspace.iterdir(),
-            key=lambda item: (
-                not item.is_dir(),
-                item.name.lower()
-            ),
+                workspace.iterdir(),
+                key=lambda item: (
+                        not item.is_dir(),
+                        item.name.lower()
+                ),
         ):
             entries.append(
                 {

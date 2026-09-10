@@ -1,39 +1,37 @@
-from agent.workspace import WorkspaceManager
-from agent.filesystem import FileSystemManager
-from agent.orchestrator import Orchestrator
-from agent.command_executor import CommandExecutor
-
 from agent.actions.command import CommandAction
+from agent.actions.create_directory import CreateDirectoryAction
+from agent.actions.create_file import CreateFileAction
+from agent.actions.delete_file import DeleteFileAction
+from agent.actions.executor import ActionExecutor
+from agent.actions.list_files import ListFilesAction
+from agent.actions.move_file import MoveFileAction
 from agent.actions.read_file import ReadFileAction
 from agent.actions.registry import ActionRegistry
-from agent.actions.executor import ActionExecutor
-from agent.actions.create_file import CreateFileAction
-from agent.actions.write_file import WriteFileAction
-from agent.actions.delete_file import DeleteFileAction
-from agent.actions.move_file import MoveFileAction
-from agent.actions.create_directory import CreateDirectoryAction
-from agent.actions.list_files import ListFilesAction
 from agent.actions.search_files import SearchFilesAction
-
-from agent.planner.planner import ActionPlanner
-
+from agent.actions.write_file import WriteFileAction
+from agent.command_executor import CommandExecutor
+from agent.context.context_event_listener import ContextEventListener
+from agent.context.context_tracker import ContextTracker
+from agent.context.project_context import ProjectContext
+from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.request_worker import RequestWorker
-
+from agent.filesystem import FileSystemManager
+from agent.orchestrator import Orchestrator
+from agent.planner.planner import ActionPlanner
 from agent.provider_manager import ProviderManager
-from agent.router.provider_registry import init_registry
-
 from agent.providers.chatgpt_web import ChatGPTWebProvider
 from agent.providers.claude_web import ClaudeWebProvider
-from agent.providers.gemini_web import GeminiWebProvider
 from agent.providers.copilot_web import CopilotWebProvider
+from agent.providers.gemini_web import GeminiWebProvider
 from agent.providers.perplexity_web import PerplexityWebProvider
+from agent.router.provider_registry import init_registry
+from agent.workspace import WorkspaceManager
 
 
 class AgentContainer:
 
     def __init__(self):
-
         self.workspace_manager = WorkspaceManager()
 
         self.filesystem = FileSystemManager(
@@ -42,46 +40,42 @@ class AgentContainer:
 
         self.command_executor = CommandExecutor()
 
+        self.project_context = ProjectContext(
+            "default"
+        )
+
+        self.context_tracker = ContextTracker(
+            self.project_context
+        )
+
+        self.context_listener = ContextEventListener(
+            self.context_tracker
+        )
+
+        event_manager.subscribe_global(
+            self.context_listener
+        )
 
         self.provider_manager = ProviderManager()
 
-        self._register_providers()
+        self.providers = {
+            "chatgpt_web": ChatGPTWebProvider(),
+            "claude_web": ClaudeWebProvider(),
+            "gemini_web": GeminiWebProvider(),
+            "copilot_web": CopilotWebProvider(),
+            "perplexity_web": PerplexityWebProvider(),
+        }
+
+        for provider in self.providers.values():
+            self.provider_manager.register(
+                provider
+            )
 
         init_registry(
             self.provider_manager
         )
 
-
         self.action_registry = ActionRegistry()
-
-        self._register_actions()
-
-
-        self.action_executor = ActionExecutor(
-            self.action_registry
-        )
-
-
-        self.orchestrator = Orchestrator(
-            self.action_executor
-        )
-
-
-        self.planner = ActionPlanner()
-
-
-        self.execution_engine = ExecutionEngine(
-            self.action_executor,
-            self.planner,
-        )
-
-
-        self.request_worker = RequestWorker(
-            self.execution_engine
-        )
-
-
-    def _register_actions(self):
 
         self.action_registry.register(
             CreateFileAction(
@@ -90,13 +84,13 @@ class AgentContainer:
         )
 
         self.action_registry.register(
-            ReadFileAction(
+            WriteFileAction(
                 self.filesystem
             )
         )
 
         self.action_registry.register(
-            WriteFileAction(
+            ReadFileAction(
                 self.filesystem
             )
         )
@@ -134,32 +128,30 @@ class AgentContainer:
         self.action_registry.register(
             CommandAction(
                 self.command_executor,
-                self.workspace_manager
+                self.workspace_manager,
             )
         )
 
-
-    def _register_providers(self):
-
-        self.provider_manager.register(
-            ChatGPTWebProvider()
+        self.action_executor = ActionExecutor(
+            self.action_registry,
+            self.workspace_manager,
+            self.command_executor,
         )
 
-        self.provider_manager.register(
-            ClaudeWebProvider()
+        self.action_planner = ActionPlanner()
+
+        self.orchestrator = Orchestrator(
+            self.action_executor,
+            self.action_planner,
         )
 
-        self.provider_manager.register(
-            GeminiWebProvider()
+        self.execution_engine = ExecutionEngine(
+            self.orchestrator,
+            self.project_context,
         )
 
-        self.provider_manager.register(
-            CopilotWebProvider()
+        self.request_worker = RequestWorker(
+            self.execution_engine
         )
-
-        self.provider_manager.register(
-            PerplexityWebProvider()
-        )
-
 
 container = AgentContainer()

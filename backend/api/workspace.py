@@ -96,7 +96,7 @@ async def scan_workspace():
     return {
         "workspace": str(workspace_manager.get_workspace()),
         "count": len(entries),
-        "entries": entries,
+        "files": entries,
     }
 
 

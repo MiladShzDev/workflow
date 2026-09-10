@@ -4,6 +4,8 @@ from agent.actions.models import (
 )
 from agent.actions.registry import ActionRegistry
 from agent.actions.validator import ActionValidator
+from agent.command_executor import CommandExecutor
+from agent.workspace import WorkspaceManager
 
 
 class ActionExecutor:
@@ -11,9 +13,19 @@ class ActionExecutor:
     def __init__(
         self,
         registry: ActionRegistry,
+        workspace_manager: WorkspaceManager | None = None,
+        command_executor: CommandExecutor | None = None,
     ):
         self._registry = registry
-        self._validator = ActionValidator(registry)
+
+        self._workspace_manager = workspace_manager
+        self._command_executor = command_executor
+
+        self._validator = ActionValidator(
+            registry,
+            workspace_manager,
+            command_executor,
+        )
 
     def execute(
         self,

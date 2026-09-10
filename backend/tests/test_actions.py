@@ -185,5 +185,161 @@ class ActionExecutorTests(unittest.TestCase):
         )
 
 
+class WorkspaceActionValidatorTests(unittest.TestCase):
+
+    def setUp(self):
+        from agent.workspace import WorkspaceManager
+        from agent.command_executor import CommandExecutor
+
+        self.registry = ActionRegistry()
+
+        for name in (
+            "create_file",
+            "write_file",
+            "read_file",
+            "delete_file",
+            "move_file",
+            "create_directory",
+            "list_files",
+            "search_files",
+            "command",
+        ):
+            action = MockAction()
+            action.name = name
+            self.registry.register(action)
+
+        self.workspace_manager = WorkspaceManager()
+        self.command_executor = CommandExecutor()
+
+        self.validator = ActionValidator(
+            self.registry,
+            self.workspace_manager,
+            self.command_executor,
+        )
+
+    def test_create_file_path_inside_workspace(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="create_file",
+                parameters={"path": "safe.txt"},
+            )
+        )
+        self.assertTrue(result.success)
+
+    def test_create_file_path_outside_workspace(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="create_file",
+                parameters={"path": "../outside.txt"},
+            )
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(
+            result.message,
+            "Path is outside workspace",
+        )
+
+    def test_write_file_path_outside_workspace(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="write_file",
+                parameters={
+                    "path": "../../outside.txt",
+                    "content": "blocked",
+                },
+            )
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(
+            result.message,
+            "Path is outside workspace",
+        )
+
+    def test_move_file_rejects_destination_outside_workspace(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="move_file",
+                parameters={
+                    "source": "source.txt",
+                    "destination": "../outside.txt",
+                },
+            )
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(
+            result.message,
+            "Path is outside workspace",
+        )
+
+    def test_command_allows_registered_safe_command(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="command",
+                parameters={"command": "ls"},
+            )
+        )
+        self.assertTrue(result.success)
+
+    def test_command_rejects_blocked_command(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="command",
+                parameters={"command": "rm -rf test.txt"},
+            )
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(
+            result.message,
+            "Command is not allowed",
+        )
+
+    def test_command_rejects_shell_injection_via_disallowed_executable(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="command",
+                parameters={
+                    "command": "ls; rm -rf test.txt",
+                },
+            )
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(
+            result.message,
+            "Command is not allowed",
+        )
+
+    def test_command_rejects_cwd_outside_workspace(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="command",
+                parameters={
+                    "command": "ls",
+                    "cwd": "../outside",
+                },
+            )
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(
+            result.message,
+            "Path is outside workspace",
+        )
+
+    def test_command_rejects_invalid_timeout(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="command",
+                parameters={
+                    "command": "ls",
+                    "timeout": 301,
+                },
+            )
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(
+            result.message,
+            "Invalid command timeout",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
