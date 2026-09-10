@@ -16,19 +16,15 @@ router = APIRouter(
 
 
 manager = container.provider_manager
-
 request_manager = RequestStateManager()
-
 request_worker = container.request_worker
 
 
 class ControllerRequest(BaseModel):
-
     controller: str
 
 
 class PromptRequest(BaseModel):
-
     prompt: str
 
 
@@ -37,13 +33,8 @@ async def flutter_bridge_sender(
     prompt: str,
     request_id: str,
 ):
-
     try:
-
-        async with httpx.AsyncClient(
-            timeout=90.0
-        ) as client:
-
+        async with httpx.AsyncClient(timeout=90.0) as client:
             response = await client.post(
                 "http://127.0.0.1:9876/send",
                 json={
@@ -52,7 +43,6 @@ async def flutter_bridge_sender(
                     "request_id": request_id,
                 },
             )
-
             data = response.json()
 
             if not data:
@@ -64,9 +54,7 @@ async def flutter_bridge_sender(
 
             return data
 
-
     except Exception as exc:
-
         return {
             "success": False,
             "provider": provider,
@@ -75,65 +63,40 @@ async def flutter_bridge_sender(
         }
 
 
-
-def create_controller(
-    provider: str,
-):
-
-    controller = WebViewController(
-        provider
-    )
-
-
+def create_controller(provider: str):
+    controller = WebViewController(provider)
     controller.attach(
-        lambda prompt, request_id=None:
-        flutter_bridge_sender(
+        lambda prompt, request_id=None: flutter_bridge_sender(
             provider,
             prompt,
             request_id,
         )
     )
-
-
     return controller
-
 
 
 @router.get("")
 async def list_providers():
-
     return {
         "providers": manager.list_providers()
     }
 
 
-
 @router.post("/{provider}/register")
-async def register_provider(
-    provider: str,
-):
-
-    target = manager.get(
-        provider
-    )
-
+async def register_provider(provider: str):
+    target = manager.get(provider)
 
     if target is None:
-
         return {
             "success": False,
             "provider": provider,
             "reason": "Provider not found",
         }
 
-
     manager.attach(
         provider,
-        create_controller(
-            provider
-        ),
+        create_controller(provider),
     )
-
 
     return {
         "success": True,
@@ -142,26 +105,19 @@ async def register_provider(
     }
 
 
-
 @router.post("/{provider}/controller")
 async def update_controller(
     provider: str,
     request: ControllerRequest,
 ):
-
-    target = manager.get(
-        provider
-    )
-
+    target = manager.get(provider)
 
     if target is None:
-
         return {
             "success": False,
             "provider": provider,
             "reason": "Provider not found",
         }
-
 
     return {
         "success": True,
@@ -171,25 +127,16 @@ async def update_controller(
     }
 
 
-
 @router.post("/{provider}/bridge")
-async def connect_bridge(
-    provider: str,
-):
-
-    target = manager.get(
-        provider
-    )
-
+async def connect_bridge(provider: str):
+    target = manager.get(provider)
 
     if target is None:
-
         return {
             "success": False,
             "provider": provider,
             "reason": "Provider not found",
         }
-
 
     return {
         "success": True,
@@ -198,17 +145,12 @@ async def connect_bridge(
     }
 
 
-
 @router.post("/{provider}/send")
 async def send_prompt(
     provider: str,
     request: PromptRequest,
 ):
-
-    request_id = str(
-        uuid.uuid4()
-    )
-
+    request_id = str(uuid.uuid4())
 
     request_manager.create(
         request_id,
@@ -216,14 +158,7 @@ async def send_prompt(
         request.prompt,
     )
 
-
-    request_manager.update_status(
-        request_id,
-        "queued",
-    )
-
-
-    result = await request_worker.process(
+    submitted = await request_worker.submit(
         request_id=request_id,
         project_id="default",
         capability="coding",
@@ -232,33 +167,33 @@ async def send_prompt(
         provider_name=provider,
     )
 
+    if not submitted:
+        request_manager.update_status(request_id, "failed")
+        return {
+            "success": False,
+            "request_id": request_id,
+            "provider": provider,
+            "status": "failed",
+            "reason": "Request could not be queued",
+        }
 
     return {
         "success": True,
         "request_id": request_id,
         "provider": provider,
-        "result": result,
+        "status": "queued",
     }
 
 
-
 @router.get("/request/{request_id}")
-async def get_request_status(
-    request_id: str,
-):
-
-    state = request_manager.get(
-        request_id
-    )
-
+async def get_request_status(request_id: str):
+    state = request_manager.get(request_id)
 
     if state is None:
-
         return {
             "success": False,
             "reason": "Request not found",
         }
-
 
     return {
         "success": True,
@@ -266,30 +201,18 @@ async def get_request_status(
     }
 
 
-
 @router.post("/{provider}/disconnect")
-async def disconnect_provider(
-    provider: str,
-):
-
-    target = manager.get(
-        provider
-    )
-
+async def disconnect_provider(provider: str):
+    target = manager.get(provider)
 
     if target is None:
-
         return {
             "success": False,
             "provider": provider,
             "reason": "Provider not found",
         }
 
-
-    manager.detach(
-        provider
-    )
-
+    manager.detach(provider)
 
     return {
         "success": True,
