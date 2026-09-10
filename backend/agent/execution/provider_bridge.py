@@ -1,5 +1,6 @@
 from typing import Any
 
+from agent.actions.protocol import ActionProtocol
 from agent.events.event_manager import event_manager
 from agent.router.provider_registry import get_provider
 from agent.response.pipeline import ResponsePipeline
@@ -9,7 +10,6 @@ class ProviderBridge:
 
     def __init__(self):
         self.response_pipeline = ResponsePipeline()
-
 
     async def execute(
         self,
@@ -22,9 +22,7 @@ class ProviderBridge:
             provider_name
         )
 
-
         if provider is None:
-
             result = {
                 "success": False,
                 "provider": provider_name,
@@ -44,13 +42,10 @@ class ProviderBridge:
 
             return result
 
-
-
         if not provider.status().get(
             "connected",
             False,
         ):
-
             result = {
                 "success": False,
                 "provider": provider_name,
@@ -70,8 +65,6 @@ class ProviderBridge:
 
             return result
 
-
-
         await event_manager.publish(
             {
                 "type": "provider_started",
@@ -80,14 +73,11 @@ class ProviderBridge:
             }
         )
 
-
         try:
-
             raw_result = await provider.send(
                 prompt,
                 request_id,
             )
-
 
             pipeline_result = (
                 self.response_pipeline.process(
@@ -95,28 +85,28 @@ class ProviderBridge:
                 )
             )
 
-
             structured_response = (
                 pipeline_result["response"]
             )
 
+            raw_actions = pipeline_result["actions"]
+            normalized_actions = ActionProtocol.normalize_many_strict(
+                raw_actions
+            )
 
             actions = [
                 {
                     "name": action.name,
                     "parameters": action.parameters,
                 }
-                for action in pipeline_result["actions"]
+                for action in normalized_actions
             ]
-
 
             text = (
                 structured_response.explanation.strip()
             )
 
-
             if not text and not actions:
-
                 result = {
                     "success": False,
                     "provider": provider_name,
@@ -132,7 +122,6 @@ class ProviderBridge:
                     "raw": raw_result,
                 }
 
-
                 await event_manager.publish(
                     {
                         "type": "provider_error",
@@ -142,33 +131,21 @@ class ProviderBridge:
                     }
                 )
 
-
                 return result
 
-
-
             result = {
-
                 "success": True,
-
                 "provider": provider_name,
-
                 "result": text,
-
                 "actions": actions,
-
                 "semantic": (
                     pipeline_result["intent"].to_dict()
                 ),
-
                 "metadata": (
                     structured_response.metadata
                 ),
-
                 "raw": raw_result,
             }
-
-
 
             await event_manager.publish(
                 {
@@ -179,14 +156,9 @@ class ProviderBridge:
                 }
             )
 
-
             return result
 
-
-
         except Exception as exc:
-
-
             result = {
                 "success": False,
                 "provider": provider_name,
@@ -194,7 +166,6 @@ class ProviderBridge:
                 "result": "",
                 "actions": [],
             }
-
 
             await event_manager.publish(
                 {
@@ -204,6 +175,5 @@ class ProviderBridge:
                     "result": result,
                 }
             )
-
 
             return result
