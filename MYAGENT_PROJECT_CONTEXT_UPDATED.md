@@ -312,9 +312,57 @@ Commitهای این مرحله:
 
 ---
 
+# 2026-09-10 — Request Context Persistence
+
+State مربوط به Request Lifecycle اکنون durable شده است و فقط به حافظه فرآیند وابسته نیست.
+
+## RequestStore
+
+فایل `backend/agent/storage/request_store.py` اضافه شد.
+
+ویژگی‌ها:
+
+- هر Request در فایل JSON مستقل در `data/requests` ذخیره می‌شود.
+- نوشتن فایل به صورت atomic با temporary file و `os.replace()` انجام می‌شود.
+- `RequestStateManager` در startup تمام Requestهای persisted را load می‌کند.
+- شناسه Request برای مسیر فایل validate می‌شود تا path traversal ممکن نباشد.
+
+## RequestStateManager
+
+`backend/agent/core/request_state.py` اکنون از `RequestStore` استفاده می‌کند و عملیات زیر را persist می‌کند:
+
+```text
+create
+ ↓
+queued
+ ↓
+running
+ ↓
+completed / failed
+```
+
+بنابراین بعد از restart شدن Backend، Requestهای قبلی و terminal state آن‌ها قابل بازیابی هستند.
+
+## اعتبارسنجی محدود
+
+تست اختصاصی `backend/tests/test_request_state_persistence.py` اضافه شد که دو مورد را پوشش می‌دهد:
+
+1. باقی‌ماندن Request state پس از ساخت مجدد `RequestStateManager`.
+2. جلوگیری از path traversal در RequestStore.
+
+Commitهای این مرحله:
+
+```text
+862d3625fad5f00376753b5ea4dcc3095908d157
+467db83eaab67507a8abff0eb4a59d6cecbed248
+2cfcdc966bb26cd1a25deaaecf0833eba1c2bddc
+```
+
+---
+
 ## وضعیت فعلی پروژه
 
-Backend اکنون یک Request State مرکزی و یک Request Worker مشترک دارد:
+Backend اکنون یک Request State مرکزی، durable و یک Request Worker مشترک دارد:
 
 ```text
 Flutter Desktop
@@ -323,6 +371,7 @@ FastAPI
       ↓
 ┌───────────────────────────────┐
 │ Shared RequestStateManager    │
+│        ↕ RequestStore         │
 │ Shared RequestWorker          │
 └───────────────────────────────┘
       ↓
@@ -331,11 +380,11 @@ FastAPI
 Provider WebView / Local Agent
 ```
 
-Main Task و Provider Request هر دو lifecycle کنترل‌شده دارند و Request identity برای Main Task دیگر وابسته به history length نیست.
+Main Task و Provider Request هر دو lifecycle کنترل‌شده دارند. Request identity برای Main Task با UUID ایجاد می‌شود و state مربوط به Request پس از restart فرآیند Backend قابل بازیابی است.
 
 ## اعتبارسنجی انجام‌شده
 
-آخرین E2E موفق قبل از این refactor:
+آخرین E2E موفق:
 
 ```text
 Task 31
@@ -343,7 +392,21 @@ MAIN_TASK_LIFECYCLE_RETEST_OK
 queued → completed
 ```
 
-پس از refactor این مرحله باید با یک Request جدید و UUID واقعی یک smoke test محدود انجام شود؛ سپس تمرکز پروژه به سمت **Request Context persistence، cancellation/timeout semantics و کنترل concurrency در RequestWorker** خواهد رفت.
+آخرین تغییر معماری نیز تست persistence و path-safety اختصاصی دارد.
+
+## مرحله بعدی
+
+تمرکز بعدی پروژه:
+
+```text
+Request Context Persistence
+        ↓
+Cancellation / Timeout Semantics
+        ↓
+RequestWorker Concurrency Control
+```
+
+گام بعدی باید cancellation و timeout را به صورت explicit و transition-safe به Request Lifecycle اضافه کند؛ سپس concurrency policy در `RequestWorker` تثبیت شود.
 
 ## محیط اجرا
 
