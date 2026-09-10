@@ -373,33 +373,63 @@ class WebViewBridgeService {
       final result =
           await controller.runJavaScriptReturningResult('''
 (() => {
-  const messages = Array.from(
-    document.querySelectorAll(
-      "[data-message-author-role='assistant']"
-    )
-  );
+  const selectors = [
+    "[data-message-author-role='assistant']",
+    "[data-role='assistant']",
+    "[data-message-author='assistant']",
+    "article[data-turn='assistant']",
+    "[data-testid^='conversation-turn-'][data-turn='assistant']"
+  ];
+
+  const messages = [];
+
+  for (const selector of selectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!messages.includes(element)) {
+        messages.push(element);
+      }
+    }
+  }
 
   if (messages.length === 0) {
     return JSON.stringify({
       "found": false,
+      "count": 0,
       "text": ""
     });
   }
 
-  const last = messages[messages.length - 1];
+  const visibleMessages = messages.filter((element) => {
+    const rect = element.getBoundingClientRect();
 
-  const text =
-    (last.innerText || last.textContent || "").trim();
+    return (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      getComputedStyle(element).visibility !== "hidden"
+    );
+  });
 
-  if (!text) {
-    return JSON.stringify({
-      "found": true,
-      "text": ""
-    });
-  }
+  const candidates =
+      visibleMessages.length > 0
+          ? visibleMessages
+          : messages;
+
+  const last = candidates[candidates.length - 1];
+
+  const markdown = last.querySelector(
+    ".markdown.prose"
+  );
+
+  const text = (
+    markdown?.innerText ||
+    last.innerText ||
+    last.textContent ||
+    ""
+  ).trim();
 
   return JSON.stringify({
     "found": true,
+    "count": candidates.length,
     "text": text
   });
 })();
@@ -411,6 +441,10 @@ class WebViewBridgeService {
         final text = decoded["text"];
 
         if (text is String && text.trim().isNotEmpty) {
+          debugPrint(
+            "CHATGPT RESPONSE FOUND: ${text.trim().length}",
+          );
+
           return text.trim();
         }
 
