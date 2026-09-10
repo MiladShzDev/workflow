@@ -9,7 +9,7 @@ from agent.semantic.models import (
 from agent.semantic.action_mapper import ActionMapper
 
 
-class SemanticPipelineTests:
+class SemanticPipelineTests(unittest.TestCase):
 
     def test_intent_to_action_request(self):
         intent = StructuredIntent(
