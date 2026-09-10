@@ -103,5 +103,29 @@ class RequestStateManager:
     def get(self, request_id: str):
         return self.requests.get(request_id)
 
+    def list_requests(
+        self,
+        status: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        if limit < 1:
+            raise ValueError("limit must be at least 1")
+        if offset < 0:
+            raise ValueError("offset must be non-negative")
+        if status is not None and status not in self.ALLOWED_TRANSITIONS:
+            raise ValueError(f"Unknown request status: {status}")
+
+        requests = [
+            request
+            for request in self.requests.values()
+            if status is None or request.get("status") == status
+        ]
+        requests.sort(
+            key=lambda request: request.get("created_at", ""),
+            reverse=True,
+        )
+        return requests[offset : offset + limit]
+
     def _now(self) -> str:
         return datetime.now(timezone.utc).isoformat()
