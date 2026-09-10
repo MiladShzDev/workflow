@@ -239,6 +239,13 @@ class ActionValidator:
                 if not cwd_validation.success:
                     return cwd_validation
 
+            workspace_validation = self._validate_command_workspace_arguments(
+                parameters["command"]
+            )
+
+            if not workspace_validation.success:
+                return workspace_validation
+
             timeout = parameters.get("timeout", 30)
 
             if (
@@ -315,6 +322,38 @@ class ActionValidator:
         return ActionResult(
             success=True,
             message="Path is valid",
+        )
+
+    def _validate_command_workspace_arguments(
+        self,
+        command: str,
+    ) -> ActionResult:
+        if self._workspace_manager is None:
+            return ActionResult(
+                success=False,
+                message="Workspace validation is not configured",
+            )
+
+        workspace = self._workspace_manager.get_workspace()
+
+        if workspace is None:
+            return ActionResult(
+                success=False,
+                message="Workspace is not configured",
+            )
+
+        if not self._command_executor.validate_workspace_arguments(
+            command,
+            workspace,
+        ):
+            return ActionResult(
+                success=False,
+                message="Command path is outside workspace",
+            )
+
+        return ActionResult(
+            success=True,
+            message="Command paths are valid",
         )
 
     def _validate_command(
