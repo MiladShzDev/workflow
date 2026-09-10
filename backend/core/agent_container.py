@@ -3,6 +3,7 @@ from agent.actions.create_directory import CreateDirectoryAction
 from agent.actions.create_file import CreateFileAction
 from agent.actions.delete_file import DeleteFileAction
 from agent.actions.executor import ActionExecutor
+from agent.actions.git import GitAction
 from agent.actions.list_files import ListFilesAction
 from agent.actions.move_file import MoveFileAction
 from agent.actions.read_file import ReadFileAction
@@ -17,6 +18,7 @@ from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.request_worker import RequestWorker
 from agent.filesystem import FileSystemManager
+from agent.git_sandbox import GitSandbox
 from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
 from agent.provider_manager import ProviderManager
@@ -39,6 +41,10 @@ class AgentContainer:
         )
 
         self.command_executor = CommandExecutor()
+
+        self.git_sandbox = GitSandbox(
+            self.workspace_manager
+        )
 
         self.project_context = ProjectContext(
             "default"
@@ -132,6 +138,12 @@ class AgentContainer:
             )
         )
 
+        self.action_registry.register(
+            GitAction(
+                self.git_sandbox
+            )
+        )
+
         self.action_executor = ActionExecutor(
             self.action_registry,
             self.workspace_manager,
@@ -153,5 +165,6 @@ class AgentContainer:
         self.request_worker = RequestWorker(
             self.execution_engine
         )
+
 
 container = AgentContainer()

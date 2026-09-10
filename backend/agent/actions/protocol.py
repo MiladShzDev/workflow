@@ -30,6 +30,7 @@ class ActionProtocol:
         "run": "command",
         "execute": "command",
         "terminal": "command",
+        "git": "git",
     }
 
     @classmethod

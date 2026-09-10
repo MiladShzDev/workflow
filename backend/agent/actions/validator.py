@@ -8,6 +8,13 @@ from agent.workspace import WorkspaceManager
 
 class ActionValidator:
 
+    _ALLOWED_GIT_OPERATIONS = frozenset({
+        "status",
+        "diff",
+        "log",
+        "branch",
+    })
+
     def __init__(
         self,
         registry: ActionRegistry,
@@ -243,6 +250,27 @@ class ActionValidator:
                 return ActionResult(
                     success=False,
                     message="Invalid command timeout",
+                )
+
+        elif action_name == "git":
+
+            operation = parameters.get("operation")
+
+            if not isinstance(operation, str) or not operation.strip():
+                return ActionResult(
+                    success=False,
+                    message="Git operation is required",
+                )
+
+            operation = operation.strip().lower()
+
+            if operation not in self._ALLOWED_GIT_OPERATIONS:
+                return ActionResult(
+                    success=False,
+                    message=(
+                        "Git operation is not allowed: "
+                        f"{operation}"
+                    ),
                 )
 
         return ActionResult(
