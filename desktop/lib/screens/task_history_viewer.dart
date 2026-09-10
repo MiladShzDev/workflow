@@ -26,6 +26,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
   int offset = 0;
   bool loading = true;
   bool loadingMore = false;
+  bool hasMore = false;
   String? error;
 
   @override
@@ -40,6 +41,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
         loading = true;
         error = null;
         offset = 0;
+        hasMore = false;
       });
     } else {
       setState(() {
@@ -48,7 +50,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
       });
     }
 
-    final result = await TaskService.getTasks(
+    final result = await TaskService.getTaskHistory(
       status: selectedStatus == 'all' ? null : selectedStatus,
       limit: pageSize,
       offset: reset ? 0 : offset,
@@ -58,14 +60,17 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
 
     setState(() {
       if (reset) {
-        tasks = result;
+        tasks = result.tasks;
         loading = false;
-        offset = result.length;
+        offset = result.tasks.length;
       } else {
-        tasks = <Map<String, dynamic>>[...tasks, ...result];
+        tasks = <Map<String, dynamic>>[...tasks, ...result.tasks];
         loadingMore = false;
-        offset += result.length;
+        offset += result.tasks.length;
       }
+
+      error = result.success ? null : result.error;
+      hasMore = result.success && result.tasks.length == pageSize;
     });
   }
 
@@ -95,6 +100,55 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
       default:
         return Colors.white54;
     }
+  }
+
+  IconData _statusIcon(String status) {
+    switch (status) {
+      case 'completed':
+        return Icons.check_circle_outline;
+      case 'failed':
+        return Icons.error_outline;
+      case 'cancelled':
+        return Icons.cancel_outlined;
+      case 'running':
+        return Icons.sync_rounded;
+      case 'queued':
+        return Icons.schedule_outlined;
+      default:
+        return Icons.help_outline_rounded;
+    }
+  }
+
+  Widget _emptyState() {
+    final message = error ?? 'No tasks found';
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            error == null
+                ? Icons.history_rounded
+                : Icons.cloud_off_rounded,
+            size: 42,
+            color: Colors.white24,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white54),
+          ),
+          if (error != null) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => _load(reset: true),
+              child: const Text('Retry'),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -136,40 +190,22 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
             child: loading
                 ? const Center(child: CircularProgressIndicator())
                 : tasks.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.history_rounded,
-                              size: 42,
-                              color: Colors.white24,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              error ?? 'No tasks found',
-                              style: const TextStyle(color: Colors.white54),
-                            ),
-                          ],
-                        ),
-                      )
+                    ? _emptyState()
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
-                        itemCount: tasks.length + 1,
+                        itemCount: tasks.length + (hasMore || loadingMore ? 1 : 0),
                         separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           if (index == tasks.length) {
-                            if (tasks.length < pageSize || loadingMore) {
-                              return loadingMore
-                                  ? const Center(
-                                      child: Padding(
-                                        padding: EdgeInsets.all(12),
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      ),
-                                    )
-                                  : const SizedBox.shrink();
+                            if (loadingMore) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              );
                             }
                             return Center(
                               child: OutlinedButton(
@@ -191,13 +227,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
                             color: const Color(0xff18181B),
                             child: ListTile(
                               leading: Icon(
-                                status == 'completed'
-                                    ? Icons.check_circle_outline
-                                    : status == 'failed'
-                                        ? Icons.error_outline
-                                        : status == 'cancelled'
-                                            ? Icons.cancel_outlined
-                                            : Icons.schedule_outlined,
+                                _statusIcon(status),
                                 color: _statusColor(status),
                               ),
                               title: Text(
