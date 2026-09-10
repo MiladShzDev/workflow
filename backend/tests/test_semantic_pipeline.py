@@ -3,16 +3,15 @@ import unittest
 from agent.semantic.models import (
     StructuredIntent,
     SemanticOperation,
+    ProviderIntent,
+    Operation,
 )
-
 from agent.semantic.action_mapper import ActionMapper
 
 
-class SemanticPipelineTests(unittest.TestCase):
-
+class SemanticPipelineTests:
 
     def test_intent_to_action_request(self):
-
         intent = StructuredIntent(
             intent="create_file",
             requires_execution=True,
@@ -27,29 +26,68 @@ class SemanticPipelineTests(unittest.TestCase):
             ],
         )
 
-
         mapper = ActionMapper()
+        actions = mapper.map(intent)
 
-        actions = mapper.map(
-            intent
-        )
-
-
-        self.assertEqual(
-            len(actions),
-            1,
-        )
-
-
-        self.assertEqual(
-            actions[0].name,
-            "create_file",
-        )
-
-
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0].name, "create_file")
         self.assertEqual(
             actions[0].parameters["path"],
             "semantic_test.txt",
+        )
+
+    def test_provider_intent_preserves_requested_file_content(self):
+        intent = ProviderIntent(
+            intent="file_operation",
+            requires_execution=True,
+            operations=[
+                Operation(
+                    type="file_operation",
+                    parameters={
+                        "raw": (
+                            "یک فایل به نام e2e_provider_test.txt "
+                            "بساز و داخل آن PROVIDER_E2E_OK بنویس"
+                        ),
+                    },
+                )
+            ],
+        )
+
+        actions = ActionMapper().map(intent)
+
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0].name, "create_file")
+        self.assertEqual(
+            actions[0].parameters["path"],
+            "e2e_provider_test.txt",
+        )
+        self.assertEqual(
+            actions[0].parameters["content"],
+            "PROVIDER_E2E_OK",
+        )
+
+    def test_provider_intent_preserves_content_after_content_marker(self):
+        intent = ProviderIntent(
+            intent="file_operation",
+            requires_execution=True,
+            operations=[
+                Operation(
+                    type="file_operation",
+                    parameters={
+                        "raw": (
+                            "فایل result.txt را بساز. "
+                            "محتوا: PROVIDER_E2E_OK"
+                        ),
+                    },
+                )
+            ],
+        )
+
+        actions = ActionMapper().map(intent)
+
+        self.assertEqual(
+            actions[0].parameters["content"],
+            "PROVIDER_E2E_OK",
         )
 
 
