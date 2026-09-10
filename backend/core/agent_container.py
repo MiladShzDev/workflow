@@ -14,6 +14,7 @@ from agent.command_executor import CommandExecutor
 from agent.context.context_event_listener import ContextEventListener
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
+from agent.core.request_state import RequestStateManager
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.request_worker import RequestWorker
@@ -35,35 +36,15 @@ class AgentContainer:
 
     def __init__(self):
         self.workspace_manager = WorkspaceManager()
-
-        self.filesystem = FileSystemManager(
-            self.workspace_manager
-        )
-
+        self.filesystem = FileSystemManager(self.workspace_manager)
         self.command_executor = CommandExecutor()
-
-        self.git_sandbox = GitSandbox(
-            self.workspace_manager
-        )
-
-        self.project_context = ProjectContext(
-            "default"
-        )
-
-        self.context_tracker = ContextTracker(
-            self.project_context
-        )
-
-        self.context_listener = ContextEventListener(
-            self.context_tracker
-        )
-
-        event_manager.subscribe_global(
-            self.context_listener
-        )
+        self.git_sandbox = GitSandbox(self.workspace_manager)
+        self.project_context = ProjectContext("default")
+        self.context_tracker = ContextTracker(self.project_context)
+        self.context_listener = ContextEventListener(self.context_tracker)
+        event_manager.subscribe_global(self.context_listener)
 
         self.provider_manager = ProviderManager()
-
         self.providers = {
             "chatgpt_web": ChatGPTWebProvider(),
             "claude_web": ClaudeWebProvider(),
@@ -73,98 +54,41 @@ class AgentContainer:
         }
 
         for provider in self.providers.values():
-            self.provider_manager.register(
-                provider
-            )
+            self.provider_manager.register(provider)
 
-        init_registry(
-            self.provider_manager
-        )
+        init_registry(self.provider_manager)
 
         self.action_registry = ActionRegistry()
-
+        self.action_registry.register(CreateFileAction(self.filesystem))
+        self.action_registry.register(WriteFileAction(self.filesystem))
+        self.action_registry.register(ReadFileAction(self.filesystem))
+        self.action_registry.register(DeleteFileAction(self.filesystem))
+        self.action_registry.register(MoveFileAction(self.filesystem))
+        self.action_registry.register(CreateDirectoryAction(self.filesystem))
+        self.action_registry.register(ListFilesAction(self.filesystem))
+        self.action_registry.register(SearchFilesAction(self.filesystem))
         self.action_registry.register(
-            CreateFileAction(
-                self.filesystem
-            )
+            CommandAction(self.command_executor, self.workspace_manager)
         )
-
-        self.action_registry.register(
-            WriteFileAction(
-                self.filesystem
-            )
-        )
-
-        self.action_registry.register(
-            ReadFileAction(
-                self.filesystem
-            )
-        )
-
-        self.action_registry.register(
-            DeleteFileAction(
-                self.filesystem
-            )
-        )
-
-        self.action_registry.register(
-            MoveFileAction(
-                self.filesystem
-            )
-        )
-
-        self.action_registry.register(
-            CreateDirectoryAction(
-                self.filesystem
-            )
-        )
-
-        self.action_registry.register(
-            ListFilesAction(
-                self.filesystem
-            )
-        )
-
-        self.action_registry.register(
-            SearchFilesAction(
-                self.filesystem
-            )
-        )
-
-        self.action_registry.register(
-            CommandAction(
-                self.command_executor,
-                self.workspace_manager,
-            )
-        )
-
-        self.action_registry.register(
-            GitAction(
-                self.git_sandbox
-            )
-        )
+        self.action_registry.register(GitAction(self.git_sandbox))
 
         self.action_executor = ActionExecutor(
             self.action_registry,
             self.workspace_manager,
             self.command_executor,
         )
-
         self.action_planner = ActionPlanner()
-
         self.orchestrator = Orchestrator(
             self.action_executor,
             self.action_planner,
         )
-
         self.execution_engine = ExecutionEngine(
             self.orchestrator,
             self.project_context,
         )
 
-        self.request_worker = RequestWorker(
-            self.execution_engine
-        )
+        self.request_manager = RequestStateManager()
+        self.request_worker = RequestWorker(self.execution_engine)
 
 
 container = AgentContainer()
