@@ -4652,3 +4652,73 @@ OK
 
 Health state و fallback selection در Router آماده است. مرحله بعدی باید بر اساس معماری پروژه روی Command execution policy متمرکز شود؛ در کنار آن، تست واقعی ChatGPT WebView همچنان یک validation مستقل و حل‌نشده است.
 
+
+
+
+# 2026-09-09 — Command Execution Policy Hardening
+
+## وضعیت مرحله
+
+سیاست اجرای Command در Local Agent سخت‌سازی و تست شد.
+
+فایل:
+
+```text
+backend/agent/command_executor.py
+
+تغییرات:
+
+Commandها ابتدا با shlex.split() تحلیل می‌شوند.
+فقط executableهای موجود در ALLOWED_COMMANDS مجاز هستند.
+executableهای BLOCKED_COMMANDS رد می‌شوند.
+shell metacharacterهای ;, &&, ||, |, >, >>, <, <<, ` مسدود می‌شوند.
+command substitution شامل $(...) و ${...} مسدود می‌شود.
+گزینه‌های find مانند -exec و -execdir مسدود می‌شوند.
+اجرای واقعی از shell=True به shell=False تغییر یافت.
+command به صورت argument vector به subprocess.run() ارسال می‌شود.
+Validation
+
+تست جدید:
+
+backend/tests/test_command_executor.py
+
+تعداد تست‌ها:
+
+8
+
+فرمان:
+
+cd /Users/milad/Documents/Develop/myagent/backend
+
+python -m unittest tests.test_command_executor -v
+
+نتیجه:
+
+Ran 8 tests in 0.005s
+
+OK
+وضعیت فعلی پروژه
+[✓] Canonical Local Semantic Execution Path
+[✓] Multi-action semantic execution
+[✓] Multi-action provider execution
+[✓] Provider Response → ActionRequest[]
+[✓] ActionRequest[] → validated local execution
+[✓] Production WebView Response Capture hardening
+[✓] Robust ChatGPT WebView DOM selector fallback
+[✓] Flutter static analysis
+[✓] Canonical Provider send(message, request_id) interface
+[✓] Legacy Provider base removed
+[✓] Capability source of truth
+[✓] Provider fallback / health recovery
+[✓] Command execution policy
+[ ] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
+[ ] Git integration با sandbox
+نقطه فعلی توسعه
+
+Command execution اکنون دارای allowlist، denylist، جلوگیری از shell composition و اجرای بدون shell است.
+
+اولویت اصلی باقی‌مانده:
+
+Git integration با sandbox
+
+در کنار validation مستقل و حل‌نشده Response Capture واقعی ChatGPT WebView.
