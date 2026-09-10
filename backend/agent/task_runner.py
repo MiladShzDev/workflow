@@ -82,6 +82,9 @@ class TaskRunner:
             "actions": [],
         }
 
+    def cancel(self, request_id: str) -> bool:
+        return self._request_worker.cancel(request_id, self.request_manager)
+
     def get_status(self, request_id: str) -> dict[str, Any] | None:
         state = self.request_manager.get(request_id)
         if state is None:
@@ -113,6 +116,8 @@ class TaskRunner:
             return "Task is running"
         if status == "completed":
             return "Task completed successfully"
+        if status == "cancelled":
+            return "Task cancelled"
         if status == "failed":
             response = state.get("response")
             if isinstance(response, dict):
