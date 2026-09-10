@@ -31,6 +31,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Explicit Request Cancellation
 - RequestWorker Concurrency Control
 - Request Execution Timeout Policy
+- Desktop Main Task Cancellation UI
 
 ## Request Lifecycle
 
@@ -75,6 +76,26 @@ Commit این مرحله:
 c6ff4fca8db50420fbd688e8548a26d7f06cb29f
 ```
 
+## Desktop Main Task Cancellation UI — 2026-09-10
+
+لایه Flutter برای lifecycle واقعی Main Task به cancellation متصل شد.
+
+- `TaskService.queueTask()` ایجاد Request را بدون polling فوری انجام می‌دهد و Request ID را در اختیار UI قرار می‌دهد.
+- `TaskService.cancelTask(requestId)` به endpoint اختصاصی cancellation متصل است.
+- `TaskService.waitForCompletion()` وضعیت `cancelled` را به‌عنوان terminal state تشخیص می‌دهد.
+- `AgentShell` Request فعال را با `activeRequestId` نگهداری می‌کند.
+- هنگام اجرای Task، اجرای Task جدید مسدود می‌شود و UI وضعیت `Running...` را نمایش می‌دهد.
+- دکمه `Cancel task` برای Request فعال در UI اضافه شده است.
+- cancellation پس از موفقیت، state محلی UI را آزاد می‌کند و نتیجه از backend lifecycle مستقل باقی می‌ماند.
+- nullability مربوط به `WorkspaceService.pickFolder()` اصلاح شد تا مسیر انتخاب Workspace فقط پس از دریافت مقدار غیر-null مصرف شود.
+- `flutter analyze` پس از اصلاحات با نتیجه `No issues found!` اجرا شد.
+
+Commit سرویس Task:
+
+```text
+66b787e9c5c8d27fee25718045a3c62d1a120f65
+```
+
 ## E2Eهای ثبت‌شده
 
 ChatGPT WebView:
@@ -90,9 +111,16 @@ MAIN_TASK_LIFECYCLE_RETEST_OK
 queued → completed
 ```
 
+Desktop static validation:
+
+```text
+flutter analyze
+No issues found!
+```
+
 ## وضعیت فعلی
 
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit و timeout policy است:
+Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit و timeout policy است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
 
 ```text
 FastAPI
@@ -107,13 +135,16 @@ Shared RequestWorker
 Agent Core
   ↓
 Provider WebView / Local Agent
+  ↓
+Flutter Desktop
+  ├── queueTask()
+  ├── waitForCompletion()
+  └── cancelTask()
 ```
 
 ## مرحله بعدی
 
 ```text
-Desktop Main Task Cancellation UI
-        ↓
 Request Observability / Metrics
         ↓
 End-to-End Stress Validation
