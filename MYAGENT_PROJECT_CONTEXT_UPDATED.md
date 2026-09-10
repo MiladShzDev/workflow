@@ -258,6 +258,47 @@ Commit:
 
 ---
 
+# 2026-09-10 — اتصال Request Lifecycle به Desktop UI تکمیل شد
+
+چرخه عمر asynchronous Provider Request اکنون در UI مربوط به Provider نیز قابل مشاهده و استفاده است.
+
+تغییرات انجام‌شده:
+
+- `desktop/lib/screens/provider_panel.dart` به `ProviderService` متصل شد.
+- برای Provider انتخاب‌شده، UI امکان وارد کردن Prompt و اجرای Request را فراهم می‌کند.
+- UI ابتدا `POST /api/v1/providers/{provider}/send` را اجرا می‌کند و `request_id` را دریافت می‌کند.
+- سپس با `ProviderService.waitForCompletion()` وضعیت Request را polling می‌کند.
+- وضعیت‌های lifecycle در UI نمایش داده می‌شوند:
+
+```text
+queued → running → completed
+                 └→ failed
+```
+
+- `request_id` در UI نمایش داده می‌شود تا Request قابل ردیابی باشد.
+- هنگام اجرای Request، ورودی و انتخاب Provider غیرفعال می‌شود تا از ارسال همزمان ناخواسته جلوگیری شود.
+- در وضعیت `completed` پاسخ نهایی Provider نمایش داده می‌شود.
+- در وضعیت `failed` خطای Request نمایش داده می‌شود.
+- قرارداد Backend و endpointهای lifecycle بدون تغییر باقی ماندند.
+- این مرحله فقط اتصال لایه UI به سرویس lifecycle موجود را انجام داد و منطق اجرای Local Agent را به UI منتقل نکرد.
+
+Commit:
+
+```text
+3d1ac07724611c68b81830fa0292b84f3a8cb66f
+```
+
+وضعیت این مرحله:
+
+- [✓] Provider UI می‌تواند Prompt ارسال کند.
+- [✓] `request_id` در UI دریافت و نمایش داده می‌شود.
+- [✓] وضعیت asynchronous Request در UI polling می‌شود.
+- [✓] وضعیت `queued/running/completed/failed` قابل نمایش است.
+- [✓] Response نهایی یا خطا در UI نمایش داده می‌شود.
+- [✓] Backend lifecycle contract بدون تغییر حفظ شده است.
+
+---
+
 ## وضعیت فعلی پروژه
 
 [✓] Canonical Local Semantic Execution Path
@@ -282,9 +323,11 @@ Commit:
 [✓] تست lifecycle asynchronous با اجرای مستقیم و PYTHONPATH صحیح
 [✓] Desktop Provider request polling service
 [✓] Desktop wait-for-completion lifecycle helper
+[✓] Desktop Provider UI lifecycle integration
+[✓] نمایش Request ID و وضعیت‌های queued/running/completed/failed در Provider UI
 
 ## نقطه فعلی توسعه
 
-چرخه عمر Request در Backend asynchronous، transition-controlled و قابل polling است و اکنون Desktop نیز لایه سرویس لازم برای مصرف همین lifecycle را دارد. `ProviderService.sendPrompt()` همچنان Request را به‌صورت asynchronous enqueue می‌کند و `request_id` را دریافت می‌کند؛ `getRequestStatus()` وضعیت را می‌خواند و `waitForCompletion()` تا رسیدن به `completed` یا `failed` polling می‌کند. متد `sendPromptAndWait()` نیز این دو مرحله را به‌صورت یک API سطح بالاتر ترکیب می‌کند.
+چرخه عمر Request در Backend asynchronous، transition-controlled و قابل polling است و Desktop نیز هم لایه سرویس و هم UI مربوط به Provider را به این lifecycle متصل کرده است. مسیر فعلی Provider UI شامل ارسال Prompt، دریافت `request_id`، polling وضعیت و نمایش نتیجه یا خطا است. قرارداد Backend بدون تغییر حفظ شده و اجرای واقعی همچنان در Backend/Local Agent انجام می‌شود.
 
-مرحله بعدی باید اتصال همین lifecycle service به جریان واقعی UI و نمایش وضعیت‌های `queued → running → completed/failed` به کاربر باشد، بدون تغییر قرارداد Backend.
+مرحله بعدی باید اعتبارسنجی هدفمند همین مسیر در محیط واقعی Desktop/WebView و سپس اتصال lifecycle به جریان اصلی Task/Agent UI انجام شود، بدون ایجاد polling یا منطق اجرای موازی و تکراری.
