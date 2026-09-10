@@ -12,10 +12,23 @@ class RequestMetrics:
         self._status_counts: Counter[str] = Counter()
         self._total_requests = 0
 
+    def request_created(self, request_id: str) -> None:
+        with self._lock:
+            self._total_requests += 1
+            self._status_counts["created"] += 1
+
+    def status_changed(self, request_id: str, previous: str, current: str) -> None:
+        if previous == current:
+            return
+
+        with self._lock:
+            if self._status_counts.get(previous, 0) > 0:
+                self._status_counts[previous] -= 1
+            self._status_counts[current] += 1
+
     def request_started(self, request_id: str) -> None:
         with self._lock:
             self._started_at[request_id] = datetime.now(timezone.utc)
-            self._total_requests += 1
 
     def request_finished(self, request_id: str, status: str) -> None:
         now = datetime.now(timezone.utc)
@@ -27,8 +40,6 @@ class RequestMetrics:
                 self._durations[request_id] = (
                     now - started_at
                 ).total_seconds()
-
-            self._status_counts[status] += 1
 
     def snapshot(self) -> dict[str, Any]:
         with self._lock:
