@@ -1,4 +1,7 @@
 from agent.provider_manager import ProviderManager
+from agent.providers.capabilities import (
+    has_capability,
+)
 
 
 class ProviderRegistry:
@@ -9,53 +12,41 @@ class ProviderRegistry:
     ):
         self.manager = manager
 
-
     def get(
         self,
         name: str,
     ):
-
         return self.manager.get(
             name
         )
 
-
     def all(
         self,
     ):
-
         return list(
             self.manager.providers.values()
         )
-
 
     def by_capability(
         self,
         capability: str,
     ):
-
-        result = []
-
-        for provider in self.manager.providers.values():
-
-            if capability in provider.capabilities():
-
-                result.append(
-                    provider
-                )
-
-        return result
-
+        return [
+            provider
+            for provider in self.manager.providers.values()
+            if has_capability(
+                provider.name,
+                capability,
+            )
+        ]
 
 
 _registry = None
 
 
-
 def init_registry(
     manager: ProviderManager,
 ):
-
     global _registry
 
     _registry = ProviderRegistry(
@@ -63,11 +54,9 @@ def init_registry(
     )
 
 
-
 def get_provider(
     name: str,
 ):
-
     if _registry is None:
         return None
 
@@ -76,20 +65,16 @@ def get_provider(
     )
 
 
-
 def get_all_providers():
-
     if _registry is None:
         return []
 
     return _registry.all()
 
 
-
 def get_providers_for_capability(
     capability: str,
 ):
-
     if _registry is None:
         return []
 

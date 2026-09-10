@@ -1,27 +1,24 @@
 from agent.providers.core.base_provider import BaseAIProvider
+from agent.providers.capabilities import get_capabilities
 
 
 class ClaudeWebProvider(BaseAIProvider):
 
     def __init__(self):
-        super().__init__("claude_web")
-
+        super().__init__(
+            "claude_web"
+        )
 
     def capabilities(self) -> list:
-        return [
-            "architecture",
-            "reasoning",
-            "coding",
-            "research",
-        ]
-
+        return get_capabilities(
+            self.name
+        )
 
     async def send(
         self,
         message: str,
         request_id: str,
     ) -> str:
-
         return await super().send(
             message,
             request_id,

@@ -1,4 +1,5 @@
 from agent.providers.core.base_provider import BaseAIProvider
+from agent.providers.capabilities import get_capabilities
 
 
 class ChatGPTWebProvider(BaseAIProvider):
@@ -8,20 +9,15 @@ class ChatGPTWebProvider(BaseAIProvider):
             "chatgpt_web"
         )
 
-
     def capabilities(self) -> list:
-
-        return [
-            "coding",
-            "architecture",
-            "reasoning",
-            "ui_design",
-        ]
+        return get_capabilities(
+            self.name
+        )
 
     async def send(
-            self,
-            message: str,
-            request_id: str,
+        self,
+        message: str,
+        request_id: str,
     ):
         return await super().send(
             message,
