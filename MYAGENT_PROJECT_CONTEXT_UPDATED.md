@@ -43,6 +43,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - Desktop Request History Error/Empty/Pagination Hardening
 - Provider Response Contract Validation و Command Normalization
 - Command Execution Security Hardening
+- Provider Execution Integration Validation
 
 ## Request Lifecycle
 
@@ -533,18 +534,54 @@ OK
 
 نتیجه: مرحله `Command Execution Security Hardening` با موفقیت تکمیل و regressionهای command execution و Workspace Boundary تأیید شدند.
 
+## Provider Execution Integration Validation — 2026-09-11
+
+مسیر واقعی اجرای action برگرفته از خروجی Provider تا Workspace با یک integration test اختصاصی اعتبارسنجی شد.
+
+- فایل `backend/tests/test_provider_execution_integration.py` اضافه شد.
+- Provider فیک از طریق `ProviderBridge` وارد `ExecutionEngine` می‌شود و خروجی آن به مسیر canonical `ResponsePipeline` / Semantic Layer / `ActionProtocol` می‌رسد.
+- `create` با alias پارامتری `file` به `create_file` canonical تبدیل و سپس از `ActionExecutor` عبور می‌کند.
+- تست موفقیت ایجاد واقعی فایل در یک Workspace موقت را بررسی می‌کند و ثابت می‌کند عملیات Workspace توسط Local Agent انجام می‌شود، نه مستقیماً توسط Provider.
+- یک تست امنیتی نیز `find . -delete` را از مسیر Provider تا execution بررسی می‌کند و rejection آن قبل از تغییر Workspace را تأیید می‌کند.
+- fixture تست با قرارداد واقعی `ContextTracker` و ثبت Actionهای موردنیاز هم‌تراز شد؛ خطاهای اولیه ناشی از fixture ناقص و Registry ناقص تست بودند و در کد production تغییری ایجاد نکردند.
+
+Commitهای تست:
+
+```text
+b0daab38c81c8deaf052c0d56cf491f49e5f61a6
+f5f119375723fff827a1fb9d48f2192f9641099a
+f5d2e805e138a3101d37f068b1db512a5aba9560
+```
+
+Validation واقعی:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+python -m unittest tests.test_provider_execution_integration tests.test_provider_response_contract -v
+```
+
+نتیجه:
+
+```text
+Ran 7 tests in 0.004s
+OK
+```
+
+نتیجه: مرحله `Provider Execution Integration Validation` با موفقیت تکمیل شد. مسیر Provider → ResponsePipeline/Semantic Layer → ActionProtocol → ActionValidator/ActionExecutor → Workspace و rejection امنیتی command به‌صورت integration test تأیید شدند.
+
 ## وضعیت فعلی — 2026-09-11
 
 مسیر Request Lifecycle اکنون دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، API metrics و History hardened است.
 
 در Desktop نیز Request History به API متصل شده و Error/Empty/Pagination hardening آن با `flutter analyze` موفق اعتبارسنجی شده است.
 
-Provider Response Contract نیز اکنون با تست اختصاصی پوشش داده شده و command normalization در Semantic Layer اصلاح شده است. خروجی command از مسیر Parser و SemanticAnalyzer به action canonical `command` می‌رسد و shell prompt `$ ` در مسیر نهایی باقی نمی‌ماند.
+Provider Response Contract با تست اختصاصی پوشش داده شده، command normalization اصلاح شده و مسیر Provider تا Workspace اکنون با integration test واقعی برای action execution و security rejection پوشش داده شده است.
 
-Command Execution اکنون علاوه بر allowlist و `shell=False`، نسبت به destructive `find` options و خروج از Workspace در argumentهای filesystem-sensitive نیز سخت‌گیری می‌کند و regressionهای امنیتی آن با ۱۵ تست موفق اعتبارسنجی شده‌اند.
+Command Execution علاوه بر allowlist و `shell=False`، نسبت به destructive `find` options و خروج از Workspace در argumentهای filesystem-sensitive نیز سخت‌گیری می‌کند و regressionهای امنیتی آن با ۱۵ تست موفق اعتبارسنجی شده‌اند.
 
-وضعیت Provider Web همچنان وابسته به اتصال واقعی WebView Provider است؛ نبود Provider متصل در E2E اخیر باعث failure کنترل‌شده شد و به‌عنوان خطای محیط اتصال، نه خطای lifecycle یا metrics، ثبت شده است.
+وضعیت Provider Web همچنان وابسته به اتصال واقعی WebView Provider است؛ WebView capture برای ChatGPT قبلاً E2E شده، اما E2E کامل Provider-to-Workspace با Provider واقعی هنوز باید با اتصال واقعی Provider اجرا شود.
 
 ## مرحله بعد
 
-مرحله بعدی با توجه به وضعیت واقعی Repository باید روی **integration عمیق‌تر Provider → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor** و سپس E2E واقعی عملیات Provider متمرکز شود؛ بدون عبور مستقیم خروجی LLM از لایه‌های validation و بدون ایجاد abstraction غیرضروری.
+مرحله بعدی باید روی **E2E واقعی Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → Workspace** متمرکز شود؛ ابتدا با یک Provider واقعی و یک action کم‌ریسک مانند `create_file` یا `write_file`، سپس بررسی response/action persistence و failure handling. اصل اجباری همچنان این است که هیچ خروجی LLM مستقیماً اجرا نشود و تمام actionها از `ActionProtocol` و `ActionValidator` عبور کنند.
