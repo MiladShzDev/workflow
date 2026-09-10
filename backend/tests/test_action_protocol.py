@@ -91,6 +91,57 @@ class ActionProtocolTests(unittest.TestCase):
             1,
         )
 
+    def test_strict_normalization_rejects_malformed_action(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "Invalid action at index 1",
+        ):
+            ActionProtocol.normalize_many_strict(
+                [
+                    {
+                        "action": "create_file",
+                        "path": "safe.py",
+                    },
+                    {
+                        "parameters": {
+                            "path": "unsafe.py",
+                        },
+                    },
+                ]
+            )
+
+    def test_strict_normalization_rejects_non_list(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "Actions must be a list",
+        ):
+            ActionProtocol.normalize_many_strict(
+                {"action": "create_file"}
+            )
+
+    def test_strict_normalization_preserves_valid_actions(self):
+        actions = ActionProtocol.normalize_many_strict(
+            [
+                ProviderAction(
+                    name="write",
+                    parameters={
+                        "filename": "test.py",
+                        "body": "hello",
+                    },
+                )
+            ]
+        )
+
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0].name, "write_file")
+        self.assertEqual(
+            actions[0].parameters,
+            {
+                "path": "test.py",
+                "content": "hello",
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
