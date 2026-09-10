@@ -600,3 +600,177 @@ class ProviderExecutionFilesystemE2ETests(
                 ),
                 "provider e2e success",
             )
+
+class ProviderMultiActionExecutionFilesystemE2ETests(
+    unittest.IsolatedAsyncioTestCase
+):
+
+    async def test_provider_response_executes_multiple_file_actions(
+        self,
+    ):
+
+        from agent.execution.execution_engine import ExecutionEngine
+        from agent.context.project_context import ProjectContext
+        from agent.orchestrator import Orchestrator
+        from agent.planner.planner import ActionPlanner
+        from agent.actions.create_file import CreateFileAction
+        from agent.filesystem import FileSystemManager
+        from agent.router.provider_registry import init_registry
+
+        class MockProvider:
+
+            name = "mock_multi_provider"
+
+            def status(self):
+                return {
+                    "connected": True
+                }
+
+            async def send(
+                self,
+                prompt,
+                request_id,
+            ):
+                return {
+                    "result": """```json
+{
+  "actions": [
+    {
+      "action": "create_file",
+      "path": "provider_first_e2e.txt",
+      "content": "first provider file"
+    },
+    {
+      "action": "create_file",
+      "path": "provider_second_e2e.txt",
+      "content": "second provider file"
+    }
+  ]
+}
+```"""
+                }
+
+        class MockManager:
+
+            def __init__(self):
+                self.providers = {
+                    "mock_multi_provider": MockProvider()
+                }
+
+            def get(
+                self,
+                name,
+            ):
+                return self.providers.get(name)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+
+            workspace_manager = WorkspaceManager()
+
+            workspace_manager.set_workspace(
+                Path(temp_dir)
+            )
+
+            filesystem = FileSystemManager(
+                workspace_manager
+            )
+
+            registry = ActionRegistry()
+
+            registry.register(
+                CreateFileAction(
+                    filesystem
+                )
+            )
+
+            executor = ActionExecutor(
+                registry,
+                workspace_manager,
+            )
+
+            orchestrator = Orchestrator(
+                executor,
+                ActionPlanner(),
+            )
+
+            init_registry(
+                MockManager()
+            )
+
+            engine = ExecutionEngine(
+                orchestrator,
+                ProjectContext(
+                    "provider_multi_execution_e2e"
+                ),
+            )
+
+            result = await engine.execute(
+                project_id="provider_multi_execution_e2e",
+                capability="coding",
+                task="create two provider e2e files",
+                request_id="provider-multi-e2e-1",
+                provider_name="mock_multi_provider",
+            )
+
+            self.assertEqual(
+                result["status"],
+                "completed",
+            )
+
+            self.assertEqual(
+                result["provider"],
+                "mock_multi_provider",
+            )
+
+            self.assertTrue(
+                result["execution"]["success"]
+            )
+
+            self.assertEqual(
+                len(result["execution"]["actions"]),
+                2,
+            )
+
+            self.assertEqual(
+                [
+                    action["name"]
+                    for action in result["execution"]["actions"]
+                ],
+                [
+                    "create_file",
+                    "create_file",
+                ],
+            )
+
+            first_file = (
+                Path(temp_dir)
+                / "provider_first_e2e.txt"
+            )
+
+            second_file = (
+                Path(temp_dir)
+                / "provider_second_e2e.txt"
+            )
+
+            self.assertTrue(
+                first_file.exists()
+            )
+
+            self.assertTrue(
+                second_file.exists()
+            )
+
+            self.assertEqual(
+                first_file.read_text(
+                    encoding="utf-8"
+                ),
+                "first provider file",
+            )
+
+            self.assertEqual(
+                second_file.read_text(
+                    encoding="utf-8"
+                ),
+                "second provider file",
+            )
+

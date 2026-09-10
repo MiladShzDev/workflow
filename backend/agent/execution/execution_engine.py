@@ -2,8 +2,11 @@ from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
 from agent.orchestrator import Orchestrator
 from agent.router.ai_router import AIRouter
-from agent.response.pipeline import ResponsePipeline
 from agent.context.context_tracker import ContextTracker
+from agent.semantic.analyzer import SemanticAnalyzer
+from agent.semantic.intent_converter import IntentConverter
+from agent.semantic.action_mapper import ActionMapper
+from agent.actions.protocol import ActionProtocol
 
 
 class ExecutionEngine:
@@ -15,7 +18,10 @@ class ExecutionEngine:
     ):
         self.router = AIRouter()
         self.bridge = ProviderBridge()
-        self.response_pipeline = ResponsePipeline()
+
+        self.semantic_analyzer = SemanticAnalyzer()
+        self.intent_converter = IntentConverter()
+        self.action_mapper = ActionMapper()
 
         self.orchestrator = orchestrator
         self.context = context
@@ -41,15 +47,8 @@ class ExecutionEngine:
         ) - 1
 
         if provider_name is None:
-            pipeline_result = (
-                self.response_pipeline.process(
-                    task
-                )
-            )
-
-            local_actions = pipeline_result.get(
-                "actions",
-                [],
+            local_actions, semantic_intent = (
+                self._build_local_actions(task)
             )
 
             if local_actions:
@@ -60,7 +59,7 @@ class ExecutionEngine:
                     provider="local",
                     route={
                         "provider": "local",
-                        "reason": "Handled by ActionPipeline",
+                        "reason": "Handled by Semantic Layer",
                     },
                     actions=local_actions,
                     task_index=task_index,
@@ -69,9 +68,7 @@ class ExecutionEngine:
                         "result": "",
                         "metadata": {},
                         "raw": None,
-                        "semantic": pipeline_result.get(
-                            "intent"
-                        ),
+                        "semantic": semantic_intent,
                     },
                     event_type="action_executed",
                     started_event_type="local_execution_started",
@@ -160,8 +157,6 @@ class ExecutionEngine:
             []
         )
 
-        from agent.actions.protocol import ActionProtocol
-
         provider_actions = ActionProtocol.normalize_many(
             provider_actions
         )
@@ -196,6 +191,28 @@ class ExecutionEngine:
             completion_message="provider execution completed",
             failure_message="provider action execution failed",
         )
+
+    def _build_local_actions(
+        self,
+        task: str,
+    ):
+        semantic_intent = self.semantic_analyzer.analyze(
+            task
+        )
+
+        structured_intent = self.intent_converter.convert(
+            semantic_intent
+        )
+
+        actions = self.action_mapper.map(
+            structured_intent
+        )
+
+        actions = ActionProtocol.normalize_many(
+            actions
+        )
+
+        return actions, structured_intent
 
     async def _execute_actions(
         self,
