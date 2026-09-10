@@ -147,10 +147,27 @@ class TaskService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getTasks() async {
+  static Future<List<Map<String, dynamic>>> getTasks({
+    String? status,
+    int limit = 10,
+    int offset = 0,
+  }) async {
+    final queryParameters = <String, String>{
+      'limit': limit.toString(),
+      'offset': offset.toString(),
+    };
+
+    if (status != null && status.isNotEmpty) {
+      queryParameters['status'] = status;
+    }
+
+    final uri = Uri.parse('$baseUrl/api/v1/task').replace(
+      queryParameters: queryParameters,
+    );
+
     try {
       final response = await http
-          .get(Uri.parse('$baseUrl/api/v1/task'))
+          .get(uri)
           .timeout(const Duration(seconds: 5));
 
       if (response.statusCode != 200) {
