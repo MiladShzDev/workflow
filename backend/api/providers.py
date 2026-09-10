@@ -4,7 +4,6 @@ import httpx
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from agent.core.request_state import RequestStateManager
 from agent.providers.core.webview_controller import WebViewController
 from core.agent_container import container
 
@@ -16,7 +15,7 @@ router = APIRouter(
 
 
 manager = container.provider_manager
-request_manager = RequestStateManager()
+request_manager = container.request_manager
 request_worker = container.request_worker
 
 
