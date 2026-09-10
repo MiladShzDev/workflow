@@ -44,6 +44,51 @@ class TaskService {
     }
   }
 
+  static Future<Map<String, dynamic>?> queueTask(String task) async {
+    debugPrint('TASK QUEUE: $task');
+
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/api/v1/task'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'task': task}),
+          )
+          .timeout(requestTimeout);
+
+      if (response.statusCode != 200) {
+        debugPrint('TASK QUEUE ERROR: HTTP ${response.statusCode}');
+        return null;
+      }
+
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    } catch (error) {
+      debugPrint('TASK QUEUE REQUEST ERROR: $error');
+      return null;
+    }
+  }
+
+  static Future<bool> cancelTask(String requestId) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/api/v1/task/$requestId/cancel'),
+          )
+          .timeout(requestTimeout);
+
+      if (response.statusCode != 200) {
+        debugPrint('TASK CANCEL ERROR: HTTP ${response.statusCode}');
+        return false;
+      }
+
+      final payload = jsonDecode(response.body);
+      return payload is Map<String, dynamic> && payload['success'] == true;
+    } catch (error) {
+      debugPrint('TASK CANCEL REQUEST ERROR: $error');
+      return false;
+    }
+  }
+
   static Future<Map<String, dynamic>> waitForCompletion(
     String requestId, {
     Map<String, dynamic>? initial,
@@ -61,7 +106,9 @@ class TaskService {
       if (status != null) {
         last = status;
         final state = status['status']?.toString();
-        if (state == 'completed' || state == 'failed') {
+        if (state == 'completed' ||
+            state == 'failed' ||
+            state == 'cancelled') {
           return status;
         }
       }
