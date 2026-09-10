@@ -32,6 +32,7 @@ User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
 - RequestWorker Concurrency Control
 - Request Execution Timeout Policy
 - Desktop Main Task Cancellation UI
+- Request Observability / Metrics پایه
 
 ## Request Lifecycle
 
@@ -96,6 +97,32 @@ Commit سرویس Task:
 66b787e9c5c8d27fee25718045a3c62d1a120f65
 ```
 
+## Request Observability / Metrics — 2026-09-10
+
+برای ثبت حداقل متریک‌های lifecycle، `backend/agent/core/request_metrics.py` اضافه شد و `RequestWorker` به آن متصل شد.
+
+- `RequestMetrics` یک collector مستقل و thread-safe است.
+- زمان شروع واقعی execution پس از ورود Request به `running` ثبت می‌شود.
+- در پایان execution، duration بر اساس وضعیت terminal ثبت می‌شود.
+- شمارنده‌های `total_requests`, `completed_requests`, `failed_requests`, `cancelled_requests`, `queued_requests` و `running_requests` ارائه می‌شوند.
+- `average_duration_seconds` از executionهای دارای duration محاسبه می‌شود.
+- timeout، failure و cancellation از طریق وضعیت نهایی Request در metrics منعکس می‌شوند.
+- متریک‌ها در Worker قرار گرفته‌اند و منطق اصلی ExecutionEngine یا Action execution را تغییر نمی‌دهند.
+- collector یک instance مشترک `request_metrics` در سطح process دارد و snapshot/reset ارائه می‌کند.
+
+اعتبارسنجی انجام‌شده:
+
+```text
+RequestMetrics validation: OK
+```
+
+Commits این مرحله:
+
+```text
+75d0508328c5a696ef99fa0fd34d8f54a235c405
+3d4f6413c9e88a6753dedba32418787cb308495a
+```
+
 ## E2Eهای ثبت‌شده
 
 ChatGPT WebView:
@@ -118,9 +145,15 @@ flutter analyze
 No issues found!
 ```
 
+Request Metrics validation:
+
+```text
+RequestMetrics validation: OK
+```
+
 ## وضعیت فعلی
 
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit و timeout policy است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
+Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy و metrics پایه است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
 
 ```text
 FastAPI
@@ -130,7 +163,8 @@ Shared RequestStateManager ↔ RequestStore
 Shared RequestWorker
   ├── asyncio.Semaphore(max=2)
   ├── asyncio.Task per request
-  └── asyncio.wait_for(timeout=180s)
+  ├── asyncio.wait_for(timeout=180s)
+  └── RequestMetrics
   ↓
 Agent Core
   ↓
@@ -145,8 +179,6 @@ Flutter Desktop
 ## مرحله بعدی
 
 ```text
-Request Observability / Metrics
-        ↓
 End-to-End Stress Validation
 ```
 
