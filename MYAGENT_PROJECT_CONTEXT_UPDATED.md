@@ -532,7 +532,7 @@ Commits:
 
 ## Provider E2E Regression After Desktop UI Hardening — 2026-09-10
 
-پس از آخرین UI commit یعنی `6542359a58532f6798056a3efda41db8e017fe01`، E2E واقعی Provider مجدداً اجرا و با موفقیت تکمیل شد.
+پس از آخرین UI commit یعنی `6542359a58532f6798056a3ef41db8e017fe01`، E2E واقعی Provider مجدداً اجرا و با موفقیت تکمیل شد.
 
 دستورهای اجراشده:
 
@@ -712,7 +712,7 @@ Commits:
 
 ```text
 25e91eb05c8dc10cc20a7ebd5a9932f3f90664aa
- e2f002c2db2e9f451d534819e286fcad74518835
+e2f002c2db2e9f451d534819e286fcad74518835
 ```
 
 ## Multi-Provider Execution Integration — 2026-09-10
@@ -771,23 +771,69 @@ Commit implementation:
 
 نتیجه: compilation و 9 regression test مرتبط با Multi-Provider و Decision/Aggregation با موفقیت اجرا شدند.
 
+## ExecutionEngine Multi-Provider Integration Regression — 2026-09-10
+
+- `backend/tests/test_execution_engine_multi_provider.py` برای regression پوشش لایه `ExecutionEngine` اضافه و تکمیل شد.
+- سناریوهای partial provider failure، deduplication نام Providerها، اجرای دقیقاً یک‌باره action منتخب، failure همه Providerها، رد action ناشناخته در مرز `ActionExecutor` و پاسخ explanation-only پوشش داده شدند.
+- `ExecutionEngine` نتیجه semantic را از `DecisionAggregator` به مرحله action execution منتقل می‌کند تا `requires_execution=False` به‌درستی به completion بدون action منجر شود.
+- اعتبارسنجی membership اکشن در مرز downstream `ActionExecutor` باقی می‌ماند؛ `ActionProtocol` مسئول canonicalization و ساختار Action است، نه registry membership.
+
+Commits مرتبط:
+
+```text
+1b6382abbafbf06040b8faf81a7e63992abe541c
+be66127b257579845db861134ac4f39dc7d9f274
+96f62d4f78a3a7528adda4452619853ed7daed44
+```
+
+Validation:
+
+```text
+python -m unittest \\
+  tests/test_multi_provider_executor.py \\
+  tests/test_decision_aggregator.py \\
+  tests/test_execution_engine_multi_provider.py
+
+Ran 13 tests in 0.053s
+OK
+```
+
+Regression مستقل deduplication:
+
+```text
+python -m unittest \\
+  tests.test_execution_engine_multi_provider.ExecutionEngineMultiProviderTests.test_duplicate_provider_names_are_passed_to_executor_once \\
+  -v
+
+Ran 1 test in 0.002s
+OK
+```
+
+وضعیت: این مرحله از نظر regression tests سبز و تکمیل‌شده است.
+
 ## وضعیت فعلی Repository — 2026-09-10
 
 - آخرین تغییر UI: `6542359a58532f6798056a3efda41db8e017fe01`
 - Multi-Provider Execution Contract: `77cf9709ad3a876946863dfb648a4ef95212e14a`
 - Decision/Aggregation Layer: `e2f002c2db2e9f451d534819e286fcad74518835`
 - Multi-Provider Execution Integration: `6f73c19445011697750a65f9a55cb290b0ac0fb1`
-- فایل‌های اصلی: `backend/agent/execution/multi_provider_executor.py`, `backend/agent/core/decision_aggregator.py`, `backend/agent/execution/execution_engine.py`
-- regressionهای مستقیم Multi-Provider و Decision/Aggregation در محیط محلی اجرا شده و 9 تست با موفقیت گذشته‌اند.
+- Multi-Provider Execution Integration Regression: `96f62d4f78a3a7528adda4452619853ed7daed44`
+- فایل‌های اصلی: `backend/agent/execution/multi_provider_executor.py`, `backend/agent/core/decision_aggregator.py`, `backend/agent/execution/execution_engine.py`, `backend/tests/test_execution_engine_multi_provider.py`
+- regressionهای مستقیم Multi-Provider، Decision/Aggregation و ExecutionEngine در محیط محلی اجرا شده و 13 تست با موفقیت گذشته‌اند.
+- regression مستقل deduplication نیز 1/1 سبز است.
 - مسیر اصلی اکنون امکان اجرای Multi-Provider و aggregation را دارد، در حالی که single-provider path قبلی حفظ شده است.
 - آخرین Provider E2E واقعی با `chatgpt_web` موفق بوده و warningهای UI نیز در همان regression مشاهده نشده‌اند.
 
 ## مرحله بعد
 
-1. اضافه‌کردن integration regression مستقیم برای `ExecutionEngine` با چند Provider fake.
-2. پوشش partial failure، consensus، no-consensus و جلوگیری از duplicate action execution در سطح Engine.
-3. validation cancellation/timeout در Multi-Provider path و بررسی interaction آن با `RequestWorker` semaphore.
-4. سپس اتصال strategy چند Provider به routing/configuration واقعی بدون fan-out ناخواسته روی Requestهای عادی.
-5. حفظ fail-closed Action Boundary و عدم اجرای مستقیم هیچ خروجی LLM.
+### Decision/Aggregation Contract Hardening
+
+1. تعریف canonical result envelope پایدار برای خروجی aggregation.
+2. تعیین deterministic consensus / no-consensus selection و ثبت صریح support/consensus metadata.
+3. تعریف semantics دقیق partial provider failure.
+4. جلوگیری قطعی و قابل تست از merge شدن actionهای چند Provider مستقل.
+5. اضافه‌کردن regression tests برای consensus/no-consensus و حفظ backward compatibility مسیر single-provider.
+6. سپس validation cancellation/timeout در Multi-Provider path و بررسی interaction آن با `RequestWorker` semaphore.
+7. اتصال strategy چند Provider به routing/configuration واقعی بدون fan-out ناخواسته روی Requestهای عادی.
 
 اصل اجباری همچنان این است که هیچ خروجی LLM مستقیماً اجرا نشود و تمام actionها از `ActionProtocol` و `ActionValidator` عبور کنند.
