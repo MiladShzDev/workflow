@@ -81,6 +81,7 @@ Provider فقط reasoning/planning/coding/research/analysis/decision/response ge
 - Real Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → Workspace E2E
 - Desktop UI lifecycle overflow hardening
 - Desktop ListTile Material isolation hardening
+- Provider E2E regression پس از آخرین Desktop UI hardening
 
 ## Request Lifecycle
 
@@ -313,7 +314,7 @@ Commits:
 
 ```text
 1b317efbb83c4f07c0ddd8b49d55147291d59a3d
-fc97fcadfee0007387748ce45e3827b1ed92f0a4
+fc97fcadfee000738774241266b3e6951e7d9300
 ea712c4d17faecb035f80a8185063b5d68db08ee
 ```
 
@@ -433,7 +434,6 @@ Commits:
 84393c6c08199a8d955b09c5e600765dfae47aef
 6c036ab3610317d237093421b2396a81a1c3fbd6
 650dfd6912c288aa24f5b4edd22ae14e0f13e5d3
-
 d98ae724442bbc43c5f66f60dcbe7ace98132e4a
 6d56279475a543d774831e65179ee6d71ee94bf5
 ```
@@ -461,13 +461,13 @@ Task:
 یک فایل به نام e2e_provider_test.txt بساز و داخل آن PROVIDER_E2E_OK بنویس
 ```
 
-Request ID:
+Request ID قبلی:
 
 ```text
 a6921f0e-40d2-483d-8c9f-c01118a0d63d
 ```
 
-مشاهدات واقعی Desktop/Backend:
+مشاهدات واقعی:
 
 ```text
 SEND RESULT: success=true
@@ -483,29 +483,11 @@ POST /send → 200
 /Users/milad/Documents/Develop/test/e2e_provider_test.txt
 ```
 
-محتوای نهایی اعتبارسنجی‌شده:
+محتوای نهایی:
 
 ```text
 PROVIDER_E2E_OK
 ```
-
-نتیجه: مسیر کامل زیر با Provider واقعی و عملیات filesystem واقعی با موفقیت اثبات شد:
-
-```text
-User
-→ Flutter Desktop UI
-→ Claude WebView
-→ Flutter Bridge
-→ FastAPI
-→ Agent Core
-→ Provider Response/Semantic Layer
-→ ActionProtocol
-→ ActionValidator
-→ ActionExecutor
-→ Workspace
-```
-
-این مرحله همچنین نشان داد که Provider Web response capture در Claude با موفقیت پاسخ را دریافت و پایدار می‌کند و Local Agent عملیات فایل را انجام می‌دهد.
 
 ## Desktop UI Hardening — 2026-09-10
 
@@ -517,7 +499,7 @@ User
 
 - lifecycle panel با `ConstrainedBox(maxHeight: 320)` محدود شد.
 - متن‌های طولانی با `SingleChildScrollView` و سقف `140px` نمایش داده می‌شوند.
-- این تغییر فقط layout Desktop را سخت‌سازی کرد و lifecycle/backend contract را تغییر نداد.
+- lifecycle/backend contract تغییر نکرد.
 
 Commit:
 
@@ -533,57 +515,44 @@ Flutter runtime warning زیر مشاهده شد:
 ListTile background color or ink splashes may be invisible.
 ```
 
-ابتدا `ListTile`های موجود در `task_execution_viewer.dart` و `task_history_viewer.dart` با `Material(color: Colors.transparent)` ایزوله شدند.
+`ListTile`های موجود در `task_execution_viewer.dart` و `task_history_viewer.dart` با `Material(color: Colors.transparent)` ایزوله شدند. سپس مشخص شد warning باقی‌مانده از `workspace_explorer.dart` می‌آید و آن نیز با Material محلی اصلاح شد.
 
 Commits:
 
 ```text
 9159cc65442bb3f7d16b2c09a44be84fbd3d0416
-a1eb3211d20b8e437b065136fb324ffe5bfb3e658
-```
-
-در بررسی runtime مشخص شد warning باقی‌مانده از `desktop/lib/screens/workspace_explorer.dart` می‌آید؛ `ListTile` داخل `Container` رنگ‌دار قرار داشت و Material محلی نداشت.
-
-اصلاح نهایی:
-
-- `WorkspaceExplorer` برای هر `ListTile` از `Material(color: Colors.transparent)` استفاده می‌کند.
-- رفتار `onTap`، خواندن فایل و `onFileOpen` بدون تغییر حفظ شده است.
-
-Commit:
-
-```text
+1eb3211d20b8e437b065136fb324ffe5bfb3e658
 6542359a58532f6798056a3efda41db8e017fe01
 ```
 
-## Validation نهایی فعلی Desktop — 2026-09-10
+رفتار `onTap`، خواندن فایل و `onFileOpen` بدون تغییر حفظ شد.
 
-پس از commit `6542359a58532f6798056a3efda41db8e017fe01` کاربر روی macOS اجرای واقعی را انجام داد:
+## Provider E2E Regression After Desktop UI Hardening — 2026-09-10
+
+پس از آخرین UI commit یعنی `6542359a58532f6798056a3efda41db8e017fe01`، E2E واقعی Provider مجدداً اجرا و با موفقیت تکمیل شد.
+
+دستورهای اجراشده:
 
 ```text
 cd /Users/milad/Documents/Develop/myagent/desktop
 flutter analyze
-```
-
-نتیجه:
-
-```text
-No issues found! (ran in 1.1s)
-```
-
-سپس:
-
-```text
 flutter run -d macos
 ```
 
-نتیجه واقعی:
+Validation `flutter analyze`:
+
+```text
+No issues found! (ran in 1.0s)
+```
+
+Validation runtime:
 
 ```text
 ✓ Built build/macos/Build/Products/Debug/desktop.app
-Syncing files to device macOS... 39ms
+Syncing files to device macOS... 33ms
 ```
 
-هر پنج WebView provider نیز initialize/start شدند:
+هر پنج WebView provider initialize/start شدند:
 
 ```text
 https://chat.openai.com
@@ -593,49 +562,95 @@ https://copilot.microsoft.com
 https://www.perplexity.ai
 ```
 
-در خروجی ارائه‌شده پس از این fix:
+E2E واقعی با `chatgpt_web` اجرا شد و با موفقیت به Workspace رسید.
+
+Request ID:
+
+```text
+aa3e6cf9-dae8-414f-b2f8-d39500b4beab
+```
+
+Task:
+
+```text
+یک فایل به نام e2e_provider_test.txt بساز و داخل آن PROVIDER_E2E_OK بنویس
+```
+
+مشاهدات واقعی:
+
+```text
+SEND RESULT: {"success":true,"value":"یک فایل به نام e2e_provider_test.txt بساز و داخل آن PROVIDER_E2E_OK بنویس","length":73}
+OBSERVER STARTED FOR chatgpt_web REQUEST aa3e6cf9-dae8-414f-b2f8-d39500b4beab
+CHATGPT RESPONSE FOUND: 13
+CHATGPT RESPONSE FOUND: 29
+RESPONSE LENGTH: 29
+RESPONSE STABILITY: 1/3
+CHATGPT RESPONSE FOUND: 71
+RESPONSE LENGTH: 71
+RESPONSE STABILITY: 1/3
+CHATGPT RESPONSE FOUND: 76
+RESPONSE LENGTH: 76
+RESPONSE STABILITY: 1/3
+CHATGPT RESPONSE FOUND: 76
+RESPONSE LENGTH: 76
+RESPONSE STABILITY: 2/3
+CHATGPT RESPONSE FOUND: 76
+RESPONSE LENGTH: 76
+RESPONSE STABILITY: 3/3
+EXECUTION COMPLETED EVENT SENT
+POST /send → 200
+```
+
+فایل واقعی Workspace با `cat` بررسی شد:
+
+```text
+/Users/milad/Documents/Develop/test/e2e_provider_test.txt
+PROVIDER_E2E_OK
+```
+
+نتیجه قطعی: regression E2E بعد از آخرین UI hardening موفق است و مسیر کامل زیر مجدداً اثبات شد:
+
+```text
+User
+→ Flutter Desktop UI
+→ ChatGPT WebView
+→ Flutter Bridge
+→ FastAPI
+→ Agent Core
+→ Provider Response/Semantic Layer
+→ ActionProtocol
+→ ActionValidator
+→ ActionExecutor
+→ Workspace
+```
+
+همچنین در خروجی همین اجرای واقعی:
 
 - `RenderFlex overflowed by 44589 pixels` مشاهده نشد.
 - `ListTile background color or ink splashes may be invisible` مشاهده نشد.
-- WebViewهای Provider بدون crash اولیه load شدند.
-- `Failed to foreground app; open returned 1` توسط macOS در شروع اجرا گزارش شد، اما application build و device sync با موفقیت انجام شد.
+- WebViewها بدون crash اولیه load شدند.
+- `flutter analyze` بدون issue بود.
 
-نکته: این validation فقط startup/runtime UI را پوشش می‌دهد. E2E واقعی Provider پس از commit `6542359a...` در همین اجرای ارائه‌شده مجدداً انجام نشده است؛ بنابراین E2E قبلی همچنان معتبر است، اما به‌عنوان regression بعد از آخرین UI fix هنوز ثبت نمی‌شود.
+یادداشت: `Failed to foreground app; open returned 1` در یکی از startupهای macOS قبلی مشاهده شده بود، اما build/sync موفق بود؛ در اجرای حاضر نیز معیارهای build، sync، WebView initialization و E2E موفق بودند.
 
-## وضعیت فعلی — 2026-09-10
+## وضعیت فعلی Repository — 2026-09-10
 
-مسیر اصلی Request Lifecycle دارای identity پایدار، persistence، transition control، cancellation، concurrency control، timeout، metrics، Metrics API و History hardened است.
-
-Desktop دارای Request cancellation، metrics surface، Request History با Error/Empty/Pagination hardening و UI hardening برای overflow و Material/ListTile warning است.
-
-Provider Response Contract، command normalization، command security و Provider action boundary به‌صورت regression/integration تست شده‌اند.
-
-Semantic file-content preservation اکنون در `ActionMapper` و `IntentConverter` پوشش داده شده و تست واحد آن موفق است.
-
-E2E واقعی Provider Web تا Workspace با `claude_web` و فایل واقعی `e2e_provider_test.txt` با محتوای دقیق `PROVIDER_E2E_OK` موفق شده است؛ این E2E قبل از آخرین fix `WorkspaceExplorer` اجرا شده و باید یک بار دیگر به‌عنوان regression اجرا شود.
-
-## Commitهای آخرین مرحله UI
-
-```text
-d192de0d376b9799aef16b0e2de55329fa1fa7d6  fix provider lifecycle panel overflow
-9159cc65442bb3f7d16b2c09a44be84fbd3d0416  harden task execution ListTile Material
-1eb3211d20b8e437b065136fb324ffe5bfb3e658  harden task history ListTile Material
-6542359a58532f6798056a3efda41db8e017fe01  fix workspace ListTile Material isolation
-```
-
-## وضعیت فعلی Repository
-
-- آخرین تغییر کد ثبت‌شده: `6542359a58532f6798056a3efda41db8e017fe01`
-- آخرین validation ارائه‌شده: `flutter analyze` موفق و `flutter run -d macos` موفق تا مرحله build/sync
-- warningهای UI و overflow در اجرای ارائه‌شده پس از fix مشاهده نشدند.
-- E2E regression بعد از آخرین UI commit هنوز انجام نشده است.
+- آخرین تغییر کد UI: `6542359a58532f6798056a3efda41db8e017fe01`
+- آخرین تغییر مستندات: commit همین به‌روزرسانی مستندات.
+- `flutter analyze` در آخرین regression: موفق.
+- `flutter run -d macos` در آخرین regression: build و sync موفق.
+- هر پنج Provider WebView initialize/start شدند.
+- Provider E2E regression با `chatgpt_web` موفق شد.
+- Request ID آخرین regression: `aa3e6cf9-dae8-414f-b2f8-d39500b4beab`.
+- فایل `/Users/milad/Documents/Develop/test/e2e_provider_test.txt` با محتوای دقیق `PROVIDER_E2E_OK` ایجاد/بررسی شد.
+- warningهای `ListTile` و overflow در آخرین اجرای ارائه‌شده مشاهده نشدند.
 
 ## مرحله بعد
 
-1. اجرای مجدد E2E واقعی `claude_web` بعد از commit `6542359a58532f6798056a3efda41db8e017fe01` و تأیید دوباره ایجاد/محتوای فایل Workspace.
-2. اجرای regression suite متناسب Backend در صورت تغییرات بعدی integration.
-3. گسترش E2E واقعی از `claude_web` به سایر Providerهای Web در صورت آماده بودن session/login و selectors پایدار.
-4. بررسی دقیق persistence response/action برای Requestهای موفق Provider و failure handling.
-5. سپس hardening بیشتر برای multi-provider execution و aggregation/decision layer.
+1. اجرای regression suite متناسب Backend در صورت تغییرات بعدی integration.
+2. گسترش E2E واقعی از `chatgpt_web` و `claude_web` به سایر Providerهای Web در صورت آماده بودن session/login و selectors پایدار.
+3. بررسی دقیق persistence response/action برای Requestهای موفق Provider و failure handling.
+4. hardening بیشتر برای multi-provider execution، aggregation و decision layer.
+5. حفظ fail-closed Action Boundary و عدم اجرای مستقیم هیچ خروجی LLM.
 
 اصل اجباری همچنان این است که هیچ خروجی LLM مستقیماً اجرا نشود و تمام actionها از `ActionProtocol` و `ActionValidator` عبور کنند.
