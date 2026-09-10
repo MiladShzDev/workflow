@@ -225,32 +225,29 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
 
                           return Card(
                             color: const Color(0xff18181B),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: ListTile(
-                                leading: Icon(
-                                  _statusIcon(status),
+                            child: ListTile(
+                              leading: Icon(
+                                _statusIcon(status),
+                                color: _statusColor(status),
+                              ),
+                              title: Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                message.isEmpty
+                                    ? createdAt
+                                    : '$message\n$createdAt',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: Text(
+                                status,
+                                style: TextStyle(
                                   color: _statusColor(status),
-                                ),
-                                title: Text(
-                                  title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                subtitle: Text(
-                                  message.isEmpty
-                                      ? createdAt
-                                      : '$message\n$createdAt',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: Text(
-                                  status,
-                                  style: TextStyle(
-                                    color: _statusColor(status),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
