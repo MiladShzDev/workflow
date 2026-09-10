@@ -87,41 +87,40 @@ OK
 
 ---
 
-# 2026-09-10 — ChatGPT WebView Response Capture E2E Investigation
+# 2026-09-10 — ChatGPT WebView Response Capture E2E تکمیل شد
 
 در تست واقعی WebView، ارسال Prompt به `chatgpt_web` از طریق Bridge با موفقیت انجام شد.
 
-درخواست تست:
+تست‌های اولیه نشان دادند که DOM پاسخ واقعی را در اختیار Bridge قرار می‌دهد، اما Observer ممکن بود متن UI/metadata مانند `ChatGPT said:` را به عنوان پاسخ نهایی قبول کند.
+
+اصلاح انجام‌شده:
+
+- `desktop/lib/services/webview_bridge_service.dart` در `_looksLikeTransientProviderState` به‌روزرسانی شد.
+- مقدار metadata شناخته‌شده `chatgpt said:` به `transientExactValues` اضافه شد تا پاسخ نهایی محسوب نشود.
+- تغییر مستقیماً در Repository اعمال و commit شد.
+
+تست نهایی E2E:
 
 ```text
 POST http://127.0.0.1:9876/send
 provider=chatgpt_web
-request_id=webview-capture-e2e-002
+request_id=webview-capture-e2e-005
 ```
 
-نتیجه POST:
+Prompt:
+
+```text
+فقط این متن را دقیقاً پاسخ بده: WEBVIEW_CAPTURE_OK_FINAL
+```
+
+نتیجه:
 
 ```json
 {
   "success": true,
   "provider": "chatgpt_web",
-  "request_id": "webview-capture-e2e-002",
-  "response": "ChatGPT said:"
-}
-```
-
-همچنین خواندن مستقیم آخرین پاسخ از WebView با endpoint زیر انجام شد:
-
-```text
-GET http://127.0.0.1:9876/response?provider=chatgpt_web
-```
-
-و نتیجه واقعی WebView:
-
-```json
-{
-  "success": true,
-  "response": "WEBVIEW_CAPTURE_OK"
+  "request_id": "webview-capture-e2e-005",
+  "response": "WEBVIEW_CAPTURE_OK_FINAL"
 }
 ```
 
@@ -129,16 +128,10 @@ GET http://127.0.0.1:9876/response?provider=chatgpt_web
 
 - [✓] Prompt injection به WebView
 - [✓] دسترسی Bridge به Controller مربوط به `chatgpt_web`
-- [✓] وجود پاسخ واقعی `WEBVIEW_CAPTURE_OK` در DOM و توانایی خواندن آن توسط `readLastResponse`
-- [ ] مسیر `observeResponse` هنوز در برخی شرایط یک متن UI/metadata مانند `ChatGPT said:` را به عنوان پاسخ نهایی قبول می‌کند.
-
-بنابراین Capture واقعی WebView از نظر DOM خوانی کار می‌کند، اما معیار اعتبارسنجی Observer باید سخت‌گیرانه‌تر شود تا metadata/UI text مانند `ChatGPT said:` به عنوان پاسخ مدل پذیرفته نشود.
-
-اقدام بعدی:
-
-- اصلاح `WebViewBridgeService._looksLikeTransientProviderState` / validation برای رد metadata شناخته‌شده مانند `ChatGPT said:`.
-- سپس فقط یک تست E2E مجدد با همان `request_id` جدید انجام شود.
-- در صورت دریافت مستقیم متن `WEBVIEW_CAPTURE_OK` از POST، مرحله Response Capture E2E تکمیل خواهد شد.
+- [✓] Capture پاسخ واقعی از DOM
+- [✓] رد metadata/UI text شناخته‌شده مانند `ChatGPT said:`
+- [✓] Observer پاسخ نهایی صحیح را برگرداند
+- [✓] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
 
 ---
 
@@ -158,8 +151,8 @@ GET http://127.0.0.1:9876/response?provider=chatgpt_web
 [✓] Provider fallback / health recovery
 [✓] Command execution policy
 [✓] Git integration با sandbox
-[~] تست واقعی End-to-End برای Response Capture در ChatGPT WebView — DOM capture موفق است، اما Observer هنوز metadata را گاهی پاسخ نهایی تشخیص می‌دهد.
+[✓] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
 
 ## نقطه فعلی توسعه
 
-Git به عنوان Action کنترل‌شده در Local Agent تکمیل شده است. در WebView واقعی، پاسخ `WEBVIEW_CAPTURE_OK` از DOM قابل خواندن است و مشکل فعلی فقط در validation نهایی Observer است که باید metadataهایی مانند `ChatGPT said:` را رد کند. پس از اصلاح این validation، یک تست E2E نهایی انجام می‌شود.
+مسیر Response Capture واقعی ChatGPT WebView اکنون تکمیل و با تست E2E تأیید شده است. پاسخ `WEBVIEW_CAPTURE_OK_FINAL` از POST `/send` با موفقیت دریافت شد. Metadata شناخته‌شده `ChatGPT said:` نیز قبل از نهایی‌شدن پاسخ رد می‌شود.
