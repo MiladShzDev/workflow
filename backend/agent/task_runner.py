@@ -125,5 +125,14 @@ class TaskRunner:
             return "Task execution failed"
         return "Task status unavailable"
 
-    def get_history(self) -> list:
-        return self.context.get_context().get("tasks", [])
+    def get_history(
+        self,
+        status: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        return self.request_manager.list_requests(
+            status=status,
+            limit=limit,
+            offset=offset,
+        )
