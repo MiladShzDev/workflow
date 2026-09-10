@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import Any
 
+from agent.core.request_metrics import request_metrics
 from agent.storage.request_store import RequestStore
 
 
@@ -38,6 +39,7 @@ class RequestStateManager:
         }
         self.requests[request_id] = state
         self.store.save(request_id, state)
+        request_metrics.request_created(request_id)
 
     def update_status(self, request_id: str, status: str) -> bool:
         state = self.requests.get(request_id)
@@ -54,6 +56,7 @@ class RequestStateManager:
         state["status"] = status
         state["updated_at"] = self._now()
         self.store.save(request_id, state)
+        request_metrics.status_changed(request_id, current, status)
         return True
 
     def set_response(self, request_id: str, response):
