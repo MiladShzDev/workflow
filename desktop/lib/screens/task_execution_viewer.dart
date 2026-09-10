@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../services/metrics_service.dart';
 
-class TaskExecutionViewer extends StatelessWidget {
-
-  final Map<String,dynamic>? task;
-  final Map<String,dynamic>? execution;
-
+class TaskExecutionViewer extends StatefulWidget {
+  final Map<String, dynamic>? task;
+  final Map<String, dynamic>? execution;
 
   const TaskExecutionViewer({
     super.key,
@@ -13,218 +12,175 @@ class TaskExecutionViewer extends StatelessWidget {
     this.execution,
   });
 
+  @override
+  State<TaskExecutionViewer> createState() => _TaskExecutionViewerState();
+}
+
+class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
+  Map<String, dynamic>? metrics;
+  bool loadingMetrics = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadMetrics();
+  }
+
+  Future<void> loadMetrics() async {
+    final result = await MetricsService.getRequestMetrics();
+
+    if (!mounted) return;
+
+    setState(() {
+      metrics = result;
+      loadingMetrics = false;
+    });
+  }
+
+  String metric(String key) => metrics?[key]?.toString() ?? '—';
 
   @override
   Widget build(BuildContext context) {
-
-
-    if(task == null && execution == null){
-
+    if (widget.task == null && widget.execution == null) {
       return const Center(
         child: Text(
           'No task selected',
-          style: TextStyle(
-            color: Colors.white54,
-          ),
+          style: TextStyle(color: Colors.white54),
         ),
       );
-
     }
 
-
-    final source =
-        task ?? execution ?? {};
-
-    final actions =
-        source['actions'] ?? [];
-
-
+    final source = widget.task ?? widget.execution ?? <String, dynamic>{};
+    final actions = source['actions'];
+    final title = source['task']?.toString() ?? 'Untitled task';
+    final status = source['status']?.toString() ?? 'unknown';
 
     return Container(
-
-      padding:
-      const EdgeInsets.all(18),
-
-
-      color:
-      const Color(0xff121214),
-
-
-
+      padding: const EdgeInsets.all(18),
+      color: const Color(0xff121214),
       child: Column(
-
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
-
-
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-
           const Text(
             'TASK EXECUTION',
             style: TextStyle(
               color: Colors.white54,
-              fontSize:12,
-              fontWeight:
-              FontWeight.bold,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
             ),
           ),
-
-
-
-          const SizedBox(
-            height:16,
-          ),
-
-
-
+          const SizedBox(height: 16),
           Text(
-
-            task!['task']
-                ?.toString()
-                ?? 'Untitled task',
-
-            style:
-            const TextStyle(
-              fontSize:18,
-              fontWeight:
-              FontWeight.w600,
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
             ),
-
           ),
-
-
-
-          const SizedBox(
-            height:12,
-          ),
-
-
-
+          const SizedBox(height: 12),
           Row(
-
             children: [
-
               const Text(
                 'Status:',
-                style:
-                TextStyle(
-                  color:
-                  Colors.white54,
-                ),
+                style: TextStyle(color: Colors.white54),
               ),
-
-
-              const SizedBox(
-                width:8,
-              ),
-
-
-              Text(
-
-                task!['status']
-                    ?.toString()
-                    ?? 'unknown',
-
-              ),
-
+              const SizedBox(width: 8),
+              Text(status),
             ],
           ),
-
-
-
-          const SizedBox(
-            height:20,
-          ),
-
-
-
+          const SizedBox(height: 20),
           const Text(
-            'Actions',
-            style:
-            TextStyle(
-              fontWeight:
-              FontWeight.bold,
-            ),
+            'Request Metrics',
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
-
-
-
-          const SizedBox(
-            height:10,
-          ),
-
-
-
-          Expanded(
-
-            child:
-
-            actions is List
-
-                ? ListView.builder(
-
-              itemCount:
-              actions.length,
-
-
-              itemBuilder:
-                  (context,index){
-
-
-                final action =
-                actions[index];
-
-
-                return Card(
-
-                  color:
-                  const Color(0xff18181B),
-
-
-                  child:
-                  ListTile(
-
-                    leading:
-                    const Icon(
-                      Icons
-                          .play_circle_outline,
-                    ),
-
-
-                    title:
-                    Text(
-                      action.toString(),
-                      style:
-                      const TextStyle(
-                        fontSize:13,
-                      ),
-                    ),
-
-                  ),
-
-                );
-
-
-              },
-
+          const SizedBox(height: 10),
+          if (loadingMetrics)
+            const SizedBox(
+              height: 28,
+              width: 28,
+              child: CircularProgressIndicator(strokeWidth: 2),
             )
-
-                : const Center(
-              child:
-              Text(
-                'No actions',
-              ),
+          else if (metrics == null)
+            const Text(
+              'Metrics unavailable',
+              style: TextStyle(color: Colors.white54),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _MetricChip('Total', metric('total_requests')),
+                _MetricChip('Completed', metric('completed_requests')),
+                _MetricChip('Failed', metric('failed_requests')),
+                _MetricChip('Cancelled', metric('cancelled_requests')),
+                _MetricChip('Running', metric('running_requests')),
+                _MetricChip('Avg', '${metric('average_duration_seconds')} s'),
+              ],
             ),
-
-          )
-
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Actions',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                onPressed: loadingMetrics ? null : loadMetrics,
+                icon: const Icon(Icons.refresh_rounded),
+                tooltip: 'Refresh metrics',
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: actions is List && actions.isNotEmpty
+                ? ListView.builder(
+                    itemCount: actions.length,
+                    itemBuilder: (context, index) {
+                      return Card(
+                        color: const Color(0xff18181B),
+                        child: ListTile(
+                          leading: const Icon(Icons.play_circle_outline),
+                          title: Text(
+                            actions[index].toString(),
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                : const Center(
+                    child: Text(
+                      'No actions',
+                      style: TextStyle(color: Colors.white54),
+                    ),
+                  ),
+          ),
         ],
-
       ),
-
     );
-
   }
+}
 
+class _MetricChip extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _MetricChip(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xff18181B),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xff2A2A2E)),
+      ),
+      child: Text('$label: $value', style: const TextStyle(fontSize: 12)),
+    );
+  }
 }
