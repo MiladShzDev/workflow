@@ -58,6 +58,14 @@ created → queued → running → completed
 - بعد از پایان execution ظرفیت semaphore آزاد می‌شود.
 - یک `RequestWorker` مشترک در `AgentContainer` نقطه کنترل concurrency برای Main Task و Provider API است.
 
+اعتبارسنجی Stress:
+
+```text
+Stress concurrency: OK
+requests=5
+max_concurrent_observed=2
+```
+
 ## Request Execution Timeout Policy — 2026-09-10
 
 `RequestWorker` اکنون برای کل اجرای `ExecutionEngine` محدودیت زمانی دارد و timeout با `asyncio.wait_for` اعمال می‌شود.
@@ -70,6 +78,15 @@ created → queued → running → completed
 - پاسخ timeout شامل `status=failed`، دلیل `Request execution timed out` و مقدار `timeout_seconds` است.
 - semantics موجود Cancellation حفظ شده و `CancelledError` همچنان مسیر مستقل cancellation را طی می‌کند.
 - semaphore در همه مسیرها با context manager آزاد می‌شود و timeout باعث اشغال دائمی ظرفیت Worker نمی‌شود.
+
+اعتبارسنجی Stress:
+
+```text
+Stress timeout: OK
+requests=3
+terminal_status=failed
+timeout_policy=0.1s
+```
 
 Commit این مرحله:
 
@@ -123,6 +140,43 @@ Commits این مرحله:
 3d4f6413c9e88a6753dedba32418787cb308495a
 ```
 
+## End-to-End Stress Validation — 2026-09-10
+
+اعتبارسنجی Stress مربوط به سه مسیر حیاتی `RequestWorker` انجام شد:
+
+### Concurrency
+
+```text
+Stress concurrency: OK
+requests=5
+max_concurrent_observed=2
+```
+
+پنج Request به‌صورت همزمان submit شدند و با سقف concurrency برابر `2` بدون عبور از ظرفیت تعیین‌شده اجرا شدند.
+
+### Timeout
+
+```text
+Stress timeout: OK
+requests=3
+terminal_status=failed
+timeout_policy=0.1s
+```
+
+سه Request با Engine کند اجرا شدند و هر سه مطابق سیاست timeout به وضعیت terminal `failed` منتقل شدند.
+
+### Cancellation
+
+```text
+Stress cancellation: OK
+running_request=cancelled
+queued_request=cancelled
+```
+
+Cancellation هم برای Request در حال اجرا و هم برای Request منتظر semaphore با موفقیت اعتبارسنجی شد و هر دو به وضعیت terminal `cancelled` رسیدند.
+
+نتیجه: مرحله `End-to-End Stress Validation` برای مسیرهای اصلی concurrency، timeout و cancellation با موفقیت تکمیل شد.
+
 ## E2Eهای ثبت‌شده
 
 ChatGPT WebView:
@@ -151,9 +205,17 @@ Request Metrics validation:
 RequestMetrics validation: OK
 ```
 
+End-to-End Stress Validation:
+
+```text
+Stress concurrency: OK
+Stress timeout: OK
+Stress cancellation: OK
+```
+
 ## وضعیت فعلی
 
-Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy و metrics پایه است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
+Backend دارای State مرکزی و durable، Worker مشترک، lifecycle کنترل‌شده، cancellation، concurrency limit، timeout policy، metrics پایه و اعتبارسنجی Stress برای مسیرهای اصلی lifecycle است و Desktop نیز کنترل cancellation را در UI در اختیار دارد:
 
 ```text
 FastAPI
@@ -179,7 +241,7 @@ Flutter Desktop
 ## مرحله بعدی
 
 ```text
-End-to-End Stress Validation
+Request Observability Integration / Metrics API
 ```
 
 ## محیط اجرا
