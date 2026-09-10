@@ -4586,3 +4586,69 @@ Multiple Filesystem Changes
 مسیر Local Agent برای Single-Action و Multi-Action هر دو تست و تأیید شده‌اند.
 
 تمرکز بعدی باید روی حذف مسیرهای موازی غیرضروری، تثبیت canonical execution path و سپس اصلاح Production-grade WebView Response Capture قرار گیرد.
+
+# 2026-09-09 — Provider Fallback / Health Recovery
+
+در این مرحله لایه Health و انتخاب Provider در Router تکمیل شد تا Providerهای rate-limited یا disconnected از انتخاب اصلی کنار گذاشته شوند و Provider بعدی به عنوان fallback در دسترس باشد.
+
+تغییرات انجام‌شده:
+
+- `backend/agent/router/provider_health.py` بازطراحی شد.
+- `ProviderHealth` اکنون cooldown برای rate limit دارد.
+- `mark_rate_limit(provider, minutes)` وضعیت rate limit را ثبت می‌کند.
+- `mark_error(provider)` تعداد خطاهای هر Provider را ثبت می‌کند.
+- `clear(provider)` وضعیت health یک Provider را پاک می‌کند.
+- `available(provider)` پس از پایان cooldown به صورت خودکار Provider را دوباره available می‌کند.
+- `status(provider)` وضعیت availability، زمان پایان rate limit و error count را برمی‌گرداند.
+- `backend/agent/router/ai_router.py` به‌روزرسانی شد تا Providerها را بر اساس rank و سپس health/connection بررسی کند.
+- Providerهای unavailable یا disconnected از لیست انتخاب حذف می‌شوند.
+- بهترین Provider متصل به عنوان `provider` انتخاب می‌شود و سایر Providerهای متصل در `fallback` قرار می‌گیرند.
+- در صورت نبود Provider متصل، Router نتیجه `provider=None` و دلیل `No connected provider available` برمی‌گرداند.
+- APIهای `mark_rate_limit`, `mark_error`, `clear_health` و `provider_health` به Router اضافه شدند.
+- تست مستقل `tests/test_provider_health.py` ایجاد شد.
+
+اعتبارسنجی انجام‌شده:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/backend
+
+python -m py_compile \
+  agent/router/provider_health.py \
+  agent/router/ai_router.py
+
+python -m unittest \
+  tests.test_provider_health \
+  -v
+
+نتیجه:
+
+Ran 5 tests in 0.000s
+OK
+
+تنها خروجی اضافی، DeprecationWarning مربوط به datetime.utcnow() بود؛ تست‌ها با موفقیت کامل شدند.
+
+وضعیت فعلی پروژه:
+
+[✓] Canonical Local Semantic Execution Path
+[✓] Multi-action semantic execution
+[✓] Multi-action provider execution
+[✓] Provider Response → ActionRequest[]
+[✓] ActionRequest[] → validated local execution
+[✓] Production WebView Response Capture hardening
+[✓] Robust ChatGPT WebView DOM selector fallback
+[✓] Flutter static analysis
+[✓] Canonical Provider send(message, request_id) interface
+[✓] Legacy Provider base removed
+[✓] Capability source of truth
+[✓] Provider fallback / health recovery
+
+موارد اصلی باقی‌مانده:
+
+[ ] تست واقعی End-to-End برای Response Capture در ChatGPT WebView
+[ ] Command execution policy
+[ ] Git integration با sandbox
+
+نقطه فعلی توسعه:
+
+Health state و fallback selection در Router آماده است. مرحله بعدی باید بر اساس معماری پروژه روی Command execution policy متمرکز شود؛ در کنار آن، تست واقعی ChatGPT WebView همچنان یک validation مستقل و حل‌نشده است.
+

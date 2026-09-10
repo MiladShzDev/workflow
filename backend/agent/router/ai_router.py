@@ -27,13 +27,19 @@ class AIRouter:
         unavailable = []
 
         for provider in ranked:
-            if self.health.available(provider.name):
-                status = provider.status()
+            if not self.health.available(
+                provider.name
+            ):
+                unavailable.append(provider)
+                continue
 
-                if status.get("connected", False):
-                    available.append(provider)
-                else:
-                    unavailable.append(provider)
+            status = provider.status()
+
+            if status.get(
+                "connected",
+                False,
+            ):
+                available.append(provider)
             else:
                 unavailable.append(provider)
 
@@ -56,4 +62,42 @@ class AIRouter:
                 provider.name
                 for provider in available[1:]
             ],
+            "unavailable": [
+                provider.name
+                for provider in unavailable
+            ],
         }
+
+    def mark_rate_limit(
+        self,
+        provider: str,
+        minutes: int | None = None,
+    ):
+        self.health.mark_rate_limit(
+            provider,
+            minutes,
+        )
+
+    def mark_error(
+        self,
+        provider: str,
+    ):
+        self.health.mark_error(
+            provider,
+        )
+
+    def clear_health(
+        self,
+        provider: str,
+    ):
+        self.health.clear(
+            provider,
+        )
+
+    def provider_health(
+        self,
+        provider: str,
+    ):
+        return self.health.status(
+            provider,
+        )
