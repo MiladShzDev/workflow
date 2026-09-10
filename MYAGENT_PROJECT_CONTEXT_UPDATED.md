@@ -50,24 +50,12 @@ Provider فقط reasoning/planning/coding/research/analysis/decision/response ge
 
 # 2026-09-10 — Local Semantic Execution و Action Architecture
 
-مسیر canonical اجرای Local Task تکمیل شده است:
+مسیر canonical اجرای Local Task:
 
 ```text
-Task
- ↓
-SemanticAnalyzer
- ↓
-IntentConverter
- ↓
-ActionMapper
- ↓
-ActionProtocol.normalize_many()
- ↓
-ActionExecutor
- ↓
-ActionValidator
- ↓
-Workspace / Local Action
+Task → SemanticAnalyzer → IntentConverter → ActionMapper
+→ ActionProtocol.normalize_many() → ActionExecutor
+→ ActionValidator → Workspace / Local Action
 ```
 
 قابلیت‌های Local Agent شامل secure workspace boundary، filesystem actions، ActionRegistry، ActionExecutor، ActionValidator، Orchestrator و ActionPlanner است. هیچ خروجی مدل بدون عبور از ActionValidator نباید اجرا شود.
@@ -114,27 +102,13 @@ Git به عنوان Action کنترل‌شده به Local Agent متصل شد.
 - `GitAction` در ActionRegistry ثبت شده و به WorkspaceManager متصل است.
 - `ActionProtocol` و `ActionValidator` برای Git به‌روزرسانی شده‌اند.
 
-تست ثبت‌شده:
-
-```text
-cd /Users/milad/Documents/Develop/myagent/backend
-python -m py_compile agent/actions/validator.py
-python -m unittest tests/test_git_action.py -v
-```
-
-نتیجه: `Ran 3 tests ... OK`
+تست ثبت‌شده: `python -m unittest tests/test_git_action.py -v` با نتیجه `Ran 3 tests ... OK`.
 
 ---
 
 # 2026-09-10 — ChatGPT WebView Response Capture E2E تکمیل شد
 
-Capture واقعی پاسخ ChatGPT از DOM و انتقال آن از WebView Bridge تکمیل شد.
-
-- Prompt injection به WebView انجام می‌شود.
-- Controller مربوط به Provider در Bridge نگهداری می‌شود.
-- پاسخ ChatGPT از selectorهای assistant message خوانده می‌شود.
-- Observer از چند sample متوالی برای تثبیت پاسخ استفاده می‌کند.
-- metadata/UI text شناخته‌شده مانند `ChatGPT said:` رد می‌شود.
+Capture واقعی پاسخ ChatGPT از DOM و انتقال آن از WebView Bridge تکمیل شد. Prompt injection، Controller، selectorهای assistant message، تثبیت پاسخ با چند sample متوالی و حذف metadata/UI text شناخته‌شده پیاده‌سازی شده‌اند.
 
 تست ثبت‌شده:
 
@@ -157,37 +131,17 @@ created → queued → running → completed
                     └──────→ failed
 ```
 
-- `RequestStateManager` وضعیت و transitionها را کنترل می‌کند.
-- `RequestWorker.submit()` اجرای background را با `asyncio.create_task()` مدیریت می‌کند.
-- Provider API Request را queue کرده و `request_id` و `queued` را سریع برمی‌گرداند.
-- endpointهای lifecycle برای polling در دسترس هستند.
-- `set_response()` نتیجه را به وضعیت terminal تبدیل می‌کند.
+`RequestStateManager` transitionها را کنترل می‌کند و `RequestWorker.submit()` اجرای background را با `asyncio.create_task()` مدیریت می‌کند. Provider API Request را queue کرده و status lifecycle برای polling در دسترس است.
 
 ---
 
-# 2026-09-10 — Desktop Provider Request Polling
+# 2026-09-10 — Desktop Provider Request Polling و UI
 
-`desktop/lib/services/provider_service.dart` به lifecycle asynchronous متصل شد.
+`desktop/lib/services/provider_service.dart` به lifecycle asynchronous متصل شد؛ enqueue، status polling هر 500ms و timeout سه‌دقیقه‌ای پیاده‌سازی شد.
 
-- `sendPrompt()` پاسخ queue شامل `request_id` را دریافت می‌کند.
-- `getRequestStatus(requestId)` endpoint lifecycle را مصرف می‌کند.
-- `waitForCompletion(requestId)` هر 500ms تا `completed/failed` polling می‌کند.
-- `sendPromptAndWait()` enqueue و polling را ترکیب می‌کند.
-- timeout هر درخواست HTTP برابر 10 ثانیه است.
+`desktop/lib/screens/provider_panel.dart` وضعیت‌های `queued`, `running`, `completed`, `failed` را نمایش می‌دهد و از ارسال همزمان ناخواسته جلوگیری می‌کند.
 
----
-
-# 2026-09-10 — اتصال Request Lifecycle به Desktop Provider UI
-
-`desktop/lib/screens/provider_panel.dart` به `ProviderService` متصل شد.
-
-UI وضعیت‌های `queued`, `running`, `completed`, `failed` را نمایش می‌دهد و هنگام اجرای Request از ارسال همزمان ناخواسته جلوگیری می‌کند.
-
----
-
-# 2026-09-10 — رفع Regression در Flutter WebView Bridge
-
-`desktop/lib/services/webview_bridge_service.dart` به implementation کامل canonical بازگردانده شد و `provider_panel.dart` نیز از `return` داخل `finally` پاک‌سازی شد.
+`desktop/lib/services/webview_bridge_service.dart` به implementation canonical بازگردانده شد و `provider_panel.dart` نیز از `return` داخل `finally` پاک‌سازی شد.
 
 اعتبارسنجی Flutter:
 
@@ -208,22 +162,14 @@ Task `29` با پاسخ دقیق `TASK_E2E_OK_FINAL` به وضعیت `completed`
 
 ```text
 POST /api/v1/task
- ↓
-Task Intake
- ↓
-Provider Selection
- ↓
-Request Execution
- ↓
-ChatGPT WebView Bridge
- ↓
-Response Capture
- ↓
-Semantic Analysis
- ↓
-Explanation-Only Handling
- ↓
-Task completed
+→ Task Intake
+→ Provider Selection
+→ Request Execution
+→ ChatGPT WebView Bridge
+→ Response Capture
+→ Semantic Analysis
+→ Explanation-Only Handling
+→ Task completed
 ```
 
 endpoint lifecycle معتبر Provider:
@@ -236,7 +182,7 @@ GET /api/v1/providers/request/{request_id}
 
 # 2026-09-10 — اتصال Main Task Flow به Request Lifecycle
 
-`backend/agent/task_runner.py` اجرای Task اصلی را از طریق `RequestWorker.submit()` به‌صورت asynchronous queue می‌کند و endpoint زیر برای وضعیت اضافه شده است:
+`backend/agent/task_runner.py` اجرای Task اصلی را از طریق `RequestWorker.submit()` به‌صورت asynchronous queue می‌کند و endpoint زیر برای وضعیت اضافه شد:
 
 ```text
 GET /api/v1/task/{request_id}
@@ -244,63 +190,21 @@ GET /api/v1/task/{request_id}
 
 `desktop/lib/services/task_service.dart` نیز enqueue و polling را برای Main Task انجام می‌دهد.
 
----
-
-# 2026-09-10 — اعتبارسنجی E2E چرخه عمر Main Task تکمیل شد
-
-Task آزمایشی `MAIN_TASK_LIFECYCLE_RETEST_OK` با Request ID `31` موفق شد:
-
-```text
-POST /api/v1/task
-→ status=queued
-→ request_id=31
-
-GET /api/v1/task/31
-→ status=completed
-→ result=MAIN_TASK_LIFECYCLE_RETEST_OK
-```
-
-این تست تأیید کرد state مربوط به Main Task پس از queue شدن باقی می‌ماند و endpoint وضعیت، Request را تا terminal state بازیابی می‌کند.
+Task آزمایشی `MAIN_TASK_LIFECYCLE_RETEST_OK` با Request ID `31` با مسیر `queued → completed` موفق شد و `GET /api/v1/task/31` state را صحیح بازیابی کرد.
 
 ---
 
-# 2026-09-10 — پایدارسازی Request Identity و یکپارچه‌سازی State Management
+# 2026-09-10 — پایدارسازی Request Identity و Shared State
 
-مرحله بعدی معماری Request Lifecycle اجرا شد.
+`TaskRunner` دیگر از `len(history) + 1` استفاده نمی‌کند و هر Request اصلی با `uuid.uuid4()` شناسه یکتا می‌گیرد.
 
-## Request Identity
-
-`TaskRunner` دیگر از شمارنده وابسته به `len(history) + 1` استفاده نمی‌کند. هر Request اصلی اکنون با `uuid.uuid4()` شناسه یکتا دریافت می‌کند تا در اجرای همزمان، collision بین Requestها رخ ندهد.
-
-## Shared Request State
-
-`RequestStateManager` اکنون به صورت singleton داخل `AgentContainer` ساخته می‌شود:
+`RequestStateManager` به صورت singleton داخل `AgentContainer` ساخته شده و Main Task و Provider API از state manager مشترک استفاده می‌کنند:
 
 ```text
 AgentContainer
  ├── RequestStateManager
  └── RequestWorker
 ```
-
-هر دو مسیر Main Task و Provider API از همین state manager مشترک استفاده می‌کنند:
-
-```text
-Main Task API ─────┐
-                   ├── Shared RequestStateManager
-Provider API ──────┘
-                   ↓
-              RequestWorker
-```
-
-در نتیجه دیگر برای Main Task و Provider Panel دو registry مستقل برای Request state وجود ندارد.
-
-## تغییرات Backend
-
-- `backend/core/agent_container.py` یک `RequestStateManager` مرکزی ایجاد می‌کند.
-- `backend/agent/task_runner.py` همان manager را از Container دریافت می‌کند.
-- `backend/agent/task_runner.py` برای هر Task از UUID استفاده می‌کند.
-- `backend/api/task.py` manager مرکزی را به `TaskRunner` تزریق می‌کند.
-- `backend/api/providers.py` به جای ساختن manager محلی از `container.request_manager` استفاده می‌کند.
 
 Commitهای این مرحله:
 
@@ -314,41 +218,14 @@ Commitهای این مرحله:
 
 # 2026-09-10 — Request Context Persistence
 
-State مربوط به Request Lifecycle اکنون durable شده است و فقط به حافظه فرآیند وابسته نیست.
+`backend/agent/storage/request_store.py` اضافه شد و Request state به‌صورت durable ذخیره می‌شود.
 
-## RequestStore
+- هر Request در JSON مستقل در `data/requests` ذخیره می‌شود.
+- نوشتن با temporary file و `os.replace()` به‌صورت atomic انجام می‌شود.
+- `RequestStateManager` در startup stateهای persisted را load می‌کند.
+- شناسه Request برای جلوگیری از path traversal validate می‌شود.
 
-فایل `backend/agent/storage/request_store.py` اضافه شد.
-
-ویژگی‌ها:
-
-- هر Request در فایل JSON مستقل در `data/requests` ذخیره می‌شود.
-- نوشتن فایل به صورت atomic با temporary file و `os.replace()` انجام می‌شود.
-- `RequestStateManager` در startup تمام Requestهای persisted را load می‌کند.
-- شناسه Request برای مسیر فایل validate می‌شود تا path traversal ممکن نباشد.
-
-## RequestStateManager
-
-`backend/agent/core/request_state.py` اکنون از `RequestStore` استفاده می‌کند و عملیات زیر را persist می‌کند:
-
-```text
-create
- ↓
-queued
- ↓
-running
- ↓
-completed / failed
-```
-
-بنابراین بعد از restart شدن Backend، Requestهای قبلی و terminal state آن‌ها قابل بازیابی هستند.
-
-## اعتبارسنجی محدود
-
-تست اختصاصی `backend/tests/test_request_state_persistence.py` اضافه شد که دو مورد را پوشش می‌دهد:
-
-1. باقی‌ماندن Request state پس از ساخت مجدد `RequestStateManager`.
-2. جلوگیری از path traversal در RequestStore.
+تست اختصاصی `backend/tests/test_request_state_persistence.py` persistence پس از ساخت مجدد manager و path traversal protection را پوشش می‌دهد.
 
 Commitهای این مرحله:
 
@@ -360,29 +237,82 @@ Commitهای این مرحله:
 
 ---
 
+# 2026-09-10 — Cancellation Semantics
+
+Cancellation به صورت explicit و transition-safe به Request Lifecycle اضافه شد.
+
+چرخه عمر جدید:
+
+```text
+created → queued → running → completed
+          │          │
+          └──────────┴────→ cancelled
+                     │
+                     └────→ failed
+```
+
+## RequestStateManager
+
+`cancel(request_id)` فقط Requestهای غیرterminal را به `cancelled` منتقل می‌کند. `cancelled` یک terminal state است و پس از آن transition دیگری مجاز نیست. cancellation در `RequestStore` نیز persist می‌شود.
+
+## RequestWorker
+
+`RequestWorker.cancel()` state را به `cancelled` منتقل و asyncio Task مربوط به Request را cancel می‌کند.
+
+`process()` در صورت cancellation قبل از execution، از اجرای آن جلوگیری می‌کند؛ `asyncio.CancelledError` را به cancellation state تبدیل می‌کند؛ و نتیجه execution پس از cancellation نمی‌تواند Request cancelled را به completion تبدیل کند.
+
+## Main Task API
+
+endpoint زیر اضافه شد:
+
+```text
+POST /api/v1/task/{request_id}/cancel
+```
+
+Requestهای `completed`, `failed` و `cancelled` دوباره قابل cancellation نیستند.
+
+Commitهای این مرحله:
+
+```text
+f04b122e59f65f74ca463831e5914a51854fe7ba
+b3b947df2a519c63826495e2211ce9d2e36773bf
+0f70575d50e635cf4aed19668c599925f3b843a6
+d1e4213e7a423e83ca46e8c866fd15ae02267050
+```
+
+---
+
 ## وضعیت فعلی پروژه
 
-Backend اکنون یک Request State مرکزی، durable و یک Request Worker مشترک دارد:
+Backend اکنون یک Request State مرکزی، durable و transition-controlled و یک Request Worker مشترک دارد:
 
 ```text
 Flutter Desktop
       ↓
 FastAPI
       ↓
-┌───────────────────────────────┐
-│ Shared RequestStateManager    │
-│        ↕ RequestStore         │
-│ Shared RequestWorker          │
-└───────────────────────────────┘
+┌────────────────────────────────┐
+│ Shared RequestStateManager     │
+│        ↕ RequestStore          │
+│ Shared RequestWorker           │
+│        ↕ asyncio.Task          │
+└────────────────────────────────┘
       ↓
    Agent Core
       ↓
 Provider WebView / Local Agent
 ```
 
-Main Task و Provider Request هر دو lifecycle کنترل‌شده دارند. Request identity برای Main Task با UUID ایجاد می‌شود و state مربوط به Request پس از restart فرآیند Backend قابل بازیابی است.
+قابلیت‌های Request Lifecycle در وضعیت فعلی:
 
-## اعتبارسنجی انجام‌شده
+- UUID-based Request Identity
+- Shared State Manager
+- Durable Request Persistence
+- Transition Validation
+- Async Background Execution
+- Status Polling
+- Explicit Cancellation
+- Terminal `completed`, `failed`, `cancelled` states
 
 آخرین E2E موفق:
 
@@ -392,21 +322,17 @@ MAIN_TASK_LIFECYCLE_RETEST_OK
 queued → completed
 ```
 
-آخرین تغییر معماری نیز تست persistence و path-safety اختصاصی دارد.
-
 ## مرحله بعدی
 
-تمرکز بعدی پروژه:
-
 ```text
-Request Context Persistence
-        ↓
 Cancellation / Timeout Semantics
         ↓
 RequestWorker Concurrency Control
+        ↓
+Timeout Policy و Resource Limits
+        ↓
+Desktop Main Task Cancellation UI
 ```
-
-گام بعدی باید cancellation و timeout را به صورت explicit و transition-safe به Request Lifecycle اضافه کند؛ سپس concurrency policy در `RequestWorker` تثبیت شود.
 
 ## محیط اجرا
 
@@ -422,7 +348,7 @@ source .venv/bin/activate
 uvicorn main:app --reload --port 8765
 ```
 
-Flutter Desktop:
+Flutter:
 
 ```text
 /Users/milad/Documents/Develop/myagent/desktop
@@ -437,10 +363,4 @@ Workspace تست:
 
 ```text
 /Users/milad/Documents/Develop/test
-```
-
-Bridge:
-
-```text
-127.0.0.1:9876
 ```
