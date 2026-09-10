@@ -1,6 +1,7 @@
 import asyncio
 import os
 
+from agent.core.request_metrics import request_metrics
 from agent.execution.execution_engine import ExecutionEngine
 
 
@@ -19,7 +20,9 @@ class RequestWorker:
 
         configured_limit = max_concurrent_requests
         if configured_limit is None:
-            configured_limit = int(os.getenv("MYAGENT_MAX_CONCURRENT_REQUESTS", "2"))
+            configured_limit = int(
+                os.getenv("MYAGENT_MAX_CONCURRENT_REQUESTS", "2")
+            )
         if configured_limit < 1:
             raise ValueError("max_concurrent_requests must be at least 1")
         self.max_concurrent_requests = configured_limit
@@ -48,7 +51,11 @@ class RequestWorker:
     ):
         state = request_manager.get(request_id)
         if state is None:
-            return {"success": False, "status": "failed", "error": "Request not found"}
+            return {
+                "success": False,
+                "status": "failed",
+                "error": "Request not found",
+            }
 
         if state.get("status") == "cancelled":
             return {
@@ -56,6 +63,8 @@ class RequestWorker:
                 "status": "cancelled",
                 "reason": "Request cancelled before execution",
             }
+
+        execution_started = False
 
         try:
             async with self._semaphore:
@@ -81,6 +90,9 @@ class RequestWorker:
                         "error": "Request could not enter running state",
                     }
 
+                request_metrics.request_started(request_id)
+                execution_started = True
+
                 result = await asyncio.wait_for(
                     self.engine.execute(
                         project_id,
@@ -102,6 +114,7 @@ class RequestWorker:
 
                 request_manager.set_response(request_id, result)
                 return result
+
         except asyncio.TimeoutError:
             result = {
                 "success": False,
@@ -111,9 +124,11 @@ class RequestWorker:
             }
             request_manager.set_response(request_id, result)
             return result
+
         except asyncio.CancelledError:
             request_manager.cancel(request_id, "Request cancelled")
             raise
+
         except Exception as exc:
             result = {
                 "success": False,
@@ -121,6 +136,16 @@ class RequestWorker:
             }
             request_manager.set_response(request_id, result)
             return result
+
+        finally:
+            if execution_started:
+                state = request_manager.get(request_id)
+                status = (
+                    state.get("status", "failed")
+                    if state is not None
+                    else "failed"
+                )
+                request_metrics.request_finished(request_id, status)
 
     async def submit(
         self,
