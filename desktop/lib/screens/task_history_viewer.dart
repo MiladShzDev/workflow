@@ -120,7 +120,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               scrollDirection: Axis.horizontal,
               itemCount: statuses.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final status = statuses[index];
                 return ChoiceChip(
@@ -156,7 +156,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: tasks.length + 1,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           if (index == tasks.length) {
                             if (tasks.length < pageSize || loadingMore) {
