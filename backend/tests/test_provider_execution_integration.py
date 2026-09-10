@@ -2,10 +2,8 @@ import unittest
 from unittest.mock import patch
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionRequest
 from agent.actions.registry import ActionRegistry
 from agent.execution.execution_engine import ExecutionEngine
-from agent.execution.provider_bridge import ProviderBridge
 from agent.orchestrator import Orchestrator
 from agent.response.models import ProviderAction
 from agent.workspace import WorkspaceManager
@@ -29,9 +27,24 @@ class FakeProvider:
 class FakeContext:
     def __init__(self):
         self.tasks = []
+        self.provider_events = []
+        self.file_changes = []
+
+    def add_task(self, task):
+        self.tasks.append({"task": task, "status": "created"})
+
+    def add_provider_event(self, provider, event):
+        self.provider_events.append({"provider": provider, "event": event})
+
+    def add_file_change(self, file, action):
+        self.file_changes.append({"file": file, "action": action})
 
     def get_context(self):
-        return {"tasks": self.tasks}
+        return {
+            "tasks": self.tasks,
+            "provider_events": self.provider_events,
+            "file_changes": self.file_changes,
+        }
 
     def update_task(self, index, status, message, execution, actions):
         self.tasks[index].update(
@@ -55,7 +68,6 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_provider_response_reaches_executor_through_canonical_pipeline(self):
         engine, context = self._engine()
-        context.tasks.append({"status": "created"})
 
         provider = FakeProvider(
             {
@@ -92,10 +104,11 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
             "Workspace manager is required",
         )
         self.assertEqual(provider.sent[0][1], "provider-integration-001")
+        self.assertEqual(context.tasks[0]["status"], "failed")
+        self.assertEqual(context.provider_events[0]["provider"], "fake_provider")
 
     async def test_provider_unsafe_action_is_rejected_before_workspace_execution(self):
         engine, context = self._engine()
-        context.tasks.append({"status": "created"})
 
         provider = FakeProvider(
             {
