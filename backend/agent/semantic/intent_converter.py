@@ -1,3 +1,5 @@
+import re
+
 from agent.semantic.models import (
     ProviderIntent,
     StructuredIntent,
@@ -138,6 +140,31 @@ class IntentConverter:
 
         if not isinstance(text, str):
             return ""
+
+        patterns = (
+            r"(?:داخل|در|توی)\s+(?:آن|اون|فایل)\s+(.+?)\s+(?:بنویس|قرار بده|قرار گیرد|قرار بگیرد)",
+            r"(?:با|حاوی)\s+(?:محتوای\s+)?[«\"]?(.+?)[»\"]?\s*(?:باشد|باشه|باشد\.|$)",
+            r"(?:محتوا(?:ی)?(?:\s+آن)?\s*[:：]\s*)(.+)$",
+            r"(?:متن(?:\s+آن)?\s*[:：]\s*)(.+)$",
+            r"(?:write|put)\s+(?:the\s+)?(?:text|content)?\s*[\"']?(.+?)[\"']?\s+(?:in|into)\s+(?:the\s+)?file",
+        )
+
+        for pattern in patterns:
+            match = re.search(
+                pattern,
+                text,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+
+            if not match:
+                continue
+
+            content = match.group(1).strip(
+                " \t\r\n،.!؟:؛,.;:«»\"'`"
+            )
+
+            if content:
+                return content
 
         lines = text.splitlines()
 
