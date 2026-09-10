@@ -80,22 +80,40 @@ async def cancel_task(request_id: str):
 
 
 @router.get("/task")
-async def get_task_history():
-    tasks = runner.get_history()
+async def get_task_history(
+    status: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+):
+    try:
+        tasks = runner.get_history(
+            status=status,
+            limit=limit,
+            offset=offset,
+        )
+    except ValueError as exc:
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "message": str(exc),
+            "count": 0,
+            "tasks": [],
+        }
 
     return {
+        "success": True,
         "count": len(tasks),
+        "offset": offset,
+        "limit": limit,
         "tasks": [
             {
-                "id": index + 1,
-                "task": task.get("task", ""),
+                "id": task.get("request_id"),
+                "task": task.get("prompt", ""),
                 "status": task.get("status", "unknown"),
-                "message": task.get("message", ""),
-                "created_at": task.get(
-                    "created_at",
-                    task.get("time"),
-                ),
+                "message": runner._message_for(task),
+                "created_at": task.get("created_at"),
+                "updated_at": task.get("updated_at"),
             }
-            for index, task in enumerate(tasks)
+            for task in tasks
         ],
     }
