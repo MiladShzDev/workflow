@@ -27,13 +27,44 @@ class CommandExecutor:
         "chown",
     }
 
+    BLOCKED_TOKENS = {
+        ";",
+        "&&",
+        "||",
+        "|",
+        ">",
+        ">>",
+        "<",
+        "<<",
+        "`",
+    }
+
+    BLOCKED_ARGUMENTS = {
+        "-exec",
+        "-execdir",
+    }
+
     def is_allowed(
         self,
         command: str,
     ) -> bool:
 
+        command = command.strip()
+
+        if not command:
+            return False
+
+        if any(
+            token in command
+            for token in self.BLOCKED_TOKENS
+        ):
+            return False
+
+        if "$(" in command or "${" in command:
+            return False
+
         try:
-            parts = shlex.split(command.strip())
+            parts = shlex.split(command)
         except ValueError:
             return False
 
@@ -46,6 +77,12 @@ class CommandExecutor:
             return False
 
         if executable not in self.ALLOWED_COMMANDS:
+            return False
+
+        if any(
+            argument in self.BLOCKED_ARGUMENTS
+            for argument in parts[1:]
+        ):
             return False
 
         return True
@@ -78,9 +115,11 @@ class CommandExecutor:
             }
 
         try:
+            parts = shlex.split(command)
+
             process = subprocess.run(
-                command,
-                shell=True,
+                parts,
+                shell=False,
                 cwd=cwd,
                 capture_output=True,
                 text=True,
