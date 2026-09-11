@@ -63,25 +63,27 @@ docs/
 
 ## Current Phase
 
-**Phase 8 — Production Hardening: Release-readiness validated; documentation closure in progress**
+**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Planning / Contract Validation**
 
-### Completed Phase 8 Slices
-1. CI Baseline
-2. Provider result resilience
-3. RequestWorker → ExecutionEngine failure lifecycle
-4. Execution Boundary / ActionExecutor failure injection
-5. Provider Action Validation E2E
-6. Request pending-task resource limit
-7. Task API queue-saturation behavior and response truthfulness
+### Phase 8 Closure
+Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
 
-Latest API hardening evidence:
-- Test commit: `04bd4c94a16d735c15ccff673af4b265cd424256`
-- Fix commit: `719198b4d7faa831d5626e792cf9873ac84c8ed2`
-- CI Run: `34592053483`
-- Job: `backend (3.12)`
-- Result: **success**
+### Phase 9 First Slice
+- Inventory the actual Flutter Desktop ↔ WebView/Bridge ↔ FastAPI contracts.
+- Verify request identity and lifecycle propagation across submit, status, completion, failure, cancellation, and timeout.
+- Verify truthful backend success/failure propagation into Desktop state handling.
+- Validate malformed payload, timeout, disconnect, and cancellation behavior at the bridge boundary where applicable.
+- Add only the minimum integration/E2E coverage required by discovered gaps.
 
-The API contract now exposes queue rejection as `success: false`, `status: failed`, with a coherent failed request state; the full backend CI suite validates compilation and unit-test discovery.
+### Phase 9 Guardrails
+- Repository implementation and existing contracts are authoritative; do not invent API semantics.
+- Provider output remains untrusted and cannot bypass the canonical execution boundary.
+- Do not duplicate Phase 8 concurrency/resource-limit validation.
+- No slice is complete without reproducible validation evidence.
+- Synchronize documentation after validated implementation changes.
+
+### Current Next Action
+Inspect the concrete FastAPI Task API, TaskRunner/RequestWorker lifecycle, Flutter bridge service, and Desktop request/state models. Map the actual contract end-to-end and identify the first evidence-backed integration gap before implementation.
 
 ## Documentation Governance
 
