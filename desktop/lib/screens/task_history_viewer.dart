@@ -33,6 +33,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
   bool loadingMore = false;
   bool hasMore = false;
   String? error;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -41,6 +42,12 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
   }
 
   Future<void> _load({required bool reset}) async {
+    if (!reset && (loadingMore || !hasMore)) return;
+
+    final generation = ++_loadGeneration;
+    final requestStatus = selectedStatus;
+    final requestOffset = reset ? 0 : offset;
+
     if (reset) {
       setState(() {
         loading = true;
@@ -56,12 +63,12 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
     }
 
     final result = await TaskService.getTaskHistory(
-      status: selectedStatus == 'all' ? null : selectedStatus,
+      status: requestStatus == 'all' ? null : requestStatus,
       limit: pageSize,
-      offset: reset ? 0 : offset,
+      offset: requestOffset,
     );
 
-    if (!mounted) return;
+    if (!mounted || generation != _loadGeneration) return;
 
     setState(() {
       if (reset) {
