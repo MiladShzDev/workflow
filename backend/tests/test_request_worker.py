@@ -1,0 +1,185 @@
+import asyncio
+import unittest
+
+from agent.core.request_state import RequestStateManager
+from agent.execution.request_worker import RequestWorker
+
+
+class ControlledEngine:
+
+    def __init__(self, delay: float = 0.0):
+        self.delay = delay
+        self.started = asyncio.Event()
+        self.cancelled = False
+        self.active = 0
+        self.max_active = 0
+        self.calls = []
+        self.provider_names = []
+
+    async def execute(
+        self,
+        project_id,
+        capability,
+        task,
+        request_id,
+        provider_name=None,
+        provider_names=None,
+    ):
+        self.calls.append(request_id)
+        self.provider_names.append(provider_names)
+        self.active += 1
+        self.max_active = max(self.max_active, self.active)
+        self.started.set()
+        try:
+            if self.delay:
+                await asyncio.sleep(self.delay)
+            else:
+                await asyncio.sleep(0)
+            return {
+                "success": True,
+                "status": "completed",
+                "request_id": request_id,
+                "provider": provider_name,
+                "providers": provider_names,
+            }
+        except asyncio.CancelledError:
+            self.cancelled = True
+            raise
+        finally:
+            self.active -= 1
+
+
+class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
+
+    def _create(self, manager, request_id):
+        manager.create(request_id, "auto", "test prompt")
+
+    async def test_running_cancellation_is_terminal_and_cleans_task(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine(delay=1.0)
+        worker = RequestWorker(engine)
+        request_id = "worker-cancel-running"
+        self._create(manager, request_id)
+
+        self.assertTrue(await worker.submit(request_id, "default", "coding", "test prompt", manager))
+        task = worker._tasks[request_id]
+        await engine.started.wait()
+
+        self.assertTrue(worker.cancel(request_id, manager))
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+
+        self.assertEqual(manager.get(request_id)["status"], "cancelled")
+        self.assertEqual(manager.get(request_id)["response"]["status"], "cancelled")
+        self.assertTrue(engine.cancelled)
+        self.assertEqual(engine.active, 0)
+        self.assertFalse(worker.is_running(request_id))
+
+    async def test_queued_cancellation_never_starts_engine(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine(delay=0.2)
+        worker = RequestWorker(engine, max_concurrent_requests=1)
+        first_id = "worker-queued-first"
+        second_id = "worker-queued-second"
+        self._create(manager, first_id)
+        self._create(manager, second_id)
+
+        self.assertTrue(await worker.submit(first_id, "default", "coding", "first", manager))
+        first_task = worker._tasks[first_id]
+        await engine.started.wait()
+
+        self.assertTrue(await worker.submit(second_id, "default", "coding", "second", manager))
+        second_task = worker._tasks[second_id]
+        self.assertEqual(manager.get(second_id)["status"], "queued")
+
+        self.assertTrue(worker.cancel(second_id, manager))
+        with self.assertRaises(asyncio.CancelledError):
+            await second_task
+        await first_task
+
+        self.assertEqual(manager.get(second_id)["status"], "cancelled")
+        self.assertNotIn(second_id, engine.calls)
+        self.assertEqual(engine.max_active, 1)
+        self.assertEqual(engine.active, 0)
+
+    async def test_request_timeout_is_terminal_and_cleans_engine(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine(delay=1.0)
+        worker = RequestWorker(engine, timeout_seconds=0.01)
+        request_id = "worker-timeout"
+        self._create(manager, request_id)
+
+        self.assertTrue(await worker.submit(request_id, "default", "coding", "timeout", manager))
+        task = worker._tasks[request_id]
+        result = await task
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(manager.get(request_id)["status"], "failed")
+        self.assertIn("timed out", manager.get(request_id)["response"]["reason"])
+        self.assertTrue(engine.cancelled)
+        self.assertEqual(engine.active, 0)
+        self.assertFalse(worker.is_running(request_id))
+
+    async def test_request_concurrency_is_bounded_across_requests(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine(delay=0.03)
+        worker = RequestWorker(engine, max_concurrent_requests=1)
+        request_ids = ["worker-concurrency-a", "worker-concurrency-b"]
+        for request_id in request_ids:
+            self._create(manager, request_id)
+            self.assertTrue(await worker.submit(request_id, "default", "coding", request_id, manager))
+
+        tasks = [worker._tasks[request_id] for request_id in request_ids]
+        await asyncio.gather(*tasks)
+
+        self.assertEqual(engine.max_active, 1)
+        self.assertEqual(engine.active, 0)
+        for request_id in request_ids:
+            self.assertEqual(manager.get(request_id)["status"], "completed")
+
+    async def test_provider_names_are_forwarded_to_execution_engine(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine()
+        worker = RequestWorker(engine)
+        request_id = "worker-provider-names"
+        self._create(manager, request_id)
+        providers = ["chatgpt_web", "claude_web"]
+
+        self.assertTrue(
+            await worker.submit(
+                request_id,
+                "default",
+                "coding",
+                "multi provider",
+                manager,
+                provider_names=providers,
+            )
+        )
+        await worker._tasks[request_id]
+
+        self.assertEqual(engine.provider_names, [providers])
+        self.assertEqual(manager.get(request_id)["status"], "completed")
+
+    async def test_terminal_response_cannot_overwrite_cancelled_state(self):
+        manager = RequestStateManager()
+        request_id = "worker-terminal-regression"
+        self._create(manager, request_id)
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.cancel(request_id, "cancelled by test"))
+
+        self.assertFalse(
+            manager.set_response(
+                request_id,
+                {"success": True, "status": "completed"},
+            )
+        )
+        self.assertEqual(manager.get(request_id)["status"], "cancelled")
+        self.assertEqual(
+            manager.get(request_id)["response"]["reason"],
+            "cancelled by test",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
