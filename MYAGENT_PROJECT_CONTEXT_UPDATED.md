@@ -61,24 +61,29 @@ OK
 
 نتیجه: **25/25 OK**.
 
-### Phase 8 — Current Slice
-اولین slice عملیاتی Phase 8، ایجاد baseline CI برای backend است:
+### Phase 8 — Completed Slice: CI Baseline
 - `.github/workflows/backend-ci.yml` اضافه شده است.
 - CI روی push به `main` و pull request اجرا می‌شود.
 - Python 3.12 و `backend/requirements.txt` استفاده می‌شود.
 - `compileall` برای backend اجرا می‌شود.
 - کل backend unit tests با `unittest discover` اجرا می‌شوند.
 
-Implementation commit:
-- `21db3b4617ef856e56d9c544da14a7970b3f6ac5` — `ci: add backend GitHub Actions validation`
-
-در زمان آخرین inspect، GitHub هنوز workflow run مربوط به این commit را گزارش نکرده بود؛ بنابراین CI هنوز validated محسوب نمی‌شود.
+Validation evidence:
+- Implementation commit: `21db3b4617ef856e56d9c544da14a7970b3f6ac5`
+- Serialization fix: `a11d1f29345aee5ca90c42457137a07e3834287c`
+- Test fixture fix: `17424828a6ae2907710a50564fd01b73a01025b5`
+- GitHub Actions Run: `34589824690`
+- Job: `backend (3.12)`
+- Result: **success**
+- Evidence: `docs/history/VALIDATION_LOG.md`
 
 ### Phase 8 Planned Follow-ups
-پس از سبز شدن CI baseline:
 1. broader integration/E2E coverage
 2. failure injection و resilience validation
 3. performance/resource limits و stress validation
 4. release readiness
+
+### Next Step
+Inspect existing integration/E2E tests and contracts, سپس یک slice حداقلی و deterministic برای failure injection/resilience تعریف و پیاده‌سازی شود؛ اولویت با provider failure، timeout/cancellation و execution-boundary failures است و تست‌های موجود نباید بی‌دلیل تکرار شوند.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
