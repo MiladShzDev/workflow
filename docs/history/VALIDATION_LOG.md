@@ -4,6 +4,29 @@
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 
+### Slice 9.4 — Cross-Layer Lifecycle Hardening
+
+- Implementation commit: `208d885eac3b95404dc5474b0b44df4c236fd3e3`
+- Change: deduplicate propagated request cancellation in `RequestWorker` so one active request cancellation schedules at most one Engine cancellation at a time.
+- Backend CI Run ID: `34611043628`
+- Job: `backend (3.12)`
+- Conclusion: **success**
+- CI steps validated:
+  - dependency installation — passed
+  - backend compilation — passed
+  - full backend unittest discovery — passed
+
+Contracts validated by this change:
+- Request cancellation reaches the execution layer.
+- Execution-layer cancellation can propagate toward the Provider Bridge.
+- Provider Bridge cancellation targets the Desktop Bridge with the same `request_id`.
+- Repeated cancellation signals do not schedule duplicate Engine cancellation operations while the first cancellation is active.
+
+Not yet validated by repository CI/local evidence:
+- Desktop `flutter analyze` / `flutter test` after this latest backend change.
+- A single cross-layer E2E test spanning Desktop TaskService through the live Bridge boundary.
+- Complete timeout and success/failure propagation across all runtime layers.
+
 ### Slice 9.3 — Bridge Lifecycle Hardening
 
 - Lifecycle implementation commit: `faff53f2f07a1f6ec9dba5c36a790884aa72235b`
@@ -167,7 +190,6 @@ OK
 - RequestWorker queued/running cancellation
 - request-level timeout and cleanup
 - request concurrency bound
-- terminal-state integrity
 - multi-provider forwarding through TaskRunner/RequestWorker/ExecutionEngine
 - provider timeout/cancellation cleanup
 - consensus / no-consensus
