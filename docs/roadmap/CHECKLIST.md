@@ -85,14 +85,14 @@
 - [x] Slice 10.1 — detail lookup failure remains fail-closed
 - [x] Slice 10.1 — 2/2 focused widget tests
 - [x] Slice 10.1 — 17/17 full Desktop Flutter tests
-- [ ] Slice 10.2 — first-class Desktop Task History navigation
-- [ ] Slice 10.2 — route returns exact historical task detail
-- [ ] Slice 10.2 — historical detail opens in existing Task Execution Viewer
-- [ ] Slice 10.2 — focused route/navigation test
-- [ ] Slice 10.2 — `flutter analyze`
-- [ ] Slice 10.2 — full Desktop Flutter test suite
-- [ ] Slice 10.2 — `git diff --check`
+- [x] Slice 10.2 — first-class Desktop Task History navigation
+- [x] Slice 10.2 — route returns exact historical task detail
+- [x] Slice 10.2 — historical detail opens in existing Task Execution Viewer
+- [x] Slice 10.2 — focused route/navigation test — 3/3
+- [x] Slice 10.2 — `flutter analyze`
+- [x] Slice 10.2 — full Desktop Flutter test suite — 18/18
+- [x] Slice 10.2 — `git diff --check`
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** Phase 9 is complete. Phase 10 Slice 10.1 is validated. Slice 10.2 is implemented but not yet validated.
+**Current status:** Phase 9 is complete. Phase 10 Slice 10.1 and Slice 10.2 are validated. The next slice must be defined from repository evidence.
