@@ -63,43 +63,65 @@ docs/
 - Phase 9 Slice 9.1 Task API contract: **6/6 Flutter tests passed**
 - Phase 9 Slice 9.2 Bridge input/contract boundary: **validated**
 - Phase 9 Slice 9.3 Bridge lifecycle hardening: **16/16 Flutter tests passed**
+- Phase 9 Slice 9.4 Cross-layer lifecycle hardening: **140 backend tests passed in CI; 16/16 Desktop tests passed**
+- Phase 10 Slice 10.1 Task History → Execution Detail integration: **2/2 focused tests passed; 17/17 Desktop tests passed**
 
 ## Current Phase
 
-**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Slice 9.3 Complete / Slice 9.4 Next**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.1 Complete**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
 
-### Phase 9 Completed Slices
+### Phase 9 Closure
 
-#### Slice 9.1 — Task API Contract Hardening
-`TaskService` submit/status handling was hardened against rejected, malformed, and request-ID-missing responses. Validation: `flutter analyze` passed and `flutter test` passed **6/6**.
+Phase 9 — Desktop ↔ Backend Integration & E2E Hardening is complete.
 
-#### Slice 9.2 — Bridge Input / Contract Hardening
-Bridge request validation was hardened for malformed JSON, malformed request objects, missing/blank request IDs, unknown providers, and invalid response queries. Application-level provider failures remain `success: false` rather than becoming false success.
+Key validated outcomes:
+- Task API identity and lifecycle handling validated.
+- Desktop bridge input contract validated.
+- Desktop bridge lifecycle, timeout and cancellation validated.
+- Backend cancellation propagation validated.
+- Timeout and failure terminal states remain truthful.
+- Backend CI and Desktop local validation passed.
 
-#### Slice 9.3 — Bridge Lifecycle Hardening
-Bridge request lifecycle now tracks active request IDs, supports cancellation and cleanup, enforces JavaScript and response timeouts, detects provider disconnect/replacement, supports provider unregister, and exposes `POST /cancel` with explicit active/inactive semantics.
+Backend CI Run `34611589485` passed with **140 tests**. Local Desktop validation passed with `flutter analyze` and **16/16 tests**.
 
-Relevant implementation/test commits:
-- `faff53f2f07a1f6ec9dba5c36a790884aa72235b`
-- `a906c9674facaa6231305d54a3404a47f935d4fe`
-- `6173051ee0213688fa13c2e728773cb71db44fd8`
+### Phase 10 Objective
 
-Local validation:
-- `flutter analyze` — **passed** (`No issues found!`)
-- `flutter test` — **passed** (`00:00 +15: All tests passed!`, 16/16)
+Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior.
 
-### Phase 9 Guardrails
-- Repository implementation and existing contracts are authoritative; do not invent API semantics.
-- Provider output remains untrusted and cannot bypass the canonical execution boundary.
-- Do not duplicate Phase 8 concurrency/resource-limit validation.
-- No slice is complete without reproducible validation evidence.
-- Synchronize documentation after validated implementation changes.
+### Slice 10.1 — Task History → Execution Detail Integration
+
+Implemented:
+- Task History selection preserves the exact `request_id`.
+- Historical task detail is loaded through the existing `GET /api/v1/task/{request_id}` contract.
+- Historical task details open in the existing Task Execution Viewer.
+- Existing statuses remain unchanged: `completed`, `failed`, `cancelled`, `queued`, and `running`.
+- Failed detail lookup remains fail-closed and does not invoke successful selection.
+
+Implementation/test commits:
+- `0b084ba` — connect Task History selection to Task Execution Detail.
+- `1af7a73` — preserve the task history detail navigation contract.
+- `1af6603` — open historical task details from the Execution Viewer.
+- `26eddff` — validate Task History detail navigation.
+
+Validation evidence:
+- Dedicated widget tests: **2/2 passed**.
+- `flutter analyze`: **passed** (`No issues found!`).
+- Full Desktop test suite: **17/17 passed**.
+- `git diff --check`: **passed**.
+
+### Phase 10 Guardrails
+- Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
+- Historical task selection must resolve through the exact persisted `request_id`.
+- Do not add backend lifecycle states for a Desktop presentation concern.
+- Do not report task-detail loading as successful when the detail request fails.
+- Keep the canonical execution boundary unchanged.
+- A slice is complete only with reproducible validation evidence.
 
 ### Current Next Action
-**Slice 9.4 — Cross-layer Desktop ↔ Bridge ↔ FastAPI lifecycle validation.** Prove request identity and truthful terminal-state propagation across the complete boundary for success, failure, cancellation, and timeout, using the minimum additional E2E coverage required by repository evidence.
+**Repository inspection for the next concrete Phase 10 requirement.** Before defining Slice 10.2, inspect the current Desktop task/history/detail implementation, related contracts, tests, and remaining user-visible gaps. Do not invent Slice 10.2 from assumptions or expand architecture without an evidence-backed requirement.
 
 ## Documentation Governance
 
