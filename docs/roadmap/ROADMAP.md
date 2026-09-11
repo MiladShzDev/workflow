@@ -67,7 +67,7 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status: Slice 10.2 implementation complete; validation pending**
+**Status: Slice 10.2 complete and validated; next requirement inspection pending**
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
@@ -87,12 +87,12 @@ Connect historical tasks selected from Desktop Task History to the existing Task
 - `git diff --check`: **passed**
 
 ### Slice 10.2 — First-Class Desktop Task History Navigation
-**Status: Implementation complete; validation pending**
+**Status: Complete and validated**
 
 Evidence-backed requirement:
 - The main Desktop shell only renders `TaskExecutionViewer` after an execution has already been selected.
 - Task History was therefore reachable from the Execution Viewer but had no first-class entry point from the shell before an execution existed.
-- The existing `TaskHistoryViewer` already supports route-style navigation by returning the exact loaded task detail when no callback is supplied.
+- The existing `TaskHistoryViewer` supports route-style navigation by returning the exact loaded task detail when no callback is supplied.
 
 Implemented:
 - Dedicated Task History navigation control exposed by the Desktop shell runtime.
@@ -105,11 +105,11 @@ Implementation commits:
 - `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell
 - `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
 
-Validation pending:
-- `flutter analyze`
-- focused Task History widget tests
-- full Desktop Flutter test suite
-- `git diff --check`
+Validation evidence:
+- `flutter analyze` — **passed** (`No issues found!`)
+- Focused `task_history_viewer_test.dart` — **3/3 passed**
+- Full Desktop Flutter suite — **18/18 passed**
+- `git diff --check` — **passed**
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
@@ -118,3 +118,6 @@ Validation pending:
 - Do not report task-detail loading as successful when the detail request fails.
 - Keep the canonical execution boundary unchanged.
 - A slice is complete only with reproducible validation evidence.
+
+### Next Planning Gate
+Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, related contracts/tests, and remaining user-visible gaps before defining a new slice. Do not invent a Slice 10.3 from assumptions.
