@@ -11,27 +11,10 @@ docs/
 ├── 02_SYSTEM_ARCHITECTURE.md
 ├── 03_ARCHITECTURE_DECISIONS.md
 ├── backend/
-│   ├── BACKEND_ARCHITECTURE.md
-│   ├── BACKEND_CONTRACTS.md
-│   ├── BACKEND_SECURITY.md
-│   └── BACKEND_TESTING.md
 ├── desktop/
-│   ├── DESKTOP_ARCHITECTURE.md
-│   ├── DESKTOP_WEBVIEW_BRIDGE.md
-│   └── DESKTOP_TESTING.md
 ├── protocols/
-│   ├── ACTION_PROTOCOL.md
-│   ├── PROVIDER_CONTRACT.md
-│   ├── REQUEST_LIFECYCLE.md
-│   ├── MULTI_PROVIDER_CONTRACT.md
-│   └── ...
 ├── roadmap/
-│   ├── ROADMAP.md
-│   ├── CURRENT_PHASE.md
-│   └── CHECKLIST.md
 └── history/
-    ├── CHANGELOG.md
-    └── VALIDATION_LOG.md
 ```
 
 ## Reading Order
@@ -68,26 +51,29 @@ docs/
 - Bounded Multi-Provider Execution: validated
 - Decision/Aggregation و integration در ExecutionEngine: validated
 - Phase 7 lifecycle + multi-provider regression: **25/25 OK**
-- Backend CI baseline: **GitHub Actions run 34589824690 — success**
-- CI validation includes dependency installation, compileall and full backend unittest discovery
+- Backend CI baseline: Run `34589824690` — **success**
+- Phase 8 malformed provider result resilience: Run `34590225994` — **success**
+- Phase 8 RequestWorker → ExecutionEngine failure lifecycle: Run `34590322670` — **success**
+- Phase 8 Execution Boundary / ActionExecutor failure injection: Run `34590739621` — **success**
 
 ## Current Phase
 
 **Phase 8 — Production Hardening: In Progress**
 
-### Completed Phase 8 Slice
-**CI Baseline** — Complete.
+### Completed Phase 8 Slices
+1. CI Baseline
+2. Provider result resilience
+3. RequestWorker → ExecutionEngine failure lifecycle
+4. Execution Boundary / ActionExecutor failure injection
 
-Evidence:
-- Implementation commit: `21db3b4617ef856e56d9c544da14a7970b3f6ac5`
-- Follow-up fixes: `a11d1f29345aee5ca90c42457137a07e3834287c`, `17424828a6ae2907710a50564fd01b73a01025b5`
-- GitHub Actions Run: `34589824690`
+Latest evidence:
+- Test commit: `a3e9e2ff4595c769f75cdc5a805ecc13aa87cbfa`
+- CI Run: `34590739621`
 - Job: `backend (3.12)`
 - Result: **success**
-- Validation log: `docs/history/VALIDATION_LOG.md`
 
 ### Next Slice
-Inspect existing integration/E2E coverage and contracts, then implement a minimal deterministic failure-injection/resilience slice covering provider failure, timeout/cancellation and execution-boundary failures without duplicating existing tests.
+Inspect performance/resource-limit coverage and implement the smallest deterministic validation for resource exhaustion, bounded execution and stress behavior without duplicating existing concurrency tests.
 
 ## Documentation Governance
 
