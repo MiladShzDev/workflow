@@ -29,37 +29,53 @@ docs/
 
 وضعیت فعلی: **Phase 7 — Multi-Provider Lifecycle Hardening**.
 
-آخرین regression ثبت‌شده پیش از hardening: **14/14 OK**.
-
 ### آخرین تغییر واقعی
 
 `MultiProviderExecutor` برای timeout و cancellation سخت‌گیرانه‌تر شد:
 - `provider_timeout` اختیاری اضافه شد.
-- timeout شامل انتظار semaphore است.
+- timeout فقط روی اجرای واقعی provider اعمال می‌شود و انتظار برای semaphore خارج از timeout است.
 - timeout هر candidate را به failure همان provider تبدیل می‌کند و سایر providerها ادامه می‌دهند.
 - cancellation خارجی propagate می‌شود و همه taskهای ایجادشده cancel و await می‌شوند تا orphan task باقی نماند.
 - regression testهای timeout/cancellation و validation ورودی timeout اضافه شدند.
 
-این تغییرات در commitهای زیر ثبت شده‌اند:
-- `cd770d22ec82da78f3c184bdc6f7e80d39383429` — implementation
-- `6f669fb053b4578f67bdd374084145b4e2150102` — tests
-- `cde67aec7edc3fba45d7eede9454b43f8e2c8959` — phase documentation
-- `f2d1f09b6aa44fd819d2a2c924691af61cf8ec94` — multi-provider contract
-- `d93b65f904dfa38a6e5b8e917a5c954f82e98ba8` — project context sync
+Implementation در commit زیر ثبت شده است:
+- `aa6d8fbf654902ab45afab6625ebe8c458200184` — `fix: apply provider timeout to execution only`
 
-Validation جدید این hardening هنوز با اجرای واقعی test suite ثبت نشده است؛ بنابراین این مرحله هنوز complete محسوب نمی‌شود.
+### Validation جدید
 
-## Next Step
+Regression مستقل Multi-Provider پس از hardening با اجرای واقعی در محیط محلی کاربر موفق شد:
 
-در محیط محلی Repository اجرا شود:
-
-```bash
-cd /Users/milad/Documents/Develop/myagent/backend
-source .venv/bin/activate
+```text
 python -m unittest \
   tests/test_decision_aggregator.py \
   tests/test_multi_provider_executor.py \
   tests/test_execution_engine_multi_provider.py
+
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.080s
+
+OK
 ```
 
-پس از green شدن regression، interaction بین `ExecutionEngine` و `RequestWorker` برای timeout/cancellation و terminal-state correctness بررسی و harden می‌شود.
+بنابراین Multi-Provider regression فعلی **17/17 OK** است. مستندات contract و phase نیز با semantics واقعی timeout و این evidence همگام شده‌اند.
+
+### وضعیت فعلی
+
+- Multi-Provider execution: validated
+- Decision/Aggregation و ExecutionEngine integration: validated
+- Provider timeout/cancellation cleanup: validated با regression 17/17
+- Phase 7 هنوز کامل نشده است؛ request-level cancellation/timeout، terminal-state correctness و interaction بین `RequestWorker` و provider concurrency باید بررسی و validate شوند.
+
+## Next Step
+
+در Repository واقعی، `RequestWorker`، request state/lifecycle manager و `ExecutionEngine` بررسی شوند و سناریوهای زیر به‌صورت مستقل validate شوند:
+
+1. request cancellation هنگام اجرای providerها
+2. cancellation هنگام انتظار semaphore
+3. request-level timeout و propagation آن
+4. terminal state دقیق و deterministic (`cancelled` / `timed_out` / سایر terminal stateها)
+5. عدم باقی‌ماندن orphan task و active provider بعد از terminal شدن request
+6. جلوگیری از duplicate execution
+
+سپس regression مرتبط اجرا و در صورت سبز بودن، Phase 7 و مستندات lifecycle نهایی شوند.
