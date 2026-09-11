@@ -180,7 +180,7 @@ Validation evidence from local Desktop execution:
 Repository inspection identified a concrete contract gap in the historical detail path:
 - Backend `GET /api/v1/task/{request_id}` can return HTTP 200 with `success: false` for a missing request.
 - Desktop `TaskService.getTaskStatus()` previously converted that application-level failure into a synthetic failed task map.
-- `TaskHistoryViewer` treated any non-null detail as a successful selection, so an API-level `success: false` response could incorrectly open Task Execution Detail.
+- `TaskHistoryViewer` treated any non-null detail as a successful selection, so an API-level `success: false` response could incorrectly open Task Execution Detail instead of failing closed.
 - Returned detail identity was not explicitly checked against the requested `request_id`.
 
 Implemented:
@@ -223,7 +223,7 @@ The Desktop execution-detail presentation path now has dedicated coverage for it
 
 ### Task History Viewer Contract Coverage
 
-A concrete Desktop test-coverage gap in the existing Task History path was closed without changing production or API contracts.
+A concrete Desktop test-coverage gap in the existing Task History path was expanded without changing production or API contracts.
 
 Covered existing behavior:
 - status filter selection
@@ -232,17 +232,20 @@ Covered existing behavior:
 - empty history state
 - history HTTP failure and retry state
 - existing historical task selection behavior
+- stale initial-response protection
+- stale load-more response protection
+- duplicate load-more interaction path while pagination is in flight
 
-Test commit:
-- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination/filter/error coverage
+Test implementation commit:
+- `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
 
 Validation evidence:
-- `flutter test test/screens/task_history_viewer_test.dart` — **10/10 passed**
-- `flutter test` — **33/33 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
+- `flutter test` — **35/35 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
-No backend, Task API, lifecycle, or execution-boundary contract was changed. This closes a Desktop test-coverage gap in the existing Phase 10 history path.
+The duplicate-load-more test validates the observable UI loading boundary and single observed pagination request; it does not claim direct invocation of the private `_load` method. No backend, Task API, lifecycle, or execution-boundary contract was changed.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts.
