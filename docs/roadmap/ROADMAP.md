@@ -67,7 +67,7 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status: Slice 10.1 Complete**
+**Status: Slice 10.2 implementation complete; validation pending**
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
@@ -79,7 +79,6 @@ Connect historical tasks selected from Desktop Task History to the existing Task
 - Preserve existing task statuses: `completed`, `failed`, `cancelled`, `queued`, and `running`.
 - Do not introduce new backend lifecycle semantics.
 - If task-detail loading fails, do not claim successful selection or display false detail state.
-- Add focused Desktop widget coverage for successful identity-preserving navigation and detail lookup failure.
 
 ### Slice 10.1 Validation Evidence
 - Dedicated widget tests: **2/2 passed**
@@ -87,11 +86,30 @@ Connect historical tasks selected from Desktop Task History to the existing Task
 - Full Desktop test suite: **17/17 passed**
 - `git diff --check`: **passed**
 
-Implementation/test commits:
-- `0b084ba` — connect task history selection to execution detail
-- `1af7a73` — preserve task history detail navigation contract
-- `1af6603` — open historical task details from execution viewer
-- `26eddff` — validate task history detail navigation
+### Slice 10.2 — First-Class Desktop Task History Navigation
+**Status: Implementation complete; validation pending**
+
+Evidence-backed requirement:
+- The main Desktop shell only renders `TaskExecutionViewer` after an execution has already been selected.
+- Task History was therefore reachable from the Execution Viewer but had no first-class entry point from the shell before an execution existed.
+- The existing `TaskHistoryViewer` already supports route-style navigation by returning the exact loaded task detail when no callback is supplied.
+
+Implemented:
+- Dedicated Task History navigation control exposed by the Desktop shell runtime.
+- Reuse of the existing `TaskHistoryViewer` and `GET /api/v1/task/{request_id}` contract.
+- Selected historical detail opens in the existing `TaskExecutionViewer`.
+- Existing fail-closed detail lookup behavior preserved.
+- Focused route-style navigation coverage added.
+
+Implementation commits:
+- `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell
+- `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
+
+Validation pending:
+- `flutter analyze`
+- focused Task History widget tests
+- full Desktop Flutter test suite
+- `git diff --check`
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
