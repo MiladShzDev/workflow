@@ -47,11 +47,25 @@ class TaskService {
         return null;
       }
 
-      final queued = jsonDecode(response.body) as Map<String, dynamic>;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        debugPrint('TASK ERROR: Invalid response payload');
+        return null;
+      }
+
+      final queued = decoded;
       debugPrint('TASK QUEUED: $queued');
+
+      // A rejected task must never enter the polling lifecycle. The backend
+      // contract uses success=false for queue rejection/validation failures.
+      if (queued['success'] != true) {
+        debugPrint('TASK REJECTED: ${queued['message'] ?? 'Unknown error'}');
+        return queued;
+      }
 
       final requestId = queued['id']?.toString();
       if (requestId == null || requestId.isEmpty) {
+        debugPrint('TASK ERROR: Accepted task has no request id');
         return queued;
       }
 
@@ -79,7 +93,13 @@ class TaskService {
         return null;
       }
 
-      return jsonDecode(response.body) as Map<String, dynamic>;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        debugPrint('TASK QUEUE ERROR: Invalid response payload');
+        return null;
+      }
+
+      return decoded;
     } catch (error) {
       debugPrint('TASK QUEUE REQUEST ERROR: $error');
       return null;
@@ -153,8 +173,20 @@ class TaskService {
         return null;
       }
 
-      final payload = jsonDecode(response.body) as Map<String, dynamic>;
-      final request = payload['request'];
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+
+      if (decoded['success'] != true) {
+        return {
+          'id': requestId,
+          'status': 'failed',
+          'message': decoded['message']?.toString() ?? 'Task status request failed',
+        };
+      }
+
+      final request = decoded['request'];
       if (request is! Map<String, dynamic>) {
         return null;
       }
