@@ -25,17 +25,25 @@ async def create_task(
 ):
     task = payload.get("task", "")
     provider_name = payload.get("provider_name")
+    provider_names = payload.get("provider_names")
+
+    if provider_names is not None and not isinstance(provider_names, list):
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "message": "provider_names must be a list",
+        }
 
     return await runner.run(
         task,
         provider_name=provider_name,
+        provider_names=provider_names,
     )
 
 
 @router.get("/task/{request_id}")
 async def get_task_status(request_id: str):
     result = runner.get_status(request_id)
-
     if result is None:
         return {
             "success": False,
@@ -53,7 +61,6 @@ async def get_task_status(request_id: str):
 @router.post("/task/{request_id}/cancel")
 async def cancel_task(request_id: str):
     result = runner.get_status(request_id)
-
     if result is None:
         return {
             "success": False,
@@ -71,7 +78,6 @@ async def cancel_task(request_id: str):
 
     cancelled = runner.cancel(request_id)
     updated = runner.get_status(request_id)
-
     return {
         "success": cancelled,
         "request": updated,
