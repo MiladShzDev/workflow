@@ -23,26 +23,33 @@ Ran 25 tests in 0.398s
 OK
 ```
 
-### Current Slice — CI Baseline
-- GitHub Actions backend workflow added at `.github/workflows/backend-ci.yml`.
-- Workflow runs on push to `main` and pull requests.
-- Python 3.12 environment is used.
-- Backend dependencies are installed from `backend/requirements.txt`.
-- Python sources under `agent`, `api`, `core` and `main.py` are compiled with `compileall`.
-- Backend unit tests are executed through `unittest discover`.
+### Completed Slice — CI Baseline
+- GitHub Actions backend workflow: `.github/workflows/backend-ci.yml`
+- Trigger: push to `main` and pull request
+- Python: 3.12
+- Dependency source: `backend/requirements.txt`
+- Backend compilation: `compileall`
+- Backend tests: `unittest discover`
 
-### Validation Status
-Implementation commit:
-- `21db3b4617ef856e56d9c544da14a7970b3f6ac5` — `ci: add backend GitHub Actions validation`
+### Validation Evidence
+- Implementation: `21db3b4617ef856e56d9c544da14a7970b3f6ac5`
+- Fix: `a11d1f29345aee5ca90c42457137a07e3834287c` — serialize semantic context safely
+- Fix: `17424828a6ae2907710a50564fd01b73a01025b5` — fix execution flow mock action contract
+- GitHub Actions Run: `34589824690`
+- Job: `backend (3.12)`
+- Result: **success**
 
-At the time of documentation update, GitHub reported no workflow run yet for this commit. Therefore the CI slice is **not yet marked validated**.
+Successful CI stages included dependency installation, backend compilation and full backend unit-test discovery. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 
-### Exit Criteria for Current Slice
-- [ ] GitHub Actions workflow run exists for the implementation commit.
-- [ ] Dependency installation succeeds.
-- [ ] Backend compilation succeeds.
-- [ ] Full backend unit-test discovery succeeds.
-- [ ] CI evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+### Exit Criteria
+- [x] GitHub Actions workflow run exists.
+- [x] Dependency installation succeeds.
+- [x] Backend compilation succeeds.
+- [x] Full backend unit-test discovery succeeds.
+- [x] CI evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 
-### Next Step
-Wait for/inspect the GitHub Actions run for the CI commit. If green, close the CI slice and proceed to the next Phase 8 slice: broader integration/E2E and failure-injection coverage.
+### Current Status
+**CI Baseline slice: Complete.**
+
+### Next Step — Phase 8 Slice 2
+Inspect existing integration/E2E tests and contracts, then define a minimal broader integration/failure-injection slice. Priority is deterministic resilience coverage for provider failure, timeout/cancellation and execution-boundary failures without duplicating existing regression tests.
