@@ -314,7 +314,15 @@ class AgentSidebar extends StatelessWidget {
         const SizedBox(height: 20),
         const SidebarSectionTitle(title: 'RECENT'),
         if (tasks.isEmpty) const Padding(padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10), child: Text('No tasks yet', style: TextStyle(color: Colors.white38, fontSize: 12))),
-        ...tasks.reversed.take(10).map((task) { final title = task['task'] as String? ?? 'Untitled task'; return SidebarItem(icon: Icons.chat_bubble_outline_rounded, title: title, onTap: () => onSelectTask(task['id']?.toString() ?? '')); }),
+        ...tasks.reversed.take(10).map((task) {
+          final title = task['task'] as String? ?? 'Untitled task';
+          final requestId = task['id']?.toString();
+          return SidebarItem(
+            icon: Icons.chat_bubble_outline_rounded,
+            title: title,
+            onTap: requestId == null || requestId.isEmpty ? () {} : () => onSelectTask(requestId),
+          );
+        }),
       ])),
       Container(margin: const EdgeInsets.all(14), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: border)), child: const Row(children: [Icon(Icons.smart_toy_outlined, size: 20, color: Colors.white70), SizedBox(width: 10), Expanded(child: Text('Agent', style: TextStyle(fontWeight: FontWeight.w600))), SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.green)))])),
     ]),
@@ -335,7 +343,10 @@ class SidebarItem extends StatelessWidget {
   final VoidCallback onTap;
   const SidebarItem({super.key, required this.icon, required this.title, this.selected = false, required this.onTap});
   @override
-  Widget build(BuildContext context) => ListTile(dense: true, selected: selected, onTap: onTap, leading: Icon(icon, size: 18, color: Colors.white54), title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white70)));
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: ListTile(dense: true, selected: selected, onTap: onTap, leading: Icon(icon, size: 18, color: Colors.white54), title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white70))),
+  );
 }
 
 class TopBar extends StatelessWidget {
