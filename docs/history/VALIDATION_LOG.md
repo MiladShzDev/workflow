@@ -4,6 +4,32 @@
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
 
+### Task History Viewer Contract Coverage — Final Validation
+
+Validation target:
+
+`TaskHistoryViewer` production contracts for status filtering, pagination, refresh, empty state, error/retry handling, and historical task selection.
+
+Validated behavior:
+- Status filters render and can be selected.
+- Paginated history loads the next page using the next offset and appends the returned tasks.
+- Refresh reloads history from the initial offset.
+- Empty history renders the empty state.
+- HTTP history failure renders the actual fail-closed error returned by `TaskService`.
+- Retry remains available after history loading failure.
+- Historical task selection preserves the exact task/request identity and uses the existing detail lookup contract.
+
+Desktop validation performed locally:
+- `flutter test test/screens/task_history_viewer_test.dart` — **10/10 tests passed**
+- `flutter test` — **33/33 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+Test implementation commit:
+- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination/filter/error coverage
+
+No backend or Task API contract change was introduced. This validation closes a Desktop test-coverage gap in the existing Phase 10 Task History path.
+
 ### Task Execution Viewer Coverage — Final Validation
 
 Validation target:
@@ -154,7 +180,7 @@ Local Desktop validation after the Slice 9.4 backend changes:
 
 ### Slice 9.1 — Task API Contract Hardening
 
-- Implementation commit: `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9`
+- Implementation commit: `4a8706a6759d5f0fcc2403d5b8d5ac3636fe69ef9`
 - Test commit: `842744ffbd68495349f89c16562601b80540a36b`
 - Local Desktop validation: `flutter analyze` passed; `flutter test` passed **6/6**.
 
