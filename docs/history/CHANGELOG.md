@@ -14,6 +14,16 @@
 - `522e48ac29985c1a5a3db98af8e58296edf68b22` — close Slice 10.2 in roadmap
 - `446aeaa635c454ec58a9588f0371d3884455e21a` — record Slice 10.2 validation evidence
 - `520420aef46fac6f83c4e3c5a69428ab721cb669` — sync canonical project context after Slice 10.2 validation
+- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
+- `f256aa06008b699285029ac51e5b1649314daf2f` — make MetricsService HTTP client injectable for deterministic tests
+- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed application-level failure behavior
+- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested metrics response contract
+- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
+- `9eb0dd448ce6e5549e4476d09715582ca4466318` — sync canonical context with Task Execution Viewer validation evidence
+- `d84026ee4ddb8a80f2ac21cec9cae02f1550acde` — correct canonical context regression test reference
+- `1d2db7a8c9db894bd0a2ab559654fbadab9e1523` — sync project context with final Task Execution Viewer validation
+- `49a54ea365a3008751e4e3c2c49b4916a100ee00` — record Task Execution Viewer validation in current phase roadmap
+- `f25e6f758bd79c8f28ea35c2966d2b1f0466933d` — record final Task Execution Viewer validation evidence
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 - `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9` — inject HTTP client into `TaskService` for deterministic contract tests
@@ -65,7 +75,7 @@
 - `66b787e9c5c8d27fee25718045a3c62d1a120f65` — cancellation UI
 
 ## Provider / Security
-- `3cd3387cba2229ad83a5458ae7468b8b8d1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
+- `3cd3387cba2229ad83a5458ae7468b8b8d1b8b1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
 - `e717b9ed28414ca62b1f0f68b2be6c824120916c`, `941a7de16d87a130062b917c8c103f481d7746e1`, `4cdc51fcf5ce706eec59567215a8dc3fabea0b05` — command security
 - `b0daab38c81c8deaf052c0d56cf491f49e5f61a6`, `f5f119375723fff827a1fb9d48f2192f9641099a`, `f5d2e805e138a3101d37f068b1db512a5aba9560` — provider integration
 
