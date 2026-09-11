@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** Slice 10.2 complete and validated; shell navigation separation refactor validated; next requirement inspection pending
+**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; next requirement inspection pending
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -54,6 +54,28 @@ Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
 - `flutter test` — **18/18 passed**
 
+### Navigation Integration Validation
+**Status:** Complete and validated
+
+Validated chain:
+
+`History button → TaskHistoryViewer → GET /api/v1/task/{request_id} → exact historical detail → TaskExecutionViewer`
+
+Coverage:
+- Shell History entry point is exercised through the stable `task-history-button` key.
+- Historical selection resolves the exact persisted `request_id`.
+- Detail lookup uses the exact `/api/v1/task/{request_id}` endpoint.
+- Successful detail is propagated to the execution-detail presentation path.
+- Failed detail lookup remains fail-closed and does not claim successful selection.
+
+No backend or Task API contract change was introduced by this validation.
+
+Validation evidence from local Desktop execution:
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
 ### Shell Navigation Separation Refactor
 **Status:** Complete and validated
 
@@ -66,7 +88,7 @@ Purpose:
 Implementation commits:
 - `12608ff9c645b2eebd5c7a296d0549c2a2d57eea` — introduce `AgentShellNavigation`.
 - `eee78076d4c5c353cea32c260169ad317808ec58` — add stable Task History navigation test key.
-- `d930fa0161cf1578c9e814e51287939348551641` — simplify `ProviderRuntime` to provider/WebView runtime composition.
+- `d930fa0161cf1578c9e814e51287939348551641d` — simplify `ProviderRuntime` to provider/WebView runtime composition.
 - `33cfbd348f98569f4013e5557f1771751c71359b` — integrate `AgentShellNavigation` at the Desktop shell entry point.
 - `34fab10a43b39247014cb65e2231bb4af297be08` — add shell navigation widget coverage.
 - `9db943d97344f299495ccd3bb5b4c432ce07cd8a` — restore missing `SidebarSectionTitle` / `SidebarItem` definitions exposed by the refactor.
@@ -76,7 +98,7 @@ Implementation commits:
 Validation evidence:
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
-- `agent_shell_navigation_test.dart` — **1/1 passed**.
+- `agent_shell_navigation_test.dart` — **1/1 passed** at the refactor stage.
 - `task_history_viewer_test.dart` — **3/3 passed**.
 - Full Desktop Flutter suite — **19/19 passed**.
 
