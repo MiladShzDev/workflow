@@ -34,7 +34,9 @@ Selection بر اساس `majority_support_then_input_order` است. Tie بر ا�
 ## ADR-006 — RequestWorker Lifecycle Ownership
 **Status:** Accepted
 
-RequestWorker کنترل concurrency، cancellation و timeout execution را بر عهده دارد و terminal lifecycle باید consistent باقی بماند.
+RequestWorker کنترل concurrency، cancellation و timeout execution را بر عهده دارد و terminal lifecycle باید consistent باقی بماند. تعداد taskهای queued/running نیز باید bounded باشد؛ این سقف با `max_pending_requests` و تنظیم `MYAGENT_MAX_PENDING_REQUESTS` اعمال می‌شود.
+
+**Rationale:** محدود کردن execution concurrency به‌تنهایی از رشد نامحدود backlog و مصرف منابع حافظه جلوگیری نمی‌کند.
 
 ## ADR-007 — Fail-Closed at Execution Boundaries
 **Status:** Accepted
