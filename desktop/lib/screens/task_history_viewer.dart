@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import '../services/task_service.dart';
 
 class TaskHistoryViewer extends StatefulWidget {
-  const TaskHistoryViewer({super.key});
+  final ValueChanged<Map<String, dynamic>>? onSelectTask;
+
+  const TaskHistoryViewer({
+    super.key,
+    this.onSelectTask,
+  });
 
   @override
   State<TaskHistoryViewer> createState() => _TaskHistoryViewerState();
@@ -80,6 +85,29 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
       selectedStatus = status;
     });
     _load(reset: true);
+  }
+
+  Future<void> _openTask(Map<String, dynamic> task) async {
+    final requestId = task['id']?.toString();
+    if (requestId == null || requestId.isEmpty) {
+      return;
+    }
+
+    final detail = await TaskService.getTaskStatus(requestId);
+    if (!mounted) return;
+
+    if (detail == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to load task details')),
+      );
+      return;
+    }
+
+    widget.onSelectTask?.call(detail);
+
+    if (widget.onSelectTask == null && mounted) {
+      Navigator.pop(context, detail);
+    }
   }
 
   String _status(Map<String, dynamic> task) =>
@@ -226,6 +254,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
                           return Card(
                             color: const Color(0xff18181B),
                             child: ListTile(
+                              onTap: () => _openTask(task),
                               leading: Icon(
                                 _statusIcon(status),
                                 color: _statusColor(status),
