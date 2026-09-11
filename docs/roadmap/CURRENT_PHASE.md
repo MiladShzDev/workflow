@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated
+**Status:** WorkspaceService / Workspace Explorer contract hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -13,7 +13,32 @@ Validation evidence:
 - Local Desktop — `flutter test` passed **16/16**
 
 ### Phase 10 Objective
-Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving existing request identity, Task API contracts, lifecycle semantics, and fail-closed behavior.
+Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving existing request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### WorkspaceService / Workspace Explorer Contract Hardening
+**Status:** Complete and validated
+
+Repository inspection found a concrete Desktop/backend contract mismatch:
+- Backend `GET /api/v1/workspace/scan` returns workspace entries under `files`.
+- Desktop `WorkspaceService.scanWorkspace()` previously read `entries`, so a valid backend response could be interpreted as an empty workspace.
+- `readFile()` also accepted `content` through unsafe casts instead of rejecting malformed response types.
+
+Implemented:
+- `WorkspaceService.scanWorkspace()` now consumes the actual backend `files` field.
+- Malformed/non-map scan payloads and non-list `files` payloads fail closed to `[]`.
+- `readFile()` rejects malformed payloads and non-string `content`.
+- `WorkspaceService` now supports an injectable HTTP client for deterministic tests, following the existing Desktop service test pattern.
+- No backend API contract was changed.
+
+Implementation/test commits:
+- `854efd514fa8b0e2f9085fb953dc90c1a621082b` — align WorkspaceService with the backend `files` contract and harden parsing.
+- `83615b7d4d9f7f2da182d53bfeff5fff985cfce9` — add focused WorkspaceService contract tests.
+
+Validation evidence:
+- `flutter test test/services/workspace_service_test.dart` — **3/3 passed**
+- `flutter test` — **38/38 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 **Status:** Complete
@@ -118,14 +143,14 @@ Evidence-backed coverage:
 
 Implementation/test commits:
 - `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
-- `f256aa06008b699285029ac51e5b1649314daf2f` — make MetricsService HTTP client injectable
+- `f256aa06008b699285029ac51e5b1649314daf2f2` — make MetricsService HTTP client injectable
 - `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed contract
 - `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with existing response contract
 - `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
 - `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
 
 Validation evidence from local Desktop execution:
-- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 tests passed**
+- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**
 - `flutter test` — **28/28 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
@@ -191,7 +216,8 @@ Validation evidence:
 - Do not report task-detail loading as successful when the detail request fails.
 - Keep the canonical execution boundary unchanged.
 - Keep provider/WebView runtime composition separate from shell-level Task navigation.
+- Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - A slice/refactor is complete only with reproducible validation evidence.
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop shell, Task History, Task Execution Detail, navigation entry points, related contracts, and tests. Do not invent a Slice 10.3 from assumptions.
+Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer and its consumers, Task History, Task Execution Detail, navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
