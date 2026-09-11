@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; detail failure-semantics hardening implemented and awaiting local validation
+**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; Detail Failure-Semantics Hardening complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -77,7 +77,7 @@ Validation evidence from local Desktop execution:
 - `git diff --check` — **passed**
 
 ### Detail Failure-Semantics Hardening
-**Status:** Implemented; local validation pending
+**Status:** Complete and validated
 
 Repository inspection found a concrete contract gap in the historical detail path:
 - Backend `GET /api/v1/task/{request_id}` returns HTTP 200 with `success: false` when the request does not exist.
@@ -102,7 +102,11 @@ Focused regression coverage:
 Test commit:
 - `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — harden historical detail failure handling
 
-Validation is intentionally not marked complete until the local Desktop test suite, `flutter analyze`, and `git diff --check` are run against these commits.
+Validation evidence:
+- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
 
 ### Shell Navigation Separation Refactor
 **Status:** Complete and validated
@@ -140,10 +144,4 @@ Validation evidence:
 - A slice/refactor is complete only with reproducible validation evidence.
 
 ### Current Next Action
-Run local validation against the detail failure-semantics hardening:
-1. `flutter test test/screens/task_history_viewer_test.dart`
-2. `flutter test test/screens/agent_shell_navigation_test.dart`
-3. `flutter analyze`
-4. `git diff --check`
-
-If those pass, sync the resulting evidence and then resume repository inspection for the next concrete Phase 10 requirement. Do not invent a Slice 10.3 from assumptions.
+Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop shell, Task History, Task Execution Detail, navigation entry points, related contracts, and tests. Do not invent a Slice 10.3 from assumptions.
