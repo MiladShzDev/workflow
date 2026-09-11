@@ -39,6 +39,7 @@ docs/
 - Multi-Provider bounded است و Action فقط یک‌بار و فقط از winner اجرا می‌شود.
 - cancellation، timeout و concurrency بخشی از lifecycle contract هستند.
 - تعداد taskهای queued/running در RequestWorker نیز bounded است.
+- API نباید rejection یا failure را به‌صورت false success گزارش کند.
 - هیچ checkbox بدون evidence واقعی تکمیل محسوب نمی‌شود.
 
 ## Current State
@@ -58,10 +59,11 @@ docs/
 - Phase 8 Execution Boundary / ActionExecutor failure injection: Run `34590739621` — **success**
 - Phase 8 Provider Action Validation E2E: Run `34591178061` — **success**
 - Phase 8 Request pending-task resource limit: Run `34591506827` — **success**
+- Phase 8 Task API queue-saturation hardening: Run `34592053483` — **success**
 
 ## Current Phase
 
-**Phase 8 — Production Hardening: In Progress**
+**Phase 8 — Production Hardening: Release-readiness validated; documentation closure in progress**
 
 ### Completed Phase 8 Slices
 1. CI Baseline
@@ -70,16 +72,16 @@ docs/
 4. Execution Boundary / ActionExecutor failure injection
 5. Provider Action Validation E2E
 6. Request pending-task resource limit
+7. Task API queue-saturation behavior and response truthfulness
 
-Latest evidence:
-- Implementation commit: `73cf42e4125500429bc8b56955a981a86bfc0b89`
-- Test commit: `a71730b6f78e303b187e1479655eaef8efbe45c6`
-- CI Run: `34591506827`
+Latest API hardening evidence:
+- Test commit: `04bd4c94a16d735c15ccff673af4b265cd424256`
+- Fix commit: `719198b4d7faa831d5626e792cf9873ac84c8ed2`
+- CI Run: `34592053483`
 - Job: `backend (3.12)`
 - Result: **success**
 
-### Next Slice
-Release-readiness hardening: inspect API behavior under queue saturation, configuration/documentation consistency, and final integration validation without duplicating existing concurrency coverage.
+The API contract now exposes queue rejection as `success: false`, `status: failed`, with a coherent failed request state; the full backend CI suite validates compilation and unit-test discovery.
 
 ## Documentation Governance
 
