@@ -23,7 +23,8 @@ docs/
 │   ├── ACTION_PROTOCOL.md
 │   ├── PROVIDER_CONTRACT.md
 │   ├── REQUEST_LIFECYCLE.md
-│   └── MULTI_PROVIDER_CONTRACT.md
+│   ├── MULTI_PROVIDER_CONTRACT.md
+│   └── ...
 ├── roadmap/
 │   ├── ROADMAP.md
 │   ├── CURRENT_PHASE.md
@@ -61,12 +62,13 @@ docs/
 - Secure Workspace/FileSystem و Action execution pipeline: validated
 - Semantic/Action pipeline و Provider Web architecture: validated
 - Request persistence/lifecycle/worker: validated
-- cancellation/concurrency/timeout/metrics/history: validated
+- cancellation/concurrency/timeout/metrics/history: validated در lifecycle موجود؛ hardening چند-provider در Phase 7 در حال تکمیل است
 - Provider response validation و command security: validated
 - Real Provider Web → Flutter → FastAPI → Agent Core → Local Agent → Workspace E2E: validated
 - Bounded Multi-Provider Execution: validated
 - Decision/Aggregation و integration در ExecutionEngine: validated
-- آخرین regression مستقل Multi-Provider: **14/14 OK**
+- آخرین regression مستقل Multi-Provider پیش از Phase 7 hardening: **14/14 OK**
+- Phase 7 implementation: `MultiProviderExecutor` timeout/cancellation cleanup اضافه شده؛ validation جدید هنوز pending است.
 
 ## Current Phase
 
