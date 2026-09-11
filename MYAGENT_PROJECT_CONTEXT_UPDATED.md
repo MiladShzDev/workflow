@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 Complete and Navigation Integration Validation Complete; Detail Failure-Semantics Hardening Complete and Validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 Complete and Navigation Integration Validation Complete; Detail Failure-Semantics Hardening and Task Execution Viewer Coverage Complete and Validated**
 
 ### Phase 7 Final Status
 
@@ -113,7 +113,7 @@ The first identity-test CI attempt exposed an invalid test assumption (`created 
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening complete and validated.
+**Status:** Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening and Task Execution Viewer Coverage complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior.
 
@@ -194,13 +194,36 @@ Implementation commit:
 - `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — keep task detail lookup fail-closed.
 
 Regression test commit:
-- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — cover HTTP failure, application-level failure, and request-identity mismatch.
+- `008e6d98a13b581b2654c5e8424fc5e8424fc5e233c90dfb` — cover HTTP failure, application-level failure, and request-identity mismatch.
 
 Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**.
 - `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
+
+### Task Execution Viewer Coverage
+
+A dedicated widget test suite was added for the existing Task Execution Detail presentation path. The tests cover:
+- Rendering selected execution title, terminal status and action list.
+- Rendering successful request metrics using the existing `MetricsService` response contract.
+- Fail-closed metrics behavior (`Metrics unavailable`) on HTTP failure.
+- Empty action state (`No actions`).
+
+Implementation/test commits:
+- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage.
+- `f256aa06008b699285029ac51e5b1649314daf2f` — make `MetricsService` HTTP client injectable for deterministic tests.
+- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with the fail-closed application-level failure contract.
+- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested `metrics` response contract.
+- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context.
+
+Validation evidence:
+- `flutter test test/screens/task_execution_viewer_test.dart` — **2/2 passed**.
+- `flutter test` — **27/27 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
+
+The full Desktop suite therefore passes after adding dedicated Task Execution Viewer coverage; no backend or Task API contract change was introduced.
 
 ### Current Next Action
 
