@@ -31,6 +31,10 @@ class ExecutionEngine:
         self.context = context
         self.context_tracker = ContextTracker(context)
 
+    async def cancel(self, request_id: str) -> bool:
+        """Propagate cancellation to the active desktop provider bridge request."""
+        return await self.bridge.cancel(request_id)
+
     async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None) -> dict:
         context = self.context
         self.context_tracker.task_started(task)
