@@ -5,8 +5,9 @@ from agent.execution.multi_provider_executor import MultiProviderExecutor
 
 
 class FakeBridge:
-    def __init__(self, failures=None, delay=0.01):
+    def __init__(self, failures=None, invalid_results=None, delay=0.01):
         self.failures = set(failures or [])
+        self.invalid_results = set(invalid_results or [])
         self.delay = delay
         self.active = 0
         self.max_active = 0
@@ -21,6 +22,8 @@ class FakeBridge:
             await asyncio.sleep(self.delay)
             if provider in self.failures:
                 raise RuntimeError(f"{provider} failed")
+            if provider in self.invalid_results:
+                return ["invalid", provider]
             return {
                 "success": True,
                 "provider": provider,
@@ -69,6 +72,28 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(by_provider["a"]["success"])
         self.assertFalse(by_provider["b"]["success"])
         self.assertIn("b failed", by_provider["b"]["reason"])
+        self.assertTrue(by_provider["c"]["success"])
+
+    async def test_invalid_provider_result_isolated_from_other_results(self):
+        bridge = FakeBridge(invalid_results={"b"})
+        executor = MultiProviderExecutor(bridge, max_concurrency=2)
+
+        result = await executor.execute(
+            ["a", "b", "c"],
+            "prompt",
+            "request-invalid-result",
+        )
+
+        self.assertTrue(result["success"])
+        by_provider = {
+            item["provider"]: item
+            for item in result["results"]
+        }
+        self.assertTrue(by_provider["a"]["success"])
+        self.assertFalse(by_provider["b"]["success"])
+        self.assertEqual(by_provider["b"]["reason"], "Invalid provider result")
+        self.assertEqual(by_provider["b"]["request_id"], "request-invalid-result")
+        self.assertEqual(by_provider["b"]["actions"], [])
         self.assertTrue(by_provider["c"]["success"])
 
     async def test_empty_provider_list_fails_closed(self):
