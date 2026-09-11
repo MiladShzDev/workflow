@@ -109,6 +109,7 @@ class RequestWorker:
                 return result
 
         except asyncio.TimeoutError:
+            self._schedule_engine_cancel(request_id)
             state = request_manager.get(request_id)
             if state is not None and state.get("status") == "cancelled":
                 return state.get("response") or {"success": False, "status": "cancelled", "reason": "Request cancelled"}
@@ -122,6 +123,7 @@ class RequestWorker:
             return result
 
         except asyncio.CancelledError:
+            self._schedule_engine_cancel(request_id)
             request_manager.cancel(request_id, "Request cancelled")
             raise
 
@@ -184,10 +186,28 @@ class RequestWorker:
             return False
         if not request_manager.cancel(request_id):
             return False
+        self._schedule_engine_cancel(request_id)
         task = self._tasks.get(request_id)
         if task is not None and not task.done():
             task.cancel()
         return True
+
+    def _schedule_engine_cancel(self, request_id: str):
+        cancel = getattr(self.engine, "cancel", None)
+        if cancel is None:
+            return
+        try:
+            cancellation = cancel(request_id)
+            if asyncio.iscoroutine(cancellation):
+                task = asyncio.create_task(cancellation)
+                task.add_done_callback(self._consume_background_result)
+        except Exception:
+            return
+
+    @staticmethod
+    def _consume_background_result(task: asyncio.Task):
+        if not task.cancelled():
+            task.exception()
 
     def _cleanup_task(self, request_id: str, task: asyncio.Task):
         current = self._tasks.get(request_id)
