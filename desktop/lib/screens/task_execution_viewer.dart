@@ -19,11 +19,13 @@ class TaskExecutionViewer extends StatefulWidget {
 
 class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
   Map<String, dynamic>? metrics;
+  Map<String, dynamic>? selectedExecution;
   bool loadingMetrics = true;
 
   @override
   void initState() {
     super.initState();
+    selectedExecution = widget.execution ?? widget.task;
     loadMetrics();
   }
 
@@ -38,11 +40,28 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     });
   }
 
+  Future<void> openHistory() async {
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const TaskHistoryViewer(),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    setState(() {
+      selectedExecution = result;
+    });
+  }
+
   String metric(String key) => metrics?[key]?.toString() ?? '—';
 
   @override
   Widget build(BuildContext context) {
-    if (widget.task == null && widget.execution == null) {
+    final source = selectedExecution;
+
+    if (source == null) {
       return const Center(
         child: Text(
           'No task selected',
@@ -51,7 +70,6 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
       );
     }
 
-    final source = widget.task ?? widget.execution ?? <String, dynamic>{};
     final actions = source['actions'];
     final title = source['task']?.toString() ?? 'Untitled task';
     final status = source['status']?.toString() ?? 'unknown';
@@ -75,14 +93,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
                 ),
               ),
               IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const TaskHistoryViewer(),
-                    ),
-                  );
-                },
+                onPressed: openHistory,
                 icon: const Icon(Icons.history_rounded),
                 tooltip: 'Task history',
               ),
