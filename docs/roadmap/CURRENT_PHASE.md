@@ -13,6 +13,7 @@ Phase 7 — Multi-Provider Lifecycle Hardening completed successfully.
 4. **Execution Boundary / ActionExecutor Failure Injection** — action execution exceptions are propagated to the lifecycle boundary; duplicate/following action execution is prevented.
 5. **Provider Action Validation E2E** — provider-originated actions cross the canonical validation/execution boundary and path traversal is rejected.
 6. **Request Pending-Task Resource Limit** — RequestWorker now bounds the number of queued/running asyncio tasks with configurable `max_pending_requests`.
+7. **Task API Queue Saturation** — API behavior when `RequestWorker.submit()` rejects a request is validated end-to-end; queue rejection is exposed as an explicit failed task response rather than a false success.
 
 ### Validation Evidence
 - CI baseline Run `34589824690` — `backend (3.12)` — **success**
@@ -22,8 +23,8 @@ Phase 7 — Multi-Provider Lifecycle Hardening completed successfully.
 - Provider Action Validation E2E commit `b51a0c3657b440eb2656fd78f6f0287cbba17133` — CI Run `34591178061` — `backend (3.12)` — **success**
 - Request pending-task resource-limit implementation commit `73cf42e4125500429bc8b56955a981a86bfc0b89` — CI Run `34591488580` — `backend (3.12)` — **success**
 - Request pending-task resource-limit test commit `a71730b6f78e303b187e1479655eaef8efbe45c6` — CI Run `34591506827` — `backend (3.12)` — **success**
-
-The latest CI run validated dependency installation, backend compilation and full backend unit-test discovery.
+- Task API queue-saturation test commit `04bd4c94a16d735c15ccff673af4b265cd424256` — initial CI Run `34592019190` — **failed as expected** because the API response did not expose `success: false`.
+- Task API queue-saturation fix commit `719198b4d7faa831d5626e792cf9873ac84c8ed2` — CI Run `34592053483` — `backend (3.12)` — **success**.
 
 ### Exit Criteria
 - [x] GitHub Actions workflow run exists.
@@ -31,9 +32,12 @@ The latest CI run validated dependency installation, backend compilation and ful
 - [x] Backend compilation succeeds.
 - [x] Full backend unit-test discovery succeeds.
 - [x] CI evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+- [x] API queue saturation does not produce a false-success task response.
+- [x] Request state remains terminal and coherent when queue submission is rejected.
+- [x] Configuration for request timeout, concurrent requests, and pending requests is explicit and validated at the RequestWorker boundary.
 
 ### Current Status
-**Phase 8 performance/resource hardening: pending-request resource exhaustion is now bounded and validated.**
+**Phase 8 release-readiness hardening is validated through the API queue-saturation boundary and the full backend CI suite.**
 
 ### Next Step
-Inspect remaining release-readiness gaps, especially API-level behavior under queue saturation, configuration/documentation consistency, and final integration validation. Do not add duplicate concurrency tests.
+Perform the final documentation synchronization and release-readiness closure for Phase 8. Do not add duplicate concurrency tests unless a new evidence-backed gap is identified.
