@@ -4,6 +4,40 @@
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 
+### Slice 9.3 — Bridge Lifecycle Hardening
+
+- Lifecycle implementation commit: `faff53f2f07a1f6ec9dba5c36a790884aa72235b`
+- Cancellation endpoint commit: `a906c9674facaa6231305d54a3404a47f935d4fe`
+- Cancellation contract test commit: `6173051ee0213688fa13c2e728773cb71db44fd8`
+- Validation environment: local Flutter Desktop
+- Commands executed:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+flutter test
+```
+
+- `flutter analyze` result: `No issues found!`
+- `flutter test` result: `00:00 +15: All tests passed!`
+- Tests: **16/16 passed**
+
+Contracts validated by the Slice 9.3 implementation/tests:
+- Active bridge requests are tracked by `request_id` and cleaned up after completion/failure/cancellation.
+- Cancellation is represented explicitly and stops response polling.
+- JavaScript execution timeout is bounded at 10 seconds and produces `javascript_timeout`.
+- Response observation timeout is bounded at 60 seconds and produces `response_timeout`.
+- Provider controller replacement/unregister is detected and produces `provider_disconnected`.
+- `POST /cancel` validates its payload and returns `request_not_active` when the request is not active.
+- Lifecycle failure paths do not produce false success.
+
+### Slice 9.2 — Bridge Input / Contract Hardening
+
+- Implementation commits: `134cea882f26fb9769418b391d9f216d1a0ef5e9`, `dc96bff40cc907807e56df31072a257ae4ca212f`, `42ad6cd040870827ea5143eda45d288de31386cc`, `7354d40b366616899866257a3a17de08289eed6e`
+- Validation environment: local Flutter Desktop
+- Contracts validated: malformed JSON/object, missing/blank request ID, unknown provider application failure, invalid provider response query.
+- Local `flutter analyze` passed and the bridge contract tests passed before Slice 9.3 lifecycle additions.
+
 ### Slice 9.1 — Task API Contract Hardening
 
 - Implementation commit: `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9`
@@ -30,7 +64,7 @@ Contracts validated:
 - Malformed status payload does not produce a false completion state.
 - `TaskService` HTTP access is injectable for deterministic contract tests while production behavior remains unchanged.
 
-### Phase 8 — Production Hardening
+## Phase 8 — Production Hardening
 
 ### CI Baseline
 - Run ID: `34589824690`
