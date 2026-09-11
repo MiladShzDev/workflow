@@ -42,18 +42,22 @@ Backend CI، failure-injection/resilience validation، resource limits و truthf
 - Task API queue-saturation hardening Run `34592053483` — success
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
-**Status: Planning / Contract Validation**
+**Status: Complete**
 
 ### Phase 9 Objective
 Validate and harden the production boundary between the Flutter Desktop client, WebView/Provider bridge, FastAPI Task API, and backend request lifecycle without duplicating backend hardening already completed in Phase 8.
 
-### Phase 9 First Slice — Contract Inventory & Request Lifecycle E2E
-- Inspect the actual Desktop ↔ Bridge ↔ FastAPI request/response contracts.
-- Verify request identity is preserved across submit, status, completion, failure, cancellation, and timeout paths.
-- Validate truthful propagation of backend success/failure states into Desktop state handling.
-- Validate disconnect, malformed payload, timeout, and cancellation behavior at the bridge boundary where applicable.
-- Add the minimum integration/E2E tests required by the discovered contract gaps.
-- Run backend CI plus Flutter analysis/relevant desktop validation and record exact evidence.
+### Phase 9 Completed Slices
+- Slice 9.1 — Task API contract hardening
+- Slice 9.2 — Bridge input / contract hardening
+- Slice 9.3 — Bridge lifecycle hardening
+- Slice 9.4 — Cross-layer Desktop ↔ Bridge ↔ FastAPI lifecycle hardening
+
+### Phase 9 Validation Evidence
+- Backend CI Run `34611589485` — success
+- Backend tests — **140 tests passed**
+- Local Desktop validation — `flutter analyze` passed
+- Local Desktop validation — `flutter test` passed **16/16**
 
 ### Phase 9 Guardrails
 - Do not invent API fields or status semantics; derive them from repository implementation and existing contracts/tests.
@@ -61,3 +65,38 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Do not introduce duplicate concurrency/resource-limit coverage already validated in Phase 8.
 - Do not mark a slice complete without reproducible validation evidence.
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
+
+## Phase 10 — Desktop Task History & Execution Detail Integration
+**Status: Slice 10.1 Complete**
+
+### Phase 10 Objective
+Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
+
+### Slice 10.1 — Task History → Execution Detail Integration
+- Preserve the exact `request_id` selected from Task History.
+- Load the corresponding task detail through the existing `GET /api/v1/task/{request_id}` contract.
+- Open historical task details in the existing Task Execution Viewer.
+- Preserve existing task statuses: `completed`, `failed`, `cancelled`, `queued`, and `running`.
+- Do not introduce new backend lifecycle semantics.
+- If task-detail loading fails, do not claim successful selection or display false detail state.
+- Add focused Desktop widget coverage for successful identity-preserving navigation and detail lookup failure.
+
+### Slice 10.1 Validation Evidence
+- Dedicated widget tests: **2/2 passed**
+- `flutter analyze`: **passed**
+- Full Desktop test suite: **17/17 passed**
+- `git diff --check`: **passed**
+
+Implementation/test commits:
+- `0b084ba` — connect task history selection to execution detail
+- `1af7a73` — preserve task history detail navigation contract
+- `1af6603` — open historical task details from execution viewer
+- `26eddff` — validate task history detail navigation
+
+### Phase 10 Guardrails
+- Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
+- Historical task selection must resolve through the exact persisted `request_id`.
+- Do not add backend lifecycle states for a Desktop presentation concern.
+- Do not report task-detail loading as successful when the detail request fails.
+- Keep the canonical execution boundary unchanged.
+- A slice is complete only with reproducible validation evidence.
