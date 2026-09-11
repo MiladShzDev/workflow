@@ -58,10 +58,10 @@
 - [x] Malformed provider result resilience
 - [x] RequestWorker → ExecutionEngine failure lifecycle
 - [x] Execution Boundary / ActionExecutor failure injection
-- [ ] Broader integration/E2E coverage
+- [x] Broader integration/E2E coverage
 - [ ] Performance/resource-limit validation
 - [ ] Release readiness
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** Failure-injection/resilience coverage is validated through the execution boundary. Phase 8 continues with performance/resource-limit validation and release hardening.
+**Current status:** Broader integration/E2E coverage is validated at the provider action security boundary. Phase 8 continues with performance/resource-limit validation and release hardening.
