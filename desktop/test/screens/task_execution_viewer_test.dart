@@ -1,0 +1,127 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+
+import 'package:desktop/screens/task_execution_viewer.dart';
+import 'package:desktop/services/metrics_service.dart';
+
+class _FakeHttpClient extends http.BaseClient {
+  _FakeHttpClient(this._responses);
+
+  final List<http.Response> _responses;
+  final List<http.BaseRequest> requests = [];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+
+    if (_responses.isEmpty) {
+      throw StateError(
+        'Unexpected HTTP request: ${request.method} ${request.url}',
+      );
+    }
+
+    final response = _responses.removeAt(0);
+    return http.StreamedResponse(
+      Stream<List<int>>.value(response.bodyBytes),
+      response.statusCode,
+      headers: response.headers,
+      reasonPhrase: response.reasonPhrase,
+      request: request,
+    );
+  }
+}
+
+http.Response _jsonResponse(
+  Map<String, dynamic> payload, {
+  int statusCode = 200,
+}) {
+  return http.Response(
+    jsonEncode(payload),
+    statusCode,
+    headers: {'content-type': 'application/json'},
+  );
+}
+
+void main() {
+  tearDown(MetricsService.resetHttpClient);
+
+  testWidgets('renders selected execution details and actions', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'total_requests': 12,
+        'completed_requests': 8,
+        'failed_requests': 2,
+        'cancelled_requests': 1,
+        'running_requests': 1,
+        'average_duration_seconds': 2.5,
+      }),
+    ]);
+
+    MetricsService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-detail-1',
+              'task': 'Implement execution detail',
+              'status': 'completed',
+              'actions': [
+                {'type': 'write_file', 'path': 'lib/example.dart'},
+                {'type': 'run_command', 'command': 'flutter test'},
+              ],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('TASK EXECUTION'), findsOneWidget);
+    expect(find.text('Implement execution detail'), findsOneWidget);
+    expect(find.text('completed'), findsOneWidget);
+    expect(find.textContaining('write_file'), findsOneWidget);
+    expect(find.textContaining('run_command'), findsOneWidget);
+    expect(find.text('Total: 12'), findsOneWidget);
+    expect(find.text('Completed: 8'), findsOneWidget);
+    expect(find.text('Avg: 2.5 s'), findsOneWidget);
+    expect(client.requests, hasLength(1));
+    expect(client.requests.single.method, 'GET');
+  });
+
+  testWidgets('renders metrics unavailable when metrics request fails', (tester) async {
+    final client = _FakeHttpClient([
+      http.Response('not-json', 500),
+    ]);
+
+    MetricsService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-detail-2',
+              'task': 'Failed execution',
+              'status': 'failed',
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Failed execution'), findsOneWidget);
+    expect(find.text('failed'), findsOneWidget);
+    expect(find.text('Metrics unavailable'), findsOneWidget);
+    expect(find.text('No actions'), findsOneWidget);
+  });
+}
