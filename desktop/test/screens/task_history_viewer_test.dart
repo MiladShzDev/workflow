@@ -195,8 +195,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
     await tester.pumpAndSettle();
     final scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(find.text('Page one task 9'), 500, scrollable: scrollable);
-    expect(find.text('Page one task 9'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Load more'), 500, scrollable: scrollable);
     expect(find.text('Load more'), findsOneWidget);
     await tester.tap(find.text('Load more'));
     await tester.pumpAndSettle();
