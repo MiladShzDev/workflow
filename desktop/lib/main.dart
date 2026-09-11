@@ -90,6 +90,10 @@ class _AgentShellState extends State<AgentShell> {
 
   Map<String, dynamic>? selectedExecution;
 
+  String? activeRequestId;
+
+  bool taskRunning = false;
+
   @override
   void initState() {
     super.initState();
@@ -139,21 +143,50 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> sendMessage() async {
     final text = controller.text.trim();
 
-    if (text.isEmpty) return;
+    if (text.isEmpty || taskRunning) return;
 
     controller.clear();
 
-    final result = await TaskService.createTask(text);
+    final queued = await TaskService.queueTask(text);
 
     if (!mounted) return;
 
-    if (result == null) {
+    if (queued == null) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Connection error')));
 
       return;
     }
+
+    final requestId = queued['id']?.toString();
+
+    if (requestId == null || requestId.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Invalid task request')));
+
+      return;
+    }
+
+    setState(() {
+      activeRequestId = requestId;
+      taskRunning = true;
+    });
+
+    final result = await TaskService.waitForCompletion(
+      requestId,
+      initial: queued,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      activeRequestId = null;
+      taskRunning = false;
+    });
+
+    if (!mounted) return;
 
     await loadTasks();
 
@@ -176,12 +209,38 @@ class _AgentShellState extends State<AgentShell> {
     );
   }
 
+  Future<void> cancelActiveTask() async {
+    final requestId = activeRequestId;
+
+    if (requestId == null || !taskRunning) return;
+
+    final success = await TaskService.cancelTask(requestId);
+
+    if (!mounted) return;
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to cancel task')),
+      );
+      return;
+    }
+
+    setState(() {
+      taskRunning = false;
+      activeRequestId = null;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Task cancellation requested')),
+    );
+  }
+
   Future<void> openWorkspace() async {
     final messenger = ScaffoldMessenger.of(context);
 
     final path = await WorkspaceService.pickFolder();
 
-    if (path == null || !mounted) {
+    if (!mounted || path == null) {
       return;
     }
 
@@ -309,6 +368,10 @@ class _AgentShellState extends State<AgentShell> {
 
                             onSend: sendMessage,
 
+                            onCancel: cancelActiveTask,
+
+                            taskRunning: taskRunning,
+
                             onOpenWorkspace: openWorkspace,
                           ),
                         ),
@@ -359,6 +422,8 @@ class AgentHome extends StatelessWidget {
   final String? selectedTask;
   final TextEditingController controller;
   final VoidCallback onSend;
+  final VoidCallback onCancel;
+  final bool taskRunning;
   final VoidCallback onOpenWorkspace;
 
   const AgentHome({
@@ -368,6 +433,8 @@ class AgentHome extends StatelessWidget {
     required this.selectedTask,
     required this.controller,
     required this.onSend,
+    required this.onCancel,
+    required this.taskRunning,
     required this.onOpenWorkspace,
   });
 
@@ -451,17 +518,35 @@ class AgentHome extends StatelessWidget {
 
                     FilledButton.icon(
 
-                      onPressed: onSend,
+                      onPressed: taskRunning ? null : onSend,
 
-                      icon: const Icon(
-                        Icons.arrow_upward,
+                      icon: Icon(
+                        taskRunning
+                            ? Icons.hourglass_top_rounded
+                            : Icons.arrow_upward,
                       ),
 
-                      label: const Text(
-                        'Run task',
+                      label: Text(
+                        taskRunning ? 'Running...' : 'Run task',
                       ),
 
                     ),
+
+                    if (taskRunning) ...[
+                      const SizedBox(height: 10),
+
+                      OutlinedButton.icon(
+                        onPressed: onCancel,
+
+                        icon: const Icon(
+                          Icons.stop_circle_outlined,
+                        ),
+
+                        label: const Text(
+                          'Cancel task',
+                        ),
+                      ),
+                    ],
 
 
                     const SizedBox(height: 20),
