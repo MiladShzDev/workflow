@@ -12,12 +12,14 @@
 - `b51a0c3657b440eb2656fd78f6f0287cbba17133` — provider action validation E2E
 - `73cf42e4125500429bc8b56955a981a86bfc0b89` — bound pending RequestWorker task resource usage
 - `a71730b6f78e303b187e1479655eaef8efbe45c6` — validate pending request resource limit
+- `04bd4c94a16d735c15ccff673af4b265cd424256` — add Task API queue-saturation integration coverage
+- `719198b4d7faa831d5626e792cf9873ac84c8ed2` — expose task queue rejection as API failure
 
 ## Semantic / Action Foundation
 - `84393c6c08199a8d955b09c5e600765dfae47aef` — semantic ActionMapper
 - `6c036ab3610317d237093421b2396a81a1c3fbd6` — semantic tests
 - `650dfd6912c288aa24f5b4edd22ae14e0f13e5d3` — unittest TestCase fix
-- `d98ae724442bbc43c5f66f60dcbe7ace98132e4a` — IntentConverter fix
+- `d98ae724442bbc43c5f66f60dcbe7ace98132e4a5` — IntentConverter fix
 - `6d56279475a543d774831e65179ee6d71ee94bf5` — full semantic flow tests
 - `024a530db5f5c2ccd3eec5484c61ded6182cadf3` — strict ActionProtocol normalization
 - `9a3b5d2c074b1203935489a560378c9f56f3e3a5` — ProviderBridge fail-closed
