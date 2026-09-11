@@ -1,10 +1,25 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class WorkspaceService {
   static const String baseUrl = 'http://127.0.0.1:8765';
+
+  static http.Client _client = http.Client();
+
+  @visibleForTesting
+  static void setHttpClient(http.Client client) {
+    _client.close();
+    _client = client;
+  }
+
+  @visibleForTesting
+  static void resetHttpClient() {
+    _client.close();
+    _client = http.Client();
+  }
 
   static Future<String?> pickFolder() async {
     return FilePicker.getDirectoryPath();
@@ -12,7 +27,7 @@ class WorkspaceService {
 
   static Future<bool> sendWorkspace(String path) async {
     try {
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/workspace'),
             headers: {
@@ -32,7 +47,7 @@ class WorkspaceService {
 
   static Future<String?> readFile(String path) async {
     try {
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/workspace/file/read'),
             headers: {
@@ -48,8 +63,12 @@ class WorkspaceService {
         return null;
       }
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      return data['content'] as String?;
+      final data = jsonDecode(response.body);
+      if (data is! Map<String, dynamic>) {
+        return null;
+      }
+
+      return data['content'] is String ? data['content'] as String : null;
     } catch (_) {
       return null;
     }
@@ -57,7 +76,7 @@ class WorkspaceService {
 
   static Future<List<Map<String, dynamic>>> scanWorkspace() async {
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse('$baseUrl/api/v1/workspace/scan'),
           )
@@ -67,10 +86,12 @@ class WorkspaceService {
         return [];
       }
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final entries = data['entries'] as List<dynamic>? ?? [];
+      final data = jsonDecode(response.body);
+      if (data is! Map<String, dynamic> || data['files'] is! List) {
+        return [];
+      }
 
-      return entries
+      return (data['files'] as List)
           .whereType<Map<String, dynamic>>()
           .toList();
     } catch (_) {
