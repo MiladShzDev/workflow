@@ -4,6 +4,46 @@
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
 
+### Navigation Integration Validation — Final Validation
+
+Validation target:
+
+`History button → TaskHistoryViewer → GET /api/v1/task/{request_id} → exact historical detail → TaskExecutionViewer`
+
+Validated behavior:
+- Shell History entry point is exercised through `task-history-button`.
+- Historical selection resolves the exact persisted `request_id`.
+- Detail lookup uses the exact `/api/v1/task/{request_id}` endpoint.
+- Successful detail reaches the execution-detail presentation path.
+- Failed detail lookup remains fail-closed.
+
+Desktop validation performed locally:
+- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 tests passed**
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+### Task Detail Identity / Fail-Closed Hardening — Final Validation
+
+Implementation:
+- `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — harden `TaskService.getTaskStatus()` detail acceptance.
+- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — add regression coverage.
+
+Validated contract:
+- HTTP failure returns no usable task detail.
+- `success: false` responses do not become synthetic `failed` task details.
+- Missing/invalid `request` payload is rejected.
+- Returned task identity must match the requested `request_id` exactly.
+- Existing History → Execution Detail flow remains fail-closed.
+
+Validation evidence:
+- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+No backend or Task API contract change was introduced.
+
 ### Slice 10.2 — First-Class Desktop Task History Navigation — Final Validation
 
 Implementation commits:
@@ -18,38 +58,10 @@ Validated behavior:
 - Failed detail lookup remains fail-closed.
 
 Desktop validation:
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter analyze
-```
-
-Result:
-- `flutter analyze`: `No issues found!`
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter test test/screens/task_history_viewer_test.dart
-```
-
-Result:
-- **3/3 tests passed**
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter test
-```
-
-Result:
-- **18/18 tests passed**
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-git diff --check
-```
-
-Result:
-- **passed**
+- `flutter analyze` — `No issues found!`
+- `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
+- `flutter test` — **18/18 tests passed**
+- `git diff --check` — **passed**
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 
@@ -66,27 +78,10 @@ Validated behavior:
 - Failed detail lookup does not invoke the successful selection callback or claim false detail state.
 
 Desktop validation:
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter test test/screens/task_history_viewer_test.dart
-```
-
-Result:
-- **2/2 tests passed**
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter analyze
-flutter test
-```
-
-Results:
-- `flutter analyze`: `No issues found!`
-- `flutter test`: **17/17 tests passed**
-
-Additional repository validation:
-- `git diff --check`: passed
+- `flutter test test/screens/task_history_viewer_test.dart` — **2/2 passed**
+- `flutter analyze` — `No issues found!`
+- `flutter test` — **17/17 tests passed**
+- `git diff --check` — **passed**
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 
@@ -113,30 +108,18 @@ Validated contracts:
 The first CI attempt for the identity test failed because the test assumed an invalid `created → running` transition. The test was corrected to the actual lifecycle contract `created → queued`; the subsequent CI run passed with all 140 backend tests green.
 
 Local Desktop validation after the Slice 9.4 backend changes:
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter analyze
-flutter test
-```
-
-Results:
 - `flutter analyze`: `No issues found!`
-- `flutter test`: `00:00 +15: All tests passed!`
-- Tests: **16/16 passed**
+- `flutter test`: **16/16 tests passed**
 
 ### Slice 9.3 — Bridge Lifecycle Hardening
 
 - Lifecycle implementation commit: `faff53f2f07a1f6ec9dba5c36a790884aa72235b`
 - Cancellation endpoint commit: `a906c9674facaa6231305d54a3404a47f935d4fe`
 - Cancellation contract test commit: `6173051ee0213688fa13c2e728773cb71db44fd8`
-- Validation environment: local Flutter Desktop
-- Contracts validated: request tracking, explicit cancellation, bounded JavaScript/response timeouts, provider disconnect detection, cancellation endpoint validation and fail-closed lifecycle behavior.
 
 ### Slice 9.2 — Bridge Input / Contract Hardening
 
 - Implementation commits: `134cea882f26fb9769418b391d9f216d1a0ef5e9`, `dc96bff40cc907807e56df31072a257ae4ca212f`, `42ad6cd040870827ea5143eda45d288de31386cc`, `7354d40b366616899866257a3a17de08289eed6e`
-- Contracts validated: malformed JSON/object, missing/blank request ID, unknown provider application failure and invalid provider response query.
 
 ### Slice 9.1 — Task API Contract Hardening
 
