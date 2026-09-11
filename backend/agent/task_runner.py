@@ -32,9 +32,9 @@ class TaskRunner:
         self,
         task: str,
         provider_name: str | None = None,
+        provider_names: list[str] | None = None,
     ) -> dict[str, Any]:
         task = task.strip()
-
         if not task:
             return {
                 "id": None,
@@ -46,8 +46,24 @@ class TaskRunner:
                 "actions": [],
             }
 
+        if provider_names is not None and provider_name is not None:
+            return {
+                "id": None,
+                "task": task,
+                "status": "failed",
+                "message": "provider_name and provider_names cannot be used together",
+                "created_at": datetime.now().isoformat(),
+                "data": {},
+                "actions": [],
+            }
+
         request_id = str(uuid.uuid4())
-        self.request_manager.create(request_id, provider_name or "auto", task)
+        request_provider = (
+            ",".join(provider_names)
+            if provider_names is not None
+            else provider_name or "auto"
+        )
+        self.request_manager.create(request_id, request_provider, task)
 
         submitted = await self._request_worker.submit(
             request_id=request_id,
@@ -56,6 +72,7 @@ class TaskRunner:
             task=task,
             request_manager=self.request_manager,
             provider_name=provider_name,
+            provider_names=provider_names,
         )
 
         if not submitted:
@@ -71,7 +88,6 @@ class TaskRunner:
             }
 
         state = self.request_manager.get(request_id) or {}
-
         return {
             "id": request_id,
             "task": task,
@@ -121,7 +137,7 @@ class TaskRunner:
         if status == "failed":
             response = state.get("response")
             if isinstance(response, dict):
-                return str(response.get("message") or response.get("error") or "Task execution failed")
+                return str(response.get("message") or response.get("error") or response.get("reason") or "Task execution failed")
             return "Task execution failed"
         return "Task status unavailable"
 
