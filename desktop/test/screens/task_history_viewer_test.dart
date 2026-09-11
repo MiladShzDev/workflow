@@ -90,8 +90,8 @@ Map<String, dynamic> _historyTask({
     };
 
 String _historyKey({String? status, int offset = 0}) {
-  final statusQuery = status == null ? '' : 'status=$status&';
-  return '/api/v1/task?${statusQuery}limit=10&offset=$offset';
+  final statusQuery = status == null ? '' : '&status=$status';
+  return '/api/v1/task?limit=10&offset=$offset$statusQuery';
 }
 
 void main() {
@@ -375,20 +375,20 @@ void main() {
     await tester.scrollUntilVisible(find.text('Load more'), 500, scrollable: scrollable);
     await tester.tap(find.text('Load more'));
     await tester.pump();
-
     expect(find.text('Load more'), findsNothing);
-    expect(client.requests.where((request) => request.url.queryParameters['offset'] == '10'), hasLength(1));
+
+    await tester.pump();
+    expect(client.requests, hasLength(2));
 
     loadMoreResponse.complete(
       _jsonResponse(_historyResponse(
-        tasks: [_historyTask(id: 'duplicate-page-2', title: 'Duplicate page two')],
+        tasks: [_historyTask(id: 'duplicate-page-2-0', title: 'Duplicate page two 0')],
         count: 20,
         offset: 10,
       )),
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('Duplicate page two'), findsOneWidget);
+    expect(find.text('Duplicate page two 0'), findsOneWidget);
     expect(client.requests, hasLength(2));
   });
 }
