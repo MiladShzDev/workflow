@@ -55,11 +55,13 @@
 - [x] Backend compile validation in CI
 - [x] Full backend unit-test discovery in CI
 - [x] CI evidence recorded
+- [x] Malformed provider result resilience
+- [x] RequestWorker → ExecutionEngine failure lifecycle
+- [x] Execution Boundary / ActionExecutor failure injection
 - [ ] Broader integration/E2E coverage
-- [ ] Failure injection / resilience validation
 - [ ] Performance/resource-limit validation
 - [ ] Release readiness
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** CI Baseline slice complete; Phase 8 continues with integration/E2E and resilience hardening.
+**Current status:** Failure-injection/resilience coverage is validated through the execution boundary. Phase 8 continues with performance/resource-limit validation and release hardening.
