@@ -43,6 +43,35 @@ http.Response _jsonResponse(Map<String, dynamic> payload) {
   );
 }
 
+Map<String, dynamic> _historyResponse({
+  required List<Map<String, dynamic>> tasks,
+  int count = 0,
+  int offset = 0,
+  int limit = 10,
+}) {
+  return {
+    'success': true,
+    'tasks': tasks,
+    'count': count == 0 ? tasks.length : count,
+    'offset': offset,
+    'limit': limit,
+  };
+}
+
+Map<String, dynamic> _historyTask({
+  required String id,
+  required String title,
+  String status = 'completed',
+}) {
+  return {
+    'id': id,
+    'task': title,
+    'status': status,
+    'message': 'History entry',
+    'created_at': '2026-09-11T10:00:00Z',
+  };
+}
+
 void main() {
   tearDown(TaskService.resetHttpClient);
 
@@ -50,21 +79,14 @@ void main() {
     'selecting history task loads exact request detail',
     (tester) async {
       final client = _FakeHttpClient([
-        _jsonResponse({
-          'success': true,
-          'tasks': [
-            {
-              'id': 'request-history-1',
-              'task': 'Historical task',
-              'status': 'completed',
-              'message': 'Completed',
-              'created_at': '2026-09-11T10:00:00Z',
-            },
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(
+              id: 'request-history-1',
+              title: 'Historical task',
+            ),
           ],
-          'count': 1,
-          'offset': 0,
-          'limit': 10,
-        }),
+        )),
         _jsonResponse({
           'success': true,
           'request': {
@@ -126,20 +148,14 @@ void main() {
     'history selection does not claim detail when status request fails',
     (tester) async {
       final client = _FakeHttpClient([
-        _jsonResponse({
-          'success': true,
-          'tasks': [
-            {
-              'id': 'request-history-2',
-              'task': 'Failed detail lookup',
-              'status': 'completed',
-              'message': 'History entry',
-            },
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(
+              id: 'request-history-2',
+              title: 'Failed detail lookup',
+            ),
           ],
-          'count': 1,
-          'offset': 0,
-          'limit': 10,
-        }),
+        )),
         http.Response(
           jsonEncode({
             'success': false,
@@ -185,20 +201,14 @@ void main() {
     'history selection remains fail-closed when API returns success false with HTTP 200',
     (tester) async {
       final client = _FakeHttpClient([
-        _jsonResponse({
-          'success': true,
-          'tasks': [
-            {
-              'id': 'request-history-3',
-              'task': 'Application failure detail lookup',
-              'status': 'completed',
-              'message': 'History entry',
-            },
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(
+              id: 'request-history-3',
+              title: 'Application failure detail lookup',
+            ),
           ],
-          'count': 1,
-          'offset': 0,
-          'limit': 10,
-        }),
+        )),
         _jsonResponse({
           'success': false,
           'status': 'not_found',
@@ -238,20 +248,14 @@ void main() {
     'history selection remains fail-closed when detail request identity mismatches',
     (tester) async {
       final client = _FakeHttpClient([
-        _jsonResponse({
-          'success': true,
-          'tasks': [
-            {
-              'id': 'request-history-4',
-              'task': 'Mismatched detail identity',
-              'status': 'completed',
-              'message': 'History entry',
-            },
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(
+              id: 'request-history-4',
+              title: 'Mismatched detail identity',
+            ),
           ],
-          'count': 1,
-          'offset': 0,
-          'limit': 10,
-        }),
+        )),
         _jsonResponse({
           'success': true,
           'request': {
@@ -295,20 +299,15 @@ void main() {
     'history viewer returns exact detail when used as a navigation route',
     (tester) async {
       final client = _FakeHttpClient([
-        _jsonResponse({
-          'success': true,
-          'tasks': [
-            {
-              'id': 'request-history-route-1',
-              'task': 'Route navigation task',
-              'status': 'cancelled',
-              'message': 'Cancelled',
-            },
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(
+              id: 'request-history-route-1',
+              title: 'Route navigation task',
+              status: 'cancelled',
+            ),
           ],
-          'count': 1,
-          'offset': 0,
-          'limit': 10,
-        }),
+        )),
         _jsonResponse({
           'success': true,
           'request': {
@@ -357,6 +356,211 @@ void main() {
         client.requests[1].url.path,
         '/api/v1/task/request-history-route-1',
       );
+    },
+  );
+
+  testWidgets(
+    'selecting a status filter resets history and sends the exact status',
+    (tester) async {
+      final client = _FakeHttpClient([
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(id: 'all-1', title: 'All tasks'),
+          ],
+        )),
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(
+              id: 'completed-1',
+              title: 'Completed task',
+            ),
+          ],
+        )),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: TaskHistoryViewer(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('All tasks'), findsOneWidget);
+
+      await tester.tap(find.text('completed'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Completed task'), findsOneWidget);
+      expect(find.text('All tasks'), findsNothing);
+      expect(client.requests, hasLength(2));
+      expect(client.requests[0].url.queryParameters['offset'], '0');
+      expect(client.requests[0].url.queryParameters['status'], isNull);
+      expect(client.requests[1].url.queryParameters['status'], 'completed');
+      expect(client.requests[1].url.queryParameters['limit'], '10');
+      expect(client.requests[1].url.queryParameters['offset'], '0');
+    },
+  );
+
+  testWidgets(
+    'loading more history uses the next offset and appends the page',
+    (tester) async {
+      final firstPage = List<Map<String, dynamic>>.generate(
+        10,
+        (index) => _historyTask(
+          id: 'page-1-$index',
+          title: 'Page one task $index',
+        ),
+      );
+      final secondPage = <Map<String, dynamic>>[
+        _historyTask(id: 'page-2-0', title: 'Page two task 0'),
+      ];
+
+      final client = _FakeHttpClient([
+        _jsonResponse(_historyResponse(
+          tasks: firstPage,
+          count: 11,
+        )),
+        _jsonResponse(_historyResponse(
+          tasks: secondPage,
+          count: 11,
+          offset: 10,
+        )),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: TaskHistoryViewer(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Page one task 0'), findsOneWidget);
+      expect(find.text('Page one task 9'), findsOneWidget);
+      expect(find.text('Load more'), findsOneWidget);
+
+      await tester.tap(find.text('Load more'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Page one task 0'), findsOneWidget);
+      expect(find.text('Page one task 9'), findsOneWidget);
+      expect(find.text('Page two task 0'), findsOneWidget);
+      expect(find.text('Load more'), findsNothing);
+      expect(client.requests, hasLength(2));
+      expect(client.requests[0].url.queryParameters['offset'], '0');
+      expect(client.requests[0].url.queryParameters['limit'], '10');
+      expect(client.requests[1].url.queryParameters['offset'], '10');
+      expect(client.requests[1].url.queryParameters['limit'], '10');
+    },
+  );
+
+  testWidgets(
+    'refresh history resets pagination to the first page',
+    (tester) async {
+      final client = _FakeHttpClient([
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(id: 'refresh-1', title: 'Initial task'),
+          ],
+        )),
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(id: 'refresh-2', title: 'Refreshed task'),
+          ],
+        )),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: TaskHistoryViewer(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('Initial task'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Refresh history'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Initial task'), findsNothing);
+      expect(find.text('Refreshed task'), findsOneWidget);
+      expect(client.requests, hasLength(2));
+      expect(client.requests[0].url.queryParameters['offset'], '0');
+      expect(client.requests[1].url.queryParameters['offset'], '0');
+      expect(client.requests[1].url.queryParameters['limit'], '10');
+    },
+  );
+
+  testWidgets(
+    'empty history renders the empty state without a retry action',
+    (tester) async {
+      final client = _FakeHttpClient([
+        _jsonResponse(_historyResponse(tasks: const [])),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: TaskHistoryViewer(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('No tasks found'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.byTooltip('Refresh history'), findsOneWidget);
+      expect(client.requests, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'history API failure renders error state and retry reloads the first page',
+    (tester) async {
+      final client = _FakeHttpClient([
+        http.Response(
+          jsonEncode({
+            'success': false,
+            'message': 'History unavailable',
+          }),
+          500,
+          headers: {'content-type': 'application/json'},
+        ),
+        _jsonResponse(_historyResponse(
+          tasks: [
+            _historyTask(id: 'retry-1', title: 'Recovered task'),
+          ],
+        )),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: TaskHistoryViewer(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('History request failed (HTTP 500)'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('History request failed (HTTP 500)'), findsNothing);
+      expect(find.text('Recovered task'), findsOneWidget);
+      expect(client.requests, hasLength(2));
+      expect(client.requests[0].url.queryParameters['offset'], '0');
+      expect(client.requests[1].url.queryParameters['offset'], '0');
     },
   );
 }
