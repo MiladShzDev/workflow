@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 8 — Production Hardening: Complete**
+**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Planning / Contract Validation**
 
 ### Phase 7 Final Status
 
@@ -60,9 +60,27 @@ Latest API hardening commits:
 The API now exposes RequestWorker queue rejection as an explicit failed task response (`success: false`) and preserves a coherent terminal failed request state. Full backend CI passed after the fix.
 
 ### Phase 8 Final Status
-Phase 8 — Production Hardening is formally complete. Release-readiness evidence and documentation are synchronized across the roadmap, validation log, changelog, project context, and canonical entrypoint.
+Phase 8 — Production Hardening is formally complete.
+
+### Phase 9 Objective
+Validate and harden the production boundary between Flutter Desktop, WebView/Provider Bridge, FastAPI Task API, and backend request lifecycle without duplicating backend hardening already completed in Phase 8.
+
+### Phase 9 First Slice
+- Inspect the concrete Desktop ↔ Bridge ↔ FastAPI request/response contracts.
+- Verify request identity across submit, status, completion, failure, cancellation, and timeout.
+- Verify truthful propagation of backend success/failure states into Desktop state handling.
+- Validate malformed payload, timeout, disconnect, and cancellation behavior at the bridge boundary where applicable.
+- Add only the minimum integration/E2E tests required by discovered contract gaps.
+- Validate with backend CI and Flutter analysis/relevant desktop checks.
+
+### Guardrails
+- Repository implementation and existing contracts are authoritative; do not invent API semantics.
+- Provider output remains untrusted and cannot bypass the canonical execution boundary.
+- Do not duplicate Phase 8 concurrency/resource-limit validation.
+- A slice is complete only with reproducible validation evidence.
+- Documentation must be synchronized after validated implementation changes.
 
 ### Next Step
-Start the next roadmap phase from the canonical roadmap. Before implementation, inspect the relevant contracts, architecture decisions, and current repository state, then define the first evidence-backed slice.
+Before implementation, inspect the relevant FastAPI routes, TaskRunner/RequestWorker lifecycle, Flutter bridge service, and Desktop request/state models. Map the actual contract end-to-end and identify the first evidence-backed gap.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
