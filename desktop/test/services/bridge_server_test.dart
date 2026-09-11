@@ -31,9 +31,9 @@ void main() {
       body: '{not-json',
     );
 
-    expect(response.statusCode, 500);
+    expect(response.statusCode, 400);
     final body = await _jsonBody(response);
-    expect(body['success'], false);
+    expect(body, {'success': false, 'reason': 'invalid_json'});
   });
 
   test('non-object JSON payload is rejected without server error', () async {
