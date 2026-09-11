@@ -28,11 +28,25 @@ class TaskService {
   static const Duration pollInterval = Duration(milliseconds: 500);
   static const Duration pollTimeout = Duration(minutes: 3);
 
+  static http.Client _client = http.Client();
+
+  @visibleForTesting
+  static void setHttpClient(http.Client client) {
+    _client.close();
+    _client = client;
+  }
+
+  @visibleForTesting
+  static void resetHttpClient() {
+    _client.close();
+    _client = http.Client();
+  }
+
   static Future<Map<String, dynamic>?> createTask(String task) async {
     debugPrint('TASK SEND: $task');
 
     try {
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/task'),
             headers: {'Content-Type': 'application/json'},
@@ -56,8 +70,6 @@ class TaskService {
       final queued = decoded;
       debugPrint('TASK QUEUED: $queued');
 
-      // A rejected task must never enter the polling lifecycle. The backend
-      // contract uses success=false for queue rejection/validation failures.
       if (queued['success'] != true) {
         debugPrint('TASK REJECTED: ${queued['message'] ?? 'Unknown error'}');
         return queued;
@@ -80,7 +92,7 @@ class TaskService {
     debugPrint('TASK QUEUE: $task');
 
     try {
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/task'),
             headers: {'Content-Type': 'application/json'},
@@ -108,7 +120,7 @@ class TaskService {
 
   static Future<bool> cancelTask(String requestId) async {
     try {
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/task/$requestId/cancel'),
           )
@@ -165,7 +177,7 @@ class TaskService {
     String requestId,
   ) async {
     try {
-      final response = await http
+      final response = await _client
           .get(Uri.parse('$baseUrl/api/v1/task/$requestId'))
           .timeout(requestTimeout);
 
@@ -229,7 +241,7 @@ class TaskService {
     );
 
     try {
-      final response = await http
+      final response = await _client
           .get(uri)
           .timeout(const Duration(seconds: 5));
 
