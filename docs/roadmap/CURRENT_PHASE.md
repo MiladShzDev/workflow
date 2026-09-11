@@ -18,34 +18,19 @@ Multi-Provider execution و Decision/Aggregation contract در Repository موج
 برای سناریوهای بالا test evidence واقعی وجود داشته باشد و lifecycle terminal state، resource cleanup و bounded concurrency اثبات شوند.
 
 ### Implemented in Current Step
-- `MultiProviderExecutor` اکنون `provider_timeout` اختیاری و مثبت می‌پذیرد.
-- timeout با `asyncio.wait_for` فقط روی اجرای واقعی provider اعمال می‌شود؛ انتظار برای semaphore خارج از timeout است تا ظرفیت‌بندی concurrency با timeout قاطی نشود.
-- timeout یک provider به failure همان candidate تبدیل می‌شود و سایر providerها ادامه می‌دهند.
-- cancellation خارجی به `MultiProviderExecutor` propagate می‌شود و تمام taskهای ایجادشده به‌صورت صریح cancel و await می‌شوند تا orphan task باقی نماند.
-- `CancelledError` از failure عادی تفکیک شده و swallow نمی‌شود.
-- regression testهای timeout/cancellation و invalid timeout به suite اضافه شده‌اند.
+- `MultiProviderExecutor` timeout/cancellation hardening validated با **17/17 OK**.
+- `RequestWorker` اکنون cancellation در queued/running را کنترل می‌کند و cancellation را swallow نمی‌کند.
+- request-level timeout execution را cancel می‌کند و request را به terminal `failed` می‌رساند.
+- terminal request response دیگر توسط response دیررس overwrite نمی‌شود.
+- `provider_names` از API/TaskRunner به RequestWorker و سپس ExecutionEngine منتقل می‌شود و مسیر single-provider حفظ شده است.
+- regression tests مستقل برای request cancellation، queued cancellation، timeout، request concurrency، multi-provider forwarding و terminal-state integrity اضافه شده‌اند.
 
 ### Validation Status
-Regression واقعی محلی پس از اصلاح timeout با موفقیت اجرا شد:
-
-```text
-python -m unittest \
-  tests/test_decision_aggregator.py \
-  tests/test_multi_provider_executor.py \
-  tests/test_execution_engine_multi_provider.py
-
-.................
-----------------------------------------------------------------------
-Ran 17 tests in 0.080s
-
-OK
-```
-
-این evidence نشان می‌دهد regression مستقل Multi-Provider پس از hardening سبز است. Exit criteria کل Phase 7 هنوز تکمیل نشده، چون interaction بین `ExecutionEngine`/`RequestWorker` و request-level timeout/cancellation و terminal-state correctness باید جداگانه بررسی و validate شود.
+Implementation و test changes در Repository ثبت شده‌اند. Validation محلی تغییرات جدید RequestWorker هنوز باید در محیط کاربر اجرا شود؛ بنابراین Exit Criteria هنوز complete نیست.
 
 ### Last Known Evidence
-- پس از hardening: **17 tests / 17 OK / 0.080s**
-- پیش از hardening: **14 tests / 14 OK / 0.056s**
+- Multi-Provider regression: **17 tests / 17 OK / 0.080s**
+- RequestWorker lifecycle hardening: tests اضافه شده‌اند، execution evidence pending
 
 ### Next Step
-بررسی Repository واقعی برای `RequestWorker`، request state/lifecycle manager و `ExecutionEngine` و افزودن/اعتبارسنجی سناریوهای request-level cancellation، timeout، terminal-state correctness و جلوگیری از orphan task. سپس regression مرتبط اجرا و در صورت نیاز contract/documentation تکمیل شود.
+در محیط محلی ابتدا suite جدید lifecycle و سپس regression قبلی اجرا شود. در صورت سبز بودن، CI/status checks بررسی و Phase 7 بسته شود.
