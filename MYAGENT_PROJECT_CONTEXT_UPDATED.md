@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Complete**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.1 Complete**
 
 ### Phase 7 Final Status
 
@@ -111,8 +111,35 @@ The first identity-test CI attempt exposed an invalid test assumption (`created 
 
 **Phase 9 is closed.**
 
-### Next Step
+### Phase 10 — Desktop Task History & Execution Detail Integration
 
-Proceed to Phase 10 only after reviewing the Phase 10 roadmap and current repository state. Do not expand architecture until the next concrete requirement is identified and validated.
+**Status:** Slice 10.1 complete and validated.
+
+Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior.
+
+### Slice 10.1 — Task History → Execution Detail Integration
+
+Implemented and validated:
+- Task History preserves the exact `request_id`.
+- Historical task detail is loaded through the existing `GET /api/v1/task/{request_id}` contract.
+- Historical task detail opens in the existing Task Execution Viewer.
+- Existing statuses remain unchanged: `completed`, `failed`, `cancelled`, `queued`, and `running`.
+- Failed detail lookup does not invoke the successful selection callback or claim false detail state.
+
+Implementation/test commits:
+- `0b084ba` — connect Task History selection to Task Execution Detail.
+- `1af7a73` — preserve the task history detail navigation contract.
+- `1af6603` — open historical task details from the Execution Viewer.
+- `26eddff` — validate Task History detail navigation with focused widget tests.
+
+Validation evidence:
+- Dedicated widget tests: **2/2 passed**.
+- `flutter analyze`: **passed** (`No issues found!`).
+- Full Desktop test suite: **17/17 passed**.
+- `git diff --check`: **passed**.
+
+### Current Next Action
+
+**Repository inspection for the next concrete Phase 10 requirement.** Before defining Slice 10.2, inspect the current Desktop task/history/detail implementation, related contracts, tests, and remaining user-visible gaps. Do not invent Slice 10.2 from assumptions or expand architecture without an evidence-backed requirement.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
