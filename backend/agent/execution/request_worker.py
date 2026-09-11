@@ -20,9 +20,7 @@ class RequestWorker:
 
         configured_limit = max_concurrent_requests
         if configured_limit is None:
-            configured_limit = int(
-                os.getenv("MYAGENT_MAX_CONCURRENT_REQUESTS", "2")
-            )
+            configured_limit = int(os.getenv("MYAGENT_MAX_CONCURRENT_REQUESTS", "2"))
         if configured_limit < 1:
             raise ValueError("max_concurrent_requests must be at least 1")
         self.max_concurrent_requests = configured_limit
@@ -48,51 +46,27 @@ class RequestWorker:
         task: str,
         request_manager,
         provider_name: str | None = None,
+        provider_names: list[str] | None = None,
     ):
         state = request_manager.get(request_id)
         if state is None:
-            return {
-                "success": False,
-                "status": "failed",
-                "error": "Request not found",
-            }
-
+            return {"success": False, "status": "failed", "error": "Request not found"}
         if state.get("status") == "cancelled":
-            return {
-                "success": False,
-                "status": "cancelled",
-                "reason": "Request cancelled before execution",
-            }
+            return {"success": False, "status": "cancelled", "reason": "Request cancelled before execution"}
 
         execution_started = False
-
         try:
             async with self._semaphore:
                 state = request_manager.get(request_id)
                 if state is None:
-                    return {
-                        "success": False,
-                        "status": "failed",
-                        "error": "Request not found",
-                    }
-
+                    return {"success": False, "status": "failed", "error": "Request not found"}
                 if state.get("status") == "cancelled":
-                    return {
-                        "success": False,
-                        "status": "cancelled",
-                        "reason": "Request cancelled before execution",
-                    }
-
+                    return {"success": False, "status": "cancelled", "reason": "Request cancelled before execution"}
                 if not request_manager.update_status(request_id, "running"):
-                    return {
-                        "success": False,
-                        "status": "failed",
-                        "error": "Request could not enter running state",
-                    }
+                    return {"success": False, "status": "failed", "error": "Request could not enter running state"}
 
                 request_metrics.request_started(request_id)
                 execution_started = True
-
                 result = await asyncio.wait_for(
                     self.engine.execute(
                         project_id,
@@ -100,22 +74,21 @@ class RequestWorker:
                         task,
                         request_id,
                         provider_name=provider_name,
+                        provider_names=provider_names,
                     ),
                     timeout=self.timeout_seconds,
                 )
 
                 state = request_manager.get(request_id)
                 if state is not None and state.get("status") == "cancelled":
-                    return {
-                        "success": False,
-                        "status": "cancelled",
-                        "reason": "Request cancelled",
-                    }
-
+                    return {"success": False, "status": "cancelled", "reason": "Request cancelled"}
                 request_manager.set_response(request_id, result)
                 return result
 
         except asyncio.TimeoutError:
+            state = request_manager.get(request_id)
+            if state is not None and state.get("status") == "cancelled":
+                return state.get("response") or {"success": False, "status": "cancelled", "reason": "Request cancelled"}
             result = {
                 "success": False,
                 "status": "failed",
@@ -130,21 +103,17 @@ class RequestWorker:
             raise
 
         except Exception as exc:
-            result = {
-                "success": False,
-                "error": str(exc),
-            }
+            state = request_manager.get(request_id)
+            if state is not None and state.get("status") == "cancelled":
+                return state.get("response") or {"success": False, "status": "cancelled", "reason": "Request cancelled"}
+            result = {"success": False, "error": str(exc)}
             request_manager.set_response(request_id, result)
             return result
 
         finally:
             if execution_started:
                 state = request_manager.get(request_id)
-                status = (
-                    state.get("status", "failed")
-                    if state is not None
-                    else "failed"
-                )
+                status = state.get("status", "failed") if state is not None else "failed"
                 request_metrics.request_finished(request_id, status)
 
     async def submit(
@@ -155,11 +124,11 @@ class RequestWorker:
         task: str,
         request_manager,
         provider_name: str | None = None,
+        provider_names: list[str] | None = None,
     ) -> bool:
         existing = self._tasks.get(request_id)
         if existing is not None and not existing.done():
             return False
-
         if not request_manager.update_status(request_id, "queued"):
             return False
 
@@ -171,22 +140,19 @@ class RequestWorker:
                 task=task,
                 request_manager=request_manager,
                 provider_name=provider_name,
+                provider_names=provider_names,
             )
         )
         self._tasks[request_id] = task_handle
-        task_handle.add_done_callback(
-            lambda completed: self._cleanup_task(request_id, completed)
-        )
+        task_handle.add_done_callback(lambda completed: self._cleanup_task(request_id, completed))
         return True
 
     def cancel(self, request_id: str, request_manager) -> bool:
         state = request_manager.get(request_id)
         if state is None or state.get("status") in request_manager.TERMINAL_STATUSES:
             return False
-
         if not request_manager.cancel(request_id):
             return False
-
         task = self._tasks.get(request_id)
         if task is not None and not task.done():
             task.cancel()
@@ -196,7 +162,6 @@ class RequestWorker:
         current = self._tasks.get(request_id)
         if current is task:
             self._tasks.pop(request_id, None)
-
         if not task.cancelled():
             task.exception()
 
