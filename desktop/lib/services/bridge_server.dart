@@ -17,26 +17,31 @@ class BridgeServer {
 
     final handler = const Pipeline()
         .addMiddleware(logRequests())
-        .addHandler(_handle);
+        .addHandler(handle);
 
     _server = await shelf_io.serve(handler, '127.0.0.1', 9876);
   }
 
-  static Future<Response> _handle(Request request) async {
+  static Future<Response> handle(Request request) async {
     if (request.method == 'POST' && request.url.path == 'send') {
       try {
         final body = await request.readAsString();
-        final data = jsonDecode(body);
+        final decoded = jsonDecode(body);
 
-        final provider = data['provider'];
-        final prompt = data['prompt'];
-        final requestId = data['request_id'];
+        if (decoded is! Map<String, dynamic>) {
+          return _badRequest('invalid_request');
+        }
 
-        if (provider is! String || prompt is! String || requestId is! String) {
-          return Response.badRequest(
-            body: jsonEncode({'success': false, 'reason': 'invalid_request'}),
-            headers: {'Content-Type': 'application/json'},
-          );
+        final provider = decoded['provider'];
+        final prompt = decoded['prompt'];
+        final requestId = decoded['request_id'];
+
+        if (provider is! String ||
+            prompt is! String ||
+            requestId is! String ||
+            provider.trim().isEmpty ||
+            requestId.trim().isEmpty) {
+          return _badRequest('invalid_request');
         }
 
         final result = await WebViewBridgeService.send(
@@ -61,7 +66,7 @@ class BridgeServer {
       final provider = request.url.queryParameters['provider'];
 
       if (provider == null || provider.trim().isEmpty) {
-        return Response.badRequest();
+        return _badRequest('invalid_provider');
       }
 
       final response = await WebViewBridgeService.readLastResponse(provider);
@@ -73,5 +78,12 @@ class BridgeServer {
     }
 
     return Response.notFound('Not found');
+  }
+
+  static Response _badRequest(String reason) {
+    return Response.badRequest(
+      body: jsonEncode({'success': false, 'reason': reason}),
+      headers: {'Content-Type': 'application/json'},
+    );
   }
 }
