@@ -61,7 +61,7 @@ class RequestStateManager:
 
     def set_response(self, request_id: str, response):
         state = self.requests.get(request_id)
-        if state is None:
+        if state is None or state["status"] in self.TERMINAL_STATUSES:
             return False
 
         state["response"] = response
@@ -81,11 +81,8 @@ class RequestStateManager:
         else:
             target_status = "completed"
 
-        if state["status"] not in self.TERMINAL_STATUSES:
-            self.update_status(request_id, target_status)
-        else:
-            state["updated_at"] = self._now()
-            self.store.save(request_id, state)
+        if not self.update_status(request_id, target_status):
+            return False
         return True
 
     def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
