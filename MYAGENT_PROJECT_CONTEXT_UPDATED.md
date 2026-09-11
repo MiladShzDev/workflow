@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 8 — Production Hardening: Release-readiness validated; documentation closure in progress**
+**Phase 8 — Production Hardening: Complete**
 
 ### Phase 7 Final Status
 
@@ -59,7 +59,10 @@ Latest API hardening commits:
 
 The API now exposes RequestWorker queue rejection as an explicit failed task response (`success: false`) and preserves a coherent terminal failed request state. Full backend CI passed after the fix.
 
-### Phase 8 Next Step
-Complete documentation closure and formally close Phase 8 after the validated API hardening evidence has been synchronized across roadmap, validation log, changelog, project context, and canonical entrypoint.
+### Phase 8 Final Status
+Phase 8 — Production Hardening is formally complete. Release-readiness evidence and documentation are synchronized across the roadmap, validation log, changelog, project context, and canonical entrypoint.
+
+### Next Step
+Start the next roadmap phase from the canonical roadmap. Before implementation, inspect the relevant contracts, architecture decisions, and current repository state, then define the first evidence-backed slice.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
