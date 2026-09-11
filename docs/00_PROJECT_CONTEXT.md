@@ -65,10 +65,12 @@ docs/
 - Phase 9 Slice 9.3 Bridge lifecycle hardening: **16/16 Flutter tests passed**
 - Phase 9 Slice 9.4 Cross-layer lifecycle hardening: **140 backend tests passed in CI; 16/16 Desktop tests passed**
 - Phase 10 Slice 10.1 Task History → Execution Detail integration: **2/2 focused tests passed; 17/17 Desktop tests passed**
+- Phase 10 Slice 10.2 First-Class Desktop Task History Navigation: **3/3 focused tests passed; 18/18 Desktop tests passed**
+- Phase 10 Navigation Integration Validation: **3/3 focused shell-history tests passed; 3/3 Task History tests passed; `flutter analyze` passed; `git diff --check` passed**
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.1 Complete**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -93,7 +95,7 @@ Connect historical tasks selected from Desktop Task History to the existing Task
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 
-Implemented:
+Implemented and validated:
 - Task History selection preserves the exact `request_id`.
 - Historical task detail is loaded through the existing `GET /api/v1/task/{request_id}` contract.
 - Historical task details open in the existing Task Execution Viewer.
@@ -112,16 +114,55 @@ Validation evidence:
 - Full Desktop test suite: **17/17 passed**.
 - `git diff --check`: **passed**.
 
+### Slice 10.2 — First-Class Desktop Task History Navigation
+
+Implemented and validated:
+- Desktop shell exposes a first-class Task History entry point before an execution is selected.
+- Existing `TaskHistoryViewer` route returns the exact historical task detail.
+- Historical detail uses the existing `GET /api/v1/task/{request_id}` contract.
+- Historical detail opens in the existing `TaskExecutionViewer`.
+- Failed detail lookup remains fail-closed.
+
+Implementation commits:
+- `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell.
+- `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation.
+
+Validation evidence:
+- `flutter analyze`: **passed** (`No issues found!`).
+- Focused Task History widget tests: **3/3 passed**.
+- Full Desktop Flutter test suite: **18/18 passed**.
+- `git diff --check`: **passed**.
+
+### Navigation Integration Validation
+
+Implemented and validated the shell-to-detail navigation chain without changing the backend or Task API contract:
+
+`History button → TaskHistoryViewer → GET /api/v1/task/{request_id} → exact historical detail → TaskExecutionViewer`
+
+Coverage includes:
+- Shell History entry point is exercised through the existing stable `task-history-button` key.
+- Historical selection resolves the exact persisted `request_id`.
+- Detail lookup uses the exact `/api/v1/task/{request_id}` endpoint.
+- Successful detail is propagated to the execution-detail presentation path.
+- Failed detail lookup remains fail-closed and does not claim successful selection.
+
+Validation evidence from local Desktop execution:
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**.
+- `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
+
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
 - Historical task selection must resolve through the exact persisted `request_id`.
 - Do not add backend lifecycle states for a Desktop presentation concern.
 - Do not report task-detail loading as successful when the detail request fails.
 - Keep the canonical execution boundary unchanged.
+- Keep provider/WebView runtime composition separate from shell-level Task navigation.
 - A slice is complete only with reproducible validation evidence.
 
 ### Current Next Action
-**Repository inspection for the next concrete Phase 10 requirement.** Before defining Slice 10.2, inspect the current Desktop task/history/detail implementation, related contracts, tests, and remaining user-visible gaps. Do not invent Slice 10.2 from assumptions or expand architecture without an evidence-backed requirement.
+**Repository inspection for the next concrete Phase 10 requirement.** Before defining a new slice, inspect the current Desktop shell, Task History, Task Execution Detail, related contracts/tests, and remaining user-visible gaps. Do not invent a Slice 10.3 from assumptions or expand architecture without an evidence-backed requirement.
 
 ## Documentation Governance
 
