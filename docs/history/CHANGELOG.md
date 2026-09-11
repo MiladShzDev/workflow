@@ -37,6 +37,9 @@
 - `fd10062376597ee2c0c60c961bd1a30a01b5ba02` — sync final TaskHistoryViewer validation evidence
 - `2aaac43b0db0c72a1996b17eb7b5e96311624053` — sync Phase 10 roadmap with latest TaskHistoryViewer validation
 - `2d8155508ac48cadc83d5b98e4c222591045ee41` — sync canonical project context with latest TaskHistoryViewer validation
+- `bd94de9dce15a2092d38d0c3b95459e839c91083` — strengthen duplicate TaskHistoryViewer load-more interaction coverage against the same pre-rebuild button target
+- `9790dec51e17a1b4f2675a0ed54062caee74a4b0` — record strengthened load-more concurrency validation evidence
+- `611d66dd270f78798257484a935a91c3b88f93e7` — sync Phase 10 roadmap with strengthened TaskHistoryViewer concurrency validation
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 - `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9` — inject HTTP client into `TaskService` for deterministic contract tests
