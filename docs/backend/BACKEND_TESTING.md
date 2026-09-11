@@ -8,6 +8,7 @@ Validation باید ابتدا مستقیم و کم‌هزینه باشد و ف�
 - malformed provider result isolation
 - RequestWorker → ExecutionEngine exception lifecycle
 - ActionExecutor execution-boundary failure
+- bounded pending-request resource limit
 
 ## Required Coverage Areas
 - aggregation consensus/no-consensus/partial failure
@@ -16,9 +17,19 @@ Validation باید ابتدا مستقیم و کم‌هزینه باشد و ف�
 - fail-closed malformed action
 - explanation-only response
 - lifecycle cancellation/timeout/concurrency
+- bounded pending-request resource usage
 - malformed provider result isolation
 - ExecutionEngine failure lifecycle
 - ActionExecutor failure propagation و جلوگیری از duplicate/following action execution
+
+## Request Resource Limit Contract
+`RequestWorker` علاوه بر `max_concurrent_requests` یک سقف `max_pending_requests` دارد تا تعداد taskهای queued/running در حافظه بدون bound رشد نکند.
+
+- مقدار پیش‌فرض `100` است.
+- از `MYAGENT_MAX_PENDING_REQUESTS` قابل تنظیم است.
+- مقدار آن باید حداقل `1` و حداقل برابر `max_concurrent_requests` باشد.
+- رسیدن به سقف باعث رد شدن submit جدید می‌شود و request در وضعیت `created` باقی می‌ماند.
+- cancellation و completion باید task را از ظرفیت pending آزاد کنند.
 
 ## Execution Boundary Failure Contract
 در failure injection در ActionExecutor:
