@@ -1,33 +1,12 @@
 # Current Phase
 
-## Phase 7 — Multi-Provider Lifecycle Hardening
-**Status:** Complete
+## Phase 8 — Production Hardening
+**Status:** In Progress
 
-### Objectives
-- cancellation در provider tasks
-- cancellation هنگام انتظار semaphore
-- timeout و cleanup کامل provider tasks
-- جلوگیری از orphan/duplicate execution
-- حفظ lifecycle correctness در partial completion/failure
-- تعریف interaction روشن بین RequestWorker concurrency و Provider concurrency
+### Phase 7 Closure
+Phase 7 — Multi-Provider Lifecycle Hardening completed successfully.
 
-### Entry Criteria
-Multi-Provider execution و Decision/Aggregation contract در Repository موجود و regression-tested است.
-
-### Exit Criteria
-برای سناریوهای بالا test evidence واقعی وجود داشته باشد و lifecycle terminal state، resource cleanup و bounded concurrency اثبات شوند.
-
-### Implemented
-- `MultiProviderExecutor` timeout/cancellation hardening با regression سبز.
-- `RequestWorker` cancellation در queued/running را کنترل می‌کند و cancellation را swallow نمی‌کند.
-- request-level timeout execution را cancel می‌کند و request را به terminal `failed` می‌رساند.
-- terminal request response توسط response دیررس overwrite نمی‌شود.
-- `provider_names` از API/TaskRunner به RequestWorker و سپس ExecutionEngine منتقل می‌شود و مسیر single-provider حفظ شده است.
-- regression tests برای request cancellation، queued cancellation، timeout، request concurrency، multi-provider forwarding و terminal-state integrity اضافه و اجرا شدند.
-
-### Validation Evidence
-
-Request/lifecycle + multi-provider regression در محیط محلی کاربر:
+Validation evidence:
 
 ```text
 python -m unittest \
@@ -44,13 +23,26 @@ Ran 25 tests in 0.398s
 OK
 ```
 
-### Final Status
-- Request lifecycle cancellation/timeout: validated
-- Terminal-state integrity: validated
-- Request concurrency: validated
-- Provider concurrency interaction: validated
-- Multi-provider execution: validated
-- Phase 7 exit criteria: **met**
+### Current Slice — CI Baseline
+- GitHub Actions backend workflow added at `.github/workflows/backend-ci.yml`.
+- Workflow runs on push to `main` and pull requests.
+- Python 3.12 environment is used.
+- Backend dependencies are installed from `backend/requirements.txt`.
+- Python sources under `agent`, `api`, `core` and `main.py` are compiled with `compileall`.
+- Backend unit tests are executed through `unittest discover`.
+
+### Validation Status
+Implementation commit:
+- `21db3b4617ef856e56d9c544da14a7970b3f6ac5` — `ci: add backend GitHub Actions validation`
+
+At the time of documentation update, GitHub reported no workflow run yet for this commit. Therefore the CI slice is **not yet marked validated**.
+
+### Exit Criteria for Current Slice
+- [ ] GitHub Actions workflow run exists for the implementation commit.
+- [ ] Dependency installation succeeds.
+- [ ] Backend compilation succeeds.
+- [ ] Full backend unit-test discovery succeeds.
+- [ ] CI evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 
 ### Next Step
-Phase 8 should begin with repository inspection and explicit scope definition before implementation.
+Wait for/inspect the GitHub Actions run for the CI commit. If green, close the CI slice and proceed to the next Phase 8 slice: broader integration/E2E and failure-injection coverage.
