@@ -4,6 +4,53 @@
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
 
+### Slice 10.2 — First-Class Desktop Task History Navigation — Final Validation
+
+Implementation commits:
+- `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell
+- `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
+
+Validated behavior:
+- Task History is reachable from the Desktop shell before an execution is selected.
+- Route-style Task History navigation returns the exact loaded historical task detail.
+- Historical detail resolves through the existing `GET /api/v1/task/{request_id}` contract.
+- Historical detail opens in the existing Task Execution Viewer.
+- Failed detail lookup remains fail-closed.
+
+Desktop validation:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+```
+
+Result:
+- `flutter analyze`: `No issues found!`
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter test test/screens/task_history_viewer_test.dart
+```
+
+Result:
+- **3/3 tests passed**
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter test
+```
+
+Result:
+- **18/18 tests passed**
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+git diff --check
+```
+
+Result:
+- **passed**
+
 ### Slice 10.1 — Task History → Execution Detail Integration
 
 - Implementation commit: `0b084ba`
