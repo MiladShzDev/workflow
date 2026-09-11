@@ -4,6 +4,35 @@
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
 
+### Task Execution Viewer Coverage — Final Validation
+
+Validation target:
+
+`TaskExecutionViewer` as the existing execution-detail presentation path used by historical task navigation.
+
+Coverage:
+- Selected execution title and terminal status render correctly.
+- Action list renders selected actions.
+- Successful request metrics render from the existing nested `metrics` response contract.
+- Metrics HTTP failure remains fail-closed and renders `Metrics unavailable`.
+- Empty action list renders `No actions`.
+- `MetricsService` uses an injectable HTTP client only for deterministic tests; production endpoint/response contract is unchanged.
+
+Desktop validation performed locally:
+- `flutter test test/screens/task_execution_viewer_test.dart` — **2/2 tests passed**
+- `flutter test` — **27/27 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+Related implementation/test commits:
+- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
+- `f256aa06008b699285029ac51e5b1649314daf2f` — make MetricsService HTTP client injectable
+- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed contract
+- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with existing response contract
+- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
+
+No backend or Task API contract change was introduced.
+
 ### Navigation Integration Validation — Final Validation
 
 Validation target:
