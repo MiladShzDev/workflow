@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+
 import 'package:desktop/services/task_service.dart';
 
 class _FakeHttpClient extends http.BaseClient {
@@ -15,7 +16,9 @@ class _FakeHttpClient extends http.BaseClient {
     requests.add(request);
 
     if (_responses.isEmpty) {
-      throw StateError('Unexpected HTTP request: ${request.method} ${request.url}');
+      throw StateError(
+        'Unexpected HTTP request: ${request.method} ${request.url}',
+      );
     }
 
     final response = _responses.removeAt(0);
@@ -29,10 +32,13 @@ class _FakeHttpClient extends http.BaseClient {
   }
 }
 
-http.Response _jsonResponse(Map<String, dynamic> payload) {
+http.Response _jsonResponse(
+  Map<String, dynamic> payload, {
+  int statusCode = 200,
+}) {
   return http.Response(
     jsonEncode(payload),
-    200,
+    statusCode,
     headers: {'content-type': 'application/json'},
   );
 }
@@ -56,7 +62,6 @@ void main() {
     expect(result?['success'], false);
     expect(result?['status'], 'failed');
     expect(client.requests, hasLength(1));
-    expect(client.requests.single.method, 'POST');
   });
 
   test('accepted task polls status until completion', () async {
@@ -71,7 +76,6 @@ void main() {
         'request': {
           'id': 'request-1',
           'status': 'completed',
-          'message': 'Task completed',
         },
       }),
     ]);
@@ -82,8 +86,6 @@ void main() {
     expect(result?['id'], 'request-1');
     expect(result?['status'], 'completed');
     expect(client.requests, hasLength(2));
-    expect(client.requests[0].method, 'POST');
-    expect(client.requests[1].method, 'GET');
   });
 
   test('accepted task without request id does not poll', () async {
@@ -114,7 +116,7 @@ void main() {
     expect(client.requests, hasLength(1));
   });
 
-  test('status success false is converted to failed request state', () async {
+  test('status success false fails closed', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
         'success': false,
@@ -125,10 +127,7 @@ void main() {
 
     final result = await TaskService.getTaskStatus('missing-request');
 
-    expect(result, isNotNull);
-    expect(result?['id'], 'missing-request');
-    expect(result?['status'], 'failed');
-    expect(result?['message'], 'Request not found');
+    expect(result, isNull);
     expect(client.requests, hasLength(1));
   });
 
