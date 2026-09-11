@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Planning / Contract Validation**
+**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Slice 9.3 Complete / Slice 9.4 Next**
 
 ### Phase 7 Final Status
 
@@ -44,7 +44,9 @@ Phase 7 — Multi-Provider Lifecycle Hardening با validation واقعی کام
 
 Validation: **25/25 OK**.
 
-### Phase 8 — Validated Slices
+### Phase 8 — Production Hardening — Final
+
+Phase 8 با validation واقعی کامل شد:
 1. CI Baseline — Run `34589824690` — success
 2. Malformed Provider Result Resilience — Run `34590225994` — success
 3. RequestWorker → ExecutionEngine Failure Lifecycle — Run `34590322670` — success
@@ -53,34 +55,61 @@ Validation: **25/25 OK**.
 6. Request pending-task resource limit — Run `34591506827` — success
 7. Task API queue-saturation hardening — Run `34592053483` — success
 
-Latest API hardening commits:
-- test: `04bd4c94a16d735c15ccff673af4b265cd424256`
-- fix: `719198b4d7faa831d5626e792cf9873ac84c8ed2`
-
 The API now exposes RequestWorker queue rejection as an explicit failed task response (`success: false`) and preserves a coherent terminal failed request state. Full backend CI passed after the fix.
-
-### Phase 8 Final Status
-Phase 8 — Production Hardening is formally complete.
 
 ### Phase 9 Objective
 Validate and harden the production boundary between Flutter Desktop, WebView/Provider Bridge, FastAPI Task API, and backend request lifecycle without duplicating backend hardening already completed in Phase 8.
 
-### Phase 9 First Slice
-- Inspect the concrete Desktop ↔ Bridge ↔ FastAPI request/response contracts.
-- Verify request identity across submit, status, completion, failure, cancellation, and timeout.
-- Verify truthful propagation of backend success/failure states into Desktop state handling.
-- Validate malformed payload, timeout, disconnect, and cancellation behavior at the bridge boundary where applicable.
-- Add only the minimum integration/E2E tests required by discovered contract gaps.
-- Validate with backend CI and Flutter analysis/relevant desktop checks.
+### Slice 9.1 — Task API Contract Hardening — Complete
 
-### Guardrails
+Desktop `TaskService` now enforces the actual Task API submit/status contract and does not enter polling on rejected, malformed, or request-ID-missing submissions.
+
+Validation: `flutter analyze` passed; `flutter test` passed **6/6**.
+
+### Slice 9.2 — Bridge Input / Contract Hardening — Complete
+
+The Flutter bridge boundary now validates JSON/object shape, provider, prompt and request identity, returns client errors for malformed JSON/request payloads, and preserves application-level provider failures as `success: false` responses. Bridge boundary tests cover malformed JSON, malformed object, missing/blank request IDs, unknown providers, and invalid response queries.
+
+Relevant commits:
+- `134cea882f26fb9769418b391d9f216d1a0ef5e9`
+- `dc96bff40cc907807e56df31072a257ae4ca212f`
+- `42ad6cd040870827ea5143eda45d288de31386cc`
+- `7354d40b366616899866257a3a17de08289eed6e`
+
+Validation: `flutter analyze` passed; `flutter test` passed before the lifecycle slice.
+
+### Slice 9.3 — Bridge Lifecycle Hardening — Complete
+
+The Provider WebView bridge lifecycle now has explicit request tracking, cancellation, cleanup, JavaScript timeout, response timeout, provider-disconnect detection, unregister support, and cancellation endpoint handling.
+
+Relevant commits:
+- `faff53f2f07a1f6ec9dba5c36a790884aa72235b` — bridge lifecycle, timeout, cancellation and cleanup hardening
+- `a906c9674facaa6231305d54a3404a47f935d4fe` — cancellation endpoint
+- `6173051ee0213688fa13c2e728773cb71db44fd8` — cancellation contract tests
+
+Validated failure reasons include `cancelled`, `javascript_timeout`, `response_timeout`, and `provider_disconnected`; active requests are cleaned up in `finally`, and response polling stops after cancellation or provider replacement/disconnect.
+
+Local validation evidence:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+flutter test
+```
+
+Results:
+- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter test` — **passed** (`00:00 +15: All tests passed!`, 16/16 tests)
+
+### Phase 9 Guardrails
+
 - Repository implementation and existing contracts are authoritative; do not invent API semantics.
 - Provider output remains untrusted and cannot bypass the canonical execution boundary.
 - Do not duplicate Phase 8 concurrency/resource-limit validation.
 - A slice is complete only with reproducible validation evidence.
 - Documentation must be synchronized after validated implementation changes.
 
-### Next Step
-Before implementation, inspect the relevant FastAPI routes, TaskRunner/RequestWorker lifecycle, Flutter bridge service, and Desktop request/state models. Map the actual contract end-to-end and identify the first evidence-backed gap.
+### Next Step — Slice 9.4
+Validate the complete Desktop → Bridge → FastAPI → Agent Core lifecycle as one integration boundary, focusing on evidence-backed cross-layer request identity and truthful terminal states for success, failure, cancellation and timeout. Reuse existing unit/contract coverage and add only the minimum E2E coverage needed to prove the cross-layer contract.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
