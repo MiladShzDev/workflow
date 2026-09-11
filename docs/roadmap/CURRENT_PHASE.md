@@ -135,24 +135,27 @@ No backend or Task API contract change was introduced.
 ### Task History Viewer Contract Coverage
 **Status:** Complete and validated
 
-Evidence-backed coverage was added for existing `TaskHistoryViewer` behavior that was implemented but previously under-tested:
+Evidence-backed coverage was expanded for existing `TaskHistoryViewer` behavior:
 - status filter selection
 - paginated history loading with the next offset and page append
 - refresh from the initial offset
 - empty history state
 - history HTTP failure and retry state
 - existing historical task selection behavior
+- stale initial-response protection
+- stale load-more response protection
+- duplicate load-more interaction path while pagination is in flight
 
-Test commit:
-- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination/filter/error coverage
+Test implementation commit:
+- `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
 
 Validation evidence:
-- `flutter test test/screens/task_history_viewer_test.dart` — **10/10 passed**
-- `flutter test` — **33/33 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
+- `flutter test` — **35/35 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
-No backend, Task API, lifecycle, or execution-boundary contract was changed. This closes a Desktop test-coverage gap in the existing Phase 10 history path.
+The duplicate-load-more test currently validates the observable UI loading boundary and single observed pagination request; it does not claim direct invocation of the private `_load` method. No backend, Task API, lifecycle, or execution-boundary contract was changed.
 
 ### Shell Navigation Separation Refactor
 **Status:** Complete and validated
