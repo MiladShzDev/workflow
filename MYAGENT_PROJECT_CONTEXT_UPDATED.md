@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Slice 9.3 Complete / Slice 9.4 Next**
+**Phase 9 — Desktop ↔ Backend Integration & E2E Hardening: Complete**
 
 ### Phase 7 Final Status
 
@@ -55,9 +55,8 @@ Phase 8 با validation واقعی کامل شد:
 6. Request pending-task resource limit — Run `34591506827` — success
 7. Task API queue-saturation hardening — Run `34592053483` — success
 
-The API now exposes RequestWorker queue rejection as an explicit failed task response (`success: false`) and preserves a coherent terminal failed request state. Full backend CI passed after the fix.
-
 ### Phase 9 Objective
+
 Validate and harden the production boundary between Flutter Desktop, WebView/Provider Bridge, FastAPI Task API, and backend request lifecycle without duplicating backend hardening already completed in Phase 8.
 
 ### Slice 9.1 — Task API Contract Hardening — Complete
@@ -68,48 +67,52 @@ Validation: `flutter analyze` passed; `flutter test` passed **6/6**.
 
 ### Slice 9.2 — Bridge Input / Contract Hardening — Complete
 
-The Flutter bridge boundary now validates JSON/object shape, provider, prompt and request identity, returns client errors for malformed JSON/request payloads, and preserves application-level provider failures as `success: false` responses. Bridge boundary tests cover malformed JSON, malformed object, missing/blank request IDs, unknown providers, and invalid response queries.
-
-Relevant commits:
-- `134cea882f26fb9769418b391d9f216d1a0ef5e9`
-- `dc96bff40cc907807e56df31072a257ae4ca212f`
-- `42ad6cd040870827ea5143eda45d288de31386cc`
-- `7354d40b366616899866257a3a17de08289eed6e`
-
-Validation: `flutter analyze` passed; `flutter test` passed before the lifecycle slice.
+The Flutter bridge boundary validates JSON/object shape, provider, prompt and request identity, returns client errors for malformed JSON/request payloads, and preserves application-level provider failures as `success: false` responses.
 
 ### Slice 9.3 — Bridge Lifecycle Hardening — Complete
 
-The Provider WebView bridge lifecycle now has explicit request tracking, cancellation, cleanup, JavaScript timeout, response timeout, provider-disconnect detection, unregister support, and cancellation endpoint handling.
+The Provider WebView bridge lifecycle has explicit request tracking, cancellation, cleanup, JavaScript timeout, response timeout, provider-disconnect detection, unregister support, and cancellation endpoint handling.
 
-Relevant commits:
-- `faff53f2f07a1f6ec9dba5c36a790884aa72235b` — bridge lifecycle, timeout, cancellation and cleanup hardening
-- `a906c9674facaa6231305d54a3404a47f935d4fe` — cancellation endpoint
-- `6173051ee0213688fa13c2e728773cb71db44fd8` — cancellation contract tests
-
-Validated failure reasons include `cancelled`, `javascript_timeout`, `response_timeout`, and `provider_disconnected`; active requests are cleaned up in `finally`, and response polling stops after cancellation or provider replacement/disconnect.
-
-Local validation evidence:
-
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter analyze
-flutter test
-```
-
-Results:
+Local validation:
 - `flutter analyze` — **passed** (`No issues found!`)
-- `flutter test` — **passed** (`00:00 +15: All tests passed!`, 16/16 tests)
+- `flutter test` — **passed** (`00:00 +15: All tests passed!`, **16/16**)
 
-### Phase 9 Guardrails
+### Slice 9.4 — Cross-Layer Lifecycle Hardening — Complete
 
-- Repository implementation and existing contracts are authoritative; do not invent API semantics.
-- Provider output remains untrusted and cannot bypass the canonical execution boundary.
-- Do not duplicate Phase 8 concurrency/resource-limit validation.
-- A slice is complete only with reproducible validation evidence.
-- Documentation must be synchronized after validated implementation changes.
+Implementation:
+- `3709deb00ea266bc69a44ff861bee05715562220` — propagate cancellation from backend ProviderBridge to Desktop Bridge.
+- `208d885eac3b95404dc5474b0b44df4c236fd3e3` — deduplicate propagated engine cancellation per request ID.
+- `d6598caec10e0045354466ffb349a331698d1050` — Task API request identity lifecycle coverage.
 
-### Next Step — Slice 9.4
-Validate the complete Desktop → Bridge → FastAPI → Agent Core lifecycle as one integration boundary, focusing on evidence-backed cross-layer request identity and truthful terminal states for success, failure, cancellation and timeout. Reuse existing unit/contract coverage and add only the minimum E2E coverage needed to prove the cross-layer contract.
+Validated contracts:
+1. One `request_id` is preserved through Task API submit, status, cancellation and terminal state.
+2. Cancellation propagates through RequestWorker → ExecutionEngine → ProviderBridge, with duplicate cancellation suppressed.
+3. Desktop Bridge cancellation remains explicit and terminal and cannot become false success.
+4. Request timeout becomes terminal `failed`, invokes engine cancellation once and cleans the running task.
+5. Engine/provider failures remain terminal `failed` and are not converted into false completion by the Desktop status lifecycle.
+
+Validation evidence:
+- Backend CI Run `34611589485` — **success**.
+- Backend job `103303150159` — compilation passed; full unittest discovery passed.
+- Backend tests: **140 tests passed**.
+- Local Desktop: `flutter analyze` passed; `flutter test` passed **16/16**.
+
+The first identity-test CI attempt exposed an invalid test assumption (`created → running`). The test was aligned with the actual lifecycle contract (`created → queued`), and the subsequent CI run passed.
+
+### Phase 9 Exit Criteria
+
+- Task API identity and lifecycle: validated
+- Desktop bridge input contract: validated
+- Desktop bridge lifecycle/timeout/cancellation: validated
+- Backend cancellation propagation: validated
+- Timeout/failure truthful terminal states: validated
+- Desktop local validation: validated
+- Backend CI validation: validated
+
+**Phase 9 is closed.**
+
+### Next Step
+
+Proceed to Phase 10 only after reviewing the Phase 10 roadmap and current repository state. Do not expand architecture until the next concrete requirement is identified and validated.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
