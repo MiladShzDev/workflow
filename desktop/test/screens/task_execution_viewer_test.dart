@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:desktop/screens/task_execution_viewer.dart';
 import 'package:desktop/services/metrics_service.dart';
+import 'package:desktop/services/task_service.dart';
 
 class _FakeHttpClient extends http.BaseClient {
   _FakeHttpClient(this._responses);
@@ -46,7 +47,10 @@ http.Response _jsonResponse(
 }
 
 void main() {
-  tearDown(MetricsService.resetHttpClient);
+  tearDown(() {
+    MetricsService.resetHttpClient();
+    TaskService.resetHttpClient();
+  });
 
   testWidgets('renders selected execution details and actions', (tester) async {
     final client = _FakeHttpClient([
@@ -126,4 +130,94 @@ void main() {
     expect(find.text('Metrics unavailable'), findsOneWidget);
     expect(find.text('No actions'), findsOneWidget);
   });
+
+  testWidgets(
+    'execution viewer history navigation loads exact task detail',
+    (tester) async {
+      final metricsClient = _FakeHttpClient([
+        _jsonResponse({
+          'success': true,
+          'metrics': {
+            'total_requests': 4,
+            'completed_requests': 3,
+            'failed_requests': 1,
+            'cancelled_requests': 0,
+            'running_requests': 0,
+            'average_duration_seconds': 1.5,
+          },
+        }),
+      ]);
+      final taskClient = _FakeHttpClient([
+        _jsonResponse({
+          'success': true,
+          'tasks': [
+            {
+              'id': 'request-viewer-history-1',
+              'task': 'Historical viewer task',
+              'status': 'completed',
+              'message': 'History entry',
+              'created_at': '2026-09-11T10:00:00Z',
+            },
+          ],
+          'count': 1,
+          'offset': 0,
+          'limit': 10,
+        }),
+        _jsonResponse({
+          'success': true,
+          'request': {
+            'id': 'request-viewer-history-1',
+            'task': 'Historical viewer task',
+            'status': 'completed',
+            'message': 'Detailed completion',
+            'actions': [
+              {'type': 'write_file', 'path': 'lib/example.dart'},
+            ],
+          },
+        }),
+      ]);
+
+      MetricsService.setHttpClient(metricsClient);
+      TaskService.setHttpClient(taskClient);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: TaskExecutionViewer(
+              execution: {
+                'id': 'request-current',
+                'task': 'Current task',
+                'status': 'running',
+                'actions': [],
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Task history'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Task History'), findsOneWidget);
+      expect(find.text('Historical viewer task'), findsOneWidget);
+
+      await tester.tap(find.text('Historical viewer task'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('TASK EXECUTION'), findsOneWidget);
+      expect(find.text('Historical viewer task'), findsOneWidget);
+      expect(find.text('completed'), findsOneWidget);
+      expect(find.textContaining('write_file'), findsOneWidget);
+      expect(taskClient.requests, hasLength(2));
+      expect(taskClient.requests[0].url.path, '/api/v1/task');
+      expect(
+        taskClient.requests[1].url.path,
+        '/api/v1/task/request-viewer-history-1',
+      );
+      expect(metricsClient.requests, hasLength(1));
+      expect(metricsClient.requests.single.url.path, '/api/v1/metrics/requests');
+    },
+  );
 }
