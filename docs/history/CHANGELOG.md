@@ -2,6 +2,12 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
+- `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9` — inject HTTP client into `TaskService` for deterministic contract tests
+- `842744ffbd68495349f89c16562601b80540a36b` — add six Desktop Task API contract tests
+- `c2edf95326a709bb51b0d2258909810a07265160` — record Slice 9.1 validation evidence
+- `56f0229b7f50f0ed15bccad07a31e21ed1b2cdc7` — close Slice 9.1 and define Slice 9.2
+
 ## Phase 8 — Production Hardening
 - `21db3b4617ef856e56d9c544da14a7970b3f6ac5` — Backend CI baseline
 - `a11d1f29345aee5ca90c42457137a07e3834287c` — serialize semantic context safely
@@ -22,7 +28,7 @@
 - `d98ae724442bbc43c5f66f60dcbe7ace98132e4a5` — IntentConverter fix
 - `6d56279475a543d774831e65179ee6d71ee94bf5` — full semantic flow tests
 - `024a530db5f5c2ccd3eec5484c61ded6182cadf3` — strict ActionProtocol normalization
-- `9a3b5d2c074b1203935489a560378c9f56f3e3a5` — ProviderBridge fail-closed
+- `9a3b5d2c074b1203935489a560378c9f56e3f3a5` — ProviderBridge fail-closed
 - `57ee8fe6653e5a139e1f7eb255bc1876baf2e792` — ActionProtocol tests
 
 ## Desktop / Observability / History
