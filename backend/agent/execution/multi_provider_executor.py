@@ -5,12 +5,20 @@ from typing import Any
 class MultiProviderExecutor:
     """Execute independent provider calls without executing provider actions."""
 
-    def __init__(self, bridge, max_concurrency: int = 2):
+    def __init__(
+        self,
+        bridge,
+        max_concurrency: int = 2,
+        provider_timeout: float | None = None,
+    ):
         if max_concurrency < 1:
             raise ValueError("max_concurrency must be >= 1")
+        if provider_timeout is not None and provider_timeout <= 0:
+            raise ValueError("provider_timeout must be > 0 when provided")
 
         self.bridge = bridge
         self.max_concurrency = max_concurrency
+        self.provider_timeout = provider_timeout
 
     async def execute(
         self,
@@ -31,41 +39,74 @@ class MultiProviderExecutor:
         semaphore = asyncio.Semaphore(self.max_concurrency)
 
         async def run_provider(provider: str) -> dict[str, Any]:
-            async with semaphore:
-                try:
+            try:
+                async with semaphore:
                     result = await self.bridge.execute(
                         provider,
                         prompt,
                         request_id,
                     )
-                except asyncio.CancelledError:
-                    raise
-                except Exception as exc:
-                    return {
-                        "success": False,
-                        "provider": provider,
-                        "reason": str(exc),
-                        "result": "",
-                        "actions": [],
-                    }
+            except asyncio.TimeoutError:
+                return {
+                    "success": False,
+                    "provider": provider,
+                    "request_id": request_id,
+                    "reason": "Provider execution timed out",
+                    "result": "",
+                    "actions": [],
+                }
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                return {
+                    "success": False,
+                    "provider": provider,
+                    "request_id": request_id,
+                    "reason": str(exc),
+                    "result": "",
+                    "actions": [],
+                }
 
-                if not isinstance(result, dict):
-                    return {
-                        "success": False,
-                        "provider": provider,
-                        "reason": "Invalid provider result",
-                        "result": "",
-                        "actions": [],
-                    }
+            if not isinstance(result, dict):
+                return {
+                    "success": False,
+                    "provider": provider,
+                    "request_id": request_id,
+                    "reason": "Invalid provider result",
+                    "result": "",
+                    "actions": [],
+                }
 
-                normalized = dict(result)
-                normalized["provider"] = provider
-                normalized["request_id"] = request_id
-                return normalized
+            normalized = dict(result)
+            normalized["provider"] = provider
+            normalized["request_id"] = request_id
+            return normalized
 
-        results = await asyncio.gather(
-            *(run_provider(provider) for provider in unique_providers)
-        )
+        async def run_with_timeout(provider: str) -> dict[str, Any]:
+            if self.provider_timeout is None:
+                return await run_provider(provider)
+
+            try:
+                return await asyncio.wait_for(
+                    run_provider(provider),
+                    timeout=self.provider_timeout,
+                )
+            except asyncio.CancelledError:
+                raise
+
+        tasks = [
+            asyncio.create_task(run_with_timeout(provider))
+            for provider in unique_providers
+        ]
+
+        try:
+            results = await asyncio.gather(*tasks)
+        except asyncio.CancelledError:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            raise
 
         return {
             "success": any(
