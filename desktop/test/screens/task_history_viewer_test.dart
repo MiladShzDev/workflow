@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,33 @@ class _FakeHttpClient extends http.BaseClient {
       throw StateError('Unexpected HTTP request: ${request.method} ${request.url}');
     }
     final response = _responses.removeAt(0);
+    return http.StreamedResponse(
+      Stream<List<int>>.value(response.bodyBytes),
+      response.statusCode,
+      headers: response.headers,
+      reasonPhrase: response.reasonPhrase,
+      request: request,
+    );
+  }
+}
+
+class _ControlledHttpClient extends http.BaseClient {
+  _ControlledHttpClient(this._responsesByKey);
+
+  final Map<String, Future<http.Response>> _responsesByKey;
+  final List<http.BaseRequest> requests = [];
+
+  String _key(Uri url) =>
+      '${url.path}?${url.queryParameters.entries.map((entry) => '${entry.key}=${entry.value}').join('&')}';
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    final responseFuture = _responsesByKey.remove(_key(request.url));
+    if (responseFuture == null) {
+      throw StateError('Unexpected HTTP request: ${request.method} ${request.url}');
+    }
+    final response = await responseFuture;
     return http.StreamedResponse(
       Stream<List<int>>.value(response.bodyBytes),
       response.statusCode,
@@ -60,6 +88,11 @@ Map<String, dynamic> _historyTask({
       'message': 'History entry',
       'created_at': '2026-09-11T10:00:00Z',
     };
+
+String _historyKey({String? status, int offset = 0}) {
+  final statusQuery = status == null ? '' : 'status=$status&';
+  return '/api/v1/task?${statusQuery}limit=10&offset=$offset';
+}
 
 void main() {
   tearDown(TaskService.resetHttpClient);
@@ -250,5 +283,112 @@ void main() {
     expect(client.requests, hasLength(2));
     expect(client.requests[0].url.queryParameters['offset'], '0');
     expect(client.requests[1].url.queryParameters['offset'], '0');
+  });
+
+  testWidgets('stale initial history response cannot overwrite a newer filter response', (tester) async {
+    final initialResponse = Completer<http.Response>();
+    final client = _ControlledHttpClient({
+      _historyKey(): initialResponse.future,
+      _historyKey(status: 'completed'): Future.value(
+        _jsonResponse(_historyResponse(
+          tasks: [_historyTask(id: 'completed-race', title: 'Completed race result')],
+        )),
+      ),
+    });
+    TaskService.setHttpClient(client);
+    await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Completed race result'), findsOneWidget);
+
+    initialResponse.complete(
+      _jsonResponse(_historyResponse(
+        tasks: [_historyTask(id: 'stale-all', title: 'Stale all result')],
+      )),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Completed race result'), findsOneWidget);
+    expect(find.text('Stale all result'), findsNothing);
+    expect(client.requests, hasLength(2));
+  });
+
+  testWidgets('stale load-more response cannot overwrite a newer filter response', (tester) async {
+    final loadMoreResponse = Completer<http.Response>();
+    final firstPage = List<Map<String, dynamic>>.generate(
+      10,
+      (index) => _historyTask(id: 'race-page-1-$index', title: 'Race page one $index'),
+    );
+    final client = _ControlledHttpClient({
+      _historyKey(): Future.value(_jsonResponse(_historyResponse(tasks: firstPage, count: 20))),
+      _historyKey(offset: 10): loadMoreResponse.future,
+      _historyKey(status: 'completed'): Future.value(
+        _jsonResponse(_historyResponse(
+          tasks: [_historyTask(id: 'filtered-race', title: 'Filtered race result')],
+        )),
+      ),
+    });
+    TaskService.setHttpClient(client);
+    await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Load more'), 500, scrollable: scrollable);
+    await tester.tap(find.text('Load more'));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filtered race result'), findsOneWidget);
+
+    loadMoreResponse.complete(
+      _jsonResponse(_historyResponse(
+        tasks: [_historyTask(id: 'stale-page-2', title: 'Stale page two result')],
+        count: 20,
+        offset: 10,
+      )),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Filtered race result'), findsOneWidget);
+    expect(find.text('Stale page two result'), findsNothing);
+    expect(client.requests, hasLength(3));
+  });
+
+  testWidgets('duplicate load-more taps issue only one pagination request', (tester) async {
+    final loadMoreResponse = Completer<http.Response>();
+    final firstPage = List<Map<String, dynamic>>.generate(
+      10,
+      (index) => _historyTask(id: 'duplicate-page-1-$index', title: 'Duplicate page one $index'),
+    );
+    final client = _ControlledHttpClient({
+      _historyKey(): Future.value(_jsonResponse(_historyResponse(tasks: firstPage, count: 20))),
+      _historyKey(offset: 10): loadMoreResponse.future,
+    });
+    TaskService.setHttpClient(client);
+    await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Load more'), 500, scrollable: scrollable);
+    await tester.tap(find.text('Load more'));
+    await tester.pump();
+
+    expect(find.text('Load more'), findsNothing);
+    expect(client.requests.where((request) => request.url.queryParameters['offset'] == '10'), hasLength(1));
+
+    loadMoreResponse.complete(
+      _jsonResponse(_historyResponse(
+        tasks: [_historyTask(id: 'duplicate-page-2', title: 'Duplicate page two')],
+        count: 20,
+        offset: 10,
+      )),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Duplicate page two'), findsOneWidget);
+    expect(client.requests, hasLength(2));
   });
 }
