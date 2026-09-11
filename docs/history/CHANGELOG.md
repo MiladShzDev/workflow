@@ -14,12 +14,12 @@
 - `faff53f2f07a1f6ec9dba5c36a790884aa72235b` — harden bridge lifecycle, timeout, cancellation and cleanup
 - `a906c9674facaa6231305d54a3404a47f935d4fe` — add bridge cancellation endpoint
 - `6173051ee0213688fa13c2e728773cb71db44fd8` — add bridge cancellation contract tests
-- `208d885eac3b95404dc5474b0b44df4c236fd3e3` — deduplicate propagated request cancellation from RequestWorker into the execution/Provider Bridge path
-- `102e4cefa0177b6788ca72f1b2daf2c51b3c5b31` — sync canonical project context entrypoint for Phase 9 Slice 9.3
-- `a6f3b9610c7c57e975722fd0f6273b691819c22e` — sync canonical project context
-- `6e3752bcaabbb5264cb0244b4ea2062522c06da1` — close Phase 9 Slice 9.3 in current phase roadmap
-- `2db9f49f1fb46459edd68033428a1a837616ae1c` — update Phase 9 roadmap checklist
-- `cb927964624ca0fb79ff6c5d480b72b049146e00` — record Slice 9.3 validation evidence
+- `3709deb00ea266bc69a44ff861bee05715562220` — propagate cancellation from ProviderBridge to Desktop Bridge
+- `208d885eac3b95404dc5474b0b44df4c236fd3e3` — deduplicate propagated request cancellation
+- `d6598caec10e0045354466ffb349a331698d1050` — add Task API request identity lifecycle coverage and align it with the actual state machine
+- `490d0b76ae0a6be131c28c306fddffa790b7748f` — close Slice 9.4 in the current phase roadmap
+- `caf048509c63013d7c9b38f7e1af69c2f2492271` — record final Slice 9.4 validation evidence
+- `e4a96c8a65b27a15554d658f011209f2bccc24c7` — sync canonical project context after Phase 9 closure
 
 ## Phase 8 — Production Hardening
 - `21db3b4617ef856e56d9c544da14a7970b3f6ac5` — Backend CI baseline
