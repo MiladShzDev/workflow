@@ -70,7 +70,7 @@ docs/
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete; detail failure-semantics hardening implemented and awaiting local validation**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -152,6 +152,28 @@ Validation evidence from local Desktop execution:
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
 
+### Detail Failure-Semantics Hardening
+
+Repository inspection identified a concrete contract gap in the historical detail path:
+- Backend `GET /api/v1/task/{request_id}` can return HTTP 200 with `success: false` for a missing request.
+- Desktop `TaskService.getTaskStatus()` previously converted that application-level failure into a synthetic failed task map.
+- `TaskHistoryViewer` treated any non-null detail as a successful selection, so an API-level failure could incorrectly open Task Execution Detail.
+- Returned detail identity was not explicitly checked against the requested `request_id`.
+
+Implemented:
+- `TaskService.getTaskStatus()` now returns `null` for application-level `success: false` responses.
+- Returned detail is rejected when its `id` is missing or does not exactly match the requested `request_id`.
+- Existing HTTP/network/malformed-response failures remain fail-closed.
+- No backend or Task API contract was changed.
+
+Implementation commit:
+- `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — keep task detail lookup fail-closed.
+
+Regression test commit:
+- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — cover HTTP failure, application-level failure, and request-identity mismatch.
+
+**Validation pending:** local Desktop focused tests, `flutter analyze`, and `git diff --check` must pass before this hardening is marked complete.
+
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
 - Historical task selection must resolve through the exact persisted `request_id`.
@@ -162,7 +184,13 @@ Validation evidence from local Desktop execution:
 - A slice is complete only with reproducible validation evidence.
 
 ### Current Next Action
-**Repository inspection for the next concrete Phase 10 requirement.** Before defining a new slice, inspect the current Desktop shell, Task History, Task Execution Detail, related contracts/tests, and remaining user-visible gaps. Do not invent a Slice 10.3 from assumptions or expand architecture without an evidence-backed requirement.
+Run local validation against the detail failure-semantics hardening:
+1. `flutter test test/screens/task_history_viewer_test.dart`
+2. `flutter test test/screens/agent_shell_navigation_test.dart`
+3. `flutter analyze`
+4. `git diff --check`
+
+If those pass, sync the resulting evidence and then resume repository inspection for the next concrete Phase 10 requirement. Do not invent a Slice 10.3 from assumptions.
 
 ## Documentation Governance
 
