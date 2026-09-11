@@ -37,12 +37,28 @@
   - Orchestrator does not execute the following action after the failure.
   - No workspace artifact is created by the failing fixture.
 
+### Provider Action Validation E2E
+- Test commit: `b51a0c3657b440eb2656fd78f6f0287cbba17133`
+- CI Run ID: `34591178061`
+- Job: `backend (3.12)`
+- Conclusion: `success`
+- Contract validated: provider-originated action crosses the canonical ActionProtocol/ActionValidator/ActionExecutor boundary and workspace path traversal is rejected without mutation.
+
+### Request Pending-Task Resource Limit
+- Implementation commit: `73cf42e4125500429bc8b56955a981a86bfc0b89`
+- Test commit: `a71730b6f78e303b187e1479655eaef8efbe45c6`
+- CI Run ID: `34591506827`
+- Job: `backend (3.12)`
+- Conclusion: `success`
+- Contract validated: RequestWorker rejects new submissions once the configured pending-task bound is reached, while existing running/queued requests remain bounded and cancellation frees the slot.
+- Configuration: `MYAGENT_MAX_PENDING_REQUESTS`, default `100`; value must be at least `1` and at least `max_concurrent_requests`.
+
 ### Latest CI Result
 - Workflow execution: **validated**
 - Dependency installation: **passed**
 - Backend compilation: **passed**
 - Full backend unit-test discovery: **passed**
-- Phase 8 execution-boundary failure-injection slice: **validated**
+- Phase 8 resource-limit slice: **validated**
 
 ## Phase 7 — Request Lifecycle + Multi-Provider Regression
 
