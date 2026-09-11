@@ -9,19 +9,19 @@ from agent.workspace import WorkspaceManager
 
 class MockAction:
 
- name = "create_file"
+    name = "create_file"
 
-def execute(
-    self,
-    request,
-):
-    return ActionResult(
-        success=True,
-        message="created",
-        data={
-            "path": request.parameters.get("path")
-        },
-    )
+    def execute(
+        self,
+        request,
+    ):
+        return ActionResult(
+            success=True,
+            message="created",
+            data={
+                "path": request.parameters.get("path")
+            },
+        )
 
 class ExecutionFlowTests(unittest.TestCase):
 
