@@ -51,13 +51,15 @@
 - [x] 25/25 lifecycle + multi-provider regression
 
 ## Phase 8 — Production Hardening
-- [ ] Backend CI workflow
-- [ ] Backend compile validation in CI
-- [ ] Full backend unit-test discovery in CI
-- [ ] CI evidence recorded
+- [x] Backend CI workflow
+- [x] Backend compile validation in CI
+- [x] Full backend unit-test discovery in CI
+- [x] CI evidence recorded
 - [ ] Broader integration/E2E coverage
 - [ ] Failure injection / resilience validation
 - [ ] Performance/resource-limit validation
 - [ ] Release readiness
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
+
+**Current status:** CI Baseline slice complete; Phase 8 continues with integration/E2E and resilience hardening.
