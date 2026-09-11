@@ -11,7 +11,7 @@ from api import task as task_api
 class LifecycleRequestWorker:
     async def submit(self, **kwargs):
         request_manager = kwargs["request_manager"]
-        request_manager.update_status(kwargs["request_id"], "running")
+        request_manager.update_status(kwargs["request_id"], "queued")
         return True
 
     def cancel(self, request_id, request_manager):
@@ -46,14 +46,14 @@ class TaskApiRequestIdentityTest(unittest.TestCase):
         self.assertTrue(submitted["success"])
         request_id = submitted["id"]
         self.assertTrue(request_id)
-        self.assertEqual(submitted["status"], "running")
+        self.assertEqual(submitted["status"], "queued")
 
         status = self.client.get(f"/api/v1/task/{request_id}")
         self.assertEqual(status.status_code, 200)
         status_payload = status.json()
         self.assertTrue(status_payload["success"])
         self.assertEqual(status_payload["request"]["id"], request_id)
-        self.assertEqual(status_payload["request"]["status"], "running")
+        self.assertEqual(status_payload["request"]["status"], "queued")
 
         cancelled = self.client.post(f"/api/v1/task/{request_id}/cancel")
         self.assertEqual(cancelled.status_code, 200)
