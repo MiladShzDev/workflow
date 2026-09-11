@@ -109,4 +109,43 @@ void main() {
     expect(body['success'], false);
     expect(body['reason'], 'invalid_provider');
   });
+
+  test('cancel endpoint rejects malformed payload', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/cancel',
+      body: '[]',
+    );
+
+    expect(response.statusCode, 400);
+    final body = await _jsonBody(response);
+    expect(body, {'success': false, 'reason': 'invalid_request'});
+  });
+
+  test('cancel endpoint rejects missing request identity', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/cancel',
+      body: jsonEncode({}),
+    );
+
+    expect(response.statusCode, 400);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['reason'], 'invalid_request');
+  });
+
+  test('cancel endpoint does not claim success for inactive request', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/cancel',
+      body: jsonEncode({'request_id': 'inactive-request'}),
+    );
+
+    expect(response.statusCode, 200);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['request_id'], 'inactive-request');
+    expect(body['reason'], 'request_not_active');
+  });
 }
