@@ -54,6 +54,8 @@ class BridgeServer {
           jsonEncode(result),
           headers: {'Content-Type': 'application/json'},
         );
+      } on FormatException {
+        return _badRequest('invalid_json');
       } catch (error) {
         return Response.internalServerError(
           body: jsonEncode({'success': false, 'reason': error.toString()}),
