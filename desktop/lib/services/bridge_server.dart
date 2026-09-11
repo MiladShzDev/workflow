@@ -64,6 +64,50 @@ class BridgeServer {
       }
     }
 
+    if (request.method == 'POST' && request.url.path == 'cancel') {
+      try {
+        final body = await request.readAsString();
+        final decoded = jsonDecode(body);
+
+        if (decoded is! Map<String, dynamic>) {
+          return _badRequest('invalid_request');
+        }
+
+        final requestId = decoded['request_id'];
+        if (requestId is! String || requestId.trim().isEmpty) {
+          return _badRequest('invalid_request');
+        }
+
+        final cancelled = WebViewBridgeService.cancel(requestId);
+        if (!cancelled) {
+          return Response.ok(
+            jsonEncode({
+              'success': false,
+              'request_id': requestId,
+              'reason': 'request_not_active',
+            }),
+            headers: {'Content-Type': 'application/json'},
+          );
+        }
+
+        return Response.ok(
+          jsonEncode({
+            'success': true,
+            'request_id': requestId,
+            'status': 'cancelled',
+          }),
+          headers: {'Content-Type': 'application/json'},
+        );
+      } on FormatException {
+        return _badRequest('invalid_json');
+      } catch (error) {
+        return Response.internalServerError(
+          body: jsonEncode({'success': false, 'reason': error.toString()}),
+          headers: {'Content-Type': 'application/json'},
+        );
+      }
+    }
+
     if (request.method == 'GET' && request.url.path == 'response') {
       final provider = request.url.queryParameters['provider'];
 
