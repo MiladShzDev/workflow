@@ -194,8 +194,8 @@ void main() {
     TaskService.setHttpClient(client);
     await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
     await tester.pumpAndSettle();
-    final taskList = find.byType(ListView).last;
-    await tester.scrollUntilVisible(find.text('Page one task 9'), 500, scrollable: taskList);
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('Page one task 9'), 500, scrollable: scrollable);
     expect(find.text('Page one task 9'), findsOneWidget);
     expect(find.text('Load more'), findsOneWidget);
     await tester.tap(find.text('Load more'));
@@ -243,7 +243,7 @@ void main() {
     TaskService.setHttpClient(client);
     await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
     await tester.pumpAndSettle();
-    expect(find.text('History unavailable'), findsOneWidget);
+    expect(find.text('History request failed (HTTP 500)'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
