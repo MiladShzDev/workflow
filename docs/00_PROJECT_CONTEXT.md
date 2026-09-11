@@ -69,10 +69,11 @@ docs/
 - Phase 10 Navigation Integration Validation: **3/3 focused shell-history tests passed; 3/3 Task History tests passed; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Detail Failure-Semantics Hardening: **5/5 Task History tests; 3/3 shell navigation tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Task Execution Viewer Coverage: **3/3 dedicated tests; 28/28 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 Task History Viewer Contract Coverage: **10/10 focused tests; 33/33 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening and Task Execution Viewer Coverage complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -186,7 +187,7 @@ A dedicated widget test suite covers the existing Task Execution Detail presenta
 
 Implementation/test commits:
 - `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage.
-- `f256aa06008b699285029ac51e5b1649314daf2f` — make `MetricsService` HTTP client injectable for deterministic tests.
+- `f256aa06008b699285029ac51e5b1649314daf2f2` — make `MetricsService` HTTP client injectable for deterministic tests.
 - `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with the fail-closed application-level failure contract.
 - `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested `metrics` response contract.
 - `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context.
@@ -199,6 +200,29 @@ Validation evidence:
 - `git diff --check` — **passed**.
 
 The Desktop execution-detail presentation path now has dedicated coverage for its history navigation path, while the backend, Task API contract, and canonical execution boundary remain unchanged.
+
+### Task History Viewer Contract Coverage
+
+A concrete Desktop test-coverage gap in the existing Task History path was closed without changing production or API contracts.
+
+Covered existing behavior:
+- status filter selection
+- paginated history loading with the next offset and page append
+- refresh from the initial offset
+- empty history state
+- history HTTP failure and retry state
+- existing historical task selection behavior
+
+Test commit:
+- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination/filter/error coverage
+
+Validation evidence:
+- `flutter test test/screens/task_history_viewer_test.dart` — **10/10 passed**
+- `flutter test` — **33/33 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+No backend, Task API, lifecycle, or execution-boundary contract was changed.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
