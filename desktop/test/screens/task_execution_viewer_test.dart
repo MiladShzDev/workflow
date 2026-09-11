@@ -52,12 +52,14 @@ void main() {
     final client = _FakeHttpClient([
       _jsonResponse({
         'success': true,
-        'total_requests': 12,
-        'completed_requests': 8,
-        'failed_requests': 2,
-        'cancelled_requests': 1,
-        'running_requests': 1,
-        'average_duration_seconds': 2.5,
+        'metrics': {
+          'total_requests': 12,
+          'completed_requests': 8,
+          'failed_requests': 2,
+          'cancelled_requests': 1,
+          'running_requests': 1,
+          'average_duration_seconds': 2.5,
+        },
       }),
     ]);
 
