@@ -11,6 +11,7 @@ class FakeBridge:
         self.active = 0
         self.max_active = 0
         self.calls = []
+        self.cancelled = []
 
     async def execute(self, provider, prompt, request_id):
         self.calls.append((provider, prompt, request_id))
@@ -26,6 +27,9 @@ class FakeBridge:
                 "result": f"response:{provider}",
                 "actions": [],
             }
+        except asyncio.CancelledError:
+            self.cancelled.append(provider)
+            raise
         finally:
             self.active -= 1
 
@@ -77,9 +81,58 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["results"], [])
         self.assertEqual(bridge.calls, [])
 
+    async def test_provider_timeout_isolated_and_waiting_provider_can_continue(self):
+        bridge = FakeBridge(delay=0.05)
+        executor = MultiProviderExecutor(
+            bridge,
+            max_concurrency=1,
+            provider_timeout=0.01,
+        )
+
+        result = await executor.execute(
+            ["slow-a", "slow-b"],
+            "prompt",
+            "request-timeout",
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(len(result["results"]), 2)
+        self.assertTrue(all(not item["success"] for item in result["results"]))
+        self.assertEqual(bridge.max_active, 1)
+        self.assertEqual(bridge.active, 0)
+        self.assertEqual(bridge.cancelled, ["slow-a", "slow-b"])
+        self.assertTrue(all("timed out" in item["reason"] for item in result["results"]))
+
+    async def test_outer_cancellation_cancels_running_and_waiting_provider_tasks(self):
+        bridge = FakeBridge(delay=1.0)
+        executor = MultiProviderExecutor(bridge, max_concurrency=1)
+
+        task = asyncio.create_task(
+            executor.execute(
+                ["a", "b", "c"],
+                "prompt",
+                "request-cancel",
+            )
+        )
+
+        while bridge.calls != [("a", "prompt", "request-cancel")]:
+            await asyncio.sleep(0)
+
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+
+        await asyncio.sleep(0)
+        self.assertEqual(bridge.active, 0)
+        self.assertEqual(bridge.cancelled, ["a"])
+
     def test_invalid_concurrency_is_rejected(self):
         with self.assertRaises(ValueError):
             MultiProviderExecutor(FakeBridge(), max_concurrency=0)
+
+    def test_invalid_timeout_is_rejected(self):
+        with self.assertRaises(ValueError):
+            MultiProviderExecutor(FakeBridge(), provider_timeout=0)
 
 
 if __name__ == "__main__":
