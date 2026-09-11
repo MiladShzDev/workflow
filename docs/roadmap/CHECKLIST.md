@@ -92,7 +92,13 @@
 - [x] Slice 10.2 — `flutter analyze`
 - [x] Slice 10.2 — full Desktop Flutter test suite — 18/18
 - [x] Slice 10.2 — `git diff --check`
+- [x] Shell navigation separation — `AgentShellNavigation` owns Task History navigation
+- [x] Shell navigation separation — `ProviderRuntime` remains provider/WebView focused
+- [x] Shell navigation refactor — `flutter analyze`
+- [x] Shell navigation refactor — `git diff --check`
+- [x] Shell navigation affected tests — 1/1 + 3/3
+- [x] Shell navigation full Desktop Flutter suite — 19/19
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** Phase 9 is complete. Phase 10 Slice 10.1 and Slice 10.2 are validated. The next slice must be defined from repository evidence.
+**Current status:** Phase 9 is complete. Phase 10 Slice 10.1 and Slice 10.2 are validated, and the shell navigation separation refactor is validated. The next slice must be defined from repository evidence.
