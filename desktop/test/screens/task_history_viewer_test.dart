@@ -182,6 +182,116 @@ void main() {
   );
 
   testWidgets(
+    'history selection remains fail-closed when API returns success false with HTTP 200',
+    (tester) async {
+      final client = _FakeHttpClient([
+        _jsonResponse({
+          'success': true,
+          'tasks': [
+            {
+              'id': 'request-history-3',
+              'task': 'Application failure detail lookup',
+              'status': 'completed',
+              'message': 'History entry',
+            },
+          ],
+          'count': 1,
+          'offset': 0,
+          'limit': 10,
+        }),
+        _jsonResponse({
+          'success': false,
+          'status': 'not_found',
+          'message': 'Task not found',
+        }),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      Map<String, dynamic>? selectedTask;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TaskHistoryViewer(
+            onSelectTask: (task) {
+              selectedTask = task;
+            },
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Application failure detail lookup'));
+      await tester.pumpAndSettle();
+
+      expect(selectedTask, isNull);
+      expect(find.text('Failed to load task details'), findsOneWidget);
+      expect(client.requests, hasLength(2));
+      expect(
+        client.requests[1].url.path,
+        '/api/v1/task/request-history-3',
+      );
+    },
+  );
+
+  testWidgets(
+    'history selection remains fail-closed when detail request identity mismatches',
+    (tester) async {
+      final client = _FakeHttpClient([
+        _jsonResponse({
+          'success': true,
+          'tasks': [
+            {
+              'id': 'request-history-4',
+              'task': 'Mismatched detail identity',
+              'status': 'completed',
+              'message': 'History entry',
+            },
+          ],
+          'count': 1,
+          'offset': 0,
+          'limit': 10,
+        }),
+        _jsonResponse({
+          'success': true,
+          'request': {
+            'id': 'different-request-id',
+            'task': 'Wrong detail',
+            'status': 'completed',
+            'message': 'Should not be accepted',
+          },
+        }),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      Map<String, dynamic>? selectedTask;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TaskHistoryViewer(
+            onSelectTask: (task) {
+              selectedTask = task;
+            },
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mismatched detail identity'));
+      await tester.pumpAndSettle();
+
+      expect(selectedTask, isNull);
+      expect(find.text('Failed to load task details'), findsOneWidget);
+      expect(client.requests, hasLength(2));
+      expect(
+        client.requests[1].url.path,
+        '/api/v1/task/request-history-4',
+      );
+    },
+  );
+
+  testWidgets(
     'history viewer returns exact detail when used as a navigation route',
     (tester) async {
       final client = _FakeHttpClient([
