@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** Slice 10.2 complete and validated; next requirement inspection pending
+**Status:** Slice 10.2 complete and validated; shell navigation separation refactor validated; next requirement inspection pending
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -51,29 +51,34 @@ Implementation commits:
 - `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
 
 Validation evidence:
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter analyze
-```
-Result: `No issues found!`
+- `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
+- `flutter test` — **18/18 passed**
 
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter test test/screens/task_history_viewer_test.dart
-```
-Result: **3/3 tests passed**
+### Shell Navigation Separation Refactor
+**Status:** Complete and validated
 
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-flutter test
-```
-Result: **18/18 tests passed**
+Purpose:
+- Remove Task History / Task Execution navigation ownership from `ProviderRuntime`.
+- Keep `ProviderRuntime` focused on provider/WebView runtime composition.
+- Introduce `AgentShellNavigation` as the shell-level owner of Task History navigation.
+- Preserve the existing `AgentShell` UI and provider runtime behavior.
 
-```text
-cd /Users/milad/Documents/Develop/myagent/desktop
-git diff --check
-```
-Result: **passed**
+Implementation commits:
+- `12608ff9c645b2eebd5c7a296d0549c2a2d57eea` — introduce `AgentShellNavigation`.
+- `eee78076d4c5c353cea32c260169ad317808ec58` — add stable Task History navigation test key.
+- `d930fa0161cf1578c9e814e51287939348551641` — simplify `ProviderRuntime` to provider/WebView runtime composition.
+- `33cfbd348f98569f4013e5557f1771751c71359b` — integrate `AgentShellNavigation` at the Desktop shell entry point.
+- `34fab10a43b39247014cb65e2231bb4af297be08` — add shell navigation widget coverage.
+- `9db943d97344f299495ccd3bb5b4c432ce07cd8a` — restore missing `SidebarSectionTitle` / `SidebarItem` definitions exposed by the refactor.
+- `acffd94abd9b5e87cb74db320fc23a7a461eb3d7` — correct the shell navigation test import contract.
+- `f3d7a067110e575dd8907dc93e8314dc79148c24` — complete the related repository correction.
+
+Validation evidence:
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
+- `agent_shell_navigation_test.dart` — **1/1 passed**.
+- `task_history_viewer_test.dart` — **3/3 passed**.
+- Full Desktop Flutter suite — **19/19 passed**.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts.
@@ -81,7 +86,8 @@ Result: **passed**
 - Do not add backend lifecycle states for a Desktop presentation concern.
 - Do not report task-detail loading as successful when the detail request fails.
 - Keep the canonical execution boundary unchanged.
-- A slice is complete only with reproducible validation evidence.
+- Keep provider/WebView runtime composition separate from shell-level Task navigation.
+- A slice/refactor is complete only with reproducible validation evidence.
 
 ### Current Next Action
 Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, related contracts/tests, and remaining user-visible gaps before defining the next slice. Do not invent a Slice 10.3 from assumptions.
