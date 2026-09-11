@@ -19,6 +19,7 @@ class RequestWorker:
     ):
         self.engine = engine
         self._tasks: dict[str, asyncio.Task] = {}
+        self._engine_cancellations: set[str] = set()
 
         configured_limit = max_concurrent_requests
         if configured_limit is None:
@@ -193,16 +194,32 @@ class RequestWorker:
         return True
 
     def _schedule_engine_cancel(self, request_id: str):
+        if request_id in self._engine_cancellations:
+            return
+
         cancel = getattr(self.engine, "cancel", None)
         if cancel is None:
             return
+
+        self._engine_cancellations.add(request_id)
         try:
             cancellation = cancel(request_id)
             if asyncio.iscoroutine(cancellation):
                 task = asyncio.create_task(cancellation)
-                task.add_done_callback(self._consume_background_result)
+                task.add_done_callback(
+                    lambda completed: self._finish_engine_cancellation(
+                        request_id,
+                        completed,
+                    )
+                )
+            else:
+                self._engine_cancellations.discard(request_id)
         except Exception:
-            return
+            self._engine_cancellations.discard(request_id)
+
+    def _finish_engine_cancellation(self, request_id: str, task: asyncio.Task):
+        self._engine_cancellations.discard(request_id)
+        self._consume_background_result(task)
 
     @staticmethod
     def _consume_background_result(task: asyncio.Task):
