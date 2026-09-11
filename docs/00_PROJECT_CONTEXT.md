@@ -67,10 +67,11 @@ docs/
 - Phase 10 Slice 10.1 Task History → Execution Detail integration: **2/2 focused tests passed; 17/17 Desktop tests passed**
 - Phase 10 Slice 10.2 First-Class Desktop Task History Navigation: **3/3 focused tests passed; 18/18 Desktop tests passed**
 - Phase 10 Navigation Integration Validation: **3/3 focused shell-history tests passed; 3/3 Task History tests passed; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 Detail Failure-Semantics Hardening: **5/5 Task History tests; 3/3 shell navigation tests; `flutter analyze` passed; `git diff --check` passed**
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete; detail failure-semantics hardening implemented and awaiting local validation**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening complete and validated**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -150,7 +151,7 @@ Validation evidence from local Desktop execution:
 - `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**.
 - `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed**.
+- `git diff --check` — **passed**
 
 ### Detail Failure-Semantics Hardening
 
@@ -172,7 +173,11 @@ Implementation commit:
 Regression test commit:
 - `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — cover HTTP failure, application-level failure, and request-identity mismatch.
 
-**Validation pending:** local Desktop focused tests, `flutter analyze`, and `git diff --check` must pass before this hardening is marked complete.
+Validation evidence:
+- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**.
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
@@ -184,13 +189,7 @@ Regression test commit:
 - A slice is complete only with reproducible validation evidence.
 
 ### Current Next Action
-Run local validation against the detail failure-semantics hardening:
-1. `flutter test test/screens/task_history_viewer_test.dart`
-2. `flutter test test/screens/agent_shell_navigation_test.dart`
-3. `flutter analyze`
-4. `git diff --check`
-
-If those pass, sync the resulting evidence and then resume repository inspection for the next concrete Phase 10 requirement. Do not invent a Slice 10.3 from assumptions.
+Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop shell, Task History, Task Execution Detail, navigation entry points, related contracts, and tests. Do not invent a Slice 10.3 from assumptions.
 
 ## Documentation Governance
 
