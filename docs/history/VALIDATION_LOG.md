@@ -20,7 +20,7 @@ Validated behavior:
 - Historical task selection preserves the exact task/request identity and uses the existing detail lookup contract.
 - A stale initial history response cannot overwrite a newer filter response.
 - A stale load-more response cannot overwrite a newer filter response.
-- The duplicate load-more interaction path observes only one pagination request while the production UI is in its loading state.
+- Two load-more interactions dispatched against the same button before rebuild result in only one pagination request, validating the production `loadingMore` guard at the widget interaction boundary.
 
 Desktop validation performed locally:
 - `flutter test test/screens/task_history_viewer_test.dart` — **12/12 tests passed**
@@ -28,10 +28,11 @@ Desktop validation performed locally:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
-Test implementation commit:
+Test implementation commits:
 - `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
+- `bd94de9dce15a2092d38d0c3b95459e839c91083` — strengthen duplicate load-more interaction coverage against the same pre-rebuild button target
 
-No backend or Task API contract change was introduced. This validation closes the currently identified Desktop test-coverage gap in the existing Phase 10 Task History path. The duplicate-load-more test currently validates the observable UI loading boundary; it does not claim an unobservable direct second invocation of the private `_load` method.
+No backend or Task API contract change was introduced. This validation closes the previously identified Desktop test-coverage gap for concurrent duplicate load-more interaction. The strengthened test validates the production `loadingMore` guard through two interactions dispatched before widget rebuild; it does not invoke the private `_load` method directly.
 
 ### Task Execution Viewer Coverage — Final Validation
 
