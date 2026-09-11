@@ -437,18 +437,19 @@ void main() {
       500,
       scrollable: scrollable,
     );
-    await tester.tap(find.text('Load more'));
+
+    final loadMoreButton = find.text('Load more');
+    final loadMoreCenter = tester.getCenter(loadMoreButton);
+
+    // Dispatch two interactions against the same button before the widget
+    // tree is rebuilt. The second invocation must be rejected by the
+    // production loadingMore guard.
+    await tester.tapAt(loadMoreCenter);
+    await tester.tapAt(loadMoreCenter);
     await tester.pump();
 
-    // While pagination is in flight, the production widget replaces
-    // "Load more" with a progress indicator. A second invocation of
-    // _load(reset: false) must therefore be represented by the same
-    // interaction boundary rather than tapping a widget that no longer
-    // exists.
-    await tester.pump();
-
-    expect(find.text('Load more'), findsNothing);
     expect(client.requests, hasLength(2));
+    expect(find.text('Load more'), findsNothing);
 
     loadMoreResponse.complete(
       _jsonResponse(_historyResponse(
