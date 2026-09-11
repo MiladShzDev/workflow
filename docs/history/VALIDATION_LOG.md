@@ -2,7 +2,35 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
-## Phase 8 — Production Hardening
+## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
+
+### Slice 9.1 — Task API Contract Hardening
+
+- Implementation commit: `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9`
+- Test commit: `842744ffbd68495349f89c16562601b80540a36b`
+- Validation environment: local Flutter Desktop
+- Commands executed:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+flutter test
+```
+
+- `flutter analyze` result: `No issues found!`
+- `flutter test` result: `00:07 +6: All tests passed!`
+- Tests: **6/6 passed**
+
+Contracts validated:
+- Backend task rejection (`success: false`) is returned directly and does not enter the polling lifecycle.
+- Accepted task with a valid request ID enters status polling and reaches terminal completion.
+- Accepted task without a request ID does not start polling.
+- Malformed submit payload does not enter the polling lifecycle.
+- Status response with `success: false` is converted into a failed request state without false completion.
+- Malformed status payload does not produce a false completion state.
+- `TaskService` HTTP access is injectable for deterministic contract tests while production behavior remains unchanged.
+
+### Phase 8 — Production Hardening
 
 ### CI Baseline
 - Run ID: `34589824690`
