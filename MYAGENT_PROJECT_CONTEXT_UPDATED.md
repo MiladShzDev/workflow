@@ -837,3 +837,127 @@ OK
 7. اتصال strategy چند Provider به routing/configuration واقعی بدون fan-out ناخواسته روی Requestهای عادی.
 
 اصل اجباری همچنان این است که هیچ خروجی LLM مستقیماً اجرا نشود و تمام actionها از `ActionProtocol` و `ActionValidator` عبور کنند.
+```
+```
+
+## Decision/Aggregation Contract Hardening — 2026-09-10
+
+### کار انجام‌شده
+
+لایه `Decision/Aggregation` برای مسیر Multi-Provider به‌صورت explicit و deterministic harden شد.
+
+تغییرات اصلی:
+
+- اضافه شدن `CONTRACT_VERSION = 1`
+- اضافه شدن `contract_version` به خروجی‌های موفق و failure
+- ثبت صریح وضعیت‌های:
+  - `consensus`
+  - `no_consensus`
+  - `partial_failure`
+- ثبت `failed_provider_count`
+- ثبت `failed_providers`
+- اضافه شدن metadata مربوط به selection:
+  - `strategy`
+  - `winner_support`
+  - `successful_provider_count`
+  - `consensus`
+  - `no_consensus`
+- حفظ deterministic tie-breaking بر اساس input order
+- جلوگیری از merge شدن actionهای Providerهای مختلف
+- فقط actionهای Provider برنده وارد execution می‌شوند
+- اضافه شدن `candidate_results` با envelope مشخص برای هر Provider
+- failure زمانی که هیچ Provider موفقی وجود ندارد به‌صورت fail-closed حفظ شد
+- ساختار خروجی Aggregator برای مصرف downstream در `ExecutionEngine` پایدارتر و قابل مشاهده‌تر شد.
+
+### فایل‌های تغییرکرده
+
+```text
+backend/agent/core/decision_aggregator.py
+backend/tests/test_decision_aggregator.py
+```
+تصمیمات معماری
+
+DecisionAggregator مسئول انتخاب نتیجه و actionهای Provider برنده است و مسئول اجرای action نیست.
+
+اصل معماری حفظ شد:
+
+Multi-Provider Execution
+        ↓
+Decision/Aggregation
+        ↓
+Selected Result + Selected Actions
+        ↓
+ExecutionEngine
+        ↓
+ActionProtocol / Semantic Boundary
+        ↓
+ActionValidator
+        ↓
+ActionExecutor
+        ↓
+Workspace
+
+Actionهای Providerهای غیر برنده merge یا اجرا نمی‌شوند.
+
+در حالت tie، انتخاب برنده deterministic و بر اساس ترتیب ورودی Providerها انجام می‌شود.
+
+Partial failure به‌صورت explicit در contract ثبت می‌شود و failure یک Provider باعث حذف نتایج موفق سایر Providerها نمی‌شود.
+
+در صورتی که هیچ Provider موفقی وجود نداشته باشد، Aggregator با failure envelope مشخص و fail-closed برمی‌گردد.
+
+Validation / Test
+
+Regression کامل مسیر Multi-Provider، Decision/Aggregation و ExecutionEngine اجرا شد:
+
+cd /Users/milad/Documents/Develop/myagent/backend
+source .venv/bin/activate
+
+python -m unittest \
+  tests/test_decision_aggregator.py \
+  tests/test_multi_provider_executor.py \
+  tests/test_execution_engine_multi_provider.py
+
+نتیجه واقعی:
+
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.056s
+
+OK
+
+نتیجه:
+
+14/14 tests passed
+Commitهای مرتبط
+
+Decision/Aggregation implementation:
+
+8212659bf8e7093f8f97d2018b38430ce32369ba
+
+Decision/Aggregation regression tests:
+
+1a11feb018f0fbd9934654780425d806e7fc18e4
+وضعیت فعلی
+
+لایه Multi-Provider Execution و Decision/Aggregation از نظر contract و regression test در وضعیت سبز قرار دارد.
+
+وضعیت فعلی:
+
+Multi-Provider Executor        → Implemented
+Decision/Aggregation           → Implemented + Hardened
+ExecutionEngine Integration    → Implemented
+Action Selection               → Deterministic
+Partial Failure Handling       → Explicit
+Failure Handling               → Fail-Closed
+Action Execution Boundary      → Preserved
+Regression Tests               → 14/14 PASS
+مرحله بعد
+
+مرحله بعدی:
+
+validation رفتار cancellation و timeout در مسیر Multi-Provider
+بررسی interaction آن با RequestWorker و concurrency semaphore
+اطمینان از عدم اجرای duplicate یا orphan action در شرایط cancellation/timeout
+بررسی lifecycle consistency در حالت partial completion
+سپس اتصال strategy چند Provider به routing/configuration واقعی، بدون fan-out ناخواسته
+حفظ backward compatibility مسیر single-provider
