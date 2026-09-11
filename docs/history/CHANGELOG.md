@@ -24,6 +24,10 @@
 - `1d2db7a8c9db894bd0a2ab559654fbadab9e1523` — sync project context with final Task Execution Viewer validation
 - `49a54ea365a3008751e4e3c2c49b4916a100ee00` — record Task Execution Viewer validation in current phase roadmap
 - `f25e6f758bd79c8f28ea35c2966d2b1f0466933d` — record final Task Execution Viewer validation evidence
+- `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
+- `95ab4a3ab10c75ae5922db2c45dd794c5a803bcd` — record final execution viewer navigation validation evidence
+- `8ec27c247799673e1b424d07b1dea5046447ceb6` — sync current phase with final execution viewer navigation validation
+- `ea08b6ce99c14226c4c2daa6348bfba1f45a6602` — sync canonical project context with final execution viewer navigation validation
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 - `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9` — inject HTTP client into `TaskService` for deterministic contract tests
@@ -75,7 +79,7 @@
 - `66b787e9c5c8d27fee25718045a3c62d1a120f65` — cancellation UI
 
 ## Provider / Security
-- `3cd3387cba2229ad83a5458ae7468b8b8d1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
+- `3cd3387cba2229ad83a5458ae7468b8b8d1b8b8d1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
 - `e717b9ed28414ca62b1f0f68b2be6c824120916c`, `941a7de16d87a130062b917c8c103f481d7746e1`, `4cdc51fcf5ce706eec59567215a8dc3fabea0b05` — command security
 - `b0daab38c81c8deaf052c0d56cf491f49e5f61a6`, `f5f119375723fff827a1fb9d48f2192f9641099a`, `f5d2e805e138a3101d37f068b1db512a5aba9560` — provider integration
 
