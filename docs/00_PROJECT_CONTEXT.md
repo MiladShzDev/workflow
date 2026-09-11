@@ -69,7 +69,7 @@ docs/
 - Phase 10 Navigation Integration Validation: **3/3 focused shell-history tests passed; 3/3 Task History tests passed; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Detail Failure-Semantics Hardening: **5/5 Task History tests; 3/3 shell navigation tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Task Execution Viewer Coverage: **3/3 dedicated tests; 28/28 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 Task History Viewer Contract Coverage: **10/10 focused tests; 33/33 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 Task History Viewer Contract Coverage: **12/12 focused tests; 35/35 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 
 ## Current Phase
 
@@ -203,7 +203,7 @@ The Desktop execution-detail presentation path now has dedicated coverage for it
 
 ### Task History Viewer Contract Coverage
 
-A concrete Desktop test-coverage gap in the existing Task History path was closed without changing production or API contracts.
+A concrete Desktop test-coverage gap in the existing Task History path was expanded without changing production or API contracts.
 
 Covered existing behavior:
 - status filter selection
@@ -212,17 +212,20 @@ Covered existing behavior:
 - empty history state
 - history HTTP failure and retry state
 - existing historical task selection behavior
+- stale initial-response protection
+- stale load-more response protection
+- duplicate load-more interaction path while pagination is in flight
 
-Test commit:
-- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination/filter/error coverage
+Test implementation commit:
+- `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
 
 Validation evidence:
-- `flutter test test/screens/task_history_viewer_test.dart` — **10/10 passed**
-- `flutter test` — **33/33 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
+- `flutter test` — **35/35 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
-No backend, Task API, lifecycle, or execution-boundary contract was changed.
+The duplicate-load-more test validates the observable UI loading boundary and single observed pagination request; it does not claim direct invocation of the private `_load` method. No backend, Task API, lifecycle, or execution-boundary contract was changed.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
