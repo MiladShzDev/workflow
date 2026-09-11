@@ -2,6 +2,45 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — Desktop Task History & Execution Detail Integration
+
+### Slice 10.1 — Task History → Execution Detail Integration
+
+- Implementation commit: `0b084ba`
+- Contract-preservation fix: `1af7a73`
+- Execution viewer integration: `1af6603`
+- Focused widget test commit: `26eddff`
+
+Validated behavior:
+- Task History preserves the exact `request_id`.
+- Historical task detail is loaded through the existing `GET /api/v1/task/{request_id}` contract.
+- Historical task detail opens in the existing Task Execution Viewer.
+- Existing statuses remain unchanged: `completed`, `failed`, `cancelled`, `queued`, and `running`.
+- Failed detail lookup does not invoke the successful selection callback or claim false detail state.
+
+Desktop validation:
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter test test/screens/task_history_viewer_test.dart
+```
+
+Result:
+- **2/2 tests passed**
+
+```text
+cd /Users/milad/Documents/Develop/myagent/desktop
+flutter analyze
+flutter test
+```
+
+Results:
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **17/17 tests passed**
+
+Additional repository validation:
+- `git diff --check`: passed
+
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 
 ### Slice 9.4 — Cross-Layer Lifecycle Hardening — Final Validation
