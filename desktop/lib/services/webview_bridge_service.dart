@@ -8,13 +8,62 @@ import 'event_client.dart';
 
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
+  static final Set<String> _activeRequests = {};
+  static final Set<String> _cancelledRequests = {};
+
+  static const Duration javascriptTimeout = Duration(seconds: 10);
+  static const Duration responseTimeout = Duration(seconds: 60);
+  static const Duration responsePollInterval = Duration(seconds: 1);
+  static const int requiredStableSamples = 3;
 
   static void register(String provider, WebViewController controller) {
     _controllers[provider] = controller;
   }
 
+  static void unregister(String provider) {
+    _controllers.remove(provider);
+  }
+
   static bool exists(String provider) {
     return _controllers.containsKey(provider);
+  }
+
+  static bool isActive(String requestId) {
+    return _activeRequests.contains(requestId);
+  }
+
+  static bool cancel(String requestId) {
+    if (!_activeRequests.contains(requestId)) return false;
+    _cancelledRequests.add(requestId);
+    return true;
+  }
+
+  static bool _isCancelled(String requestId) {
+    return _cancelledRequests.contains(requestId);
+  }
+
+  static void _startRequest(String requestId) {
+    _activeRequests.add(requestId);
+    _cancelledRequests.remove(requestId);
+  }
+
+  static void _finishRequest(String requestId) {
+    _activeRequests.remove(requestId);
+    _cancelledRequests.remove(requestId);
+  }
+
+  static Map<String, dynamic> _failure(
+    String provider,
+    String requestId,
+    String reason,
+  ) {
+    return {
+      'success': false,
+      'provider': provider,
+      'request_id': requestId,
+      'reason': reason,
+      'response': '',
+    };
   }
 
   static Future<Map<String, dynamic>> send(
@@ -22,26 +71,34 @@ class WebViewBridgeService {
     String prompt,
     String requestId,
   ) async {
+    if (_isCancelled(requestId)) {
+      return _failure(provider, requestId, 'cancelled');
+    }
+
     final controller = _controllers[provider];
 
     if (controller == null) {
       debugPrint('SEND FAILED: controller not found for $provider');
-      return {
-        'success': false,
-        'provider': provider,
-        'request_id': requestId,
-        'reason': 'controller_not_found',
-        'response': '',
-      };
+      return _failure(provider, requestId, 'controller_not_found');
     }
 
-    final escaped = prompt
-        .replaceAll('\\', '\\\\')
-        .replaceAll("'", "\\'")
-        .replaceAll('\n', '\\n')
-        .replaceAll('\r', '\\r');
+    _startRequest(requestId);
 
-    final result = await controller.runJavaScriptReturningResult('''
+    try {
+      if (_isCancelled(requestId)) {
+        return _failure(provider, requestId, 'cancelled');
+      }
+
+      final escaped = prompt
+          .replaceAll('\\', '\\\\')
+          .replaceAll("'", "\\'")
+          .replaceAll('\n', '\\n')
+          .replaceAll('\r', '\\r');
+
+      Object? result;
+      try {
+        result = await controller
+            .runJavaScriptReturningResult('''
 (() => {
   const text = '$escaped';
   const inputs = [
@@ -84,48 +141,54 @@ class WebViewBridgeService {
   }, 800);
   return JSON.stringify({success: true, value: text, length: text.length});
 })();
-''');
+''')
+            .timeout(javascriptTimeout);
+      } on TimeoutException {
+        return _failure(provider, requestId, 'javascript_timeout');
+      } catch (error) {
+        debugPrint('SEND JAVASCRIPT ERROR: $error');
+        return _failure(provider, requestId, 'provider_disconnected');
+      }
 
-    debugPrint('SEND RESULT: $result');
+      if (_isCancelled(requestId)) {
+        return _failure(provider, requestId, 'cancelled');
+      }
 
-    if (result.toString() == 'NO_INPUT') {
+      debugPrint('SEND RESULT: $result');
+
+      if (result.toString() == 'NO_INPUT') {
+        return _failure(provider, requestId, 'input_not_found');
+      }
+
+      if (!result.toString().contains('"success":true')) {
+        return _failure(provider, requestId, 'prompt_injection_failed');
+      }
+
+      final observation = await _observeResponse(
+        provider,
+        requestId,
+        prompt,
+        controller,
+      );
+
+      if (observation.reason != null) {
+        return _failure(provider, requestId, observation.reason!);
+      }
+
+      final response = observation.response;
+      if (response == null || response.trim().isEmpty) {
+        return _failure(provider, requestId, 'response_not_received');
+      }
+
       return {
-        'success': false,
+        'success': true,
         'provider': provider,
         'request_id': requestId,
-        'reason': 'input_not_found',
-        'response': '',
+        'response': response,
       };
+    } finally {
+      _finishRequest(requestId);
     }
-
-    if (!result.toString().contains('"success":true')) {
-      return {
-        'success': false,
-        'provider': provider,
-        'request_id': requestId,
-        'reason': 'prompt_injection_failed',
-        'response': '',
-      };
-    }
-
-    final response = await observeResponse(provider, requestId, prompt);
-
-    if (response == null || response.trim().isEmpty) {
-      return {
-        'success': false,
-        'provider': provider,
-        'request_id': requestId,
-        'reason': 'response_not_received',
-        'response': '',
-      };
-    }
-
-    return {
-      'success': true,
-      'provider': provider,
-      'request_id': requestId,
-      'response': response,
-    };
   }
 
   static Future<String?> observeResponse(
@@ -136,23 +199,54 @@ class WebViewBridgeService {
     final controller = _controllers[provider];
     if (controller == null) return null;
 
+    final observation = await _observeResponse(
+      provider,
+      requestId,
+      prompt,
+      controller,
+    );
+    return observation.response;
+  }
+
+  static Future<_ObservationResult> _observeResponse(
+    String provider,
+    String requestId,
+    String prompt,
+    WebViewController controller,
+  ) async {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
     final initialText = await _readProviderResponse(controller, provider);
     final initialSignature = initialText == null ? null : _normalize(initialText);
-
-    const timeout = Duration(seconds: 60);
-    const interval = Duration(seconds: 1);
-    const requiredStableSamples = 3;
-    final deadline = DateTime.now().add(timeout);
+    final deadline = DateTime.now().add(responseTimeout);
 
     String? lastSignature;
     String? lastResponse;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
+      if (_isCancelled(requestId)) {
+        debugPrint('OBSERVER CANCELLED FOR $provider REQUEST $requestId');
+        return const _ObservationResult(reason: 'cancelled');
+      }
+
+      if (_controllers[provider] != controller) {
+        debugPrint('OBSERVER DISCONNECTED FOR $provider REQUEST $requestId');
+        return const _ObservationResult(reason: 'provider_disconnected');
+      }
+
       try {
-        await Future.delayed(interval);
+        await Future.delayed(responsePollInterval);
+
+        if (_isCancelled(requestId)) {
+          return const _ObservationResult(reason: 'cancelled');
+        }
+
+        if (_controllers[provider] != controller) {
+          debugPrint('OBSERVER DISCONNECTED FOR $provider REQUEST $requestId');
+          return const _ObservationResult(reason: 'provider_disconnected');
+        }
+
         final response = await _readProviderResponse(controller, provider);
         if (response == null || response.trim().isEmpty) continue;
 
@@ -195,14 +289,15 @@ class WebViewBridgeService {
           debugPrint('EVENT SEND ERROR: $error');
         }
 
-        return finalResponse;
+        return _ObservationResult(response: finalResponse);
       } catch (error) {
         debugPrint('OBSERVER ERROR: $error');
+        return const _ObservationResult(reason: 'provider_disconnected');
       }
     }
 
     debugPrint('OBSERVER TIMEOUT FOR $provider REQUEST $requestId');
-    return null;
+    return const _ObservationResult(reason: 'response_timeout');
   }
 
   static bool _isInvalidResponseCandidate(
@@ -345,4 +440,11 @@ class WebViewBridgeService {
     if (controller == null) return null;
     return _readProviderResponse(controller, provider);
   }
+}
+
+class _ObservationResult {
+  final String? response;
+  final String? reason;
+
+  const _ObservationResult({this.response, this.reason});
 }
