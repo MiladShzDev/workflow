@@ -67,14 +67,19 @@ class RequestWorker:
 
                 request_metrics.request_started(request_id)
                 execution_started = True
+                execute_kwargs = {
+                    "provider_name": provider_name,
+                }
+                if provider_names is not None:
+                    execute_kwargs["provider_names"] = provider_names
+
                 result = await asyncio.wait_for(
                     self.engine.execute(
                         project_id,
                         capability,
                         task,
                         request_id,
-                        provider_name=provider_name,
-                        provider_names=provider_names,
+                        **execute_kwargs,
                     ),
                     timeout=self.timeout_seconds,
                 )
