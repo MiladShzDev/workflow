@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; next requirement inspection pending
+**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; detail failure-semantics hardening implemented and awaiting local validation
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -76,6 +76,34 @@ Validation evidence from local Desktop execution:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
+### Detail Failure-Semantics Hardening
+**Status:** Implemented; local validation pending
+
+Repository inspection found a concrete contract gap in the historical detail path:
+- Backend `GET /api/v1/task/{request_id}` returns HTTP 200 with `success: false` when the request does not exist.
+- Desktop `TaskService.getTaskStatus()` previously converted that application-level failure into a synthetic `{id, status: failed, message}` map.
+- `TaskHistoryViewer` treated any non-null detail as a successful selection, so an API-level `success: false` response could incorrectly open Task Execution Detail instead of failing closed.
+- The detail response also was not explicitly checked against the requested `request_id` before propagation.
+
+Implemented:
+- `TaskService.getTaskStatus()` now returns `null` for `success: false` detail responses.
+- Detail responses with a missing/mismatched `id` are rejected and return `null`.
+- Existing HTTP/network/malformed-response failures remain fail-closed.
+- No backend or Task API contract was changed.
+
+Implementation commit:
+- `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — keep task detail lookup fail-closed
+
+Focused regression coverage:
+- HTTP failure remains fail-closed.
+- HTTP 200 + `success: false` remains fail-closed.
+- Successful detail with mismatched request identity remains fail-closed.
+
+Test commit:
+- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — harden historical detail failure handling
+
+Validation is intentionally not marked complete until the local Desktop test suite, `flutter analyze`, and `git diff --check` are run against these commits.
+
 ### Shell Navigation Separation Refactor
 **Status:** Complete and validated
 
@@ -112,4 +140,10 @@ Validation evidence:
 - A slice/refactor is complete only with reproducible validation evidence.
 
 ### Current Next Action
-Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, related contracts/tests, and remaining user-visible gaps before defining the next slice. Do not invent a Slice 10.3 from assumptions.
+Run local validation against the detail failure-semantics hardening:
+1. `flutter test test/screens/task_history_viewer_test.dart`
+2. `flutter test test/screens/agent_shell_navigation_test.dart`
+3. `flutter analyze`
+4. `git diff --check`
+
+If those pass, sync the resulting evidence and then resume repository inspection for the next concrete Phase 10 requirement. Do not invent a Slice 10.3 from assumptions.
