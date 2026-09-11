@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 8 — Production Hardening: In Progress**
+**Phase 8 — Production Hardening: Release-readiness validated; documentation closure in progress**
 
 ### Phase 7 Final Status
 
@@ -51,14 +51,15 @@ Validation: **25/25 OK**.
 4. Execution Boundary / ActionExecutor Failure Injection — Run `34590739621` — success
 5. Provider Action Validation E2E — Run `34591178061` — success
 6. Request pending-task resource limit — Run `34591506827` — success
+7. Task API queue-saturation hardening — Run `34592053483` — success
 
-Latest resource-hardening commits:
-- implementation: `73cf42e4125500429bc8b56955a981a86bfc0b89`
-- validation test: `a71730b6f78e303b187e1479655eaef8efbe45c6`
+Latest API hardening commits:
+- test: `04bd4c94a16d735c15ccff673af4b265cd424256`
+- fix: `719198b4d7faa831d5626e792cf9873ac84c8ed2`
 
-The latest slice bounds RequestWorker queued/running asyncio tasks with configurable `MYAGENT_MAX_PENDING_REQUESTS` (default `100`), rejects submissions at capacity, and preserves cancellation/completion cleanup.
+The API now exposes RequestWorker queue rejection as an explicit failed task response (`success: false`) and preserves a coherent terminal failed request state. Full backend CI passed after the fix.
 
 ### Phase 8 Next Step
-Release-readiness hardening: inspect API behavior under queue saturation, configuration/documentation consistency, and final integration validation without duplicating existing concurrency coverage.
+Complete documentation closure and formally close Phase 8 after the validated API hardening evidence has been synchronized across roadmap, validation log, changelog, project context, and canonical entrypoint.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
