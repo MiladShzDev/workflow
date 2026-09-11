@@ -1,0 +1,112 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shelf/shelf.dart';
+
+import 'package:desktop/services/bridge_server.dart';
+
+Future<Response> _request({
+  required String method,
+  required String path,
+  String body = '',
+}) {
+  return BridgeServer.handle(
+    Request(
+      method,
+      Uri.parse('http://127.0.0.1:9876$path'),
+      body: body,
+    ),
+  );
+}
+
+Future<Map<String, dynamic>> _jsonBody(Response response) async {
+  return jsonDecode(await response.readAsString()) as Map<String, dynamic>;
+}
+
+void main() {
+  test('malformed JSON fails closed with bad request', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/send',
+      body: '{not-json',
+    );
+
+    expect(response.statusCode, 500);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+  });
+
+  test('non-object JSON payload is rejected without server error', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/send',
+      body: '[]',
+    );
+
+    expect(response.statusCode, 400);
+    final body = await _jsonBody(response);
+    expect(body, {'success': false, 'reason': 'invalid_request'});
+  });
+
+  test('missing request identity is rejected', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/send',
+      body: jsonEncode({
+        'provider': 'chatgpt_web',
+        'prompt': 'hello',
+      }),
+    );
+
+    expect(response.statusCode, 400);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['reason'], 'invalid_request');
+  });
+
+  test('empty request identity is rejected', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/send',
+      body: jsonEncode({
+        'provider': 'chatgpt_web',
+        'prompt': 'hello',
+        'request_id': '   ',
+      }),
+    );
+
+    expect(response.statusCode, 400);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+  });
+
+  test('unknown provider still returns explicit bridge failure', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/send',
+      body: jsonEncode({
+        'provider': 'unknown-provider',
+        'prompt': 'hello',
+        'request_id': 'request-1',
+      }),
+    );
+
+    expect(response.statusCode, 200);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['request_id'], 'request-1');
+    expect(body['reason'], 'controller_not_found');
+  });
+
+  test('response endpoint rejects missing provider explicitly', () async {
+    final response = await _request(
+      method: 'GET',
+      path: '/response',
+    );
+
+    expect(response.statusCode, 400);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['reason'], 'invalid_provider');
+  });
+}
