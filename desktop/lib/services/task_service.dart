@@ -191,15 +191,16 @@ class TaskService {
       }
 
       if (decoded['success'] != true) {
-        return {
-          'id': requestId,
-          'status': 'failed',
-          'message': decoded['message']?.toString() ?? 'Task status request failed',
-        };
+        return null;
       }
 
       final request = decoded['request'];
       if (request is! Map<String, dynamic>) {
+        return null;
+      }
+
+      final returnedRequestId = request['id']?.toString();
+      if (returnedRequestId != requestId) {
         return null;
       }
 
