@@ -67,8 +67,9 @@ docs/
 - Real Provider Web → Flutter → FastAPI → Agent Core → Local Agent → Workspace E2E: validated
 - Bounded Multi-Provider Execution: validated
 - Decision/Aggregation و integration در ExecutionEngine: validated
-- آخرین regression مستقل Multi-Provider پیش از Phase 7 hardening: **14/14 OK**
-- Phase 7 implementation: `MultiProviderExecutor` timeout/cancellation cleanup اضافه شده؛ validation جدید هنوز pending است.
+- Multi-Provider lifecycle hardening: **17/17 OK** در regression مستقل
+- آخرین regression مستقل Multi-Provider پیش از hardening: **14/14 OK**
+- `MultiProviderExecutor` اکنون timeout را فقط روی اجرای واقعی provider اعمال می‌کند؛ انتظار semaphore خارج از timeout است و cancellation خارجی cleanup کامل دارد.
 
 ## Current Phase
 
