@@ -6,8 +6,36 @@ Provider WebView فقط رابط تعامل با UI Provider است. Bridge پی
 ## Boundary
 WebView output trusted نیست و نباید مستقیم filesystem یا command execution انجام دهد.
 
+## Request Lifecycle Contract
+
+Bridge requestها باید با `request_id` قابل ردیابی باشند و lifecycle آن‌ها را از شروع تا terminal state حفظ کنند.
+
+- `register(provider, controller)` کنترلر فعال Provider را ثبت می‌کند.
+- `unregister(provider)` کنترلر Provider را از registry حذف می‌کند.
+- `send(provider, prompt, request_id)` request را فعال ثبت می‌کند و در پایان، چه success و چه failure/cancellation، آن را cleanup می‌کند.
+- requestهای فعال از طریق `isActive(request_id)` قابل تشخیص هستند.
+- `cancel(request_id)` فقط request فعال را cancel می‌کند؛ request غیر‌فعال با `request_not_active` رد می‌شود.
+- cancellation باید polling پاسخ را متوقف کند و نباید success جعلی تولید کند.
+
+## Timeouts / Disconnect
+
+- اجرای JavaScript Provider حداکثر `10s` منتظر می‌ماند و در timeout با `javascript_timeout` fail می‌شود.
+- مشاهده پاسخ Provider حداکثر `60s` ادامه دارد و در timeout با `response_timeout` fail می‌شود.
+- اگر controller Provider در طول observation جایگزین یا unregister شود، request با `provider_disconnected` fail می‌شود.
+- خطاهای lifecycle باید به شکل observable و fail-closed propagate شوند.
+
+## HTTP Bridge Contract
+
+- `POST /send` برای payload نامعتبر `400` و `invalid_json` یا `invalid_request` برمی‌گرداند.
+- `POST /send` در failureهای application-level همچنان JSON با `success: false` و `request_id` معتبر برمی‌گرداند.
+- `POST /cancel` برای payload نامعتبر `400` می‌دهد؛ برای request فعال `success: true` و `status: cancelled` و برای request غیر‌فعال `success: false` و `reason: request_not_active` برمی‌گرداند.
+- `GET /response` بدون provider معتبر `400 / invalid_provider` برمی‌گرداند.
+
 ## Failure Handling
 Bridge باید malformed payload، timeout، disconnect و cancellation را به شکل قابل مشاهده مدیریت کند و state جعلی موفقیت تولید نکند.
 
 ## E2E Path
 Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → Workspace.
+
+## Validation Evidence
+Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعتبارسنجی شده‌اند. آخرین validation محلی Slice 9.3 شامل `flutter analyze` موفق و **16/16** تست Flutter موفق است.
