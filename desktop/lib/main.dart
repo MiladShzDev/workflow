@@ -94,6 +94,33 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
+  Future<void> openRecentTask(String requestId) async {
+    if (requestId.isEmpty) return;
+
+    final detail = await TaskService.getTaskStatus(requestId);
+    if (!mounted) return;
+
+    if (detail == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to load task details')),
+      );
+      return;
+    }
+
+    final returnedRequestId = detail['id']?.toString();
+    if (returnedRequestId != requestId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to load task details')),
+      );
+      return;
+    }
+
+    setState(() {
+      selectedTask = detail['task']?.toString() ?? 'Untitled task';
+      selectedExecution = detail;
+    });
+  }
+
   Future<void> sendMessage() async {
     final text = controller.text.trim();
     if (text.isEmpty || taskRunning) return;
@@ -170,7 +197,7 @@ class _AgentShellState extends State<AgentShell> {
               },
               workspaceEntries: workspaceEntries,
               tasks: tasks,
-              onSelectTask: (task) => setState(() => selectedTask = task),
+              onSelectTask: openRecentTask,
               onOpenWorkspace: openWorkspace,
               onOpenFile: openWorkspaceFile,
             ),
@@ -287,7 +314,7 @@ class AgentSidebar extends StatelessWidget {
         const SizedBox(height: 20),
         const SidebarSectionTitle(title: 'RECENT'),
         if (tasks.isEmpty) const Padding(padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10), child: Text('No tasks yet', style: TextStyle(color: Colors.white38, fontSize: 12))),
-        ...tasks.reversed.take(10).map((task) { final title = task['task'] as String? ?? 'Untitled task'; return SidebarItem(icon: Icons.chat_bubble_outline_rounded, title: title, onTap: () => onSelectTask(title)); }),
+        ...tasks.reversed.take(10).map((task) { final title = task['task'] as String? ?? 'Untitled task'; return SidebarItem(icon: Icons.chat_bubble_outline_rounded, title: title, onTap: () => onSelectTask(task['id']?.toString() ?? '')); }),
       ])),
       Container(margin: const EdgeInsets.all(14), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: border)), child: const Row(children: [Icon(Icons.smart_toy_outlined, size: 20, color: Colors.white70), SizedBox(width: 10), Expanded(child: Text('Agent', style: TextStyle(fontWeight: FontWeight.w600))), SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.green)))])),
     ]),
