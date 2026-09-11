@@ -180,4 +180,73 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'history viewer returns exact detail when used as a navigation route',
+    (tester) async {
+      final client = _FakeHttpClient([
+        _jsonResponse({
+          'success': true,
+          'tasks': [
+            {
+              'id': 'request-history-route-1',
+              'task': 'Route navigation task',
+              'status': 'cancelled',
+              'message': 'Cancelled',
+            },
+          ],
+          'count': 1,
+          'offset': 0,
+          'limit': 10,
+        }),
+        _jsonResponse({
+          'success': true,
+          'request': {
+            'id': 'request-history-route-1',
+            'task': 'Route navigation task',
+            'status': 'cancelled',
+            'message': 'Detailed cancelled state',
+            'actions': [],
+          },
+        }),
+      ]);
+
+      TaskService.setHttpClient(client);
+
+      Map<String, dynamic>? result;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await Navigator.push<Map<String, dynamic>>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TaskHistoryViewer(),
+                  ),
+                );
+              },
+              child: const Text('Open history'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open history'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Route navigation task'));
+      await tester.pumpAndSettle();
+
+      expect(result, isNotNull);
+      expect(result?['id'], 'request-history-route-1');
+      expect(result?['status'], 'cancelled');
+      expect(result?['message'], 'Detailed cancelled state');
+      expect(client.requests, hasLength(2));
+      expect(
+        client.requests[1].url.path,
+        '/api/v1/task/request-history-route-1',
+      );
+    },
+  );
 }
