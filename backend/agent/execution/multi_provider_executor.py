@@ -39,63 +39,61 @@ class MultiProviderExecutor:
         semaphore = asyncio.Semaphore(self.max_concurrency)
 
         async def run_provider(provider: str) -> dict[str, Any]:
-            try:
-                async with semaphore:
-                    result = await self.bridge.execute(
-                        provider,
-                        prompt,
-                        request_id,
-                    )
-            except asyncio.TimeoutError:
-                return {
-                    "success": False,
-                    "provider": provider,
-                    "request_id": request_id,
-                    "reason": "Provider execution timed out",
-                    "result": "",
-                    "actions": [],
-                }
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:
-                return {
-                    "success": False,
-                    "provider": provider,
-                    "request_id": request_id,
-                    "reason": str(exc),
-                    "result": "",
-                    "actions": [],
-                }
+            async with semaphore:
+                try:
+                    if self.provider_timeout is None:
+                        result = await self.bridge.execute(
+                            provider,
+                            prompt,
+                            request_id,
+                        )
+                    else:
+                        result = await asyncio.wait_for(
+                            self.bridge.execute(
+                                provider,
+                                prompt,
+                                request_id,
+                            ),
+                            timeout=self.provider_timeout,
+                        )
+                except asyncio.TimeoutError:
+                    return {
+                        "success": False,
+                        "provider": provider,
+                        "request_id": request_id,
+                        "reason": "Provider execution timed out",
+                        "result": "",
+                        "actions": [],
+                    }
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    return {
+                        "success": False,
+                        "provider": provider,
+                        "request_id": request_id,
+                        "reason": str(exc),
+                        "result": "",
+                        "actions": [],
+                    }
 
-            if not isinstance(result, dict):
-                return {
-                    "success": False,
-                    "provider": provider,
-                    "request_id": request_id,
-                    "reason": "Invalid provider result",
-                    "result": "",
-                    "actions": [],
-                }
+                if not isinstance(result, dict):
+                    return {
+                        "success": False,
+                        "provider": provider,
+                        "request_id": request_id,
+                        "reason": "Invalid provider result",
+                        "result": "",
+                        "actions": [],
+                    }
 
-            normalized = dict(result)
-            normalized["provider"] = provider
-            normalized["request_id"] = request_id
-            return normalized
-
-        async def run_with_timeout(provider: str) -> dict[str, Any]:
-            if self.provider_timeout is None:
-                return await run_provider(provider)
-
-            try:
-                return await asyncio.wait_for(
-                    run_provider(provider),
-                    timeout=self.provider_timeout,
-                )
-            except asyncio.CancelledError:
-                raise
+                normalized = dict(result)
+                normalized["provider"] = provider
+                normalized["request_id"] = request_id
+                return normalized
 
         tasks = [
-            asyncio.create_task(run_with_timeout(provider))
+            asyncio.create_task(run_provider(provider))
             for provider in unique_providers
         ]
 
