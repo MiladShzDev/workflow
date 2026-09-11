@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; Detail Failure-Semantics Hardening complete and validated
+**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; Detail Failure-Semantics Hardening and Task Execution Viewer Coverage complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -107,6 +107,35 @@ Validation evidence:
 - `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
+
+### Task Execution Viewer Coverage
+**Status:** Complete and validated
+
+Evidence-backed coverage gap:
+- The existing `TaskExecutionViewer` was a primary presentation target of the History → Detail path but had no dedicated widget test file.
+- `MetricsService` was made injectable for deterministic widget tests without changing the production HTTP contract.
+
+Implemented/tested:
+- Dedicated widget coverage for selected execution title, terminal status and action rendering.
+- Successful request metrics rendering using the existing nested `metrics` response contract.
+- Fail-closed metrics behavior on HTTP failure.
+- Empty action state.
+- Recent-task selection continues to require the exact persisted request identity.
+
+Implementation/test commits:
+- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
+- `f256aa06008b699285029ac51e5b1649314daf2f` — make MetricsService HTTP client injectable
+- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed contract
+- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with existing response contract
+- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
+
+Validation evidence from local Desktop execution:
+- `flutter test test/screens/task_execution_viewer_test.dart` — **2/2 passed**
+- `flutter test` — **27/27 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+No backend or Task API contract change was introduced.
 
 ### Shell Navigation Separation Refactor
 **Status:** Complete and validated
