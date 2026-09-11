@@ -15,7 +15,7 @@
 - `446aeaa635c454ec58a9588f0371d3884455e21a` — record Slice 10.2 validation evidence
 - `520420aef46fac6f83c4e3c5a69428ab721cb669` — sync canonical project context after Slice 10.2 validation
 - `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
-- `f256aa06008b699285029ac51e5b1649314daf2f` — make MetricsService HTTP client injectable for deterministic tests
+- `f256aa06008b699285029ac51e5b1649314daf2f2` — make MetricsService HTTP client injectable for deterministic tests
 - `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed application-level failure behavior
 - `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested metrics response contract
 - `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
@@ -28,6 +28,11 @@
 - `95ab4a3ab10c75ae5922db2c45dd794c5a803bcd` — record final execution viewer navigation validation evidence
 - `8ec27c247799673e1b424d07b1dea5046447ceb6` — sync current phase with final execution viewer navigation validation
 - `ea08b6ce99c14226c4c2daa6348bfba1f45a6602` — sync canonical project context with final execution viewer navigation validation
+- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination, status-filter, refresh, empty/error/retry coverage
+- `4a81ca346f33a36e032ab8530b1c3e2924bda339` — record final TaskHistoryViewer validation evidence
+- `c492596c473af740d42b92e547f7f47047d46768` — sync current Phase 10 roadmap with TaskHistoryViewer coverage validation
+- `bef19909c5529d7acf9dcb98d452ac41c01f3e71` — sync project context with TaskHistoryViewer coverage validation
+- `373bdf623bf9018108e023c666ace286d9c12eb5` — sync canonical project context with TaskHistoryViewer coverage validation
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 - `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9` — inject HTTP client into `TaskService` for deterministic contract tests
