@@ -138,6 +138,74 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         for request_id in request_ids:
             self.assertEqual(manager.get(request_id)["status"], "completed")
 
+    async def test_pending_request_limit_rejects_resource_exhaustion(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine(delay=1.0)
+        worker = RequestWorker(
+            engine,
+            max_concurrent_requests=1,
+            max_pending_requests=2,
+        )
+        request_ids = [
+            "worker-capacity-a",
+            "worker-capacity-b",
+            "worker-capacity-c",
+        ]
+        for request_id in request_ids:
+            self._create(manager, request_id)
+
+        self.assertTrue(
+            await worker.submit(
+                request_ids[0],
+                "default",
+                "coding",
+                request_ids[0],
+                manager,
+            )
+        )
+        await engine.started.wait()
+        self.assertTrue(
+            await worker.submit(
+                request_ids[1],
+                "default",
+                "coding",
+                request_ids[1],
+                manager,
+            )
+        )
+        self.assertFalse(
+            await worker.submit(
+                request_ids[2],
+                "default",
+                "coding",
+                request_ids[2],
+                manager,
+            )
+        )
+        self.assertEqual(manager.get(request_ids[2])["status"], "created")
+        self.assertEqual(len(worker._tasks), 2)
+
+        self.assertTrue(worker.cancel(request_ids[1], manager))
+        with self.assertRaises(asyncio.CancelledError):
+            await worker._tasks[request_ids[1]]
+        await worker._tasks[request_ids[0]]
+
+        self.assertEqual(engine.max_active, 1)
+        self.assertEqual(engine.active, 0)
+        self.assertEqual(manager.get(request_ids[0])["status"], "completed")
+        self.assertEqual(manager.get(request_ids[1])["status"], "cancelled")
+        self.assertEqual(manager.get(request_ids[2])["status"], "created")
+        self.assertFalse(worker.is_running(request_ids[0]))
+        self.assertFalse(worker.is_running(request_ids[1]))
+
+    def test_invalid_pending_limit_is_rejected(self):
+        with self.assertRaises(ValueError):
+            RequestWorker(
+                ControlledEngine(),
+                max_concurrent_requests=2,
+                max_pending_requests=1,
+            )
+
     async def test_provider_names_are_forwarded_to_execution_engine(self):
         manager = RequestStateManager()
         engine = ControlledEngine()
