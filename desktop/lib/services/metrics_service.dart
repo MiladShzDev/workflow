@@ -1,13 +1,28 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class MetricsService {
   static const String baseUrl = 'http://127.0.0.1:8765';
 
+  static http.Client _client = http.Client();
+
+  @visibleForTesting
+  static void setHttpClient(http.Client client) {
+    _client.close();
+    _client = client;
+  }
+
+  @visibleForTesting
+  static void resetHttpClient() {
+    _client.close();
+    _client = http.Client();
+  }
+
   static Future<Map<String, dynamic>?> getRequestMetrics() async {
     try {
-      final response = await http
+      final response = await _client
           .get(Uri.parse('$baseUrl/api/v1/metrics/requests'))
           .timeout(const Duration(seconds: 5));
 
