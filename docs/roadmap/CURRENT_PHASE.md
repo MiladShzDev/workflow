@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; Detail Failure-Semantics Hardening and Task Execution Viewer Coverage complete and validated
+**Status:** Slice 10.2 complete and validated; Navigation Integration Validation complete; Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -131,6 +131,28 @@ Validation evidence from local Desktop execution:
 - `git diff --check` — **passed**
 
 No backend or Task API contract change was introduced.
+
+### Task History Viewer Contract Coverage
+**Status:** Complete and validated
+
+Evidence-backed coverage was added for existing `TaskHistoryViewer` behavior that was implemented but previously under-tested:
+- status filter selection
+- paginated history loading with the next offset and page append
+- refresh from the initial offset
+- empty history state
+- history HTTP failure and retry state
+- existing historical task selection behavior
+
+Test commit:
+- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination/filter/error coverage
+
+Validation evidence:
+- `flutter test test/screens/task_history_viewer_test.dart` — **10/10 passed**
+- `flutter test` — **33/33 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+No backend, Task API, lifecycle, or execution-boundary contract was changed. This closes a Desktop test-coverage gap in the existing Phase 10 history path.
 
 ### Shell Navigation Separation Refactor
 **Status:** Complete and validated
