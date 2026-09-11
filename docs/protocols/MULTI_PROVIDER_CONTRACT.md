@@ -19,7 +19,7 @@ DecisionAggregator:
 ## Lifecycle Contract
 - `max_concurrency >= 1` اجباری است و fan-out از این سقف عبور نمی‌کند.
 - `provider_timeout` اختیاری است و در صورت وجود باید `> 0` باشد.
-- timeout روی کل اجرای candidate، شامل انتظار برای semaphore، اعمال می‌شود.
+- timeout فقط روی اجرای واقعی candidate/provider اعمال می‌شود؛ انتظار برای semaphore خارج از محدوده timeout است تا provider منتظر بتواند پس از آزاد شدن ظرفیت اجرا و timeout مستقل خود را دریافت کند.
 - timeout یک candidate را به failure همان candidate تبدیل می‌کند و سایر candidateها را cancel نمی‌کند.
 - `CancelledError` نباید به failure عادی تبدیل یا swallow شود؛ cancellation باید به caller propagate شود.
 - در cancellation خارجی، تمام provider taskهای ایجادشده cancel و await می‌شوند تا orphan task باقی نماند.
