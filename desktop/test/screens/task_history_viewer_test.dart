@@ -79,7 +79,7 @@ String _historyKey({int offset = 0, String? status}) =>
 
 void main() {
   tearDown(() {
-    TaskService.setHttpClient(null);
+    TaskService.resetHttpClient();
   });
 
   testWidgets('loads task history and renders tasks', (tester) async {
