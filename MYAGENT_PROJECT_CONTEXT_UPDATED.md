@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 Complete and Navigation Integration Validation Complete; Detail Failure-Semantics Hardening and Task Execution Viewer Coverage Complete and Validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 Complete and Navigation Integration Validation Complete; Detail Failure-Semantics Hardening, Task Execution Viewer Coverage and Task History Viewer Contract Coverage Complete and Validated**
 
 ### Phase 7 Final Status
 
@@ -112,7 +112,7 @@ The first identity-test CI attempt exposed an invalid test assumption (`created 
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening and Task Execution Viewer Coverage complete and validated.
+**Status:** Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening, Task Execution Viewer Coverage and Task History Viewer Contract Coverage complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior.
 
@@ -177,16 +177,16 @@ Validation evidence from local Desktop execution:
 
 ### Detail Failure-Semantics Hardening
 
-Repository inspection identified a concrete gap in the already-validated historical detail path:
+Repository inspection identified a concrete contract gap in the historical detail path:
 - Backend `GET /api/v1/task/{request_id}` can return HTTP 200 with `success: false` for a missing request.
-- Desktop `TaskService.getTaskStatus()` previously converted that application failure into a synthetic failed task map.
-- `TaskHistoryViewer` interpreted any non-null detail as successful selection, so the API failure could incorrectly open Task Execution Detail.
+- Desktop `TaskService.getTaskStatus()` previously converted that application-level failure into a synthetic failed task map.
+- `TaskHistoryViewer` treated any non-null detail as a successful selection, so an API-level `success: false` response could incorrectly open Task Execution Detail.
 - Returned detail identity was not explicitly checked against the requested `request_id`.
 
 Implemented:
-- `getTaskStatus()` now returns `null` for application-level `success: false` responses.
+- `TaskService.getTaskStatus()` now returns `null` for application-level `success: false` responses.
 - Returned detail is rejected when its `id` is missing or does not exactly match the requested `request_id`.
-- Existing HTTP, network, and malformed-response failures remain fail-closed.
+- Existing HTTP/network/malformed-response failures remain fail-closed.
 - No backend or Task API contract was changed.
 
 Implementation commit:
@@ -207,7 +207,7 @@ A dedicated widget test suite covers the existing Task Execution Detail presenta
 
 Implementation/test commits:
 - `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage.
-- `f256aa06008b699285029ac51e5b1649314daf2f` — make MetricsService HTTP client injectable for deterministic tests.
+- `f256aa06008b699285029ac51e5b1649314daf2f2` — make MetricsService HTTP client injectable for deterministic tests.
 - `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with the fail-closed application-level failure contract.
 - `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested `metrics` response contract.
 - `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context.
@@ -221,8 +221,39 @@ Validation evidence:
 
 The Desktop execution-detail presentation path now has dedicated coverage for its history navigation path, while the backend, Task API contract, and canonical execution boundary remain unchanged.
 
-### Current Next Action
+### Task History Viewer Contract Coverage
 
+A concrete Desktop test-coverage gap in the existing Task History path was closed without changing production or API contracts.
+
+Covered existing behavior:
+- status filter selection
+- paginated history loading with the next offset and page append
+- refresh from the initial offset
+- empty history state
+- history HTTP failure and retry state
+- existing historical task selection behavior
+
+Test commit:
+- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination/filter/error coverage
+
+Validation evidence:
+- `flutter test test/screens/task_history_viewer_test.dart` — **10/10 passed**
+- `flutter test` — **33/33 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+No backend, Task API, lifecycle, or execution-boundary contract was changed. This closes a Desktop test-coverage gap in the existing Phase 10 history path.
+
+### Phase 10 Guardrails
+- Reuse existing Task API and request identity contracts.
+- Do not introduce a second history/detail protocol.
+- Do not add backend lifecycle states for a Desktop presentation concern.
+- Do not report task-detail loading as successful when the detail request fails.
+- Keep the canonical execution boundary unchanged.
+- Keep provider/WebView runtime composition separate from shell-level Task navigation.
+- A slice/refactor is complete only with reproducible validation evidence.
+
+### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop shell, Task History, Task Execution Detail, navigation entry points, related contracts, and tests. Do not invent a Slice 10.3 from assumptions.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
