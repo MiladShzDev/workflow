@@ -74,8 +74,18 @@
 - [x] Slice 9.3 — provider disconnect/unregister handling
 - [x] Slice 9.3 — bridge cancellation endpoint and inactive-request semantics
 - [x] Slice 9.3 — 16/16 Desktop Flutter tests
-- [ ] Slice 9.4 — Cross-layer Desktop → Bridge → FastAPI lifecycle validation
+- [x] Slice 9.4 — Cross-layer Desktop → Bridge → FastAPI lifecycle validation
+- [x] Slice 9.4 — 140/140 backend tests in CI
+
+## Phase 10 — Desktop Task History & Execution Detail Integration
+- [x] Slice 10.1 — Task History → Execution Detail integration
+- [x] Slice 10.1 — exact `request_id` preservation
+- [x] Slice 10.1 — historical detail lookup through existing Task API
+- [x] Slice 10.1 — execution viewer historical-task navigation
+- [x] Slice 10.1 — detail lookup failure remains fail-closed
+- [x] Slice 10.1 — 2/2 focused widget tests
+- [x] Slice 10.1 — 17/17 full Desktop Flutter tests
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** Phase 9 Slices 9.1–9.3 are validated. Latest local Desktop validation: `flutter analyze` passed and `flutter test` passed with 16/16 tests. Next evidence target is the cross-layer Slice 9.4 lifecycle contract.
+**Current status:** Phase 9 is complete. Phase 10 Slice 10.1 is validated. Before defining Slice 10.2, inspect the current Desktop task/history/detail implementation, related contracts, tests, and remaining user-visible gaps.
