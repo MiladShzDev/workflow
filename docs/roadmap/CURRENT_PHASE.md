@@ -17,8 +17,19 @@ Multi-Provider execution و Decision/Aggregation contract در Repository موج
 ### Exit Criteria
 برای سناریوهای بالا test evidence واقعی وجود داشته باشد و lifecycle terminal state، resource cleanup و bounded concurrency اثبات شوند.
 
+### Implemented in Current Step
+- `MultiProviderExecutor` اکنون `provider_timeout` اختیاری و مثبت می‌پذیرد.
+- timeout با `asyncio.wait_for` روی کل مسیر provider اعمال می‌شود؛ بنابراین انتظار semaphore نیز timeout-aware است.
+- timeout یک provider به failure همان candidate تبدیل می‌شود و سایر providerها ادامه می‌دهند.
+- cancellation خارجی به `MultiProviderExecutor` propagate می‌شود و تمام taskهای ایجادشده به‌صورت صریح cancel و await می‌شوند تا orphan task باقی نماند.
+- `CancelledError` از failure عادی تفکیک شده و swallow نمی‌شود.
+- regression testهای timeout/cancellation و invalid timeout به suite اضافه شده‌اند.
+
+### Validation Status
+کد و test changes در Repository ثبت شده‌اند، اما اجرای محلی test suite از طریق محیط کاربر هنوز برای این مرحله evidence تولید نکرده است. بنابراین exit criteria این مرحله هنوز تکمیل نشده است.
+
 ### Last Known Evidence
-Multi-Provider regression: **14 tests / 14 OK / 0.056s**.
+Multi-Provider regression قبل از hardening: **14 tests / 14 OK / 0.056s**.
 
 ### Next Step
-ابتدا قرارداد cancellation/timeout برای `MultiProviderExecutor` و `ExecutionEngine` را از کد واقعی بررسی و سپس کمترین تغییر لازم را پیاده‌سازی کن.
+اجرای regression کامل شامل `tests/test_decision_aggregator.py`، `tests/test_multi_provider_executor.py` و `tests/test_execution_engine_multi_provider.py`. سپس در صورت سبز بودن، interaction مربوط به `ExecutionEngine` و `RequestWorker` با timeout/cancellation را با evidence مستقل بررسی کن.
