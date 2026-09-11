@@ -1,3 +1,5 @@
+from dataclasses import asdict, is_dataclass
+
 from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
 from agent.execution.multi_provider_executor import MultiProviderExecutor
@@ -136,6 +138,8 @@ class ExecutionEngine:
     def _json_safe(self, value):
         if value is None:
             return None
+        if is_dataclass(value):
+            return self._json_safe(asdict(value))
         if isinstance(value, dict):
             return {str(key): self._json_safe(item) for key, item in value.items()}
         if isinstance(value, (list, tuple)):
