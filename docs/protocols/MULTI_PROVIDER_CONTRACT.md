@@ -1,7 +1,7 @@
 # Multi-Provider Contract
 
 ## Execution
-MultiProviderExecutor providerها را deduplicate و bounded fan-out می‌کند، resultها را جمع می‌کند و action اجرا نمی‌کند.
+`MultiProviderExecutor` providerها را deduplicate و bounded fan-out می‌کند، resultها را جمع می‌کند و action اجرا نمی‌کند.
 
 ## Aggregation Contract v1
 DecisionAggregator:
@@ -15,6 +15,15 @@ DecisionAggregator:
 
 ## Execution Boundary
 فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند.
+
+## Lifecycle Contract
+- `max_concurrency >= 1` اجباری است و fan-out از این سقف عبور نمی‌کند.
+- `provider_timeout` اختیاری است و در صورت وجود باید `> 0` باشد.
+- timeout روی کل اجرای candidate، شامل انتظار برای semaphore، اعمال می‌شود.
+- timeout یک candidate را به failure همان candidate تبدیل می‌کند و سایر candidateها را cancel نمی‌کند.
+- `CancelledError` نباید به failure عادی تبدیل یا swallow شود؛ cancellation باید به caller propagate شود.
+- در cancellation خارجی، تمام provider taskهای ایجادشده cancel و await می‌شوند تا orphan task باقی نماند.
+- semaphore باید پس از timeout/cancellation آزاد شود و provider task نباید بعد از terminal شدن executor ادامه پیدا کند.
 
 ## Reliability
 Concurrency bounded، cancellation-safe و timeout-aware باید باشد. اجرای duplicate یا orphan task مجاز نیست.
