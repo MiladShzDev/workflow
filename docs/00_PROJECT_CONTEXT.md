@@ -61,20 +61,33 @@ docs/
 
 - Secure Workspace/FileSystem و Action execution pipeline: validated
 - Semantic/Action pipeline و Provider Web architecture: validated
-- Request persistence/lifecycle/worker: validated در baseline؛ Phase 7 hardening جدید در انتظار validation محلی است
-- cancellation/concurrency/timeout/metrics/history: baseline validated؛ hardening چند-provider و RequestWorker در Phase 7 در حال تکمیل است
+- Request persistence/lifecycle/worker: validated
+- cancellation/concurrency/timeout/metrics/history: validated
 - Provider response validation و command security: validated
 - Real Provider Web → Flutter → FastAPI → Agent Core → Local Agent → Workspace E2E: validated
 - Bounded Multi-Provider Execution: validated
 - Decision/Aggregation و integration در ExecutionEngine: validated
-- Multi-Provider regression جدید: **17/17 OK**
-- RequestWorker lifecycle hardening: implementation و regression tests اضافه شده، validation محلی pending
+- Phase 7 lifecycle + multi-provider regression: **25/25 OK**
+- Backend CI baseline: **GitHub Actions run 34589824690 — success**
+- CI validation includes dependency installation, compileall and full backend unittest discovery
 
 ## Current Phase
 
-**Phase 7 — Multi-Provider Lifecycle Hardening**
+**Phase 8 — Production Hardening: In Progress**
 
-تمرکز: cancellation در fan-out و semaphore، timeout/cleanup، جلوگیری از orphan/duplicate execution و هماهنگی RequestWorker concurrency با Provider concurrency.
+### Completed Phase 8 Slice
+**CI Baseline** — Complete.
+
+Evidence:
+- Implementation commit: `21db3b4617ef856e56d9c544da14a7970b3f6ac5`
+- Follow-up fixes: `a11d1f29345aee5ca90c42457137a07e3834287c`, `17424828a6ae2907710a50564fd01b73a01025b5`
+- GitHub Actions Run: `34589824690`
+- Job: `backend (3.12)`
+- Result: **success**
+- Validation log: `docs/history/VALIDATION_LOG.md`
+
+### Next Slice
+Inspect existing integration/E2E coverage and contracts, then implement a minimal deterministic failure-injection/resilience slice covering provider failure, timeout/cancellation and execution-boundary failures without duplicating existing tests.
 
 ## Documentation Governance
 
