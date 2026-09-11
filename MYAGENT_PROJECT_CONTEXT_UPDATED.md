@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 Complete and Validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 Complete and Navigation Integration Validation Complete**
 
 ### Phase 7 Final Status
 
@@ -113,7 +113,7 @@ The first identity-test CI attempt exposed an invalid test assumption (`created 
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** Slice 10.2 complete and validated.
+**Status:** Slice 10.2 complete and Navigation Integration Validation complete.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior.
 
@@ -156,6 +156,25 @@ Validation evidence:
 - Focused Task History widget tests: **3/3 passed**.
 - Full Desktop Flutter test suite: **18/18 passed**.
 - `git diff --check`: **passed**.
+
+### Navigation Integration Validation
+
+The shell-to-detail navigation chain has now been validated without changing the backend or Task API contract:
+
+`History button → TaskHistoryViewer → GET /api/v1/task/{request_id} → exact historical detail → TaskExecutionViewer`
+
+Validated behavior:
+- Shell History entry point is exercised through the stable `task-history-button` key.
+- Historical selection resolves the exact persisted `request_id`.
+- Detail lookup uses the exact `/api/v1/task/{request_id}` endpoint.
+- Successful detail is propagated to the execution-detail presentation path.
+- Failed detail lookup remains fail-closed and does not claim successful selection.
+
+Validation evidence from local Desktop execution:
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**.
+- `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
 
 ### Current Next Action
 
