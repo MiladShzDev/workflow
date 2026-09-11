@@ -23,7 +23,7 @@ ActionPlanner → ActionProtocol → ActionValidator → ActionExecutor → Work
 Provider output untrusted است. Semantic Layer آن را به intent/action canonical تبدیل می‌کند. فقط validator/executor اجازه mutation دارند.
 
 ## Request Control Plane
-RequestStateManager و RequestStore هویت/persistence/lifecycle را کنترل می‌کنند. RequestWorker اجرای asynchronous، concurrency، cancellation و timeout را کنترل می‌کند.
+RequestStateManager و RequestStore هویت/persistence/lifecycle را کنترل می‌کنند. RequestWorker اجرای asynchronous، concurrency، cancellation و timeout را کنترل می‌کند. علاوه بر سقف execution concurrency، تعداد taskهای queued/running نیز با `max_pending_requests` محدود می‌شود تا backlog حافظه بدون bound رشد نکند.
 
 ## Multi-Provider Plane
 MultiProviderExecutor fan-out محدود و جمع‌آوری result را انجام می‌دهد. DecisionAggregator winner را deterministic انتخاب می‌کند. ExecutionEngine فقط Actionهای winner را downstream اجرا می‌کند.
@@ -34,3 +34,4 @@ MultiProviderExecutor fan-out محدود و جمع‌آوری result را انج
 3. Action execution بیش از یک‌بار برای winner ممنوع.
 4. Failure یک Provider نباید بدون contract semantics کل aggregation را مبهم کند.
 5. همه filesystem mutationها داخل Workspace boundary هستند.
+6. Request backlog نباید بدون resource bound رشد کند.
