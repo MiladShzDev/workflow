@@ -194,7 +194,7 @@ Implementation commit:
 - `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — keep task detail lookup fail-closed.
 
 Regression test commit:
-- `008e6d98a13b581b2654c5e8424fc5e8424fc5e233c90dfb` — cover HTTP failure, application-level failure, and request-identity mismatch.
+- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — cover HTTP failure, application-level failure, and request-identity mismatch.
 
 Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**.
