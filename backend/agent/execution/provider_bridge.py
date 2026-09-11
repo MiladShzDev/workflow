@@ -1,5 +1,7 @@
 from typing import Any
 
+import httpx
+
 from agent.actions.protocol import ActionProtocol
 from agent.events.event_manager import event_manager
 from agent.router.provider_registry import get_provider
@@ -7,6 +9,9 @@ from agent.response.pipeline import ResponsePipeline
 
 
 class ProviderBridge:
+
+    DESKTOP_BRIDGE_URL = "http://127.0.0.1:9876"
+    CANCEL_TIMEOUT_SECONDS = 5.0
 
     def __init__(self):
         self.response_pipeline = ResponsePipeline()
@@ -177,3 +182,18 @@ class ProviderBridge:
             )
 
             return result
+
+    async def cancel(self, request_id: str) -> bool:
+        """Ask the desktop bridge to stop the active WebView request."""
+        try:
+            async with httpx.AsyncClient(timeout=self.CANCEL_TIMEOUT_SECONDS) as client:
+                response = await client.post(
+                    f"{self.DESKTOP_BRIDGE_URL}/cancel",
+                    json={"request_id": request_id},
+                )
+                if response.status_code != 200:
+                    return False
+                data = response.json()
+                return data.get("success") is True
+        except Exception:
+            return False
