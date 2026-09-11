@@ -38,6 +38,7 @@ docs/
 - Actionها whitelist و validate می‌شوند.
 - Multi-Provider bounded است و Action فقط یک‌بار و فقط از winner اجرا می‌شود.
 - cancellation، timeout و concurrency بخشی از lifecycle contract هستند.
+- تعداد taskهای queued/running در RequestWorker نیز bounded است.
 - هیچ checkbox بدون evidence واقعی تکمیل محسوب نمی‌شود.
 
 ## Current State
@@ -55,6 +56,8 @@ docs/
 - Phase 8 malformed provider result resilience: Run `34590225994` — **success**
 - Phase 8 RequestWorker → ExecutionEngine failure lifecycle: Run `34590322670` — **success**
 - Phase 8 Execution Boundary / ActionExecutor failure injection: Run `34590739621` — **success**
+- Phase 8 Provider Action Validation E2E: Run `34591178061` — **success**
+- Phase 8 Request pending-task resource limit: Run `34591506827` — **success**
 
 ## Current Phase
 
@@ -65,15 +68,18 @@ docs/
 2. Provider result resilience
 3. RequestWorker → ExecutionEngine failure lifecycle
 4. Execution Boundary / ActionExecutor failure injection
+5. Provider Action Validation E2E
+6. Request pending-task resource limit
 
 Latest evidence:
-- Test commit: `a3e9e2ff4595c769f75cdc5a805ecc13aa87cbfa`
-- CI Run: `34590739621`
+- Implementation commit: `73cf42e4125500429bc8b56955a981a86bfc0b89`
+- Test commit: `a71730b6f78e303b187e1479655eaef8efbe45c6`
+- CI Run: `34591506827`
 - Job: `backend (3.12)`
 - Result: **success**
 
 ### Next Slice
-Inspect performance/resource-limit coverage and implement the smallest deterministic validation for resource exhaustion, bounded execution and stress behavior without duplicating existing concurrency tests.
+Release-readiness hardening: inspect API behavior under queue saturation, configuration/documentation consistency, and final integration validation without duplicating existing concurrency coverage.
 
 ## Documentation Governance
 
