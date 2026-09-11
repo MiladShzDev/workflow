@@ -3,6 +3,12 @@
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
+- `854efd514fa8b0e2f9085fb953dc90c1a621082b` — align Desktop `WorkspaceService.scanWorkspace()` with the backend `files` response contract and harden malformed payload parsing
+- `83615b7d4d9f7f2da182d53bfeff5fff985cfce9` — add focused `WorkspaceService` contract tests
+- `81355b5b891cffc1e94ef999ba6809eea0e7cb5e` — record WorkspaceService validation evidence
+- `63477ec1bc692aec23ca475f2d55b19d1e249798` — sync Phase 10 roadmap with WorkspaceService validation
+- `68ffbf22e4c4e90367c097c590f31e03da533b63` — sync project context with WorkspaceService validation
+- `fc6f11f8e913dbb7c8d875494c1e3fbde952029b` — sync canonical project context with WorkspaceService validation
 - `0b084ba` — connect Task History selection to Task Execution Detail
 - `1af7a73` — preserve the task history detail navigation contract
 - `1af6603` — open historical task details from the Execution Viewer
