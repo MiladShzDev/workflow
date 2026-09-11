@@ -8,12 +8,14 @@ from agent.execution.execution_engine import ExecutionEngine
 class RequestWorker:
 
     DEFAULT_TIMEOUT_SECONDS = 180.0
+    DEFAULT_MAX_PENDING_REQUESTS = 100
 
     def __init__(
         self,
         engine: ExecutionEngine,
         max_concurrent_requests: int | None = None,
         timeout_seconds: float | None = None,
+        max_pending_requests: int | None = None,
     ):
         self.engine = engine
         self._tasks: dict[str, asyncio.Task] = {}
@@ -25,6 +27,22 @@ class RequestWorker:
             raise ValueError("max_concurrent_requests must be at least 1")
         self.max_concurrent_requests = configured_limit
         self._semaphore = asyncio.Semaphore(configured_limit)
+
+        configured_pending_limit = max_pending_requests
+        if configured_pending_limit is None:
+            configured_pending_limit = int(
+                os.getenv(
+                    "MYAGENT_MAX_PENDING_REQUESTS",
+                    str(self.DEFAULT_MAX_PENDING_REQUESTS),
+                )
+            )
+        if configured_pending_limit < 1:
+            raise ValueError("max_pending_requests must be at least 1")
+        if configured_pending_limit < configured_limit:
+            raise ValueError(
+                "max_pending_requests must be greater than or equal to max_concurrent_requests"
+            )
+        self.max_pending_requests = configured_pending_limit
 
         configured_timeout = timeout_seconds
         if configured_timeout is None:
@@ -134,6 +152,14 @@ class RequestWorker:
         existing = self._tasks.get(request_id)
         if existing is not None and not existing.done():
             return False
+
+        pending_count = sum(
+            not task_handle.done()
+            for task_handle in self._tasks.values()
+        )
+        if pending_count >= self.max_pending_requests:
+            return False
+
         if not request_manager.update_status(request_id, "queued"):
             return False
 
