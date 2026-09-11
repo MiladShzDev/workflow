@@ -66,6 +66,7 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
             child: Tooltip(
               message: 'Task history',
               child: IconButton.filledTonal(
+                key: const ValueKey<String>('task-history-button'),
                 onPressed: historyOpen ? null : openTaskHistory,
                 icon: const Icon(Icons.history_rounded),
               ),
