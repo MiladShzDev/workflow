@@ -41,12 +41,23 @@
 - [x] 14/14 Multi-Provider regression
 
 ## Phase 7
-- [ ] Provider task cancellation
-- [ ] Semaphore cancellation behavior
-- [ ] Timeout cleanup
-- [ ] Orphan task prevention
-- [ ] Duplicate execution prevention
-- [ ] Partial completion/failure lifecycle tests
-- [ ] RequestWorker ↔ Provider concurrency interaction tests
+- [x] Provider task cancellation
+- [x] Semaphore cancellation behavior
+- [x] Timeout cleanup
+- [x] Orphan task prevention
+- [x] Duplicate execution prevention
+- [x] Partial completion/failure lifecycle tests
+- [x] RequestWorker ↔ Provider concurrency interaction tests
+- [x] 25/25 lifecycle + multi-provider regression
+
+## Phase 8 — Production Hardening
+- [ ] Backend CI workflow
+- [ ] Backend compile validation in CI
+- [ ] Full backend unit-test discovery in CI
+- [ ] CI evidence recorded
+- [ ] Broader integration/E2E coverage
+- [ ] Failure injection / resilience validation
+- [ ] Performance/resource-limit validation
+- [ ] Release readiness
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
