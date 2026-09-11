@@ -111,16 +111,10 @@ Validation evidence:
 ### Task Execution Viewer Coverage
 **Status:** Complete and validated
 
-Evidence-backed coverage gap:
-- The existing `TaskExecutionViewer` was a primary presentation target of the History → Detail path but had no dedicated widget test file.
-- `MetricsService` was made injectable for deterministic widget tests without changing the production HTTP contract.
-
-Implemented/tested:
-- Dedicated widget coverage for selected execution title, terminal status and action rendering.
-- Successful request metrics rendering using the existing nested `metrics` response contract.
-- Fail-closed metrics behavior on HTTP failure.
-- Empty action state.
-- Recent-task selection continues to require the exact persisted request identity.
+Evidence-backed coverage:
+- Dedicated widget coverage exists for selected execution title, terminal status, action rendering, successful metrics, metrics HTTP failure handling, empty actions, and history navigation from the Execution Viewer.
+- `MetricsService` uses an injectable HTTP client only for deterministic tests; production endpoint/response contract is unchanged.
+- Execution Viewer history navigation loads the exact historical task detail through the existing Task API and restores it into the execution-detail presentation path.
 
 Implementation/test commits:
 - `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
@@ -128,10 +122,11 @@ Implementation/test commits:
 - `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed contract
 - `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with existing response contract
 - `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
+- `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
 
 Validation evidence from local Desktop execution:
-- `flutter test test/screens/task_execution_viewer_test.dart` — **2/2 passed**
-- `flutter test` — **27/27 passed**
+- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**
+- `flutter test` — **28/28 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
