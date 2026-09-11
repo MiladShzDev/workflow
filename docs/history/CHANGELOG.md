@@ -7,6 +7,12 @@
 - `1af7a73` — preserve the task history detail navigation contract
 - `1af6603` — open historical task details from the Execution Viewer
 - `26eddff` — validate Task History detail navigation with focused widget tests
+- `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell
+- `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
+- `53445be162c143ee3ebfce0bf319fa426c39a150` — close Slice 10.2 validation in current-phase roadmap
+- `1a50f6f983adb6b5d203eb7451be0cc686be6b10` — mark Slice 10.2 validation items complete
+- `522e48ac29985c1a5a3db98af8e58296edf68b22` — close Slice 10.2 in roadmap
+- `446aeaa635c454ec58a9588f0371d3884455e21a` — record Slice 10.2 validation evidence
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 - `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9` — inject HTTP client into `TaskService` for deterministic contract tests
@@ -58,7 +64,7 @@
 - `66b787e9c5c8d27fee25718045a3c62d1a120f65` — cancellation UI
 
 ## Provider / Security
-- `3cd3387cba2229ad83a5458ae7468b8b8d1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
+- `3cd3387cba2229ad83a5458ae7468b8b8d8b8d8b8d8b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
 - `e717b9ed28414ca62b1f0f68b2be6c824120916c`, `941a7de16d87a130062b917c8c103f481d7746e1`, `4cdc51fcf5ce706eec59567215a8dc3fabea0b05` — command security
 - `b0daab38c81c8deaf052c0d56cf491f49e5f61a6`, `f5f119375723fff827a1fb9d48f2192f9641099a`, `f5d2e805e138a3101d37f068b1db512a5aba9560` — provider integration
 
