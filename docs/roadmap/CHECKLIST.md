@@ -60,8 +60,10 @@
 - [x] Execution Boundary / ActionExecutor failure injection
 - [x] Broader integration/E2E coverage
 - [x] Pending request resource-limit validation
-- [ ] Release readiness
+- [x] Task API queue-saturation behavior
+- [x] API response truthfulness for queue rejection
+- [x] Release readiness validation
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** Pending request resource exhaustion is bounded by RequestWorker and validated in CI. Phase 8 continues with release-readiness hardening and final integration validation.
+**Current status:** Phase 8 release-readiness hardening is validated by the Task API queue-saturation integration test and successful full backend CI Run `34592053483` (`backend (3.12)`).
