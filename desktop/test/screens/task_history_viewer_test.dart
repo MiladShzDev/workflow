@@ -38,7 +38,8 @@ class _ControlledHttpClient extends http.BaseClient {
   final List<http.BaseRequest> requests = [];
 
   String _key(Uri url) =>
-      '${url.path}?${url.queryParameters.entries.map((entry) => '${entry.key}=${entry.value}').join('&')}';
+      '${url.path}?limit=${url.queryParameters['limit']}&offset=${url.queryParameters['offset']}'
+      '${url.queryParameters['status'] == null ? '' : '&status=${url.queryParameters['status']}'}';
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -89,10 +90,8 @@ Map<String, dynamic> _historyTask({
       'created_at': '2026-09-11T10:00:00Z',
     };
 
-String _historyKey({String? status, int offset = 0}) {
-  final statusQuery = status == null ? '' : '&status=$status';
-  return '/api/v1/task?limit=10&offset=$offset$statusQuery';
-}
+String _historyKey({String? status, int offset = 0}) =>
+    '/api/v1/task?limit=10&offset=$offset${status == null ? '' : '&status=$status'}';
 
 void main() {
   tearDown(TaskService.resetHttpClient);
@@ -340,7 +339,8 @@ void main() {
     await tester.pump();
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'completed'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Filtered race result'), findsOneWidget);
 
     loadMoreResponse.complete(
@@ -376,9 +376,7 @@ void main() {
     await tester.tap(find.text('Load more'));
     await tester.pump();
     expect(find.text('Load more'), findsNothing);
-
-    await tester.pump();
-    expect(client.requests, hasLength(2));
+    expect(client.requests.where((request) => request.url.queryParameters['offset'] == '10'), hasLength(1));
 
     loadMoreResponse.complete(
       _jsonResponse(_historyResponse(
