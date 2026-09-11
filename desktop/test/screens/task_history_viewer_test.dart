@@ -51,6 +51,7 @@ class _ControlledHttpClient extends http.BaseClient {
 Map<String, dynamic> _historyTask({required String id, required String title}) =>
     <String, dynamic>{
       'id': id,
+      'task': title,
       'title': title,
       'status': 'completed',
       'created_at': '2026-01-01T00:00:00Z',
@@ -99,7 +100,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
     await tester.pumpAndSettle();
 
-    expect(find.text('TASK HISTORY'), findsOneWidget);
+    expect(find.text('Task History'), findsOneWidget);
     expect(find.text('First task'), findsOneWidget);
     expect(find.text('Second task'), findsOneWidget);
   });
@@ -234,6 +235,7 @@ void main() {
         return _jsonResponse(_historyResponse(
           tasks: <Map<String, dynamic>>[
             <String, dynamic>{
+              'task': 'Missing id task',
               'title': 'Missing id task',
               'status': 'completed',
             },
