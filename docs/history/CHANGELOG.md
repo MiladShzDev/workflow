@@ -75,7 +75,7 @@
 - `66b787e9c5c8d27fee25718045a3c62d1a120f65` — cancellation UI
 
 ## Provider / Security
-- `3cd3387cba2229ad83a5458ae7468b8b8d1b8b1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
+- `3cd3387cba2229ad83a5458ae7468b8b8d1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
 - `e717b9ed28414ca62b1f0f68b2be6c824120916c`, `941a7de16d87a130062b917c8c103f481d7746e1`, `4cdc51fcf5ce706eec59567215a8dc3fabea0b05` — command security
 - `b0daab38c81c8deaf052c0d56cf491f49e5f61a6`, `f5f119375723fff827a1fb9d48f2192f9641099a`, `f5d2e805e138a3101d37f068b1db512a5aba9560` — provider integration
 
