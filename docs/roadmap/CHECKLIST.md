@@ -64,6 +64,18 @@
 - [x] API response truthfulness for queue rejection
 - [x] Release readiness validation
 
+## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
+- [x] Slice 9.1 — Task API contract hardening
+- [x] Slice 9.1 — 6/6 Desktop Task API contract tests
+- [x] Slice 9.2 — Bridge input/contract hardening
+- [x] Slice 9.2 — malformed JSON/request boundary coverage
+- [x] Slice 9.3 — Bridge lifecycle tracking and cleanup
+- [x] Slice 9.3 — JavaScript/response timeout handling
+- [x] Slice 9.3 — provider disconnect/unregister handling
+- [x] Slice 9.3 — bridge cancellation endpoint and inactive-request semantics
+- [x] Slice 9.3 — 16/16 Desktop Flutter tests
+- [ ] Slice 9.4 — Cross-layer Desktop → Bridge → FastAPI lifecycle validation
+
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** Phase 8 release-readiness hardening is validated by the Task API queue-saturation integration test and successful full backend CI Run `34592053483` (`backend (3.12)`).
+**Current status:** Phase 9 Slices 9.1–9.3 are validated. Latest local Desktop validation: `flutter analyze` passed and `flutter test` passed with 16/16 tests. Next evidence target is the cross-layer Slice 9.4 lifecycle contract.
