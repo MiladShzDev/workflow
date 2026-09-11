@@ -37,6 +37,7 @@ class TaskRunner:
         task = task.strip()
         if not task:
             return {
+                "success": False,
                 "id": None,
                 "task": "",
                 "status": "failed",
@@ -48,6 +49,7 @@ class TaskRunner:
 
         if provider_names is not None and provider_name is not None:
             return {
+                "success": False,
                 "id": None,
                 "task": task,
                 "status": "failed",
@@ -78,6 +80,7 @@ class TaskRunner:
         if not submitted:
             self.request_manager.update_status(request_id, "failed")
             return {
+                "success": False,
                 "id": request_id,
                 "task": task,
                 "status": "failed",
@@ -89,6 +92,7 @@ class TaskRunner:
 
         state = self.request_manager.get(request_id) or {}
         return {
+            "success": True,
             "id": request_id,
             "task": task,
             "status": state.get("status", "queued"),
