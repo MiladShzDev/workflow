@@ -1,7 +1,7 @@
 # Current Phase
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
-**Status:** In Progress — Slices 9.1, 9.2 and 9.3 Complete
+**Status:** In Progress — Slices 9.1, 9.2 and 9.3 Complete; Slice 9.4 cancellation propagation validated
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening completed successfully. Backend CI, failure-path validation, resource limits, and truthful Task API queue-saturation behavior were validated with real CI evidence.
@@ -73,6 +73,28 @@ Results:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `flutter test` — **passed** (`00:00 +15: All tests passed!`, 16/16 tests)
 
+### Slice 9.4 — Cross-Layer Lifecycle Hardening
+**Status:** In Progress — cancellation propagation implemented and backend-validated; Desktop local cross-layer validation remains
+
+Implementation:
+- `208d885eac3b95404dc5474b0b44df4c236fd3e3` — deduplicate propagated request cancellation in `RequestWorker` so a request cancellation schedules at most one Engine cancellation at a time.
+
+Validated backend behavior:
+- `RequestWorker` propagates cancellation into the execution layer.
+- The execution layer exposes cancellation to the Provider Bridge.
+- Provider Bridge cancellation targets the Desktop Bridge using the same `request_id`.
+- Duplicate cancellation propagation is suppressed for an active cancellation operation.
+
+CI evidence:
+- Backend CI run `34611043628` — **success**.
+- Job `backend (3.12)` — dependency installation, compilation and full backend unittest discovery passed.
+
+Remaining Slice 9.4 validation:
+- local `flutter analyze` and `flutter test` after the latest backend-side propagation change;
+- one minimum cross-layer integration test covering request identity and truthful terminal cancellation;
+- timeout propagation without false completion;
+- success/failure propagation across the complete Desktop → Bridge → FastAPI → Agent Core lifecycle.
+
 ### Guardrails
 - Repository implementation and existing contracts are authoritative; do not invent API semantics.
 - Provider output remains untrusted and must not bypass the canonical execution boundary.
@@ -80,12 +102,9 @@ Results:
 - A slice is complete only with reproducible validation evidence.
 - Documentation must be synchronized after validated implementation changes.
 
-### Current Next Action — Slice 9.4
-Validate the complete Desktop → Bridge → FastAPI → Agent Core lifecycle as one integration boundary, focusing on:
-- preservation of one `request_id` across submit, bridge execution, status and terminal state;
-- truthful propagation of success and failure states;
-- cancellation propagation and terminal cancellation behavior;
-- timeout propagation without false completion;
-- minimum cross-layer E2E coverage required by actual repository gaps.
-
-Do not expand into new architecture unless repository evidence requires it.
+### Current Next Action — Slice 9.4 Completion
+Finish the remaining cross-layer validation without expanding architecture:
+1. run the existing Desktop suite locally after the backend propagation change;
+2. add only the minimum integration coverage required for request identity and terminal cancellation;
+3. validate timeout/failure truthfulness;
+4. record evidence and close Slice 9.4 only when all boundaries have reproducible validation.
