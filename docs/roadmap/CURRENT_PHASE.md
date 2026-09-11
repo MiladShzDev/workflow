@@ -125,7 +125,7 @@ Implementation/test commits:
 - `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
 
 Validation evidence from local Desktop execution:
-- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**
+- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 tests passed**
 - `flutter test` — **28/28 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
@@ -146,8 +146,9 @@ Evidence-backed coverage was expanded for existing `TaskHistoryViewer` behavior:
 - stale load-more response protection
 - duplicate load-more interaction path while pagination is in flight
 
-Test implementation commit:
+Test implementation commits:
 - `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
+- `bd94de9dce15a2092d38d0c3b95459e839c91083` — strengthen duplicate load-more interaction coverage against the same pre-rebuild button target
 
 Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
@@ -155,7 +156,7 @@ Validation evidence:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
-The duplicate-load-more test currently validates the observable UI loading boundary and single observed pagination request; it does not claim direct invocation of the private `_load` method. No backend, Task API, lifecycle, or execution-boundary contract was changed.
+The duplicate-load-more test now dispatches two interactions against the same `Load more` button before widget rebuild and verifies that only one pagination request is observed, providing deterministic widget-level evidence for the production `loadingMore` guard. No backend, Task API, lifecycle, or execution-boundary contract was changed.
 
 ### Shell Navigation Separation Refactor
 **Status:** Complete and validated
