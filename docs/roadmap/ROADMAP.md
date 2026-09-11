@@ -25,9 +25,22 @@ Metrics API، desktop metrics، history و hardening.
 Bounded execution، Decision/Aggregation، ExecutionEngine integration و contract hardening.
 
 ## Phase 7 — Multi-Provider Lifecycle Hardening
-**Status: In Progress**
-Cancellation/timeout/cleanup در provider fan-out و semaphore، orphan/duplicate prevention و interaction با RequestWorker.
+**Status: Complete**
+Cancellation/timeout/cleanup در provider fan-out و semaphore، orphan/duplicate prevention و interaction با RequestWorker. Validation نهایی: 25/25 OK.
 
-## Phase 8+ — Production Hardening
-**Status: Planned**
-CI coverage، broader E2E، failure injection، performance/resource limits و release readiness؛ scope پس از Phase 7 تثبیت می‌شود.
+## Phase 8 — Production Hardening
+**Status: In Progress**
+
+### Phase 8 Scope — Slice 1
+- Backend CI روی push به `main` و pull request
+- اجرای `compileall` برای backend
+- اجرای کامل backend unit-test discovery در CI
+- ثبت evidence واقعی CI قبل از بستن این slice
+
+### Phase 8 Planned Follow-ups
+- broader integration/E2E coverage
+- failure injection و resilience validation
+- performance/resource limits و stress validation
+- release/readiness hardening
+
+Scopeهای بعدی Phase 8 فقط پس از validation هر slice تثبیت و مستندسازی می‌شوند.
