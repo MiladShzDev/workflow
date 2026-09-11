@@ -217,10 +217,15 @@ class SemanticAnalyzer:
             "python ",
         ]
 
-        if any(
+        if not any(
                 keyword in lower
                 for keyword in keywords
         ):
-            return text
+            return None
 
-        return None
+        command = text.strip()
+
+        if command.startswith("$ "):
+            command = command[2:].strip()
+
+        return command or None

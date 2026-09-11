@@ -144,9 +144,12 @@ class ResponseParser:
                 "$ "
             ):
 
-                commands.append(
-                    line[2:]
-                )
+                command = line[2:].strip()
+
+                if command:
+                    commands.append(
+                        command
+                    )
 
         return commands
 
