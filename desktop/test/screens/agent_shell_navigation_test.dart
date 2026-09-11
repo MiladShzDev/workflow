@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:desktop/main.dart' show AgentSidebar;
 import 'package:desktop/screens/agent_shell_navigation.dart';
 import 'package:desktop/services/task_service.dart';
 
@@ -195,6 +196,73 @@ void main() {
         client.requests[1].url.path,
         '/api/v1/task/request-shell-history-2',
       );
+    },
+  );
+
+  testWidgets(
+    'recent task sidebar preserves the exact request id for selection',
+    (tester) async {
+      String? selectedRequestId;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AgentSidebar(
+              workspace: 'No workspace selected',
+              onNewChat: () {},
+              onOpenWorkspace: () {},
+              workspaceEntries: const [],
+              tasks: const [
+                {
+                  'id': 'request-recent-1',
+                  'task': 'Recent historical task',
+                  'status': 'completed',
+                },
+              ],
+              onSelectTask: (requestId) => selectedRequestId = requestId,
+              onOpenFile: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Recent historical task'));
+      await tester.pump();
+
+      expect(selectedRequestId, 'request-recent-1');
+    },
+  );
+
+  testWidgets(
+    'recent task sidebar does not invent a request id when missing',
+    (tester) async {
+      var selectionCount = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AgentSidebar(
+              workspace: 'No workspace selected',
+              onNewChat: () {},
+              onOpenWorkspace: () {},
+              workspaceEntries: const [],
+              tasks: const [
+                {
+                  'task': 'Recent task without identity',
+                  'status': 'completed',
+                },
+              ],
+              onSelectTask: (_) => selectionCount++,
+              onOpenFile: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Recent task without identity'));
+      await tester.pump();
+
+      expect(selectionCount, 0);
     },
   );
 }
