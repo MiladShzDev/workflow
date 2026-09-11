@@ -53,12 +53,28 @@
 - Contract validated: RequestWorker rejects new submissions once the configured pending-task bound is reached, while existing running/queued requests remain bounded and cancellation frees the slot.
 - Configuration: `MYAGENT_MAX_PENDING_REQUESTS`, default `100`; value must be at least `1` and at least `max_concurrent_requests`.
 
+### Task API Queue Saturation
+- Test commit: `04bd4c94a16d735c15ccff673af4b265cd424256`
+- Initial CI Run ID: `34592019190`
+- Initial conclusion: `failure` — the integration test exposed that queue rejection did not include an explicit `success: false` response field.
+- Test file: `backend/tests/test_api_task_queue_saturation.py`
+- Fix commit: `719198b4d7faa831d5626e792cf9873ac84c8ed2`
+- Validation CI Run ID: `34592053483`
+- Job: `backend (3.12)`
+- Final conclusion: `success`
+- Contracts validated:
+  - `POST /api/v1/task` does not report queue rejection as success.
+  - Queue rejection returns `status: failed` and `message: Task could not be queued`.
+  - A rejected request retains a coherent terminal `failed` state in `RequestStateManager`.
+  - Full backend compilation and unittest discovery pass in CI.
+
 ### Latest CI Result
 - Workflow execution: **validated**
 - Dependency installation: **passed**
 - Backend compilation: **passed**
 - Full backend unit-test discovery: **passed**
 - Phase 8 resource-limit slice: **validated**
+- Phase 8 API queue-saturation boundary: **validated**
 
 ## Phase 7 — Request Lifecycle + Multi-Provider Regression
 
