@@ -49,13 +49,16 @@ Validation: **25/25 OK**.
 2. Malformed Provider Result Resilience — Run `34590225994` — success
 3. RequestWorker → ExecutionEngine Failure Lifecycle — Run `34590322670` — success
 4. Execution Boundary / ActionExecutor Failure Injection — Run `34590739621` — success
+5. Provider Action Validation E2E — Run `34591178061` — success
+6. Request pending-task resource limit — Run `34591506827` — success
 
-Execution-boundary test commit:
-`a3e9e2ff4595c769f75cdc5a805ecc13aa87cbfa`
+Latest resource-hardening commits:
+- implementation: `73cf42e4125500429bc8b56955a981a86bfc0b89`
+- validation test: `a71730b6f78e303b187e1479655eaef8efbe45c6`
 
-The latest slice verifies ActionExecutor dispatch failure propagation, exactly-once failing-action invocation, prevention of following action execution, and absence of fixture workspace artifacts.
+The latest slice bounds RequestWorker queued/running asyncio tasks with configurable `MYAGENT_MAX_PENDING_REQUESTS` (default `100`), rejects submissions at capacity, and preserves cancellation/completion cleanup.
 
 ### Phase 8 Next Step
-Performance/resource-limit validation: inspect existing bounded-concurrency coverage and add only the smallest missing deterministic tests for resource exhaustion, bounded execution and stress behavior.
+Release-readiness hardening: inspect API behavior under queue saturation, configuration/documentation consistency, and final integration validation without duplicating existing concurrency coverage.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
