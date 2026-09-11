@@ -70,10 +70,11 @@ docs/
 - Phase 10 Detail Failure-Semantics Hardening: **5/5 Task History tests; 3/3 shell navigation tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Task Execution Viewer Coverage: **3/3 dedicated tests; 28/28 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Task History Viewer Contract Coverage: **12/12 focused tests; 35/35 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 WorkspaceService / Workspace Explorer contract hardening: **3/3 focused tests; 38/38 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Slice 10.2 complete and Navigation Integration Validation complete; Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -94,14 +95,33 @@ Backend CI Run `34611589485` passed with **140 tests**. Local Desktop validation
 
 ### Phase 10 Objective
 
-Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior.
+Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### WorkspaceService / Workspace Explorer Contract Hardening
+
+Implemented and validated:
+- Backend `GET /api/v1/workspace/scan` returns entries under `files`; Desktop `WorkspaceService.scanWorkspace()` now consumes that actual field instead of `entries`.
+- Malformed/non-map scan payloads and non-list `files` payloads fail closed to `[]`.
+- `readFile()` rejects malformed payloads and non-string `content`.
+- `WorkspaceService` supports an injectable HTTP client for deterministic tests.
+- No backend API contract was changed.
+
+Implementation/test commits:
+- `854efd514fa8b0e2f9085fb953dc90c1a621082b` — align WorkspaceService with the backend `files` contract and harden parsing.
+- `83615b7d4d9f7f2da182d53bfeff5fff985cfce9` — add focused WorkspaceService contract tests.
+
+Validation evidence:
+- `flutter test test/services/workspace_service_test.dart` — **3/3 passed**.
+- `flutter test` — **38/38 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 
 Implemented and validated:
 - Task History selection preserves the exact `request_id`.
 - Historical task detail is loaded through the existing `GET /api/v1/task/{request_id}` contract.
-- Historical task details open in the existing Task Execution Viewer.
+- Historical task detail opens in the existing Task Execution Viewer.
 - Existing statuses remain unchanged: `completed`, `failed`, `cancelled`, `queued`, and `running`.
 - Failed detail lookup remains fail-closed and does not invoke successful selection.
 
@@ -138,12 +158,12 @@ Validation evidence:
 
 ### Navigation Integration Validation
 
-Implemented and validated the shell-to-detail navigation chain without changing the backend or Task API contract:
+The shell-to-detail navigation chain has been validated without changing the backend or Task API contract:
 
 `History button → TaskHistoryViewer → GET /api/v1/task/{request_id} → exact historical detail → TaskExecutionViewer`
 
-Coverage includes:
-- Shell History entry point is exercised through the existing stable `task-history-button` key.
+Validated behavior:
+- Shell History entry point is exercised through the stable `task-history-button` key.
 - Historical selection resolves the exact persisted `request_id`.
 - Detail lookup uses the exact `/api/v1/task/{request_id}` endpoint.
 - Successful detail is propagated to the execution-detail presentation path.
@@ -153,18 +173,12 @@ Validation evidence from local Desktop execution:
 - `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**.
 - `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed**
+- `git diff --check` — **passed**.
 
 ### Detail Failure-Semantics Hardening
 
-Repository inspection identified a concrete contract gap in the historical detail path:
-- Backend `GET /api/v1/task/{request_id}` can return HTTP 200 with `success: false` for a missing request.
-- Desktop `TaskService.getTaskStatus()` previously converted that application-level failure into a synthetic failed task map.
-- `TaskHistoryViewer` treated any non-null detail as a successful selection, so an API-level failure could incorrectly open Task Execution Detail.
-- Returned detail identity was not explicitly checked against the requested `request_id`.
-
-Implemented:
-- `TaskService.getTaskStatus()` now returns `null` for application-level `success: false` responses.
+Implemented and validated:
+- `TaskService.getTaskStatus()` returns `null` for application-level `success: false` responses.
 - Returned detail is rejected when its `id` is missing or does not exactly match the requested `request_id`.
 - Existing HTTP/network/malformed-response failures remain fail-closed.
 - No backend or Task API contract was changed.
@@ -183,49 +197,19 @@ Validation evidence:
 
 ### Task Execution Viewer Coverage
 
-A dedicated widget test suite covers the existing Task Execution Detail presentation path without introducing a second execution protocol. The coverage includes selected execution rendering, action rendering, successful metrics, HTTP-failure metrics handling, empty-action state, and navigation from the Execution Viewer into exact historical task detail.
-
-Implementation/test commits:
-- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage.
-- `f256aa06008b699285029ac51e5b1649314daf2f2` — make `MetricsService` HTTP client injectable for deterministic tests.
-- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with the fail-closed application-level failure contract.
-- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested `metrics` response contract.
-- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context.
-- `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation.
-
 Validation evidence:
 - `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**.
 - `flutter test` — **28/28 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
 
-The Desktop execution-detail presentation path now has dedicated coverage for its history navigation path, while the backend, Task API contract, and canonical execution boundary remain unchanged.
-
 ### Task History Viewer Contract Coverage
 
-A concrete Desktop test-coverage gap in the existing Task History path was expanded without changing production or API contracts.
-
-Covered existing behavior:
-- status filter selection
-- paginated history loading with the next offset and page append
-- refresh from the initial offset
-- empty history state
-- history HTTP failure and retry state
-- existing historical task selection behavior
-- stale initial-response protection
-- stale load-more response protection
-- duplicate load-more interaction path while pagination is in flight
-
-Test implementation commit:
-- `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
-
 Validation evidence:
-- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
-- `flutter test` — **35/35 passed**
-- `flutter analyze` — **passed** (`No issues found!`)
-- `git diff --check` — **passed**
-
-The duplicate-load-more test validates the observable UI loading boundary and single observed pagination request; it does not claim direct invocation of the private `_load` method. No backend, Task API, lifecycle, or execution-boundary contract was changed.
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**.
+- `flutter test` — **35/35 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
@@ -234,10 +218,11 @@ The duplicate-load-more test validates the observable UI loading boundary and si
 - Do not report task-detail loading as successful when the detail request fails.
 - Keep the canonical execution boundary unchanged.
 - Keep provider/WebView runtime composition separate from shell-level Task navigation.
+- Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - A slice is complete only with reproducible validation evidence.
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop shell, Task History, Task Execution Detail, navigation entry points, related contracts, and tests. Do not invent a Slice 10.3 from assumptions.
+Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer and its consumers, Task History, Task Execution Detail, navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
 
 ## Documentation Governance
 
