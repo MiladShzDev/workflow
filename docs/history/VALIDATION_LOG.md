@@ -4,6 +4,35 @@
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
 
+### WorkspaceService / Workspace Explorer Contract Hardening — Final Validation
+
+Validation target:
+
+هم‌ترازی Desktop `WorkspaceService.scanWorkspace()` با response contract واقعی Backend `GET /api/v1/workspace/scan` و fail-closed بودن parsing برای payloadهای malformed.
+
+Concrete repository gap identified:
+- Backend endpoint `GET /api/v1/workspace/scan` response field واقعی `files` است.
+- Desktop `WorkspaceService.scanWorkspace()` قبلاً `entries` را می‌خواند و در نتیجه می‌توانست با یک پاسخ معتبر backend، لیست workspace را خالی برگرداند.
+- `readFile()` نیز در برابر payload با `content` غیررشته‌ای parsing type-safe نداشت.
+
+Implementation/test commits:
+- `854efd514fa8b0e2f9085fb953dc90c1a621082b` — align `WorkspaceService` with backend `files` response contract, add injectable HTTP client, and harden malformed payload handling.
+- `83615b7d4d9f7f2da182d53bfeff5fff985cfce9` — add focused `WorkspaceService` contract tests.
+
+Validated behavior:
+- `scanWorkspace()` consumes the backend `files` field and preserves returned entries.
+- A payload containing only the obsolete/wrong `entries` field fails closed to an empty list.
+- `readFile()` rejects non-string `content` instead of performing an unsafe cast.
+- Production endpoint remains `GET /api/v1/workspace/scan`; no backend API contract was changed.
+
+Desktop validation performed locally:
+- `flutter test test/services/workspace_service_test.dart` — **3/3 tests passed**
+- `flutter test` — **38/38 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
 ### Task History Viewer Contract Coverage — Final Validation
 
 Validation target:
@@ -141,7 +170,7 @@ Validated behavior:
 Desktop validation:
 - `flutter test test/screens/task_history_viewer_test.dart` — **2/2 passed**
 - `flutter analyze` — `No issues found!`
-- `flutter test` — **17/17 tests passed**
+- `flutter test` — **17/17 passed**
 - `git diff --check` — **passed**
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
