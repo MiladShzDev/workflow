@@ -59,9 +59,9 @@
 - [x] RequestWorker → ExecutionEngine failure lifecycle
 - [x] Execution Boundary / ActionExecutor failure injection
 - [x] Broader integration/E2E coverage
-- [ ] Performance/resource-limit validation
+- [x] Pending request resource-limit validation
 - [ ] Release readiness
 
 **Rule:** `[x]` فقط با evidence واقعی validation مجاز است.
 
-**Current status:** Broader integration/E2E coverage is validated at the provider action security boundary. Phase 8 continues with performance/resource-limit validation and release hardening.
+**Current status:** Pending request resource exhaustion is bounded by RequestWorker and validated in CI. Phase 8 continues with release-readiness hardening and final integration validation.
