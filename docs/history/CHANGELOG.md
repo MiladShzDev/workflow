@@ -9,6 +9,9 @@
 - `d8ccbd5ed0fe898b0efa8c1f222de51836f04822` — malformed provider result resilience test
 - `e50a7505083facb43afdc6994c437ceb0485e892` — RequestWorker → ExecutionEngine failure lifecycle test
 - `a3e9e2ff4595c769f75cdc5a805ecc13aa87cbfa` — ActionExecutor execution-boundary failure injection tests
+- `b51a0c3657b440eb2656fd78f6f0287cbba17133` — provider action validation E2E
+- `73cf42e4125500429bc8b56955a981a86bfc0b89` — bound pending RequestWorker task resource usage
+- `a71730b6f78e303b187e1479655eaef8efbe45c6` — validate pending request resource limit
 
 ## Semantic / Action Foundation
 - `84393c6c08199a8d955b09c5e600765dfae47aef` — semantic ActionMapper
