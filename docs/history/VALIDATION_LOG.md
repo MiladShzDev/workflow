@@ -2,6 +2,33 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 8 — Backend CI Baseline
+
+Workflow: `.github/workflows/backend-ci.yml`
+
+Validated GitHub Actions run:
+- Run ID: `34589824690`
+- Commit: `17424828a6ae2907710a50564fd01b73a01025b5`
+- Event: `push` to `main`
+- Job: `backend (3.12)`
+- Conclusion: `success`
+
+Successful CI steps:
+- Set up job
+- Checkout
+- Set up Python 3.12
+- Install dependencies from `backend/requirements.txt`
+- Compile backend Python sources with `compileall`
+- Run backend unit tests with `unittest discover`
+- Complete job
+
+### Phase 8 CI Result
+- Workflow execution: **validated**
+- Dependency installation: **passed**
+- Backend compilation: **passed**
+- Full backend unit-test discovery: **passed**
+- CI baseline exit criteria: **met**
+
 ## Phase 7 — Request Lifecycle + Multi-Provider Regression
 
 Command executed in the user's local backend environment:
