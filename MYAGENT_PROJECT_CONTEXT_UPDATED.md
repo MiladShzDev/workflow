@@ -29,26 +29,20 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 7 — Multi-Provider Lifecycle Hardening: Complete**
+**Phase 8 — Production Hardening: In Progress**
 
-### تغییرات واقعی Phase 7
+### Phase 7 Final Status
 
-`MultiProviderExecutor` برای timeout و cancellation سخت‌گیرانه‌تر شده است:
-- `provider_timeout` اختیاری است.
-- timeout فقط روی اجرای واقعی provider اعمال می‌شود و انتظار semaphore خارج از timeout است.
-- timeout هر candidate را به failure همان provider تبدیل می‌کند و سایر providerها ادامه می‌دهند.
-- cancellation خارجی propagate می‌شود و taskهای ایجادشده cancel و await می‌شوند تا orphan task باقی نماند.
+Phase 7 — Multi-Provider Lifecycle Hardening با validation واقعی کامل شد:
+- Request cancellation و queued cancellation
+- Request-level timeout و cleanup
+- Terminal-state integrity
+- Request و provider bounded concurrency
+- Multi-provider execution و forwarding
+- Decision/Aggregation integration
+- جلوگیری از orphan/duplicate execution
 
-`RequestWorker` و request lifecycle نیز harden شده‌اند:
-- cancellation در queued/running به‌صورت terminal و بدون ادامه execution انجام می‌شود.
-- request-level timeout execution را cancel و request را `failed` می‌کند.
-- response دیررس نمی‌تواند terminal request را overwrite کند.
-- `provider_names` از API/TaskRunner تا ExecutionEngine قابل انتقال است و مسیر single-provider حفظ شده است.
-- regressionهای مستقل برای cancellation، timeout، bounded request concurrency، multi-provider forwarding و terminal-state integrity اضافه شده‌اند.
-
-### Validation Evidence
-
-Regression کامل lifecycle + multi-provider در محیط محلی کاربر با موفقیت اجرا شد:
+Validation:
 
 ```text
 python -m unittest \
@@ -67,25 +61,24 @@ OK
 
 نتیجه: **25/25 OK**.
 
-### Phase 7 Final Status
+### Phase 8 — Current Slice
+اولین slice عملیاتی Phase 8، ایجاد baseline CI برای backend است:
+- `.github/workflows/backend-ci.yml` اضافه شده است.
+- CI روی push به `main` و pull request اجرا می‌شود.
+- Python 3.12 و `backend/requirements.txt` استفاده می‌شود.
+- `compileall` برای backend اجرا می‌شود.
+- کل backend unit tests با `unittest discover` اجرا می‌شوند.
 
-- Request cancellation: validated
-- Queued cancellation: validated
-- Request-level timeout: validated
-- Terminal-state correctness: validated
-- Task/resource cleanup: validated
-- Request bounded concurrency: validated
-- Provider bounded concurrency interaction: validated
-- Multi-provider execution: validated
-- Decision/Aggregation integration: validated
-- Phase 7 exit criteria: **met**
+Implementation commit:
+- `21db3b4617ef856e56d9c544da14a7970b3f6ac5` — `ci: add backend GitHub Actions validation`
 
-### Documentation / Validation Commits
+در زمان آخرین inspect، GitHub هنوز workflow run مربوط به این commit را گزارش نکرده بود؛ بنابراین CI هنوز validated محسوب نمی‌شود.
 
-- `5a196d9716ad1404c08265b34e577969a55c619e` — close Phase 7 current-phase status
-- `4a98166bdd25c39b127e569d1e96ab0fd1982a40` — record Phase 7 validation evidence
-- `5bb1f5c0063e8ef674aa44d21194b041885eb6f` — finalize canonical project context
+### Phase 8 Planned Follow-ups
+پس از سبز شدن CI baseline:
+1. broader integration/E2E coverage
+2. failure injection و resilience validation
+3. performance/resource limits و stress validation
+4. release readiness
 
-### Next Step
-
-Phase 8 باید با Inspect واقعی Repository، documentation و قراردادهای موجود آغاز شود. قبل از هر implementation جدید، scope و impact مشخص و validation plan تعریف شود.
+هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
