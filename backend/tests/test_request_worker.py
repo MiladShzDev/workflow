@@ -11,10 +11,15 @@ class ControlledEngine:
         self.delay = delay
         self.started = asyncio.Event()
         self.cancelled = False
+        self.cancel_calls = []
         self.active = 0
         self.max_active = 0
         self.calls = []
         self.provider_names = []
+
+    async def cancel(self, request_id):
+        self.cancel_calls.append(request_id)
+        return True
 
     async def execute(
         self,
@@ -68,10 +73,12 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(worker.cancel(request_id, manager))
         with self.assertRaises(asyncio.CancelledError):
             await task
+        await asyncio.sleep(0)
 
         self.assertEqual(manager.get(request_id)["status"], "cancelled")
         self.assertEqual(manager.get(request_id)["response"]["status"], "cancelled")
         self.assertTrue(engine.cancelled)
+        self.assertEqual(engine.cancel_calls, [request_id])
         self.assertEqual(engine.active, 0)
         self.assertFalse(worker.is_running(request_id))
 
@@ -96,6 +103,7 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError):
             await second_task
         await first_task
+        await asyncio.sleep(0)
 
         self.assertEqual(manager.get(second_id)["status"], "cancelled")
         self.assertNotIn(second_id, engine.calls)
@@ -112,12 +120,14 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await worker.submit(request_id, "default", "coding", "timeout", manager))
         task = worker._tasks[request_id]
         result = await task
+        await asyncio.sleep(0)
 
         self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(manager.get(request_id)["status"], "failed")
         self.assertIn("timed out", manager.get(request_id)["response"]["reason"])
         self.assertTrue(engine.cancelled)
+        self.assertEqual(engine.cancel_calls, [request_id])
         self.assertEqual(engine.active, 0)
         self.assertFalse(worker.is_running(request_id))
 
