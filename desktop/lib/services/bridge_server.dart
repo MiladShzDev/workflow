@@ -117,8 +117,24 @@ class BridgeServer {
 
       final response = await WebViewBridgeService.readLastResponse(provider);
 
+      if (response == null || response.trim().isEmpty) {
+        return Response.ok(
+          jsonEncode({
+            'success': false,
+            'provider': provider,
+            'reason': 'response_not_available',
+            'response': '',
+          }),
+          headers: {'Content-Type': 'application/json'},
+        );
+      }
+
       return Response.ok(
-        jsonEncode({'success': true, 'response': response}),
+        jsonEncode({
+          'success': true,
+          'provider': provider,
+          'response': response,
+        }),
         headers: {'Content-Type': 'application/json'},
       );
     }
