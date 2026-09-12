@@ -2,6 +2,11 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — Task API Provider Selection Boundary Hardening
+- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d` — harden `POST /api/v1/task` `provider_names` validation to a non-empty list of non-empty strings
+- `6da0e43560f6db6045b406226f7fd4539e831db9` — add regression coverage for malformed and valid `provider_names` payloads
+- Local backend validation — focused `11/11` tests passed; full backend suite `142/142` tests passed
+
 ## Phase 10 — Desktop Task History & Execution Detail Integration
 - `225b948098ce4fe804bf20e07eef13b4dea42f51` — route the remaining `main.dart` workspace file-open consumer through canonical `WorkspaceService`
 - `4eea0455b0631f7a394c2efa2c85da7a7a3b7e94` — remove obsolete duplicate `desktop/lib/services/filesystem_service.dart` after consumer tracing
@@ -78,38 +83,3 @@
 - `a3e9e2ff4595c769f75cdc5a805ecc13aa87cbfa` — ActionExecutor execution-boundary failure injection tests
 - `b51a0c3657b440eb2656fd78f6f0287cbba17133` — provider action validation E2E
 - `73cf42e4125500429bc8b56955a981a86bfc0b89` — bound pending RequestWorker task resource usage
-- `a71730b6f78e303b187e1479655eaef8efbe45c6` — validate pending request resource limit
-- `04bd4c94a16d735c15ccff673af4b265cd424256` — add Task API queue-saturation integration coverage
-- `719198b4d7faa831d5626e792cf9873ac84c8ed2` — expose task queue rejection as API failure
-
-## Semantic / Action Foundation
-- `84393c6c08199a8d955b09c5e600765dfae47aef` — semantic ActionMapper
-- `6c036ab3610317d237093421b2396a81a1c3fbd6` — semantic tests
-- `650dfd6912c288aa24f5b4edd22ae14e0f13e5d3` — unittest TestCase fix
-- `d98ae724442bbc43c5f66f60dcbe7ace98132e4a5` — IntentConverter fix
-- `6d56279475a543d774831e65179ee6d71ee94bf5` — full semantic flow tests
-- `024a530db5f5c2ccd3eec5484c61ded6182cadf3` — strict ActionProtocol normalization
-- `9a3b5d2c074b1203935489a560378c9f56e3f3a5` — ProviderBridge fail-closed
-- `57ee8fe6653e5a139e1f7eb255bc1876baf2e792` — ActionProtocol tests
-
-## Desktop / Observability / History
-- `d192de0d376b979a9ef16b0e2de55329fa1fa7d6` — UI overflow fix
-- `9159cc65442bb3f7d16b2c09a44be84fbd3d0416` — Task viewer Material isolation
-- `1eb3211d20b8e437b065136fb324ffe5bfb3e658` — History viewer isolation
-- `6542359a58532f6798056a3efda41db8e017fe01` — Workspace explorer isolation
-- `66b787e9c5c8d27fee25718045a3c62d1a120f65` — cancellation UI
-
-## Provider / Security
-- `3cd3387cba2229ad83a5458ae7468b8b8d1b2b25`, `1959f07e8878b01a9597f4e57f162d21f6e2c415` — provider response contract/normalization
-- `e717b9ed28414ca62b1f0f68b2be6c824120916c`, `941a7de16d87a130062b917c8c103f481d7746e1`, `4cdc51fcf5ce706eec59567215a8dc3fabea0b05` — command security
-- `b0daab38c81c8deaf052c0d56cf491f49e5f61a6`, `f5f119375723fff827a1fb9d48f2192f9641099a`, `f5d2e805e138a3101d37f068b1db512a5aba9560` — provider integration
-
-## Multi-Provider
-- `f60b962306d4d10c07206d6f31d6d20026b6994d`, `77cf9709ad3a876946863dfb648a4ef95212e14a` — bounded execution contract/hardening
-- `25e91eb05c8dc10cc20a7ebd5a9932f3f90664aa`, `e2f002c2db2e9f451d534819e286fcad74518835` — Decision/Aggregator
-- `6f73c19445011697750a65f9a55cb290b0ac0fb1` — ExecutionEngine integration
-- `8212659bf8e7093f8f97d2018b38430ce32369ba` — contract hardening
-- `1a11feb018f0fbd9934654780425d806e7fc18e4` — regression tests
-
-## Documentation Architecture Migration
-این milestone ساختار documentation را از فایل‌های monolithic/domain-mixed به context، architecture، ADR، contracts، roadmap و history تفکیک می‌کند.
