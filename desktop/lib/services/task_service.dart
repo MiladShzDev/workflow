@@ -162,8 +162,12 @@ class TaskService {
         return false;
       }
 
-      if (request['id']?.toString() != requestId ||
-          request['status']?.toString() != 'cancelled') {
+      final returnedRequestId = request['id'];
+      final returnedStatus = request['status'];
+      if (returnedRequestId is! String ||
+          returnedRequestId != requestId ||
+          returnedStatus is! String ||
+          returnedStatus != 'cancelled') {
         return false;
       }
 
@@ -234,8 +238,8 @@ class TaskService {
         return null;
       }
 
-      final returnedRequestId = request['id']?.toString();
-      if (returnedRequestId != requestId) {
+      final returnedRequestId = request['id'];
+      if (returnedRequestId is! String || returnedRequestId != requestId) {
         return null;
       }
 
