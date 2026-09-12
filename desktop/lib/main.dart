@@ -1,4 +1,3 @@
-import 'package:desktop/services/filesystem_service.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
@@ -177,7 +176,7 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> openWorkspaceFile(String path) async {
-    final content = await FileSystemService.readFile(path);
+    final content = await WorkspaceService.readFile(path);
     if (!mounted || content == null) return;
     setState(() { openedFilePath = path; openedFileContent = content; });
   }
