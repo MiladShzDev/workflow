@@ -2,6 +2,31 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — ProviderService Polling Lifecycle Hardening — Final Validation
+
+Validation target:
+
+هم‌ترازی polling سمت Desktop با Request Lifecycle Contract، به‌خصوص terminal بودن `cancelled` و جلوگیری از polling نامحدود روی request غیرterminal.
+
+Implementation commits:
+- `1dec73cceac789c6af23706a775ef182200e6145` — treat `cancelled` as a terminal ProviderService status and add bounded polling timeout/interval controls.
+- `331c53321be9cad6917dc07fb76a87ded842e5c5` — fix the ProviderService timeout regression test by importing `dart:async` for `TimeoutException`.
+
+Validated behavior:
+- `waitForCompletion()` returns immediately for `completed`, `failed`, and `cancelled`.
+- Non-terminal requests are bounded by an overall polling timeout instead of polling indefinitely.
+- Polling interval is controllable for deterministic lifecycle tests.
+- `sendPromptAndWait()` preserves request identity validation and uses the hardened polling lifecycle.
+- Existing Provider API endpoints and backend request-state contracts were not changed.
+
+Desktop validation performed locally on 2026-09-12:
+- `flutter test test/services/provider_service_test.dart` — **9/9 tests passed**
+- `flutter test` — **54/54 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
 ## Phase 10 — AIWebView / Bridge Registration Ownership — Final Validation
 
 Validation target:
