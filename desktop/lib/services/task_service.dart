@@ -42,15 +42,23 @@ class TaskService {
     _client = http.Client();
   }
 
-  static Future<Map<String, dynamic>?> createTask(String task) async {
+  static Future<Map<String, dynamic>?> createTask(
+    String task, {
+    List<String>? providerNames,
+  }) async {
     debugPrint('TASK SEND: $task');
 
     try {
+      final payload = <String, dynamic>{'task': task};
+      if (providerNames != null) {
+        payload['provider_names'] = providerNames;
+      }
+
       final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/task'),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'task': task}),
+            body: jsonEncode(payload),
           )
           .timeout(requestTimeout);
 
@@ -88,15 +96,23 @@ class TaskService {
     }
   }
 
-  static Future<Map<String, dynamic>?> queueTask(String task) async {
+  static Future<Map<String, dynamic>?> queueTask(
+    String task, {
+    List<String>? providerNames,
+  }) async {
     debugPrint('TASK QUEUE: $task');
 
     try {
+      final payload = <String, dynamic>{'task': task};
+      if (providerNames != null) {
+        payload['provider_names'] = providerNames;
+      }
+
       final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/task'),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'task': task}),
+            body: jsonEncode(payload),
           )
           .timeout(requestTimeout);
 
