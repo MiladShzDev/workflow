@@ -51,6 +51,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
     if (reset) {
       setState(() {
         loading = true;
+        loadingMore = false;
         error = null;
         offset = 0;
         hasMore = false;
@@ -74,15 +75,21 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
       if (reset) {
         tasks = result.tasks;
         loading = false;
-        offset = result.tasks.length;
-      } else {
-        tasks = <Map<String, dynamic>>[...tasks, ...result.tasks];
         loadingMore = false;
-        offset += result.tasks.length;
+        offset = result.tasks.length;
+        hasMore = result.success && result.tasks.length == pageSize;
+      } else {
+        loadingMore = false;
+        if (result.success) {
+          tasks = <Map<String, dynamic>>[...tasks, ...result.tasks];
+          offset += result.tasks.length;
+          hasMore = result.tasks.length == pageSize;
+        }
+        // Preserve the existing pagination state on failure so a transient
+        // load-more error does not permanently disable pagination.
       }
 
       error = result.success ? null : result.error;
-      hasMore = result.success && result.tasks.length == pageSize;
     });
   }
 
@@ -186,6 +193,40 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
     );
   }
 
+  Widget _paginationFooter() {
+    if (loadingMore) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(12),
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+
+    if (error != null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            error!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white54),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => _load(reset: false),
+            child: const Text('Retry'),
+          ),
+        ],
+      );
+    }
+
+    return OutlinedButton(
+      onPressed: () => _load(reset: false),
+      child: const Text('Load more'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -228,26 +269,11 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
                     ? _emptyState()
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
-                        itemCount: tasks.length + (hasMore || loadingMore ? 1 : 0),
+                        itemCount: tasks.length + (hasMore || loadingMore || error != null ? 1 : 0),
                         separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
                           if (index == tasks.length) {
-                            if (loadingMore) {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(12),
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              );
-                            }
-                            return Center(
-                              child: OutlinedButton(
-                                onPressed: () => _load(reset: false),
-                                child: const Text('Load more'),
-                              ),
-                            );
+                            return _paginationFooter();
                           }
 
                           final task = tasks[index];
