@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage and Task History Viewer Contract Coverage complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage and Task History Viewer Contract Coverage complete and validated**
 
 ### Phase 7 Final Status
 
@@ -110,26 +110,34 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** WorkspaceService / Workspace Explorer contract hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
+**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
 
-### WorkspaceService / Workspace Explorer Contract Hardening
+### WorkspaceService / Workspace Explorer Contract Hardening and Consolidation
 
 Implemented and validated:
-- Backend `GET /api/v1/workspace/scan` returns entries under `files`; Desktop `WorkspaceService.scanWorkspace()` now consumes that actual field instead of `entries`.
+- Backend `GET /api/v1/workspace/scan` returns entries under `files`; Desktop `WorkspaceService.scanWorkspace()` consumes that actual field instead of `entries`.
 - Malformed/non-map scan payloads and non-list `files` payloads fail closed to `[]`.
 - `readFile()` rejects malformed payloads and non-string `content`.
 - `WorkspaceService` supports an injectable HTTP client for deterministic tests.
+- `WorkspaceExplorer` now uses the canonical `WorkspaceService` for scan and file-open operations.
+- `main.dart` now opens workspace files through `WorkspaceService` instead of the obsolete duplicate `FileSystemService`.
+- The obsolete duplicate `desktop/lib/services/filesystem_service.dart` has been removed after tracing its remaining consumer.
 - No backend API contract was changed.
 
 Implementation/test commits:
 - `854efd514fa8b0e2f9085fb953dc90c1a621082b` — align WorkspaceService with the backend `files` contract and harden parsing.
 - `83615b7d4d9f7f2da182d53bfeff5fff985cfce9` — add focused WorkspaceService contract tests.
+- `564d95b632427976e1680eb4b13ed4191d8bd6d9` — route Workspace Explorer through the canonical WorkspaceService.
+- `61a5c2b0c43aef6e307510e6010273580f0a3897` — add focused Workspace Explorer widget coverage.
+- `225b948098ce4fe804bf20e07eef13b4dea42f51` — route the remaining main-shell workspace file-open consumer through WorkspaceService.
+- `4eea0455b0631f7a394c2efa2c85da7a7a3b7e94` — remove the obsolete duplicate FileSystemService.
 
 Validation evidence:
+- `flutter test test/screens/workspace_explorer_test.dart` — **2/2 passed**.
 - `flutter test test/services/workspace_service_test.dart` — **3/3 passed**.
-- `flutter test` — **38/38 passed**.
+- `flutter test` — **40/40 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
 
@@ -253,6 +261,6 @@ Validation evidence:
 - A slice/refactor is complete only with reproducible validation evidence.
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer and its consumers, Task History, Task Execution Detail, navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
+Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer, Task History, Task Execution Detail, shell/navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
 
 هر slice باید قبل از slice بعدی با evidence واقعی بسته و docs آن sync شود.
