@@ -43,6 +43,11 @@ http.Response _jsonResponse(
   );
 }
 
+Map<String, dynamic> _requestJson(http.BaseRequest request) {
+  expect(request, isA<http.Request>());
+  return jsonDecode((request as http.Request).body) as Map<String, dynamic>;
+}
+
 void main() {
   tearDown(TaskService.resetHttpClient);
 
@@ -114,6 +119,59 @@ void main() {
 
     expect(result, isNull);
     expect(client.requests, hasLength(1));
+  });
+
+  test('queueTask sends selected provider names', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'success': true, 'id': 'request-1', 'status': 'queued'}),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      'run with providers',
+      providerNames: ['provider-a', 'provider-b'],
+    );
+
+    expect(result?['success'], true);
+    expect(client.requests, hasLength(1));
+    expect(_requestJson(client.requests.single), {
+      'task': 'run with providers',
+      'provider_names': ['provider-a', 'provider-b'],
+    });
+  });
+
+  test('queueTask keeps legacy payload when providers are omitted', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'success': true, 'id': 'request-1', 'status': 'queued'}),
+    ]);
+    TaskService.setHttpClient(client);
+
+    await TaskService.queueTask('legacy task');
+
+    expect(_requestJson(client.requests.single), {'task': 'legacy task'});
+  });
+
+  test('createTask sends selected provider names', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': false,
+        'status': 'invalid_request',
+        'message': 'provider unavailable',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.createTask(
+      'provider constrained task',
+      providerNames: ['provider-a'],
+    );
+
+    expect(result?['success'], false);
+    expect(client.requests, hasLength(1));
+    expect(_requestJson(client.requests.single), {
+      'task': 'provider constrained task',
+      'provider_names': ['provider-a'],
+    });
   });
 
   test('status success false fails closed', () async {
