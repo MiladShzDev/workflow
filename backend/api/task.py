@@ -27,12 +27,23 @@ async def create_task(
     provider_name = payload.get("provider_name")
     provider_names = payload.get("provider_names")
 
-    if provider_names is not None and not isinstance(provider_names, list):
-        return {
-            "success": False,
-            "status": "invalid_request",
-            "message": "provider_names must be a list",
-        }
+    if provider_names is not None:
+        if not isinstance(provider_names, list):
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "message": "provider_names must be a list of strings",
+            }
+
+        if not provider_names or not all(
+            isinstance(name, str) and name.strip()
+            for name in provider_names
+        ):
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "message": "provider_names must be a non-empty list of strings",
+            }
 
     return await runner.run(
         task,
