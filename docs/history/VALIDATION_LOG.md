@@ -2,6 +2,36 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — TaskService Request Identity Type Hardening — Final Validation
+
+Validation target:
+
+سخت‌گیری در `TaskService.getTaskStatus()` و `TaskService.cancelTask()` تا request identity فقط در صورت وجود `id` رشته‌ای و تطابق دقیق با `requestId` معتبر شناخته شود و numeric/non-string ID با `.toString()` به identity معتبر تبدیل نشود.
+
+Implementation commit:
+- `d0a710d078aea10497cdf6e6b0622a0ffbfbb99e` — enforce string request identity in TaskService cancellation/status responses.
+
+Focused regression coverage:
+- `desktop/test/services/task_service_identity_contract_test.dart`
+- `454723d1812f0b77d740123e673cf57c615ef070` — add dedicated request-identity type regression coverage.
+
+Validated behavior:
+- `getTaskStatus()` rejects a successful response whose `request.id` is non-string.
+- `getTaskStatus()` accepts identity only when the returned string exactly matches the requested `requestId`.
+- `cancelTask()` rejects a successful cancellation response whose `request.id` is non-string.
+- `cancelTask()` continues to require the exact requested identity and `cancelled` terminal status.
+- `createTask()` continues to require a non-empty string request ID before entering polling.
+- No backend Task API contract or lifecycle state was changed.
+
+Desktop validation performed locally on 2026-09-12:
+- `flutter test test/services/task_service_test.dart` — **13/13 tests passed**
+- `flutter test test/services/task_service_identity_contract_test.dart` — **2/2 tests passed**
+- `flutter test` — **77/77 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
 ## Phase 10 — BridgeServer Response Failure Semantics — Final Validation
 
 Validation target:
@@ -565,3 +595,4 @@ Local Desktop validation after the Slice 9.4 backend changes:
 
 - Local backend validation: **25 tests passed**
 - Phase 7 exit criteria: **met**
+
