@@ -130,6 +130,13 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
       return;
     }
+    if (queued['success'] != true) {
+      final message = queued['message']?.toString();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message == null || message.isEmpty ? 'Task was rejected' : message)),
+      );
+      return;
+    }
     final requestId = queued['id']?.toString();
     if (requestId == null || requestId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid task request')));
@@ -258,107 +265,3 @@ class AgentHome extends StatelessWidget {
           Container(
             constraints: const BoxConstraints(maxWidth: 800),
             child: TextField(controller: controller, minLines: 3, maxLines: 7, decoration: InputDecoration(hintText: 'Describe a task...', filled: true, fillColor: surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
-          ),
-          const SizedBox(height: 15),
-          FilledButton.icon(onPressed: taskRunning ? null : onSend, icon: Icon(taskRunning ? Icons.hourglass_top_rounded : Icons.arrow_upward), label: Text(taskRunning ? 'Running...' : 'Run task')),
-          if (taskRunning) ...[
-            const SizedBox(height: 10),
-            OutlinedButton.icon(onPressed: onCancel, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Cancel task')),
-          ],
-          const SizedBox(height: 20),
-          StatusCard(icon: connected ? Icons.check_circle : Icons.link_off, title: connected ? 'Agent online' : 'Agent offline', description: workspace, action: 'Open workspace', onPressed: onOpenWorkspace),
-        ]),
-      )),
-    ),
-  ));
-}
-
-class StatusCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-  final String? action;
-  final VoidCallback onPressed;
-  const StatusCard({super.key, required this.icon, required this.title, required this.description, required this.action, required this.onPressed});
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: border)),
-    child: Row(children: [Icon(icon, color: Colors.white54), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w600)), const SizedBox(height: 4), Text(description, style: const TextStyle(color: Colors.white54, fontSize: 12))])), if (action != null) ElevatedButton(onPressed: onPressed, child: Text(action!))]),
-  );
-}
-
-class AgentSidebar extends StatelessWidget {
-  final String workspace;
-  final VoidCallback onNewChat;
-  final VoidCallback onOpenWorkspace;
-  final List<Map<String, dynamic>> workspaceEntries;
-  final List<Map<String, dynamic>> tasks;
-  final ValueChanged<String> onSelectTask;
-  final Function(String path) onOpenFile;
-  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(color: sidebar, border: Border(right: BorderSide(color: border))),
-    child: Column(children: [
-      const SizedBox(height: 18),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(children: [Container(width: 36, height: 36, decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.code_rounded, color: Colors.black, size: 22)), const SizedBox(width: 11), const Expanded(child: Text('MyAgent', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))])),
-      const SizedBox(height: 25),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: SizedBox(width: double.infinity, height: 44, child: FilledButton.icon(onPressed: onNewChat, style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))), icon: const Icon(Icons.add_rounded), label: const Text('New task', style: TextStyle(fontWeight: FontWeight.w700))))),
-      const SizedBox(height: 24),
-      Expanded(child: ListView(children: [
-        const SidebarSectionTitle(title: 'WORKSPACE'),
-        SidebarItem(icon: Icons.folder_open_rounded, title: workspace == 'No workspace selected' ? 'Open workspace' : workspace.split('/').last, selected: workspace != 'No workspace selected', onTap: onOpenWorkspace),
-        if (workspaceEntries.isNotEmpty) ...workspaceEntries.take(50).map((entry) { final isDirectory = entry['type'] == 'directory'; return SidebarItem(icon: isDirectory ? Icons.folder_outlined : Icons.insert_drive_file_outlined, title: entry['path'] as String? ?? '', onTap: () { if (!isDirectory) onOpenFile(entry['path'] as String); }); }),
-        const SizedBox(height: 20),
-        const SidebarSectionTitle(title: 'RECENT'),
-        if (tasks.isEmpty) const Padding(padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10), child: Text('No tasks yet', style: TextStyle(color: Colors.white38, fontSize: 12))),
-        ...tasks.reversed.take(10).map((task) {
-          final title = task['task'] as String? ?? 'Untitled task';
-          final requestId = task['id']?.toString();
-          return SidebarItem(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: title,
-            onTap: requestId == null || requestId.isEmpty ? () {} : () => onSelectTask(requestId),
-          );
-        }),
-      ])),
-      Container(margin: const EdgeInsets.all(14), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: border)), child: const Row(children: [Icon(Icons.smart_toy_outlined, size: 20, color: Colors.white70), SizedBox(width: 10), Expanded(child: Text('Agent', style: TextStyle(fontWeight: FontWeight.w600))), SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.green)))])),
-    ]),
-  );
-}
-
-class SidebarSectionTitle extends StatelessWidget {
-  final String title;
-  const SidebarSectionTitle({super.key, required this.title});
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8), child: Text(title, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2)));
-}
-
-class SidebarItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final bool selected;
-  final VoidCallback onTap;
-  const SidebarItem({super.key, required this.icon, required this.title, this.selected = false, required this.onTap});
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: ListTile(dense: true, selected: selected, onTap: onTap, leading: Icon(icon, size: 18, color: Colors.white54), title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white70))),
-  );
-}
-
-class TopBar extends StatelessWidget {
-  final bool connected;
-  final VoidCallback onRefresh;
-  final VoidCallback onToggleSidebar;
-  const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
-  @override
-  Widget build(BuildContext context) => Container(height: 62, decoration: const BoxDecoration(color: background, border: Border(bottom: BorderSide(color: border))), padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(children: [IconButton(onPressed: onToggleSidebar, icon: const Icon(Icons.menu_rounded, color: Colors.white60)), const SizedBox(width: 8), const Text('Coding Agent', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)), const Spacer(), Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: border)), child: Row(children: [Container(width: 7, height: 7, decoration: BoxDecoration(color: connected ? Colors.green : Colors.orange, shape: BoxShape.circle)), const SizedBox(width: 8), Text(connected ? 'Agent online' : 'Agent offline', style: const TextStyle(fontSize: 12, color: Colors.white70))])), IconButton(onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded, color: Colors.white54)), IconButton(onPressed: () { Navigator.push(context, MaterialPageRoute(builder: (_) => const ProviderPanel())); }, icon: const Icon(Icons.smart_toy_outlined, color: Colors.white54))]));
-}
-
-class StatusBar extends StatelessWidget {
-  const StatusBar({super.key});
-  @override
-  Widget build(BuildContext context) => Container(height: 34, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: const BoxDecoration(color: sidebar, border: Border(top: BorderSide(color: border))), child: const Row(children: [Icon(Icons.smart_toy_outlined, size: 14, color: Colors.white38), SizedBox(width: 7), Text('MyAgent', style: TextStyle(color: Colors.white38, fontSize: 11)), SizedBox(width: 16), Text('Model: Auto', style: TextStyle(color: Colors.white38, fontSize: 11)), Spacer(), Text('Local Agent', style: TextStyle(color: Colors.white38, fontSize: 11))]));
-}
