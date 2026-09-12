@@ -83,4 +83,43 @@ void main() {
       throwsA(isA<Exception>()),
     );
   });
+
+  test('waitForCompletion treats cancelled as terminal', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":true,"request":{"status":"cancelled"}}',
+          200,
+        ),
+      ),
+    );
+
+    final result = await ProviderService.waitForCompletion(
+      'request-1',
+      timeout: const Duration(seconds: 1),
+      interval: Duration.zero,
+    );
+
+    expect(result['status'], 'cancelled');
+  });
+
+  test('waitForCompletion times out while request remains non-terminal', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":true,"request":{"status":"running"}}',
+          200,
+        ),
+      ),
+    );
+
+    expect(
+      ProviderService.waitForCompletion(
+        'request-1',
+        timeout: const Duration(milliseconds: 20),
+        interval: const Duration(milliseconds: 5),
+      ),
+      throwsA(isA<TimeoutException>()),
+    );
+  });
 }
