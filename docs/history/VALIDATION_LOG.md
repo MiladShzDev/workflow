@@ -2,6 +2,99 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — BridgeServer Response Failure Semantics — Final Validation
+
+Validation target:
+
+`BridgeServer` نباید در نبود response واقعی provider، `success: true` گزارش کند.
+
+Implementation commit:
+- `23624b1e5677062ac3f334aa40d404857d2917ac` — harden `GET /response` to fail closed with `success: false` when no provider response is available.
+
+Test implementation commit:
+- `7119876f6e9027a78673c9153f8a9a4cb7074621` — add regression coverage for unavailable provider responses.
+
+Validated behavior:
+- Provider response موجود، همچنان با `success: true` برگردانده می‌شود.
+- نبود controller/provider response دیگر به‌صورت false success گزارش نمی‌شود.
+- Failure response شامل `success: false` و reason صریح `response_not_available` است.
+- Request validation و cancellation contractهای موجود تغییر نکرده‌اند.
+
+Desktop validation performed locally on 2026-09-12:
+- `flutter test test/services/bridge_server_test.dart` — **10/10 tests passed**
+- `flutter test test/services/task_service_cancel_contract_test.dart` — **6/6 tests passed**
+- `flutter test test/services/metrics_service_test.dart` — **4/4 tests passed**
+- `flutter test` — **71/71 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
+## Phase 10 — TaskService Cancellation Response Contract Hardening — Final Validation
+
+Validation target:
+
+سخت‌گیری در `TaskService.cancelTask()` تا فقط cancellationای که واقعاً با `success: true`، همان `request_id` و وضعیت terminal برابر `cancelled` تأیید شده است، به‌عنوان موفق گزارش شود.
+
+Implementation commit:
+- `72c3f7bc8e89e2640f0036b3b9d7237fedc71eb1` — harden `TaskService.cancelTask()` request identity validation and require confirmed `cancelled` terminal state.
+
+Test implementation commit:
+- `25523fa5fdcb0fe128f8c8522d1c6e308d239ebb` — add focused cancellation response contract regression coverage.
+
+Validated behavior:
+- Empty/whitespace-only request IDs are rejected without an HTTP call.
+- Non-200 cancellation responses fail closed.
+- `success: false` responses fail closed.
+- Missing or malformed `request` payload fails closed.
+- Mismatched returned request identity fails closed.
+- A non-`cancelled` returned status fails closed.
+- Only a matching request with status `cancelled` is accepted as successful cancellation.
+- No backend Task API lifecycle state was changed.
+
+Desktop validation performed locally on 2026-09-12:
+- `flutter test test/services/task_service_cancel_contract_test.dart` — **6/6 tests passed**
+- `flutter test test/services/task_service_test.dart` — **13/13 tests passed**
+- `flutter test` — **70/70 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
+## Phase 10 — MetricsService Contract Hardening — Final Validation
+
+Validation target:
+
+fail-closed کردن parsing در `MetricsService` مطابق response contract واقعی backend و جلوگیری از نمایش malformed metrics به‌عنوان داده معتبر.
+
+Implementation commit:
+- `8388982c7ca9178ea1dee228ff4f0faaada5c10c` — harden `MetricsService` response parsing, status handling, timeout behavior, and required metric type validation.
+
+Test implementation commit:
+- `6d6447bc0e4b6e795851724c9d1ee25762c22238` — add focused malformed-contract regression coverage.
+
+Fixture alignment commit:
+- `44b0b6630b33dc2e86ea93132b4fbb546f2f9dfb` — align TaskExecutionViewer fixture with the actual seven-key backend metrics contract.
+
+Validated behavior:
+- HTTP status must be 200.
+- Response must be a map with `success: true`.
+- `metrics` must be a map.
+- All seven required metric keys must exist.
+- Six count metrics must be integers.
+- `average_duration_seconds` must be numeric.
+- Malformed metrics fail closed.
+- Backend metrics endpoint contract was not changed.
+
+Desktop validation performed locally on 2026-09-12:
+- `flutter test test/services/metrics_service_test.dart` — **4/4 tests passed**
+- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 tests passed**
+- `flutter test` — **64/64 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
 ## Phase 10 — TaskService Task History Contract Hardening — Final Validation
 
 Validation target:
