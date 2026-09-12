@@ -4,6 +4,35 @@
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
 
+### Workspace Explorer → WorkspaceService Consolidation — Final Validation
+
+Validation target:
+
+یکپارچه‌سازی مسیر Desktop Workspace Explorer با `WorkspaceService` موجود، به‌جای abstraction موازی `FileSystemService` برای همان Workspace API.
+
+Concrete repository gap identified:
+- `WorkspaceExplorer` از `FileSystemService` استفاده می‌کرد، در حالی که `WorkspaceService` همان endpointهای Workspace را با parsing type-safe و HTTP client قابل تزریق پوشش می‌داد.
+- این دو abstraction موازی، hardening انجام‌شده در `WorkspaceService` را از مسیر واقعی Workspace Explorer جدا می‌کردند.
+
+Implementation/test commits:
+- `564d95b632427976e1680eb4b13ed4191d8bd6d9` — route Workspace Explorer through the canonical `WorkspaceService`.
+- `61a5c2b0c43aef6e307510e6010273580f0a3897` — add focused Workspace Explorer widget coverage.
+
+Validated behavior:
+- Workspace Explorer scan از `WorkspaceService.scanWorkspace()` استفاده می‌کند.
+- File open از `WorkspaceService.readFile()` استفاده می‌کند.
+- Directory selection برای read-file درخواست اضافی ایجاد نمی‌کند.
+- Workspace API contract همان endpointهای موجود باقی مانده و backend تغییر نکرده است.
+
+Desktop validation performed locally:
+- `flutter test test/screens/workspace_explorer_test.dart` — **2/2 tests passed**
+- `flutter test test/services/workspace_service_test.dart` — **3/3 tests passed**
+- `flutter test` — **40/40 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
 ### WorkspaceService / Workspace Explorer Contract Hardening — Final Validation
 
 Validation target:
@@ -52,8 +81,8 @@ Validated behavior:
 - Two load-more interactions dispatched against the same button before rebuild result in only one pagination request, validating the production `loadingMore` guard at the widget interaction boundary.
 
 Desktop validation performed locally:
-- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 tests passed**
-- `flutter test` — **35/35 tests passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 tests passed`
+- `flutter test` — **35/35 tests passed`
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
@@ -168,9 +197,9 @@ Validated behavior:
 - Failed detail lookup does not invoke the successful selection callback or claim false detail state.
 
 Desktop validation:
-- `flutter test test/screens/task_history_viewer_test.dart` — **2/2 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **2/2 passed`
 - `flutter analyze` — `No issues found!`
-- `flutter test` — **17/17 passed**
+- `flutter test` — **17/17 passed`
 - `git diff --check` — **passed**
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
