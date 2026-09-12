@@ -1,0 +1,53 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'package:desktop/services/provider_service.dart';
+import 'package:desktop/services/webview_bridge_service.dart';
+import 'package:desktop/webviews/ai_webview_manager.dart';
+
+void main() {
+  tearDown(ProviderService.resetHttpClient);
+
+  test('disconnect clears provider runtime state and bridge controller', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/providers/chatgpt_web/disconnect');
+      return http.Response(jsonEncode({'success': true}), 200);
+    });
+    ProviderService.setHttpClient(client);
+
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    expect(manager.exists('chatgpt_web'), isTrue);
+    expect(manager.isConnected('chatgpt_web'), isFalse);
+
+    await manager.disconnect('chatgpt_web');
+
+    expect(manager.exists('chatgpt_web'), isFalse);
+    expect(manager.isConnected('chatgpt_web'), isFalse);
+    expect(manager.getController('chatgpt_web'), isNull);
+    expect(WebViewBridgeService.exists('chatgpt_web'), isFalse);
+
+    manager.dispose();
+  });
+
+  test('failed disconnect preserves provider runtime state', () async {
+    final client = MockClient((request) async {
+      return http.Response(jsonEncode({'success': false}), 200);
+    });
+    ProviderService.setHttpClient(client);
+
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    await manager.disconnect('chatgpt_web');
+
+    expect(manager.exists('chatgpt_web'), isTrue);
+    expect(manager.isConnected('chatgpt_web'), isFalse);
+
+    manager.dispose();
+  });
+}
