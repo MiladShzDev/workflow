@@ -1,6 +1,6 @@
 # Current Phase
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
+**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -13,6 +13,74 @@ Validation evidence:
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving existing request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### ProviderService Contract / Parsing Hardening
+**Status:** Complete and validated
+
+Repository inspection identified concrete Desktop service-boundary gaps: weak JSON/object parsing, no injectable HTTP client for deterministic tests, and insufficient validation of request/status response identity.
+
+Implemented:
+- Added injectable HTTP client support to `ProviderService`.
+- Registration, disconnect, controller update, and prompt operations catch transport errors, use timeouts, and fail closed.
+- JSON/object response parsing is type-safe.
+- `getProviders()` requires a list-shaped `providers` payload with map-shaped entries.
+- `getRequestStatus()` requires `success: true` and a map-shaped `request` payload.
+- `sendPromptAndWait()` requires a non-empty string `request_id`.
+- Malformed and non-object responses cannot become synthetic success.
+- No Provider API endpoint or response contract was changed.
+
+Implementation/test commits:
+- `c002b38a3a8005257d7376836c31b12af5d8eab7` — ProviderService hardening
+- `5d7c4057bd895f7bb1b6c5b0a40472ee052a30bb` — test/import integration fix
+- `dea81f3c93242f204c8ce5605df1a4ce12b0eabb` — focused regression coverage
+
+Validation evidence:
+- Focused ProviderService tests — **7/7 passed**
+- Full Desktop suite at validation time — **50/50 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+### AIWebViewManager Provider Lifecycle Hardening
+**Status:** Complete and validated
+
+Repository inspection identified a lifecycle race: a late controller-ready callback or an in-flight controller update could recreate provider/bridge state after a successful disconnect.
+
+Implemented:
+- Added disconnected-provider tracking.
+- Successful disconnect clears `_registered`, `_controllers`, and `_createdProviders` state and unregisters the provider from `WebViewBridgeService`.
+- Late `onControllerReady` after disconnect is immediately cleaned up instead of recreating bridge state.
+- A disconnect race during controller update cannot re-register the provider.
+- Failed disconnect preserves runtime state.
+- `dispose()` unregisters controller providers from the bridge before clearing manager state.
+
+Implementation/test commits:
+- `3aa95d387946547ebc26704787bdb28045e64dae` — provider lifecycle hardening
+- `d6be5a6674ea01871523c5eca66c2267c1083c51` — focused lifecycle regression coverage
+
+Validation evidence:
+- `flutter test test/webviews/ai_webview_manager_test.dart` — **2/2 passed**
+- `flutter test` — **52/52 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+### AIWebView / Bridge Registration Ownership
+**Status:** Complete and validated
+
+Repository inspection identified duplicate bridge-registration ownership: `AIWebView` directly called `WebViewBridgeService.register()` while `AIWebViewManager` also owned provider/controller registration.
+
+Implemented:
+- Removed direct `WebViewBridgeService.register()` ownership from `AIWebView`.
+- `AIWebView` continues to invoke `onControllerReady` after page load.
+- `AIWebViewManager` is the sole owner of provider/controller bridge registration.
+- No backend API, provider protocol, request lifecycle state, or Workspace contract changed.
+
+Implementation commit:
+- `bc0986d671bbd3aab9558f0d9be4c51406be15ee`
+
+Validation evidence:
+- `flutter test` — **52/52 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
 
 ### Desktop Task Submission Rejection Hardening
 **Status:** Complete and validated
@@ -27,7 +95,7 @@ Implemented:
 - No backend API, lifecycle state, or execution protocol was changed.
 
 Implementation commit:
-- `674f3f6785ca072b7c9d07dde4e56bd33c423540` — restore the Desktop shell and preserve the task-submission rejection guard.
+- `674f3f6785ca072b7c9d07dde4e56bd33c423540`
 
 Validation evidence:
 - `flutter test` — **40/40 passed**
@@ -220,6 +288,8 @@ Validation evidence:
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - Task API provider selection input must be validated at the API boundary before entering TaskRunner.
 - Desktop task submission must not enter polling when the Task API returns an application-level rejection.
+- Provider/WebView bridge registration ownership belongs to `AIWebViewManager`, not `AIWebView`.
+- Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating bridge state.
 
 ### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
