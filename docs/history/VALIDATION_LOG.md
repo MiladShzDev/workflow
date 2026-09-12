@@ -2,6 +2,34 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — Desktop Task Submission Rejection Hardening — Final Validation
+
+Validation target:
+
+هم‌ترازی Desktop task-submission lifecycle با contract واقعی `POST /api/v1/task` تا پاسخ‌های application-level با `success: false`، حتی در HTTP 200، به‌عنوان task پذیرفته‌شده وارد polling lifecycle نشوند.
+
+Implementation commit:
+- `674f3f6785ca072b7c9d07dde4e56bd33c423540` — restore the Desktop shell after accidental truncation and preserve the task-submission rejection guard in `main.dart`.
+
+Validated behavior:
+- `TaskService.queueTask()` can return the backend rejection payload without converting it into a transport failure.
+- Desktop submission checks `queued['success']` before accepting the request ID and entering `waitForCompletion()` polling.
+- A rejected task with `success: false` and an ID is therefore not treated as an accepted/running task.
+- Backend rejection message is surfaced to the user when available.
+- No backend API, lifecycle state, or execution protocol was changed.
+
+Desktop validation performed locally on 2026-09-12:
+- `flutter test` — **40/40 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Relevant regression evidence from `test/services/task_service_test.dart`:
+- `rejected task never enters polling lifecycle` passed.
+- Rejection payload observed: `{success: false, id: rejected-id, status: failed, message: Task could not be queued}`.
+- Test output confirms `TASK REJECTED: Task could not be queued` and no polling lifecycle was entered.
+
+Status: **PASS**
+
 ## Phase 10 — Task API Provider Selection Boundary Hardening — Final Validation
 
 Validation target:
@@ -107,8 +135,8 @@ Validated behavior:
 - Two load-more interactions dispatched against the same button before rebuild result in only one pagination request, validating the production `loadingMore` guard at the widget interaction boundary.
 
 Desktop validation performed locally:
-- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 tests passed`
-- `flutter test` — **35/35 tests passed`
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 tests passed**
+- `flutter test` — **35/35 tests passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
