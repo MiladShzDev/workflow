@@ -1,0 +1,86 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import '../../lib/services/provider_service.dart';
+
+void main() {
+  tearDown(ProviderService.resetHttpClient);
+
+  test('registerProvider fails closed on malformed JSON', () async {
+    ProviderService.setHttpClient(
+      MockClient((_) async => http.Response('not-json', 200)),
+    );
+
+    expect(await ProviderService.registerProvider('chatgpt_web'), isFalse);
+  });
+
+  test('updateController fails closed when success is not true', () async {
+    ProviderService.setHttpClient(
+      MockClient((_) async => http.Response('{"success":"true"}', 200)),
+    );
+
+    expect(await ProviderService.updateController('chatgpt_web'), isFalse);
+  });
+
+  test('getProviders rejects malformed providers payload', () async {
+    ProviderService.setHttpClient(
+      MockClient((_) async => http.Response('{"providers":{}}', 200)),
+    );
+
+    expect(
+      ProviderService.getProviders(),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('getProviders rejects malformed provider entries', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response('{"providers":[1]}', 200),
+      ),
+    );
+
+    expect(
+      ProviderService.getProviders(),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('sendPrompt rejects non-object response payload', () async {
+    ProviderService.setHttpClient(
+      MockClient((_) async => http.Response('[]', 200)),
+    );
+
+    expect(
+      ProviderService.sendPrompt('chatgpt_web', 'hello'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('getRequestStatus rejects non-object request payload', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response('{"success":true,"request":[]}', 200),
+      ),
+    );
+
+    expect(
+      ProviderService.getRequestStatus('request-1'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('sendPromptAndWait rejects non-string request id', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response('{"request_id":123}', 200),
+      ),
+    );
+
+    expect(
+      ProviderService.sendPromptAndWait('chatgpt_web', 'hello'),
+      throwsA(isA<Exception>()),
+    );
+  });
+}
