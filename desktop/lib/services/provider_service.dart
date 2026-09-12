@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -6,6 +7,7 @@ class ProviderService {
   static const String baseUrl = 'http://127.0.0.1:8765';
   static const Duration requestTimeout = Duration(seconds: 10);
   static const Duration pollInterval = Duration(milliseconds: 500);
+  static const Duration pollingTimeout = Duration(seconds: 30);
 
   static http.Client _client = http.Client();
 
@@ -122,24 +124,49 @@ class ProviderService {
   }
 
   static Future<Map<String, dynamic>> waitForCompletion(
-    String requestId,
-  ) async {
+    String requestId, {
+    Duration timeout = pollingTimeout,
+    Duration interval = pollInterval,
+  }) async {
+    final stopwatch = Stopwatch()..start();
+
     while (true) {
+      if (stopwatch.elapsed >= timeout) {
+        throw TimeoutException(
+          'Provider request polling timed out',
+          timeout,
+        );
+      }
+
       final request = await getRequestStatus(requestId);
       final status = request['status'];
 
-      if (status == 'completed' || status == 'failed') {
+      if (status == 'completed' ||
+          status == 'failed' ||
+          status == 'cancelled') {
         return request;
       }
 
-      await Future.delayed(pollInterval);
+      final remaining = timeout - stopwatch.elapsed;
+      if (remaining <= Duration.zero) {
+        throw TimeoutException(
+          'Provider request polling timed out',
+          timeout,
+        );
+      }
+
+      await Future.delayed(
+        interval <= remaining ? interval : remaining,
+      );
     }
   }
 
   static Future<Map<String, dynamic>> sendPromptAndWait(
     String provider,
-    String prompt,
-  ) async {
+    String prompt, {
+    Duration timeout = pollingTimeout,
+    Duration interval = pollInterval,
+  }) async {
     final queued = await sendPrompt(provider, prompt);
     final requestId = queued['request_id'];
 
@@ -147,7 +174,11 @@ class ProviderService {
       throw Exception('Provider request did not return request_id');
     }
 
-    return waitForCompletion(requestId);
+    return waitForCompletion(
+      requestId,
+      timeout: timeout,
+      interval: interval,
+    );
   }
 
   static Future<bool> updateController(String provider) async {
