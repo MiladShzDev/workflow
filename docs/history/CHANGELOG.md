@@ -2,6 +2,11 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — ProviderService Polling Lifecycle Hardening
+- `1dec73cceac789c6af23706a775ef182200e6145` — treat `cancelled` as terminal in Desktop `ProviderService` polling and add bounded polling timeout/interval controls
+- `331c53321be9cad6917dc07fb76a87ded842e5c5` — fix ProviderService timeout test import for `TimeoutException`
+- Local Desktop validation — focused ProviderService **9/9 passed**; full `flutter test` **54/54 passed**; `flutter analyze` passed; `git diff --check` passed
+
 ## Phase 10 — AIWebView / Provider Lifecycle Hardening
 - `c002b38a3a8005257d7376836c31b12af5d8eab7` — harden Desktop `ProviderService` response parsing, timeout/error handling, injectable HTTP client, and request identity validation
 - `5d7c4057bd895f7bb1b6c5b0a40472ee052a30bb` — fix ProviderService test/import integration
