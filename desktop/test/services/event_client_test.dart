@@ -28,10 +28,11 @@ void main() {
   test('accepts successful event publish response', () async {
     EventClient.setHttpClientForTesting(
       _FakeClient((request) async {
-        expect(request.url, EventClient.endpoint);
-        expect(request.method, 'POST');
-        expect(request.headers['content-type'], 'application/json');
-        expect(request.body, contains('execution_completed'));
+        final sentRequest = request as http.Request;
+        expect(sentRequest.url, EventClient.endpoint);
+        expect(sentRequest.method, 'POST');
+        expect(sentRequest.headers['content-type'], 'application/json');
+        expect(sentRequest.body, contains('execution_completed'));
         return http.Response('{"success":true}', 200);
       }),
     );
