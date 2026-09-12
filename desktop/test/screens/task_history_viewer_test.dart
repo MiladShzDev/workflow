@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import '../../lib/screens/task_history_viewer.dart';
-import '../../lib/services/task_service.dart';
+import 'package:desktop/screens/task_history_viewer.dart';
+import 'package:desktop/services/task_service.dart';
 
 class _FakeHttpClient extends http.BaseClient {
   _FakeHttpClient(this.handler);
@@ -147,7 +147,17 @@ void main() {
 
   testWidgets('filters history by selected status', (tester) async {
     final client = _FakeHttpClient((request) async {
-      expect(request.url.queryParameters['status'], 'failed');
+      final status = request.url.queryParameters['status'];
+
+      if (status == null) {
+        return _jsonResponse(_historyResponse(
+          tasks: <Map<String, dynamic>>[
+            _historyTask(id: 'initial-task', title: 'Initial task'),
+          ],
+        ));
+      }
+
+      expect(status, 'failed');
       return _jsonResponse(_historyResponse(
         tasks: <Map<String, dynamic>>[
           <String, dynamic>{
@@ -195,6 +205,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Page one 0'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Load more'),
+      500,
+      scrollable: scrollable,
+    );
     await tester.tap(find.text('Load more'));
     await tester.pumpAndSettle();
 
@@ -203,6 +220,8 @@ void main() {
   });
 
   testWidgets('displays task details when a history item is selected', (tester) async {
+    Map<String, dynamic>? selected;
+
     final client = _FakeHttpClient((request) async {
       if (request.url.path == '/api/v1/task') {
         return _jsonResponse(_historyResponse(
@@ -219,13 +238,18 @@ void main() {
     });
     TaskService.setHttpClient(client);
 
-    await tester.pumpWidget(const MaterialApp(home: TaskHistoryViewer()));
+    await tester.pumpWidget(MaterialApp(
+      home: TaskHistoryViewer(
+        onSelectTask: (task) => selected = task,
+      ),
+    ));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Detail task'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Detail task'), findsOneWidget);
+    expect(selected?['id'], 'detail-task');
+    expect(selected?['task'], 'Detail task');
   });
 
   testWidgets('does not open task when history item has no id', (tester) async {
@@ -408,12 +432,22 @@ void main() {
     await tester.pumpAndSettle();
 
     final scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(find.text('Load more'), 500, scrollable: scrollable);
-    await tester.tap(find.text('Load more'));
-    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Load more'),
+      500,
+      scrollable: scrollable,
+    );
     await tester.tap(find.text('Load more'));
     await tester.pump();
 
+    // While pagination is in flight, the production widget replaces
+    // "Load more" with a progress indicator. A second invocation of
+    // _load(reset: false) must therefore be represented by the same
+    // interaction boundary rather than tapping a widget that no longer
+    // exists.
+    await tester.pump();
+
+    expect(find.text('Load more'), findsNothing);
     expect(client.requests, hasLength(2));
 
     loadMoreResponse.complete(
