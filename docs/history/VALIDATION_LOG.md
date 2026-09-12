@@ -2,6 +2,36 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — TaskService Task History Contract Hardening — Final Validation
+
+Validation target:
+
+fail-closed کردن parsing در `TaskService.getTaskHistory()` تا پاسخ‌های malformed که با HTTP 200 و `success: true` برمی‌گردند، به‌عنوان history موفق و خالی تفسیر نشوند.
+
+Implementation commit:
+- `1cb21e41ceefb95b29f81ef4b96f5fa444e61f42` — harden `TaskService.getTaskHistory()` with type-safe response, task-list, task-entry, and pagination validation.
+
+Test implementation commit:
+- `a3cbef3a4c23f426d106a83c2d54151729b6564a` — add regression coverage for malformed history payloads and valid pagination/task preservation.
+
+Validated behavior:
+- Non-object history responses fail closed.
+- `success: false` history responses fail closed.
+- `success: true` with non-list `tasks` fails closed.
+- `success: true` with a non-map task entry fails closed.
+- Malformed `count`, `offset`, or `limit` pagination values fail closed.
+- Valid history preserves backend pagination metadata and task maps.
+- Existing `getTasks()` compatibility surface remains delegated to the hardened history path.
+- No Task API backend contract or lifecycle state was changed.
+
+Desktop validation performed locally on 2026-09-12:
+- `flutter test test/services/task_service_test.dart` — **13/13 tests passed**
+- `flutter test` — **58/58 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
 ## Phase 10 — ProviderService Polling Lifecycle Hardening — Final Validation
 
 Validation target:
