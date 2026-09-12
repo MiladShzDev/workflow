@@ -2,6 +2,15 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — AIWebView / Provider Lifecycle Hardening
+- `c002b38a3a8005257d7376836c31b12af5d8eab7` — harden Desktop `ProviderService` response parsing, timeout/error handling, injectable HTTP client, and request identity validation
+- `5d7c4057bd895f7bb1b6c5b0a40472ee052a30bb` — fix ProviderService test/import integration
+- `dea81f3c93242f204c8ce5605df1a4ce12b0eabb` — add focused ProviderService malformed-response regression coverage
+- `3aa95d387946547ebc26704787bdb28045e64dae` — harden `AIWebViewManager` provider lifecycle against disconnect/controller-ready races and clean bridge registration state
+- `d6be5a6674ea01871523c5eca66c2267c1083c51` — add focused AIWebViewManager lifecycle regression coverage
+- `bc0986d671bbd3aab9558f0d9be4c51406be15ee` — remove direct `WebViewBridgeService.register()` ownership from `AIWebView`; bridge registration remains owned by `AIWebViewManager`
+- Local Desktop validation — ProviderService focused **7/7 passed**; full suite **52/52 passed** after lifecycle hardening; `flutter analyze` passed; `git diff --check` passed
+
 ## Phase 10 — Desktop Task Provider Selection Contract
 - `36441c957b8b01d56dcf37630c898353bd652415` — expose optional `providerNames` through Desktop `TaskService.createTask()` and `queueTask()` and serialize it as the existing `provider_names` Task API field
 - `7e5c3a42636faf2891d208a21fc6888a5f06f308` — add regression coverage for selected-provider payloads and legacy payload compatibility
