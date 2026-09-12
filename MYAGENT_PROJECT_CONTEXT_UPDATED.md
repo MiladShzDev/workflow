@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing and polling lifecycle hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
 
 ### Phase 7 Final Status
 
@@ -93,7 +93,7 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
+**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing and polling lifecycle hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
 
@@ -117,6 +117,25 @@ Implementation/test commits:
 Validation evidence:
 - Focused ProviderService tests — **7/7 passed**.
 - Full Desktop suite at validation time — **50/50 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
+
+### ProviderService Polling Lifecycle Hardening
+
+Implemented and validated:
+- `waitForCompletion()` treats `completed`, `failed`, and `cancelled` as terminal states.
+- Non-terminal provider requests are bounded by an overall polling timeout instead of polling forever.
+- Polling interval and timeout are injectable through method parameters for deterministic lifecycle tests.
+- `sendPromptAndWait()` preserves request identity validation while using the hardened polling lifecycle.
+- No Provider API endpoint or backend request-state contract changed.
+
+Implementation/test commits:
+- `1dec73cceac789c6af23706a775ef182200e6145` — add cancelled terminal-state handling and bounded polling lifecycle.
+- `331c53321be9cad6917dc07fb76a87ded842e5c5` — fix timeout test import.
+
+Validation evidence:
+- Focused ProviderService tests — **9/9 passed**.
+- Full Desktop suite — **54/54 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
 
@@ -297,6 +316,7 @@ Validation evidence:
 - Desktop task submission must not enter polling when the Task API returns an application-level rejection.
 - Provider/WebView bridge registration ownership belongs to `AIWebViewManager`, not `AIWebView`.
 - Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating bridge state.
+- ProviderService polling must treat all Request Lifecycle terminal states (`completed`, `failed`, `cancelled`) as terminal and must not poll non-terminal requests indefinitely.
 
 ### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
