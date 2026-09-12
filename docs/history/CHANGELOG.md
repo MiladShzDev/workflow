@@ -2,6 +2,10 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — Desktop Task Submission Rejection Hardening
+- `674f3f6785ca072b7c9d07dde4e56bd33c423540` — restore `desktop/lib/main.dart` after accidental truncation and preserve the `queued['success']` rejection guard
+- Local Desktop validation — `flutter test` **40/40 passed**, `flutter analyze` passed, `git diff --check` passed
+
 ## Phase 10 — Task API Provider Selection Boundary Hardening
 - `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d` — harden `POST /api/v1/task` `provider_names` validation to a non-empty list of non-empty strings
 - `6da0e43560f6db6045b406226f7fd4539e831db9` — add regression coverage for malformed and valid `provider_names` payloads
