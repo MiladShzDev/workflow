@@ -2,6 +2,22 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — TaskService Cancellation Response Contract Hardening
+- `72c3f7bc8e89e2640f0036b3b9d7237fedc71eb1` — harden Desktop `TaskService.cancelTask()` request identity validation and require a confirmed `cancelled` terminal state before reporting successful cancellation
+- `25523fa5fdcb0fe128f8c8522d1c6e308d239ebb` — add focused cancellation response contract regression coverage
+- Local Desktop validation — focused cancellation **6/6 passed**; TaskService **13/13 passed**; full `flutter test` **70/70 passed**; `flutter analyze` passed; `git diff --check` passed
+
+## Phase 10 — MetricsService Contract Hardening
+- `8388982c7ca9178ea1dee228ff4f0faaada5c10c` — harden Desktop `MetricsService` response parsing, status handling, timeout behavior, and required metric type validation
+- `6d6447bc0e4b6e795851724c9d1ee25762c22238` — add focused MetricsService malformed-contract regression coverage
+- `44b0b6630b33dc2e86ea93132b4fbb546f2f9dfb` — align TaskExecutionViewer metrics fixture with the actual backend seven-key metrics contract
+- Local Desktop validation — focused MetricsService **4/4 passed**; TaskExecutionViewer **3/3 passed**; full `flutter test` **64/64 passed**; `flutter analyze` passed; `git diff --check` passed
+
+## Phase 10 — BridgeServer Response Failure Semantics
+- `23624b1e5677062ac3f334aa40d404857d2917ac` — prevent `GET /response` from reporting `success: true` when no provider response is available
+- `7119876f6e9027a78673c9153f8a9a4cb7074621` — add regression coverage for unavailable provider responses
+- Validation pending local Desktop test execution
+
 ## Phase 10 — TaskHistoryViewer Pagination Lifecycle Hardening
 - `804e1ebea44837d97bee1f39f8a6dd134747ffe8` — harden `TaskHistoryViewer` pagination lifecycle: clear in-flight pagination state on filter reset and preserve pagination state on load-more failure while exposing retry
 - `edf312455698c1cf7b1a12d02181f1cca94841fa` — add focused regression coverage for load-more failure/retry and filter-reset race behavior
