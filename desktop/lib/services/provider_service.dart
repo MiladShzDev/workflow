@@ -1,171 +1,129 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-
 class ProviderService {
+  static const String baseUrl = 'http://127.0.0.1:8765';
+  static const Duration requestTimeout = Duration(seconds: 10);
+  static const Duration pollInterval = Duration(milliseconds: 500);
 
-  static const String baseUrl =
-      'http://127.0.0.1:8765';
+  static http.Client _client = http.Client();
 
-
-  static const Duration requestTimeout =
-      Duration(seconds: 10);
-
-  static const Duration pollInterval =
-      Duration(milliseconds: 500);
-
-
-  static Future<bool> registerProvider(
-      String provider,
-      ) async {
-
-    final response = await http.post(
-      Uri.parse(
-        '$baseUrl/api/v1/providers/$provider/register',
-      ),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'controller': 'webview',
-      }),
-    );
-
-    if (response.statusCode != 200) {
-      return false;
-    }
-
-    final data = jsonDecode(
-      response.body,
-    );
-
-    return data['success'] == true;
+  static void setHttpClient(http.Client client) {
+    _client = client;
   }
 
-
-  static Future<bool> disconnectProvider(
-      String provider,
-      ) async {
-
-    final response = await http.post(
-      Uri.parse(
-        '$baseUrl/api/v1/providers/$provider/disconnect',
-      ),
-    );
-
-    if (response.statusCode != 200) {
-      return false;
-    }
-
-    final data = jsonDecode(
-      response.body,
-    );
-
-    return data['success'] == true;
+  static void resetHttpClient() {
+    _client = http.Client();
   }
 
+  static Future<bool> registerProvider(String provider) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/api/v1/providers/$provider/register'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'controller': 'webview'}),
+          )
+          .timeout(requestTimeout);
+
+      if (response.statusCode != 200) return false;
+      final data = _decodeMap(response.body);
+      return data?['success'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> disconnectProvider(String provider) async {
+    try {
+      final response = await _client
+          .post(Uri.parse('$baseUrl/api/v1/providers/$provider/disconnect'))
+          .timeout(requestTimeout);
+
+      if (response.statusCode != 200) return false;
+      final data = _decodeMap(response.body);
+      return data?['success'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static Future<List<Map<String, dynamic>>> getProviders() async {
-
-    final response = await http.get(
-      Uri.parse(
-        '$baseUrl/api/v1/providers',
-      ),
-    );
+    final response = await _client
+        .get(Uri.parse('$baseUrl/api/v1/providers'))
+        .timeout(requestTimeout);
 
     if (response.statusCode != 200) {
-      throw Exception(
-        'Failed to load providers',
-      );
+      throw Exception('Failed to load providers');
     }
 
-    final data = jsonDecode(
-      response.body,
-    );
+    final data = _decodeMap(response.body);
+    final providers = data?['providers'];
+    if (providers is! List) {
+      throw Exception('Invalid providers response');
+    }
 
-    return (data['providers'] as List)
-        .map(
-          (item) => Map<String, dynamic>.from(item),
-        )
-        .toList();
+    final result = <Map<String, dynamic>>[];
+    for (final item in providers) {
+      if (item is! Map) {
+        throw Exception('Invalid provider entry');
+      }
+      result.add(Map<String, dynamic>.from(item));
+    }
+    return result;
   }
-
 
   static Future<Map<String, dynamic>> sendPrompt(
-      String provider,
-      String prompt,
-      ) async {
-
-    final response = await http.post(
-      Uri.parse(
-        '$baseUrl/api/v1/providers/$provider/send',
-      ),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'prompt': prompt,
-      }),
-    );
-
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        'Failed to send prompt',
-      );
-    }
-
-
-    return Map<String, dynamic>.from(
-      jsonDecode(
-        response.body,
-      ),
-    );
-  }
-
-
-  static Future<Map<String, dynamic>> getRequestStatus(
-      String requestId,
-      ) async {
-
-    final response = await http
-        .get(
-          Uri.parse(
-            '$baseUrl/api/v1/providers/request/$requestId',
-          ),
+    String provider,
+    String prompt,
+  ) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/api/v1/providers/$provider/send'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'prompt': prompt}),
         )
         .timeout(requestTimeout);
 
     if (response.statusCode != 200) {
-      throw Exception(
-        'Failed to get request status',
-      );
+      throw Exception('Failed to send prompt');
     }
 
-    final data = Map<String, dynamic>.from(
-      jsonDecode(
-        response.body,
-      ),
-    );
-
-    if (data['success'] != true) {
-      throw Exception(
-        data['reason'] ?? 'Request not found',
-      );
+    final data = _decodeMap(response.body);
+    if (data == null) {
+      throw Exception('Invalid provider response');
     }
-
-    return Map<String, dynamic>.from(
-      data['request'] as Map,
-    );
+    return data;
   }
 
+  static Future<Map<String, dynamic>> getRequestStatus(
+    String requestId,
+  ) async {
+    final response = await _client
+        .get(Uri.parse('$baseUrl/api/v1/providers/request/$requestId'))
+        .timeout(requestTimeout);
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to get request status');
+    }
+
+    final data = _decodeMap(response.body);
+    if (data == null || data['success'] != true) {
+      throw Exception(data?['reason'] ?? 'Request not found');
+    }
+
+    final request = data['request'];
+    if (request is! Map) {
+      throw Exception('Invalid request status response');
+    }
+
+    return Map<String, dynamic>.from(request);
+  }
 
   static Future<Map<String, dynamic>> waitForCompletion(
-      String requestId,
-      ) async {
-
+    String requestId,
+  ) async {
     while (true) {
       final request = await getRequestStatus(requestId);
       final status = request['status'];
@@ -174,64 +132,45 @@ class ProviderService {
         return request;
       }
 
-      await Future.delayed(
-        pollInterval,
-      );
+      await Future.delayed(pollInterval);
     }
   }
-
 
   static Future<Map<String, dynamic>> sendPromptAndWait(
-      String provider,
-      String prompt,
-      ) async {
+    String provider,
+    String prompt,
+  ) async {
+    final queued = await sendPrompt(provider, prompt);
+    final requestId = queued['request_id'];
 
-    final queued = await sendPrompt(
-      provider,
-      prompt,
-    );
-
-    final requestId = queued['request_id'] as String?;
-
-    if (requestId == null || requestId.isEmpty) {
-      throw Exception(
-        'Provider request did not return request_id',
-      );
+    if (requestId is! String || requestId.isEmpty) {
+      throw Exception('Provider request did not return request_id');
     }
 
-    return waitForCompletion(
-      requestId,
-    );
+    return waitForCompletion(requestId);
   }
 
+  static Future<bool> updateController(String provider) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/api/v1/providers/$provider/controller'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'controller': 'flutter_webview'}),
+          )
+          .timeout(requestTimeout);
 
-  static Future<bool> updateController(
-      String provider,
-      ) async {
-
-    final response = await http.post(
-      Uri.parse(
-        '$baseUrl/api/v1/providers/$provider/controller',
-      ),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'controller': 'flutter_webview',
-      }),
-    );
-
-
-    if (response.statusCode != 200) {
+      if (response.statusCode != 200) return false;
+      final data = _decodeMap(response.body);
+      return data?['success'] == true;
+    } catch (_) {
       return false;
     }
+  }
 
-
-    final data = jsonDecode(
-      response.body,
-    );
-
-
-    return data['success'] == true;
+  static Map<String, dynamic>? _decodeMap(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map) return null;
+    return Map<String, dynamic>.from(decoded);
   }
 }
