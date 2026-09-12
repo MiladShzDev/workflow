@@ -203,4 +203,99 @@ void main() {
     expect(result, isNull);
     expect(client.requests, hasLength(1));
   });
+
+  test('history success with non-list tasks fails closed', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 0,
+        'limit': 10,
+        'tasks': {},
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Invalid history tasks payload');
+    expect(client.requests, hasLength(1));
+  });
+
+  test('history success with non-map task entry fails closed', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 0,
+        'limit': 10,
+        'tasks': [
+          'not-a-task',
+        ],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Invalid history tasks payload');
+    expect(client.requests, hasLength(1));
+  });
+
+  test('history success with malformed pagination fails closed', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': '1',
+        'offset': 0,
+        'limit': 10,
+        'tasks': [],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Invalid history pagination payload');
+    expect(client.requests, hasLength(1));
+  });
+
+  test('valid history preserves backend pagination and task maps', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 10,
+        'limit': 10,
+        'tasks': [
+          {
+            'id': 'request-11',
+            'task': 'historical task',
+            'status': 'completed',
+          },
+        ],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory(
+      limit: 10,
+      offset: 10,
+    );
+
+    expect(result.success, true);
+    expect(result.count, 1);
+    expect(result.offset, 10);
+    expect(result.limit, 10);
+    expect(result.tasks, hasLength(1));
+    expect(result.tasks.single['id'], 'request-11');
+    expect(result.tasks.single['status'], 'completed');
+    expect(client.requests, hasLength(1));
+  });
 }
