@@ -272,21 +272,63 @@ class TaskService {
         );
       }
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawTasks = data['tasks'];
-      final tasks = rawTasks is List
-          ? rawTasks.whereType<Map<String, dynamic>>().toList()
-          : <Map<String, dynamic>>[];
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        return TaskHistoryResult(
+          success: false,
+          tasks: const [],
+          error: 'Invalid history response',
+          offset: offset,
+          limit: limit,
+        );
+      }
+
+      if (decoded['success'] != true) {
+        return TaskHistoryResult(
+          success: false,
+          tasks: const [],
+          error: decoded['message']?.toString() ?? 'History request failed',
+          count: decoded['count'] is int ? decoded['count'] as int : 0,
+          offset: decoded['offset'] is int ? decoded['offset'] as int : offset,
+          limit: decoded['limit'] is int ? decoded['limit'] as int : limit,
+        );
+      }
+
+      final rawTasks = decoded['tasks'];
+      if (rawTasks is! List ||
+          rawTasks.any((task) => task is! Map<String, dynamic>)) {
+        return TaskHistoryResult(
+          success: false,
+          tasks: const [],
+          error: 'Invalid history tasks payload',
+          offset: offset,
+          limit: limit,
+        );
+      }
+
+      final rawCount = decoded['count'];
+      final rawOffset = decoded['offset'];
+      final rawLimit = decoded['limit'];
+      if (rawCount is! int || rawOffset is! int || rawLimit is! int) {
+        return TaskHistoryResult(
+          success: false,
+          tasks: const [],
+          error: 'Invalid history pagination payload',
+          offset: offset,
+          limit: limit,
+        );
+      }
+
+      final tasks = rawTasks
+          .map((task) => Map<String, dynamic>.from(task as Map))
+          .toList();
 
       return TaskHistoryResult(
-        success: data['success'] == true,
+        success: true,
         tasks: tasks,
-        error: data['success'] == true
-            ? null
-            : data['message']?.toString() ?? 'History request failed',
-        count: data['count'] is int ? data['count'] as int : tasks.length,
-        offset: data['offset'] is int ? data['offset'] as int : offset,
-        limit: data['limit'] is int ? data['limit'] as int : limit,
+        count: rawCount,
+        offset: rawOffset,
+        limit: rawLimit,
       );
     } catch (error) {
       debugPrint('TASK HISTORY REQUEST ERROR: $error');
