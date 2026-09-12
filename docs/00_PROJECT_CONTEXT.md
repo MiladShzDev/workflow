@@ -71,10 +71,11 @@ docs/
 - Phase 10 Task Execution Viewer Coverage: **3/3 dedicated tests; 28/28 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Task History Viewer Contract Coverage: **12/12 focused tests; 35/35 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 WorkspaceService / Workspace Explorer contract hardening and consolidation: **2/2 Workspace Explorer tests; 3/3 WorkspaceService tests; 40/40 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 Task API `provider_names` boundary hardening: **11/11 focused backend tests; 142/142 full backend tests**
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -123,6 +124,24 @@ Validation evidence:
 - `flutter test` — **40/40 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
+
+### Task API Provider Selection Boundary Hardening
+
+Implemented and validated:
+- `POST /api/v1/task` rejects non-list `provider_names` as `invalid_request`.
+- Empty `provider_names` lists are rejected.
+- Provider names must be non-empty strings; malformed values are rejected before entering `TaskRunner`.
+- Valid provider-name lists are forwarded unchanged to the existing `TaskRunner.run()` path.
+- No new lifecycle state or execution protocol was introduced.
+
+Implementation/test commits:
+- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d` — harden Task API `provider_names` input validation.
+- `6da0e43560f6db6045b406226f7fd4539e831db9` — add regression coverage for malformed and valid provider-name payloads.
+
+Validation evidence:
+- `python -m unittest tests/test_api_task_request_identity.py tests/test_request_worker.py` — **11/11 passed**.
+- `python -m unittest discover -s tests -p 'test_*.py'` — **142/142 passed**.
+- Existing `datetime.utcnow()` deprecation warnings were emitted; the full suite exited successfully.
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 
@@ -212,10 +231,7 @@ Validation evidence:
 - Keep provider/WebView runtime composition separate from shell-level Task navigation.
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - A slice/refactor is complete only with reproducible validation evidence.
+- Task API provider selection input must be validated at the API boundary before entering TaskRunner.
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer, Task History, Task Execution Detail, shell/navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
-
-## Documentation Governance
-
-هر مرحله واقعی باید implementation، validation، commit SHA، وضعیت فعلی و next step را در اسناد مرتبط ثبت کند. Changelog مرجع تصمیم معماری نیست؛ ADR و contractها مرجع هستند.
+Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
