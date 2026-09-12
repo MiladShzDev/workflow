@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
 
 ### Phase 7 Final Status
 
@@ -93,9 +93,67 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
+**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### ProviderService Contract / Parsing Hardening
+
+Implemented and validated:
+- `ProviderService` uses an injectable HTTP client for deterministic tests.
+- Registration, disconnect, controller update and prompt operations catch transport errors, use timeouts and fail closed.
+- JSON/object response parsing is type-safe.
+- `getProviders()` requires a list-shaped `providers` payload whose entries are maps.
+- `getRequestStatus()` requires `success: true` and a map-shaped `request`.
+- `sendPromptAndWait()` requires a non-empty string `request_id`.
+- Malformed and non-object responses do not become synthetic success.
+- No Provider API endpoint or response contract was changed.
+
+Implementation/test commits:
+- `c002b38a3a8005257d7376836c31b12af5d8eab7`
+- `5d7c4057bd895f7bb1b6c5b0a40472ee052a30bb`
+- `dea81f3c93242f204c8ce5605df1a4ce12b0eabb`
+
+Validation evidence:
+- Focused ProviderService tests — **7/7 passed**.
+- Full Desktop suite at validation time — **50/50 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
+
+### AIWebViewManager Provider Lifecycle Hardening
+
+Implemented and validated:
+- Successful provider disconnect marks the provider disconnected and clears runtime registration/controller/created-provider state.
+- `WebViewBridgeService.unregister(provider)` is performed on successful disconnect and during manager disposal.
+- A late `onControllerReady` after disconnect is cleaned up instead of recreating bridge state.
+- A disconnect race during controller update cannot re-register the provider.
+- Failed disconnect preserves runtime state.
+
+Implementation/test commits:
+- `3aa95d387946547ebc26704787bdb28045e64dae`
+- `d6be5a6674ea01871523c5eca66c2267c1083c51`
+
+Validation evidence:
+- `flutter test test/webviews/ai_webview_manager_test.dart` — **2/2 passed**.
+- Full Desktop suite — **52/52 passed**.
+- `flutter analyze` — **passed**.
+- `git diff --check` — **passed**.
+
+### AIWebView / Bridge Registration Ownership
+
+Implemented and validated:
+- Direct `WebViewBridgeService.register()` ownership was removed from `AIWebView`.
+- `AIWebView` continues to invoke `onControllerReady` after page load.
+- `AIWebViewManager` is the sole owner of provider/controller bridge registration.
+- No backend API, provider protocol, request lifecycle state, or Workspace contract changed.
+
+Implementation commit:
+- `bc0986d671bbd3aab9558f0d9be4c51406be15ee`
+
+Validation evidence:
+- `flutter test` — **52/52 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `git diff --check` — **passed**.
 
 ### Desktop Task Submission Rejection Hardening
 
@@ -107,13 +165,13 @@ Implemented and validated:
 - No backend API, lifecycle state, or execution protocol was changed.
 
 Implementation commit:
-- `674f3f6785ca072b7c9d07dde4e56bd33c423540` — restore Desktop shell and preserve task-submission rejection guard.
+- `674f3f6785ca072b7c9d07dde4e56bd33c423540`
 
 Validation evidence:
 - `flutter test` — **40/40 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
-- Existing regression `rejected task never enters polling lifecycle` passed and confirmed the rejection payload is handled without entering polling.
+- Rejection regression confirmed no polling after application-level failure.
 
 ### WorkspaceService / Workspace Explorer Contract Hardening and Consolidation
 
@@ -144,13 +202,12 @@ Implemented and validated:
 - No new lifecycle state or execution protocol was introduced.
 
 Implementation/test commits:
-- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d` — harden `provider_names` input validation.
-- `6da0e43560f6db6045b406226f7fd4539e831db9` — regression coverage.
+- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d`
+- `6da0e43560f6db6045b406226f7fd4539e831db9`
 
 Validation evidence:
 - Focused backend tests — **11/11 passed**.
 - Full backend suite — **142/142 passed**.
-- Existing `datetime.utcnow()` deprecation warnings were emitted; the suite exited successfully.
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 
@@ -238,6 +295,8 @@ Validation evidence:
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - Task API provider selection input must be validated at the API boundary before entering TaskRunner.
 - Desktop task submission must not enter polling when the Task API returns an application-level rejection.
+- Provider/WebView bridge registration ownership belongs to `AIWebViewManager`, not `AIWebView`.
+- Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating bridge state.
 
 ### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
