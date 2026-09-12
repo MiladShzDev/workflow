@@ -39,6 +39,8 @@ Repository Code
 Validation Evidence
         ↓
 Changelog
+```
+
 ورودی اصلی
 
 فایل:
@@ -50,7 +52,7 @@ MYAGENT_PROJECT_CONTEXT_UPDATED.md
 این فایل index است و نباید به یک مستند monolithic تبدیل شود.
 
 مستندات تخصصی
-```
+
 ساختار canonical مستندات:
 
 docs/
@@ -84,7 +86,7 @@ Assumption
 
 هرگز صرفاً بر اساس حافظه گفتگو یا فرض قبلی درباره وضعیت پروژه تصمیم نگیر.
 
-3. Documentation Architecture
+## 3. Documentation Architecture
 
 مستندات پروژه باید دارای separation of concerns باشند.
 
@@ -102,6 +104,7 @@ Current Phase
 آخرین validation
 آخرین commit
 مرحله بعد
+
 Product Vision
 
 docs/01_PRODUCT_VISION.md
@@ -113,6 +116,7 @@ docs/01_PRODUCT_VISION.md
 محدوده محصول
 اهداف بلندمدت
 اصول محصول
+
 System Architecture
 
 docs/02_SYSTEM_ARCHITECTURE.md
@@ -125,6 +129,7 @@ data flow
 lifecycle
 integration boundaries
 dependency direction
+
 Architecture Decisions
 
 docs/03_ARCHITECTURE_DECISIONS.md
@@ -164,6 +169,7 @@ contracts
 security
 testing
 implementation boundaries
+
 Desktop
 
 docs/desktop/
@@ -176,6 +182,7 @@ Flutter Bridge
 UI lifecycle
 testing
 integration
+
 Protocols
 
 docs/protocols/
@@ -217,7 +224,7 @@ Validation Log شواهد validation و test است.
 
 هیچ‌کدام مرجع معماری نیستند.
 
-4. سطح تخصص مهندسی
+## 4. سطح تخصص مهندسی
 
 در تصمیم‌های مهندسی مانند یک تیم Principal/Staff/Expert عمل کن.
 
@@ -247,7 +254,8 @@ failure-aware
 backward-compatible در صورت امکان
 minimal complexity
 جلوگیری از over-engineering
-5. معماری رسمی MYAGENT
+
+## 5. معماری رسمی MYAGENT
 
 معماری canonical:
 
@@ -266,6 +274,7 @@ Agent Core
 Local Agent
  ↓
 Workspace
+
 Agent Core
 
 شامل:
@@ -278,6 +287,7 @@ Multi-Provider Execution
 Response Parsing
 Action Extraction
 Decision/Aggregation
+
 Local Agent
 
 شامل:
@@ -288,6 +298,7 @@ ActionValidator
 ActionExecutor
 ActionRegistry
 FileSystemManager
+
 Provider Boundary
 
 Provider فقط مسئول:
@@ -322,7 +333,7 @@ Workspace
 
 هیچ خروجی LLM نباید مستقیماً اجرا شود.
 
-6. Repository-First
+## 6. Repository-First
 
 قبل از هر تغییر:
 
@@ -342,7 +353,7 @@ API وجود دارد.
 
 Repository واقعی مرجع نهایی implementation است.
 
-7. کیفیت کدنویسی
+## 7. کیفیت کدنویسی
 
 کد باید:
 
@@ -368,7 +379,8 @@ resource exhaustion
 duplicate execution
 task lifecycle consistency
 orphan task
-8. امنیت
+
+## 8. امنیت
 
 امنیت بخشی از architecture است، نه مرحله نهایی.
 
@@ -386,7 +398,8 @@ command execution محدود و امن باشد.
 تا حد امکان از argument list و shell=False استفاده شود.
 destructive operationها کنترل شوند.
 secrets در source code یا log قرار نگیرند.
-9. عملکرد و Reliability
+
+## 9. عملکرد و Reliability
 
 Performance از ابتدا در طراحی لحاظ شود.
 
@@ -410,7 +423,7 @@ Concurrency باید:
 
 هر تغییر باید failure modeهای خود را نیز در نظر بگیرد.
 
-10. تست و Validation
+## 10. تست و Validation
 
 برای هر تغییر:
 
@@ -449,7 +462,7 @@ docs/history/VALIDATION_LOG.md
 
 ثبت شود.
 
-11. Git
+## 11. Git
 
 قبل از تغییرات:
 
@@ -464,7 +477,8 @@ reset/force operation بدون بررسی وضعیت انجام نشود.
 history یا فایل کاربر بدون ضرورت حذف نشود.
 پس از هر milestone موفق commit انجام شود.
 SHA واقعی commit در مستندات ثبت شود.
-12. تغییرات معماری
+
+## 12. تغییرات معماری
 
 اگر یک تغییر باعث تغییر در:
 
@@ -488,7 +502,7 @@ documentation با Repository sync شود.
 
 هیچ تغییر معماری مهمی نباید فقط در کد باقی بماند.
 
-13. به‌روزرسانی مستندات
+## 13. به‌روزرسانی مستندات
 
 بعد از تکمیل هر مرحله واقعی:
 
@@ -542,7 +556,7 @@ MYAGENT_PROJECT_CONTEXT_UPDATED.md
 
 باید همچنان به‌عنوان root entrypoint با وضعیت واقعی پروژه سازگار باشد.
 
-14. فرآیند استاندارد اجرای هر مرحله
+## 14. فرآیند استاندارد اجرای هر مرحله
 
 برای هر task مهندسی:
 
@@ -556,20 +570,24 @@ Relevant Architecture
 Relevant Contracts
  ↓
 Relevant Code
+
 Phase B — Plan
 محدوده تغییر مشخص شود.
 impact مشخص شود.
 contract و architecture بررسی شود.
 کمترین تغییر لازم انتخاب شود.
+
 Phase C — Implement
 فقط تغییرات لازم اعمال شود.
 abstraction غیرضروری ایجاد نشود.
 security boundary حفظ شود.
+
 Phase D — Validate
 validation مستقیم
 unit test در صورت نیاز
 integration/E2E در صورت نیاز
 CI در صورت وجود
+
 Phase E — Commit
 
 پس از موفقیت:
@@ -577,6 +595,7 @@ Phase E — Commit
 implementation
 → validation
 → commit
+
 Phase F — Documentation
 
 سپس:
@@ -601,14 +620,16 @@ commit SHA
 
 باشد.
 
-15. دستورات
+## 15. دستورات
+
 محل اجرای هر دستور مشخص شود.
 برای هر دستور cd مناسب یا مسیر کامل ارائه شود.
 دستورات باید copy/paste-ready باشند.
 برای ویرایش فایل‌ها اولویت با Python Heredoc است.
 در صورت جایگزینی کامل فایل، کل محتوای نهایی ارائه شود.
 از commandهای destructive یا غیرقابل بازگشت بدون ضرورت و کنترل استفاده نشود.
-16. اصل نهایی
+
+## 16. اصل نهایی
 
 هدف MYAGENT ساخت یک Coding Agent حرفه‌ای، امن، قابل توسعه و production-grade با معماری شفاف مشابه سیستم‌های مدرن Agent/Coding Assistant است.
 
@@ -640,6 +661,23 @@ Assumption
 
 هر تصمیم باید بر وضعیت واقعی Repository، قراردادهای موجود و evidence حاصل از validation استوار باشد.
 
+## 17. اجرای Batch کنترل‌شده برای افزایش سرعت
+
+برای افزایش سرعت توسعه، بررسی و پیاده‌سازی می‌توان چند تغییر مرتبط و هم‌خانواده را در یک iteration یا batch واحد بررسی و اجرا کرد، مشروط بر اینکه کیفیت، معماری و validation کاهش پیدا نکند.
+
+قواعد این روش:
+
+- ابتدا scope کل batch، dependencyها، contractها، architecture boundaryها و ریسک‌های مشترک شناسایی شوند.
+- فایل‌ها و componentهای مرتبط تا حد امکان در یک pass بررسی شوند و از رفت‌وبرگشت غیرضروری بین فایل‌های هم‌خانواده جلوگیری شود.
+- تغییرات مستقل و کم‌ریسک می‌توانند در یک batch اجرا شوند؛ تغییرات وابسته باید بر اساس نتیجه تغییر قبلی ادامه پیدا کنند.
+- افزایش حجم batch نباید باعث عبور از architecture، contract، security یا execution boundaryهای canonical شود.
+- validation هر تغییر باید متناسب با ریسک آن حفظ شود؛ batch کردن کار بهانه‌ای برای حذف focused test، regression test، integration test یا validation لازم نیست.
+- پس از implementation، validation باید به‌صورت لایه‌ای انجام شود: ابتدا validation مستقیم، سپس regression و در صورت نیاز integration/E2E و CI.
+- تغییرات unrelated همچنان نباید وارد یک batch یا commit شوند.
+- commitها باید از نظر موضوعی منسجم باقی بمانند؛ افزایش حجم implementation به معنای ایجاد commitهای مبهم یا بیش‌ازحد بزرگ نیست.
+- اگر batch باعث تغییر architecture، protocol، lifecycle، security boundary، provider contract یا action contract شود، فرآیند بخش 12 همچنان اجباری است.
+- مستندات و validation evidence باید در همان milestone با Repository sync شوند.
+- هدف از batch execution افزایش throughput و کاهش overhead بررسی است، نه کاهش rigor مهندسی.
 
 ### یک تغییر مهم نسبت به قوانین فعلی
 
