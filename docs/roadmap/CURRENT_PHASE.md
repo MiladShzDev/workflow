@@ -1,6 +1,6 @@
 # Current Phase
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
+**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -13,6 +13,27 @@ Validation evidence:
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving existing request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### Desktop Task Submission Rejection Hardening
+**Status:** Complete and validated
+
+Repository inspection identified a concrete Desktop lifecycle gap: `TaskService.queueTask()` preserves the backend response map, including application-level `success: false`, but `AgentShell.sendMessage()` previously checked only for `null` and a request ID. A rejection response containing an ID could therefore be treated as an accepted task and enter polling.
+
+Implemented:
+- `AgentShell.sendMessage()` now checks `queued['success']` before accepting the request ID or entering `waitForCompletion()`.
+- Backend rejection messages are surfaced to the user when available.
+- Rejected application-level responses are no longer treated as running tasks.
+- The accidental truncation of `desktop/lib/main.dart` from the previous edit was restored without changing the surrounding shell behavior.
+- No backend API, lifecycle state, or execution protocol was changed.
+
+Implementation commit:
+- `674f3f6785ca072b7c9d07dde4e56bd33c423540` — restore the Desktop shell and preserve the task-submission rejection guard.
+
+Validation evidence:
+- `flutter test` — **40/40 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+- Regression output confirms `rejected task never enters polling lifecycle` passed with rejection payload `{success: false, id: rejected-id, status: failed, message: Task could not be queued}`.
 
 ### WorkspaceService / Workspace Explorer Contract Hardening and Consolidation
 **Status:** Complete and validated
@@ -177,15 +198,7 @@ Validation evidence from local Desktop execution:
 ### Task History Viewer Contract Coverage
 **Status:** Complete and validated
 
-Evidence-backed coverage was expanded for existing `TaskHistoryViewer` behavior:
-- status filter selection
-- paginated history loading with the next offset and page append
-- refresh from the initial offset
-- empty history state
-- history HTTP failure and retry state
-- stale initial-response protection
-- stale load-more response protection
-- duplicate load-more interaction path while pagination is in flight
+Dedicated coverage validates status filters, pagination, refresh, empty/error/retry behavior, stale-response protection, historical selection, and duplicate load-more interaction while pagination is in flight.
 
 Test implementation commits:
 - `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
@@ -206,6 +219,7 @@ Validation evidence:
 - Keep provider/WebView runtime composition separate from shell-level Task navigation.
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - Task API provider selection input must be validated at the API boundary before entering TaskRunner.
+- Desktop task submission must not enter polling when the Task API returns an application-level rejection.
 
 ### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
