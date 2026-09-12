@@ -135,6 +135,10 @@ class TaskService {
   }
 
   static Future<bool> cancelTask(String requestId) async {
+    if (requestId.trim().isEmpty) {
+      return false;
+    }
+
     try {
       final response = await _client
           .post(
@@ -148,7 +152,21 @@ class TaskService {
       }
 
       final payload = jsonDecode(response.body);
-      return payload is Map<String, dynamic> && payload['success'] == true;
+      if (payload is! Map<String, dynamic> || payload['success'] != true) {
+        return false;
+      }
+
+      final request = payload['request'];
+      if (request is! Map<String, dynamic>) {
+        return false;
+      }
+
+      if (request['id']?.toString() != requestId ||
+          request['status']?.toString() != 'cancelled') {
+        return false;
+      }
+
+      return true;
     } catch (error) {
       debugPrint('TASK CANCEL REQUEST ERROR: $error');
       return false;
