@@ -102,6 +102,10 @@ class ProviderService {
   static Future<Map<String, dynamic>> getRequestStatus(
     String requestId,
   ) async {
+    if (requestId.trim().isEmpty) {
+      throw Exception('Provider request id is required');
+    }
+
     final response = await _client
         .get(Uri.parse('$baseUrl/api/v1/providers/request/$requestId'))
         .timeout(requestTimeout);
@@ -128,6 +132,10 @@ class ProviderService {
     Duration timeout = pollingTimeout,
     Duration interval = pollInterval,
   }) async {
+    if (requestId.trim().isEmpty) {
+      throw Exception('Provider request id is required');
+    }
+
     final stopwatch = Stopwatch()..start();
 
     while (true) {
@@ -170,7 +178,7 @@ class ProviderService {
     final queued = await sendPrompt(provider, prompt);
     final requestId = queued['request_id'];
 
-    if (requestId is! String || requestId.isEmpty) {
+    if (requestId is! String || requestId.trim().isEmpty) {
       throw Exception('Provider request did not return request_id');
     }
 
