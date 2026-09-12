@@ -70,11 +70,11 @@ docs/
 - Phase 10 Detail Failure-Semantics Hardening: **5/5 Task History tests; 3/3 shell navigation tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Task Execution Viewer Coverage: **3/3 dedicated tests; 28/28 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 Task History Viewer Contract Coverage: **12/12 focused tests; 35/35 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 WorkspaceService / Workspace Explorer contract hardening: **3/3 focused tests; 38/38 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 WorkspaceService / Workspace Explorer contract hardening and consolidation: **2/2 Workspace Explorer tests; 3/3 WorkspaceService tests; 40/40 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage complete and validated**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -97,22 +97,30 @@ Backend CI Run `34611589485` passed with **140 tests**. Local Desktop validation
 
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
 
-### WorkspaceService / Workspace Explorer Contract Hardening
+### WorkspaceService / Workspace Explorer Contract Hardening and Consolidation
 
 Implemented and validated:
 - Backend `GET /api/v1/workspace/scan` returns entries under `files`; Desktop `WorkspaceService.scanWorkspace()` now consumes that actual field instead of `entries`.
 - Malformed/non-map scan payloads and non-list `files` payloads fail closed to `[]`.
 - `readFile()` rejects malformed payloads and non-string `content`.
 - `WorkspaceService` supports an injectable HTTP client for deterministic tests.
+- `WorkspaceExplorer` now uses the canonical `WorkspaceService` for scan and file-open operations.
+- `main.dart` now opens workspace files through `WorkspaceService` instead of the obsolete duplicate `FileSystemService`.
+- The obsolete duplicate `desktop/lib/services/filesystem_service.dart` has been removed after tracing its remaining consumer.
 - No backend API contract was changed.
 
 Implementation/test commits:
 - `854efd514fa8b0e2f9085fb953dc90c1a621082b` — align WorkspaceService with the backend `files` contract and harden parsing.
 - `83615b7d4d9f7f2da182d53bfeff5fff985cfce9` — add focused WorkspaceService contract tests.
+- `564d95b632427976e1680eb4b13ed4191d8bd6d9` — route Workspace Explorer through the canonical WorkspaceService.
+- `61a5c2b0c43aef6e307510e6010273580f0a3897` — add focused Workspace Explorer widget coverage.
+- `225b948098ce4fe804bf20e07eef13b4dea42f51` — route the remaining main-shell workspace file-open consumer through WorkspaceService.
+- `4eea0455b0631f7a394c2efa2c85da7a7a3b7e94` — remove the obsolete duplicate FileSystemService.
 
 Validation evidence:
+- `flutter test test/screens/workspace_explorer_test.dart` — **2/2 passed**.
 - `flutter test test/services/workspace_service_test.dart` — **3/3 passed**.
-- `flutter test` — **38/38 passed**.
+- `flutter test` — **40/40 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
 - `git diff --check` — **passed**.
 
@@ -124,12 +132,6 @@ Implemented and validated:
 - Historical task detail opens in the existing Task Execution Viewer.
 - Existing statuses remain unchanged: `completed`, `failed`, `cancelled`, `queued`, and `running`.
 - Failed detail lookup remains fail-closed and does not invoke successful selection.
-
-Implementation/test commits:
-- `0b084ba` — connect Task History selection to Task Execution Detail.
-- `1af7a73` — preserve the task history detail navigation contract.
-- `1af6603` — open historical task details from the Execution Viewer.
-- `26eddff` — validate Task History detail navigation.
 
 Validation evidence:
 - Dedicated widget tests: **2/2 passed**.
@@ -145,10 +147,6 @@ Implemented and validated:
 - Historical detail uses the existing `GET /api/v1/task/{request_id}` contract.
 - Historical detail opens in the existing `TaskExecutionViewer`.
 - Failed detail lookup remains fail-closed.
-
-Implementation commits:
-- `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell.
-- `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation.
 
 Validation evidence:
 - `flutter analyze`: **passed** (`No issues found!`).
@@ -169,7 +167,7 @@ Validated behavior:
 - Successful detail is propagated to the execution-detail presentation path.
 - Failed detail lookup remains fail-closed and does not claim successful selection.
 
-Validation evidence from local Desktop execution:
+Validation evidence:
 - `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**.
 - `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**.
 - `flutter analyze` — **passed** (`No issues found!`).
@@ -182,12 +180,6 @@ Implemented and validated:
 - Returned detail is rejected when its `id` is missing or does not exactly match the requested `request_id`.
 - Existing HTTP/network/malformed-response failures remain fail-closed.
 - No backend or Task API contract was changed.
-
-Implementation commit:
-- `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — keep task detail lookup fail-closed.
-
-Regression test commit:
-- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — cover HTTP failure, application-level failure, and request-identity mismatch.
 
 Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**.
@@ -219,10 +211,10 @@ Validation evidence:
 - Keep the canonical execution boundary unchanged.
 - Keep provider/WebView runtime composition separate from shell-level Task navigation.
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
-- A slice is complete only with reproducible validation evidence.
+- A slice/refactor is complete only with reproducible validation evidence.
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer and its consumers, Task History, Task Execution Detail, navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
+Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer, Task History, Task Execution Detail, shell/navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
 
 ## Documentation Governance
 
