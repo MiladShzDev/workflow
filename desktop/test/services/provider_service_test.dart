@@ -73,6 +73,22 @@ void main() {
     );
   });
 
+  test('getRequestStatus rejects blank request id before HTTP', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        requests++;
+        return http.Response('{"success":true,"request":{}}', 200);
+      }),
+    );
+
+    expect(
+      ProviderService.getRequestStatus('   '),
+      throwsA(isA<Exception>()),
+    );
+    expect(requests, 0);
+  });
+
   test('sendPromptAndWait rejects non-string request id', () async {
     ProviderService.setHttpClient(
       MockClient(
@@ -84,6 +100,38 @@ void main() {
       ProviderService.sendPromptAndWait('chatgpt_web', 'hello'),
       throwsA(isA<Exception>()),
     );
+  });
+
+  test('sendPromptAndWait rejects blank request id', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response('{"request_id":"   "}', 200),
+      ),
+    );
+
+    expect(
+      ProviderService.sendPromptAndWait('chatgpt_web', 'hello'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('waitForCompletion rejects blank request id before HTTP', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        requests++;
+        return http.Response('{"success":true,"request":{}}', 200);
+      }),
+    );
+
+    expect(
+      ProviderService.waitForCompletion(
+        '   ',
+        timeout: const Duration(seconds: 1),
+      ),
+      throwsA(isA<Exception>()),
+    );
+    expect(requests, 0);
   });
 
   test('waitForCompletion treats cancelled as terminal', () async {
