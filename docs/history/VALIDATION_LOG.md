@@ -87,3 +87,232 @@ Desktop validation performed locally:
 - `git diff --check` — **passed** (no output)
 
 Status: **PASS**
+
+### Task History Viewer Contract Coverage — Final Validation
+
+Validation target:
+
+`TaskHistoryViewer` production contracts for status filtering, pagination, refresh, empty state, error/retry handling, stale-response protection, and historical task selection.
+
+Validated behavior:
+- Status filters render and can be selected.
+- Paginated history loads the next page using the next offset and appends the returned tasks.
+- Refresh reloads history from the initial offset.
+- Empty history renders the empty state.
+- HTTP history failure renders the actual fail-closed error returned by `TaskService`.
+- Retry remains available after history loading failure.
+- Historical task selection preserves the exact task/request identity and uses the existing detail lookup contract.
+- A stale initial history response cannot overwrite a newer filter response.
+- A stale load-more response cannot overwrite a newer filter response.
+- Two load-more interactions dispatched against the same button before rebuild result in only one pagination request, validating the production `loadingMore` guard at the widget interaction boundary.
+
+Desktop validation performed locally:
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 tests passed`
+- `flutter test` — **35/35 tests passed`
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+Test implementation commits:
+- `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
+- `bd94de9dce15a2092d38d0c3b95459e839c91083` — strengthen duplicate load-more interaction coverage against the same pre-rebuild button target
+
+No backend or Task API contract change was introduced. This validation closes the previously identified Desktop test-coverage gap for concurrent duplicate load-more interaction. The strengthened test validates the production `loadingMore` guard through two interactions dispatched before widget rebuild; it does not invoke the private `_load` method directly.
+
+### Task Execution Viewer Coverage — Final Validation
+
+Validation target:
+
+`TaskExecutionViewer` as the existing execution-detail presentation path used by historical task navigation.
+
+Coverage:
+- Selected execution title and terminal status render correctly.
+- Action list renders selected actions.
+- Successful request metrics render from the existing nested `metrics` response contract.
+- Metrics HTTP failure remains fail-closed and renders `Metrics unavailable`.
+- Empty action list renders `No actions`.
+- `MetricsService` uses an injectable HTTP client only for deterministic tests; production endpoint/response contract is unchanged.
+- Execution Viewer history navigation loads the exact historical task detail through the existing Task API and returns to execution detail presentation.
+
+Desktop validation performed locally:
+- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 tests passed**
+- `flutter test` — **28/28 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+Related implementation/test commits:
+- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
+- `f256aa06008b699285029ac51e5b1649314daf2f2` — make MetricsService HTTP client injectable for deterministic tests
+- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed application-level failure behavior
+- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested metrics response contract
+- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
+- `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
+
+No backend or Task API contract change was introduced.
+
+### Navigation Integration Validation — Final Validation
+
+Validation target:
+
+`History button → TaskHistoryViewer → GET /api/v1/task/{request_id} → exact historical detail → TaskExecutionViewer`
+
+Validated behavior:
+- Shell History entry point is exercised through `task-history-button`.
+- Historical selection resolves the exact persisted `request_id`.
+- Detail lookup uses the exact `/api/v1/task/{request_id}` endpoint.
+- Successful detail reaches the execution-detail presentation path.
+- Failed detail lookup remains fail-closed.
+
+Desktop validation performed locally:
+- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 tests passed**
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+### Task Detail Identity / Fail-Closed Hardening — Final Validation
+
+Implementation:
+- `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — harden `TaskService.getTaskStatus()` detail acceptance.
+- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — add regression coverage.
+
+Validated contract:
+- HTTP failure returns no usable task detail.
+- `success: false` responses do not become synthetic `failed` task details.
+- Missing/invalid `request` payload is rejected.
+- Returned task identity must match the requested `request_id` exactly.
+- Existing History → Execution Detail flow remains fail-closed.
+
+Validation evidence:
+- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
+No backend or Task API contract change was introduced.
+
+### Slice 10.2 — First-Class Desktop Task History Navigation — Final Validation
+
+Implementation commits:
+- `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell
+- `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
+
+Validated behavior:
+- Task History is reachable from the Desktop shell before an execution is selected.
+- Route-style Task History navigation returns the exact loaded historical task detail.
+- Historical detail resolves through the existing `GET /api/v1/task/{request_id}` contract.
+- Historical detail opens in the existing Task Execution Viewer.
+- Failed detail lookup remains fail-closed.
+
+Desktop validation:
+- `flutter analyze` — `No issues found!`
+- `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
+- `flutter test` — **18/18 tests passed**
+- `git diff --check` — **passed**
+
+### Slice 10.1 — Task History → Execution Detail Integration
+
+- Implementation commit: `0b084ba`
+- Contract-preservation fix: `1af7a73`
+- Execution viewer integration: `1af6603`
+- Focused widget test commit: `26eddff`
+
+Validated behavior:
+- Task History preserves the exact `request_id`.
+- Historical task detail is loaded through the existing `GET /api/v1/task/{request_id}` contract.
+- Historical task detail opens in the existing Task Execution Viewer.
+- Existing statuses remain unchanged: `completed`, `failed`, `cancelled`, `queued`, and `running`.
+- Failed detail lookup does not invoke the successful selection callback or claim false detail state.
+
+Desktop validation:
+- `flutter test test/screens/task_history_viewer_test.dart` — **2/2 passed`
+- `flutter analyze` — `No issues found!`
+- `flutter test` — **17/17 passed`
+- `git diff --check` — **passed**
+
+## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
+
+### Slice 9.4 — Cross-Layer Lifecycle Hardening — Final Validation
+
+- Cancellation implementation: `3709deb00ea266bc69a44ff861bee05715562220`
+- Cancellation deduplication: `208d885eac3b95404dc5474b0b44df4c236fd3e3`
+- Request identity integration test: `d6598caec10e0045354466ffb349a331698d1050`
+- Backend CI Run ID: `34611589485`
+- Job: `backend (3.12)` / `103303150159`
+- Conclusion: **success**
+- Full backend unittest discovery: **140 tests passed**
+- Backend compilation: passed
+
+Validated contracts:
+- One `request_id` is preserved through Task API submit, status lookup, cancellation and terminal status.
+- Cancellation reaches the execution layer and propagates toward the Provider Bridge.
+- Duplicate cancellation signals are suppressed per active request.
+- Provider Bridge cancellation targets the Desktop Bridge with the same `request_id`.
+- Running request timeout becomes terminal `failed`, triggers one engine cancellation, cleans the task and does not report completion.
+- Engine/provider failure paths remain terminal `failed`.
+- Desktop bridge cancellation/timeout/disconnect paths remain fail-closed and do not produce false success.
+
+The first CI attempt for the identity test failed because the test assumed an invalid `created → running` transition. The test was corrected to the actual lifecycle contract `created → queued`; the subsequent CI run passed with all 140 backend tests green.
+
+Local Desktop validation after the Slice 9.4 backend changes:
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **16/16 tests passed**
+
+### Slice 9.3 — Bridge Lifecycle Hardening
+
+- Lifecycle implementation commit: `faff53f2f07a1f6ec9dba5c36a790884aa72235b`
+- Cancellation endpoint commit: `a906c9674facaa6231305d54a3404a47f935d4fe`
+- Cancellation contract test commit: `6173051ee0213688fa13c2e728773cb71db44fd8`
+
+### Slice 9.2 — Bridge Input / Contract Hardening
+
+- Implementation commits: `134cea882f26fb9769418b391d9f216d1a0ef5e9`, `dc96bff40cc907807e56df31072a257ae4ca212f`, `42ad6cd040870827ea5143eda45d288de31386cc`, `7354d40b366616899866257a3a17de08289eed6e`
+
+### Slice 9.1 — Task API Contract Hardening
+
+- Implementation commit: `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9`
+- Test commit: `842744ffbd68495349f89c16562601b80540a36b`
+- Local Desktop validation: `flutter analyze` passed; `flutter test` passed **6/6**.
+
+## Phase 8 — Production Hardening
+
+### CI Baseline
+- Run ID: `34589824690`
+- Commit: `17424828a6ae2907710a50564fd01b73a01025b5`
+- Job: `backend (3.12)`
+- Conclusion: `success`
+
+### Provider Result Resilience
+- Commit: `d8ccbd5ed0fe898b0efa8c1f222de51836f04822`
+- Run ID: `34590225994`
+- Conclusion: `success`
+
+### RequestWorker → ExecutionEngine Failure Lifecycle
+- Commit: `e50a7505083facb43afdc6994c437ceb0485e892`
+- Run ID: `34590322670`
+- Conclusion: `success`
+
+### Execution Boundary / ActionExecutor Failure Injection
+- Test commit: `a3e9e2ff4595c769f75cdc5a805ecc13aa87cbfa`
+- CI Run ID: `34590739621`
+- Conclusion: `success`
+
+### Provider Action Validation E2E
+- Test commit: `b51a0c3657b440eb2656fd78f6f0287cbba17133`
+- CI Run ID: `34591178061`
+- Conclusion: `success`
+
+### Request Pending-Task Resource Limit
+- Implementation commit: `73cf42e4125500429bc8b56955a981a86bfc0b89`
+- Test commit: `a71730b6f78e303b187e1479655eaef8efbe45c6`
+- CI Run ID: `34591506827`
+- Conclusion: `success`
+
+### Task API Queue Saturation
+- Test commit: `04bd4c94a16d735c15ccff673af4b265cd424256`
+- Fix commit: `719198b4d7faa831d5626e792cf9873ac84c8ed2`
+- Validation CI Run ID: `34592053483`
+- Conclusion: `success`
+
+## Phase 7 — Request Lifecycle + Multi-Provider Regression
+
+- Local backend validation: **25 tests passed**
+- Phase 7 exit criteria: **met**
