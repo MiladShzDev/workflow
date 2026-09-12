@@ -1,7 +1,6 @@
 # Current Phase
-
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
+**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -47,7 +46,26 @@ Validation evidence from the latest local run:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
-The expected diagnostic log lines from existing bridge/task tests did not represent failures; the complete Desktop suite exited with **40/40 passed**.
+### Task API Provider Selection Boundary Hardening
+**Status:** Complete and validated
+
+Repository inspection identified a concrete API boundary gap: `POST /api/v1/task` previously checked only that `provider_names` was a list, allowing malformed members such as integers or empty strings to reach `TaskRunner`.
+
+Implemented:
+- Non-list `provider_names` is rejected as `invalid_request`.
+- Empty `provider_names` lists are rejected.
+- Every provider name must be a non-empty string.
+- Valid provider-name lists are forwarded unchanged to the existing `TaskRunner.run()` path.
+- No lifecycle state, execution protocol, or Workspace contract was changed.
+
+Implementation/test commits:
+- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d` — harden Task API `provider_names` input validation.
+- `6da0e43560f6db6045b406226f7fd4539e831db9` — add regression coverage for malformed and valid provider-name payloads.
+
+Validation evidence:
+- `python -m unittest tests/test_api_task_request_identity.py tests/test_request_worker.py` — **11/11 passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **142/142 passed**
+- Existing `datetime.utcnow()` deprecation warnings were emitted; the full suite exited successfully.
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 **Status:** Complete
@@ -137,8 +155,8 @@ Test commit:
 - `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — harden historical detail failure handling
 
 Validation evidence:
-- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed`
-- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed`
+- `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
@@ -150,21 +168,11 @@ Evidence-backed coverage:
 - `MetricsService` uses an injectable HTTP client only for deterministic tests; production endpoint/response contract is unchanged.
 - Execution Viewer history navigation loads the exact historical task detail through the existing Task API and restores it into the execution-detail presentation path.
 
-Implementation/test commits:
-- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
-- `f256aa06008b699285029ac51e5b1649314daf2f2` — make MetricsService HTTP client injectable
-- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed contract
-- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with existing response contract
-- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
-- `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
-
 Validation evidence from local Desktop execution:
 - `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**
 - `flutter test` — **28/28 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
-
-No backend or Task API contract change was introduced.
 
 ### Task History Viewer Contract Coverage
 **Status:** Complete and validated
@@ -175,7 +183,6 @@ Evidence-backed coverage was expanded for existing `TaskHistoryViewer` behavior:
 - refresh from the initial offset
 - empty history state
 - history HTTP failure and retry state
-- existing historical task selection behavior
 - stale initial-response protection
 - stale load-more response protection
 - duplicate load-more interaction path while pagination is in flight
@@ -190,34 +197,6 @@ Validation evidence:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
-The duplicate-load-more test now dispatches two interactions against the same `Load more` button before widget rebuild and verifies that only one pagination request is observed, providing deterministic widget-level evidence for the production `loadingMore` guard. No backend, Task API, lifecycle, or execution-boundary contract was changed.
-
-### Shell Navigation Separation Refactor
-**Status:** Complete and validated
-
-Purpose:
-- Remove Task History / Task Execution navigation ownership from `ProviderRuntime`.
-- Keep `ProviderRuntime` focused on provider/WebView runtime composition.
-- Introduce `AgentShellNavigation` as the shell-level owner of Task History navigation.
-- Preserve the existing `AgentShell` UI and provider runtime behavior.
-
-Implementation commits:
-- `12608ff9c645b2eebd5c7a296d0549c2a2d57eea` — introduce `AgentShellNavigation`.
-- `eee78076d4c5c353cea32c260169ad317808ec58` — add stable Task History navigation test key.
-- `d930fa0161cf1578c9e814e51287939348551641d` — simplify `ProviderRuntime` to provider/WebView runtime composition.
-- `33cfbd348f98569f4013e5557f1771751c71359b` — integrate `AgentShellNavigation` at the Desktop shell entry point.
-- `34fab10a43b39247014cb65e2231bb4af297be08` — add shell navigation widget coverage.
-- `9db943d97344f299495ccd3bb5b4c432ce07cd8a` — restore missing `SidebarSectionTitle` / `SidebarItem` definitions exposed by the refactor.
-- `acffd94abd9b5e87cb74db320fc23a7a461eb3d7` — correct the shell navigation test import contract.
-- `f3d7a067110e575dd8907dc93e8314dc79148c24` — complete the related repository correction.
-
-Validation evidence:
-- `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed**.
-- `agent_shell_navigation_test.dart` — **1/1 passed** at the refactor stage.
-- `task_history_viewer_test.dart` — **3/3 passed**.
-- Full Desktop Flutter suite — **19/19 passed**.
-
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts.
 - Do not introduce a second history/detail protocol.
@@ -226,7 +205,7 @@ Validation evidence:
 - Keep the canonical execution boundary unchanged.
 - Keep provider/WebView runtime composition separate from shell-level Task navigation.
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
-- A slice/refactor is complete only with reproducible validation evidence.
+- Task API provider selection input must be validated at the API boundary before entering TaskRunner.
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Inspect the Desktop Workspace Explorer, Task History, Task Execution Detail, shell/navigation entry points, related backend contracts, and tests. Do not invent a Slice 10.3 from assumptions.
+Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
