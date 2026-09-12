@@ -17,6 +17,7 @@ class AIWebViewManager extends ChangeNotifier {
   final Map<String, WebViewController> _controllers = {};
   final Map<String, bool> _registered = {};
   final Set<String> _createdProviders = {};
+  final Set<String> _disconnectedProviders = {};
 
   bool exists(String provider) {
     return _createdProviders.contains(provider);
@@ -26,6 +27,7 @@ class AIWebViewManager extends ChangeNotifier {
     String provider,
     String url,
   ) {
+    _disconnectedProviders.remove(provider);
     _createdProviders.add(provider);
   }
 
@@ -78,19 +80,29 @@ class AIWebViewManager extends ChangeNotifier {
       controller,
     );
 
+    if (_disconnectedProviders.contains(provider)) {
+      WebViewBridgeService.unregister(provider);
+      _controllers.remove(provider);
+      return;
+    }
+
     final connected = await ProviderService.updateController(
       provider,
     );
 
-    if (connected) {
+    if (connected && !_disconnectedProviders.contains(provider)) {
       await _registerProvider(provider);
+    } else if (_disconnectedProviders.contains(provider)) {
+      WebViewBridgeService.unregister(provider);
+      _controllers.remove(provider);
     }
   }
 
   Future<void> _registerProvider(
     String provider,
   ) async {
-    if (_registered[provider] == true) {
+    if (_registered[provider] == true ||
+        _disconnectedProviders.contains(provider)) {
       return;
     }
 
@@ -98,7 +110,7 @@ class AIWebViewManager extends ChangeNotifier {
       provider,
     );
 
-    if (!success) {
+    if (!success || _disconnectedProviders.contains(provider)) {
       return;
     }
 
@@ -139,16 +151,23 @@ class AIWebViewManager extends ChangeNotifier {
       return;
     }
 
+    _disconnectedProviders.add(provider);
     _registered.remove(provider);
     _controllers.remove(provider);
+    _createdProviders.remove(provider);
+    WebViewBridgeService.unregister(provider);
     notifyListeners();
   }
 
   @override
   void dispose() {
+    for (final provider in _controllers.keys) {
+      WebViewBridgeService.unregister(provider);
+    }
     _controllers.clear();
     _registered.clear();
     _createdProviders.clear();
+    _disconnectedProviders.clear();
     super.dispose();
   }
 }
