@@ -6,6 +6,16 @@ import 'package:http/http.dart' as http;
 class MetricsService {
   static const String baseUrl = 'http://127.0.0.1:8765';
 
+  static const List<String> _requiredMetricKeys = [
+    'total_requests',
+    'completed_requests',
+    'failed_requests',
+    'cancelled_requests',
+    'queued_requests',
+    'running_requests',
+    'average_duration_seconds',
+  ];
+
   static http.Client _client = http.Client();
 
   @visibleForTesting
@@ -40,7 +50,24 @@ class MetricsService {
         return null;
       }
 
-      return metrics;
+      for (final key in _requiredMetricKeys) {
+        if (!metrics.containsKey(key)) {
+          return null;
+        }
+      }
+
+      for (final key in _requiredMetricKeys.take(6)) {
+        if (metrics[key] is! int) {
+          return null;
+        }
+      }
+
+      final averageDuration = metrics['average_duration_seconds'];
+      if (averageDuration is! num) {
+        return null;
+      }
+
+      return Map<String, dynamic>.from(metrics);
     } catch (_) {
       return null;
     }
