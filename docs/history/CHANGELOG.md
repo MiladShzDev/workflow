@@ -2,6 +2,12 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — TaskHistoryViewer Pagination Lifecycle Hardening
+- `804e1ebea44837d97bee1f39f8a6dd134747ffe8` — harden `TaskHistoryViewer` pagination lifecycle: clear in-flight pagination state on filter reset and preserve pagination state on load-more failure while exposing retry
+- `edf312455698c1cf7b1a12d02181f1cca94841fa` — add focused regression coverage for load-more failure/retry and filter-reset race behavior
+- `7abd308053d85ec360ccb1d25e35a2e6e16e2a4b` — correct pagination lifecycle regression assertion so it validates state/retry behavior without relying on an off-screen list item
+- Local Desktop validation — pagination lifecycle focused **2/2 passed**; TaskHistoryViewer focused **12/12 passed**; full `flutter test` **60/60 passed**; `flutter analyze` passed; `git diff --check` passed
+
 ## Phase 10 — ProviderService Polling Lifecycle Hardening
 - `1dec73cceac789c6af23706a775ef182200e6145` — treat `cancelled` as terminal in Desktop `ProviderService` polling and add bounded polling timeout/interval controls
 - `331c53321be9cad6917dc07fb76a87ded842e5c5` — fix ProviderService timeout test import for `TimeoutException`
@@ -58,7 +64,7 @@
 - `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
 - `9eb0dd448ce6e5549e4476d09715582ca4466318` — sync canonical context with Task Execution Viewer validation evidence
 - `d84026ee4ddb8a80f2ac21cec9cae02f1550acde` — correct canonical context regression test reference
-- `1d2db7a8c9db894bd0a2ab559654ec9d` — sync project context with final Task Execution Viewer validation
+- `1d2db7a8c9db894bd0a2ab5596549ec9d` — sync project context with final Task Execution Viewer validation
 - `49a54ea365a3008751e4e3c2c49b4916a100ee00` — record final Task Execution Viewer validation in current phase roadmap
 - `f25e6f758bd79c8f28ea35c2966d2b1f0466933d` — record final Task Execution Viewer validation evidence
 - `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
