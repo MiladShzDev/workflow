@@ -3,12 +3,15 @@
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
+- `225b948098ce4fe804bf20e07eef13b4dea42f51` — route the remaining `main.dart` workspace file-open consumer through canonical `WorkspaceService`
+- `4eea0455b0631f7a394c2efa2c85da7a7a3b7e94` — remove obsolete duplicate `desktop/lib/services/filesystem_service.dart` after consumer tracing
 - `854efd514fa8b0e2f9085fb953dc90c1a621082b` — align Desktop `WorkspaceService.scanWorkspace()` with the backend `files` response contract and harden malformed payload parsing
 - `83615b7d4d9f7f2da182d53bfeff5fff985cfce9` — add focused `WorkspaceService` contract tests
-- `81355b5b891cffc1e94ef999ba6809eea0e7cb5e` — record WorkspaceService validation evidence
-- `63477ec1bc692aec23ca475f2d55b19d1e249798` — sync Phase 10 roadmap with WorkspaceService validation
-- `68ffbf22e4c4e90367c097c590f31e03da533b63` — sync project context with WorkspaceService validation
-- `fc6f11f8e913dbb7c8d875494c1e3fbde952029b` — sync canonical project context with WorkspaceService validation
+- `564d95b632427976e1680eb4b13ed4191d8bd6d9` — route Workspace Explorer through the canonical `WorkspaceService`
+- `61a5c2b0c43aef6e307510e6010273580f0a3897` — add focused Workspace Explorer widget coverage
+- `4d00e36569de000278179cf95e98eb40d4345916` — record Workspace Explorer → WorkspaceService consolidation validation evidence
+- `dd77b4e5d6e16b6de269e8242cc38b4f4d4fc166` — sync canonical project context with final Workspace Explorer consolidation validation
+- `64db8d5a09659e61e5c19a02fc5f95f8fcde9463` — sync project context with final Workspace Explorer consolidation validation
 - `0b084ba` — connect Task History selection to Task Execution Detail
 - `1af7a73` — preserve the task history detail navigation contract
 - `1af6603` — open historical task details from the Execution Viewer
