@@ -2,6 +2,11 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — Desktop Task Provider Selection Contract
+- `36441c957b8b01d56dcf37630c898353bd652415` — expose optional `providerNames` through Desktop `TaskService.createTask()` and `queueTask()` and serialize it as the existing `provider_names` Task API field
+- `7e5c3a42636faf2891d208a21fc6888a5f06f308` — add regression coverage for selected-provider payloads and legacy payload compatibility
+- Local Desktop validation — focused `task_service_test.dart` passed; full `flutter test` **43/43 passed**, `flutter analyze` passed, `git diff --check` passed
+
 ## Phase 10 — Desktop Task Submission Rejection Hardening
 - `674f3f6785ca072b7c9d07dde4e56bd33c423540` — restore `desktop/lib/main.dart` after accidental truncation and preserve the `queued['success']` rejection guard
 - Local Desktop validation — `flutter test` **40/40 passed**, `flutter analyze` passed, `git diff --check` passed
@@ -39,8 +44,8 @@
 - `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
 - `9eb0dd448ce6e5549e4476d09715582ca4466318` — sync canonical context with Task Execution Viewer validation evidence
 - `d84026ee4ddb8a80f2ac21cec9cae02f1550acde` — correct canonical context regression test reference
-- `1d2db7a8c9db894bd0a2ab559654fbadab9e1523` — sync project context with final Task Execution Viewer validation
-- `49a54ea365a3008751e4e3c2c49b4916a100ee00` — record Task Execution Viewer validation in current phase roadmap
+- `1d2db7a8c9db894bd0a2ab559654ec9d` — sync project context with final Task Execution Viewer validation
+- `49a54ea365a3008751e4e3c2c49b4916a100ee00` — record final Task Execution Viewer validation in current phase roadmap
 - `f25e6f758bd79c8f28ea35c2966d2b1f0466933d` — record final Task Execution Viewer validation evidence
 - `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
 - `95ab4a3ab10c75ae5922db2c45dd794c5a803bcd` — record final execution viewer navigation validation evidence
@@ -77,13 +82,3 @@
 - `490d0b76ae0a6be131c28c306fddffa790b7748f` — close Slice 9.4 in the current phase roadmap
 - `caf048509c63013d7c9b38f7e1af69c2f2492271` — record final Slice 9.4 validation evidence
 - `e4a96c8a65b27a15554d658f011209f2bccc24c7` — sync canonical project context after Phase 9 closure
-
-## Phase 8 — Production Hardening
-- `21db3b4617ef856e56d9c544da14a7970b3f6ac5` — Backend CI baseline
-- `a11d1f29345aee5ca90c42457137a07e3834287c` — serialize semantic context safely
-- `17424828a6ae2907710a50564fd01b73a01025b5` — fix execution-flow test fixture contract
-- `d8ccbd5ed0fe898b0efa8c1f222de51836f04822` — malformed provider result resilience test
-- `e50a7505083facb43afdc6994c437ceb0485e892` — RequestWorker → ExecutionEngine failure lifecycle test
-- `a3e9e2ff4595c769f75cdc5a805ecc13aa87cbfa` — ActionExecutor execution-boundary failure injection tests
-- `b51a0c3657b440eb2656fd78f6f0287cbba17133` — provider action validation E2E
-- `73cf42e4125500429bc8b56955a981a86bfc0b89` — bound pending RequestWorker task resource usage
