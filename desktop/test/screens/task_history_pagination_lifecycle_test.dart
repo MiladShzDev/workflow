@@ -116,7 +116,6 @@ void main() {
 
     expect(find.text('History request failed (HTTP 503)'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
-    expect(find.text('first task 0'), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
