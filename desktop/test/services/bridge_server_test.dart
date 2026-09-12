@@ -110,6 +110,20 @@ void main() {
     expect(body['reason'], 'invalid_provider');
   });
 
+  test('response endpoint does not claim success when no provider response exists', () async {
+    final response = await _request(
+      method: 'GET',
+      path: '/response?provider=unknown-provider',
+    );
+
+    expect(response.statusCode, 200);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['provider'], 'unknown-provider');
+    expect(body['reason'], 'response_not_available');
+    expect(body['response'], '');
+  });
+
   test('cancel endpoint rejects malformed payload', () async {
     final response = await _request(
       method: 'POST',
