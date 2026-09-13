@@ -18,10 +18,11 @@
 `ExecutionEngine` در مسیر single-provider نیز قبل از تبدیل result به executable actions باید Bridge result را fail-closed اعتبارسنجی کند:
 - result باید object معتبر باشد.
 - `provider` باید string غیرخالی و دقیقاً برابر provider مورد درخواست باشد.
+- `request_id` باید string باشد و دقیقاً برابر `request_id` ورودی همان execution باشد.
 - `success` باید Boolean واقعی باشد.
 - `result` باید string باشد.
 - `actions` باید list باشد.
-- malformed result یا provider identity mismatch نباید به ActionProtocol یا Orchestrator برسد.
+- malformed result، provider identity mismatch یا request identity mismatch نباید به ActionProtocol یا Orchestrator برسد.
 
 ## Aggregation Contract v1
 DecisionAggregator:
