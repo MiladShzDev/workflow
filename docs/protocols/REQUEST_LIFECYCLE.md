@@ -18,6 +18,13 @@ RequestWorker با semaphore bounded concurrency را enforce می‌کند. ا�
 ## Cancellation
 Cancellation در `queued` و `running` قابل اعمال است. `CancelledError` از execution به worker propagate می‌شود و worker آن را swallow نمی‌کند. task مربوط به request باید پس از cancellation دیگر execution را ادامه ندهد.
 
+در مسیر Desktop Bridge نیز موفقیت cancellation فقط زمانی معتبر است که پاسخ cancellation:
+- `success: true` با نوع دقیق boolean داشته باشد؛
+- `request_id` رشته‌ای و دقیقاً برابر request درخواستی باشد؛
+- `status: "cancelled"` داشته باشد.
+
+هر پاسخ malformed، mismatched، non-terminal، non-200 یا transport failure باید fail-closed به `False` تبدیل شود و نباید cancellation موفق تلقی شود.
+
 ## Timeout
 Request-level timeout توسط RequestWorker روی execution اعمال می‌شود. timeout باید execution را cancel کند، resource/semaphore را آزاد کند و request را به terminal `failed` با reason مشخص برساند. اگر cancellation همزمان request را به `cancelled` رسانده باشد، timeout نباید response یا terminal state را overwrite کند.
 
