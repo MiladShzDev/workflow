@@ -12,6 +12,8 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - unknown/malformed/unauthorized action باید fail-closed شود.
 - explanation-only semantic response نباید Action مصنوعی تولید کند.
 - Actionهای انتخاب‌نشده Multi-Provider هرگز merge یا execute نمی‌شوند.
+- runtime exception در implementation یک Action نباید از ActionExecutor عبور کند؛ باید به `ActionResult(success=False, ...)` تبدیل شود.
+- خروجی Action باید `ActionResult` معتبر باشد و `success`، `message` و `data` contract مشخص خود را رعایت کنند؛ malformed result باید fail-closed شود.
 
 ## Security
 Action payload untrusted است؛ arguments و paths باید policy و Workspace boundary را پاس کنند.
