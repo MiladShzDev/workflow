@@ -5,6 +5,15 @@
 
 هر result موفقی که از Bridge برمی‌گردد باید provider identity خود را دقیقاً با provider مورد درخواست تطبیق دهد؛ mismatch به failure همان candidate تبدیل می‌شود و result وارد aggregation موفق نمی‌شود.
 
+## Single-Provider Execution Boundary
+`ExecutionEngine` در مسیر single-provider نیز قبل از تبدیل result به executable actions باید Bridge result را fail-closed اعتبارسنجی کند:
+- result باید object معتبر باشد.
+- `provider` باید string غیرخالی و دقیقاً برابر provider مورد درخواست باشد.
+- `success` باید Boolean واقعی باشد.
+- `result` باید string باشد.
+- `actions` باید list باشد.
+- malformed result یا provider identity mismatch نباید به ActionProtocol یا Orchestrator برسد.
+
 ## Aggregation Contract v1
 DecisionAggregator:
 - successful/failed provider counts را ثبت می‌کند.
