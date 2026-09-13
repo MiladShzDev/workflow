@@ -17,10 +17,17 @@ class OrchestratorActionIdentityContractTests(unittest.TestCase):
         )
 
         executor = Mock()
-        executor.execute.side_effect = [
-            ActionResult(success=True, message="created", data={"path": "a.txt"}),
-            ActionResult(success=False, message="command failed", data={}),
-        ]
+        create_result = ActionResult(
+            success=True,
+            message="created",
+            data={"path": "a.txt"},
+        )
+        command_result = ActionResult(
+            success=False,
+            message="command failed",
+            data={},
+        )
+        executor.execute.side_effect = [create_result, command_result]
 
         orchestrator = Orchestrator(executor)
         results = orchestrator.execute([command, create_file])
@@ -28,8 +35,9 @@ class OrchestratorActionIdentityContractTests(unittest.TestCase):
         self.assertEqual(len(results), 2)
         self.assertIsInstance(results[0], ActionExecutionResult)
         self.assertIs(results[0].request, create_file)
-        self.assertIs(results[0].result, executor.execute.side_effect[0])
+        self.assertIs(results[0].result, create_result)
         self.assertIs(results[1].request, command)
+        self.assertIs(results[1].result, command_result)
         self.assertFalse(results[1].result.success)
         self.assertEqual(
             [call.args[0] for call in executor.execute.call_args_list],
@@ -51,15 +59,19 @@ class OrchestratorActionIdentityContractTests(unittest.TestCase):
         )
 
         executor = Mock()
-        executor.execute.side_effect = [
-            ActionResult(success=False, message="write failed", data={}),
-        ]
+        failure_result = ActionResult(
+            success=False,
+            message="write failed",
+            data={},
+        )
+        executor.execute.side_effect = [failure_result]
 
         orchestrator = Orchestrator(executor)
         results = orchestrator.execute([command, read_file, write_file])
 
         self.assertEqual(len(results), 1)
         self.assertIs(results[0].request, write_file)
+        self.assertIs(results[0].result, failure_result)
         self.assertEqual(results[0].result.message, "write failed")
         executor.execute.assert_called_once_with(write_file)
 
