@@ -1,7 +1,4 @@
-from agent.actions.models import (
-    ActionRequest,
-    ActionResult,
-)
+from agent.actions.models import ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
 from agent.actions.validator import ActionValidator
 from agent.command_executor import CommandExecutor
@@ -47,6 +44,36 @@ class ActionExecutor:
                 message=f"Action not found: {request.name}",
             )
 
-        return action.execute(
-            request
-        )
+        try:
+            result = action.execute(request)
+        except Exception as exc:
+            return ActionResult(
+                success=False,
+                message=f"Action execution failed: {exc}",
+            )
+
+        if not isinstance(result, ActionResult):
+            return ActionResult(
+                success=False,
+                message="Action returned an invalid result",
+            )
+
+        if not isinstance(result.success, bool):
+            return ActionResult(
+                success=False,
+                message="Action returned an invalid success flag",
+            )
+
+        if not isinstance(result.message, str):
+            return ActionResult(
+                success=False,
+                message="Action returned an invalid message",
+            )
+
+        if not isinstance(result.data, dict):
+            return ActionResult(
+                success=False,
+                message="Action returned invalid result data",
+            )
+
+        return result
