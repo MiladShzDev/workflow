@@ -80,37 +80,27 @@ class RequestStateManager:
             elif isinstance(success, bool):
                 target_status = "completed" if success else "failed"
             else:
-                updated_state = deepcopy(state)
-                updated_state["response"] = {
+                response = {
                     "success": False,
                     "status": "failed",
                     "reason": "Invalid execution response",
                     "response": response,
                 }
-                self.store.save(request_id, updated_state)
-                self.requests[request_id] = updated_state
-                request_metrics.status_changed(
-                    request_id,
-                    state["status"],
-                    "failed",
-                )
-                return True
+                target_status = "failed"
         else:
-            updated_state = deepcopy(state)
-            updated_state["response"] = {
+            response = {
                 "success": False,
                 "status": "failed",
                 "reason": "Invalid execution response",
                 "response": response,
             }
-            self.store.save(request_id, updated_state)
-            self.requests[request_id] = updated_state
-            request_metrics.status_changed(
-                request_id,
-                state["status"],
-                "failed",
-            )
-            return True
+            target_status = "failed"
+
+        if target_status not in self.ALLOWED_TRANSITIONS.get(
+            state["status"],
+            frozenset(),
+        ):
+            return False
 
         updated_state = deepcopy(state)
         updated_state["response"] = response
