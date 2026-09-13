@@ -72,28 +72,32 @@ class RequestStateManager:
             success = response.get("success")
 
             if execution_status == "completed":
-                target_status = "completed"
-            elif execution_status in {"failed", "no_provider_available"}:
-                target_status = "failed"
+                if success is not True:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                else:
+                    target_status = "completed"
             elif execution_status == "cancelled":
-                target_status = "cancelled"
-            elif isinstance(success, bool):
+                if success is not False:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                else:
+                    target_status = "cancelled"
+            elif execution_status == "failed":
+                if success is not False:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                else:
+                    target_status = "failed"
+            elif execution_status == "no_provider_available":
+                target_status = "failed"
+            elif execution_status is None and isinstance(success, bool):
                 target_status = "completed" if success else "failed"
             else:
-                response = {
-                    "success": False,
-                    "status": "failed",
-                    "reason": "Invalid execution response",
-                    "response": response,
-                }
+                response = self._invalid_execution_response(response)
                 target_status = "failed"
         else:
-            response = {
-                "success": False,
-                "status": "failed",
-                "reason": "Invalid execution response",
-                "response": response,
-            }
+            response = self._invalid_execution_response(response)
             target_status = "failed"
 
         if target_status not in self.ALLOWED_TRANSITIONS.get(
@@ -114,6 +118,15 @@ class RequestStateManager:
             target_status,
         )
         return True
+
+    @staticmethod
+    def _invalid_execution_response(response):
+        return {
+            "success": False,
+            "status": "failed",
+            "reason": "Invalid execution response",
+            "response": response,
+        }
 
     def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
         state = self.requests.get(request_id)
