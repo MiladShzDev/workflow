@@ -55,12 +55,17 @@ class ActionExecutorFailureBoundaryTests(unittest.TestCase):
                 },
             )
 
-            with self.assertRaisesRegex(
-                RuntimeError,
-                "action execution failure",
-            ):
-                executor.execute(request)
+            result = executor.execute(request)
 
+            self.assertFalse(result.success)
+            self.assertIn(
+                "Action execution failed",
+                result.message,
+            )
+            self.assertIn(
+                "action execution failure",
+                result.message,
+            )
             self.assertEqual(failing_action.calls, 1)
             self.assertFalse(
                 (Path(temp_dir) / "failure.txt").exists()
@@ -101,12 +106,14 @@ class ActionExecutorFailureBoundaryTests(unittest.TestCase):
                 ),
             ]
 
-            with self.assertRaisesRegex(
-                RuntimeError,
-                "action execution failure",
-            ):
-                orchestrator.execute(actions)
+            results = orchestrator.execute(actions)
 
+            self.assertEqual(len(results), 1)
+            self.assertFalse(results[0].result.success)
+            self.assertIn(
+                "Action execution failed",
+                results[0].result.message,
+            )
             self.assertEqual(failing_action.calls, 1)
             self.assertEqual(following_action.calls, 0)
             self.assertFalse(
