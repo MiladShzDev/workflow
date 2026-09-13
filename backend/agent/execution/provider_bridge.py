@@ -259,6 +259,9 @@ class ProviderBridge:
 
     async def cancel(self, request_id: str) -> bool:
         """Ask the desktop bridge to stop the active WebView request."""
+        if not isinstance(request_id, str) or not request_id.strip():
+            return False
+
         try:
             async with httpx.AsyncClient(timeout=self.CANCEL_TIMEOUT_SECONDS) as client:
                 response = await client.post(
