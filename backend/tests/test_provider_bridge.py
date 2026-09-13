@@ -125,6 +125,26 @@ class ProviderBridgeTests(unittest.TestCase):
         )
 
 
+    def test_cancel_rejects_missing_request_id(self):
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.cancel(None)
+        )
+
+        self.assertFalse(result)
+
+
+    def test_cancel_rejects_whitespace_request_id(self):
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.cancel("   ")
+        )
+
+        self.assertFalse(result)
+
+
     def test_provider_status_exception_is_rejected(self):
         init_registry(
             MockManager(StatusExceptionProvider())
