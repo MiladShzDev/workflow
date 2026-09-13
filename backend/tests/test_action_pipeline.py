@@ -119,7 +119,7 @@ class ActionPipelineTests(unittest.TestCase):
         results = orchestrator.execute(actions)
 
         self.assertEqual(len(results), 2)
-        self.assertTrue(all(result.success for result in results))
+        self.assertTrue(all(result.result.success for result in results))
         self.assertEqual(len(first.requests), 1)
         self.assertEqual(len(second.requests), 1)
 
@@ -149,7 +149,7 @@ class ActionPipelineTests(unittest.TestCase):
         results = orchestrator.execute(actions)
 
         self.assertEqual(len(results), 1)
-        self.assertFalse(results[0].success)
+        self.assertFalse(results[0].result.success)
         self.assertEqual(len(failing.requests), 1)
         self.assertEqual(len(following.requests), 0)
 
