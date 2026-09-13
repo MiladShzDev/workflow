@@ -89,6 +89,88 @@ class RequestStateResponseContractTests(unittest.TestCase):
         self.assertEqual(state["status"], "cancelled")
         self.assertEqual(state["response"], response)
 
+    def test_completed_status_requires_success_true(self):
+        manager = RequestStateManager()
+        request_id = "request-state-completed-status-mismatch"
+        self._create_running_request(manager, request_id)
+
+        response = {
+            "success": False,
+            "status": "completed",
+            "reason": "inconsistent response",
+        }
+
+        self.assertTrue(manager.set_response(request_id, response))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["response"]["reason"], "Invalid execution response")
+        self.assertEqual(state["response"]["response"], response)
+
+    def test_failed_status_requires_success_false(self):
+        manager = RequestStateManager()
+        request_id = "request-state-failed-status-mismatch"
+        self._create_running_request(manager, request_id)
+
+        response = {
+            "success": True,
+            "status": "failed",
+            "reason": "inconsistent response",
+        }
+
+        self.assertTrue(manager.set_response(request_id, response))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["response"]["reason"], "Invalid execution response")
+        self.assertEqual(state["response"]["response"], response)
+
+    def test_cancelled_status_requires_success_false(self):
+        manager = RequestStateManager()
+        request_id = "request-state-cancelled-status-mismatch"
+        self._create_running_request(manager, request_id)
+
+        response = {
+            "success": True,
+            "status": "cancelled",
+            "reason": "inconsistent response",
+        }
+
+        self.assertTrue(manager.set_response(request_id, response))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["response"]["reason"], "Invalid execution response")
+        self.assertEqual(state["response"]["response"], response)
+
+    def test_no_provider_available_maps_to_failed(self):
+        manager = RequestStateManager()
+        request_id = "request-state-no-provider"
+        self._create_running_request(manager, request_id)
+
+        response = {
+            "status": "no_provider_available",
+            "route": {"provider": None},
+        }
+
+        self.assertTrue(manager.set_response(request_id, response))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["response"], response)
+
+    def test_unknown_explicit_status_fails_closed(self):
+        manager = RequestStateManager()
+        request_id = "request-state-unknown-status"
+        self._create_running_request(manager, request_id)
+
+        response = {
+            "success": True,
+            "status": "running",
+        }
+
+        self.assertTrue(manager.set_response(request_id, response))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["response"]["reason"], "Invalid execution response")
+        self.assertEqual(state["response"]["response"], response)
+
     def test_request_store_cleans_temporary_file_when_replace_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
