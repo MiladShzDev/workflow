@@ -1,5 +1,6 @@
 import unittest
 import asyncio
+from unittest.mock import patch
 
 from agent.execution.provider_bridge import ProviderBridge
 from agent.router.provider_registry import init_registry
@@ -66,9 +67,38 @@ class MockManager:
         return self.providers.get(name)
 
 
+class FakeHttpResponse:
+
+    def __init__(self, status_code, payload):
+        self.status_code = status_code
+        self.payload = payload
+
+    def json(self):
+        return self.payload
+
+
+class FakeHttpClient:
+
+    response = FakeHttpResponse(
+        200,
+        {
+            "success": True,
+            "request_id": "request-cancel",
+            "status": "cancelled",
+        },
+    )
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, traceback):
+        return False
+
+    async def post(self, url, json):
+        return self.response
+
 
 class ProviderBridgeTests(unittest.TestCase):
-
 
 
     def test_rejects_invalid_provider_name(self):
@@ -141,6 +171,91 @@ class ProviderBridgeTests(unittest.TestCase):
         result = asyncio.run(
             bridge.cancel("   ")
         )
+
+        self.assertFalse(result)
+
+
+    def test_cancel_accepts_only_exact_terminal_contract(self):
+        bridge = ProviderBridge()
+
+        with patch(
+            "agent.execution.provider_bridge.httpx.AsyncClient",
+            return_value=FakeHttpClient(),
+        ) as client_factory:
+            result = asyncio.run(
+                bridge.cancel("request-cancel")
+            )
+
+        self.assertTrue(result)
+        client_factory.assert_called_once_with(
+            timeout=ProviderBridge.CANCEL_TIMEOUT_SECONDS,
+        )
+
+
+    def test_cancel_rejects_mismatched_request_identity(self):
+        bridge = ProviderBridge()
+        fake_client = FakeHttpClient()
+        fake_client.response = FakeHttpResponse(
+            200,
+            {
+                "success": True,
+                "request_id": "another-request",
+                "status": "cancelled",
+            },
+        )
+
+        with patch(
+            "agent.execution.provider_bridge.httpx.AsyncClient",
+            return_value=fake_client,
+        ):
+            result = asyncio.run(
+                bridge.cancel("request-cancel")
+            )
+
+        self.assertFalse(result)
+
+
+    def test_cancel_rejects_non_terminal_success_response(self):
+        bridge = ProviderBridge()
+        fake_client = FakeHttpClient()
+        fake_client.response = FakeHttpResponse(
+            200,
+            {
+                "success": True,
+                "request_id": "request-cancel",
+                "status": "running",
+            },
+        )
+
+        with patch(
+            "agent.execution.provider_bridge.httpx.AsyncClient",
+            return_value=fake_client,
+        ):
+            result = asyncio.run(
+                bridge.cancel("request-cancel")
+            )
+
+        self.assertFalse(result)
+
+
+    def test_cancel_rejects_non_object_response(self):
+        bridge = ProviderBridge()
+        fake_client = FakeHttpClient()
+        fake_client.response = FakeHttpResponse(
+            200,
+            [
+                "success",
+                True,
+            ],
+        )
+
+        with patch(
+            "agent.execution.provider_bridge.httpx.AsyncClient",
+            return_value=fake_client,
+        ):
+            result = asyncio.run(
+                bridge.cancel("request-cancel")
+            )
 
         self.assertFalse(result)
 
