@@ -9,5 +9,10 @@ Filesystem mutation، command execution و اجرای Action خارج از Local
 ## Result Requirements
 Provider result باید قابل parse و canonicalize باشد و failure/metadata/semantic intent را بدون اعتماد ضمنی منتقل کند.
 
+Application-level provider rejection نیز failure واقعی است و نباید به‌عنوان request پذیرفته‌شده تفسیر شود.
+
 ## Routing
 Provider selection باید policy-driven باشد و fan-out ناخواسته ایجاد نکند.
+
+## Desktop ProviderService Boundary
+`ProviderService.sendPromptAndWait()` باید پیش از استخراج `request_id` و آغاز polling، `success: true` را در پاسخ queue بررسی کند. پاسخ HTTP 200 با `success: false` باید fail-closed رد شود و نباید polling برای request rejected آغاز شود.
