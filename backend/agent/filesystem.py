@@ -33,13 +33,7 @@ class FileSystemManager:
 
     @staticmethod
     def _reject_symlink_components(path: Path, workspace: Path) -> None:
-        """Reject symlink components before any filesystem operation.
-
-        Validation uses lstat rather than resolve so an existing symlink cannot
-        silently become an accepted target inside the workspace. This is an
-        execution-boundary check and therefore runs immediately before each
-        filesystem operation that resolves a user-controlled path.
-        """
+        """Reject symlink components before any filesystem operation."""
         try:
             relative = path.relative_to(workspace)
         except ValueError:
@@ -54,13 +48,32 @@ class FileSystemManager:
             except OSError as exc:
                 raise ValueError("Unable to validate workspace path") from exc
 
+    def _prepare_parent(self, path: Path) -> None:
+        workspace = self._workspace_root()
+        try:
+            parent = path.parent.relative_to(workspace)
+        except ValueError:
+            raise ValueError("Path is outside workspace")
+
+        current = workspace
+        for component in parent.parts:
+            current = current / component
+            if current.exists():
+                if current.is_symlink():
+                    raise ValueError("Symlink paths are not allowed")
+                if not current.is_dir():
+                    raise NotADirectoryError(str(current))
+                continue
+            current.mkdir()
+
+        self._reject_symlink_components(path.parent, workspace)
+
     def scan(self, relative_path: str = "."):
         workspace = self._workspace_root()
         target = self._resolve_safe_path(relative_path)
 
         if not target.exists():
             raise FileNotFoundError("Directory not found")
-
         if not target.is_dir():
             raise NotADirectoryError("Path is not a directory")
 
@@ -71,9 +84,7 @@ class FileSystemManager:
         }
 
         for path in target.iterdir():
-            if path.name in ignored:
-                continue
-            if path.is_symlink():
+            if path.name in ignored or path.is_symlink():
                 continue
             relative = path.relative_to(workspace)
             entries.append({
@@ -150,7 +161,7 @@ class FileSystemManager:
         if path.exists() and path.is_dir():
             raise IsADirectoryError(relative_path)
 
-        path.parent.mkdir(parents=True, exist_ok=True)
+        self._prepare_parent(path)
         self._reject_symlink_components(path, self._workspace_root())
 
         flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
@@ -182,7 +193,7 @@ class FileSystemManager:
         if not source_path.exists():
             raise FileNotFoundError("Source file not found")
 
-        destination_path.parent.mkdir(parents=True, exist_ok=True)
+        self._prepare_parent(destination_path)
         self._reject_symlink_components(destination_path, self._workspace_root())
         source_path.rename(destination_path)
 
@@ -191,5 +202,7 @@ class FileSystemManager:
         if path.exists() and not path.is_dir():
             raise FileExistsError("Path exists and is not a directory")
 
-        path.mkdir(parents=True, exist_ok=True)
+        self._prepare_parent(path)
+        if not path.exists():
+            path.mkdir()
         self._reject_symlink_components(path, self._workspace_root())
