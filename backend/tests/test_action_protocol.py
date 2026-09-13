@@ -104,6 +104,30 @@ class ActionProtocolTests(unittest.TestCase):
         )
         self.assertEqual(len(actions), 2)
 
+    def test_strict_normalization_rejects_unexpected_parameters(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "Unexpected parameters at index 0: force",
+        ):
+            ActionProtocol.normalize_many_strict(
+                [
+                    {
+                        "action": "delete_file",
+                        "path": "safe.py",
+                        "force": True,
+                    }
+                ]
+            )
+
+    def test_strict_normalization_rejects_unknown_action(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "Unknown action at index 0: unknown_action",
+        ):
+            ActionProtocol.normalize_many_strict(
+                [{"action": "unknown_action", "path": "safe.py"}]
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
