@@ -31,11 +31,31 @@ hello world
         }
 
 
+class StatusExceptionProvider(MockProvider):
+
+    def status(self):
+        raise RuntimeError("status unavailable")
+
+
+class InvalidStatusProvider(MockProvider):
+
+    def status(self):
+        return None
+
+
+class MalformedConnectedStatusProvider(MockProvider):
+
+    def status(self):
+        return {
+            "connected": "true"
+        }
+
+
 class MockManager:
 
-    def __init__(self):
+    def __init__(self, provider=None):
         self.providers = {
-            "mock": MockProvider()
+            "mock": provider or MockProvider()
         }
 
 
@@ -102,6 +122,84 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertEqual(
             result["reason"],
             "Request ID must be a non-empty string",
+        )
+
+
+    def test_provider_status_exception_is_rejected(self):
+        init_registry(
+            MockManager(StatusExceptionProvider())
+        )
+
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute(
+                "mock",
+                "create file",
+                "request-status-exception",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["request_id"],
+            "request-status-exception",
+        )
+        self.assertEqual(
+            result["reason"],
+            "Provider status check failed: status unavailable",
+        )
+
+
+    def test_invalid_provider_status_is_rejected(self):
+        init_registry(
+            MockManager(InvalidStatusProvider())
+        )
+
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute(
+                "mock",
+                "create file",
+                "request-invalid-status",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["request_id"],
+            "request-invalid-status",
+        )
+        self.assertEqual(
+            result["reason"],
+            "Invalid provider status",
+        )
+
+
+    def test_non_boolean_connected_status_is_rejected(self):
+        init_registry(
+            MockManager(MalformedConnectedStatusProvider())
+        )
+
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute(
+                "mock",
+                "create file",
+                "request-malformed-status",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["request_id"],
+            "request-malformed-status",
+        )
+        self.assertEqual(
+            result["reason"],
+            "Provider not connected",
         )
 
 
