@@ -34,6 +34,7 @@ class RequestStore:
                 os.fsync(handle.fileno())
 
             os.replace(temporary, path)
+            self._sync_directory()
             temporary = None
         finally:
             if temporary is not None:
@@ -59,3 +60,10 @@ class RequestStore:
         if safe_id != request_id or not safe_id:
             raise ValueError("Invalid request id")
         return self.base_path / f"{safe_id}.json"
+
+    def _sync_directory(self) -> None:
+        directory_fd = os.open(self.base_path, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
