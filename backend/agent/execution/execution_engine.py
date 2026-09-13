@@ -115,7 +115,6 @@ class ExecutionEngine:
     def _is_valid_provider_result(result, provider: str, request_id: str) -> bool:
         if not isinstance(result, dict):
             return False
-
         returned_provider = result.get("provider")
         returned_request_id = result.get("request_id")
         return (
@@ -176,11 +175,13 @@ class ExecutionEngine:
         return actions, structured_intent
 
     @staticmethod
-    def _is_valid_action_result(result) -> bool:
+    def _is_valid_action_result(result, request_id: str) -> bool:
         return (
             isinstance(result, ActionExecutionResult)
             and isinstance(result.request, ActionRequest)
             and isinstance(result.result, ActionResult)
+            and isinstance(result.request_id, str)
+            and result.request_id == request_id
             and isinstance(result.result.success, bool)
             and isinstance(result.result.message, str)
             and isinstance(result.result.data, dict)
@@ -205,7 +206,7 @@ class ExecutionEngine:
             return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
 
         try:
-            action_results_raw = self.orchestrator.execute(actions)
+            action_results_raw = self.orchestrator.execute(actions, request_id=request_id)
         except Exception as exc:
             execution = {
                 "success": False,
@@ -233,10 +234,10 @@ class ExecutionEngine:
                 execution_result, failure_message, "Invalid orchestrator result count",
             )
 
-        if any(not self._is_valid_action_result(result) for result in action_results_raw):
+        if any(not self._is_valid_action_result(result, request_id) for result in action_results_raw):
             return await self._action_results_contract_failure(
                 project_id, task, request_id, provider, route, task_index, context,
-                execution_result, failure_message, "Invalid orchestrator action result",
+                execution_result, failure_message, "Invalid orchestrator action result or request identity",
             )
 
         action_results = []
