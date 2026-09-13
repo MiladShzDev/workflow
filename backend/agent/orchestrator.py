@@ -18,7 +18,7 @@ class Orchestrator:
         actions: list[ActionRequest],
     ) -> list[ActionResult]:
 
-        planned_actions = self._planner.plan(
+        planned_actions = self._planner.plan_strict(
             actions
         )
 
