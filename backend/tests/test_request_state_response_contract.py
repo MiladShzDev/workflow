@@ -1,6 +1,10 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
 
 
 class RequestStateResponseContractTests(unittest.TestCase):
@@ -84,6 +88,20 @@ class RequestStateResponseContractTests(unittest.TestCase):
         state = manager.get(request_id)
         self.assertEqual(state["status"], "cancelled")
         self.assertEqual(state["response"], response)
+
+    def test_request_store_cleans_temporary_file_when_replace_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            state = {"request_id": "store-cleanup", "status": "created"}
+
+            with patch(
+                "agent.storage.request_store.os.replace",
+                side_effect=OSError("replace failed"),
+            ):
+                with self.assertRaises(OSError):
+                    store.save("store-cleanup", state)
+
+            self.assertEqual(list(Path(directory).glob("*.tmp")), [])
 
 
 if __name__ == "__main__":
