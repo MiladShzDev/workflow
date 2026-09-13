@@ -191,10 +191,10 @@ class ExecutionEngine:
                 execution_result, failure_message, "Invalid orchestrator result collection",
             )
 
-        if len(action_results_raw) != len(actions):
+        if not action_results_raw or len(action_results_raw) > len(actions):
             return await self._action_results_contract_failure(
                 project_id, task, request_id, provider, route, task_index, context,
-                execution_result, failure_message, "Orchestrator result count mismatch",
+                execution_result, failure_message, "Invalid orchestrator result count",
             )
 
         if any(not self._is_valid_action_result(result) for result in action_results_raw):
