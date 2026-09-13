@@ -21,4 +21,27 @@
 Failure payload اکنون `reason`، `metadata`، `raw` و `semantic` را نیز به‌صورت JSON-safe حفظ می‌کند.
 
 ## Validation
-Validation باید شامل regression تست dedicated، compile و `git diff --check` باشد.
+Validation واقعی با دستور زیر انجام شد:
+
+```bash
+python -m unittest \
+  tests/test_execution_engine_provider_failure_lifecycle.py \
+  tests/test_execution_engine_multi_provider.py \
+  tests/test_execution_engine_action_results_contract.py
+
+python -m py_compile \
+  agent/execution/execution_engine.py
+
+git diff --check
+```
+
+Evidence:
+
+```text
+Ran 15 tests in 0.013s
+OK
+```
+
+`py_compile` و `git diff --check` نیز بدون خطا اجرا شدند.
+
+بنابراین این milestone **validated** است.
