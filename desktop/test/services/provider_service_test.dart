@@ -115,6 +115,35 @@ void main() {
     );
   });
 
+  test('sendPromptAndWait rejects application-level prompt failure before polling', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((request) async {
+        requests++;
+        if (request.url.path.endsWith('/send')) {
+          return http.Response(
+            '{"success":false,"request_id":"request-1","status":"failed","reason":"Request could not be queued"}',
+            200,
+          );
+        }
+        return http.Response(
+          '{"success":true,"request":{"id":"request-1","status":"completed"}}',
+          200,
+        );
+      }),
+    );
+
+    expect(
+      ProviderService.sendPromptAndWait(
+        'chatgpt_web',
+        'hello',
+        timeout: const Duration(seconds: 1),
+      ),
+      throwsA(isA<Exception>()),
+    );
+    expect(requests, 1);
+  });
+
   test('waitForCompletion rejects blank request id before HTTP', () async {
     var requests = 0;
     ProviderService.setHttpClient(
