@@ -2,6 +2,34 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — RequestState Response-State Fail-Closed Hardening — Final Validation
+
+Validation target:
+
+سخت‌گیری در `RequestState.set_response()` تا responseهای malformed یا بدون state/success معتبر، به‌عنوان `completed` تفسیر نشوند و lifecycle در این حالت fail closed شود.
+
+Implementation commit:
+- `99928301b07b1143c9c39193fdf5e570eedcd697` — harden response-to-state mapping in RequestState and preserve explicit `cancelled` terminal state.
+
+Test implementation commit:
+- `2a8f48358704c5b122f29119e943b801b538e62b` — add regression coverage for malformed/non-dict responses, explicit failure, and explicit cancellation.
+
+Validated behavior:
+- `status: completed` maps to `completed`.
+- `status: failed` and `status: no_provider_available` map to `failed`.
+- `status: cancelled` maps to `cancelled`.
+- Boolean `success` responses map to `completed`/`failed`.
+- Malformed dict responses and non-dict responses fail closed with `success: false`, `status: failed`, and reason `Invalid execution response`.
+- The normalized response is stored before the lifecycle status is updated.
+- No Provider API endpoint, Task API contract, or execution protocol was changed.
+
+Backend validation performed locally:
+- `python -m unittest tests/test_request_state_response_contract.py tests/test_request_worker.py` — **12/12 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **197/197 tests passed**
+- No test failures or errors were reported.
+
+Status: **PASS**
+
 ## Phase 10 — ProviderHealth Timezone-Aware UTC Hardening — Final Validation
 
 Validation target:
