@@ -134,6 +134,44 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_provider["bad"]["reason"], "Invalid provider result")
         self.assertEqual(by_provider["bad"]["actions"], [])
 
+    async def test_provider_identity_mismatch_is_isolated(self):
+        bridge = FakeBridge()
+
+        async def execute(provider, prompt, request_id):
+            bridge.calls.append((provider, prompt, request_id))
+            if provider == "bad":
+                return {
+                    "success": True,
+                    "provider": "other-provider",
+                    "result": "should not be accepted",
+                    "actions": [],
+                }
+            return {
+                "success": True,
+                "provider": provider,
+                "result": f"response:{provider}",
+                "actions": [],
+            }
+
+        bridge.execute = execute
+        executor = MultiProviderExecutor(bridge, max_concurrency=2)
+
+        result = await executor.execute(
+            ["good", "bad"],
+            "prompt",
+            "request-provider-identity",
+        )
+
+        self.assertTrue(result["success"])
+        by_provider = {
+            item["provider"]: item
+            for item in result["results"]
+        }
+        self.assertTrue(by_provider["good"]["success"])
+        self.assertFalse(by_provider["bad"]["success"])
+        self.assertEqual(by_provider["bad"]["reason"], "Provider identity mismatch")
+        self.assertEqual(by_provider["bad"]["actions"], [])
+
     async def test_empty_provider_list_fails_closed(self):
         bridge = FakeBridge()
         executor = MultiProviderExecutor(bridge)
