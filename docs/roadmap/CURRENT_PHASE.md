@@ -1,6 +1,6 @@
 # Current Phase
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** ProviderService application-level rejection hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing and polling lifecycle hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
+**Status:** ProviderService application-level rejection hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, Task History Viewer Contract Coverage, and TaskExecutionViewer lifecycle hardening remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -85,6 +85,31 @@ Validation evidence:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
+### ProviderService Request Identity Hardening
+**Status:** Complete and validated
+
+Implemented:
+- `ProviderService.getRequestStatus(requestId)` now requires the returned `request.id` to be a `String`.
+- The returned request ID must exactly equal the requested `requestId`.
+- Identity mismatch fails closed instead of allowing another request's status into the polling lifecycle.
+- Provider contract documentation explicitly records this Desktop identity boundary.
+- No backend Provider API endpoint or lifecycle state changed.
+
+Implementation commit:
+- `acd95f64f6c8a432354dbd61882eb2e5cdf48cd1`
+
+Test commit:
+- `47c3c2be455ea56992a084dcac756eacbea56a49`
+
+Contract commit:
+- `f781d47570cea8bfcc2fb9a7b2ac091c5eaba630`
+
+Validation evidence:
+- `flutter test test/services/provider_service_test.dart` — **15/15 passed**
+- `flutter test` — **85/85 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
 ### AIWebViewManager Provider Lifecycle Hardening
 **Status:** Complete and validated
 
@@ -162,6 +187,30 @@ Validation evidence from local Desktop execution:
 - `flutter test test/services/task_service_test.dart` — **13/13 passed**
 - `flutter test test/services/task_service_identity_contract_test.dart` — **2/2 passed**
 - `flutter test` — **77/77 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+### TaskService Request Identity / History Hardening
+**Status:** Complete and validated
+
+Implemented:
+- `TaskService.getTaskHistory()` now requires every history task entry to contain a non-empty `String` `id`.
+- Missing, blank, numeric, or otherwise non-string task IDs cause the history response to fail closed.
+- Task History UI coverage was aligned with this strengthened contract so malformed history is rejected before an invalid task can enter the detail-navigation path.
+- No backend Task API endpoint or lifecycle state changed.
+
+Implementation commit:
+- `5c89bb04237ebd119e5e4c32c4068dceb5da7bf1`
+
+Test commits:
+- `835da25e162e82523f76e372494943d946f9e7dc7`
+- `5d472f722f0abecace45e45837649d7ce33437c5`
+
+Validation evidence:
+- `flutter test test/services/task_service_identity_contract_test.dart` — **6/6 passed**
+- `flutter test test/services/task_service_test.dart` — **13/13 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
+- `flutter test test/services/bridge_server_test.dart` — **10/10 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed** (no output)
 
@@ -297,6 +346,28 @@ Validation evidence:
 - `flutter analyze` — **passed**
 - `git diff --check` — **passed**
 
+### TaskExecutionViewer Lifecycle Hardening
+**Status:** Complete and validated
+
+Concrete gap:
+- `TaskExecutionViewer` initialized `selectedExecution` only in `initState()`. Reusing the same widget State while the parent supplied a different task/execution could leave the viewer displaying the previous selection.
+
+Implemented:
+- Added `didUpdateWidget()` to synchronize `selectedExecution` with the effective incoming task/execution when the selected object changes.
+- No backend API, Task lifecycle, Provider protocol, or Workspace contract changed.
+
+Implementation commit:
+- `16302a6b2065c25ef27e809fd4c8406d18485caa`
+
+Test commit:
+- `3cbb60aa54386940947fa1642dc1673a220c52`
+
+Validation evidence:
+- `flutter test test/screens/task_execution_viewer_lifecycle_test.dart` — **1/1 passed**
+- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
 ### Task History Viewer Contract Coverage
 **Status:** Complete and validated
 
@@ -324,6 +395,7 @@ Validation evidence:
 - Task history parsing must fail closed on malformed task lists, task entries, and pagination metadata.
 - Task request identity must remain type-safe and must not be widened through implicit string coercion.
 - ProviderService must reject application-level prompt failures before attempting request polling.
+- TaskExecutionViewer must synchronize its selected execution when its parent supplies a new task/execution while reusing the existing widget State.
 
 ### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
