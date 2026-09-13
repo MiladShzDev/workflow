@@ -1,3 +1,4 @@
+from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any
 
@@ -37,8 +38,8 @@ class RequestStateManager:
             "created_at": now,
             "updated_at": now,
         }
-        self.requests[request_id] = state
         self.store.save(request_id, state)
+        self.requests[request_id] = state
         request_metrics.request_created(request_id)
 
     def update_status(self, request_id: str, status: str) -> bool:
@@ -53,9 +54,11 @@ class RequestStateManager:
         if status not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
             return False
 
-        state["status"] = status
-        state["updated_at"] = self._now()
-        self.store.save(request_id, state)
+        updated_state = deepcopy(state)
+        updated_state["status"] = status
+        updated_state["updated_at"] = self._now()
+        self.store.save(request_id, updated_state)
+        self.requests[request_id] = updated_state
         request_metrics.status_changed(request_id, current, status)
         return True
 
@@ -77,36 +80,72 @@ class RequestStateManager:
             elif isinstance(success, bool):
                 target_status = "completed" if success else "failed"
             else:
-                state["response"] = {
+                updated_state = deepcopy(state)
+                updated_state["response"] = {
                     "success": False,
                     "status": "failed",
                     "reason": "Invalid execution response",
                     "response": response,
                 }
-                return self.update_status(request_id, "failed")
+                self.store.save(request_id, updated_state)
+                self.requests[request_id] = updated_state
+                request_metrics.status_changed(
+                    request_id,
+                    state["status"],
+                    "failed",
+                )
+                return True
         else:
-            state["response"] = {
+            updated_state = deepcopy(state)
+            updated_state["response"] = {
                 "success": False,
                 "status": "failed",
                 "reason": "Invalid execution response",
                 "response": response,
             }
-            return self.update_status(request_id, "failed")
+            self.store.save(request_id, updated_state)
+            self.requests[request_id] = updated_state
+            request_metrics.status_changed(
+                request_id,
+                state["status"],
+                "failed",
+            )
+            return True
 
-        state["response"] = response
-        return self.update_status(request_id, target_status)
+        updated_state = deepcopy(state)
+        updated_state["response"] = response
+        updated_state["status"] = target_status
+        updated_state["updated_at"] = self._now()
+        self.store.save(request_id, updated_state)
+        self.requests[request_id] = updated_state
+        request_metrics.status_changed(
+            request_id,
+            state["status"],
+            target_status,
+        )
+        return True
 
     def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
         state = self.requests.get(request_id)
         if state is None or state["status"] in self.TERMINAL_STATUSES:
             return False
 
-        state["response"] = {
+        updated_state = deepcopy(state)
+        updated_state["response"] = {
             "success": False,
             "status": "cancelled",
             "reason": reason,
         }
-        return self.update_status(request_id, "cancelled")
+        updated_state["status"] = "cancelled"
+        updated_state["updated_at"] = self._now()
+        self.store.save(request_id, updated_state)
+        self.requests[request_id] = updated_state
+        request_metrics.status_changed(
+            request_id,
+            state["status"],
+            "cancelled",
+        )
+        return True
 
     def get(self, request_id: str):
         return self.requests.get(request_id)
