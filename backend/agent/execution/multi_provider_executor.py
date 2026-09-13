@@ -115,10 +115,17 @@ class MultiProviderExecutor:
                         "actions": [],
                     }
 
-                normalized = dict(result)
-                normalized["provider"] = provider
-                normalized["request_id"] = request_id
-                return normalized
+                if result["request_id"] != request_id:
+                    return {
+                        "success": False,
+                        "provider": provider,
+                        "request_id": request_id,
+                        "reason": "Request identity mismatch",
+                        "result": "",
+                        "actions": [],
+                    }
+
+                return dict(result)
 
         tasks = [
             asyncio.create_task(run_provider(provider))
@@ -160,6 +167,7 @@ class MultiProviderExecutor:
             return False
 
         provider = result.get("provider")
+        request_id = result.get("request_id")
         success = result.get("success")
         response = result.get("result")
         actions = result.get("actions")
@@ -167,6 +175,8 @@ class MultiProviderExecutor:
         return (
             isinstance(provider, str)
             and bool(provider.strip())
+            and isinstance(request_id, str)
+            and bool(request_id.strip())
             and isinstance(success, bool)
             and isinstance(response, str)
             and isinstance(actions, list)
