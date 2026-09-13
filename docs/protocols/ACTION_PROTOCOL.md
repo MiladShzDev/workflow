@@ -17,6 +17,7 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - `ActionPlanner.plan()` برای compatibility می‌تواند malformed entries را فیلتر کند، اما این رفتار برای execution boundary کافی نیست.
 - `Orchestrator` باید برای اجرای واقعی از strict planning استفاده کند تا malformed action ورودی silently حذف نشود.
 - `Orchestrator.execute()` باید هر `ActionResult` را همراه با همان `ActionRequest` که واقعاً اجرا شده برگرداند؛ ترتیب planner ممکن است با ترتیب ورودی متفاوت باشد و caller نباید result را با index ورودی correlate کند.
+- `Orchestrator.execute()` می‌تواند `request_id` معتبر دریافت کند و باید همان identity را روی هر `ActionExecutionResult` runtime حفظ کند؛ این فیلد برای correlation در ExecutionEngine است و نباید با identity دیگری جایگزین شود.
 - خروجی `Orchestrator.execute()` یک runtime boundary است؛ ExecutionEngine باید collection، `ActionExecutionResult`، request identity و nested `ActionResult` را قبل از per-action processing و event publication validate کند.
 - Orchestrator می‌تواند طبق fail-fast semantics پس از اولین Action failure، collection کوتاه‌تر از ورودی برگرداند؛ این collection معتبر است و failure resultهای برگشتی باید حفظ و گزارش شوند.
 - collection خالی برای ورودی non-empty یا collection بزرگ‌تر از تعداد Actionها malformed است و باید fail-closed شود.
