@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
 
 ### Phase 7 Final Status
 
@@ -93,9 +93,40 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
+**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### ProviderBridge Status Contract Hardening
+
+**Status:** Complete and validated
+
+Concrete repository gap:
+- `ProviderBridge.execute()` previously called `provider.status().get("connected", False)` outside the protected execution boundary.
+- A provider status exception could escape as an uncontrolled exception.
+- A non-dict status payload could fail on `.get()`.
+- Non-boolean truthy values such as `"true"` could be accepted as connected.
+
+Implemented:
+- `provider.status()` exceptions now fail closed with reason `Provider status check failed: ...`.
+- Non-dict status payloads fail closed with reason `Invalid provider status`.
+- `connected` must be the exact boolean `True`; otherwise the result is `Provider not connected`.
+- All status-boundary failures preserve `provider` and `request_id` and publish `provider_error`.
+
+Implementation commit:
+- `271d10df294b927bc7e34786db58d8a743592528`
+
+Test commit:
+- `51ab7c3be84d9458df6ca1a0c92e63ab23c3926e`
+
+Validation evidence from local Backend execution on 2026-09-12:
+- Focused ProviderBridge + ExecutionEngine + MultiProviderExecutor regression suite — **41/41 passed**.
+- `python -m py_compile agent/execution/provider_bridge.py agent/execution/multi_provider_executor.py agent/execution/execution_engine.py` — **passed**.
+- `git diff --check` — **passed** (no output).
+
+Validation history:
+- `docs/history/PHASE10_PROVIDER_BRIDGE_STATUS_CONTRACT_HARDENING.md`
+- Documentation validation commit: `14a68081c5bd8185298c32702934a4dcb55d62f8`
 
 ### ProviderService Application-Level Rejection Hardening
 
@@ -240,4 +271,4 @@ Validation evidence:
 - `git diff --check` — **passed** (no output).
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
+Continue evidence-backed Phase 10 inspection from the current repository state. The ProviderBridge status contract is now validated; select the next concrete gap from repository code/contracts/tests rather than inventing a Slice 10.3.
