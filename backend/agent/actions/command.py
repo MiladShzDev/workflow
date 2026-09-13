@@ -20,41 +20,27 @@ class CommandAction(Action):
         self._command_executor = command_executor
         self._workspace_manager = workspace_manager
 
-
-    def execute(
-        self,
-        request: ActionRequest,
-    ) -> ActionResult:
-
+    def execute(self, request: ActionRequest) -> ActionResult:
         command = request.parameters.get("command")
-
         if not command:
-            return ActionResult(
-                success=False,
-                message="Command is required",
-            )
+            return ActionResult(success=False, message="Command is required")
 
+        workspace = self._workspace_manager.get_workspace()
+        if workspace is None:
+            return ActionResult(success=False, message="Workspace is not configured")
 
         cwd = request.parameters.get("cwd")
-
         if cwd is None:
-            workspace = self._workspace_manager.get_workspace()
+            cwd = str(workspace)
 
-            if workspace is not None:
-                cwd = str(workspace)
-
-
-        timeout = request.parameters.get(
-            "timeout",
-            30,
-        )
-
+        timeout = request.parameters.get("timeout", 30)
 
         try:
             result = self._command_executor.execute(
                 command=command,
                 cwd=cwd,
                 timeout=timeout,
+                workspace=workspace,
             )
 
             return ActionResult(
@@ -68,10 +54,5 @@ class CommandAction(Action):
                     "return_code": result["return_code"],
                 },
             )
-
-
         except Exception as exc:
-            return ActionResult(
-                success=False,
-                message=str(exc),
-            )
+            return ActionResult(success=False, message=str(exc))
