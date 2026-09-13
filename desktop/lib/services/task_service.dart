@@ -83,9 +83,10 @@ class TaskService {
         return queued;
       }
 
-      final requestId = queued['id']?.toString();
-      if (requestId == null || requestId.isEmpty) {
-        debugPrint('TASK ERROR: Accepted task has no request id');
+      final requestId = queued['id'];
+
+      if (requestId is! String || requestId.trim().isEmpty) {
+        debugPrint('TASK ERROR: Accepted task has no valid request id');
         return queued;
       }
 
