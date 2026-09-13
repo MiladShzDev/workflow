@@ -1,6 +1,6 @@
 # Current Phase
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** ProviderService application-level rejection hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, Task History Viewer Contract Coverage, and TaskExecutionViewer lifecycle hardening remain complete and validated
+**Status:** ProviderService application-level rejection hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, Task History Viewer Contract Coverage, TaskExecutionViewer lifecycle hardening, and DecisionAggregator malformed provider result hardening remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -13,6 +13,32 @@ Validation evidence:
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving existing request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### DecisionAggregator Malformed Provider Result Hardening
+**Status:** Complete and validated
+
+Repository inspection identified a concrete backend aggregation gap: `DecisionAggregator` validated only that `execution["results"]` was a list. Malformed provider result entries could otherwise reach candidate aggregation with invalid provider identity, non-string result content, or non-list actions.
+
+Implemented:
+- Every provider result entry is validated before successful/failed classification.
+- `provider` must be a non-empty string.
+- `result` must be a string.
+- `actions` must be a list.
+- Malformed result entries fail closed with `Invalid provider result entry`.
+- Candidate construction consumes validated fields directly.
+- Canonical text normalization now operates on validated strings.
+- No Workspace, ActionExecutor, Provider API, or execution boundary contract was changed.
+
+Implementation commit:
+- `9ee85482cb113e5121a7cacb8e5e8523bc55af82`
+
+Test commit:
+- `00c3da5641a69628951eead45304bfc12ed53440`
+
+Validation evidence:
+- `python -m unittest tests/test_decision_aggregator.py tests/test_multi_provider_executor.py tests/test_execution_engine_multi_provider.py` — **21/21 passed**
+- `python -m py_compile agent/core/decision_aggregator.py agent/execution/multi_provider_executor.py agent/execution/execution_engine.py` — **passed**
+- `git diff --check` — **passed**
 
 ### ProviderService Application-Level Rejection Hardening
 **Status:** Complete and validated
@@ -360,7 +386,7 @@ Implementation commit:
 - `16302a6b2065c25ef27e809fd4c8406d18485caa`
 
 Test commit:
-- `3cbb60aa54386940947fa1642dc1673a220c52`
+- `3cbb60aa54386940947fa164ef2dc1673a220c52`
 
 Validation evidence:
 - `flutter test test/screens/task_execution_viewer_lifecycle_test.dart` — **1/1 passed**
