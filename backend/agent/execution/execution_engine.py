@@ -62,12 +62,48 @@ class ExecutionEngine:
         await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task})
         bridge_result = await self.bridge.execute(provider, task, request_id)
 
-        if not bridge_result.get("success", False):
+        if not self._is_valid_provider_result(bridge_result, provider):
+            failure = {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": self._provider_result_failure_reason(bridge_result, provider),
+                "result": "",
+                "actions": [],
+            }
+            context.update_task(task_index, "failed", "provider result validation failed", failure, [])
+            await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": failure})
+            return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": failure, "context": context.get_context()}
+
+        if bridge_result["success"] is not True:
             context.update_task(task_index, "failed", "provider execution failed", bridge_result, [])
             return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": bridge_result, "context": context.get_context()}
 
-        provider_actions = ActionProtocol.normalize_many(bridge_result.get("actions", []))
-        return await self._execute_actions(project_id, task, request_id, provider, route, provider_actions, task_index, context, {"result": bridge_result.get("result", ""), "metadata": bridge_result.get("metadata", {}), "raw": bridge_result.get("raw"), "semantic": bridge_result.get("semantic")}, "response_action_executed", None, "provider execution completed", "provider action execution failed")
+        provider_actions = ActionProtocol.normalize_many(bridge_result["actions"])
+        return await self._execute_actions(project_id, task, request_id, provider, route, provider_actions, task_index, context, {"result": bridge_result["result"], "metadata": bridge_result.get("metadata", {}), "raw": bridge_result.get("raw"), "semantic": bridge_result.get("semantic")}, "response_action_executed", None, "provider execution completed", "provider action execution failed")
+
+    @staticmethod
+    def _is_valid_provider_result(result, provider: str) -> bool:
+        if not isinstance(result, dict):
+            return False
+
+        returned_provider = result.get("provider")
+        return (
+            isinstance(returned_provider, str)
+            and returned_provider.strip() == provider
+            and isinstance(result.get("success"), bool)
+            and isinstance(result.get("result"), str)
+            and isinstance(result.get("actions"), list)
+        )
+
+    @classmethod
+    def _provider_result_failure_reason(cls, result, provider: str) -> str:
+        if not isinstance(result, dict):
+            return "Invalid provider result"
+        returned_provider = result.get("provider")
+        if not isinstance(returned_provider, str) or returned_provider.strip() != provider:
+            return "Provider identity mismatch"
+        return "Invalid provider result"
 
     async def _execute_multi_provider(self, project_id: str, capability: str, task: str, request_id: str, provider_names: list[str], task_index: int, context) -> dict:
         unique_providers = list(dict.fromkeys(provider_names))
