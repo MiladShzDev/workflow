@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
 
 ### Phase 7 Final Status
 
@@ -93,9 +93,35 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
+**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### RequestState Response-State Fail-Closed Hardening
+
+**Status:** Complete and validated
+
+Concrete repository gap:
+- `RequestState.set_response()` previously had a fallback that treated malformed or unrecognized responses as `completed`.
+- This could convert malformed execution output into a false terminal success state.
+
+Implemented:
+- Explicit `completed`, `failed`, `no_provider_available`, and `cancelled` statuses now map to their corresponding lifecycle states.
+- Boolean `success` maps to `completed`/`failed`.
+- Malformed dicts and non-dict responses fail closed as `success: false`, `status: failed`, with reason `Invalid execution response`.
+- Normalized response is stored before lifecycle status update.
+
+Implementation commit:
+- `99928301b07b1143c9c39193fdf5e570eedcd697`
+
+Test commit:
+- `2a8f48358704c5b122f29119e943b801b538e62b`
+
+Validation evidence from local Backend execution:
+- `python -m unittest tests/test_request_state_response_contract.py tests/test_request_worker.py` — **12/12 passed**.
+- `python -m unittest discover -s tests -p 'test_*.py'` — **197/197 passed**.
+
+No Provider API, Task API, or execution protocol changed.
 
 ### ProviderBridge Status Contract Hardening
 
@@ -271,4 +297,4 @@ Validation evidence:
 - `git diff --check` — **passed** (no output).
 
 ### Current Next Action
-Continue evidence-backed Phase 10 inspection from the current repository state. The ProviderBridge status contract is now validated; select the next concrete gap from repository code/contracts/tests rather than inventing a Slice 10.3.
+Continue evidence-backed Phase 10 inspection from the current repository state. The ProviderBridge status contract and RequestState response-state contract are now validated; select the next concrete gap from repository code/contracts/tests rather than inventing a Slice 10.3.
