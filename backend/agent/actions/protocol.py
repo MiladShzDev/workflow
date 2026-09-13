@@ -33,6 +33,19 @@ class ActionProtocol:
         "git": "git",
     }
 
+    _ALLOWED_PARAMETERS = {
+        "create_file": frozenset({"path", "content"}),
+        "write_file": frozenset({"path", "content"}),
+        "read_file": frozenset({"path"}),
+        "delete_file": frozenset({"path"}),
+        "move_file": frozenset({"source", "destination"}),
+        "create_directory": frozenset({"path"}),
+        "list_files": frozenset({"path"}),
+        "search_files": frozenset({"query", "path"}),
+        "command": frozenset({"command", "cwd", "timeout"}),
+        "git": frozenset({"operation"}),
+    }
+
     @classmethod
     def normalize(
         cls,
@@ -76,11 +89,7 @@ class ActionProtocol:
         cls,
         values: Any,
     ) -> list[ActionRequest]:
-        """Normalize executable actions and fail closed on malformed or duplicate input.
-
-        Unlike the legacy normalization path, strict normalization never silently
-        changes the action set by deduplicating provider output.
-        """
+        """Normalize executable actions and fail closed on malformed input."""
         if not isinstance(values, list):
             raise ValueError("Actions must be a list")
 
@@ -91,6 +100,19 @@ class ActionProtocol:
             action = cls.normalize(value)
             if action is None:
                 raise ValueError(f"Invalid action at index {index}")
+
+            allowed = cls._ALLOWED_PARAMETERS.get(action.name)
+            if allowed is None:
+                raise ValueError(
+                    f"Unknown action at index {index}: {action.name}"
+                )
+
+            unexpected = set(action.parameters) - allowed
+            if unexpected:
+                names = ", ".join(sorted(str(name) for name in unexpected))
+                raise ValueError(
+                    f"Unexpected parameters at index {index}: {names}"
+                )
 
             key = (
                 action.name,
