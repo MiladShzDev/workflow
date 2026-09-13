@@ -18,6 +18,8 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - Orchestrator می‌تواند طبق fail-fast semantics پس از اولین Action failure، collection کوتاه‌تر از ورودی برگرداند؛ این collection معتبر است و failure resultهای برگشتی باید حفظ و گزارش شوند.
 - collection خالی برای ورودی non-empty یا collection بزرگ‌تر از تعداد Actionها malformed است و باید fail-closed شود.
 - exception یا malformed output از Orchestrator نباید باعث false success شود و باید task را fail-closed به `failed` ببرد.
+- single-provider actions نیز باید با `normalize_many_strict()` وارد Orchestrator شوند؛ malformed action entry نباید با `normalize_many()` silently drop شود.
+- اگر هر action در Bridge payload قابل canonicalization نباشد، کل provider execution قبل از Orchestrator fail-closed می‌شود.
 
 ## Security
 Action payload untrusted است؛ arguments و paths باید policy و Workspace boundary را پاس کنند.
