@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
+from agent.actions.models import ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.execution.execution_engine import ExecutionEngine
 from agent.orchestrator import Orchestrator
@@ -45,15 +46,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         orchestrator = Orchestrator.__new__(Orchestrator)
         orchestrator.execute = unittest.mock.Mock(
             side_effect=lambda actions: [
-                type(
-                    "ActionResult",
-                    (),
-                    {
-                        "success": True,
-                        "message": "ok",
-                        "data": {},
-                    },
-                )()
+                ActionResult(success=True, message="ok", data={})
                 for _ in actions
             ]
         )
@@ -228,15 +221,11 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
 
         engine.orchestrator.execute = unittest.mock.Mock(
             return_value=[
-                type(
-                    "ActionResult",
-                    (),
-                    {
-                        "success": False,
-                        "message": "Action not registered",
-                        "data": {},
-                    },
-                )()
+                ActionResult(
+                    success=False,
+                    message="Action not registered",
+                    data={},
+                )
             ]
         )
 
