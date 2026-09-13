@@ -260,6 +260,64 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         engine.orchestrator.execute.assert_called_once()
         self.assertEqual(context.tasks[0]["status"], "failed")
 
+    async def test_single_provider_invalid_success_type_is_rejected_before_actions(self):
+        engine, context = self._engine()
+        bridge_result = {
+            "success": "true",
+            "provider": "provider_a",
+            "request_id": "single-001",
+            "result": "candidate",
+            "actions": [
+                {"name": "create_file", "parameters": {"path": "blocked.txt"}}
+            ],
+        }
+
+        with patch.object(
+            engine.bridge,
+            "execute",
+            new=AsyncMock(return_value=bridge_result),
+        ):
+            result = await engine.execute(
+                project_id="project",
+                capability="coding",
+                task="create blocked.txt",
+                request_id="single-001",
+                provider_name="provider_a",
+            )
+
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["execution"]["reason"], "Invalid provider result")
+        engine.orchestrator.execute.assert_not_called()
+        self.assertEqual(context.tasks[0]["status"], "failed")
+
+    async def test_single_provider_identity_mismatch_is_rejected_before_actions(self):
+        engine, context = self._engine()
+        bridge_result = {
+            "success": True,
+            "provider": "other-provider",
+            "request_id": "single-002",
+            "result": "candidate",
+            "actions": [],
+        }
+
+        with patch.object(
+            engine.bridge,
+            "execute",
+            new=AsyncMock(return_value=bridge_result),
+        ):
+            result = await engine.execute(
+                project_id="project",
+                capability="research",
+                task="explain result",
+                request_id="single-002",
+                provider_name="provider_a",
+            )
+
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["execution"]["reason"], "Provider identity mismatch")
+        engine.orchestrator.execute.assert_not_called()
+        self.assertEqual(context.tasks[0]["status"], "failed")
+
 
 if __name__ == "__main__":
     unittest.main()
