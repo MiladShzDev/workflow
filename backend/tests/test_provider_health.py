@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from agent.router.provider_health import ProviderHealth
 
@@ -29,7 +29,7 @@ class ProviderHealthTests(unittest.TestCase):
         health = ProviderHealth()
 
         health._limits["chatgpt_web"] = (
-            datetime.utcnow()
+            datetime.now(timezone.utc)
             - timedelta(seconds=1)
         )
 
