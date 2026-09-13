@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
 
 ### Phase 7 Final Status
 
@@ -93,9 +93,43 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
+**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### RequestStore Atomic Persistence & Directory Durability Hardening
+
+**Status:** Complete and validated
+
+Concrete repository gap:
+- `RequestStore.save()` previously used a fixed `.tmp` path, which could collide under concurrent saves for the same request.
+- Temporary-file cleanup was not guaranteed when `os.replace()` failed.
+- File contents were not explicitly flushed/synced before replacement, and the containing directory was not synced after the atomic rename.
+
+Implemented:
+- Each save uses a unique temporary file in the same storage directory.
+- JSON data is flushed and `fsync()` is applied to the temporary file before replacement.
+- Final persistence uses atomic `os.replace()`.
+- Temporary files are cleaned up if replacement fails.
+- The containing directory is synced after successful replacement to persist rename metadata.
+- No RequestStore API, Task API, request lifecycle, or execution protocol contract changed.
+
+Implementation commits:
+- `0eb257b929dd1e52091e22a2ea09ced9f464a8fb` — unique temporary file, file sync, atomic replacement and cleanup.
+- `c7e2cddd738478b72073b20a6fbbea5fc648afab` — directory `fsync()` durability hardening.
+
+Test commits:
+- `e5dcff13e48d21adc87ddaa5907051705df8e388` — regression coverage for temporary-file cleanup on replacement failure.
+- `9b7312a5ca0a53daeee41f94bcf900296bacffb9` — regression coverage for file/directory sync and persisted state.
+
+Validation evidence from local Backend execution:
+- `python -m unittest tests/test_request_state_response_contract.py tests/test_request_worker.py` — **14/14 passed**.
+- `python -m unittest discover -s tests -p 'test_*.py'` — **199/199 passed**.
+- No test failures or errors were reported.
+
+Validation history:
+- `docs/history/VALIDATION_LOG.md`
+- Documentation validation commit: `a822c35f17752cfef3e244705688b24f68552ad5`
 
 ### RequestState Response-State Fail-Closed Hardening
 
@@ -297,4 +331,4 @@ Validation evidence:
 - `git diff --check` — **passed** (no output).
 
 ### Current Next Action
-Continue evidence-backed Phase 10 inspection from the current repository state. The ProviderBridge status contract and RequestState response-state contract are now validated; select the next concrete gap from repository code/contracts/tests rather than inventing a Slice 10.3.
+Continue evidence-backed Phase 10 inspection from the current repository state. The ProviderBridge status contract, RequestState response-state contract, and RequestStore persistence/durability hardening are now validated; select the next concrete gap from repository code/contracts/tests rather than inventing a Slice 10.3.
