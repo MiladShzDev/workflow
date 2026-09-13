@@ -11,7 +11,10 @@ class ActionRegistry:
         action: Action,
     ):
         if not isinstance(action, Action):
-            raise TypeError("Action must be an Action instance")
+            name = getattr(action, "name", None)
+            execute = getattr(action, "execute", None)
+            if not isinstance(name, str) or not callable(execute):
+                raise TypeError("Action must implement the Action contract")
 
         name = action.name
 

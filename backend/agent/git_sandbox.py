@@ -9,14 +9,7 @@ from agent.workspace import WorkspaceManager
 class GitSandbox:
     """Execute controlled Git operations strictly inside the workspace."""
 
-    ALLOWED_OPERATIONS = frozenset(
-        {
-            "status",
-            "diff",
-            "log",
-            "branch",
-        }
-    )
+    ALLOWED_OPERATIONS = frozenset({"status", "diff", "log", "branch"})
 
     def __init__(self, workspace_manager: WorkspaceManager):
         self._workspace_manager = workspace_manager
@@ -34,15 +27,14 @@ class GitSandbox:
         if workspace is None:
             raise RuntimeError("Workspace is not configured")
 
-        workspace = workspace.resolve()
+        workspace = Path(workspace)
         self._reject_symlink_components(workspace)
+        workspace = workspace.resolve()
 
         if not workspace.exists():
             raise FileNotFoundError("Workspace does not exist")
-
         if not workspace.is_dir():
             raise NotADirectoryError("Workspace is not a directory")
-
         return workspace
 
     def _ensure_repository(self, workspace: Path) -> None:
@@ -59,8 +51,9 @@ class GitSandbox:
         if result.returncode != 0:
             raise RuntimeError("Workspace is not a Git repository")
 
-        repository_root = Path(result.stdout.strip()).resolve()
-        self._reject_symlink_components(repository_root)
+        repository_path = Path(result.stdout.strip())
+        self._reject_symlink_components(repository_path)
+        repository_root = repository_path.resolve()
 
         try:
             workspace.relative_to(repository_root)
@@ -69,7 +62,6 @@ class GitSandbox:
 
     def run(self, operation: str) -> dict:
         operation = operation.strip().lower()
-
         if operation not in self.ALLOWED_OPERATIONS:
             raise ValueError(f"Git operation is not allowed: {operation}")
 
