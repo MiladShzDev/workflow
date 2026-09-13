@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-from agent.actions.models import ActionResult
+from agent.actions.models import ActionExecutionResult, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.execution.execution_engine import ExecutionEngine
 from agent.orchestrator import Orchestrator
@@ -37,10 +37,13 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         engine = ExecutionEngine(orchestrator, context)
         return engine, context
 
-    def _action(self):
+    def _action(self, name="create_file", path="a.txt"):
         return ActionProtocol.normalize(
-            {"name": "create_file", "parameters": {"path": "a.txt"}}
+            {"name": name, "parameters": {"path": path}}
         )
+
+    def _executed(self, action, result):
+        return ActionExecutionResult(request=action, result=result)
 
     async def _execute(self, engine, context, actions):
         context.add_task("test task")
@@ -112,8 +115,8 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         actions = [self._action()]
         engine.orchestrator.execute = Mock(
             return_value=[
-                ActionResult(success=True, message="ok", data={}),
-                ActionResult(success=True, message="unexpected", data={}),
+                self._executed(actions[0], ActionResult(success=True, message="ok")),
+                self._executed(actions[0], ActionResult(success=True, message="unexpected")),
             ]
         )
 
@@ -161,14 +164,18 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         ]
         self.assertEqual(action_events, [])
 
-    async def test_valid_action_results_preserve_existing_execution_behavior(self):
+    async def test_valid_action_results_preserve_action_identity(self):
         engine, context = self._engine()
+        action = self._action()
         engine.orchestrator.execute = Mock(
             return_value=[
-                ActionResult(
-                    success=True,
-                    message="created",
-                    data={"path": "a.txt"},
+                self._executed(
+                    action,
+                    ActionResult(
+                        success=True,
+                        message="created",
+                        data={"path": "a.txt"},
+                    ),
                 )
             ]
         )
@@ -177,7 +184,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
             "agent.execution.execution_engine.event_manager.publish",
             new=AsyncMock(),
         ) as publish:
-            result = await self._execute(engine, context, [self._action()])
+            result = await self._execute(engine, context, [action])
 
         self.assertEqual(result["status"], "completed")
         self.assertTrue(result["execution"]["success"])
@@ -192,19 +199,65 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         ]
         self.assertEqual(len(action_events), 1)
 
-    async def test_failed_action_result_is_preserved_and_marks_execution_failed(self):
+    async def test_reordered_orchestrator_results_keep_correct_action_identity(self):
         engine, context = self._engine()
+        command = self._action("command", "command.txt")
+        write = self._action("write_file", "write.txt")
         engine.orchestrator.execute = Mock(
             return_value=[
-                ActionResult(
-                    success=False,
-                    message="Action not registered",
-                    data={},
+                self._executed(
+                    write,
+                    ActionResult(success=True, message="written", data={"path": "write.txt"}),
+                ),
+                self._executed(
+                    command,
+                    ActionResult(success=False, message="command failed", data={}),
+                ),
+            ]
+        )
+
+        result = await self._execute(engine, context, [command, write])
+
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(
+            result["execution"]["actions"],
+            [
+                {
+                    "name": "write_file",
+                    "success": True,
+                    "message": "written",
+                    "data": {"path": "write.txt"},
+                },
+                {
+                    "name": "command",
+                    "success": False,
+                    "message": "command failed",
+                    "data": {},
+                },
+            ],
+        )
+        self.assertEqual(
+            context.file_changes,
+            [{"file": "write.txt", "action": "write_file"}],
+        )
+
+    async def test_failed_action_result_is_preserved_and_marks_execution_failed(self):
+        engine, context = self._engine()
+        action = self._action()
+        engine.orchestrator.execute = Mock(
+            return_value=[
+                self._executed(
+                    action,
+                    ActionResult(
+                        success=False,
+                        message="Action not registered",
+                        data={},
+                    ),
                 )
             ]
         )
 
-        result = await self._execute(engine, context, [self._action()])
+        result = await self._execute(engine, context, [action])
 
         self.assertEqual(result["status"], "failed")
         self.assertFalse(result["execution"]["success"])

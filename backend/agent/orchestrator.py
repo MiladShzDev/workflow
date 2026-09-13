@@ -1,4 +1,7 @@
-from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.models import (
+    ActionExecutionResult,
+    ActionRequest,
+)
 from agent.actions.executor import ActionExecutor
 from agent.planner.planner import ActionPlanner
 
@@ -16,7 +19,7 @@ class Orchestrator:
     def execute(
         self,
         actions: list[ActionRequest],
-    ) -> list[ActionResult]:
+    ) -> list[ActionExecutionResult]:
 
         planned_actions = self._planner.plan_strict(
             actions
@@ -29,7 +32,12 @@ class Orchestrator:
                 action
             )
 
-            results.append(result)
+            results.append(
+                ActionExecutionResult(
+                    request=action,
+                    result=result,
+                )
+            )
 
             if not result.success:
                 break

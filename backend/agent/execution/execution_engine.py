@@ -9,7 +9,7 @@ from agent.context.context_tracker import ContextTracker
 from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 from agent.semantic.action_mapper import ActionMapper
-from agent.actions.models import ActionResult
+from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.core.decision_aggregator import DecisionAggregator
 
@@ -160,10 +160,12 @@ class ExecutionEngine:
     @staticmethod
     def _is_valid_action_result(result) -> bool:
         return (
-            isinstance(result, ActionResult)
-            and isinstance(result.success, bool)
-            and isinstance(result.message, str)
-            and isinstance(result.data, dict)
+            isinstance(result, ActionExecutionResult)
+            and isinstance(result.request, ActionRequest)
+            and isinstance(result.result, ActionResult)
+            and isinstance(result.result.success, bool)
+            and isinstance(result.result.message, str)
+            and isinstance(result.result.data, dict)
         )
 
     async def _execute_actions(self, project_id: str, task: str, request_id: str, provider: str, route: dict, actions: list, task_index: int, context, execution_result: dict, event_type: str, started_event_type: str | None, completion_message: str, failure_message: str) -> dict:
@@ -220,7 +222,9 @@ class ExecutionEngine:
             )
 
         action_results = []
-        for request, result in zip(actions, action_results_raw):
+        for executed in action_results_raw:
+            request = executed.request
+            result = executed.result
             if result.success:
                 file_path = result.data.get("path")
                 if file_path:
@@ -229,7 +233,7 @@ class ExecutionEngine:
             action_results.append(action_result)
             await event_manager.publish({"type": event_type, "request_id": request_id, "action": request.name, "success": result.success, "message": result.message})
 
-        execution_success = all(result.success for result in action_results_raw)
+        execution_success = all(executed.result.success for executed in action_results_raw)
         execution = {"success": execution_success, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": action_results, "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(execution_result.get("semantic"))}
         context.update_task(task_index, "completed" if execution_success else "failed", completion_message if execution_success else failure_message, execution, action_results)
         await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
