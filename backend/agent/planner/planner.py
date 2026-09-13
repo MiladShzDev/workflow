@@ -37,6 +37,36 @@ class ActionPlanner:
             key=self._priority,
         )
 
+    def plan_strict(
+        self,
+        actions: list[ActionRequest],
+    ) -> list[ActionRequest]:
+        """Plan actions without silently dropping malformed entries."""
+
+        if not isinstance(actions, list):
+            raise ValueError("Actions must be a list")
+
+        for index, action in enumerate(actions):
+            if not isinstance(action, ActionRequest):
+                raise ValueError(
+                    f"Invalid action at index {index}"
+                )
+
+            if not isinstance(action.name, str) or not action.name.strip():
+                raise ValueError(
+                    f"Invalid action name at index {index}"
+                )
+
+            if not isinstance(action.parameters, dict):
+                raise ValueError(
+                    f"Invalid action parameters at index {index}"
+                )
+
+        return sorted(
+            actions,
+            key=self._priority,
+        )
+
     def _priority(
         self,
         action: ActionRequest,
