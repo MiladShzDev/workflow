@@ -10,13 +10,34 @@ class ActionRegistry:
         self,
         action: Action,
     ):
-        self._actions[action.name] = action
+        if not isinstance(action, Action):
+            raise TypeError("Action must be an Action instance")
+
+        name = action.name
+
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Action name is required")
+
+        normalized_name = name.strip()
+
+        if normalized_name != name:
+            raise ValueError("Action name must not contain surrounding whitespace")
+
+        self._actions[normalized_name] = action
 
     def get(
         self,
         name: str,
     ) -> Action | None:
-        return self._actions.get(name)
+        if not isinstance(name, str) or not name.strip():
+            return None
+
+        normalized_name = name.strip()
+
+        if normalized_name != name:
+            return None
+
+        return self._actions.get(normalized_name)
 
     def list_actions(self):
         return list(self._actions.keys())
