@@ -172,6 +172,110 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_provider["bad"]["reason"], "Provider identity mismatch")
         self.assertEqual(by_provider["bad"]["actions"], [])
 
+    async def test_provider_identity_whitespace_mismatch_is_rejected(self):
+        bridge = FakeBridge()
+
+        async def execute(provider, prompt, request_id):
+            if provider == "bad":
+                return {
+                    "success": True,
+                    "provider": " bad ",
+                    "result": "should not be accepted",
+                    "actions": [],
+                }
+            return {
+                "success": True,
+                "provider": provider,
+                "result": f"response:{provider}",
+                "actions": [],
+            }
+
+        bridge.execute = execute
+        executor = MultiProviderExecutor(bridge)
+
+        result = await executor.execute(
+            ["good", "bad"],
+            "prompt",
+            "request-provider-whitespace",
+        )
+
+        by_provider = {
+            item["provider"]: item
+            for item in result["results"]
+        }
+        self.assertFalse(by_provider["bad"]["success"])
+        self.assertEqual(by_provider["bad"]["reason"], "Provider identity mismatch")
+
+    async def test_invalid_provider_input_fails_closed_without_bridge_calls(self):
+        bridge = FakeBridge()
+        executor = MultiProviderExecutor(bridge)
+
+        invalid_inputs = [
+            ["good", ""],
+            ["good", "   "],
+            ["good", 123],
+            ["good", None],
+            ["good", {}],
+        ]
+
+        for providers in invalid_inputs:
+            with self.subTest(providers=providers):
+                bridge.calls.clear()
+                result = await executor.execute(
+                    providers,
+                    "prompt",
+                    "request-invalid-provider-input",
+                )
+                self.assertFalse(result["success"])
+                self.assertEqual(result["providers"], [])
+                self.assertEqual(result["results"], [])
+                self.assertIn("non-empty strings", result["reason"])
+                self.assertEqual(bridge.calls, [])
+
+    async def test_non_list_provider_input_fails_closed_without_bridge_calls(self):
+        bridge = FakeBridge()
+        executor = MultiProviderExecutor(bridge)
+
+        result = await executor.execute(
+            "provider_a",
+            "prompt",
+            "request-invalid-provider-list",
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["providers"], [])
+        self.assertEqual(result["results"], [])
+        self.assertEqual(result["reason"], "Providers must be a list")
+        self.assertEqual(bridge.calls, [])
+
+    async def test_invalid_prompt_fails_closed_without_bridge_calls(self):
+        bridge = FakeBridge()
+        executor = MultiProviderExecutor(bridge)
+
+        result = await executor.execute(
+            ["provider_a"],
+            None,
+            "request-invalid-prompt",
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Prompt must be a string")
+        self.assertEqual(bridge.calls, [])
+
+    async def test_invalid_request_id_fails_closed_without_bridge_calls(self):
+        bridge = FakeBridge()
+        executor = MultiProviderExecutor(bridge)
+
+        result = await executor.execute(
+            ["provider_a"],
+            "prompt",
+            "   ",
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Request ID must be a non-empty string")
+        self.assertEqual(bridge.calls, [])
+
     async def test_empty_provider_list_fails_closed(self):
         bridge = FakeBridge()
         executor = MultiProviderExecutor(bridge)
