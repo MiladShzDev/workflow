@@ -103,6 +103,20 @@ class RequestStateResponseContractTests(unittest.TestCase):
 
             self.assertEqual(list(Path(directory).glob("*.tmp")), [])
 
+    def test_request_store_fsyncs_directory_after_replace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            state = {"request_id": "store-durability", "status": "created"}
+
+            with patch(
+                "agent.storage.request_store.os.fsync",
+                wraps=__import__("os").fsync,
+            ) as fsync:
+                store.save("store-durability", state)
+
+            self.assertGreaterEqual(fsync.call_count, 2)
+            self.assertEqual(store.load("store-durability"), state)
+
 
 if __name__ == "__main__":
     unittest.main()
