@@ -21,9 +21,6 @@ class DecisionAggregator:
         if not isinstance(request_id, str) or not request_id.strip():
             return self._failure(request_id, "Invalid request identity")
 
-        if not self._is_valid_provider_list(providers):
-            return self._failure(request_id, "Invalid provider list")
-
         if not isinstance(results, list):
             return self._failure(request_id, "Invalid provider results")
 
@@ -42,12 +39,15 @@ class DecisionAggregator:
                 provider_count=len(results),
             )
 
-        if set(result_providers) != set(providers):
-            return self._failure(
-                request_id,
-                "Provider list does not match provider results",
-                provider_count=len(results),
-            )
+        if providers is not None:
+            if not self._is_valid_provider_list(providers):
+                return self._failure(request_id, "Invalid provider list")
+            if set(result_providers) != set(providers):
+                return self._failure(
+                    request_id,
+                    "Provider list does not match provider results",
+                    provider_count=len(results),
+                )
 
         successful = [
             item
