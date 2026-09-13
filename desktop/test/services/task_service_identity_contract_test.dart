@@ -98,4 +98,52 @@ void main() {
 
     expect(client.requests, isEmpty);
   });
+
+  test('history rejects task entries with non-string ids', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 0,
+        'limit': 10,
+        'tasks': [
+          {
+            'id': 12345,
+            'task': 'invalid identity',
+            'status': 'completed',
+          },
+        ],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, isFalse);
+    expect(result.tasks, isEmpty);
+  });
+
+  test('history rejects task entries with blank ids', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 0,
+        'limit': 10,
+        'tasks': [
+          {
+            'id': '   ',
+            'task': 'invalid identity',
+            'status': 'completed',
+          },
+        ],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, isFalse);
+    expect(result.tasks, isEmpty);
+  });
 }
