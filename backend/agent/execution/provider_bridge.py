@@ -270,7 +270,15 @@ class ProviderBridge:
                 )
                 if response.status_code != 200:
                     return False
+
                 data = response.json()
-                return data.get("success") is True
+                if not isinstance(data, dict):
+                    return False
+
+                return (
+                    data.get("success") is True
+                    and data.get("request_id") == request_id
+                    and data.get("status") == "cancelled"
+                )
         except Exception:
             return False
