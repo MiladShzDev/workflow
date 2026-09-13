@@ -27,6 +27,7 @@ class FakeBridge:
             return {
                 "success": True,
                 "provider": provider,
+                "request_id": request_id,
                 "result": f"response:{provider}",
                 "actions": [],
             }
@@ -105,12 +106,14 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
                 return {
                     "success": "true",
                     "provider": provider,
+                    "request_id": request_id,
                     "result": "bad",
                     "actions": [],
                 }
             return {
                 "success": True,
                 "provider": provider,
+                "request_id": request_id,
                 "result": f"response:{provider}",
                 "actions": [],
             }
@@ -143,12 +146,14 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
                 return {
                     "success": True,
                     "provider": "other-provider",
+                    "request_id": request_id,
                     "result": "should not be accepted",
                     "actions": [],
                 }
             return {
                 "success": True,
                 "provider": provider,
+                "request_id": request_id,
                 "result": f"response:{provider}",
                 "actions": [],
             }
@@ -180,12 +185,14 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
                 return {
                     "success": True,
                     "provider": " bad ",
+                    "request_id": request_id,
                     "result": "should not be accepted",
                     "actions": [],
                 }
             return {
                 "success": True,
                 "provider": provider,
+                "request_id": request_id,
                 "result": f"response:{provider}",
                 "actions": [],
             }
@@ -205,6 +212,71 @@ class MultiProviderExecutorTests(unittest.IsolatedAsyncioTestCase):
         }
         self.assertFalse(by_provider["bad"]["success"])
         self.assertEqual(by_provider["bad"]["reason"], "Provider identity mismatch")
+
+    async def test_request_identity_mismatch_is_isolated(self):
+        bridge = FakeBridge()
+
+        async def execute(provider, prompt, request_id):
+            if provider == "bad":
+                return {
+                    "success": True,
+                    "provider": provider,
+                    "request_id": "other-request",
+                    "result": "should not be accepted",
+                    "actions": [],
+                }
+            return {
+                "success": True,
+                "provider": provider,
+                "request_id": request_id,
+                "result": f"response:{provider}",
+                "actions": [],
+            }
+
+        bridge.execute = execute
+        executor = MultiProviderExecutor(bridge, max_concurrency=2)
+
+        result = await executor.execute(
+            ["good", "bad"],
+            "prompt",
+            "request-request-identity",
+        )
+
+        self.assertTrue(result["success"])
+        by_provider = {
+            item["provider"]: item
+            for item in result["results"]
+        }
+        self.assertTrue(by_provider["good"]["success"])
+        self.assertFalse(by_provider["bad"]["success"])
+        self.assertEqual(by_provider["bad"]["reason"], "Request identity mismatch")
+        self.assertEqual(by_provider["bad"]["request_id"], "request-request-identity")
+        self.assertEqual(by_provider["bad"]["actions"], [])
+
+    async def test_missing_request_identity_is_rejected(self):
+        bridge = FakeBridge()
+
+        async def execute(provider, prompt, request_id):
+            return {
+                "success": True,
+                "provider": provider,
+                "result": f"response:{provider}",
+                "actions": [],
+            }
+
+        bridge.execute = execute
+        executor = MultiProviderExecutor(bridge)
+
+        result = await executor.execute(
+            ["provider-a"],
+            "prompt",
+            "request-missing-identity",
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(len(result["results"]), 1)
+        self.assertEqual(result["results"][0]["reason"], "Invalid provider result")
+        self.assertEqual(result["results"][0]["request_id"], "request-missing-identity")
 
     async def test_invalid_provider_input_fails_closed_without_bridge_calls(self):
         bridge = FakeBridge()
