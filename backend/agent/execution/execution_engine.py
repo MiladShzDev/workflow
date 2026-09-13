@@ -9,6 +9,7 @@ from agent.context.context_tracker import ContextTracker
 from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 from agent.semantic.action_mapper import ActionMapper
+from agent.actions.models import ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.core.decision_aggregator import DecisionAggregator
 
@@ -90,7 +91,7 @@ class ExecutionEngine:
         returned_provider = result.get("provider")
         return (
             isinstance(returned_provider, str)
-            and returned_provider.strip() == provider
+            and returned_provider == provider
             and isinstance(result.get("success"), bool)
             and isinstance(result.get("result"), str)
             and isinstance(result.get("actions"), list)
@@ -101,7 +102,7 @@ class ExecutionEngine:
         if not isinstance(result, dict):
             return "Invalid provider result"
         returned_provider = result.get("provider")
-        if not isinstance(returned_provider, str) or returned_provider.strip() != provider:
+        if not isinstance(returned_provider, str) or returned_provider != provider:
             return "Provider identity mismatch"
         return "Invalid provider result"
 
@@ -140,6 +141,15 @@ class ExecutionEngine:
         actions = ActionProtocol.normalize_many(actions)
         return actions, structured_intent
 
+    @staticmethod
+    def _is_valid_action_result(result) -> bool:
+        return (
+            isinstance(result, ActionResult)
+            and isinstance(result.success, bool)
+            and isinstance(result.message, str)
+            and isinstance(result.data, dict)
+        )
+
     async def _execute_actions(self, project_id: str, task: str, request_id: str, provider: str, route: dict, actions: list, task_index: int, context, execution_result: dict, event_type: str, started_event_type: str | None, completion_message: str, failure_message: str) -> dict:
         if started_event_type:
             await event_manager.publish({"type": started_event_type, "request_id": request_id, "task": task})
@@ -158,7 +168,41 @@ class ExecutionEngine:
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
             return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
 
-        action_results_raw = self.orchestrator.execute(actions)
+        try:
+            action_results_raw = self.orchestrator.execute(actions)
+        except Exception as exc:
+            execution = {
+                "success": False,
+                "provider": provider,
+                "result": self._json_safe(execution_result.get("result", "")),
+                "actions": [],
+                "metadata": self._json_safe(execution_result.get("metadata", {})),
+                "raw": self._json_safe(execution_result.get("raw")),
+                "semantic": self._json_safe(execution_result.get("semantic")),
+                "reason": f"Orchestrator execution failed: {exc}",
+            }
+            context.update_task(task_index, "failed", failure_message, execution, [])
+            await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
+            return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
+
+        if not isinstance(action_results_raw, list):
+            return await self._action_results_contract_failure(
+                project_id, task, request_id, provider, route, task_index, context,
+                execution_result, failure_message, "Invalid orchestrator result collection",
+            )
+
+        if len(action_results_raw) != len(actions):
+            return await self._action_results_contract_failure(
+                project_id, task, request_id, provider, route, task_index, context,
+                execution_result, failure_message, "Orchestrator result count mismatch",
+            )
+
+        if any(not self._is_valid_action_result(result) for result in action_results_raw):
+            return await self._action_results_contract_failure(
+                project_id, task, request_id, provider, route, task_index, context,
+                execution_result, failure_message, "Invalid orchestrator action result",
+            )
+
         action_results = []
         for request, result in zip(actions, action_results_raw):
             if result.success:
@@ -169,11 +213,26 @@ class ExecutionEngine:
             action_results.append(action_result)
             await event_manager.publish({"type": event_type, "request_id": request_id, "action": request.name, "success": result.success, "message": result.message})
 
-        execution_success = len(action_results_raw) == len(actions) and all(result.success for result in action_results_raw)
+        execution_success = all(result.success for result in action_results_raw)
         execution = {"success": execution_success, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": action_results, "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(execution_result.get("semantic"))}
         context.update_task(task_index, "completed" if execution_success else "failed", completion_message if execution_success else failure_message, execution, action_results)
         await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
         return {"project": project_id, "task": task, "provider": provider, "status": "completed" if execution_success else "failed", "route": route, "execution": execution, "context": context.get_context()}
+
+    async def _action_results_contract_failure(self, project_id: str, task: str, request_id: str, provider: str, route: dict, task_index: int, context, execution_result: dict, failure_message: str, reason: str) -> dict:
+        execution = {
+            "success": False,
+            "provider": provider,
+            "result": self._json_safe(execution_result.get("result", "")),
+            "actions": [],
+            "metadata": self._json_safe(execution_result.get("metadata", {})),
+            "raw": self._json_safe(execution_result.get("raw")),
+            "semantic": self._json_safe(execution_result.get("semantic")),
+            "reason": reason,
+        }
+        context.update_task(task_index, "failed", failure_message, execution, [])
+        await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
+        return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
 
     def _json_safe(self, value):
         if value is None:
