@@ -27,12 +27,12 @@ class DecisionAggregator:
         successful = [
             item
             for item in results
-            if item.get("success") is True
+            if item["success"] is True
         ]
         failed = [
             item
             for item in results
-            if item.get("success") is not True
+            if item["success"] is False
         ]
 
         if not successful:
@@ -97,11 +97,13 @@ class DecisionAggregator:
         if not isinstance(item, dict):
             return False
         provider = item.get("provider")
+        success = item.get("success")
         result = item.get("result")
         actions = item.get("actions")
         return (
             isinstance(provider, str)
             and bool(provider.strip())
+            and isinstance(success, bool)
             and isinstance(result, str)
             and isinstance(actions, list)
         )
