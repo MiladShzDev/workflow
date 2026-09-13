@@ -89,6 +89,22 @@ void main() {
     expect(requests, 0);
   });
 
+  test('getRequestStatus rejects mismatched request identity', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":true,"request":{"id":"request-2","status":"completed"}}',
+          200,
+        ),
+      ),
+    );
+
+    expect(
+      ProviderService.getRequestStatus('request-1'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
   test('sendPromptAndWait rejects non-string request id', () async {
     ProviderService.setHttpClient(
       MockClient(
@@ -167,7 +183,7 @@ void main() {
     ProviderService.setHttpClient(
       MockClient(
         (_) async => http.Response(
-          '{"success":true,"request":{"status":"cancelled"}}',
+          '{"success":true,"request":{"id":"request-1","status":"cancelled"}}',
           200,
         ),
       ),
@@ -186,7 +202,7 @@ void main() {
     ProviderService.setHttpClient(
       MockClient(
         (_) async => http.Response(
-          '{"success":true,"request":{"status":"running"}}',
+          '{"success":true,"request":{"id":"request-1","status":"running"}}',
           200,
         ),
       ),
@@ -206,7 +222,7 @@ void main() {
     ProviderService.setHttpClient(
       MockClient(
         (_) async => http.Response(
-          '{"success":true,"request":{"status":"completed","response":{"text":"done"}}}',
+          '{"success":true,"request":{"id":"request-1","status":"completed","response":{"text":"done"}}}',
           200,
         ),
       ),
