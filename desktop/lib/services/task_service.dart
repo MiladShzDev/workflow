@@ -182,6 +182,10 @@ class TaskService {
     String requestId, {
     Map<String, dynamic>? initial,
   }) async {
+    if (requestId.trim().isEmpty) {
+      throw ArgumentError.value(requestId, 'requestId', 'must not be blank');
+    }
+
     final deadline = DateTime.now().add(pollTimeout);
 
     var last = initial ?? <String, dynamic>{
@@ -194,10 +198,11 @@ class TaskService {
 
       if (status != null) {
         last = status;
-        final state = status['status']?.toString();
-        if (state == 'completed' ||
-            state == 'failed' ||
-            state == 'cancelled') {
+        final state = status['status'];
+        if (state is String &&
+            (state == 'completed' ||
+                state == 'failed' ||
+                state == 'cancelled')) {
           return status;
         }
       }
@@ -215,6 +220,10 @@ class TaskService {
   static Future<Map<String, dynamic>?> getTaskStatus(
     String requestId,
   ) async {
+    if (requestId.trim().isEmpty) {
+      return null;
+    }
+
     try {
       final response = await _client
           .get(Uri.parse('$baseUrl/api/v1/task/$requestId'))
