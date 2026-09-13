@@ -8,13 +8,25 @@ class DecisionAggregatorTests(unittest.TestCase):
     def setUp(self):
         self.aggregator = DecisionAggregator()
 
+    @staticmethod
+    def _result(request_id, provider, success, result, actions=None, **extra):
+        return {
+            "provider": provider,
+            "request_id": request_id,
+            "success": success,
+            "result": result,
+            "actions": [] if actions is None else actions,
+            **extra,
+        }
+
     def test_majority_result_is_selected(self):
+        request_id = "request-1"
         result = self.aggregator.aggregate({
-            "request_id": "request-1",
+            "request_id": request_id,
             "results": [
-                {"provider": "a", "success": True, "result": "Same answer", "actions": []},
-                {"provider": "b", "success": True, "result": "  same   answer ", "actions": []},
-                {"provider": "c", "success": True, "result": "Different answer", "actions": []},
+                self._result(request_id, "a", True, "Same answer"),
+                self._result(request_id, "b", True, "  same   answer "),
+                self._result(request_id, "c", True, "Different answer"),
             ],
         })
 
@@ -28,11 +40,12 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["selection"]["strategy"], "majority_support_then_input_order")
 
     def test_no_consensus_is_explicit_and_tie_uses_input_order(self):
+        request_id = "request-no-consensus"
         result = self.aggregator.aggregate({
-            "request_id": "request-no-consensus",
+            "request_id": request_id,
             "results": [
-                {"provider": "first", "success": True, "result": "alpha", "actions": []},
-                {"provider": "second", "success": True, "result": "beta", "actions": []},
+                self._result(request_id, "first", True, "alpha"),
+                self._result(request_id, "second", True, "beta"),
             ],
         })
 
@@ -45,11 +58,12 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["selection"]["no_consensus"], True)
 
     def test_failed_provider_is_excluded_and_partial_failure_is_explicit(self):
+        request_id = "request-2"
         result = self.aggregator.aggregate({
-            "request_id": "request-2",
+            "request_id": request_id,
             "results": [
-                {"provider": "a", "success": False, "result": "Same answer", "reason": "timeout", "actions": []},
-                {"provider": "b", "success": True, "result": "Valid answer", "actions": []},
+                self._result(request_id, "a", False, "Same answer", reason="timeout"),
+                self._result(request_id, "b", True, "Valid answer"),
             ],
         })
 
@@ -62,11 +76,12 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["failed_providers"], ["a"])
 
     def test_no_successful_provider_fails_closed(self):
+        request_id = "request-3"
         result = self.aggregator.aggregate({
-            "request_id": "request-3",
+            "request_id": request_id,
             "results": [
-                {"provider": "a", "success": False, "result": "", "reason": "timeout", "actions": []},
-                {"provider": "b", "success": False, "result": "", "reason": "disconnected", "actions": []},
+                self._result(request_id, "a", False, "", reason="timeout"),
+                self._result(request_id, "b", False, "", reason="disconnected"),
             ],
         })
 
@@ -78,21 +93,12 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["failed_provider_count"], 2)
 
     def test_selected_actions_are_not_merged(self):
+        request_id = "request-4"
         result = self.aggregator.aggregate({
-            "request_id": "request-4",
+            "request_id": request_id,
             "results": [
-                {
-                    "provider": "a",
-                    "success": True,
-                    "result": "same",
-                    "actions": [{"name": "create_file"}],
-                },
-                {
-                    "provider": "b",
-                    "success": True,
-                    "result": "same",
-                    "actions": [{"name": "create_file", "parameters": {"path": "other"}}],
-                },
+                self._result(request_id, "a", True, "same", [{"name": "create_file"}]),
+                self._result(request_id, "b", True, "same", [{"name": "create_file", "parameters": {"path": "other"}}]),
             ],
         })
 
@@ -115,10 +121,11 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["actions"], [])
 
     def test_successful_result_with_invalid_provider_fails_closed(self):
+        request_id = "request-invalid-provider"
         result = self.aggregator.aggregate({
-            "request_id": "request-invalid-provider",
+            "request_id": request_id,
             "results": [
-                {"provider": "", "success": True, "result": "answer", "actions": []},
+                self._result(request_id, "", True, "answer"),
             ],
         })
 
@@ -127,10 +134,11 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["actions"], [])
 
     def test_successful_result_with_non_list_actions_fails_closed(self):
+        request_id = "request-invalid-actions"
         result = self.aggregator.aggregate({
-            "request_id": "request-invalid-actions",
+            "request_id": request_id,
             "results": [
-                {"provider": "a", "success": True, "result": "answer", "actions": {}},
+                self._result(request_id, "a", True, "answer", actions={}),
             ],
         })
 
@@ -139,10 +147,11 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["actions"], [])
 
     def test_successful_result_with_non_string_result_fails_closed(self):
+        request_id = "request-invalid-result-type"
         result = self.aggregator.aggregate({
-            "request_id": "request-invalid-result-type",
+            "request_id": request_id,
             "results": [
-                {"provider": "a", "success": True, "result": {"answer": "value"}, "actions": []},
+                self._result(request_id, "a", True, {"answer": "value"}),
             ],
         })
 
@@ -151,10 +160,11 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["actions"], [])
 
     def test_result_with_non_boolean_success_fails_closed(self):
+        request_id = "request-invalid-success"
         result = self.aggregator.aggregate({
-            "request_id": "request-invalid-success",
+            "request_id": request_id,
             "results": [
-                {"provider": "a", "success": "true", "result": "answer", "actions": []},
+                self._result(request_id, "a", "true", "answer"),
             ],
         })
 
@@ -163,16 +173,70 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["actions"], [])
 
     def test_result_with_missing_success_fails_closed(self):
+        request_id = "request-missing-success"
+        item = self._result(request_id, "a", True, "answer")
+        del item["success"]
         result = self.aggregator.aggregate({
-            "request_id": "request-missing-success",
-            "results": [
-                {"provider": "a", "result": "answer", "actions": []},
-            ],
+            "request_id": request_id,
+            "results": [item],
         })
 
         self.assertFalse(result["success"])
         self.assertEqual(result["reason"], "Invalid provider result entry")
         self.assertEqual(result["actions"], [])
+
+    def test_result_with_missing_request_id_fails_closed(self):
+        request_id = "request-missing-result-request-id"
+        item = self._result(request_id, "a", True, "answer")
+        del item["request_id"]
+        result = self.aggregator.aggregate({
+            "request_id": request_id,
+            "results": [item],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+
+    def test_result_with_mismatched_request_id_fails_closed(self):
+        request_id = "request-expected"
+        result = self.aggregator.aggregate({
+            "request_id": request_id,
+            "results": [
+                self._result("request-other", "a", True, "answer"),
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+
+    def test_duplicate_provider_results_fail_closed(self):
+        request_id = "request-duplicate-provider"
+        result = self.aggregator.aggregate({
+            "request_id": request_id,
+            "results": [
+                self._result(request_id, "a", True, "same"),
+                self._result(request_id, "a", True, "same"),
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Duplicate provider result")
+        self.assertEqual(result["actions"], [])
+
+    def test_invalid_execution_object_fails_closed(self):
+        result = self.aggregator.aggregate(None)
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider execution")
+
+    def test_invalid_request_identity_fails_closed(self):
+        result = self.aggregator.aggregate({
+            "request_id": " ",
+            "results": [],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid request identity")
 
 
 if __name__ == "__main__":
