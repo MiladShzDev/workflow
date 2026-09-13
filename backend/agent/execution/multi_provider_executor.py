@@ -87,6 +87,16 @@ class MultiProviderExecutor:
                         "actions": [],
                     }
 
+                if result["provider"].strip() != provider:
+                    return {
+                        "success": False,
+                        "provider": provider,
+                        "request_id": request_id,
+                        "reason": "Provider identity mismatch",
+                        "result": "",
+                        "actions": [],
+                    }
+
                 normalized = dict(result)
                 normalized["provider"] = provider
                 normalized["request_id"] = request_id
