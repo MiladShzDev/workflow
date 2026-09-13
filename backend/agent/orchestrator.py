@@ -19,7 +19,14 @@ class Orchestrator:
     def execute(
         self,
         actions: list[ActionRequest],
+        request_id: str | None = None,
     ) -> list[ActionExecutionResult]:
+
+        if request_id is not None and (
+            not isinstance(request_id, str)
+            or not request_id.strip()
+        ):
+            raise ValueError("Invalid request identity")
 
         planned_actions = self._planner.plan_strict(
             actions
@@ -36,6 +43,7 @@ class Orchestrator:
                 ActionExecutionResult(
                     request=action,
                     result=result,
+                    request_id=request_id,
                 )
             )
 
