@@ -124,7 +124,13 @@ class ProviderService {
       throw Exception('Invalid request status response');
     }
 
-    return Map<String, dynamic>.from(request);
+    final normalizedRequest = Map<String, dynamic>.from(request);
+    final returnedRequestId = normalizedRequest['id'];
+    if (returnedRequestId is! String || returnedRequestId != requestId) {
+      throw Exception('Provider request identity mismatch');
+    }
+
+    return normalizedRequest;
   }
 
   static Future<Map<String, dynamic>> waitForCompletion(
