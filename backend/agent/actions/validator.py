@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.protocol import ActionProtocol
 from agent.actions.registry import ActionRegistry
 from agent.command_executor import CommandExecutor
 from agent.workspace import WorkspaceManager
@@ -48,18 +49,31 @@ class ActionValidator:
                 message=f"Invalid parameters for action: {request.name}",
             )
 
-        action_name = request.name.strip()
+        action_name = request.name
+        canonical_name = ActionProtocol.canonical_name(action_name)
 
-        action = self._registry.get(action_name)
+        if not canonical_name or action_name != canonical_name:
+            return ActionResult(
+                success=False,
+                message=f"Non-canonical action name: {action_name}",
+            )
+
+        action = self._registry.get(canonical_name)
 
         if action is None:
             return ActionResult(
                 success=False,
-                message=f"Action not found: {action_name}",
+                message=f"Action not found: {canonical_name}",
+            )
+
+        if action.name != canonical_name:
+            return ActionResult(
+                success=False,
+                message=f"Action registry identity mismatch: {canonical_name}",
             )
 
         validation = self._validate_parameters(
-            action_name,
+            canonical_name,
             request.parameters,
         )
 
@@ -70,7 +84,7 @@ class ActionValidator:
             success=True,
             message="Action is valid",
             data={
-                "action": action.name,
+                "action": canonical_name,
             },
         )
 
