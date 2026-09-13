@@ -80,7 +80,23 @@ class ExecutionEngine:
             context.update_task(task_index, "failed", "provider execution failed", bridge_result, [])
             return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": bridge_result, "context": context.get_context()}
 
-        provider_actions = ActionProtocol.normalize_many(bridge_result["actions"])
+        try:
+            provider_actions = ActionProtocol.normalize_many_strict(bridge_result["actions"])
+        except Exception as exc:
+            failure = {
+                "success": False,
+                "provider": provider,
+                "result": self._json_safe(bridge_result["result"]),
+                "actions": [],
+                "metadata": self._json_safe(bridge_result.get("metadata", {})),
+                "raw": self._json_safe(bridge_result.get("raw")),
+                "semantic": self._json_safe(bridge_result.get("semantic")),
+                "reason": f"Invalid provider actions: {exc}",
+            }
+            context.update_task(task_index, "failed", "provider action validation failed", failure, [])
+            await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": failure})
+            return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": failure, "context": context.get_context()}
+
         return await self._execute_actions(project_id, task, request_id, provider, route, provider_actions, task_index, context, {"result": bridge_result["result"], "metadata": bridge_result.get("metadata", {}), "raw": bridge_result.get("raw"), "semantic": bridge_result.get("semantic")}, "response_action_executed", None, "provider execution completed", "provider action execution failed")
 
     @staticmethod
