@@ -138,7 +138,10 @@ class RequestStateManager:
         return True
 
     def get(self, request_id: str):
-        return self.requests.get(request_id)
+        state = self.requests.get(request_id)
+        if state is None:
+            return None
+        return deepcopy(state)
 
     def list_requests(
         self,
@@ -162,7 +165,7 @@ class RequestStateManager:
             key=lambda request: request.get("created_at", ""),
             reverse=True,
         )
-        return requests[offset : offset + limit]
+        return deepcopy(requests[offset : offset + limit])
 
     def _now(self) -> str:
         return datetime.now(timezone.utc).isoformat()
