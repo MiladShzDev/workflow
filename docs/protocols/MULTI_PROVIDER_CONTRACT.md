@@ -12,7 +12,15 @@
 - `request_id` باید string غیرخالی باشد.
 - ورودی نامعتبر باید failure deterministic برگرداند و هیچ provider call ایجاد نکند.
 
-هر result موفقی که از Bridge برمی‌گردد باید provider identity خود را دقیقاً با provider مورد درخواست تطبیق دهد؛ mismatch، حتی whitespace mismatch، به failure همان candidate تبدیل می‌شود و result وارد aggregation موفق نمی‌شود.
+### Provider Result Boundary
+هر result موفقی که از Bridge برمی‌گردد باید قرارداد identity کامل execution را حفظ کند:
+- `provider` باید string غیرخالی و دقیقاً برابر provider مورد درخواست باشد.
+- `request_id` باید string غیرخالی و دقیقاً برابر `request_id` همان execution باشد.
+- `success` باید Boolean واقعی باشد.
+- `result` باید string باشد.
+- `actions` باید list باشد.
+
+provider identity mismatch، حتی whitespace mismatch، به failure همان candidate تبدیل می‌شود. request identity mismatch یا missing request identity نیز باید fail-closed رد شود و به failure همان candidate تبدیل گردد. Executor نباید `provider` یا `request_id` برگشتی را با مقادیر محلی overwrite کند تا mismatch پنهان شود.
 
 ## Single-Provider Execution Boundary
 `ExecutionEngine` در مسیر single-provider نیز قبل از تبدیل result به executable actions باید Bridge result را fail-closed اعتبارسنجی کند:
