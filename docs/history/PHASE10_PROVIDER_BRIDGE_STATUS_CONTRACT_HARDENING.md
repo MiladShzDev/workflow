@@ -12,7 +12,31 @@ ProviderBridge now:
 - publishes `provider_error` for these status-boundary failures.
 
 ## Validation
-Local validation must cover the existing ProviderBridge, MultiProviderExecutor, and ExecutionEngine regression suite plus the new status cases.
+Validated locally on 2026-09-12.
+
+Command:
+```text
+python -m unittest \
+  tests/test_provider_bridge.py \
+  tests/test_execution_engine_provider_request_identity_contract.py \
+  tests/test_execution_engine_provider_failure_lifecycle.py \
+  tests/test_multi_provider_executor.py \
+  tests/test_execution_engine_multi_provider.py \
+  tests/test_execution_engine_action_results_contract.py
+
+python -m py_compile \
+  agent/execution/provider_bridge.py \
+  agent/execution/multi_provider_executor.py \
+  agent/execution/execution_engine.py
+
+git diff --check
+```
+
+Evidence:
+- **41/41 backend tests passed**.
+- `py_compile` passed with no output.
+- `git diff --check` passed with no output.
+- Status-boundary hardening is therefore validated together with the existing ProviderBridge, provider-failure lifecycle, multi-provider, and ActionResult contract regression suites.
 
 ## Commits
 Implementation:
@@ -22,4 +46,4 @@ Tests:
 `51ab7c3be84d9458df6ca1a0c92e63ab23c3926e`
 
 ## Status
-Awaiting local validation evidence.
+**PASS — validated**
