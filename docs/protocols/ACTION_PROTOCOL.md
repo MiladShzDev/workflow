@@ -14,6 +14,8 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - Actionهای انتخاب‌نشده Multi-Provider هرگز merge یا execute نمی‌شوند.
 - runtime exception در implementation یک Action نباید از ActionExecutor عبور کند؛ باید به `ActionResult(success=False, ...)` تبدیل شود.
 - خروجی Action باید `ActionResult` معتبر باشد و `success`، `message` و `data` contract مشخص خود را رعایت کنند؛ malformed result باید fail-closed شود.
+- `ActionPlanner.plan()` برای compatibility می‌تواند malformed entries را فیلتر کند، اما این رفتار برای execution boundary کافی نیست.
+- `Orchestrator` باید برای اجرای واقعی از strict planning استفاده کند تا malformed action ورودی silently حذف نشود.
 - خروجی `Orchestrator.execute()` نیز یک runtime boundary است؛ ExecutionEngine باید collection و نوع `ActionResult`ها را قبل از per-action processing و event publication validate کند.
 - Orchestrator می‌تواند طبق fail-fast semantics پس از اولین Action failure، collection کوتاه‌تر از ورودی برگرداند؛ این collection معتبر است و failure resultهای برگشتی باید حفظ و گزارش شوند.
 - collection خالی برای ورودی non-empty یا collection بزرگ‌تر از تعداد Actionها malformed است و باید fail-closed شود.
