@@ -3,7 +3,16 @@
 ## Execution
 `MultiProviderExecutor` providerها را deduplicate و bounded fan-out می‌کند، resultها را جمع می‌کند و action اجرا نمی‌کند.
 
-هر result موفقی که از Bridge برمی‌گردد باید provider identity خود را دقیقاً با provider مورد درخواست تطبیق دهد؛ mismatch به failure همان candidate تبدیل می‌شود و result وارد aggregation موفق نمی‌شود.
+### Input Boundary
+`MultiProviderExecutor` باید ورودی execution را قبل از هرگونه fan-out به‌صورت fail-closed اعتبارسنجی کند:
+- `providers` باید list باشد.
+- هر provider باید string غیرخالی باشد.
+- providerهای خالی/whitespace-only یا non-string نباید به Bridge برسند.
+- `prompt` باید string باشد.
+- `request_id` باید string غیرخالی باشد.
+- ورودی نامعتبر باید failure deterministic برگرداند و هیچ provider call ایجاد نکند.
+
+هر result موفقی که از Bridge برمی‌گردد باید provider identity خود را دقیقاً با provider مورد درخواست تطبیق دهد؛ mismatch، حتی whitespace mismatch، به failure همان candidate تبدیل می‌شود و result وارد aggregation موفق نمی‌شود.
 
 ## Single-Provider Execution Boundary
 `ExecutionEngine` در مسیر single-provider نیز قبل از تبدیل result به executable actions باید Bridge result را fail-closed اعتبارسنجی کند:
