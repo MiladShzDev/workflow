@@ -64,26 +64,37 @@ class RequestStateManager:
         if state is None or state["status"] in self.TERMINAL_STATUSES:
             return False
 
-        state["response"] = response
-
         if isinstance(response, dict):
             execution_status = response.get("status")
+            success = response.get("success")
+
             if execution_status == "completed":
                 target_status = "completed"
             elif execution_status in {"failed", "no_provider_available"}:
                 target_status = "failed"
-            elif response.get("success") is True:
-                target_status = "completed"
-            elif response.get("success") is False:
-                target_status = "failed"
+            elif execution_status == "cancelled":
+                target_status = "cancelled"
+            elif isinstance(success, bool):
+                target_status = "completed" if success else "failed"
             else:
-                target_status = "completed"
+                state["response"] = {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "Invalid execution response",
+                    "response": response,
+                }
+                return self.update_status(request_id, "failed")
         else:
-            target_status = "completed"
+            state["response"] = {
+                "success": False,
+                "status": "failed",
+                "reason": "Invalid execution response",
+                "response": response,
+            }
+            return self.update_status(request_id, "failed")
 
-        if not self.update_status(request_id, target_status):
-            return False
-        return True
+        state["response"] = response
+        return self.update_status(request_id, target_status)
 
     def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
         state = self.requests.get(request_id)
