@@ -15,10 +15,14 @@ class DecisionAggregator:
             return self._failure(None, "Invalid provider execution")
 
         request_id = execution.get("request_id")
+        providers = execution.get("providers")
         results = execution.get("results")
 
         if not isinstance(request_id, str) or not request_id.strip():
             return self._failure(request_id, "Invalid request identity")
+
+        if not self._is_valid_provider_list(providers):
+            return self._failure(request_id, "Invalid provider list")
 
         if not isinstance(results, list):
             return self._failure(request_id, "Invalid provider results")
@@ -30,11 +34,18 @@ class DecisionAggregator:
                 provider_count=len(results),
             )
 
-        providers = [item["provider"] for item in results]
-        if len(providers) != len(set(providers)):
+        result_providers = [item["provider"] for item in results]
+        if len(result_providers) != len(set(result_providers)):
             return self._failure(
                 request_id,
                 "Duplicate provider result",
+                provider_count=len(results),
+            )
+
+        if set(result_providers) != set(providers):
+            return self._failure(
+                request_id,
+                "Provider list does not match provider results",
                 provider_count=len(results),
             )
 
@@ -105,6 +116,18 @@ class DecisionAggregator:
                 "no_consensus": no_consensus,
             },
         }
+
+    @staticmethod
+    def _is_valid_provider_list(providers: Any) -> bool:
+        return (
+            isinstance(providers, list)
+            and bool(providers)
+            and all(
+                isinstance(provider, str) and bool(provider.strip())
+                for provider in providers
+            )
+            and len(providers) == len(set(providers))
+        )
 
     @staticmethod
     def _is_valid_result(item: Any, request_id: str) -> bool:
