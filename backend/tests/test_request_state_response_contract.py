@@ -117,6 +117,55 @@ class RequestStateResponseContractTests(unittest.TestCase):
             self.assertGreaterEqual(fsync.call_count, 2)
             self.assertEqual(store.load("store-durability"), state)
 
+    def test_update_status_does_not_mutate_memory_when_persistence_fails(self):
+        manager = RequestStateManager()
+        request_id = "request-state-persistence-failure-status"
+        manager.create(request_id, "auto", "test prompt")
+        original = manager.get(request_id).copy()
+
+        with patch.object(
+            manager.store,
+            "save",
+            side_effect=OSError("persistence failed"),
+        ):
+            with self.assertRaises(OSError):
+                manager.update_status(request_id, "queued")
+
+        self.assertEqual(manager.get(request_id), original)
+
+    def test_set_response_does_not_mutate_memory_when_persistence_fails(self):
+        manager = RequestStateManager()
+        request_id = "request-state-persistence-failure-response"
+        self._create_running_request(manager, request_id)
+        original = manager.get(request_id).copy()
+        response = {"success": True, "status": "completed"}
+
+        with patch.object(
+            manager.store,
+            "save",
+            side_effect=OSError("persistence failed"),
+        ):
+            with self.assertRaises(OSError):
+                manager.set_response(request_id, response)
+
+        self.assertEqual(manager.get(request_id), original)
+
+    def test_cancel_does_not_mutate_memory_when_persistence_fails(self):
+        manager = RequestStateManager()
+        request_id = "request-state-persistence-failure-cancel"
+        self._create_running_request(manager, request_id)
+        original = manager.get(request_id).copy()
+
+        with patch.object(
+            manager.store,
+            "save",
+            side_effect=OSError("persistence failed"),
+        ):
+            with self.assertRaises(OSError):
+                manager.cancel(request_id)
+
+        self.assertEqual(manager.get(request_id), original)
+
 
 if __name__ == "__main__":
     unittest.main()
