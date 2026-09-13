@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, patch
 
 from agent.execution.execution_engine import ExecutionEngine
 from agent.orchestrator import Orchestrator
@@ -8,12 +8,19 @@ from agent.orchestrator import Orchestrator
 class FakeContext:
     def __init__(self):
         self.tasks = []
+        self.provider_events = []
 
     def add_task(self, task):
         self.tasks.append({"task": task, "status": "created"})
 
+    def add_provider_event(self, provider, event):
+        self.provider_events.append({"provider": provider, "event": event})
+
     def get_context(self):
-        return {"tasks": self.tasks}
+        return {
+            "tasks": self.tasks,
+            "provider_events": self.provider_events,
+        }
 
     def update_task(self, index, status, message, execution, actions):
         self.tasks[index].update(
