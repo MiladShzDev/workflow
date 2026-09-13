@@ -36,6 +36,9 @@ provider identity mismatch، حتی whitespace mismatch، به failure همان 
 DecisionAggregator:
 - `execution` باید object معتبر باشد.
 - `execution.request_id` باید string غیرخالی باشد.
+- اگر `execution.providers` ارائه شود، باید list معتبر، بدون duplicate و متشکل از providerهای غیرخالی باشد.
+- اگر `execution.providers` ارائه شود، مجموعه providerهای موجود در `results` باید دقیقاً با آن منطبق باشد؛ mismatch fail-closed است.
+- envelopeهای legacy که `providers` ندارند برای backward compatibility قابل aggregation هستند.
 - هر result باید `request_id` داشته باشد و دقیقاً با `execution.request_id` برابر باشد.
 - هر provider باید در یک aggregation فقط یک result داشته باشد؛ duplicate provider result fail-closed است تا support جعلی وارد رأی‌گیری نشود.
 - successful/failed provider counts را ثبت می‌کند.
