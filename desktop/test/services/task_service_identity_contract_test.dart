@@ -76,4 +76,26 @@ void main() {
     expect(await TaskService.cancelTask('12345'), false);
     expect(client.requests, hasLength(1));
   });
+
+  test('status rejects blank request id before HTTP', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskStatus('   ');
+
+    expect(result, isNull);
+    expect(client.requests, isEmpty);
+  });
+
+  test('waitForCompletion rejects blank request id before polling', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    await expectLater(
+      TaskService.waitForCompletion('  '),
+      throwsA(isA<ArgumentError>()),
+    );
+
+    expect(client.requests, isEmpty);
+  });
 }
