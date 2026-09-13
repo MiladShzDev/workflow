@@ -21,6 +21,7 @@ class ActionExecutionResult:
 
     request: ActionRequest
     result: ActionResult
+    request_id: str | None = None
 
 
 class Action:
