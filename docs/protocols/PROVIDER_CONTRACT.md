@@ -16,3 +16,5 @@ Provider selection باید policy-driven باشد و fan-out ناخواسته �
 
 ## Desktop ProviderService Boundary
 `ProviderService.sendPromptAndWait()` باید پیش از استخراج `request_id` و آغاز polling، `success: true` را در پاسخ queue بررسی کند. پاسخ HTTP 200 با `success: false` باید fail-closed رد شود و نباید polling برای request rejected آغاز شود.
+
+`ProviderService.getRequestStatus(request_id)` نیز باید شناسه request بازگشتی را به‌صورت type-safe بررسی کند: `request.id` باید `String` باشد و دقیقاً با `request_id` درخواستی برابر باشد. پاسخ status متعلق به request دیگری نباید وارد polling lifecycle یا terminal-state handling شود.
