@@ -51,14 +51,31 @@ Architecture، contracts، current phase، validation و history از هم تف�
 ## ADR-009 — Orchestrator Result Boundary
 **Status:** Accepted
 
-`ExecutionEngine` باید خروجی `Orchestrator.execute()` را قبل از مصرف یا انتشار event به‌عنوان یک runtime contract مستقل validate کند. خروجی باید collection از `ActionResult` معتبر و دقیقاً هم‌اندازه Actionهای ورودی باشد؛ exception، collection نامعتبر، count mismatch یا malformed result باید fail-closed شود و task را به وضعیت `failed` ببرد.
+`ExecutionEngine` باید خروجی `Orchestrator.execute()` را قبل از مصرف یا انتشار event به‌عنوان یک runtime contract مستقل validate کند. خروجی باید collection معتبر از execution results باشد؛ exception، collection نامعتبر، count mismatch یا malformed result باید fail-closed شود و task را به وضعیت `failed` ببرد.
 
 **Rationale:** `ActionExecutor` قرارداد خروجی Action را enforce می‌کند، اما `Orchestrator` یک integration boundary بالاتر است. بنابراین ExecutionEngine نباید به type hint یا رفتار فعلی Orchestrator اعتماد کند. Validation پیش از per-action event publication مانع از گزارش execution جزئی یا ناسازگار و حفظ lifecycle مبهم می‌شود.
 
 **Consequences:**
 - exception از Orchestrator به failure terminal تبدیل می‌شود.
-- نتیجه غیر-list، count mismatch و malformed `ActionResult` بدون اجرای/انتشار event جزئی رد می‌شوند.
+- نتیجه غیر-list، count mismatch و malformed execution result بدون اجرای/انتشار event جزئی رد می‌شوند.
 - رفتار معتبر قبلی حفظ می‌شود.
+
+## ADR-010 — Explicit Action Identity Across Orchestrator Boundary
+**Status:** Accepted
+
+`Orchestrator.execute()` باید identity مربوط به `ActionRequest` اجراشده را همراه با `ActionResult` برگرداند. خروجی canonical این boundary، `ActionExecutionResult(request, result)` است.
+
+**Context:**
+`ActionPlanner` برای execution ordering، Actionها را بر اساس priority مرتب می‌کند. بنابراین ترتیب خروجی Orchestrator الزاماً با ترتیب Actionهای ورودی یکسان نیست. در fail-fast نیز collection می‌تواند کوتاه‌تر از ورودی باشد.
+
+**Decision:**
+ExecutionEngine نباید با positional correlation مانند `zip(input_actions, results)` هویت Action را حدس بزند. Orchestrator باید هر نتیجه را با همان `ActionRequest` واقعی pair کند و ExecutionEngine نیز همین identity صریح را مصرف و validate کند.
+
+**Consequences:**
+- planner reordering دیگر باعث attribution اشتباه نمی‌شود.
+- file-change tracking و action events بر اساس Action واقعاً اجراشده ثبت می‌شوند.
+- fail-fast semantics بدون از دست رفتن identity حفظ می‌شود.
+- قرارداد داخلی Orchestrator از positional coupling مستقل می‌شود.
 
 ## ADR Process
 هر ADR باید شامل Context، Decision، Consequences و Status باشد. تغییر تصمیم پذیرفته‌شده باید ADR جدید یا superseding record داشته باشد؛ تاریخچه قبلی حذف نمی‌شود.
