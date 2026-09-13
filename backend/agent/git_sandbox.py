@@ -21,22 +21,27 @@ class GitSandbox:
     def __init__(self, workspace_manager: WorkspaceManager):
         self._workspace_manager = workspace_manager
 
+    @staticmethod
+    def _reject_symlink_components(path: Path) -> None:
+        current = Path(path.anchor)
+        for component in path.parts[1:]:
+            current = current / component
+            if current.is_symlink():
+                raise ValueError("Git workspace path cannot use symlinks")
+
     def _workspace(self) -> Path:
-        workspace = (
-            self._workspace_manager
-            .get_workspace()
-            .resolve()
-        )
+        workspace = self._workspace_manager.get_workspace()
+        if workspace is None:
+            raise RuntimeError("Workspace is not configured")
+
+        workspace = workspace.resolve()
+        self._reject_symlink_components(workspace)
 
         if not workspace.exists():
-            raise FileNotFoundError(
-                "Workspace does not exist"
-            )
+            raise FileNotFoundError("Workspace does not exist")
 
         if not workspace.is_dir():
-            raise NotADirectoryError(
-                "Workspace is not a directory"
-            )
+            raise NotADirectoryError("Workspace is not a directory")
 
         return workspace
 
@@ -52,34 +57,23 @@ class GitSandbox:
         )
 
         if result.returncode != 0:
-            raise RuntimeError(
-                "Workspace is not a Git repository"
-            )
+            raise RuntimeError("Workspace is not a Git repository")
 
-        repository_root = Path(
-            result.stdout.strip()
-        ).resolve()
+        repository_root = Path(result.stdout.strip()).resolve()
+        self._reject_symlink_components(repository_root)
 
         try:
             workspace.relative_to(repository_root)
         except ValueError as exc:
-            raise RuntimeError(
-                "Git repository is outside workspace"
-            ) from exc
+            raise RuntimeError("Git repository is outside workspace") from exc
 
-    def run(
-        self,
-        operation: str,
-    ) -> dict:
+    def run(self, operation: str) -> dict:
         operation = operation.strip().lower()
 
         if operation not in self.ALLOWED_OPERATIONS:
-            raise ValueError(
-                f"Git operation is not allowed: {operation}"
-            )
+            raise ValueError(f"Git operation is not allowed: {operation}")
 
         workspace = self._workspace()
-
         self._ensure_repository(workspace)
 
         result = subprocess.run(
