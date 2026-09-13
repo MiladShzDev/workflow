@@ -48,5 +48,17 @@ Malformed/unauthorized actions و نبود Provider موفق نباید به exe
 
 Architecture، contracts، current phase، validation و history از هم تفکیک می‌شوند. Changelog فقط history است و مرجع تصمیم‌گیری نیست.
 
+## ADR-009 — Orchestrator Result Boundary
+**Status:** Accepted
+
+`ExecutionEngine` باید خروجی `Orchestrator.execute()` را قبل از مصرف یا انتشار event به‌عنوان یک runtime contract مستقل validate کند. خروجی باید collection از `ActionResult` معتبر و دقیقاً هم‌اندازه Actionهای ورودی باشد؛ exception، collection نامعتبر، count mismatch یا malformed result باید fail-closed شود و task را به وضعیت `failed` ببرد.
+
+**Rationale:** `ActionExecutor` قرارداد خروجی Action را enforce می‌کند، اما `Orchestrator` یک integration boundary بالاتر است. بنابراین ExecutionEngine نباید به type hint یا رفتار فعلی Orchestrator اعتماد کند. Validation پیش از per-action event publication مانع از گزارش execution جزئی یا ناسازگار و حفظ lifecycle مبهم می‌شود.
+
+**Consequences:**
+- exception از Orchestrator به failure terminal تبدیل می‌شود.
+- نتیجه غیر-list، count mismatch و malformed `ActionResult` بدون اجرای/انتشار event جزئی رد می‌شوند.
+- رفتار معتبر قبلی حفظ می‌شود.
+
 ## ADR Process
 هر ADR باید شامل Context، Decision، Consequences و Status باشد. تغییر تصمیم پذیرفته‌شده باید ADR جدید یا superseding record داشته باشد؛ تاریخچه قبلی حذف نمی‌شود.
