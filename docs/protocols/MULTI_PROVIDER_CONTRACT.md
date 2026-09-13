@@ -34,6 +34,10 @@ provider identity mismatch، حتی whitespace mismatch، به failure همان 
 
 ## Aggregation Contract v1
 DecisionAggregator:
+- `execution` باید object معتبر باشد.
+- `execution.request_id` باید string غیرخالی باشد.
+- هر result باید `request_id` داشته باشد و دقیقاً با `execution.request_id` برابر باشد.
+- هر provider باید در یک aggregation فقط یک result داشته باشد؛ duplicate provider result fail-closed است تا support جعلی وارد رأی‌گیری نشود.
 - successful/failed provider counts را ثبت می‌کند.
 - `consensus` و `no_consensus` را explicit می‌کند.
 - `partial_failure` را explicit می‌کند.
@@ -41,7 +45,7 @@ DecisionAggregator:
 - strategy: `majority_support_then_input_order`.
 - tie را deterministic و input-order based حل می‌کند.
 - در نبود Provider موفق fail-closed است.
-- malformed result shape یا provider identity نامعتبر را fail-closed رد می‌کند.
+- malformed result shape، provider identity نامعتبر یا request identity mismatch را fail-closed رد می‌کند.
 
 ## Execution Boundary
 فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند.
