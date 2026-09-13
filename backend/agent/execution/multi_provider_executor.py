@@ -26,6 +26,24 @@ class MultiProviderExecutor:
         prompt: str,
         request_id: str,
     ) -> dict[str, Any]:
+        if not isinstance(providers, list):
+            return self._invalid_input(request_id, "Providers must be a list")
+
+        if any(
+            not isinstance(provider, str) or not provider.strip()
+            for provider in providers
+        ):
+            return self._invalid_input(
+                request_id,
+                "Providers must contain only non-empty strings",
+            )
+
+        if not isinstance(prompt, str):
+            return self._invalid_input(request_id, "Prompt must be a string")
+
+        if not isinstance(request_id, str) or not request_id.strip():
+            return self._invalid_input(request_id, "Request ID must be a non-empty string")
+
         unique_providers = list(dict.fromkeys(providers))
         if not unique_providers:
             return {
@@ -87,7 +105,7 @@ class MultiProviderExecutor:
                         "actions": [],
                     }
 
-                if result["provider"].strip() != provider:
+                if result["provider"] != provider:
                     return {
                         "success": False,
                         "provider": provider,
@@ -124,6 +142,16 @@ class MultiProviderExecutor:
             "request_id": request_id,
             "providers": unique_providers,
             "results": results,
+        }
+
+    @staticmethod
+    def _invalid_input(request_id: Any, reason: str) -> dict[str, Any]:
+        return {
+            "success": False,
+            "request_id": request_id,
+            "providers": [],
+            "results": [],
+            "reason": reason,
         }
 
     @staticmethod
