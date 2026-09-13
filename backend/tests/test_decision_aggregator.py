@@ -150,6 +150,30 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["reason"], "Invalid provider result entry")
         self.assertEqual(result["actions"], [])
 
+    def test_result_with_non_boolean_success_fails_closed(self):
+        result = self.aggregator.aggregate({
+            "request_id": "request-invalid-success",
+            "results": [
+                {"provider": "a", "success": "true", "result": "answer", "actions": []},
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+        self.assertEqual(result["actions"], [])
+
+    def test_result_with_missing_success_fails_closed(self):
+        result = self.aggregator.aggregate({
+            "request_id": "request-missing-success",
+            "results": [
+                {"provider": "a", "result": "answer", "actions": []},
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+        self.assertEqual(result["actions"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
