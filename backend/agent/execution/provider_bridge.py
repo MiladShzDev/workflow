@@ -53,10 +53,7 @@ class ProviderBridge:
                 "actions": [],
             }
 
-
-        provider = get_provider(
-            provider_name
-        )
+        provider = get_provider(provider_name)
 
         if provider is None:
             result = {
@@ -79,10 +76,51 @@ class ProviderBridge:
 
             return result
 
-        if not provider.status().get(
-            "connected",
-            False,
-        ):
+        try:
+            provider_status = provider.status()
+        except Exception as exc:
+            result = {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "reason": f"Provider status check failed: {exc}",
+                "result": "",
+                "actions": [],
+            }
+
+            await event_manager.publish(
+                {
+                    "type": "provider_error",
+                    "request_id": request_id,
+                    "provider": provider_name,
+                    "result": result,
+                }
+            )
+
+            return result
+
+        if not isinstance(provider_status, dict):
+            result = {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "reason": "Invalid provider status",
+                "result": "",
+                "actions": [],
+            }
+
+            await event_manager.publish(
+                {
+                    "type": "provider_error",
+                    "request_id": request_id,
+                    "provider": provider_name,
+                    "result": result,
+                }
+            )
+
+            return result
+
+        if provider_status.get("connected") is not True:
             result = {
                 "success": False,
                 "provider": provider_name,
