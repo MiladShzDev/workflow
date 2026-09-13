@@ -89,8 +89,16 @@ class ExecutionEngineSingleProviderActionContractTests(unittest.IsolatedAsyncioT
                 {"name": "create_file", "parameters": {"path": "valid.txt"}},
             ],
         }
-        from agent.actions.models import ActionResult
-        orchestrator_result = ActionResult(success=True, message="ok", data={})
+        from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
+
+        action_request = ActionRequest(
+            name="create_file",
+            parameters={"path": "valid.txt"},
+        )
+        orchestrator_result = ActionExecutionResult(
+            request=action_request,
+            result=ActionResult(success=True, message="ok", data={}),
+        )
         engine.orchestrator.execute.return_value = [orchestrator_result]
 
         with patch.object(
