@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 class ProviderHealth:
@@ -23,7 +23,7 @@ class ProviderHealth:
         )
 
         self._limits[provider] = (
-            datetime.utcnow()
+            datetime.now(timezone.utc)
             + timedelta(minutes=cooldown)
         )
 
@@ -57,7 +57,7 @@ class ProviderHealth:
         if limit is None:
             return True
 
-        if datetime.utcnow() >= limit:
+        if datetime.now(timezone.utc) >= limit:
             del self._limits[provider]
             return True
 
