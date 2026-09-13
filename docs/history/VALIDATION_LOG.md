@@ -2,6 +2,30 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — ProviderHealth Timezone-Aware UTC Hardening — Final Validation
+
+Validation target:
+
+حذف استفاده از `datetime.utcnow()` در `ProviderHealth` و استفاده از datetime timezone-aware برای جلوگیری از deprecated naive UTC timestamps، بدون تغییر در rate-limit lifecycle semantics.
+
+Implementation commit:
+- `6e3e17bd3384e52adfe85f30cd13137eb64cf37e` — replace naive UTC datetime handling with timezone-aware UTC in ProviderHealth.
+
+Test update commit:
+- `a18332f85fedbe74e00392487b91b4a71177bd05` — align ProviderHealth regression test with timezone-aware UTC.
+
+Validated behavior:
+- Rate-limit expiry still uses the same UTC cooldown semantics.
+- `available()` compares compatible timezone-aware datetime values.
+- ProviderHealth public behavior and rate-limit lifecycle semantics are unchanged.
+- No Provider API, routing, request lifecycle, or execution contract changed.
+
+Backend validation performed locally:
+- `python -m unittest discover -s tests -p 'test_*.py'` — **193/193 tests passed**
+- No `DeprecationWarning` from `datetime.utcnow()` remained in the full backend test output.
+
+Status: **PASS**
+
 ## Phase 10 — ProviderService Application-Level Rejection Hardening — Final Validation
 
 Validation target:
