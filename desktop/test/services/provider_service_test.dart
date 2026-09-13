@@ -133,7 +133,7 @@ void main() {
       }),
     );
 
-    expect(
+    await expectLater(
       ProviderService.sendPromptAndWait(
         'chatgpt_web',
         'hello',
@@ -196,9 +196,28 @@ void main() {
       ProviderService.waitForCompletion(
         'request-1',
         timeout: const Duration(milliseconds: 20),
-        interval: const Duration(milliseconds: 5),
+        interval: Duration.zero,
       ),
       throwsA(isA<TimeoutException>()),
     );
+  });
+
+  test('waitForCompletion returns completed request', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":true,"request":{"status":"completed","response":{"text":"done"}}}',
+          200,
+        ),
+      ),
+    );
+
+    final result = await ProviderService.waitForCompletion(
+      'request-1',
+      timeout: const Duration(seconds: 1),
+      interval: Duration.zero,
+    );
+
+    expect(result['status'], 'completed');
   });
 }
