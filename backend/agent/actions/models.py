@@ -15,6 +15,14 @@ class ActionResult:
     data: dict[str, Any] = field(default_factory=dict)
 
 
+@dataclass
+class ActionExecutionResult:
+    """Pair the planned action identity with its runtime result."""
+
+    request: ActionRequest
+    result: ActionResult
+
+
 class Action:
     name: str = ""
 
