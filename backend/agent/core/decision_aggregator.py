@@ -11,16 +11,30 @@ class DecisionAggregator:
         self,
         execution: dict[str, Any],
     ) -> dict[str, Any]:
+        if not isinstance(execution, dict):
+            return self._failure(None, "Invalid provider execution")
+
         request_id = execution.get("request_id")
         results = execution.get("results")
+
+        if not isinstance(request_id, str) or not request_id.strip():
+            return self._failure(request_id, "Invalid request identity")
 
         if not isinstance(results, list):
             return self._failure(request_id, "Invalid provider results")
 
-        if any(not self._is_valid_result(item) for item in results):
+        if any(not self._is_valid_result(item, request_id) for item in results):
             return self._failure(
                 request_id,
                 "Invalid provider result entry",
+                provider_count=len(results),
+            )
+
+        providers = [item["provider"] for item in results]
+        if len(providers) != len(set(providers)):
+            return self._failure(
+                request_id,
+                "Duplicate provider result",
                 provider_count=len(results),
             )
 
@@ -62,7 +76,7 @@ class DecisionAggregator:
 
         candidate_results = [self._candidate(item) for item in successful]
         failed_providers = [item["provider"] for item in failed]
-        providers = [item["provider"] for item in successful]
+        successful_providers = [item["provider"] for item in successful]
 
         return {
             "contract_version": self.CONTRACT_VERSION,
@@ -80,7 +94,7 @@ class DecisionAggregator:
             "metadata": winner.get("metadata", {}),
             "raw": winner.get("raw"),
             "semantic": winner.get("semantic"),
-            "providers": providers,
+            "providers": successful_providers,
             "failed_providers": failed_providers,
             "candidate_results": candidate_results,
             "selection": {
@@ -93,16 +107,19 @@ class DecisionAggregator:
         }
 
     @staticmethod
-    def _is_valid_result(item: Any) -> bool:
+    def _is_valid_result(item: Any, request_id: str) -> bool:
         if not isinstance(item, dict):
             return False
         provider = item.get("provider")
+        returned_request_id = item.get("request_id")
         success = item.get("success")
         result = item.get("result")
         actions = item.get("actions")
         return (
             isinstance(provider, str)
             and bool(provider.strip())
+            and isinstance(returned_request_id, str)
+            and returned_request_id == request_id
             and isinstance(success, bool)
             and isinstance(result, str)
             and isinstance(actions, list)
