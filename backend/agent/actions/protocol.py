@@ -48,19 +48,10 @@ class ActionProtocol:
         name = getattr(value, "name", None)
 
         if isinstance(name, str):
-            parameters = getattr(
-                value,
-                "parameters",
-                {},
-            )
-
+            parameters = getattr(value, "parameters", {})
             if not isinstance(parameters, dict):
                 parameters = {}
-
-            return cls._build(
-                name,
-                parameters,
-            )
+            return cls._build(name, parameters)
 
         return None
 
@@ -69,15 +60,12 @@ class ActionProtocol:
         cls,
         values: Any,
     ) -> list[ActionRequest]:
-
         if not isinstance(values, list):
             return []
 
         result = []
-
         for value in values:
             action = cls.normalize(value)
-
             if action is not None:
                 result.append(action)
 
@@ -88,39 +76,46 @@ class ActionProtocol:
         cls,
         values: Any,
     ) -> list[ActionRequest]:
-        """Normalize an executable action list and fail closed on malformed input."""
+        """Normalize executable actions and fail closed on malformed or duplicate input.
 
+        Unlike the legacy normalization path, strict normalization never silently
+        changes the action set by deduplicating provider output.
+        """
         if not isinstance(values, list):
             raise ValueError("Actions must be a list")
 
         result = []
+        seen = set()
 
         for index, value in enumerate(values):
             action = cls.normalize(value)
-
             if action is None:
+                raise ValueError(f"Invalid action at index {index}")
+
+            key = (
+                action.name,
+                cls._freeze(action.parameters),
+            )
+            if key in seen:
                 raise ValueError(
-                    f"Invalid action at index {index}"
+                    f"Duplicate action at index {index}"
                 )
 
+            seen.add(key)
             result.append(action)
 
-        return cls.deduplicate(result)
+        return result
 
     @classmethod
     def deduplicate(
         cls,
         actions: list[ActionRequest],
     ) -> list[ActionRequest]:
-
         result = []
         seen = set()
 
         for action in actions:
-            if not isinstance(
-                action,
-                ActionRequest,
-            ):
+            if not isinstance(action, ActionRequest):
                 continue
 
             key = (
@@ -141,50 +136,30 @@ class ActionProtocol:
         cls,
         request: ActionRequest,
     ) -> ActionRequest | None:
-
-        return cls._build(
-            request.name,
-            request.parameters,
-        )
+        return cls._build(request.name, request.parameters)
 
     @classmethod
     def _from_dict(
         cls,
         data: dict,
     ) -> ActionRequest | None:
-
         name = data.get("name")
-
         if not isinstance(name, str):
             name = data.get("action")
-
         if not isinstance(name, str):
             return None
 
-        parameters = data.get(
-            "parameters"
-        )
-
+        parameters = data.get("parameters")
         if not isinstance(parameters, dict):
             parameters = {
                 key: value
                 for key, value in data.items()
-                if key not in {
-                    "name",
-                    "action",
-                }
+                if key not in {"name", "action"}
             }
 
         parameters = dict(parameters)
-
-        cls._normalize_parameters(
-            parameters
-        )
-
-        return cls._build(
-            name,
-            parameters,
-        )
+        cls._normalize_parameters(parameters)
+        return cls._build(name, parameters)
 
     @classmethod
     def _build(
@@ -192,30 +167,18 @@ class ActionProtocol:
         name: str,
         parameters: dict,
     ) -> ActionRequest | None:
-
         if not isinstance(name, str):
             return None
 
-        canonical_name = cls.canonical_name(
-            name
-        )
-
+        canonical_name = cls.canonical_name(name)
         if not canonical_name:
             return None
 
-        if not isinstance(
-            parameters,
-            dict,
-        ):
+        if not isinstance(parameters, dict):
             parameters = {}
 
-        normalized_parameters = dict(
-            parameters
-        )
-
-        cls._normalize_parameters(
-            normalized_parameters
-        )
+        normalized_parameters = dict(parameters)
+        cls._normalize_parameters(normalized_parameters)
 
         return ActionRequest(
             name=canonical_name,
@@ -227,51 +190,31 @@ class ActionProtocol:
         cls,
         name: str,
     ) -> str:
-
         if not isinstance(name, str):
             return ""
 
         normalized = name.strip().lower()
-
         if not normalized:
             return ""
 
-        return cls._ALIASES.get(
-            normalized,
-            normalized,
-        )
+        return cls._ALIASES.get(normalized, normalized)
 
     @staticmethod
-    def _normalize_parameters(
-        parameters: dict,
-    ) -> None:
-
+    def _normalize_parameters(parameters: dict) -> None:
         if "path" not in parameters:
             if "filename" in parameters:
-                parameters["path"] = parameters.pop(
-                    "filename"
-                )
+                parameters["path"] = parameters.pop("filename")
             elif "file" in parameters:
-                parameters["path"] = parameters.pop(
-                    "file"
-                )
+                parameters["path"] = parameters.pop("file")
 
         if "content" not in parameters:
             if "body" in parameters:
-                parameters["content"] = parameters.pop(
-                    "body"
-                )
+                parameters["content"] = parameters.pop("body")
             elif "text" in parameters:
-                parameters["content"] = parameters.pop(
-                    "text"
-                )
+                parameters["content"] = parameters.pop("text")
 
     @classmethod
-    def _freeze(
-        cls,
-        value,
-    ):
-
+    def _freeze(cls, value):
         if isinstance(value, dict):
             return tuple(
                 sorted(
@@ -283,22 +226,11 @@ class ActionProtocol:
                 )
             )
 
-        if isinstance(
-            value,
-            (list, tuple),
-        ):
-            return tuple(
-                cls._freeze(item)
-                for item in value
-            )
+        if isinstance(value, (list, tuple)):
+            return tuple(cls._freeze(item) for item in value)
 
         if isinstance(value, set):
-            return tuple(
-                sorted(
-                    cls._freeze(item)
-                    for item in value
-                )
-            )
+            return tuple(sorted(cls._freeze(item) for item in value))
 
         try:
             hash(value)
