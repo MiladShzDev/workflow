@@ -1,6 +1,6 @@
 # Current Phase
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
+**Status:** ProviderService application-level rejection hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing and polling lifecycle hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, and Task History Viewer Contract Coverage remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -13,6 +13,31 @@ Validation evidence:
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving existing request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### ProviderService Application-Level Rejection Hardening
+**Status:** Complete and validated
+
+Repository inspection identified a concrete Desktop lifecycle gap: the Provider API can return HTTP 200 with `success: false` when a provider request cannot be queued. `ProviderService.sendPromptAndWait()` previously accepted that payload and could proceed toward request polling instead of failing immediately.
+
+Implemented:
+- `sendPromptAndWait()` now requires `queued['success'] == true` before reading `request_id` or entering polling.
+- Application-level rejection is propagated as an exception using the backend `reason` when available.
+- Existing non-empty string `request_id` validation remains in place.
+- Regression coverage verifies rejection is detected before polling and exactly one HTTP request is made.
+- No Provider API endpoint, backend lifecycle state, or execution protocol was changed.
+
+Implementation commit:
+- `7394ea6f5136d6d0a5d162f76ecba49f899117d`
+
+Test commits:
+- `b33133b3399fc92b061f81fc3470fc01edb2979b` — add application-level rejection regression test.
+- `4d2c13493baa9d0f0cb24f5ca587490982fe94e4` — fix the async assertion so the HTTP request count is checked after the awaited rejection.
+
+Validation evidence from local Desktop execution:
+- `flutter test test/services/provider_service_test.dart` — **14/14 passed**
+- `flutter test` — **82/82 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
 
 ### ProviderService Contract / Parsing Hardening
 **Status:** Complete and validated
@@ -40,18 +65,35 @@ Validation evidence:
 - `flutter analyze` — **passed** (`No issues found!`)
 - `git diff --check` — **passed**
 
+### ProviderService Polling Lifecycle Hardening
+**Status:** Complete and validated
+
+Implemented:
+- `waitForCompletion()` treats `completed`, `failed`, and `cancelled` as terminal states.
+- Non-terminal provider requests are bounded by an overall polling timeout instead of polling forever.
+- Polling interval and timeout are injectable through method parameters for deterministic lifecycle tests.
+- `sendPromptAndWait()` preserves request identity validation while using the hardened polling lifecycle.
+- No Provider API endpoint or backend request-state contract changed.
+
+Implementation/test commits:
+- `1dec73cceac789c6af23706a775ef182200e6145` — add cancelled terminal-state handling and bounded polling lifecycle.
+- `331c53321be9cad6917dc07fb76a87ded842e5c5` — fix timeout test import.
+
+Validation evidence:
+- Focused ProviderService tests — **9/9 passed**
+- Full Desktop suite — **54/54 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed**
+
 ### AIWebViewManager Provider Lifecycle Hardening
 **Status:** Complete and validated
 
-Repository inspection identified a lifecycle race: a late controller-ready callback or an in-flight controller update could recreate provider/bridge state after a successful disconnect.
-
 Implemented:
-- Added disconnected-provider tracking.
-- Successful disconnect clears `_registered`, `_controllers`, and `_createdProviders` state and unregisters the provider from `WebViewBridgeService`.
-- Late `onControllerReady` after disconnect is immediately cleaned up instead of recreating bridge state.
+- Successful provider disconnect marks the provider disconnected and clears runtime registration/controller/created-provider state.
+- `WebViewBridgeService.unregister(provider)` is performed on successful disconnect and during manager disposal.
+- A late `onControllerReady` after disconnect is cleaned up instead of recreating bridge state.
 - A disconnect race during controller update cannot re-register the provider.
 - Failed disconnect preserves runtime state.
-- `dispose()` unregisters controller providers from the bridge before clearing manager state.
 
 Implementation/test commits:
 - `3aa95d387946547ebc26704787bdb28045e64dae` — provider lifecycle hardening
@@ -65,8 +107,6 @@ Validation evidence:
 
 ### AIWebView / Bridge Registration Ownership
 **Status:** Complete and validated
-
-Repository inspection identified duplicate bridge-registration ownership: `AIWebView` directly called `WebViewBridgeService.register()` while `AIWebViewManager` also owned provider/controller registration.
 
 Implemented:
 - Removed direct `WebViewBridgeService.register()` ownership from `AIWebView`.
@@ -85,10 +125,8 @@ Validation evidence:
 ### Desktop Task Submission Rejection Hardening
 **Status:** Complete and validated
 
-Repository inspection identified a concrete Desktop lifecycle gap: `TaskService.queueTask()` preserves the backend response map, including application-level `success: false`, but `AgentShell.sendMessage()` previously checked only for `null` and a request ID. A rejection response containing an ID could therefore be treated as an accepted task and enter polling.
-
 Implemented:
-- `AgentShell.sendMessage()` now checks `queued['success']` before accepting the request ID or entering `waitForCompletion()`.
+- `AgentShell.sendMessage()` now checks `queued['success']` before accepting a request ID or entering `waitForCompletion()` polling.
 - Backend rejection messages are surfaced to the user when available.
 - Rejected application-level responses are no longer treated as running tasks.
 - The accidental truncation of `desktop/lib/main.dart` from the previous edit was restored without changing the surrounding shell behavior.
@@ -106,8 +144,6 @@ Validation evidence:
 ### TaskService Request Identity Type Hardening
 **Status:** Complete and validated
 
-Repository inspection identified a concrete Desktop request-identity boundary weakness: `TaskService.cancelTask()` and `TaskService.getTaskStatus()` previously coerced returned request IDs with `.toString()`, allowing a non-string backend ID such as an integer to become an apparently valid request identity.
-
 Implemented:
 - `TaskService.cancelTask()` now requires the returned `request.id` to be a `String` and to exactly match the requested `requestId`.
 - `TaskService.getTaskStatus()` now requires the returned `request.id` to be a `String` and to exactly match the requested `requestId`.
@@ -116,13 +152,13 @@ Implemented:
 - No backend Task API contract or lifecycle state was changed.
 
 Implementation commit:
-- `d0a710d078aea10497cdf6e6b0622a0ffbfbb99e` — enforce string request identity in TaskService cancellation/status responses.
+- `d0a710d078aea10497cdf6e6b0622a0ffbfbb99e`
 
 Focused regression coverage:
 - `desktop/test/services/task_service_identity_contract_test.dart`
-- `454723d1812f0b77d740123e673cf57c615ef070` — add dedicated request-identity type regression coverage.
+- `454723d1812f0b77d740123e673cf57c615ef070`
 
-Validation evidence from local Desktop execution on 2026-09-12:
+Validation evidence from local Desktop execution:
 - `flutter test test/services/task_service_test.dart` — **13/13 passed**
 - `flutter test test/services/task_service_identity_contract_test.dart` — **2/2 passed**
 - `flutter test` — **77/77 passed**
@@ -132,12 +168,8 @@ Validation evidence from local Desktop execution on 2026-09-12:
 ### WorkspaceService / Workspace Explorer Contract Hardening and Consolidation
 **Status:** Complete and validated
 
-Repository inspection found two concrete Desktop gaps:
-- Backend `GET /api/v1/workspace/scan` returns workspace entries under `files`, while `WorkspaceService.scanWorkspace()` previously read `entries`.
-- `WorkspaceExplorer` used `FileSystemService`, a duplicate abstraction over the same Workspace endpoints, and `main.dart` still had a remaining direct consumer after the first consolidation step.
-
 Implemented:
-- `WorkspaceService.scanWorkspace()` consumes the actual backend `files` field.
+- Backend `GET /api/v1/workspace/scan` returns entries under `files`; Desktop `WorkspaceService.scanWorkspace()` consumes that actual field instead of `entries`.
 - Malformed/non-map scan payloads and non-list `files` payloads fail closed to `[]`.
 - `readFile()` rejects malformed payloads and non-string `content`.
 - `WorkspaceService` supports an injectable HTTP client for deterministic tests.
@@ -154,7 +186,7 @@ Implementation/test commits:
 - `225b948098ce4fe804bf20e07eef13b4dea42f51` — route the remaining main-shell workspace file-open consumer through WorkspaceService.
 - `4eea0455b0631f7a394c2efa2c85da7a7a3b7e94` — remove the obsolete duplicate FileSystemService.
 
-Validation evidence from the latest local run:
+Validation evidence:
 - `flutter test test/screens/workspace_explorer_test.dart` — **2/2 passed**
 - `flutter test test/services/workspace_service_test.dart` — **3/3 passed**
 - `flutter test` — **40/40 passed**
@@ -164,8 +196,6 @@ Validation evidence from the latest local run:
 ### Task API Provider Selection Boundary Hardening
 **Status:** Complete and validated
 
-Repository inspection identified a concrete API boundary gap: `POST /api/v1/task` previously checked only that `provider_names` was a list, allowing malformed members such as integers or empty strings to reach `TaskRunner`.
-
 Implemented:
 - Non-list `provider_names` is rejected as `invalid_request`.
 - Empty `provider_names` lists are rejected.
@@ -174,13 +204,12 @@ Implemented:
 - No lifecycle state, execution protocol, or Workspace contract was changed.
 
 Implementation/test commits:
-- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d` — harden Task API `provider_names` input validation.
-- `6da0e43560f6db6045b406226f7fd4539e831db9` — add regression coverage for malformed and valid provider-name payloads.
+- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d`
+- `6da0e43560f6db6045b406226f7fd4539e831db9`
 
 Validation evidence:
 - `python -m unittest tests/test_api_task_request_identity.py tests/test_request_worker.py` — **11/11 passed**
 - `python -m unittest discover -s tests -p 'test_*.py'` — **142/142 passed**
-- Existing `datetime.utcnow()` deprecation warnings were emitted; the full suite exited successfully.
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 **Status:** Complete
@@ -201,21 +230,16 @@ Validation:
 ### Slice 10.2 — First-Class Desktop Task History Navigation
 **Status:** Complete and validated
 
-Evidence-backed requirement:
-- The existing `AgentShell` renders `TaskExecutionViewer` only when an execution is already selected.
-- Task History is reachable from the Execution Viewer, but there was no first-class entry point from the main Desktop shell to open historical tasks before an execution was selected.
-- The existing `TaskHistoryViewer` supports route-style navigation by returning the exact loaded task detail when no callback is supplied.
-
 Implemented:
 - Exposed Task History from the Desktop shell through a dedicated history navigation control.
 - Reused the existing `TaskHistoryViewer` route and `GET /api/v1/task/{request_id}` contract.
-- Opened the selected historical detail in the existing `TaskExecutionViewer`.
+- Opened selected historical detail in the existing `TaskExecutionViewer`.
 - Preserved fail-closed behavior when historical detail lookup fails.
 - Added focused coverage for route-style history navigation and exact request identity.
 
 Implementation commits:
-- `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell
-- `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
+- `f4ceed87285dad026014ffae7e3df540b3d7fee7`
+- `36ebfde55b26472df6cb92853683e1fd974be645`
 
 Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
@@ -235,9 +259,7 @@ Coverage:
 - Successful detail is propagated to the execution-detail presentation path.
 - Failed detail lookup remains fail-closed and does not claim successful selection.
 
-No backend or Task API contract change was introduced by this validation.
-
-Validation evidence from local Desktop execution:
+Validation evidence:
 - `flutter test test/screens/agent_shell_navigation_test.dart` — **3/3 passed**
 - `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
 - `flutter analyze` — **passed** (`No issues found!`)
@@ -246,28 +268,17 @@ Validation evidence from local Desktop execution:
 ### Detail Failure-Semantics Hardening
 **Status:** Complete and validated
 
-Repository inspection found a concrete contract gap in the historical detail path:
-- Backend `GET /api/v1/task/{request_id}` returns HTTP 200 with `success: false` when the request does not exist.
-- Desktop `TaskService.getTaskStatus()` previously converted that application-level failure into a synthetic `{id, status: failed, message}` map.
-- `TaskHistoryViewer` treated any non-null detail as a successful selection, so an API-level `success: false` response could incorrectly open Task Execution Detail instead of failing closed.
-- The detail response also was not explicitly checked against the requested `request_id` before propagation.
-
 Implemented:
-- `TaskService.getTaskStatus()` now returns `null` for `success: false` detail responses.
-- Detail responses with a missing/mismatched `id` are rejected and return `null`.
+- `TaskService.getTaskStatus()` returns `null` for application-level `success: false` detail responses.
+- Detail responses with missing or mismatched identity are rejected.
 - Existing HTTP/network/malformed-response failures remain fail-closed.
 - No backend or Task API contract was changed.
 
 Implementation commit:
-- `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80` — keep task detail lookup fail-closed
-
-Focused regression coverage:
-- HTTP failure remains fail-closed.
-- HTTP 200 + `success: false` remains fail-closed.
-- Successful detail with mismatched request identity remains fail-closed.
+- `8d1dd46e6d47b5ec7e2006c314f1aff40f30bd80`
 
 Test commit:
-- `008e6d98a13b581b2654c5e8424fc5e233c90dfb` — harden historical detail failure handling
+- `008e6d98a13b581b2654c5e8424fc5e233c90dfb`
 
 Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **5/5 passed**
@@ -278,15 +289,12 @@ Validation evidence:
 ### Task Execution Viewer Coverage
 **Status:** Complete and validated
 
-Evidence-backed coverage:
-- Dedicated widget coverage exists for selected execution title, terminal status, action rendering, successful metrics, metrics HTTP failure handling, empty actions, and history navigation from the Execution Viewer.
-- `MetricsService` uses an injectable HTTP client only for deterministic tests; production endpoint/response contract is unchanged.
-- Execution Viewer history navigation loads the exact historical task detail through the existing Task API and restores it into the execution-detail presentation path.
+Dedicated widget coverage validates execution rendering, actions, successful metrics, metrics HTTP failure handling, empty actions, and history navigation into exact historical task detail.
 
-Validation evidence from local Desktop execution:
+Validation evidence:
 - `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**
 - `flutter test` — **28/28 passed**
-- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter analyze` — **passed**
 - `git diff --check` — **passed**
 
 ### Task History Viewer Contract Coverage
@@ -294,14 +302,10 @@ Validation evidence from local Desktop execution:
 
 Dedicated coverage validates status filters, pagination, refresh, empty/error/retry behavior, stale-response protection, historical selection, and duplicate load-more interaction while pagination is in flight.
 
-Test implementation commits:
-- `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
-- `bd94de9dce15a2092d38d0c3b95459e839c91083` — strengthen duplicate load-more interaction coverage against the same pre-rebuild button target
-
 Validation evidence:
 - `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
 - `flutter test` — **35/35 passed**
-- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter analyze` — **passed**
 - `git diff --check` — **passed**
 
 ### Phase 10 Guardrails
@@ -316,7 +320,10 @@ Validation evidence:
 - Desktop task submission must not enter polling when the Task API returns an application-level rejection.
 - Provider/WebView bridge registration ownership belongs to `AIWebViewManager`, not `AIWebView`.
 - Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating bridge state.
+- ProviderService polling must treat all Request Lifecycle terminal states (`completed`, `failed`, `cancelled`) as terminal and must not poll non-terminal requests indefinitely.
+- Task history parsing must fail closed on malformed task lists, task entries, and pagination metadata.
 - Task request identity must remain type-safe and must not be widened through implicit string coercion.
+- ProviderService must reject application-level prompt failures before attempting request polling.
 
 ### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
