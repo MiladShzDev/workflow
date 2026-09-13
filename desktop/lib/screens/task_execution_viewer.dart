@@ -29,6 +29,18 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     loadMetrics();
   }
 
+  @override
+  void didUpdateWidget(covariant TaskExecutionViewer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final nextExecution = widget.execution ?? widget.task;
+    final previousExecution = oldWidget.execution ?? oldWidget.task;
+
+    if (!identical(nextExecution, previousExecution)) {
+      selectedExecution = nextExecution;
+    }
+  }
+
   Future<void> loadMetrics() async {
     final result = await MetricsService.getRequestMetrics();
 
