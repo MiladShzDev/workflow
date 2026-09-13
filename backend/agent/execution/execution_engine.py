@@ -77,8 +77,20 @@ class ExecutionEngine:
             return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": failure, "context": context.get_context()}
 
         if bridge_result["success"] is not True:
-            context.update_task(task_index, "failed", "provider execution failed", bridge_result, [])
-            return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": bridge_result, "context": context.get_context()}
+            failure = {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": bridge_result.get("reason", "Provider execution failed"),
+                "result": self._json_safe(bridge_result["result"]),
+                "actions": [],
+                "metadata": self._json_safe(bridge_result.get("metadata", {})),
+                "raw": self._json_safe(bridge_result.get("raw")),
+                "semantic": self._json_safe(bridge_result.get("semantic")),
+            }
+            context.update_task(task_index, "failed", "provider execution failed", failure, [])
+            await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": failure})
+            return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": failure, "context": context.get_context()}
 
         try:
             provider_actions = ActionProtocol.normalize_many_strict(bridge_result["actions"])
