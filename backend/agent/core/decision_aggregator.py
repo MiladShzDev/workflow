@@ -17,15 +17,22 @@ class DecisionAggregator:
         if not isinstance(results, list):
             return self._failure(request_id, "Invalid provider results")
 
+        if any(not self._is_valid_result(item) for item in results):
+            return self._failure(
+                request_id,
+                "Invalid provider result entry",
+                provider_count=len(results),
+            )
+
         successful = [
             item
             for item in results
-            if isinstance(item, dict) and item.get("success") is True
+            if item.get("success") is True
         ]
         failed = [
             item
             for item in results
-            if isinstance(item, dict) and item.get("success") is not True
+            if item.get("success") is not True
         ]
 
         if not successful:
@@ -39,7 +46,7 @@ class DecisionAggregator:
         groups: dict[str, list[dict[str, Any]]] = {}
         order: list[str] = []
         for item in successful:
-            key = self._canonical_text(item.get("result", ""))
+            key = self._canonical_text(item["result"])
             if key not in groups:
                 groups[key] = []
                 order.append(key)
@@ -54,22 +61,22 @@ class DecisionAggregator:
         no_consensus = successful_count > 1 and not consensus
 
         candidate_results = [self._candidate(item) for item in successful]
-        failed_providers = [item.get("provider") for item in failed]
-        providers = [item.get("provider") for item in successful]
+        failed_providers = [item["provider"] for item in failed]
+        providers = [item["provider"] for item in successful]
 
         return {
             "contract_version": self.CONTRACT_VERSION,
             "success": True,
             "request_id": request_id,
-            "selected_provider": winner.get("provider"),
+            "selected_provider": winner["provider"],
             "consensus": consensus,
             "no_consensus": no_consensus,
             "support": support,
             "successful_provider_count": successful_count,
             "failed_provider_count": len(failed),
             "partial_failure": bool(successful and failed),
-            "result": winner.get("result", ""),
-            "actions": list(winner.get("actions", [])),
+            "result": winner["result"],
+            "actions": list(winner["actions"]),
             "metadata": winner.get("metadata", {}),
             "raw": winner.get("raw"),
             "semantic": winner.get("semantic"),
@@ -86,21 +93,33 @@ class DecisionAggregator:
         }
 
     @staticmethod
+    def _is_valid_result(item: Any) -> bool:
+        if not isinstance(item, dict):
+            return False
+        provider = item.get("provider")
+        result = item.get("result")
+        actions = item.get("actions")
+        return (
+            isinstance(provider, str)
+            and bool(provider.strip())
+            and isinstance(result, str)
+            and isinstance(actions, list)
+        )
+
+    @staticmethod
     def _candidate(item: dict[str, Any]) -> dict[str, Any]:
         return {
-            "provider": item.get("provider"),
+            "provider": item["provider"],
             "success": True,
-            "result": item.get("result", ""),
-            "actions": list(item.get("actions", [])),
+            "result": item["result"],
+            "actions": list(item["actions"]),
             "metadata": item.get("metadata", {}),
             "raw": item.get("raw"),
             "semantic": item.get("semantic"),
         }
 
     @staticmethod
-    def _canonical_text(value: Any) -> str:
-        if not isinstance(value, str):
-            return ""
+    def _canonical_text(value: str) -> str:
         return " ".join(value.split()).casefold()
 
     @classmethod
