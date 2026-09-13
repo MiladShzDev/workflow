@@ -12,9 +12,9 @@ class DecisionAggregatorTests(unittest.TestCase):
         result = self.aggregator.aggregate({
             "request_id": "request-1",
             "results": [
-                {"provider": "a", "success": True, "result": "Same answer"},
-                {"provider": "b", "success": True, "result": "  same   answer "},
-                {"provider": "c", "success": True, "result": "Different answer"},
+                {"provider": "a", "success": True, "result": "Same answer", "actions": []},
+                {"provider": "b", "success": True, "result": "  same   answer ", "actions": []},
+                {"provider": "c", "success": True, "result": "Different answer", "actions": []},
             ],
         })
 
@@ -31,8 +31,8 @@ class DecisionAggregatorTests(unittest.TestCase):
         result = self.aggregator.aggregate({
             "request_id": "request-no-consensus",
             "results": [
-                {"provider": "first", "success": True, "result": "alpha"},
-                {"provider": "second", "success": True, "result": "beta"},
+                {"provider": "first", "success": True, "result": "alpha", "actions": []},
+                {"provider": "second", "success": True, "result": "beta", "actions": []},
             ],
         })
 
@@ -48,8 +48,8 @@ class DecisionAggregatorTests(unittest.TestCase):
         result = self.aggregator.aggregate({
             "request_id": "request-2",
             "results": [
-                {"provider": "a", "success": False, "result": "Same answer", "reason": "timeout"},
-                {"provider": "b", "success": True, "result": "Valid answer"},
+                {"provider": "a", "success": False, "result": "Same answer", "reason": "timeout", "actions": []},
+                {"provider": "b", "success": True, "result": "Valid answer", "actions": []},
             ],
         })
 
@@ -65,8 +65,8 @@ class DecisionAggregatorTests(unittest.TestCase):
         result = self.aggregator.aggregate({
             "request_id": "request-3",
             "results": [
-                {"provider": "a", "success": False, "result": "", "reason": "timeout"},
-                {"provider": "b", "success": False, "result": "", "reason": "disconnected"},
+                {"provider": "a", "success": False, "result": "", "reason": "timeout", "actions": []},
+                {"provider": "b", "success": False, "result": "", "reason": "disconnected", "actions": []},
             ],
         })
 
@@ -112,6 +112,42 @@ class DecisionAggregatorTests(unittest.TestCase):
 
         self.assertFalse(result["success"])
         self.assertEqual(result["reason"], "Invalid provider results")
+        self.assertEqual(result["actions"], [])
+
+    def test_successful_result_with_invalid_provider_fails_closed(self):
+        result = self.aggregator.aggregate({
+            "request_id": "request-invalid-provider",
+            "results": [
+                {"provider": "", "success": True, "result": "answer", "actions": []},
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+        self.assertEqual(result["actions"], [])
+
+    def test_successful_result_with_non_list_actions_fails_closed(self):
+        result = self.aggregator.aggregate({
+            "request_id": "request-invalid-actions",
+            "results": [
+                {"provider": "a", "success": True, "result": "answer", "actions": {}},
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+        self.assertEqual(result["actions"], [])
+
+    def test_successful_result_with_non_string_result_fails_closed(self):
+        result = self.aggregator.aggregate({
+            "request_id": "request-invalid-result-type",
+            "results": [
+                {"provider": "a", "success": True, "result": {"answer": "value"}, "actions": []},
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
         self.assertEqual(result["actions"], [])
 
 
