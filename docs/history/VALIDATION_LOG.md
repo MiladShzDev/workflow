@@ -2,6 +2,36 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — RequestStore Atomic Persistence & Directory Durability Hardening — Final Validation
+
+Validation target:
+
+سخت‌گیری در `RequestStore.save()` برای جلوگیری از collision در temporary file، حفظ atomic replacement، پاک‌سازی temporary file در failure و durable کردن metadata مربوط به rename با sync کردن directory.
+
+Implementation commit:
+- `c7e2cddd738478b72073b20a6fbbea5fc648afab` — harden RequestStore persistence with unique temporary files, file `fsync`, atomic replacement, temporary-file cleanup, and directory `fsync` after replacement.
+
+Test implementation commit:
+- `9b7312a5ca0a53daeee41f94bcf900296bacffb9` — add regression coverage for file/directory sync and persisted request state.
+
+Previous RequestStore cleanup implementation:
+- `0eb257b929dd1e52091e22a2ea09ced9f464a8fb`
+
+Validated behavior:
+- Each save uses a unique temporary file in the same storage directory.
+- JSON content is flushed and file-backed data is synced before replacement.
+- Final persistence uses atomic `os.replace()`.
+- Temporary files are cleaned up when replacement fails.
+- The containing directory is synced after successful replacement.
+- Request persistence API and request lifecycle contracts are unchanged.
+
+Backend validation performed locally:
+- `python -m unittest tests/test_request_state_response_contract.py tests/test_request_worker.py` — **14/14 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **199/199 tests passed**
+- No test failures or errors were reported.
+
+Status: **PASS**
+
 ## Phase 10 — RequestState Response-State Fail-Closed Hardening — Final Validation
 
 Validation target:
@@ -568,7 +598,7 @@ Desktop validation:
 - `flutter analyze` — `No issues found!`
 - `flutter test test/screens/task_history_viewer_test.dart` — **3/3 passed**
 - `flutter test` — **18/18 tests passed**
-- `git diff --check` — **passed**
+- `git diff --check` — `passed`
 
 ### Slice 10.1 — Task History → Execution Detail Integration
 
