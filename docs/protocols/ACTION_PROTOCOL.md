@@ -23,6 +23,7 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - exception یا malformed output از Orchestrator نباید باعث false success شود و باید task را fail-closed به `failed` ببرد.
 - single-provider actions نیز باید با `normalize_many_strict()` وارد Orchestrator شوند؛ malformed action entry نباید با `normalize_many()` silently drop شود.
 - اگر هر action در Bridge payload قابل canonicalization نباشد، کل provider execution قبل از Orchestrator fail-closed می‌شود.
+- هر terminal provider execution failure در مسیر single-provider باید علاوه بر `context.update_task(..., "failed", ...)` یک `execution_result_ready` event نیز منتشر کند تا event lifecycle با task lifecycle همگام بماند.
 
 ## Security
 Action payload untrusted است؛ arguments و paths باید policy و Workspace boundary را پاس کنند.
