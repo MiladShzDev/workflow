@@ -14,22 +14,36 @@ class FileSystemManager:
         if workspace is None:
             raise RuntimeError("Workspace is not configured")
 
-        return workspace.resolve()
+        resolved = workspace.resolve()
+        if resolved.is_symlink():
+            raise ValueError("Workspace symlink is not allowed")
+        return resolved
 
     def _resolve_safe_path(self, relative_path: str) -> Path:
-        if not isinstance(relative_path, str) or not relative_path.strip():
-            raise ValueError("Path is required")
-
+        parts = self._relative_parts(relative_path)
         workspace = self._workspace_root()
-        requested = (workspace / relative_path).resolve()
-
-        try:
-            requested.relative_to(workspace)
-        except ValueError:
-            raise ValueError("Path is outside workspace")
+        requested = workspace.joinpath(*parts) if parts else workspace
 
         self._reject_symlink_components(requested, workspace)
         return requested
+
+    @staticmethod
+    def _relative_parts(relative_path: str) -> tuple[str, ...]:
+        if not isinstance(relative_path, str) or not relative_path.strip():
+            raise ValueError("Path is required")
+
+        candidate = Path(relative_path)
+        if candidate.is_absolute():
+            raise ValueError("Path is outside workspace")
+
+        parts = tuple(
+            part
+            for part in candidate.parts
+            if part not in {"", "."}
+        )
+        if any(part == ".." for part in parts):
+            raise ValueError("Path is outside workspace")
+        return parts
 
     @staticmethod
     def _reject_symlink_components(path: Path, workspace: Path) -> None:
@@ -48,25 +62,61 @@ class FileSystemManager:
             except OSError as exc:
                 raise ValueError("Unable to validate workspace path") from exc
 
-    def _prepare_parent(self, path: Path) -> None:
-        workspace = self._workspace_root()
+    @staticmethod
+    def _open_directory_chain(
+        workspace: Path,
+        parts: tuple[str, ...],
+        create_missing: bool = False,
+    ) -> int:
+        """Open workspace directories with descriptor-relative, no-follow traversal."""
+        flags = os.O_RDONLY
+        flags |= getattr(os, "O_DIRECTORY", 0)
+        flags |= getattr(os, "O_NOFOLLOW", 0)
+
+        descriptor = os.open(workspace, flags)
         try:
-            parent = path.parent.relative_to(workspace)
-        except ValueError:
-            raise ValueError("Path is outside workspace")
+            for component in parts:
+                try:
+                    next_descriptor = os.open(
+                        component,
+                        flags,
+                        dir_fd=descriptor,
+                    )
+                except FileNotFoundError:
+                    if not create_missing:
+                        raise
+                    os.mkdir(component, mode=0o755, dir_fd=descriptor)
+                    next_descriptor = os.open(
+                        component,
+                        flags,
+                        dir_fd=descriptor,
+                    )
 
-        current = workspace
-        for component in parent.parts:
-            current = current / component
-            if current.exists():
-                if current.is_symlink():
-                    raise ValueError("Symlink paths are not allowed")
-                if not current.is_dir():
-                    raise NotADirectoryError(str(current))
-                continue
-            current.mkdir()
+                os.close(descriptor)
+                descriptor = next_descriptor
 
-        self._reject_symlink_components(path.parent, workspace)
+            return descriptor
+        except Exception:
+            os.close(descriptor)
+            raise
+
+    def _open_parent_directory(self, path: Path, create_missing: bool = False) -> tuple[int, str]:
+        workspace = self._workspace_root()
+        relative = path.relative_to(workspace)
+        parts = relative.parts
+        if not parts:
+            raise ValueError("A file path is required")
+
+        parent_fd = self._open_directory_chain(
+            workspace,
+            parts[:-1],
+            create_missing=create_missing,
+        )
+        return parent_fd, parts[-1]
+
+    def _prepare_parent(self, path: Path) -> None:
+        parent_fd, _ = self._open_parent_directory(path, create_missing=True)
+        os.close(parent_fd)
 
     def scan(self, relative_path: str = "."):
         workspace = self._workspace_root()
@@ -148,26 +198,41 @@ class FileSystemManager:
 
     def read_file(self, relative_path: str) -> dict:
         path = self._resolve_safe_path(relative_path)
-        if not path.exists():
-            raise FileNotFoundError("File not found")
-        if not path.is_file():
-            raise IsADirectoryError("Path is not a file")
+        workspace = self._workspace_root()
+        parent_fd, name = self._open_parent_directory(path)
+        descriptor = -1
+        try:
+            descriptor = os.open(
+                name,
+                os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+                dir_fd=parent_fd,
+            )
+            with os.fdopen(descriptor, "r", encoding="utf-8") as handle:
+                descriptor = -1
+                content = handle.read()
+        finally:
+            if descriptor >= 0:
+                os.close(descriptor)
+            os.close(parent_fd)
 
-        content = path.read_text(encoding="utf-8")
-        return {"path": relative_path, "content": content, "size": len(content)}
+        return {
+            "path": str(path.relative_to(workspace)),
+            "content": content,
+            "size": len(content),
+        }
 
     def write_text(self, relative_path: str, content: str) -> None:
         path = self._resolve_safe_path(relative_path)
+        workspace = self._workspace_root()
         if path.exists() and path.is_dir():
             raise IsADirectoryError(relative_path)
 
-        self._prepare_parent(path)
-        self._reject_symlink_components(path, self._workspace_root())
-
-        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
-        nofollow = getattr(os, "O_NOFOLLOW", 0)
-        descriptor = os.open(path, flags | nofollow, 0o644)
+        parent_fd, name = self._open_parent_directory(path, create_missing=True)
+        descriptor = -1
         try:
+            flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+            flags |= getattr(os, "O_NOFOLLOW", 0)
+            descriptor = os.open(name, flags, 0o644, dir_fd=parent_fd)
             data = content.encode("utf-8")
             with os.fdopen(descriptor, "wb") as handle:
                 descriptor = -1
@@ -177,32 +242,61 @@ class FileSystemManager:
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
+            os.close(parent_fd)
 
     def delete_file(self, relative_path: str) -> None:
         path = self._resolve_safe_path(relative_path)
-        if not path.exists():
-            raise FileNotFoundError("File not found")
-        if not path.is_file():
-            raise IsADirectoryError("Path is not a file")
-        path.unlink()
+        parent_fd, name = self._open_parent_directory(path)
+        try:
+            os.unlink(name, dir_fd=parent_fd)
+        finally:
+            os.close(parent_fd)
 
     def move_file(self, source: str, destination: str) -> None:
         source_path = self._resolve_safe_path(source)
         destination_path = self._resolve_safe_path(destination)
 
-        if not source_path.exists():
-            raise FileNotFoundError("Source file not found")
-
-        self._prepare_parent(destination_path)
-        self._reject_symlink_components(destination_path, self._workspace_root())
-        source_path.rename(destination_path)
+        source_parent_fd, source_name = self._open_parent_directory(source_path)
+        destination_parent_fd = -1
+        try:
+            destination_parent_fd, destination_name = self._open_parent_directory(
+                destination_path,
+                create_missing=True,
+            )
+            os.rename(
+                source_name,
+                destination_name,
+                src_dir_fd=source_parent_fd,
+                dst_dir_fd=destination_parent_fd,
+            )
+        finally:
+            os.close(source_parent_fd)
+            if destination_parent_fd >= 0:
+                os.close(destination_parent_fd)
 
     def create_directory(self, relative_path: str) -> None:
         path = self._resolve_safe_path(relative_path)
-        if path.exists() and not path.is_dir():
-            raise FileExistsError("Path exists and is not a directory")
+        workspace = self._workspace_root()
+        relative = path.relative_to(workspace)
+        if not relative.parts:
+            return
 
-        self._prepare_parent(path)
-        if not path.exists():
-            path.mkdir()
-        self._reject_symlink_components(path, self._workspace_root())
+        parent_fd = self._open_directory_chain(
+            workspace,
+            relative.parts[:-1],
+            create_missing=True,
+        )
+        try:
+            try:
+                os.mkdir(relative.parts[-1], mode=0o755, dir_fd=parent_fd)
+            except FileExistsError:
+                descriptor = os.open(
+                    relative.parts[-1],
+                    os.O_RDONLY
+                    | getattr(os, "O_DIRECTORY", 0)
+                    | getattr(os, "O_NOFOLLOW", 0),
+                    dir_fd=parent_fd,
+                )
+                os.close(descriptor)
+        finally:
+            os.close(parent_fd)
