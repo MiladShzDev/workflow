@@ -75,6 +75,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "success": False,
                     "provider": "provider_a",
+                    "request_id": "multi-001",
                     "result": "",
                     "actions": [],
                     "reason": "provider unavailable",
@@ -82,6 +83,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "success": True,
                     "provider": "provider_b",
+                    "request_id": "multi-001",
                     "result": "selected",
                     "actions": [action],
                     "metadata": {"source": "provider_b"},
@@ -123,6 +125,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "success": True,
                     "provider": "provider_a",
+                    "request_id": "multi-002",
                     "result": "answer",
                     "actions": [],
                     "metadata": {},
@@ -170,6 +173,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "success": False,
                     "provider": "provider_a",
+                    "request_id": "multi-003",
                     "result": "",
                     "actions": [],
                     "reason": "timeout",
@@ -177,6 +181,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "success": False,
                     "provider": "provider_b",
+                    "request_id": "multi-003",
                     "result": "",
                     "actions": [],
                     "reason": "disconnected",
@@ -214,6 +219,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "success": True,
                     "provider": "provider_a",
+                    "request_id": "multi-004",
                     "result": "candidate",
                     "actions": [
                         {"name": "unknown_action", "parameters": {}}
