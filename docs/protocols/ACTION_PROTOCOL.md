@@ -23,6 +23,7 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - collection خالی برای ورودی non-empty یا collection بزرگ‌تر از تعداد Actionها malformed است و باید fail-closed شود.
 - exception یا malformed output از Orchestrator نباید باعث false success شود و باید task را fail-closed به `failed` ببرد.
 - single-provider actions نیز باید با `normalize_many_strict()` وارد Orchestrator شوند؛ malformed action entry نباید با `normalize_many()` silently drop شود.
+- strict normalization علاوه بر malformed و duplicate action، پارامترهای ناشناخته برای هر action را نیز fail-closed رد می‌کند؛ پارامترهای alias مانند `filename`/`body` ابتدا به canonical form تبدیل می‌شوند.
 - اگر هر action در Bridge payload قابل canonicalization نباشد، کل provider execution قبل از Orchestrator fail-closed می‌شود.
 - هر terminal provider execution failure در مسیر single-provider باید علاوه بر `context.update_task(..., "failed", ...)` یک `execution_result_ready` event نیز منتشر کند تا event lifecycle با task lifecycle همگام بماند.
 
