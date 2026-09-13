@@ -3,6 +3,8 @@
 ## Execution
 `MultiProviderExecutor` providerها را deduplicate و bounded fan-out می‌کند، resultها را جمع می‌کند و action اجرا نمی‌کند.
 
+هر result موفقی که از Bridge برمی‌گردد باید provider identity خود را دقیقاً با provider مورد درخواست تطبیق دهد؛ mismatch به failure همان candidate تبدیل می‌شود و result وارد aggregation موفق نمی‌شود.
+
 ## Aggregation Contract v1
 DecisionAggregator:
 - successful/failed provider counts را ثبت می‌کند.
@@ -12,6 +14,7 @@ DecisionAggregator:
 - strategy: `majority_support_then_input_order`.
 - tie را deterministic و input-order based حل می‌کند.
 - در نبود Provider موفق fail-closed است.
+- malformed result shape یا provider identity نامعتبر را fail-closed رد می‌کند.
 
 ## Execution Boundary
 فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند.
