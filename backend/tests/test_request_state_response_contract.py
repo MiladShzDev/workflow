@@ -166,6 +166,41 @@ class RequestStateResponseContractTests(unittest.TestCase):
 
         self.assertEqual(manager.get(request_id), original)
 
+    def test_get_returns_isolated_state_copy(self):
+        manager = RequestStateManager()
+        request_id = "request-state-get-isolation"
+        manager.create(request_id, "auto", "test prompt")
+        manager.set_response(
+            request_id,
+            {"success": False, "reason": "provider failed"},
+        )
+
+        state = manager.get(request_id)
+        state["status"] = "completed"
+        state["response"]["reason"] = "mutated externally"
+
+        stored = manager.get(request_id)
+        self.assertEqual(stored["status"], "failed")
+        self.assertEqual(stored["response"]["reason"], "provider failed")
+
+    def test_list_requests_returns_isolated_state_copies(self):
+        manager = RequestStateManager()
+        request_id = "request-state-list-isolation"
+        manager.create(request_id, "auto", "test prompt")
+        manager.set_response(
+            request_id,
+            {"success": False, "reason": "provider failed"},
+        )
+
+        requests = manager.list_requests()
+        self.assertEqual(len(requests), 1)
+        requests[0]["status"] = "completed"
+        requests[0]["response"]["reason"] = "mutated externally"
+
+        stored = manager.get(request_id)
+        self.assertEqual(stored["status"], "failed")
+        self.assertEqual(stored["response"]["reason"], "provider failed")
+
 
 if __name__ == "__main__":
     unittest.main()
