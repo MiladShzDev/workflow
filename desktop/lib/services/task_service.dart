@@ -328,7 +328,10 @@ class TaskService {
 
       final rawTasks = decoded['tasks'];
       if (rawTasks is! List ||
-          rawTasks.any((task) => task is! Map<String, dynamic>)) {
+          rawTasks.any((task) =>
+              task is! Map<String, dynamic> ||
+              task['id'] is! String ||
+              (task['id'] as String).trim().isEmpty)) {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
