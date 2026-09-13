@@ -94,11 +94,27 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         )
         self.assertEqual(context.tasks[0]["status"], "failed")
 
-    async def test_result_count_mismatch_fails_before_action_events(self):
+    async def test_empty_orchestrator_result_fails_closed(self):
         engine, context = self._engine()
-        actions = [self._action(), self._action()]
+        engine.orchestrator.execute = Mock(return_value=[])
+
+        result = await self._execute(engine, context, [self._action()])
+
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(
+            result["execution"]["reason"],
+            "Invalid orchestrator result count",
+        )
+        self.assertEqual(context.tasks[0]["status"], "failed")
+
+    async def test_too_many_orchestrator_results_fail_before_action_events(self):
+        engine, context = self._engine()
+        actions = [self._action()]
         engine.orchestrator.execute = Mock(
-            return_value=[ActionResult(success=True, message="ok", data={})]
+            return_value=[
+                ActionResult(success=True, message="ok", data={}),
+                ActionResult(success=True, message="unexpected", data={}),
+            ]
         )
 
         with patch(
@@ -110,7 +126,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         self.assertEqual(result["status"], "failed")
         self.assertEqual(
             result["execution"]["reason"],
-            "Orchestrator result count mismatch",
+            "Invalid orchestrator result count",
         )
         self.assertEqual(context.tasks[0]["status"], "failed")
         action_events = [
@@ -175,6 +191,27 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
             if call.args[0].get("type") == "action_executed"
         ]
         self.assertEqual(len(action_events), 1)
+
+    async def test_failed_action_result_is_preserved_and_marks_execution_failed(self):
+        engine, context = self._engine()
+        engine.orchestrator.execute = Mock(
+            return_value=[
+                ActionResult(
+                    success=False,
+                    message="Action not registered",
+                    data={},
+                )
+            ]
+        )
+
+        result = await self._execute(engine, context, [self._action()])
+
+        self.assertEqual(result["status"], "failed")
+        self.assertFalse(result["execution"]["success"])
+        self.assertEqual(result["execution"]["actions"][0]["name"], "create_file")
+        self.assertFalse(result["execution"]["actions"][0]["success"])
+        self.assertEqual(result["execution"]["actions"][0]["message"], "Action not registered")
+        self.assertEqual(context.tasks[0]["status"], "failed")
 
 
 if __name__ == "__main__":
