@@ -77,7 +77,7 @@ class MultiProviderExecutor:
                         "actions": [],
                     }
 
-                if not isinstance(result, dict):
+                if not self._is_valid_result(result):
                     return {
                         "success": False,
                         "provider": provider,
@@ -108,10 +108,28 @@ class MultiProviderExecutor:
 
         return {
             "success": any(
-                result.get("success", False)
+                result.get("success") is True
                 for result in results
             ),
             "request_id": request_id,
             "providers": unique_providers,
             "results": results,
         }
+
+    @staticmethod
+    def _is_valid_result(result: Any) -> bool:
+        if not isinstance(result, dict):
+            return False
+
+        provider = result.get("provider")
+        success = result.get("success")
+        response = result.get("result")
+        actions = result.get("actions")
+
+        return (
+            isinstance(provider, str)
+            and bool(provider.strip())
+            and isinstance(success, bool)
+            and isinstance(response, str)
+            and isinstance(actions, list)
+        )
