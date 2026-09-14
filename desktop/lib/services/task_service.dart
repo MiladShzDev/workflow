@@ -363,7 +363,12 @@ class TaskService {
       final returnedOffset = decoded['offset'];
       final returnedLimit = decoded['limit'];
 
-      if (count is! int || returnedOffset is! int || returnedLimit is! int) {
+      if (count is! int ||
+          count < 0 ||
+          returnedOffset is! int ||
+          returnedOffset != offset ||
+          returnedLimit is! int ||
+          returnedLimit != limit) {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
