@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/metrics_service.dart';
+import '../services/task_service.dart';
 import 'task_history_viewer.dart';
 
 class TaskExecutionViewer extends StatefulWidget {
@@ -21,6 +22,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
   Map<String, dynamic>? metrics;
   Map<String, dynamic>? selectedExecution;
   bool loadingMetrics = true;
+  bool cancelling = false;
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
 
     if (!identical(nextExecution, previousExecution)) {
       selectedExecution = nextExecution;
+      cancelling = false;
     }
   }
 
@@ -64,7 +67,44 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
 
     setState(() {
       selectedExecution = result;
+      cancelling = false;
     });
+  }
+
+  Future<void> cancelSelectedTask() async {
+    final source = selectedExecution;
+    final requestId = source?['id'];
+
+    if (cancelling || requestId is! String || requestId.trim().isEmpty) {
+      return;
+    }
+
+    setState(() {
+      cancelling = true;
+    });
+
+    final success = await TaskService.cancelTask(requestId);
+
+    if (!mounted) return;
+
+    if (success) {
+      setState(() {
+        selectedExecution = {
+          ...?selectedExecution,
+          'status': 'cancelled',
+        };
+        cancelling = false;
+      });
+      return;
+    }
+
+    setState(() {
+      cancelling = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Unable to cancel task')),
+    );
   }
 
   String metric(String key) => metrics?[key]?.toString() ?? '—';
@@ -85,6 +125,11 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final actions = source['actions'];
     final title = source['task']?.toString() ?? 'Untitled task';
     final status = source['status']?.toString() ?? 'unknown';
+    final requestId = source['id'];
+    final canCancel = !cancelling &&
+        (status == 'queued' || status == 'running') &&
+        requestId is String &&
+        requestId.trim().isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -128,6 +173,20 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
               ),
               const SizedBox(width: 8),
               Text(status),
+              if (canCancel || cancelling) ...[
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: canCancel ? cancelSelectedTask : null,
+                  icon: cancelling
+                      ? const SizedBox(
+                          height: 14,
+                          width: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.cancel_outlined),
+                  label: Text(cancelling ? 'Cancelling…' : 'Cancel'),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 20),
