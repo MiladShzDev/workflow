@@ -86,6 +86,11 @@ class TaskService {
     String task, {
     List<String>? providerNames,
   }) async {
+    if (task.trim().isEmpty) {
+      debugPrint('TASK QUEUE ERROR: task must be a non-empty string');
+      return null;
+    }
+
     debugPrint('TASK QUEUE: $task');
 
     try {
@@ -320,95 +325,97 @@ class TaskService {
       queryParameters['status'] = status;
     }
 
-    final uri = Uri.parse('$baseUrl/api/v1/task').replace(
-      queryParameters: queryParameters,
-    );
-
     try {
-      final response = await _client
-          .get(uri)
-          .timeout(const Duration(seconds: 5));
+      final uri = Uri.parse('$baseUrl/api/v1/task').replace(
+        queryParameters: queryParameters,
+      );
+      final response = await _client.get(uri).timeout(requestTimeout);
 
       if (response.statusCode != 200) {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
-          error: 'History request failed (HTTP ${response.statusCode})',
+          error: 'HTTP ${response.statusCode}',
           offset: offset,
           limit: limit,
         );
       }
 
       final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic>) {
+      if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
-          error: 'Invalid history response',
+          error: decoded is Map<String, dynamic>
+              ? decoded['message']?.toString()
+              : 'Invalid response payload',
           offset: offset,
           limit: limit,
-        );
-      }
-
-      if (decoded['success'] != true) {
-        return TaskHistoryResult(
-          success: false,
-          tasks: const [],
-          error: decoded['message']?.toString() ?? 'History request failed',
-          count: decoded['count'] is int ? decoded['count'] as int : 0,
-          offset: decoded['offset'] is int ? decoded['offset'] as int : offset,
-          limit: decoded['limit'] is int ? decoded['limit'] as int : limit,
         );
       }
 
       final rawTasks = decoded['tasks'];
+      final count = decoded['count'];
+      final returnedOffset = decoded['offset'];
+      final returnedLimit = decoded['limit'];
+
       if (rawTasks is! List ||
-          rawTasks.any((task) =>
-              task is! Map<String, dynamic> ||
-              task['id'] is! String ||
-              (task['id'] as String).trim().isEmpty ||
-              task['status'] is! String ||
-              !_historyStatuses.contains(task['status']) ||
-              task['task'] is! String)) {
+          count is! int ||
+          returnedOffset is! int ||
+          returnedLimit is! int) {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
-          error: 'Invalid history tasks payload',
+          error: 'Invalid history response contract',
           offset: offset,
           limit: limit,
         );
       }
 
-      final rawCount = decoded['count'];
-      final rawOffset = decoded['offset'];
-      final rawLimit = decoded['limit'];
-      if (rawCount is! int || rawOffset is! int || rawLimit is! int) {
-        return TaskHistoryResult(
-          success: false,
-          tasks: const [],
-          error: 'Invalid history pagination payload',
-          offset: offset,
-          limit: limit,
-        );
-      }
+      final tasks = <Map<String, dynamic>>[];
+      for (final rawTask in rawTasks) {
+        if (rawTask is! Map<String, dynamic>) {
+          return TaskHistoryResult(
+            success: false,
+            tasks: const [],
+            error: 'Invalid history entry contract',
+            offset: offset,
+            limit: limit,
+          );
+        }
 
-      final tasks = rawTasks
-          .map((task) => Map<String, dynamic>.from(task as Map))
-          .toList();
+        final id = rawTask['id'];
+        final task = rawTask['task'];
+        final taskStatus = rawTask['status'];
+        if (id is! String ||
+            id.trim().isEmpty ||
+            task is! String ||
+            taskStatus is! String ||
+            !_historyStatuses.contains(taskStatus)) {
+          return TaskHistoryResult(
+            success: false,
+            tasks: const [],
+            error: 'Invalid history entry contract',
+            offset: offset,
+            limit: limit,
+          );
+        }
+
+        tasks.add(rawTask);
+      }
 
       return TaskHistoryResult(
         success: true,
         tasks: tasks,
-        count: rawCount,
-        offset: rawOffset,
-        limit: rawLimit,
+        count: count,
+        offset: returnedOffset,
+        limit: returnedLimit,
       );
     } catch (error) {
-      debugPrint('TASK HISTORY REQUEST ERROR: $error');
       return TaskHistoryResult(
         success: false,
         tasks: const [],
-        error: 'Unable to load task history',
+        error: error.toString(),
         offset: offset,
         limit: limit,
       );
