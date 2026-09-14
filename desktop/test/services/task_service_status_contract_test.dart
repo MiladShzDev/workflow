@@ -111,4 +111,53 @@ void main() {
     expect(result, isNull);
     expect(client.requests, hasLength(1));
   });
+
+  test('queueTask accepts canonical queued response status', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': 'request-1',
+        'status': 'queued',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask('queued task');
+
+    expect(result?['id'], 'request-1');
+    expect(result?['status'], 'queued');
+    expect(client.requests, hasLength(1));
+  });
+
+  test('queueTask rejects accepted response with unknown status', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': 'request-1',
+        'status': 'unknown',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask('unknown status task');
+
+    expect(result, isNull);
+    expect(client.requests, hasLength(1));
+  });
+
+  test('queueTask rejects accepted response with non-string status', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': 'request-1',
+        'status': 200,
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask('numeric status task');
+
+    expect(result, isNull);
+    expect(client.requests, hasLength(1));
+  });
 }
