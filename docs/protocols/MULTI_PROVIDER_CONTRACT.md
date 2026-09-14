@@ -52,8 +52,20 @@ DecisionAggregator:
 - در نبود Provider موفق fail-closed است.
 - malformed result shape، provider identity نامعتبر یا request identity mismatch را fail-closed رد می‌کند.
 
+## Executable Action Consensus
+در صورت وجود executable action plan، selection فقط زمانی معتبر است که action plan انتخاب‌شده دارای consensus معتبر باشد. متن مشابه با actionهای متفاوت نباید به‌تنهایی باعث انتخاب executable work شود. actionهای سایر Providerها merge نمی‌شوند.
+
+## Partial Action Execution
+`ExecutionEngine` و `Orchestrator` اجرای چند Action را به‌صورت ordered و stop-on-first-failure انجام می‌دهند:
+- `execution.actions` فقط شامل Actionهایی است که واقعاً تا نقطه failure اجرا و برای آن‌ها result دریافت شده است.
+- ترتیب `execution.actions` باید ترتیب واقعی execution را حفظ کند.
+- اگر یک Action موفق و Action بعدی شکست بخورد، execution باید `success=false` و task status=`failed` داشته باشد، در حالی که result موفق قبلی همچنان در `execution.actions` و task action history حفظ می‌شود.
+- Actionهای بعد از اولین failure نباید در `execution.actions` ظاهر شوند و نباید به‌عنوان executed گزارش شوند.
+- این قرارداد به معنی rollback یا exactly-once نیست؛ mutationهای موفق قبلی rollback نمی‌شوند مگر Action/Workspace contract مشخصاً چنین قابلیتی داشته باشد.
+- retry/replay policy برای partial execution در این قرارداد تعریف نشده و نباید بدون contract مستقل اضافه شود.
+
 ## Execution Boundary
-فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند. انتخاب winner برای executable work فقط زمانی معتبر است که executable action plan support مشخص داشته باشد.
+فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند. برای executable work، winner باید executable action consensus معتبر داشته باشد.
 
 ## Lifecycle Contract
 - `max_concurrency >= 1` اجباری است و fan-out از این سقف عبور نمی‌کند.
