@@ -1,0 +1,89 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
+
+
+class RequestStateRecoveryTests(unittest.TestCase):
+    def test_running_request_is_failed_after_explicit_recovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            manager = RequestStateManager(store)
+            manager.create("running-001", "provider_a", "execute task")
+            self.assertTrue(manager.update_status("running-001", "queued"))
+            self.assertTrue(manager.update_status("running-001", "running"))
+
+            reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.get("running-001")["status"], "running")
+            self.assertEqual(reloaded.recover_interrupted_requests(), 1)
+            state = reloaded.get("running-001")
+
+            self.assertEqual(state["status"], "failed")
+            self.assertEqual(
+                state["response"],
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "Execution interrupted by process restart",
+                },
+            )
+
+    def test_queued_request_is_failed_after_explicit_recovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            manager = RequestStateManager(store)
+            manager.create("queued-001", "provider_a", "execute task")
+            self.assertTrue(manager.update_status("queued-001", "queued"))
+
+            reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.get("queued-001")["status"], "queued")
+            self.assertEqual(reloaded.recover_interrupted_requests(), 1)
+            state = reloaded.get("queued-001")
+
+            self.assertEqual(state["status"], "failed")
+            self.assertEqual(
+                state["response"]["reason"],
+                "Execution interrupted by process restart",
+            )
+
+    def test_terminal_requests_are_unchanged_after_explicit_recovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            manager = RequestStateManager(store)
+            manager.create("completed-001", "provider_a", "done")
+            self.assertTrue(manager.update_status("completed-001", "queued"))
+            self.assertTrue(manager.update_status("completed-001", "running"))
+            self.assertTrue(
+                manager.set_response(
+                    "completed-001",
+                    {"success": True, "status": "completed", "result": "ok"},
+                )
+            )
+
+            reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.recover_interrupted_requests(), 0)
+            state = reloaded.get("completed-001")
+
+            self.assertEqual(state["status"], "completed")
+            self.assertEqual(
+                state["response"],
+                {"success": True, "status": "completed", "result": "ok"},
+            )
+
+    def test_recovery_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            manager = RequestStateManager(store)
+            manager.create("running-002", "provider_a", "execute task")
+            self.assertTrue(manager.update_status("running-002", "queued"))
+            self.assertTrue(manager.update_status("running-002", "running"))
+
+            self.assertEqual(manager.recover_interrupted_requests(), 1)
+            self.assertEqual(manager.recover_interrupted_requests(), 0)
+            self.assertEqual(manager.get("running-002")["status"], "failed")
+
+
+if __name__ == "__main__":
+    unittest.main()
