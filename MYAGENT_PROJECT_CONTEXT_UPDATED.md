@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated**
 
 ### Phase 7 Final Status
 
@@ -93,9 +93,59 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated.
+**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### TaskExecutionViewer Cancellation / Refresh / Stale Response Hardening
+
+**Status:** Complete and validated
+
+Implementation commits:
+- `66ffb17a215d42fe8974c9a90075c4f6f4ae1a1e` — execution-viewer cancellation.
+- `26c5fe5b775d6b98baf455c5570210e845aef1a3` — selected-task execution refresh.
+- `3f51d02a39845cdd05f9cde23a6a09b428375514` — refresh/cancellation lifecycle serialization.
+- `fbad8b0b9a6647e31bb4345bdeabb2defc3936f1` — stale response protection.
+
+Regression test commits:
+- `60c48a66d8d31908f63d4c714f7dfae8394ade9f`
+- `2554809ec7b9418ec9b32a600a7d661df2cf01df`
+- `2f142ac7f990c3e275f03ceda384318b47a7c227`
+
+Validation evidence:
+- Focused TaskExecutionViewer suite — **7/7 passed**.
+- Full Desktop suite at validation time — **93/93 passed**.
+- `flutter analyze` — **passed**.
+- `git diff --check` — **passed**.
+
+### AgentShell Recent-Task Stale Selection Hardening
+
+**Status:** Complete and validated
+
+Concrete gap:
+- An older asynchronous Recent Task detail response could overwrite a newer user selection.
+
+Implemented:
+- Added a selection-generation guard to `AgentShell.openRecentTask()`.
+- New Task and task-completion selection changes invalidate older pending selection responses.
+- A detail response is applied only while its generation is current and its returned request identity matches the requested task.
+- No backend API, Task API contract, lifecycle state, or execution protocol changed.
+
+Implementation commit:
+- `05abcd22fd849a63159c35bdaf35002e4a1168c1`
+
+Regression test commits:
+- `9369def2df332ba990f48035140ef97c5a0e545d`
+- `b0fba3976c5ef795246114a3a834177abc423338`
+
+Validation evidence from developer execution on 2026-09-14:
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **6/6 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `flutter test` — **94/94 passed**.
+- `git diff --check` — **passed**.
+
+Validation record:
+- `docs/history/PHASE10_AGENT_SHELL_STALE_SELECTION_2026-09-14.md`
 
 ### RequestStore Atomic Persistence & Directory Durability Hardening
 
@@ -115,34 +165,28 @@ Implemented:
 - No RequestStore API, Task API, request lifecycle, or execution protocol contract changed.
 
 Implementation commits:
-- `0eb257b929dd1e52091e22a2ea09ced9f464a8fb` — unique temporary file, file sync, atomic replacement and cleanup.
-- `c7e2cddd738478b72073b20a6fbbea5fc648afab` — directory `fsync()` durability hardening.
+- `0eb257b929dd1e52091e22a2ea09ced9f464a8fb`
+- `c7e2cddd738478b72073b20a6fbbea5fc648afab`
 
 Test commits:
-- `e5dcff13e48d21adc87ddaa5907051705df8e388` — regression coverage for temporary-file cleanup on replacement failure.
-- `9b7312a5ca0a53daeee41f94bcf900296bacffb9` — regression coverage for file/directory sync and persisted state.
+- `e5dcff13e48d21adc87ddaa5907051705df8e388`
+- `9b7312a5ca0a53daeee41f94bcf900296bacffb9`
 
-Validation evidence from local Backend execution:
+Validation evidence:
 - `python -m unittest tests/test_request_state_response_contract.py tests/test_request_worker.py` — **14/14 passed**.
-- `python -m unittest discover -s tests -p 'test_*.py'` — **199/199 passed**.
-- No test failures or errors were reported.
-
-Validation history:
-- `docs/history/VALIDATION_LOG.md`
-- Documentation validation commit: `a822c35f17752cfef3e244705688b24f68552ad5`
+- Full backend suite at validation time — **199/199 passed**.
 
 ### RequestState Response-State Fail-Closed Hardening
 
 **Status:** Complete and validated
 
 Concrete repository gap:
-- `RequestState.set_response()` previously had a fallback that treated malformed or unrecognized responses as `completed`.
-- This could convert malformed execution output into a false terminal success state.
+- `RequestState.set_response()` previously treated malformed or unrecognized responses as `completed`.
 
 Implemented:
-- Explicit `completed`, `failed`, `no_provider_available`, and `cancelled` statuses now map to their corresponding lifecycle states.
+- Explicit terminal statuses map deterministically.
 - Boolean `success` maps to `completed`/`failed`.
-- Malformed dicts and non-dict responses fail closed as `success: false`, `status: failed`, with reason `Invalid execution response`.
+- Malformed/non-dict responses fail closed as `success: false`, `status: failed`, with reason `Invalid execution response`.
 - Normalized response is stored before lifecycle status update.
 
 Implementation commit:
@@ -151,9 +195,9 @@ Implementation commit:
 Test commit:
 - `2a8f48358704c5b122f29119e943b801b538e62b`
 
-Validation evidence from local Backend execution:
-- `python -m unittest tests/test_request_state_response_contract.py tests/test_request_worker.py` — **12/12 passed**.
-- `python -m unittest discover -s tests -p 'test_*.py'` — **197/197 passed**.
+Validation evidence:
+- Focused RequestState/RequestWorker — **12/12 passed**.
+- Full backend suite — **197/197 passed**.
 
 No Provider API, Task API, or execution protocol changed.
 
@@ -161,17 +205,11 @@ No Provider API, Task API, or execution protocol changed.
 
 **Status:** Complete and validated
 
-Concrete repository gap:
-- `ProviderBridge.execute()` previously called `provider.status().get("connected", False)` outside the protected execution boundary.
-- A provider status exception could escape as an uncontrolled exception.
-- A non-dict status payload could fail on `.get()`.
-- Non-boolean truthy values such as `"true"` could be accepted as connected.
-
 Implemented:
-- `provider.status()` exceptions now fail closed with reason `Provider status check failed: ...`.
-- Non-dict status payloads fail closed with reason `Invalid provider status`.
-- `connected` must be the exact boolean `True`; otherwise the result is `Provider not connected`.
-- All status-boundary failures preserve `provider` and `request_id` and publish `provider_error`.
+- Provider status exceptions fail closed.
+- Non-dict status payloads fail closed.
+- `connected` requires exact boolean `True`.
+- Status-boundary failures preserve provider/request identity and publish `provider_error`.
 
 Implementation commit:
 - `271d10df294b927bc7e34786db58d8a743592528`
@@ -179,156 +217,37 @@ Implementation commit:
 Test commit:
 - `51ab7c3be84d9458df6ca1a0c92e63ab23c3926e`
 
-Validation evidence from local Backend execution on 2026-09-12:
-- Focused ProviderBridge + ExecutionEngine + MultiProviderExecutor regression suite — **41/41 passed**.
-- `python -m py_compile agent/execution/provider_bridge.py agent/execution/multi_provider_executor.py agent/execution/execution_engine.py` — **passed**.
-- `git diff --check` — **passed** (no output).
-
-Validation history:
-- `docs/history/PHASE10_PROVIDER_BRIDGE_STATUS_CONTRACT_HARDENING.md`
-- Documentation validation commit: `14a68081c5bd8185298c32702934a4dcb55d62f8`
-
-### ProviderService Application-Level Rejection Hardening
-
-**Status:** Complete and validated
-
-Repository inspection identified a concrete Desktop lifecycle gap: the Provider API can return HTTP 200 with `success: false` when a provider request cannot be queued. `ProviderService.sendPromptAndWait()` previously accepted that payload and could proceed toward request polling instead of failing immediately.
-
-Implemented and validated:
-- `sendPromptAndWait()` now requires `queued['success'] == true` before reading `request_id` or entering polling.
-- Application-level rejection is propagated as an exception using the backend `reason` when available.
-- Existing non-empty string `request_id` validation remains enforced.
-- Regression coverage verifies rejection is detected before polling and exactly one HTTP request is made.
-- No Provider API endpoint, backend lifecycle state, or execution protocol was changed.
-
-Implementation commit:
-- `7394ea6f5136d6d0a5d162f76ecba49f899117d`
-
-Test commits:
-- `b33133b3399fc92b061f81fc3470fc01edb2979b` — add application-level rejection regression test.
-- `4d2c13493baa9d0f0cb24f5ca587490982fe94e4` — fix the async assertion so the HTTP request count is checked after the awaited rejection.
-
-Validation evidence from local Desktop execution:
-- `flutter test test/services/provider_service_test.dart` — **14/14 passed**.
-- `flutter test` — **82/82 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed** (no output).
-
-### ProviderService Contract / Parsing Hardening
-
-Implemented and validated:
-- `ProviderService` uses an injectable HTTP client for deterministic tests.
-- Registration, disconnect, controller update and prompt operations catch transport errors, use timeouts and fail closed.
-- JSON/object response parsing is type-safe.
-- `getProviders()` requires a list-shaped `providers` payload whose entries are maps.
-- `getRequestStatus()` requires `success: true` and a map-shaped `request`.
-- `sendPromptAndWait()` requires a non-empty string `request_id`.
-- Malformed and non-object responses do not become synthetic success.
-- No Provider API endpoint or response contract was changed.
-
-Implementation/test commits:
-- `c002b38a3a8005257d7376836c31b12af5d8eab7`
-- `5d7c4057bd895f7bb1b6c5b0a40472ee052a30bb`
-- `dea81f3c93242f204c8ce5605df1a4ce12b0eabb`
-
 Validation evidence:
-- Focused ProviderService tests — **7/7 passed**.
-- Full Desktop suite at validation time — **50/50 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
+- Focused ProviderBridge + ExecutionEngine + MultiProviderExecutor — **41/41 passed**.
+- `py_compile` — **passed**.
 - `git diff --check` — **passed**.
 
-### ProviderService Polling Lifecycle Hardening
-
-Implemented and validated:
-- `waitForCompletion()` treats `completed`, `failed`, and `cancelled` as terminal states.
-- Non-terminal provider requests are bounded by an overall polling timeout instead of polling forever.
-- Polling interval and timeout are injectable through method parameters for deterministic lifecycle tests.
-- `sendPromptAndWait()` preserves request identity validation while using the hardened polling lifecycle.
-- No Provider API endpoint or backend request-state contract changed.
-
-Implementation/test commits:
-- `1dec73cceac789c6af23706a775ef182200e6145`
-- `331c53321be9cad6917dc07fb76a87ded842e5c5`
-
-Validation evidence:
-- Focused ProviderService tests — **9/9 passed**.
-- Full Desktop suite — **54/54 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed**.
-
-### ProviderService Request Identity Hardening
+### Phase 10 Backend Recovery Final Validation
 
 **Status:** Complete and validated
 
-Implemented and validated:
-- `getRequestStatus(requestId)` requires the returned `request.id` to be a `String`.
-- The returned request ID must exactly equal the requested `requestId`.
-- Identity mismatch fails closed instead of allowing another request's status into the polling lifecycle.
-- Provider contract documentation explicitly records this Desktop identity boundary.
-- No backend Provider API endpoint or lifecycle state changed.
+Implementation/test commit:
+- `d36e7b639bf6e681aef45bb2f6819f2074354aa3` — batch process-restart recovery coverage.
 
-Implementation commit:
-- `acd95f64f6c8a432354dbd61882eb2e5cdf48cd1`
-
-Test commit:
-- `47c3c2be455ea56992a084dcac756eacbea56a49`
-
-Contract commit:
-- `f781d47570cea8bfcc2fb9a7b2ac091c5eaba630`
+Validation documentation:
+- `ca1a1535c5df1f28efadc8889def24806cb8b8d1`
 
 Validation evidence:
-- `flutter test test/services/provider_service_test.dart` — **15/15 passed**.
-- `flutter test` — **85/85 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed** (no output).
+- Recovery — **5/5 passed**.
+- Task API recovery boundary — **3/3 passed**.
+- Full backend — **276/276 passed**.
 
-### TaskService Request Identity / History Hardening
+### Phase 10 Guardrails
 
-**Status:** Complete and validated
-
-Implemented and validated:
-- `getTaskHistory()` requires every history task entry to contain a non-empty `String` `id`.
-- Missing, blank, numeric, or otherwise non-string task IDs cause the history response to fail closed.
-- Task History UI coverage rejects malformed history before an invalid task can enter the detail-navigation path.
-- No backend Task API endpoint or lifecycle state changed.
-
-Implementation commit:
-- `5c89bb04237ebd119e5e4c32c4068dceb5da7bf1`
-
-Test commits:
-- `835da25e162e82523f76e372494943d946f9e7dc7`
-- `5d472f722f0abecace45e45837649d7ce33437c5`
-
-Validation evidence:
-- `flutter test test/services/task_service_identity_contract_test.dart` — **6/6 passed**.
-- `flutter test test/services/task_service_test.dart` — **13/13 passed**.
-- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**.
-- `flutter test test/services/bridge_server_test.dart` — **10/10 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed** (no output).
-
-### TaskExecutionViewer Lifecycle Hardening
-
-**Status:** Complete and validated
-
-Concrete gap:
-- `TaskExecutionViewer` initialized `selectedExecution` only in `initState()`. Reusing the same widget State while the parent supplied a different task/execution could leave the viewer displaying the previous selection.
-
-Implemented:
-- Added `didUpdateWidget()` to synchronize `selectedExecution` with the effective incoming task/execution when the selected object changes.
-- No backend API, Task lifecycle, Provider protocol, or Workspace contract changed.
-
-Implementation commit:
-- `16302a6b2065c25ef27e809fd4c8406d18485caa`
-
-Test commit:
-- `3cbb60aa54386940947fa1642dc1673a220c52`
-
-Validation evidence:
-- `flutter test test/screens/task_execution_viewer_lifecycle_test.dart` — **1/1 passed**.
-- `flutter test test/screens/task_execution_viewer_test.dart` — **3/3 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
-- `git diff --check` — **passed** (no output).
+- Reuse existing Task API and request identity contracts.
+- Do not introduce a second history/detail protocol.
+- Do not add backend lifecycle states for a Desktop presentation concern.
+- Do not report task-detail loading as successful when the detail request fails.
+- Keep the canonical execution boundary unchanged.
+- Keep provider/WebView runtime composition separate from shell-level Task navigation.
+- Task request identity must remain type-safe and must not be widened through implicit string coercion.
+- TaskExecutionViewer asynchronous refresh/cancellation/detail responses must not mutate a newer selection or disposed widget state.
+- AgentShell asynchronous Recent Task detail responses must not overwrite a newer user selection.
 
 ### Current Next Action
-Continue evidence-backed Phase 10 inspection from the current repository state. The ProviderBridge status contract, RequestState response-state contract, and RequestStore persistence/durability hardening are now validated; select the next concrete gap from repository code/contracts/tests rather than inventing a Slice 10.3.
+Continue evidence-backed Phase 10 repository inspection. The latest concrete Desktop selection/lifecycle race is now implemented, regression-covered, and validated. Select the next requirement from actual repository code/contracts/tests; do not invent a Slice 10.3 from assumptions.
