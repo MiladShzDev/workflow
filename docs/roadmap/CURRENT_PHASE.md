@@ -1,6 +1,6 @@
 # Current Phase
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status:** ProviderService application-level rejection hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, Task History Viewer Contract Coverage, TaskExecutionViewer lifecycle hardening, and DecisionAggregator malformed provider result hardening remain complete and validated
+**Status:** ProviderService application-level rejection hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; Slice 10.2, Navigation Integration Validation, Detail Failure-Semantics Hardening, Task Execution Viewer Coverage, Task History Viewer Contract Coverage, TaskExecutionViewer lifecycle hardening, TaskExecutionViewer cancellation/refresh/stale-response hardening, AgentShell stale Recent Task selection hardening, TaskHistoryViewer stale Task History selection hardening, and DecisionAggregator malformed provider result hardening remain complete and validated
 
 ### Phase 9 Closure
 Phase 9 — Desktop ↔ Backend Integration & E2E Hardening completed successfully.
@@ -405,6 +405,35 @@ Validation evidence:
 - `flutter analyze` — **passed**
 - `git diff --check` — **passed**
 
+### TaskHistoryViewer Stale Selection Race Hardening
+**Status:** Complete and validated
+
+Concrete gap:
+- `TaskHistoryViewer._openTask()` loaded task detail asynchronously and could apply an older response after a newer task selection had already been made.
+
+Implemented:
+- Added a selection-generation guard to `_openTask()`.
+- Every task selection advances the generation before starting its detail request.
+- A detail response is applied only when its generation is still current, the widget remains mounted, and the returned task identity matches the requested task.
+- Existing fail-closed detail semantics remain unchanged.
+- No backend API, Task API contract, lifecycle state, or execution protocol changed.
+
+Implementation commit:
+- `37fb5f4553bbc7573cba2fe89849a7bec6047dbd`
+
+Regression test commit:
+- `2b38d8b3d5b1128057522868718543fe31e62671`
+
+Validation evidence from developer execution on 2026-09-14:
+- `flutter test test/screens/task_history_viewer_selection_race_test.dart` — **1/1 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter test` — **95/95 passed**
+- `git diff --check` — **passed**
+
+Validation record:
+- `docs/history/PHASE10_TASK_HISTORY_VIEWER_STALE_SELECTION_2026-09-14.md`
+
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts.
 - Do not introduce a second history/detail protocol.
@@ -422,6 +451,9 @@ Validation evidence:
 - Task request identity must remain type-safe and must not be widened through implicit string coercion.
 - ProviderService must reject application-level prompt failures before attempting request polling.
 - TaskExecutionViewer must synchronize its selected execution when its parent supplies a new task/execution while reusing the existing widget State.
+- TaskExecutionViewer asynchronous detail/refresh/cancellation responses must not mutate a newer selection or disposed widget state.
+- AgentShell asynchronous Recent Task detail responses must not overwrite a newer user selection.
+- TaskHistoryViewer asynchronous task-detail responses must not overwrite a newer user selection.
 
 ### Current Next Action
 Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
