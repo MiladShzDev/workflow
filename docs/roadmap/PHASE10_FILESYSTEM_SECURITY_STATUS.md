@@ -2,11 +2,13 @@
 
 ## Current validated milestone
 
-The filesystem descriptor-relative hardening milestone is complete and validated.
+The filesystem descriptor-relative hardening milestone is complete, validated, and merged into `main`.
 
 - Implementation: `88e7295768505e1ade766256d75a161ee8fee75b`
 - Final validation head: `188ca686c156ec100bbd64d075da648002e08d28`
-- Backend CI: `34822238499` — **success**
+- Validation PR: `#4`
+- Merge commit: `0bb00f13a28e9c189feb7d16c3ad09b6386c5a2d`
+- Backend CI before merge: `34823099845` — **success**
 - Validation evidence: `docs/history/PHASE10_FILESYSTEM_DESCRIPTOR_RELATIVE_VALIDATION.md`
 
 The final validation preserved the strict `ActionRegistry` contract and aligned stale test doubles with the canonical `Action` base class rather than weakening production validation.
@@ -19,4 +21,16 @@ Command execution remains constrained by the existing command allowlist, workspa
 
 ## Documentation status
 
-This document is additive roadmap evidence for the filesystem security milestone. The existing canonical project context remains unchanged on the clean validation branch; aggregate validation-log synchronization is a separate documentation-maintenance task and must not be reconstructed from incomplete/truncated content.
+This document is additive roadmap evidence for the filesystem security milestone. The canonical `docs/history/VALIDATION_LOG.md` still requires an append-safe synchronization entry for this milestone; it must not be reconstructed from incomplete/truncated content.
+
+## Next security audit target
+
+The next repository inspection should focus on execution-boundary reliability after filesystem hardening, with emphasis on:
+
+1. cancellation propagation and cancellation races across `RequestWorker → ExecutionEngine → Orchestrator`;
+2. timeout cleanup and prevention of orphaned provider/action tasks;
+3. duplicate execution prevention at the request/action boundary;
+4. terminal-state integrity when cancellation or timeout races with successful execution;
+5. evidence-backed regression tests before any production change.
+
+No production behavior is changed by this roadmap update.
