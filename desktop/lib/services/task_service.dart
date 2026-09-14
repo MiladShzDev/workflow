@@ -28,6 +28,15 @@ class TaskService {
   static const Duration pollInterval = Duration(milliseconds: 500);
   static const Duration pollTimeout = Duration(minutes: 3);
 
+  static const Set<String> _historyStatuses = <String>{
+    'created',
+    'queued',
+    'running',
+    'completed',
+    'failed',
+    'cancelled',
+  };
+
   static http.Client _client = http.Client();
 
   @visibleForTesting
@@ -288,12 +297,22 @@ class TaskService {
       );
     }
 
+    if (status != null && !_historyStatuses.contains(status)) {
+      return TaskHistoryResult(
+        success: false,
+        tasks: const [],
+        error: 'Unknown request status: $status',
+        offset: offset,
+        limit: limit,
+      );
+    }
+
     final queryParameters = <String, String>{
       'limit': limit.toString(),
       'offset': offset.toString(),
     };
 
-    if (status != null && status.isNotEmpty) {
+    if (status != null) {
       queryParameters['status'] = status;
     }
 
