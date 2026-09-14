@@ -24,6 +24,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
   bool loadingMetrics = true;
   bool cancelling = false;
   bool refreshingExecution = false;
+  int _selectionGeneration = 0;
 
   @override
   void initState() {
@@ -40,6 +41,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final previousExecution = oldWidget.execution ?? oldWidget.task;
 
     if (!identical(nextExecution, previousExecution)) {
+      _selectionGeneration++;
       selectedExecution = nextExecution;
       cancelling = false;
       refreshingExecution = false;
@@ -68,6 +70,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     if (!mounted || result == null) return;
 
     setState(() {
+      _selectionGeneration++;
       selectedExecution = result;
       cancelling = false;
       refreshingExecution = false;
@@ -77,6 +80,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
   Future<void> refreshSelectedTask() async {
     final source = selectedExecution;
     final requestId = source?['id'];
+    final selectionGeneration = _selectionGeneration;
 
     if (refreshingExecution ||
         cancelling ||
@@ -92,6 +96,11 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final detail = await TaskService.getTaskStatus(requestId);
 
     if (!mounted) return;
+
+    if (selectionGeneration != _selectionGeneration ||
+        selectedExecution?['id'] != requestId) {
+      return;
+    }
 
     if (detail != null && detail['id'] == requestId) {
       setState(() {
@@ -113,6 +122,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
   Future<void> cancelSelectedTask() async {
     final source = selectedExecution;
     final requestId = source?['id'];
+    final selectionGeneration = _selectionGeneration;
 
     if (cancelling ||
         refreshingExecution ||
@@ -128,6 +138,11 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final success = await TaskService.cancelTask(requestId);
 
     if (!mounted) return;
+
+    if (selectionGeneration != _selectionGeneration ||
+        selectedExecution?['id'] != requestId) {
+      return;
+    }
 
     if (success) {
       setState(() {
