@@ -31,7 +31,6 @@ class RequestStateManager:
     def __init__(self, store: RequestStore | None = None):
         self.store = store or RequestStore()
         self.requests: dict[str, dict[str, Any]] = self.store.load_all()
-        self.recover_interrupted_requests()
 
     def create(self, request_id: str, provider: str, prompt: str):
         now = self._now()
