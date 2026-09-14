@@ -3,13 +3,13 @@ import unittest
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionRequest
+from agent.actions.models import Action, ActionRequest
 from agent.actions.registry import ActionRegistry
 from agent.orchestrator import Orchestrator
 from agent.workspace import WorkspaceManager
 
 
-class FailingAction:
+class FailingAction(Action):
     name = "create_file"
 
     def __init__(self):
@@ -20,7 +20,7 @@ class FailingAction:
         raise RuntimeError("action execution failure")
 
 
-class TrackingAction:
+class TrackingAction(Action):
     name = "write_file"
 
     def __init__(self):
