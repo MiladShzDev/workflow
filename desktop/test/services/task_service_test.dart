@@ -234,6 +234,32 @@ void main() {
     expect(client.requests, hasLength(1));
   });
 
+  test('history rejects invalid limit before sending request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory(limit: 0);
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'limit must be at least 1');
+    expect(result.limit, 0);
+    expect(client.requests, isEmpty);
+  });
+
+  test('history rejects negative offset before sending request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory(offset: -1);
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'offset must be non-negative');
+    expect(result.offset, -1);
+    expect(client.requests, isEmpty);
+  });
+
   test('history success with non-list tasks fails closed', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
