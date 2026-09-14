@@ -260,6 +260,30 @@ void main() {
     expect(client.requests, isEmpty);
   });
 
+  test('history rejects unknown status before sending request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory(status: 'unknown');
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Unknown request status: unknown');
+    expect(client.requests, isEmpty);
+  });
+
+  test('history rejects blank status before sending request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory(status: '   ');
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Unknown request status:    ');
+    expect(client.requests, isEmpty);
+  });
+
   test('history success with non-list tasks fails closed', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
