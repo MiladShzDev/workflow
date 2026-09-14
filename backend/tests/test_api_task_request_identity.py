@@ -30,6 +30,22 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
                     "task must be a non-empty string",
                 )
 
+    def test_provider_name_must_be_a_non_empty_string(self):
+        for provider_name in (123, {}, [], "", "   "):
+            with self.subTest(provider_name=provider_name):
+                response = self.client.post(
+                    "/api/v1/task",
+                    json={"task": "test", "provider_name": provider_name},
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["success"], False)
+                self.assertEqual(response.json()["status"], "invalid_request")
+                self.assertEqual(
+                    response.json()["message"],
+                    "provider_name must be a non-empty string",
+                )
+
     def test_provider_names_must_be_a_list(self):
         response = self.client.post(
             "/api/v1/task",
@@ -51,6 +67,24 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json()["success"], False)
                 self.assertEqual(response.json()["status"], "invalid_request")
+
+    def test_provider_name_and_provider_names_cannot_be_combined(self):
+        response = self.client.post(
+            "/api/v1/task",
+            json={
+                "task": "test",
+                "provider_name": "chatgpt_web",
+                "provider_names": ["claude_web"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["success"], False)
+        self.assertEqual(response.json()["status"], "invalid_request")
+        self.assertEqual(
+            response.json()["message"],
+            "provider_name and provider_names cannot be used together",
+        )
 
     def test_valid_provider_names_reach_runner(self):
         from api.task import runner
