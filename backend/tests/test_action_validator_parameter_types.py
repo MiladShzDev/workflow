@@ -122,6 +122,16 @@ class ActionValidatorParameterTypeTests(unittest.TestCase):
 
         self.assertTrue(result.success)
 
+    def test_workspace_path_validation_canonicalizes_workspace(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="write_file",
+                parameters={"path": "file.txt", "content": "ok"},
+            )
+        )
+
+        self.assertTrue(result.success)
+
 
 if __name__ == "__main__":
     unittest.main()
