@@ -21,7 +21,13 @@ class WorkspaceManager:
 
     def set_workspace(self, path: str) -> Path:
         workspace = Path(path).expanduser()
-        self._reject_symlink_components(workspace)
+
+        # Reject a symlink at the workspace boundary itself, but canonicalize
+        # after that check so platform aliases such as macOS /var -> /private/var
+        # do not make an otherwise valid workspace fail.
+        if workspace.is_symlink():
+            raise ValueError("Workspace path cannot contain symlinks")
+
         workspace = workspace.resolve()
 
         if not workspace.exists():
