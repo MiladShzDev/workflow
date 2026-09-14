@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:desktop/main.dart' show AgentShell, AgentSidebar;
 import 'package:desktop/screens/agent_shell_navigation.dart';
+import 'package:desktop/screens/task_execution_viewer.dart';
 import 'package:desktop/services/metrics_service.dart';
 import 'package:desktop/services/task_service.dart';
 
@@ -285,6 +286,16 @@ void main() {
     'stale recent-task detail cannot replace a newer selection',
     (tester) async {
       final client = _SequencedDetailHttpClient();
+      final view = tester.view;
+      final originalPhysicalSize = view.physicalSize;
+      final originalDevicePixelRatio = view.devicePixelRatio;
+      addTearDown(() {
+        view.physicalSize = originalPhysicalSize;
+        view.devicePixelRatio = originalDevicePixelRatio;
+      });
+      view.physicalSize = const Size(1400, 900);
+      view.devicePixelRatio = 1.0;
+
       MetricsService.setHttpClient(
         _FakeHttpClient([
           _jsonResponse({
@@ -316,15 +327,35 @@ void main() {
         hasLength(2),
       );
 
+      final executionViewer = find.byType(TaskExecutionViewer);
+
       client.completeDetail('request-shell-race-2');
       await tester.pump();
-      expect(find.text('Second recent task'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: executionViewer,
+          matching: find.text('Second recent task'),
+        ),
+        findsOneWidget,
+      );
 
       client.completeDetail('request-shell-race-1');
       await tester.pumpAndSettle();
 
-      expect(find.text('Second recent task'), findsOneWidget);
-      expect(find.text('First recent task'), findsNothing);
+      expect(
+        find.descendant(
+          of: executionViewer,
+          matching: find.text('Second recent task'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: executionViewer,
+          matching: find.text('First recent task'),
+        ),
+        findsNothing,
+      );
       expect(find.text('TASK EXECUTION'), findsOneWidget);
     },
   );
