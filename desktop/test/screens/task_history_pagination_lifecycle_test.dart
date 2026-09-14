@@ -55,12 +55,12 @@ Map<String, dynamic> _task(String id, String title) => <String, dynamic>{
 
 Map<String, dynamic> _history({
   required List<Map<String, dynamic>> tasks,
-  int count = 20,
+  int? count,
   int offset = 0,
 }) => <String, dynamic>{
       'success': true,
       'tasks': tasks,
-      'count': count,
+      'count': count ?? tasks.length,
       'offset': offset,
       'limit': 10,
     };
