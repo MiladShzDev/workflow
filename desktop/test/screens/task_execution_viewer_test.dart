@@ -243,14 +243,14 @@ void main() {
     await tester.tap(find.byTooltip('Refresh task'));
     await tester.pump();
 
-    final cancelButton = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Cancel'),
-    );
-    expect(cancelButton.onPressed, isNull);
+    expect(find.text('Cancel'), findsNothing);
     expect(taskClient.requests, hasLength(1));
 
     taskClient.release.complete();
     await tester.pumpAndSettle();
+
+    expect(find.text('running'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
   });
 
   testWidgets('cancels a running task through the existing Task API contract',
