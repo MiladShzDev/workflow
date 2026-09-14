@@ -7,7 +7,7 @@ from agent.storage.request_store import RequestStore
 
 
 class RequestStateRecoveryTests(unittest.TestCase):
-    def test_running_request_is_failed_after_reload(self):
+    def test_running_request_is_failed_after_explicit_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
             manager = RequestStateManager(store)
@@ -16,6 +16,8 @@ class RequestStateRecoveryTests(unittest.TestCase):
             self.assertTrue(manager.update_status("running-001", "running"))
 
             reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.get("running-001")["status"], "running")
+            self.assertEqual(reloaded.recover_interrupted_requests(), 1)
             state = reloaded.get("running-001")
 
             self.assertEqual(state["status"], "failed")
@@ -28,7 +30,7 @@ class RequestStateRecoveryTests(unittest.TestCase):
                 },
             )
 
-    def test_queued_request_is_failed_after_reload(self):
+    def test_queued_request_is_failed_after_explicit_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
             manager = RequestStateManager(store)
@@ -36,6 +38,8 @@ class RequestStateRecoveryTests(unittest.TestCase):
             self.assertTrue(manager.update_status("queued-001", "queued"))
 
             reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.get("queued-001")["status"], "queued")
+            self.assertEqual(reloaded.recover_interrupted_requests(), 1)
             state = reloaded.get("queued-001")
 
             self.assertEqual(state["status"], "failed")
@@ -44,7 +48,7 @@ class RequestStateRecoveryTests(unittest.TestCase):
                 "Execution interrupted by process restart",
             )
 
-    def test_terminal_requests_are_unchanged_after_reload(self):
+    def test_terminal_requests_are_unchanged_after_explicit_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
             manager = RequestStateManager(store)
@@ -59,6 +63,7 @@ class RequestStateRecoveryTests(unittest.TestCase):
             )
 
             reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.recover_interrupted_requests(), 0)
             state = reloaded.get("completed-001")
 
             self.assertEqual(state["status"], "completed")
