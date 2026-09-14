@@ -88,6 +88,7 @@ class AgentContainer:
         )
 
         self.request_manager = RequestStateManager()
+        self.request_manager.recover_interrupted_requests()
         self.request_worker = RequestWorker(self.execution_engine)
 
 
