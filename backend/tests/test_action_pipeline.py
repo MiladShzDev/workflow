@@ -1,13 +1,13 @@
 import unittest
 
-from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.models import Action, ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
 from agent.actions.executor import ActionExecutor
 from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
 
 
-class FakeAction:
+class FakeAction(Action):
 
     def __init__(self, name, result=None):
         self.name = name

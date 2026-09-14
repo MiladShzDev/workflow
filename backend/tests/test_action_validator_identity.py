@@ -20,36 +20,24 @@ class ActionValidatorIdentityTests(unittest.TestCase):
         self.validator = ActionValidator(registry)
 
     def test_rejects_non_canonical_alias(self):
-        result = self.validator.validate(
-            ActionRequest(name="create")
-        )
-
+        result = self.validator.validate(ActionRequest(name="create"))
         self.assertFalse(result.success)
         self.assertIn("Non-canonical action name", result.message)
 
     def test_rejects_action_name_with_whitespace(self):
-        result = self.validator.validate(
-            ActionRequest(name=" create_file ")
-        )
-
+        result = self.validator.validate(ActionRequest(name=" create_file "))
         self.assertFalse(result.success)
         self.assertIn("Non-canonical action name", result.message)
 
     def test_rejects_unknown_canonical_action(self):
-        result = self.validator.validate(
-            ActionRequest(name="read_file")
-        )
-
+        result = self.validator.validate(ActionRequest(name="read_file"))
         self.assertFalse(result.success)
         self.assertIn("Action not found", result.message)
 
     def test_accepts_exact_registered_identity_before_parameter_validation(self):
-        result = self.validator.validate(
-            ActionRequest(name="create_file")
-        )
-
+        result = self.validator.validate(ActionRequest(name="create_file"))
         self.assertFalse(result.success)
-        self.assertEqual(result.message, "Workspace validation is not configured")
+        self.assertEqual(result.message, "File path is required")
 
 
 if __name__ == "__main__":

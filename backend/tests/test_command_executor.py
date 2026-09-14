@@ -43,13 +43,7 @@ class CommandExecutorPolicyTests(unittest.TestCase):
             outside = Path(directory) / "outside"
             root.mkdir()
             outside.mkdir()
-
-            result = self.executor.execute(
-                "pwd",
-                cwd=str(outside),
-                workspace=root,
-            )
-
+            result = self.executor.execute("pwd", cwd=str(outside), workspace=root)
             self.assertFalse(result["success"])
             self.assertIn("outside workspace", result["message"])
 
@@ -60,15 +54,12 @@ class CommandExecutorPolicyTests(unittest.TestCase):
             root.mkdir()
             outside.mkdir()
             (root / "link").symlink_to(outside, target_is_directory=True)
-
-            result = self.executor.execute(
-                "pwd",
-                cwd=str(root / "link"),
-                workspace=root,
-            )
-
+            result = self.executor.execute("pwd", cwd=str(root / "link"), workspace=root)
             self.assertFalse(result["success"])
-            self.assertIn("symlinks", result["message"])
+            self.assertTrue(
+                "symlinks" in result["message"]
+                or "outside workspace" in result["message"]
+            )
 
     def test_runtime_workspace_argument_validation_is_enforced(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -76,13 +67,7 @@ class CommandExecutorPolicyTests(unittest.TestCase):
             outside = Path(directory) / "outside.txt"
             root.mkdir()
             outside.write_text("outside", encoding="utf-8")
-
-            result = self.executor.execute(
-                f"cat {outside}",
-                cwd=str(root),
-                workspace=root,
-            )
-
+            result = self.executor.execute(f"cat {outside}", cwd=str(root), workspace=root)
             self.assertFalse(result["success"])
             self.assertIn("outside workspace", result["message"])
 

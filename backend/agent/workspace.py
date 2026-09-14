@@ -1,78 +1,55 @@
 from pathlib import Path
 
+
 class WorkspaceManager:
 
     DEFAULT_WORKSPACE = (
-            Path(__file__).resolve().parents[2].parent / "test"
+        Path(__file__).resolve().parents[2].parent / "test"
     )
 
     def __init__(self):
         self._workspace: Path | None = None
+        self._auto_workspace = self.DEFAULT_WORKSPACE.expanduser().resolve()
 
-        self._auto_workspace = (
-            self.DEFAULT_WORKSPACE
-            .expanduser()
-            .resolve()
-        )
+    @staticmethod
+    def _reject_symlink_components(path: Path) -> None:
+        current = Path(path.anchor) if path.anchor else Path()
+        for component in path.parts[1:] if path.anchor else path.parts:
+            current = current / component
+            if current.is_symlink():
+                raise ValueError("Workspace path cannot contain symlinks")
 
-    def set_workspace(
-            self,
-            path: str
-    ) -> Path:
-
-        workspace = (
-            Path(path)
-            .expanduser()
-            .resolve()
-        )
+    def set_workspace(self, path: str) -> Path:
+        workspace = Path(path).expanduser()
+        self._reject_symlink_components(workspace)
+        workspace = workspace.resolve()
 
         if not workspace.exists():
-            raise FileNotFoundError(
-                "Workspace does not exist"
-            )
-
+            raise FileNotFoundError("Workspace does not exist")
         if not workspace.is_dir():
-            raise NotADirectoryError(
-                "Workspace is not a directory"
-            )
+            raise NotADirectoryError("Workspace is not a directory")
 
         self._workspace = workspace
-
         return workspace
 
     def get_workspace(self) -> Path:
-
         if self._workspace is not None:
             return self._workspace
-
         return self._auto_workspace
 
     def is_configured(self) -> bool:
         return True
 
     def list_entries(self) -> list[dict]:
-
         workspace = self.get_workspace()
-
         entries = []
-
         for path in sorted(
-                workspace.iterdir(),
-                key=lambda item: (
-                        not item.is_dir(),
-                        item.name.lower()
-                ),
+            workspace.iterdir(),
+            key=lambda item: (not item.is_dir(), item.name.lower()),
         ):
-            entries.append(
-                {
-                    "name": path.name,
-                    "path": str(path),
-                    "type": (
-                        "directory"
-                        if path.is_dir()
-                        else "file"
-                    ),
-                }
-            )
-
+            entries.append({
+                "name": path.name,
+                "path": str(path),
+                "type": "directory" if path.is_dir() else "file",
+            })
         return entries
