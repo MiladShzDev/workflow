@@ -362,7 +362,10 @@ class TaskService {
           rawTasks.any((task) =>
               task is! Map<String, dynamic> ||
               task['id'] is! String ||
-              (task['id'] as String).trim().isEmpty)) {
+              (task['id'] as String).trim().isEmpty ||
+              task['status'] is! String ||
+              !_historyStatuses.contains(task['status']) ||
+              task['task'] is! String)) {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
