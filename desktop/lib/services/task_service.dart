@@ -91,6 +91,15 @@ class TaskService {
       return null;
     }
 
+    if (providerNames != null &&
+        (providerNames.isEmpty ||
+            providerNames.any((providerName) => providerName.trim().isEmpty))) {
+      debugPrint(
+        'TASK QUEUE ERROR: providerNames must contain non-empty strings',
+      );
+      return null;
+    }
+
     debugPrint('TASK QUEUE: $task');
 
     try {
@@ -220,23 +229,23 @@ class TaskService {
       await Future<void>.delayed(pollInterval);
     }
 
-    return {
+    return <String, dynamic>{
       ...last,
       'status': 'failed',
-      'message': 'Task polling timeout',
+      'message': 'Task polling timed out',
     };
   }
 
-  static Future<Map<String, dynamic>?> getTaskStatus(
-    String requestId,
-  ) async {
+  static Future<Map<String, dynamic>?> getTaskStatus(String requestId) async {
     if (requestId.trim().isEmpty) {
       return null;
     }
 
     try {
       final response = await _client
-          .get(Uri.parse('$baseUrl/api/v1/task/$requestId'))
+          .get(
+            Uri.parse('$baseUrl/api/v1/task/$requestId'),
+          )
           .timeout(requestTimeout);
 
       if (response.statusCode != 200) {
@@ -249,7 +258,7 @@ class TaskService {
       }
 
       if (decoded['success'] != true) {
-        return null;
+        return decoded;
       }
 
       final request = decoded['request'];
@@ -267,174 +276,139 @@ class TaskService {
       }
 
       return request;
-    } catch (_) {
+    } catch (error) {
+      debugPrint('TASK STATUS REQUEST ERROR: $error');
       return null;
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getTasks({
-    String? status,
-    int limit = 10,
-    int offset = 0,
-  }) async {
-    final result = await getTaskHistory(
-      status: status,
-      limit: limit,
-      offset: offset,
-    );
-    return result.tasks;
-  }
-
   static Future<TaskHistoryResult> getTaskHistory({
-    String? status,
-    int limit = 10,
+    int limit = 20,
     int offset = 0,
+    String? status,
   }) async {
-    if (limit < 1) {
-      return TaskHistoryResult(
+    if (limit < 1 || offset < 0) {
+      return const TaskHistoryResult(
         success: false,
-        tasks: const [],
-        error: 'limit must be at least 1',
-        offset: offset,
-        limit: limit,
-      );
-    }
-
-    if (offset < 0) {
-      return TaskHistoryResult(
-        success: false,
-        tasks: const [],
-        error: 'offset must be non-negative',
-        offset: offset,
-        limit: limit,
+        tasks: <Map<String, dynamic>>[],
+        error: 'Invalid history pagination parameters',
       );
     }
 
     if (status != null && !_historyStatuses.contains(status)) {
-      return TaskHistoryResult(
+      return const TaskHistoryResult(
         success: false,
-        tasks: const [],
-        error: 'Unknown request status: $status',
-        offset: offset,
-        limit: limit,
+        tasks: <Map<String, dynamic>>[],
+        error: 'Invalid history status',
       );
-    }
-
-    final queryParameters = <String, String>{
-      'limit': limit.toString(),
-      'offset': offset.toString(),
-    };
-
-    if (status != null) {
-      queryParameters['status'] = status;
     }
 
     try {
-      final uri = Uri.parse('$baseUrl/api/v1/task').replace(
-        queryParameters: queryParameters,
-      );
+      final query = <String, String>{
+        'limit': '$limit',
+        'offset': '$offset',
+      };
+      if (status != null) {
+        query['status'] = status;
+      }
+
+      final uri = Uri.parse('$baseUrl/api/v1/task').replace(queryParameters: query);
       final response = await _client.get(uri).timeout(requestTimeout);
 
       if (response.statusCode != 200) {
         return TaskHistoryResult(
           success: false,
-          tasks: const [],
+          tasks: const <Map<String, dynamic>>[],
           error: 'History request failed (HTTP ${response.statusCode})',
-          offset: offset,
-          limit: limit,
         );
       }
 
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
-        return TaskHistoryResult(
+        return const TaskHistoryResult(
           success: false,
-          tasks: const [],
-          error: decoded is Map<String, dynamic>
-              ? decoded['message']?.toString()
-              : 'Invalid response payload',
-          offset: offset,
-          limit: limit,
+          tasks: <Map<String, dynamic>>[],
+          error: 'Invalid history response payload',
         );
       }
 
       final rawTasks = decoded['tasks'];
-      final count = decoded['count'];
-      final returnedOffset = decoded['offset'];
-      final returnedLimit = decoded['limit'];
-
-      if (count is! int ||
-          count < 0 ||
-          returnedOffset is! int ||
-          returnedOffset != offset ||
-          returnedLimit is! int ||
-          returnedLimit != limit) {
-        return TaskHistoryResult(
+      final rawCount = decoded['count'];
+      final rawOffset = decoded['offset'];
+      final rawLimit = decoded['limit'];
+      if (rawTasks is! List ||
+          rawCount is! int ||
+          rawOffset is! int ||
+          rawLimit is! int) {
+        return const TaskHistoryResult(
           success: false,
-          tasks: const [],
+          tasks: <Map<String, dynamic>>[],
           error: 'Invalid history pagination payload',
-          offset: offset,
-          limit: limit,
         );
       }
 
-      if (rawTasks is! List) {
-        return TaskHistoryResult(
+      if (rawCount < 0 || rawOffset != offset || rawLimit != limit) {
+        return const TaskHistoryResult(
           success: false,
-          tasks: const [],
-          error: 'Invalid history tasks payload',
-          offset: offset,
-          limit: limit,
+          tasks: <Map<String, dynamic>>[],
+          error: 'Invalid history pagination payload',
         );
       }
 
       final tasks = <Map<String, dynamic>>[];
-      for (final rawTask in rawTasks) {
-        if (rawTask is! Map<String, dynamic>) {
-          return TaskHistoryResult(
+      for (final item in rawTasks) {
+        if (item is! Map<String, dynamic>) {
+          return const TaskHistoryResult(
             success: false,
-            tasks: const [],
+            tasks: <Map<String, dynamic>>[],
             error: 'Invalid history tasks payload',
-            offset: offset,
-            limit: limit,
           );
         }
 
-        final id = rawTask['id'];
-        final task = rawTask['task'];
-        final taskStatus = rawTask['status'];
+        final id = item['id'];
+        final itemStatus = item['status'];
+        final task = item['task'];
         if (id is! String ||
             id.trim().isEmpty ||
-            task is! String ||
-            taskStatus is! String ||
-            !_historyStatuses.contains(taskStatus)) {
-          return TaskHistoryResult(
+            itemStatus is! String ||
+            !_historyStatuses.contains(itemStatus) ||
+            task is! String) {
+          return const TaskHistoryResult(
             success: false,
-            tasks: const [],
+            tasks: <Map<String, dynamic>>[],
             error: 'Invalid history tasks payload',
-            offset: offset,
-            limit: limit,
           );
         }
 
-        tasks.add(rawTask);
+        tasks.add(item);
       }
 
       return TaskHistoryResult(
         success: true,
         tasks: tasks,
-        count: count,
-        offset: returnedOffset,
-        limit: returnedLimit,
+        count: rawCount,
+        offset: rawOffset,
+        limit: rawLimit,
       );
     } catch (error) {
+      debugPrint('TASK HISTORY REQUEST ERROR: $error');
       return TaskHistoryResult(
         success: false,
-        tasks: const [],
-        error: error.toString(),
-        offset: offset,
-        limit: limit,
+        tasks: const <Map<String, dynamic>>[],
+        error: 'History request error: $error',
       );
     }
+  }
+
+  static Future<TaskHistoryResult> getTasks({
+    int limit = 20,
+    int offset = 0,
+    String? status,
+  }) {
+    return getTaskHistory(
+      limit: limit,
+      offset: offset,
+      status: status,
+    );
   }
 }
