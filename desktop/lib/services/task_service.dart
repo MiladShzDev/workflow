@@ -268,6 +268,26 @@ class TaskService {
     int limit = 10,
     int offset = 0,
   }) async {
+    if (limit < 1) {
+      return TaskHistoryResult(
+        success: false,
+        tasks: const [],
+        error: 'limit must be at least 1',
+        offset: offset,
+        limit: limit,
+      );
+    }
+
+    if (offset < 0) {
+      return TaskHistoryResult(
+        success: false,
+        tasks: const [],
+        error: 'offset must be non-negative',
+        offset: offset,
+        limit: limit,
+      );
+    }
+
     final queryParameters = <String, String>{
       'limit': limit.toString(),
       'offset': offset.toString(),
