@@ -46,6 +46,38 @@ class TaskApiRecoveryTests(unittest.TestCase):
             "Execution interrupted by process restart",
         )
 
+    def test_recovered_queued_task_is_exposed_as_terminal_failure(self):
+        from api.task import runner
+
+        original_get_status = runner.get_status
+        runner.get_status = lambda request_id: {
+            "id": request_id,
+            "task": "queued task interrupted by restart",
+            "status": "failed",
+            "message": "Execution interrupted by process restart",
+            "created_at": "2026-09-14T00:00:00+00:00",
+            "updated_at": "2026-09-14T00:01:00+00:00",
+            "data": {
+                "success": False,
+                "status": "failed",
+                "reason": "Execution interrupted by process restart",
+            },
+            "actions": [],
+        }
+        try:
+            response = self.client.get("/api/v1/task/recovery-queued-001")
+        finally:
+            runner.get_status = original_get_status
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["success"])
+        self.assertEqual(body["request"]["status"], "failed")
+        self.assertEqual(
+            body["request"]["data"]["reason"],
+            "Execution interrupted by process restart",
+        )
+
     def test_recovered_failed_task_cannot_be_cancelled_again(self):
         from api.task import runner
 
