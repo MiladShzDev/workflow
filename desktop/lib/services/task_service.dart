@@ -104,6 +104,22 @@ class TaskService {
         return null;
       }
 
+      final success = decoded['success'];
+      if (success is! bool) {
+        debugPrint('TASK QUEUE ERROR: Invalid success field');
+        return null;
+      }
+
+      if (!success) {
+        return decoded;
+      }
+
+      final requestId = decoded['id'];
+      if (requestId is! String || requestId.trim().isEmpty) {
+        debugPrint('TASK QUEUE ERROR: Accepted task has no valid request id');
+        return null;
+      }
+
       return decoded;
     } catch (error) {
       debugPrint('TASK QUEUE REQUEST ERROR: $error');
