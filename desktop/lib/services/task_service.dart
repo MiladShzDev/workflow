@@ -359,10 +359,17 @@ class TaskService {
       final returnedOffset = decoded['offset'];
       final returnedLimit = decoded['limit'];
 
-      if (rawTasks is! List ||
-          count is! int ||
-          returnedOffset is! int ||
-          returnedLimit is! int) {
+      if (count is! int || returnedOffset is! int || returnedLimit is! int) {
+        return TaskHistoryResult(
+          success: false,
+          tasks: const [],
+          error: 'Invalid history pagination payload',
+          offset: offset,
+          limit: limit,
+        );
+      }
+
+      if (rawTasks is! List) {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
