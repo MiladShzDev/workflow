@@ -1,6 +1,6 @@
+from pathlib import Path
 import shlex
 import subprocess
-from pathlib import Path
 
 
 class CommandExecutor:
@@ -52,28 +52,35 @@ class CommandExecutor:
 
     @staticmethod
     def _is_workspace_path_argument(argument: str, workspace: Path) -> bool:
-        if not argument or argument.startswith("-"):
-            return True
+        if argument.startswith("/") or argument == ".." or argument.startswith("../"):
+            return False
         try:
-            requested = (workspace / argument).resolve()
-            requested.relative_to(workspace)
+            candidate = (workspace / argument).resolve()
+            candidate.relative_to(workspace)
+            return not any(part.is_symlink() for part in CommandExecutor._path_components(candidate, workspace))
         except (OSError, ValueError):
             return False
-        return True
+
+    @staticmethod
+    def _path_components(path: Path, root: Path):
+        relative = path.relative_to(root)
+        current = root
+        for component in relative.parts:
+            current = current / component
+            yield current
 
     @classmethod
     def _validate_find_arguments(cls, arguments: list[str], workspace: Path) -> bool:
-        for argument in arguments:
-            if argument in cls.BLOCKED_ARGUMENTS:
-                return False
-            if argument.startswith("-"):
-                break
-            if not cls._is_workspace_path_argument(argument, workspace):
-                return False
-        return True
+        if not arguments:
+            return True
+        if any(argument in cls.BLOCKED_ARGUMENTS for argument in arguments):
+            return False
+        if arguments[0].startswith("/") or arguments[0] == ".." or arguments[0].startswith("../"):
+            return False
+        return cls._is_workspace_path_argument(arguments[0], workspace)
 
-    @classmethod
-    def _validate_grep_arguments(cls, arguments: list[str], workspace: Path) -> bool:
+    @staticmethod
+    def _validate_grep_arguments(arguments: list[str], workspace: Path) -> bool:
         for argument in arguments:
             if argument in {"-e", "--regexp", "-f", "--file"}:
                 continue
@@ -84,7 +91,7 @@ class CommandExecutor:
         for argument in arguments[1:]:
             if argument.startswith("-"):
                 continue
-            if not cls._is_workspace_path_argument(argument, workspace):
+            if not CommandExecutor._is_workspace_path_argument(argument, workspace):
                 return False
         return True
 
@@ -95,21 +102,20 @@ class CommandExecutor:
         if not target.is_absolute():
             target = workspace / target
 
-        raw_target = target
-        current = workspace
-        try:
-            relative_raw = raw_target.relative_to(workspace)
-        except ValueError:
-            relative_raw = ()
-            if cwd is not None and not Path(cwd).is_absolute():
-                relative_raw = Path(cwd).parts
-            elif cwd is not None:
-                raise ValueError("Command working directory is outside workspace")
-
-        for component in relative_raw:
-            current = current / component
-            if current.is_symlink():
-                raise ValueError("Command working directory cannot use symlinks")
+        if cwd is not None:
+            raw_relative = None
+            try:
+                raw_relative = target.relative_to(workspace).parts
+            except ValueError:
+                if not Path(cwd).is_absolute():
+                    raw_relative = Path(cwd).parts
+                else:
+                    raise ValueError("Command working directory is outside workspace")
+            current = workspace
+            for component in raw_relative:
+                current = current / component
+                if current.is_symlink():
+                    raise ValueError("Command working directory cannot use symlinks")
 
         try:
             target = target.resolve()
@@ -129,7 +135,6 @@ class CommandExecutor:
         execution_cwd = cwd
         if workspace is not None:
             try:
-                workspace = workspace.resolve()
                 if not self.validate_workspace_arguments(command, workspace):
                     raise ValueError("Command path is outside workspace")
                 execution_cwd = self._validate_cwd(cwd, workspace)
