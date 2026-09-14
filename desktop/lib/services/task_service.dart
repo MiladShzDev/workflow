@@ -48,53 +48,29 @@ class TaskService {
   }) async {
     debugPrint('TASK SEND: $task');
 
-    try {
-      final payload = <String, dynamic>{'task': task};
-      if (providerNames != null) {
-        payload['provider_names'] = providerNames;
-      }
+    final queued = await queueTask(
+      task,
+      providerNames: providerNames,
+    );
 
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/task'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode(payload),
-          )
-          .timeout(requestTimeout);
-
-      debugPrint('TASK HTTP STATUS: ${response.statusCode}');
-
-      if (response.statusCode != 200) {
-        debugPrint('TASK ERROR: HTTP ${response.statusCode}');
-        return null;
-      }
-
-      final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic>) {
-        debugPrint('TASK ERROR: Invalid response payload');
-        return null;
-      }
-
-      final queued = decoded;
-      debugPrint('TASK QUEUED: $queued');
-
-      if (queued['success'] != true) {
-        debugPrint('TASK REJECTED: ${queued['message'] ?? 'Unknown error'}');
-        return queued;
-      }
-
-      final requestId = queued['id'];
-
-      if (requestId is! String || requestId.trim().isEmpty) {
-        debugPrint('TASK ERROR: Accepted task has no valid request id');
-        return queued;
-      }
-
-      return await waitForCompletion(requestId, initial: queued);
-    } catch (error) {
-      debugPrint('TASK REQUEST ERROR: $error');
+    if (queued == null) {
       return null;
     }
+
+    debugPrint('TASK QUEUED: $queued');
+
+    if (queued['success'] != true) {
+      debugPrint('TASK REJECTED: ${queued['message'] ?? 'Unknown error'}');
+      return queued;
+    }
+
+    final requestId = queued['id'];
+    if (requestId is! String || requestId.trim().isEmpty) {
+      debugPrint('TASK ERROR: Accepted task has no valid request id');
+      return queued;
+    }
+
+    return await waitForCompletion(requestId, initial: queued);
   }
 
   static Future<Map<String, dynamic>?> queueTask(
