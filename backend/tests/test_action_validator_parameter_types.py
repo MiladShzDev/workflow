@@ -122,7 +122,13 @@ class ActionValidatorParameterTypeTests(unittest.TestCase):
 
         self.assertTrue(result.success)
 
-    def test_workspace_path_validation_canonicalizes_workspace(self):
+    def test_workspace_path_validation_canonicalizes_symlinked_workspace(self):
+        workspace = Path(self.temp_dir.name) / "workspace"
+        workspace.mkdir()
+        workspace_alias = Path(self.temp_dir.name) / "workspace-alias"
+        workspace_alias.symlink_to(workspace, target_is_directory=True)
+        self.workspace_manager.get_workspace.return_value = workspace_alias
+
         result = self.validator.validate(
             ActionRequest(
                 name="write_file",
