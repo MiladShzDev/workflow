@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated; TaskHistoryViewer stale Task History selection hardening complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type and history hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated; TaskHistoryViewer stale Task History selection and History-context selection hardening complete and validated**
 
 ### Phase 7 Final Status
 
@@ -93,7 +93,7 @@ Validation evidence:
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated; TaskHistoryViewer stale Task History selection hardening complete and validated.
+**Status:** ProviderBridge status-contract hardening complete and validated; WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; TaskService Task History contract hardening complete and validated; ProviderService contract/parsing, polling lifecycle, application-level rejection, and request-identity hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; TaskService request-identity type hardening complete and validated; TaskExecutionViewer lifecycle hardening complete and validated; RequestState response-state fail-closed hardening complete and validated; RequestStore atomic persistence and directory durability hardening complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated; TaskHistoryViewer stale Task History selection and History-context selection hardening complete and validated.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
 
@@ -152,7 +152,7 @@ Validation record:
 **Status:** Complete and validated
 
 Concrete gap:
-- `TaskHistoryViewer._openTask()` loaded task detail asynchronously and could apply an older response after a newer task selection had already been made.
+- `TaskHistoryViewer._openTask()` loaded task detail asynchronously and could apply an older response after a newer user selection had already been made.
 
 Implemented:
 - Added a selection-generation guard to `_openTask()`.
@@ -177,6 +177,35 @@ Validation evidence from developer execution on 2026-09-14:
 Validation record:
 - `docs/history/PHASE10_TASK_HISTORY_VIEWER_STALE_SELECTION_2026-09-14.md`
 
+### TaskHistoryViewer Selection Context Race Hardening
+
+**Status:** Complete and validated
+
+Concrete gap:
+- A pending Task History detail response could complete after the user changed the History context, such as changing the status filter/resetting the list, and still trigger historical Task Execution navigation.
+
+Implemented:
+- A History reset now advances `_selectionGeneration`, invalidating all pending selections from the previous History context.
+- Existing selection-generation, mounted-state, and request-identity guards remain in force.
+- No backend API, Task API contract, lifecycle state, or execution protocol changed.
+
+Implementation commit:
+- `97618801ebbbb7c184dc8127c138d141f3d07130`
+
+Regression test commit:
+- `78c3c273cdff6ab41282bcab8a94ab3995c44609`
+
+Validation evidence from developer execution on 2026-09-14:
+- `flutter test test/screens/task_history_viewer_selection_context_race_test.dart` — **1/1 passed**.
+- `flutter test test/screens/task_history_viewer_selection_race_test.dart` — **1/1 passed**.
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**.
+- `flutter analyze` — **passed** (`No issues found!`).
+- `flutter test` — **96/96 passed**.
+- `git diff --check` — **passed**.
+
+Validation record:
+- `docs/history/PHASE10_TASK_HISTORY_VIEWER_SELECTION_CONTEXT_RACE_2026-09-14.md`
+
 ### RequestStore Atomic Persistence & Directory Durability Hardening
 
 **Status:** Complete and validated
@@ -200,7 +229,7 @@ Implementation commits:
 
 Test commits:
 - `e5dcff13e48d21adc87ddaa5907051705df8e388`
-- `9b7312a5ca0a53daeee41f94bcf900296bacffb9`
+- `9b7312a5ca0a53daeee41f94bcf900296bacff9`
 
 Validation evidence:
 - `python -m unittest tests/test_request_state_response_contract.py tests/test_request_worker.py` — **14/14 passed**.
@@ -279,6 +308,7 @@ Validation evidence:
 - TaskExecutionViewer asynchronous refresh/cancellation/detail responses must not mutate a newer selection or disposed widget state.
 - AgentShell asynchronous Recent Task detail responses must not overwrite a newer user selection.
 - TaskHistoryViewer asynchronous task-detail responses must not overwrite a newer user selection.
+- TaskHistoryViewer History-context resets must invalidate pending task-detail selections from the previous context.
 
 ### Current Next Action
 Continue evidence-backed Phase 10 repository inspection. The latest concrete Desktop selection/lifecycle race is now implemented, regression-covered, and validated. Select the next requirement from actual repository code/contracts/tests; do not invent a Slice 10.3 from assumptions.
