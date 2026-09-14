@@ -190,12 +190,12 @@ void main() {
     final client = _FakeHttpClient((request) async {
       requestCount += 1;
       if (requestCount == 1) {
-        return _jsonResponse(_historyResponse(tasks: firstPage, count: 20));
+        return _jsonResponse(_historyResponse(tasks: firstPage, count: 10));
       }
       expect(request.url.queryParameters['offset'], '10');
       return _jsonResponse(_historyResponse(
         tasks: secondPage,
-        count: 20,
+        count: 1,
         offset: 10,
       ));
     });
@@ -373,7 +373,7 @@ void main() {
       (index) => _historyTask(id: 'race-page-1-$index', title: 'Race page one $index'),
     );
     final client = _ControlledHttpClient({
-      _historyKey(): Future.value(_jsonResponse(_historyResponse(tasks: firstPage, count: 20))),
+      _historyKey(): Future.value(_jsonResponse(_historyResponse(tasks: firstPage, count: 10))),
       _historyKey(offset: 10): loadMoreResponse.future,
       _historyKey(status: 'completed'): Future.value(
         _jsonResponse(_historyResponse(
@@ -402,7 +402,7 @@ void main() {
         tasks: <Map<String, dynamic>>[
           _historyTask(id: 'stale-page-2', title: 'Stale page two result'),
         ],
-        count: 20,
+        count: 1,
         offset: 10,
       )),
     );
@@ -420,7 +420,7 @@ void main() {
       (index) => _historyTask(id: 'duplicate-page-1-$index', title: 'Duplicate page one $index'),
     );
     final client = _ControlledHttpClient({
-      _historyKey(): Future.value(_jsonResponse(_historyResponse(tasks: firstPage, count: 20))),
+      _historyKey(): Future.value(_jsonResponse(_historyResponse(tasks: firstPage, count: 10))),
       _historyKey(offset: 10): loadMoreResponse.future,
     });
     TaskService.setHttpClient(client);
@@ -452,7 +452,7 @@ void main() {
         tasks: <Map<String, dynamic>>[
           _historyTask(id: 'duplicate-page-2', title: 'Duplicate page two'),
         ],
-        count: 20,
+        count: 1,
         offset: 10,
       )),
     );
