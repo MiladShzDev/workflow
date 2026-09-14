@@ -100,6 +100,69 @@ void main() {
     expect(find.text('Avg: 2.5 s'), findsOneWidget);
     expect(client.requests, hasLength(1));
     expect(client.requests.single.method, 'GET');
+    expect(find.byTooltip('Cancel'), findsNothing);
+  });
+
+  testWidgets('cancels a running task through the existing Task API contract',
+      (tester) async {
+    final metricsClient = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 3,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 1,
+          'queued_requests': 0,
+          'running_requests': 1,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]);
+    final taskClient = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'request-cancel-1',
+          'status': 'cancelled',
+        },
+      }),
+    ]);
+
+    MetricsService.setHttpClient(metricsClient);
+    TaskService.setHttpClient(taskClient);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-cancel-1',
+              'task': 'Cancel this task',
+              'status': 'running',
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Cancel'), findsNothing);
+    expect(find.text('Cancel'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(taskClient.requests, hasLength(1));
+    expect(taskClient.requests.single.method, 'POST');
+    expect(
+      taskClient.requests.single.url.path,
+      '/api/v1/task/request-cancel-1/cancel',
+    );
+    expect(find.text('cancelled'), findsOneWidget);
+    expect(find.text('Cancel'), findsNothing);
   });
 
   testWidgets('renders metrics unavailable when metrics request fails', (tester) async {
