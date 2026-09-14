@@ -2,7 +2,7 @@
 
 ## Status
 
-**Implemented; local validation required.**
+**Complete and validated.**
 
 ## Scope
 
@@ -27,23 +27,37 @@ At the Task API boundary, a request recovered from the persisted `queued` state 
 
 This is regression coverage only; it does not introduce a new lifecycle state or alter recovery behavior.
 
-## Validation
+## Validation Evidence
 
-Local validation must be run from `backend/`:
+Local validation was run from `backend/` after pulling the implementation commit:
 
 ```text
 python -m unittest tests/test_api_task_recovery.py
-```
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
 
-Expected result after pulling commit `5dd7731dca8d9725716aebdd690299346fd9e8ec`:
-
-```text
-Ran 3 tests
 OK
 ```
 
-Full backend regression should also be run before considering this documentation entry fully validated:
+Full backend regression was also run:
 
 ```text
 python -m unittest discover -s tests -p 'test_*.py'
+...................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 275 tests in 1.640s
+
+OK
 ```
+
+Therefore this slice is **PASS / fully validated locally**.
+
+## Contract Boundaries Preserved
+
+- No new request lifecycle state was introduced.
+- `queued` recovery remains terminal `failed` after restart.
+- The stable recovery reason remains unchanged.
+- Task API status lookup exposes the recovered state without mutation.
+- No retry, resume, rollback, or exactly-once semantics were introduced.
+- Existing production recovery implementation was not modified by this slice.
