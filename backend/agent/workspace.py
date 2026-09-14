@@ -20,9 +20,7 @@ class WorkspaceManager:
                 raise ValueError("Workspace path cannot contain symlinks")
 
     def set_workspace(self, path: str) -> Path:
-        workspace = Path(path).expanduser()
-        self._reject_symlink_components(workspace)
-        workspace = workspace.resolve()
+        workspace = Path(path).expanduser().resolve()
 
         if not workspace.exists():
             raise FileNotFoundError("Workspace does not exist")
