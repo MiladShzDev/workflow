@@ -37,7 +37,10 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertFalse(result["no_consensus"])
         self.assertEqual(result["support"], 2)
         self.assertEqual(result["result"], "Same answer")
-        self.assertEqual(result["selection"]["strategy"], "majority_support_then_input_order")
+        self.assertEqual(
+            result["selection"]["strategy"],
+            "majority_executable_plan_then_input_order",
+        )
 
     def test_no_consensus_is_explicit_and_tie_uses_input_order(self):
         request_id = "request-no-consensus"
@@ -92,23 +95,53 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["provider_count"], 2)
         self.assertEqual(result["failed_provider_count"], 2)
 
-    def test_selected_actions_are_not_merged(self):
+    def test_divergent_actions_with_same_text_fail_closed(self):
         request_id = "request-4"
         result = self.aggregator.aggregate({
             "request_id": request_id,
             "results": [
                 self._result(request_id, "a", True, "same", [{"name": "create_file"}]),
-                self._result(request_id, "b", True, "same", [{"name": "create_file", "parameters": {"path": "other"}}]),
+                self._result(
+                    request_id,
+                    "b",
+                    True,
+                    "same",
+                    [{"name": "create_file", "parameters": {"path": "other"}}],
+                ),
             ],
         })
 
-        self.assertEqual(
-            result["actions"],
-            [{"name": "create_file"}],
-        )
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "No executable action consensus")
+        self.assertEqual(result["actions"], [])
+        self.assertIsNone(result["selected_provider"])
+
+    def test_equivalent_action_plans_reach_consensus(self):
+        request_id = "request-equivalent-actions"
+        result = self.aggregator.aggregate({
+            "request_id": request_id,
+            "results": [
+                self._result(
+                    request_id,
+                    "a",
+                    True,
+                    "same",
+                    [{"name": "create_file", "parameters": {"path": "a", "content": "x"}}],
+                ),
+                self._result(
+                    request_id,
+                    "b",
+                    True,
+                    " SAME ",
+                    [{"parameters": {"content": "x", "path": "a"}, "name": "create_file"}],
+                ),
+            ],
+        })
+
+        self.assertTrue(result["success"])
+        self.assertTrue(result["consensus"])
         self.assertEqual(result["support"], 2)
-        self.assertEqual(len(result["candidate_results"]), 2)
-        self.assertEqual(result["candidate_results"][1]["provider"], "b")
+        self.assertEqual(result["selected_provider"], "a")
 
     def test_invalid_results_fail_closed(self):
         result = self.aggregator.aggregate({
