@@ -103,6 +103,72 @@ void main() {
     expect(find.byTooltip('Cancel'), findsNothing);
   });
 
+  testWidgets('refreshes the selected execution through the existing Task API',
+      (tester) async {
+    final metricsClient = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 3,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 1,
+          'running_requests': 1,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]);
+    final taskClient = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'request-refresh-1',
+          'task': 'Refresh this task',
+          'status': 'completed',
+          'actions': [
+            {'type': 'write_file', 'path': 'lib/refreshed.dart'},
+          ],
+        },
+      }),
+    ]);
+
+    MetricsService.setHttpClient(metricsClient);
+    TaskService.setHttpClient(taskClient);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-refresh-1',
+              'task': 'Refresh this task',
+              'status': 'running',
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('running'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Refresh task'));
+    await tester.pumpAndSettle();
+
+    expect(taskClient.requests, hasLength(1));
+    expect(taskClient.requests.single.method, 'GET');
+    expect(
+      taskClient.requests.single.url.path,
+      '/api/v1/task/request-refresh-1',
+    );
+    expect(find.text('completed'), findsOneWidget);
+    expect(find.textContaining('refreshed.dart'), findsOneWidget);
+    expect(find.text('Cancel'), findsNothing);
+  });
+
   testWidgets('cancels a running task through the existing Task API contract',
       (tester) async {
     final metricsClient = _FakeHttpClient([
