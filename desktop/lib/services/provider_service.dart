@@ -96,6 +96,16 @@ class ProviderService {
     if (data == null) {
       throw Exception('Invalid provider response');
     }
+
+    if (data['success'] != true) {
+      throw Exception(data['reason'] ?? 'Provider request was rejected');
+    }
+
+    final requestId = data['request_id'];
+    if (requestId is! String || requestId.trim().isEmpty) {
+      throw Exception('Provider request did not return request_id');
+    }
+
     return data;
   }
 
@@ -182,10 +192,6 @@ class ProviderService {
     Duration interval = pollInterval,
   }) async {
     final queued = await sendPrompt(provider, prompt);
-
-    if (queued['success'] != true) {
-      throw Exception(queued['reason'] ?? 'Provider request was rejected');
-    }
 
     final requestId = queued['request_id'];
 
