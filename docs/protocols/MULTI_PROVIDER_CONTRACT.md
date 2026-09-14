@@ -64,6 +64,14 @@ DecisionAggregator:
 - این قرارداد به معنی rollback یا exactly-once نیست؛ mutationهای موفق قبلی rollback نمی‌شوند مگر Action/Workspace contract مشخصاً چنین قابلیتی داشته باشد.
 - retry/replay policy برای partial execution در این قرارداد تعریف نشده و نباید بدون contract مستقل اضافه شود.
 
+### Partial Action Execution Persistence
+لایه `RequestStateManager` / `RequestStore` باید execution response مربوط به partial execution را بدون حذف یا خلاصه‌سازی destructive persist کند:
+- اگر sequence شامل Action موفق، سپس Action شکست‌خورده و سپس Actionهای اجرا‌نشده باشد، request status باید `failed` باقی بماند.
+- `response.actions` باید فقط Actionهای واقعاً اجراشده را با همان ترتیب و success/failure result حفظ کند.
+- metadata مرتبط با execution progress، در صورت وجود، باید بدون تغییر معنایی persist شود.
+- reload یک `RequestStateManager` از همان `RequestStore` نباید distinction بین Actionهای موفق اجراشده، Action شکست‌خورده و Actionهای اجرا‌نشده را از بین ببرد.
+- این persistence contract rollback، retry/replay یا exactly-once semantics اضافه نمی‌کند.
+
 ## Execution Boundary
 فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند. برای executable work، winner باید executable action consensus معتبر داشته باشد.
 
