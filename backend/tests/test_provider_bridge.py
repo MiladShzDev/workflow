@@ -49,6 +49,62 @@ class MockManager:
 
 class ProviderBridgeTests(unittest.TestCase):
 
+
+
+    def test_rejects_invalid_provider_name(self):
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute(
+                None,
+                "create file",
+                "request-invalid-provider",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["reason"],
+            "Provider name must be a non-empty string",
+        )
+
+
+    def test_rejects_invalid_prompt(self):
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute(
+                "mock",
+                None,
+                "request-invalid-prompt",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["reason"],
+            "Prompt must be a string",
+        )
+
+
+    def test_rejects_invalid_request_id(self):
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute(
+                "mock",
+                "create file",
+                None,
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["reason"],
+            "Request ID must be a non-empty string",
+        )
+
+
     def test_provider_bridge_response_pipeline(
         self,
     ):
@@ -93,9 +149,6 @@ class ProviderBridgeTests(unittest.TestCase):
             result["actions"][0]["name"],
             "create_file",
         )
-
-        self.assertFalse(result["success"])
-        self.assertEqual(result["reason"], EXPECTED_REASON)
 
 if __name__ == "__main__":
     unittest.main()
