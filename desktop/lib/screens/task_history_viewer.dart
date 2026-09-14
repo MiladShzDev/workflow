@@ -85,8 +85,6 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
           offset += result.tasks.length;
           hasMore = result.tasks.length == pageSize;
         }
-        // Preserve the existing pagination state on failure so a transient
-        // load-more error does not permanently disable pagination.
       }
 
       error = result.success ? null : result.error;
@@ -102,15 +100,15 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
   }
 
   Future<void> _openTask(Map<String, dynamic> task) async {
-    final requestId = task['id']?.toString();
-    if (requestId == null || requestId.isEmpty) {
+    final requestId = task['id'];
+    if (requestId is! String || requestId.isEmpty) {
       return;
     }
 
     final detail = await TaskService.getTaskStatus(requestId);
     if (!mounted) return;
 
-    if (detail == null) {
+    if (detail == null || detail['id'] != requestId) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to load task details')),
       );
