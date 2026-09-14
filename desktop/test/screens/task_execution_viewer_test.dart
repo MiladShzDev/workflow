@@ -253,6 +253,86 @@ void main() {
     expect(find.text('Cancel'), findsOneWidget);
   });
 
+  testWidgets('stale refresh response cannot replace a newly selected task',
+      (tester) async {
+    final metricsClient = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 2,
+          'completed_requests': 0,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 1,
+          'running_requests': 1,
+          'average_duration_seconds': 0.5,
+        },
+      }),
+    ]);
+    final taskClient = _BlockingHttpClient(
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'request-stale-refresh',
+          'task': 'Stale refresh response',
+          'status': 'completed',
+          'actions': [],
+        },
+      }),
+    );
+
+    MetricsService.setHttpClient(metricsClient);
+    TaskService.setHttpClient(taskClient);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-original',
+              'task': 'Original task',
+              'status': 'running',
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Refresh task'));
+    await tester.pump();
+    expect(taskClient.requests, hasLength(1));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-new-selection',
+              'task': 'Newly selected task',
+              'status': 'queued',
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Newly selected task'), findsOneWidget);
+    expect(find.text('queued'), findsOneWidget);
+
+    taskClient.release.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Newly selected task'), findsOneWidget);
+    expect(find.text('queued'), findsOneWidget);
+    expect(find.text('Stale refresh response'), findsNothing);
+    expect(find.text('completed'), findsNothing);
+  });
+
   testWidgets('cancels a running task through the existing Task API contract',
       (tester) async {
     final metricsClient = _FakeHttpClient([
