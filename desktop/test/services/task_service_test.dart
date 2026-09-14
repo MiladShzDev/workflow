@@ -93,7 +93,7 @@ void main() {
     expect(client.requests, hasLength(2));
   });
 
-  test('accepted task without request id does not poll', () async {
+  test('accepted task without request id is rejected at queue boundary', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
         'success': true,
@@ -104,8 +104,38 @@ void main() {
 
     final result = await TaskService.createTask('missing id');
 
-    expect(result?['success'], true);
-    expect(result?['status'], 'queued');
+    expect(result, isNull);
+    expect(client.requests, hasLength(1));
+  });
+
+  test('queueTask rejects response with missing success field', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'id': 'request-1',
+        'status': 'queued',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask('missing success');
+
+    expect(result, isNull);
+    expect(client.requests, hasLength(1));
+  });
+
+  test('queueTask rejects accepted response with blank request id', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': '   ',
+        'status': 'queued',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask('blank id');
+
+    expect(result, isNull);
     expect(client.requests, hasLength(1));
   });
 
