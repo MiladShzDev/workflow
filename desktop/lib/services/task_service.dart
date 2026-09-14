@@ -129,8 +129,12 @@ class TaskService {
       }
 
       final requestId = decoded['id'];
-      if (requestId is! String || requestId.trim().isEmpty) {
-        debugPrint('TASK QUEUE ERROR: Accepted task has no valid request id');
+      final status = decoded['status'];
+      if (requestId is! String ||
+          requestId.trim().isEmpty ||
+          status is! String ||
+          !_historyStatuses.contains(status)) {
+        debugPrint('TASK QUEUE ERROR: Invalid accepted task contract');
         return null;
       }
 
