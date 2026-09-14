@@ -278,7 +278,7 @@ unittest.TestCase
         )
 
         self.assertTrue(
-            results[0].success
+            results[0].result.success
         )
 
         created_file = (
