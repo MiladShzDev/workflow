@@ -78,7 +78,10 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final source = selectedExecution;
     final requestId = source?['id'];
 
-    if (refreshingExecution || requestId is! String || requestId.trim().isEmpty) {
+    if (refreshingExecution ||
+        cancelling ||
+        requestId is! String ||
+        requestId.trim().isEmpty) {
       return;
     }
 
@@ -111,7 +114,10 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final source = selectedExecution;
     final requestId = source?['id'];
 
-    if (cancelling || requestId is! String || requestId.trim().isEmpty) {
+    if (cancelling ||
+        refreshingExecution ||
+        requestId is! String ||
+        requestId.trim().isEmpty) {
       return;
     }
 
@@ -163,9 +169,11 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final status = source['status']?.toString() ?? 'unknown';
     final requestId = source['id'];
     final canRefresh = !refreshingExecution &&
+        !cancelling &&
         requestId is String &&
         requestId.trim().isNotEmpty;
     final canCancel = !cancelling &&
+        !refreshingExecution &&
         (status == 'queued' || status == 'running') &&
         requestId is String &&
         requestId.trim().isNotEmpty;
