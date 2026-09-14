@@ -67,7 +67,7 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status: TaskExecutionViewer cancellation hardening complete and validated; prior Phase 10 recovery, partial-action persistence, Task API recovery-boundary coverage, and Desktop/Backend regression validation remain complete and validated; next requirement inspection pending**
+**Status: TaskHistoryViewer stale selection hardening complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated; prior Phase 10 recovery, persistence, Task API, ProviderService, WebView lifecycle, and Desktop regression hardening remain complete and validated; next requirement inspection pending**
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
@@ -228,6 +228,71 @@ Desktop:
 - `flutter test` — **90/90 passed**
 - `git diff --check` — **passed**
 
+### TaskExecutionViewer Refresh / Stale Response Hardening
+**Status: Complete and validated**
+
+Implemented and validated the selected-task refresh lifecycle, refresh/cancellation serialization, and stale asynchronous detail/refresh/cancellation response protection.
+
+Validation evidence:
+- Focused TaskExecutionViewer coverage — **7/7 passed**
+- Full Desktop suite — **93/93 passed**
+- `flutter analyze` — **passed**
+- `git diff --check` — **passed**
+
+### AgentShell Recent-Task Stale Selection Hardening
+**Status: Complete and validated**
+
+Concrete gap:
+- An older asynchronous Recent Task detail response could overwrite a newer user selection.
+
+Implemented:
+- Added a selection-generation guard to `AgentShell.openRecentTask()`.
+- New Task and task-completion selection changes invalidate older pending selection responses.
+- A detail response is applied only while its generation is current and its returned request identity matches the requested task.
+- No backend API, Task API contract, lifecycle state, or execution protocol changed.
+
+Implementation commit:
+- `05abcd22fd849a63159c35bdaf35002e4a1168c1`
+
+Regression test commits:
+- `9369def2df332ba990f48035140ef97c5a0e545d`
+- `b0fba3976c5ef795246114a3a834177abc423338`
+
+Validation evidence:
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **6/6 passed**
+- `flutter analyze` — **passed**
+- `flutter test` — **94/94 passed**
+- `git diff --check` — **passed**
+
+### TaskHistoryViewer Stale Selection Race Hardening
+**Status: Complete and validated**
+
+Concrete gap:
+- `TaskHistoryViewer._openTask()` loaded task detail asynchronously and could apply an older response after a newer task selection had already been made.
+
+Implemented:
+- Added a selection-generation guard to `_openTask()`.
+- Every task selection advances the generation before starting its detail request.
+- A detail response is applied only when its generation is still current, the widget remains mounted, and the returned task identity matches the requested task.
+- Existing fail-closed detail semantics remain unchanged.
+- No backend API, Task API contract, lifecycle state, or execution protocol changed.
+
+Implementation commit:
+- `37fb5f4553bbc7573cba2fe89849a7bec6047dbd`
+
+Regression test commit:
+- `2b38d8b3d5b1128057522868718543fe31e62671`
+
+Validation evidence from developer execution on 2026-09-14:
+- `flutter test test/screens/task_history_viewer_selection_race_test.dart` — **1/1 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter test` — **95/95 passed**
+- `git diff --check` — **passed**
+
+Validation record:
+- `docs/history/PHASE10_TASK_HISTORY_VIEWER_STALE_SELECTION_2026-09-14.md`
+
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
 - Historical task selection must resolve through the exact persisted `request_id`.
@@ -238,6 +303,9 @@ Desktop:
 - Process-restart recovery must use the existing terminal `failed` state; no resume/retry/rollback/exactly-once semantics are implied.
 - Partial action persistence records only actions actually executed; it does not imply rollback or exactly-once execution.
 - TaskExecutionViewer cancellation must reuse the existing Task API cancellation contract and must not create a parallel cancellation lifecycle.
+- TaskExecutionViewer asynchronous refresh/cancellation/detail responses must not mutate a newer selection or disposed widget state.
+- AgentShell asynchronous Recent Task detail responses must not overwrite a newer user selection.
+- TaskHistoryViewer asynchronous task-detail responses must not overwrite a newer user selection.
 
 ### Next Planning Gate
 Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, backend persistence/recovery boundaries, related contracts/tests, and remaining user-visible gaps before defining a new slice. Do not invent a Slice 10.3 from assumptions.
