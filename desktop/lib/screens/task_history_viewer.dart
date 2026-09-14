@@ -34,6 +34,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
   bool hasMore = false;
   String? error;
   int _loadGeneration = 0;
+  int _selectionGeneration = 0;
 
   @override
   void initState() {
@@ -105,8 +106,9 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
       return;
     }
 
+    final selectionGeneration = ++_selectionGeneration;
     final detail = await TaskService.getTaskStatus(requestId);
-    if (!mounted) return;
+    if (!mounted || selectionGeneration != _selectionGeneration) return;
 
     if (detail == null || detail['id'] != requestId) {
       ScaffoldMessenger.of(context).showSnackBar(
