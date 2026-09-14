@@ -67,7 +67,7 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status: Slice 10.2 complete and validated; next requirement inspection pending**
+**Status: Slice 10.2 complete and validated; process-restart recovery complete and validated; final Desktop validation green; next requirement inspection pending**
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
@@ -108,8 +108,45 @@ Implementation commits:
 Validation evidence:
 - `flutter analyze` — **passed** (`No issues found!`)
 - Focused `task_history_viewer_test.dart` — **3/3 passed**
-- Full Desktop Flutter suite — **18/18 passed**
+- Full Desktop Flutter suite at slice validation — **18/18 passed**
+- Final Desktop suite after subsequent shell repair — **89/89 passed**
 - `git diff --check` — **passed**
+
+### Process-Restart Recovery
+**Status: Complete and validated**
+
+Evidence-backed requirement:
+- Persisted `queued` and `running` requests can remain orphaned when the process terminates before execution completes.
+- The existing lifecycle model already provides `failed` as a terminal state, so recovery does not require a new lifecycle state.
+
+Implemented:
+- Startup recovery transitions persisted `queued` and `running` requests to terminal `failed`.
+- Stable recovery reason: `Execution interrupted by process restart`.
+- Existing `completed`, `failed`, and `cancelled` requests remain unchanged.
+- Recovery is idempotent.
+- Late execution responses cannot overwrite the recovered terminal state.
+- Recovered terminal requests do not re-enter `RequestWorker`.
+- Startup invokes recovery through the existing `AgentContainer` path.
+- No resume, retry, rollback, or exactly-once execution semantics were introduced.
+
+Implementation merge:
+- `4356e429b673f80d154f3d3a16eeb78466a681bd` — squash merge of the validated recovery implementation.
+
+Validation evidence:
+- Focused recovery suite — **9/9 passed**
+- Static validation passed.
+
+### Final Desktop Validation
+**Status: Complete and validated**
+
+Validated on the repaired `main` checkout:
+- `flutter test test/screens/agent_shell_navigation_test.dart` — **5/5 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter test` — **89/89 passed**
+- `git diff --check` — **passed**
+
+The Desktop shell restoration commit was:
+- `c3b7249255cbc5c808797f30a0f9fee2cf61d25a` — restore complete Desktop main shell while preserving exact request identity validation.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
