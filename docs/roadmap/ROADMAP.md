@@ -67,7 +67,7 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status: Slice 10.2 complete and validated; process-restart recovery complete and validated; final Desktop validation green; next requirement inspection pending**
+**Status: Phase 10 requirements validated through recovery, partial-action persistence, Task API recovery-boundary coverage, and final Desktop/Backend regression validation; next requirement inspection pending**
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
@@ -135,6 +135,53 @@ Implementation merge:
 Validation evidence:
 - Focused recovery suite — **9/9 passed**
 - Static validation passed.
+- Task API recovery boundary coverage — **3/3 passed** after adding explicit queued-request exposure coverage.
+- Full Backend regression after this coverage — **275/275 passed**.
+
+### Partial Action Execution Persistence
+**Status: Complete and validated**
+
+Evidence-backed requirement:
+- When a multi-action execution fails after one or more successful actions, the persisted request state must retain the actions that actually executed while not inventing execution for later actions.
+
+Implemented:
+- Persisted partial action results survive `RequestStateManager` recreation.
+- Previously executed successful actions remain in persisted state after a later action failure.
+- Actions that were not reached remain absent.
+- Existing ordered execution and stop-on-first-failure semantics remain unchanged.
+- No rollback, retry, exactly-once, or new lifecycle state was introduced.
+
+Implementation commits:
+- `e4a3d8ccb90fd139e85a2237ad136e00c8472f4d` — validate partial execution persistence.
+- `9870703a619ce317b9f05e0ab3b8269aa6c9ce0b` — define the persistence contract.
+
+Validation evidence:
+- Focused partial persistence test — **1/1 passed**
+- Regression suite — **24/24 passed**
+- Full Backend suite — **274/274 passed**
+- `python -m py_compile` — **passed**
+- `git diff --check` — **passed**
+
+### Task API Recovery Boundary Coverage
+**Status: Complete and validated**
+
+Implemented:
+- Explicit Task API regression coverage verifies that a request recovered from the persisted `queued` state is exposed as terminal `failed` detail.
+- The existing recovery reason `Execution interrupted by process restart` is preserved through the Task API boundary.
+- Existing terminal cancellation protection remains covered.
+- No production Task API or lifecycle behavior changed.
+
+Implementation commit:
+- `5dd7731dca8d9725716aebdd690299346fd9e8ec`
+
+Documentation commits:
+- `54381121e94b0fc98dffbe827ddf6ad1d25ac702` — record the coverage scope.
+- `05c864ff76ee78ed358ed6d6ec73f119ac7f88de` — record local validation.
+- `6b906c827a34ead3cb50d6bfa660f16e9dc3a365` — record final Backend validation evidence.
+
+Latest validation evidence:
+- `python -m unittest tests/test_api_task_recovery.py` — **3/3 passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **275/275 passed**
 
 ### Final Desktop Validation
 **Status: Complete and validated**
@@ -155,6 +202,8 @@ The Desktop shell restoration commit was:
 - Do not report task-detail loading as successful when the detail request fails.
 - Keep the canonical execution boundary unchanged.
 - A slice is complete only with reproducible validation evidence.
+- Process-restart recovery must use the existing terminal `failed` state; no resume/retry/rollback/exactly-once semantics are implied.
+- Partial action persistence records only actions actually executed; it does not imply rollback or exactly-once execution.
 
 ### Next Planning Gate
-Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, related contracts/tests, and remaining user-visible gaps before defining a new slice. Do not invent a Slice 10.3 from assumptions.
+Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, backend persistence/recovery boundaries, related contracts/tests, and remaining user-visible gaps before defining a new slice. Do not invent a Slice 10.3 from assumptions.
