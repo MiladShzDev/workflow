@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
-import 'screens/provider_panel.dart';
 import 'screens/workspace_explorer.dart';
 import 'screens/task_execution_viewer.dart';
 import 'screens/agent_shell_navigation.dart';
@@ -360,7 +359,17 @@ class SidebarItem extends StatelessWidget {
   final VoidCallback onTap;
   const SidebarItem({super.key, required this.icon, required this.title, this.selected = false, required this.onTap});
   @override
-  Widget build(BuildContext context) => ListTile(leading: Icon(icon, size: 18, color: selected ? primary : Colors.white54), title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: selected ? Colors.white : Colors.white70)), selected: selected, onTap: onTap, dense: true, visualDensity: VisualDensity.compact);
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: ListTile(
+      leading: Icon(icon, size: 18, color: selected ? primary : Colors.white54),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: selected ? Colors.white : Colors.white70)),
+      selected: selected,
+      onTap: onTap,
+      dense: true,
+      visualDensity: VisualDensity.compact,
+    ),
+  );
 }
 
 class TopBar extends StatelessWidget {
