@@ -53,6 +53,16 @@ DecisionAggregator:
 ## Execution Boundary
 فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند.
 
+## Partial Action Execution Contract
+در صورت اجرای چند Action به‌صورت ordered و توقف روی اولین failure:
+- فقط Actionهایی که واقعاً به Orchestrator رسیده و برای آن‌ها result تولید شده در `execution.actions` ثبت می‌شوند.
+- موفقیت Actionهای قبلی قبل از failure حفظ می‌شود.
+- Actionهای بعد از اولین failure executed محسوب نمی‌شوند و نباید به‌صورت موفق یا شکست‌خورده جعل شوند.
+- `execution.success` برای sequence دارای failure برابر `false` است.
+- persistence لایه RequestState باید کل `execution` response شامل action resultهای partial را بدون حذف یا خلاصه‌سازی destructive حفظ کند.
+- reload/recovery یک request نباید distinction بین Actionهای موفقِ اجراشده و Action شکست‌خورده را از بین ببرد.
+- این contract rollback، retry یا exactly-once را تضمین نمی‌کند.
+
 ## Lifecycle Contract
 - `max_concurrency >= 1` اجباری است و fan-out از این سقف عبور نمی‌کند.
 - `provider_timeout` اختیاری است و در صورت وجود باید `> 0` باشد.
