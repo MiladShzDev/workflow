@@ -335,7 +335,7 @@ class TaskService {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
-          error: 'HTTP ${response.statusCode}',
+          error: 'History request failed (HTTP ${response.statusCode})',
           offset: offset,
           limit: limit,
         );
@@ -366,7 +366,7 @@ class TaskService {
         return TaskHistoryResult(
           success: false,
           tasks: const [],
-          error: 'Invalid history response contract',
+          error: 'Invalid history tasks payload',
           offset: offset,
           limit: limit,
         );
@@ -378,7 +378,7 @@ class TaskService {
           return TaskHistoryResult(
             success: false,
             tasks: const [],
-            error: 'Invalid history entry contract',
+            error: 'Invalid history tasks payload',
             offset: offset,
             limit: limit,
           );
@@ -395,7 +395,7 @@ class TaskService {
           return TaskHistoryResult(
             success: false,
             tasks: const [],
-            error: 'Invalid history entry contract',
+            error: 'Invalid history tasks payload',
             offset: offset,
             limit: limit,
           );
