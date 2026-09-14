@@ -18,6 +18,11 @@ class RequestRecoveryLateResponseTests(unittest.TestCase):
             recovered = RequestStateManager(RequestStore(Path(directory)))
             self.assertEqual(
                 recovered.get("recovery-late-001")["status"],
+                "running",
+            )
+            self.assertEqual(recovered.recover_interrupted_requests(), 1)
+            self.assertEqual(
+                recovered.get("recovery-late-001")["status"],
                 "failed",
             )
 
