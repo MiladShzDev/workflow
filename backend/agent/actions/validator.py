@@ -399,6 +399,7 @@ class ActionValidator:
             )
 
         try:
+            workspace = Path(workspace).expanduser().resolve()
             requested = (workspace / path).resolve()
             requested.relative_to(workspace)
         except (OSError, ValueError):
