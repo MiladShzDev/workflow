@@ -94,6 +94,8 @@ class ProviderBridgeTests(unittest.TestCase):
             "create_file",
         )
 
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], EXPECTED_REASON)
 
 if __name__ == "__main__":
     unittest.main()

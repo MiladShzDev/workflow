@@ -23,6 +23,37 @@ class ProviderBridge:
         request_id: str,
     ) -> dict[str, Any]:
 
+        if not isinstance(provider_name, str) or not provider_name.strip():
+            return {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "reason": "Provider name must be a non-empty string",
+                "result": "",
+                "actions": [],
+            }
+
+        if not isinstance(prompt, str):
+            return {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "reason": "Prompt must be a string",
+                "result": "",
+                "actions": [],
+            }
+
+        if not isinstance(request_id, str) or not request_id.strip():
+            return {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "reason": "Request ID must be a non-empty string",
+                "result": "",
+                "actions": [],
+            }
+
+
         provider = get_provider(
             provider_name
         )
