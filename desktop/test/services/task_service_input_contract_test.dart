@@ -58,6 +58,69 @@ void main() {
     expect(client.requests, isEmpty);
   });
 
+  test('queueTask rejects empty providerNames before sending HTTP request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      'run task',
+      providerNames: <String>[],
+    );
+
+    expect(result, isNull);
+    expect(client.requests, isEmpty);
+  });
+
+  test('queueTask rejects blank provider name before sending HTTP request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      'run task',
+      providerNames: <String>['   '],
+    );
+
+    expect(result, isNull);
+    expect(client.requests, isEmpty);
+  });
+
+  test('queueTask rejects a providerNames list containing a blank name', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      'run task',
+      providerNames: <String>['provider-a', ''],
+    );
+
+    expect(result, isNull);
+    expect(client.requests, isEmpty);
+  });
+
+  test('queueTask still sends valid providerNames unchanged', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': 'request-1',
+        'status': 'queued',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      '  run task  ',
+      providerNames: <String>['provider-a', 'provider-b'],
+    );
+
+    expect(result?['id'], 'request-1');
+    expect(client.requests, hasLength(1));
+    final request = client.requests.single as http.Request;
+    expect(jsonDecode(request.body), {
+      'task': '  run task  ',
+      'provider_names': ['provider-a', 'provider-b'],
+    });
+  });
+
   test('queueTask still sends a valid task unchanged', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
