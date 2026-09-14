@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -25,6 +26,28 @@ class _FakeHttpClient extends http.BaseClient {
     }
 
     final response = _responses.removeAt(0);
+    return http.StreamedResponse(
+      Stream<List<int>>.value(response.bodyBytes),
+      response.statusCode,
+      headers: response.headers,
+      reasonPhrase: response.reasonPhrase,
+      request: request,
+    );
+  }
+}
+
+class _BlockingHttpClient extends http.BaseClient {
+  _BlockingHttpClient(this.response);
+
+  final http.Response response;
+  final List<http.BaseRequest> requests = [];
+  final Completer<void> release = Completer<void>();
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    await release.future;
+
     return http.StreamedResponse(
       Stream<List<int>>.value(response.bodyBytes),
       response.statusCode,
@@ -167,6 +190,67 @@ void main() {
     expect(find.text('completed'), findsOneWidget);
     expect(find.textContaining('refreshed.dart'), findsOneWidget);
     expect(find.text('Cancel'), findsNothing);
+  });
+
+  testWidgets('refresh disables cancellation until the status response arrives',
+      (tester) async {
+    final metricsClient = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 0,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 1,
+          'average_duration_seconds': 0.5,
+        },
+      }),
+    ]);
+    final taskClient = _BlockingHttpClient(
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'request-refresh-race-1',
+          'task': 'Refresh race',
+          'status': 'running',
+          'actions': [],
+        },
+      }),
+    );
+
+    MetricsService.setHttpClient(metricsClient);
+    TaskService.setHttpClient(taskClient);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-refresh-race-1',
+              'task': 'Refresh race',
+              'status': 'running',
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Refresh task'));
+    await tester.pump();
+
+    final cancelButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Cancel'),
+    );
+    expect(cancelButton.onPressed, isNull);
+    expect(taskClient.requests, hasLength(1));
+
+    taskClient.release.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('cancels a running task through the existing Task API contract',
