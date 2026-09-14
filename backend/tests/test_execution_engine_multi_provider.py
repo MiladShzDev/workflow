@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.actions.models import ActionExecutionResult, ActionResult
 from agent.actions.protocol import ActionProtocol
@@ -30,25 +30,24 @@ class FakeContext:
         }
 
     def update_task(self, index, status, message, execution, actions):
-        self.tasks[index].update(
-            {
-                "status": status,
-                "message": message,
-                "execution": execution,
-                "actions": actions,
-            }
-        )
+        self.tasks[index].update({
+            "status": status,
+            "message": message,
+            "execution": execution,
+            "actions": actions,
+        })
 
 
 class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
     def _engine(self):
         context = FakeContext()
         orchestrator = Orchestrator.__new__(Orchestrator)
-        orchestrator.execute = unittest.mock.Mock(
-            side_effect=lambda actions: [
+        orchestrator.execute = Mock(
+            side_effect=lambda actions, request_id=None: [
                 ActionExecutionResult(
                     request=action,
                     result=ActionResult(success=True, message="ok", data={}),
+                    request_id=request_id,
                 )
                 for action in actions
             ]
@@ -57,151 +56,66 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_partial_provider_failure_selects_successful_candidate_and_executes_once(self):
         engine, context = self._engine()
-        action = ActionProtocol.normalize(
-            {
-                "name": "create_file",
-                "parameters": {
-                    "path": "selected.txt",
-                    "content": "SELECTED",
-                },
-            }
-        )
-
+        action = ActionProtocol.normalize({
+            "name": "create_file",
+            "parameters": {"path": "selected.txt", "content": "SELECTED"},
+        })
         execution = {
             "success": True,
             "request_id": "multi-001",
             "providers": ["provider_a", "provider_b"],
             "results": [
-                {
-                    "success": False,
-                    "provider": "provider_a",
-                    "request_id": "multi-001",
-                    "result": "",
-                    "actions": [],
-                    "reason": "provider unavailable",
-                },
-                {
-                    "success": True,
-                    "provider": "provider_b",
-                    "request_id": "multi-001",
-                    "result": "selected",
-                    "actions": [action],
-                    "metadata": {"source": "provider_b"},
-                },
+                {"success": False, "provider": "provider_a", "request_id": "multi-001", "result": "", "actions": [], "reason": "provider unavailable"},
+                {"success": True, "provider": "provider_b", "request_id": "multi-001", "result": "selected", "actions": [action], "metadata": {"source": "provider_b"}},
             ],
         }
-
-        with patch.object(
-            engine.multi_provider_executor,
-            "execute",
-            new=AsyncMock(return_value=execution),
-        ):
+        with patch.object(engine.multi_provider_executor, "execute", new=AsyncMock(return_value=execution)):
             result = await engine.execute(
-                project_id="project",
-                capability="coding",
-                task="create selected.txt",
-                request_id="multi-001",
-                provider_names=["provider_a", "provider_b"],
+                project_id="project", capability="coding", task="create selected.txt",
+                request_id="multi-001", provider_names=["provider_a", "provider_b"],
             )
-
         self.assertEqual(result["status"], "completed")
         self.assertEqual(result["provider"], "provider_b")
         self.assertEqual(result["execution"]["result"], "selected")
         self.assertEqual(result["execution"]["actions"][0]["name"], "create_file")
         engine.orchestrator.execute.assert_called_once()
-        executed_actions = engine.orchestrator.execute.call_args.args[0]
-        self.assertEqual(len(executed_actions), 1)
-        self.assertEqual(executed_actions[0].name, "create_file")
+        self.assertEqual(len(engine.orchestrator.execute.call_args.args[0]), 1)
+        self.assertEqual(engine.orchestrator.execute.call_args.kwargs["request_id"], "multi-001")
         self.assertEqual(context.tasks[0]["status"], "completed")
 
     async def test_duplicate_provider_names_are_passed_to_executor_once(self):
         engine, context = self._engine()
-
         execution = {
-            "success": True,
-            "request_id": "multi-002",
-            "providers": ["provider_a"],
-            "results": [
-                {
-                    "success": True,
-                    "provider": "provider_a",
-                    "request_id": "multi-002",
-                    "result": "answer",
-                    "actions": [],
-                    "metadata": {},
-                    "semantic": {"requires_execution": False},
-                }
-            ],
+            "success": True, "request_id": "multi-002", "providers": ["provider_a"],
+            "results": [{"success": True, "provider": "provider_a", "request_id": "multi-002", "result": "answer", "actions": [], "metadata": {}, "semantic": {"requires_execution": False}}],
         }
-
-        with patch.object(
-            engine.multi_provider_executor,
-            "execute",
-            new=AsyncMock(return_value=execution),
-        ) as execute:
+        with patch.object(engine.multi_provider_executor, "execute", new=AsyncMock(return_value=execution)) as execute:
             result = await engine.execute(
-                project_id="project",
-                capability="research",
-                task="explain the result",
-                request_id="multi-002",
-                provider_names=["provider_a", "provider_a"],
+                project_id="project", capability="research", task="explain the result",
+                request_id="multi-002", provider_names=["provider_a", "provider_a"],
             )
-
-        execute.assert_awaited_once_with(
-            ["provider_a"],
-            "explain the result",
-            "multi-002",
-        )
+        execute.assert_awaited_once_with(["provider_a"], "explain the result", "multi-002")
         self.assertEqual(result["status"], "completed")
         self.assertEqual(result["provider"], "provider_a")
         self.assertEqual(result["execution"]["actions"], [])
-        self.assertEqual(
-            result["execution"]["semantic"],
-            {"requires_execution": False},
-        )
+        self.assertEqual(result["execution"]["semantic"], {"requires_execution": False})
         engine.orchestrator.execute.assert_not_called()
         self.assertEqual(context.tasks[0]["status"], "completed")
 
     async def test_no_successful_provider_fails_without_executing_actions(self):
         engine, context = self._engine()
-
         execution = {
-            "success": False,
-            "request_id": "multi-003",
-            "providers": ["provider_a", "provider_b"],
+            "success": False, "request_id": "multi-003", "providers": ["provider_a", "provider_b"],
             "results": [
-                {
-                    "success": False,
-                    "provider": "provider_a",
-                    "request_id": "multi-003",
-                    "result": "",
-                    "actions": [],
-                    "reason": "timeout",
-                },
-                {
-                    "success": False,
-                    "provider": "provider_b",
-                    "request_id": "multi-003",
-                    "result": "",
-                    "actions": [],
-                    "reason": "disconnected",
-                },
+                {"success": False, "provider": "provider_a", "request_id": "multi-003", "result": "", "actions": [], "reason": "timeout"},
+                {"success": False, "provider": "provider_b", "request_id": "multi-003", "result": "", "actions": [], "reason": "disconnected"},
             ],
         }
-
-        with patch.object(
-            engine.multi_provider_executor,
-            "execute",
-            new=AsyncMock(return_value=execution),
-        ):
+        with patch.object(engine.multi_provider_executor, "execute", new=AsyncMock(return_value=execution)):
             result = await engine.execute(
-                project_id="project",
-                capability="coding",
-                task="perform task",
-                request_id="multi-003",
-                provider_names=["provider_a", "provider_b"],
+                project_id="project", capability="coding", task="perform task",
+                request_id="multi-003", provider_names=["provider_a", "provider_b"],
             )
-
         self.assertEqual(result["status"], "failed")
         self.assertIsNone(result["provider"])
         self.assertEqual(result["execution"]["actions"], [])
@@ -210,53 +124,23 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_selected_unknown_action_is_rejected_by_action_executor_without_workspace_effect(self):
         engine, context = self._engine()
-
         execution = {
-            "success": True,
-            "request_id": "multi-004",
-            "providers": ["provider_a"],
-            "results": [
-                {
-                    "success": True,
-                    "provider": "provider_a",
-                    "request_id": "multi-004",
-                    "result": "candidate",
-                    "actions": [
-                        {"name": "unknown_action", "parameters": {}}
-                    ],
-                }
-            ],
+            "success": True, "request_id": "multi-004", "providers": ["provider_a"],
+            "results": [{"success": True, "provider": "provider_a", "request_id": "multi-004", "result": "candidate", "actions": [{"name": "unknown_action", "parameters": {}}]}],
         }
-
-        unknown_action = ActionProtocol.normalize(
-            {"name": "unknown_action", "parameters": {}}
-        )
-        engine.orchestrator.execute = unittest.mock.Mock(
-            return_value=[
-                ActionExecutionResult(
-                    request=unknown_action,
-                    result=ActionResult(
-                        success=False,
-                        message="Action not registered",
-                        data={},
-                    ),
-                )
-            ]
-        )
-
-        with patch.object(
-            engine.multi_provider_executor,
-            "execute",
-            new=AsyncMock(return_value=execution),
-        ):
-            result = await engine.execute(
-                project_id="project",
-                capability="coding",
-                task="perform task",
+        unknown_action = ActionProtocol.normalize({"name": "unknown_action", "parameters": {}})
+        engine.orchestrator.execute = Mock(return_value=[
+            ActionExecutionResult(
+                request=unknown_action,
+                result=ActionResult(success=False, message="Action not registered", data={}),
                 request_id="multi-004",
-                provider_names=["provider_a"],
             )
-
+        ])
+        with patch.object(engine.multi_provider_executor, "execute", new=AsyncMock(return_value=execution)):
+            result = await engine.execute(
+                project_id="project", capability="coding", task="perform task",
+                request_id="multi-004", provider_names=["provider_a"],
+            )
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["provider"], "provider_a")
         self.assertEqual(result["execution"]["actions"][0]["name"], "unknown_action")
@@ -266,29 +150,12 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_single_provider_invalid_success_type_is_rejected_before_actions(self):
         engine, context = self._engine()
-        bridge_result = {
-            "success": "true",
-            "provider": "provider_a",
-            "request_id": "single-001",
-            "result": "candidate",
-            "actions": [
-                {"name": "create_file", "parameters": {"path": "blocked.txt"}}
-            ],
-        }
-
-        with patch.object(
-            engine.bridge,
-            "execute",
-            new=AsyncMock(return_value=bridge_result),
-        ):
+        bridge_result = {"success": "true", "provider": "provider_a", "request_id": "single-001", "result": "candidate", "actions": [{"name": "create_file", "parameters": {"path": "blocked.txt"}}]}
+        with patch.object(engine.bridge, "execute", new=AsyncMock(return_value=bridge_result)):
             result = await engine.execute(
-                project_id="project",
-                capability="coding",
-                task="create blocked.txt",
-                request_id="single-001",
-                provider_name="provider_a",
+                project_id="project", capability="coding", task="create blocked.txt",
+                request_id="single-001", provider_name="provider_a",
             )
-
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Invalid provider result")
         engine.orchestrator.execute.assert_not_called()
@@ -296,27 +163,12 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_single_provider_identity_mismatch_is_rejected_before_actions(self):
         engine, context = self._engine()
-        bridge_result = {
-            "success": True,
-            "provider": "other-provider",
-            "request_id": "single-002",
-            "result": "candidate",
-            "actions": [],
-        }
-
-        with patch.object(
-            engine.bridge,
-            "execute",
-            new=AsyncMock(return_value=bridge_result),
-        ):
+        bridge_result = {"success": True, "provider": "other-provider", "request_id": "single-002", "result": "candidate", "actions": []}
+        with patch.object(engine.bridge, "execute", new=AsyncMock(return_value=bridge_result)):
             result = await engine.execute(
-                project_id="project",
-                capability="research",
-                task="explain result",
-                request_id="single-002",
-                provider_name="provider_a",
+                project_id="project", capability="research", task="explain result",
+                request_id="single-002", provider_name="provider_a",
             )
-
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Provider identity mismatch")
         engine.orchestrator.execute.assert_not_called()
