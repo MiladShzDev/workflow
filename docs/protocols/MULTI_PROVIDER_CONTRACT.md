@@ -45,13 +45,15 @@ DecisionAggregator:
 - `consensus` و `no_consensus` را explicit می‌کند.
 - `partial_failure` را explicit می‌کند.
 - `candidate_results` و selection metadata تولید می‌کند.
-- strategy: `majority_support_then_input_order`.
-- tie را deterministic و input-order based حل می‌کند.
+- strategy: `majority_executable_plan_then_input_order`.
+- executable plan بر اساس نتیجه canonical و action list canonical تعیین می‌شود؛ ترتیب keyهای JSON در actionها روی consensus اثر ندارد.
+- اگر چند provider نتیجه متنی مشابه ولی actionهای متفاوت ارائه کنند، executable action consensus وجود ندارد و aggregation باید fail-closed شود تا action یک provider صرفاً به دلیل شباهت متن انتخاب نشود.
+- tie را deterministic و input-order based حل می‌کند؛ این tie برای پاسخ‌های بدون action قابل قبول است، اما tie یا عدم consensus میان executable action planها مجاز نیست.
 - در نبود Provider موفق fail-closed است.
 - malformed result shape، provider identity نامعتبر یا request identity mismatch را fail-closed رد می‌کند.
 
 ## Execution Boundary
-فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند.
+فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند. انتخاب winner برای executable work فقط زمانی معتبر است که executable action plan support مشخص داشته باشد.
 
 ## Lifecycle Contract
 - `max_concurrency >= 1` اجباری است و fan-out از این سقف عبور نمی‌کند.
