@@ -48,6 +48,55 @@ class RequestStateRecoveryTests(unittest.TestCase):
                 "Execution interrupted by process restart",
             )
 
+    def test_multiple_interrupted_requests_are_recovered_together(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            manager = RequestStateManager(store)
+
+            manager.create("queued-batch-001", "provider_a", "queued task")
+            manager.create("running-batch-001", "provider_b", "running task")
+            manager.create("completed-batch-001", "provider_c", "completed task")
+
+            self.assertTrue(
+                manager.update_status("queued-batch-001", "queued")
+            )
+            self.assertTrue(
+                manager.update_status("running-batch-001", "queued")
+            )
+            self.assertTrue(
+                manager.update_status("running-batch-001", "running")
+            )
+            self.assertTrue(
+                manager.update_status("completed-batch-001", "queued")
+            )
+            self.assertTrue(
+                manager.update_status("completed-batch-001", "running")
+            )
+            self.assertTrue(
+                manager.set_response(
+                    "completed-batch-001",
+                    {"success": True, "status": "completed", "result": "ok"},
+                )
+            )
+
+            reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.recover_interrupted_requests(), 2)
+
+            for request_id in ("queued-batch-001", "running-batch-001"):
+                state = reloaded.get(request_id)
+                self.assertEqual(state["status"], "failed")
+                self.assertEqual(
+                    state["response"]["reason"],
+                    "Execution interrupted by process restart",
+                )
+
+            completed = reloaded.get("completed-batch-001")
+            self.assertEqual(completed["status"], "completed")
+            self.assertEqual(
+                completed["response"],
+                {"success": True, "status": "completed", "result": "ok"},
+            )
+
     def test_terminal_requests_are_unchanged_after_explicit_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
