@@ -28,14 +28,12 @@ class FakeContext:
         }
 
     def update_task(self, index, status, message, execution, actions):
-        self.tasks[index].update(
-            {
-                "status": status,
-                "message": message,
-                "execution": execution,
-                "actions": actions,
-            }
-        )
+        self.tasks[index].update({
+            "status": status,
+            "message": message,
+            "execution": execution,
+            "actions": actions,
+        })
 
 
 class ExecutionEngineSingleProviderActionContractTests(unittest.IsolatedAsyncioTestCase):
@@ -58,11 +56,7 @@ class ExecutionEngineSingleProviderActionContractTests(unittest.IsolatedAsyncioT
             ],
         }
 
-        with patch.object(
-            engine.bridge,
-            "execute",
-            new=AsyncMock(return_value=bridge_result),
-        ):
+        with patch.object(engine.bridge, "execute", new=AsyncMock(return_value=bridge_result)):
             result = await engine.execute(
                 project_id="project",
                 capability="coding",
@@ -98,14 +92,11 @@ class ExecutionEngineSingleProviderActionContractTests(unittest.IsolatedAsyncioT
         orchestrator_result = ActionExecutionResult(
             request=action_request,
             result=ActionResult(success=True, message="ok", data={}),
+            request_id="single-action-002",
         )
         engine.orchestrator.execute.return_value = [orchestrator_result]
 
-        with patch.object(
-            engine.bridge,
-            "execute",
-            new=AsyncMock(return_value=bridge_result),
-        ):
+        with patch.object(engine.bridge, "execute", new=AsyncMock(return_value=bridge_result)):
             result = await engine.execute(
                 project_id="project",
                 capability="coding",
