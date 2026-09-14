@@ -2,6 +2,26 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — AgentShell Recent-Task Stale Selection Hardening
+- `05abcd22fd849a63159c35bdaf35002e4a1168c1` — guard stale asynchronous Recent Task detail responses with a selection generation
+- `9369def2df332ba990f48035140ef97c5a0e545d` — add stale Recent Task selection regression coverage
+- `b0fba3976c5ef795246114a3a834177abc423338` — harden regression assertions and deterministic test viewport
+- `5cb0290d1fb97958c04b472cdfcd3b2115fb8820` — record validation evidence
+- Local Desktop validation on 2026-09-14 — AgentShell focused **6/6 passed**; full `flutter test` **94/94 passed**; `flutter analyze` passed; `git diff --check` passed
+
+## Phase 10 — TaskExecutionViewer Stale Response Hardening
+- `fbad8b0b9a6647e31bb4345bdeabb2defc3936f1` — ignore stale refresh/cancellation/detail responses after selection changes or disposal
+- `2f142ac7f990c3e275f03ceda384318b47a7c227` — add stale task detail response race regression coverage
+- `87ee4167804ef7a7b10314c376316b5edb59faaf` — record validation evidence
+- Local Desktop validation on 2026-09-14 — focused TaskExecutionViewer **7/7 passed**; full `flutter test` **93/93 passed**; `flutter analyze` passed; `git diff --check` passed
+
+## Phase 10 — TaskExecutionViewer Refresh / Cancellation Lifecycle Hardening
+- `26c5fe5b775d6b98baf455c5570210e845aef1a3` — expose selected-task execution refresh
+- `648317353e771620c6c44a42bdd39fabb0a99203` — add refresh regression coverage
+- `3f51d02a39845cdd05f9cde23a6a09b428375514` — serialize refresh and cancellation lifecycle
+- `2554809ec7b9418ec9b32a600a7d661df2cf01df` — assert cancellation action is hidden during refresh
+- Local Desktop validation — focused refresh/cancellation coverage **6/6 passed**; full `flutter test` **92/92 passed**; `flutter analyze` passed; `git diff --check` passed
+
 ## Phase 10 — TaskExecutionViewer Cancellation
 - `66ffb17a215d42fe8974c9a90075c4f6f4ae1a1e` — expose task cancellation in `TaskExecutionViewer` using the existing `TaskService.cancelTask()` contract; no backend protocol or lifecycle state changed
 - `60c48a66d8d31908f63d4c714f7dfae8394ade9f` — add execution-viewer cancellation regression coverage
@@ -10,7 +30,7 @@
 
 ## Phase 10 — Backend Process-Restart Recovery Batch Coverage
 - `d36e7b639bf6e681aef45bb2f6819f2074354aa3` — add batch process-restart recovery regression coverage for queued/running/completed requests
-- `d45ad33516f00b7fea5c00509c3de6d88745a85` — record validation evidence
+- `d45ad33516f00b7fea5c00509c3de6d88745a85a` — record validation evidence
 - Local Backend validation on 2026-09-14 — focused recovery **5/5 passed**; Task API recovery boundary **3/3 passed**; full backend **276/276 passed**
 
 ## Phase 10 — Backend Final Validation Documentation
@@ -18,7 +38,7 @@
 
 ## Phase 10 — TaskService Cancellation Response Contract Hardening
 - `72c3f7bc8e89e2640f0036b3b9d7237fedc71eb1` — harden Desktop `TaskService.cancelTask()` request identity validation and require a confirmed `cancelled` terminal state before reporting successful cancellation
-- `25523fa5fdcb0fe128f8c8522d1c6e308d239ebb` — add focused cancellation response contract regression coverage
+- `25523fa5fdcb0fe128f8c8522d1c6e308d239ebb1` — add focused cancellation response contract regression coverage
 - Local Desktop validation — focused cancellation **6/6 passed**; TaskService **13/13 passed**; full `flutter test` **70/70 passed**; `flutter analyze` passed; `git diff --check` passed
 
 ## Phase 10 — MetricsService Contract Hardening
@@ -82,37 +102,6 @@
 - `26eddff` — validate Task History detail navigation with focused widget tests
 - `f4ceed87285dad026014ffae7e3df540b3d7fee7` — expose Task History navigation from the Desktop shell
 - `36ebfde55b26472df6cb92853683e1fd974be645` — validate route-style Task History navigation
-- `53445be162c143ee3ebfce0bf319fa426c39a150` — close Slice 10.2 validation in current-phase roadmap
-- `1a50f6f983adb6b5d203eb7451be0cc686be6b10` — mark Slice 10.2 validation items complete
-- `522e48ac29985c1a5a3db98af8e58296edf68b22` — close Slice 10.2 in roadmap
-- `446aeaa635c454ec58a9588f0371d3884455e21a` — record Slice 10.2 validation evidence
-- `520420aef46fac6f83c4e3c5a69428ab721cb669` — sync canonical project context after Slice 10.2 validation
-- `bcb75a7d22a974246e4877f9ae0d5414025a82b0` — add Task Execution Viewer widget coverage
-- `f256aa06008b699285029ac51e5b1649314daf2f2` — make MetricsService HTTP client injectable for deterministic tests
-- `ea9a9970c04372068098940a4e0024649516a734` — align TaskService status test with fail-closed application-level failure behavior
-- `e6f7ca41fb3ceea552e74bda2312b37a8d58765e` — align execution viewer metrics test with the existing nested metrics response contract
-- `f695ee2c6e437c1a3bb533b272d328ec1ab6e049` — fail closed on recent-task request identity and correct sidebar Material context
-- `9eb0dd448ce6e5549e4476d09715582ca4466318` — sync canonical context with Task Execution Viewer validation evidence
-- `d84026ee4ddb8a80f2ac21cec9cae02f1550acde` — correct canonical context regression test reference
-- `1d2db7a8c9db894bd0a2ab5596549ec9d` — sync project context with final Task Execution Viewer validation
-- `49a54ea365a3008751e4e3c2c49b4916a100ee00` — record final Task Execution Viewer validation in current phase roadmap
-- `f25e6f758bd79c8f28ea35c2966d2b1f0466933d` — record final Task Execution Viewer validation evidence
-- `4eb2dcb657ed12e37b04156ea628883e08d7bc86` — cover execution viewer history navigation
-- `95ab4a3ab10c75ae5922db2c45dd794c5a803bcd` — record final execution viewer navigation validation evidence
-- `8ec27c247799673e1b424d07b1dea5046447ceb6` — sync current phase with final execution viewer navigation validation
-- `ea08b6ce99c14226c4c2daa6348bfba1f45a6602` — sync canonical project context with final execution viewer navigation validation
-- `2af6f9c6467de103c6deb093eb66f3c7ee83cfad` — complete TaskHistoryViewer pagination, status-filter, refresh, empty/error/retry coverage
-- `4a81ca346f33a36e032ab8530b1c3e2924bda339` — record final TaskHistoryViewer validation evidence
-- `c492596c473af740d42b92e547f7f47047d46768` — sync current Phase 10 roadmap with TaskHistoryViewer coverage validation
-- `bef19909c5529d7acf9dcb98d452ac41c01f3e71` — sync project context with TaskHistoryViewer coverage validation
-- `373bdf623bf9018108e023c666ace286d9c12eb5` — sync canonical project context with TaskHistoryViewer coverage validation
-- `35f206c15bc7487ed948e42abddecc57adb82813` — extend TaskHistoryViewer contract/race coverage and normalize test imports
-- `fd10062376597ee2c0c60c961bd1a30a01b5ba02` — sync final TaskHistoryViewer validation evidence
-- `2aaac43b0db0c72a1996b17eb7b5e96311624053` — sync Phase 10 roadmap with latest TaskHistoryViewer validation
-- `2d8155508ac48cadc83d5b98e4c222591045ee41` — sync canonical project context with latest TaskHistoryViewer validation
-- `bd94de9dce15a2092d38d0c3b95459e839c91083` — strengthen duplicate TaskHistoryViewer load-more interaction coverage against the same pre-rebuild button target
-- `9790dec51e17a1b4f2675a0ed54062caee74a4b0` — record strengthened load-more concurrency validation evidence
-- `611d66dd270f78798257484a935a91c3b88f93e7` — sync Phase 10 roadmap with strengthened TaskHistoryViewer concurrency validation
 
 ## Phase 9 — Desktop ↔ Backend Integration & E2E Hardening
 - `4a8706a6759d5f0fcc240d3b5d8ac3636fe69ef9` — inject HTTP client into `TaskService` for deterministic contract tests
