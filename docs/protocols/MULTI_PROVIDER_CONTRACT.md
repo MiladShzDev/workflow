@@ -45,27 +45,25 @@ DecisionAggregator:
 - `consensus` و `no_consensus` را explicit می‌کند.
 - `partial_failure` را explicit می‌کند.
 - `candidate_results` و selection metadata تولید می‌کند.
-- strategy: `majority_executable_plan_then_input_order`.
-- executable plan بر اساس نتیجه canonical و action list canonical تعیین می‌شود؛ ترتیب keyهای JSON در actionها روی consensus اثر ندارد.
-- اگر چند provider نتیجه متنی مشابه ولی actionهای متفاوت ارائه کنند، executable action consensus وجود ندارد و aggregation باید fail-closed شود تا action یک provider صرفاً به دلیل شباهت متن انتخاب نشود.
-- tie را deterministic و input-order based حل می‌کند؛ این tie برای پاسخ‌های بدون action قابل قبول است، اما tie یا عدم consensus میان executable action planها مجاز نیست.
+- strategy: `majority_support_then_input_order`.
+- tie را deterministic و input-order based حل می‌کند.
 - در نبود Provider موفق fail-closed است.
 - malformed result shape، provider identity نامعتبر یا request identity mismatch را fail-closed رد می‌کند.
 
-## Executable Action Consensus
-در صورت وجود executable action plan، selection فقط زمانی معتبر است که action plan انتخاب‌شده دارای consensus معتبر باشد. متن مشابه با actionهای متفاوت نباید به‌تنهایی باعث انتخاب executable work شود. actionهای سایر Providerها merge نمی‌شوند.
-
-## Partial Action Execution
-`ExecutionEngine` و `Orchestrator` اجرای چند Action را به‌صورت ordered و stop-on-first-failure انجام می‌دهند:
-- `execution.actions` فقط شامل Actionهایی است که واقعاً تا نقطه failure اجرا و برای آن‌ها result دریافت شده است.
-- ترتیب `execution.actions` باید ترتیب واقعی execution را حفظ کند.
-- اگر یک Action موفق و Action بعدی شکست بخورد، execution باید `success=false` و task status=`failed` داشته باشد، در حالی که result موفق قبلی همچنان در `execution.actions` و task action history حفظ می‌شود.
-- Actionهای بعد از اولین failure نباید در `execution.actions` ظاهر شوند و نباید به‌عنوان executed گزارش شوند.
-- این قرارداد به معنی rollback یا exactly-once نیست؛ mutationهای موفق قبلی rollback نمی‌شوند مگر Action/Workspace contract مشخصاً چنین قابلیتی داشته باشد.
-- retry/replay policy برای partial execution در این قرارداد تعریف نشده و نباید بدون contract مستقل اضافه شود.
-
 ## Execution Boundary
-فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند. برای executable work، winner باید executable action consensus معتبر داشته باشد.
+فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند.
+
+## Request Recovery After Process Restart
+RequestState persistence باید recovery را fail-closed تعریف کند:
+- requestهای `queued` و `running` که هنگام ایجاد مجدد `RequestStateManager` در storage باقی مانده‌اند، orphaned/interrupted در نظر گرفته می‌شوند.
+- این requestها قابل resume تلقی نمی‌شوند؛ زیرا contract فعلی persistence، execution intent/progress قابل resume، retry یا exactly-once را ذخیره و تضمین نمی‌کند.
+- هر request orphaned باید به `failed` transition شود.
+- response recovery باید شامل `success=false`، `status=failed` و reason ثابت `Execution interrupted by process restart` باشد.
+- requestهای terminal (`completed`، `failed`، `cancelled`) نباید در recovery تغییر کنند.
+- recovery باید idempotent باشد؛ اجرای مجدد recovery نباید request terminal را دوباره تغییر دهد.
+- `created` request که هنوز وارد queue نشده است orphaned execution محسوب نمی‌شود و نباید صرفاً به دلیل restart تغییر کند.
+
+این policy عمداً resume، retry، rollback و exactly-once را ادعا نمی‌کند.
 
 ## Lifecycle Contract
 - `max_concurrency >= 1` اجباری است و fan-out از این سقف عبور نمی‌کند.
