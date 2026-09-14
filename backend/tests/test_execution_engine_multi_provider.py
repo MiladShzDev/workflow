@@ -33,10 +33,18 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
     def _engine(self):
         context = FakeContext()
         orchestrator = Orchestrator.__new__(Orchestrator)
-        orchestrator.execute = unittest.mock.Mock(side_effect=lambda actions: [
-            ActionExecutionResult(request=action, result=ActionResult(success=True, message="ok", data={}), request_id="multi-001")
-            for action in actions
-        ])
+
+        def execute(actions, request_id=None):
+            return [
+                ActionExecutionResult(
+                    request=action,
+                    result=ActionResult(success=True, message="ok", data={}),
+                    request_id=request_id,
+                )
+                for action in actions
+            ]
+
+        orchestrator.execute = unittest.mock.Mock(side_effect=execute)
         return ExecutionEngine(orchestrator, context), context
 
     async def test_partial_provider_failure_selects_successful_candidate_and_executes_once(self):
@@ -56,6 +64,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         executed_actions = engine.orchestrator.execute.call_args.args[0]
         self.assertEqual(len(executed_actions), 1)
         self.assertEqual(executed_actions[0].name, "create_file")
+        engine.orchestrator.execute.assert_called_once_with(executed_actions, request_id="multi-001")
         self.assertEqual(context.tasks[0]["status"], "completed")
 
     async def test_duplicate_provider_names_are_passed_to_executor_once(self):
@@ -85,17 +94,15 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         engine.orchestrator.execute.assert_not_called()
         self.assertEqual(context.tasks[0]["status"], "failed")
 
-    async def test_selected_unknown_action_is_rejected_by_action_executor_without_workspace_effect(self):
+    async def test_selected_unknown_action_is_rejected_before_orchestrator_without_workspace_effect(self):
         engine, context = self._engine()
         execution = {"success": True, "request_id": "multi-004", "providers": ["provider_a"], "results": [{"success": True, "provider": "provider_a", "request_id": "multi-004", "result": "candidate", "actions": [{"name": "unknown_action", "parameters": {}}]}]}
-        unknown_action = ActionProtocol.normalize({"name": "unknown_action", "parameters": {}})
-        engine.orchestrator.execute = unittest.mock.Mock(return_value=[ActionExecutionResult(request=unknown_action, result=ActionResult(success=False, message="Action not registered", data={}), request_id="multi-004")])
         with patch.object(engine.multi_provider_executor, "execute", new=AsyncMock(return_value=execution)):
             result = await engine.execute(project_id="project", capability="coding", task="perform task", request_id="multi-004", provider_names=["provider_a"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["provider"], "provider_a")
         self.assertEqual(result["execution"]["actions"], [])
-        self.assertIn("Invalid provider actions", result["execution"]["reason"])
+        self.assertIn("Invalid selected provider actions", result["execution"]["reason"])
         engine.orchestrator.execute.assert_not_called()
         self.assertEqual(context.tasks[0]["status"], "failed")
 
