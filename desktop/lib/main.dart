@@ -62,6 +62,7 @@ class _AgentShellState extends State<AgentShell> {
   Map<String, dynamic>? selectedExecution;
   String? activeRequestId;
   bool taskRunning = false;
+  int _selectionGeneration = 0;
 
   @override
   void initState() {
@@ -96,8 +97,9 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> openRecentTask(String requestId) async {
     if (requestId.isEmpty) return;
 
+    final selectionGeneration = ++_selectionGeneration;
     final detail = await TaskService.getTaskStatus(requestId);
-    if (!mounted) return;
+    if (!mounted || selectionGeneration != _selectionGeneration) return;
 
     if (detail == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -148,7 +150,12 @@ class _AgentShellState extends State<AgentShell> {
     setState(() { activeRequestId = null; taskRunning = false; });
     await loadTasks();
     if (!mounted) return;
-    if (result['data'] != null) setState(() => selectedExecution = result['data']);
+    if (result['data'] != null) {
+      setState(() {
+        _selectionGeneration++;
+        selectedExecution = result['data'];
+      });
+    }
     final status = result['status'] ?? 'unknown';
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(status == 'completed' ? 'Task completed' : 'Task finished')));
   }
@@ -199,7 +206,11 @@ class _AgentShellState extends State<AgentShell> {
               workspace: workspace,
               onNewChat: () {
                 controller.clear();
-                setState(() { selectedTask = null; selectedExecution = null; });
+                setState(() {
+                  _selectionGeneration++;
+                  selectedTask = null;
+                  selectedExecution = null;
+                });
               },
               workspaceEntries: workspaceEntries,
               tasks: tasks,
