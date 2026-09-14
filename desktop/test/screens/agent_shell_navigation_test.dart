@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:desktop/main.dart' show AgentSidebar;
+import 'package:desktop/main.dart' show AgentShell, AgentSidebar;
 import 'package:desktop/screens/agent_shell_navigation.dart';
+import 'package:desktop/services/metrics_service.dart';
 import 'package:desktop/services/task_service.dart';
 
 class _FakeHttpClient extends http.BaseClient {
@@ -36,6 +38,83 @@ class _FakeHttpClient extends http.BaseClient {
   }
 }
 
+class _SequencedDetailHttpClient extends http.BaseClient {
+  final List<http.BaseRequest> requests = [];
+  final Map<String, Completer<http.Response>> _pendingDetails = {};
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+
+    if (request.url.path == '/api/v1/task') {
+      final response = _jsonResponse({
+        'success': true,
+        'tasks': [
+          {
+            'id': 'request-shell-race-1',
+            'task': 'First recent task',
+            'status': 'completed',
+          },
+          {
+            'id': 'request-shell-race-2',
+            'task': 'Second recent task',
+            'status': 'completed',
+          },
+        ],
+        'count': 2,
+        'offset': 0,
+        'limit': 10,
+      });
+      return _streamed(response, request);
+    }
+
+    const prefix = '/api/v1/task/';
+    if (request.url.path.startsWith(prefix)) {
+      final requestId = request.url.path.substring(prefix.length);
+      final completer = Completer<http.Response>();
+      _pendingDetails[requestId] = completer;
+      final response = await completer.future;
+      return _streamed(response, request);
+    }
+
+    throw StateError('Unexpected HTTP request: ${request.method} ${request.url}');
+  }
+
+  void completeDetail(String requestId) {
+    final completer = _pendingDetails.remove(requestId);
+    if (completer == null || completer.isCompleted) {
+      throw StateError('No pending detail request for $requestId');
+    }
+
+    completer.complete(
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': requestId,
+          'task': requestId == 'request-shell-race-1'
+              ? 'First recent task'
+              : 'Second recent task',
+          'status': 'completed',
+          'actions': [],
+        },
+      }),
+    );
+  }
+
+  static Future<http.StreamedResponse> _streamed(
+    http.Response response,
+    http.BaseRequest request,
+  ) async {
+    return http.StreamedResponse(
+      Stream<List<int>>.value(response.bodyBytes),
+      response.statusCode,
+      headers: response.headers,
+      reasonPhrase: response.reasonPhrase,
+      request: request,
+    );
+  }
+}
+
 http.Response _jsonResponse(
   Map<String, dynamic> payload, {
   int statusCode = 200,
@@ -48,7 +127,10 @@ http.Response _jsonResponse(
 }
 
 void main() {
-  tearDown(TaskService.resetHttpClient);
+  tearDown(() {
+    MetricsService.resetHttpClient();
+    TaskService.resetHttpClient();
+  });
 
   testWidgets('desktop shell exposes task history entry point', (tester) async {
     await tester.pumpWidget(
@@ -196,6 +278,54 @@ void main() {
         client.requests[1].url.path,
         '/api/v1/task/request-shell-history-2',
       );
+    },
+  );
+
+  testWidgets(
+    'stale recent-task detail cannot replace a newer selection',
+    (tester) async {
+      final client = _SequencedDetailHttpClient();
+      MetricsService.setHttpClient(
+        _FakeHttpClient([
+          _jsonResponse({
+            'success': true,
+            'metrics': {
+              'total_requests': 2,
+              'completed_requests': 2,
+              'failed_requests': 0,
+              'cancelled_requests': 0,
+              'queued_requests': 0,
+              'running_requests': 0,
+              'average_duration_seconds': 0.5,
+            },
+          }),
+        ]),
+      );
+      TaskService.setHttpClient(client);
+
+      await tester.pumpWidget(const MaterialApp(home: AgentShell()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('First recent task'));
+      await tester.pump();
+      await tester.tap(find.text('Second recent task'));
+      await tester.pump();
+
+      expect(
+        client.requests.where((request) => request.url.path.startsWith('/api/v1/task/')),
+        hasLength(2),
+      );
+
+      client.completeDetail('request-shell-race-2');
+      await tester.pump();
+      expect(find.text('Second recent task'), findsOneWidget);
+
+      client.completeDetail('request-shell-race-1');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Second recent task'), findsOneWidget);
+      expect(find.text('First recent task'), findsNothing);
+      expect(find.text('TASK EXECUTION'), findsOneWidget);
     },
   );
 
