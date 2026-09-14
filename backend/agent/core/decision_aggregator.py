@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 from typing import Any
 
@@ -71,7 +72,7 @@ class DecisionAggregator:
         groups: dict[str, list[dict[str, Any]]] = {}
         order: list[str] = []
         for item in successful:
-            key = self._canonical_text(item["result"])
+            key = self._execution_plan_key(item["result"], item["actions"])
             if key not in groups:
                 groups[key] = []
                 order.append(key)
@@ -84,6 +85,14 @@ class DecisionAggregator:
         successful_count = len(successful)
         consensus = support > 1
         no_consensus = successful_count > 1 and not consensus
+
+        if no_consensus and any(item["actions"] for item in successful):
+            return self._failure(
+                request_id,
+                "No executable action consensus",
+                provider_count=len(results),
+                failed_provider_count=len(failed),
+            )
 
         candidate_results = [self._candidate(item) for item in successful]
         failed_providers = [item["provider"] for item in failed]
@@ -109,13 +118,25 @@ class DecisionAggregator:
             "failed_providers": failed_providers,
             "candidate_results": candidate_results,
             "selection": {
-                "strategy": "majority_support_then_input_order",
+                "strategy": "majority_executable_plan_then_input_order",
                 "winner_support": support,
                 "successful_provider_count": successful_count,
                 "consensus": consensus,
                 "no_consensus": no_consensus,
             },
         }
+
+    @staticmethod
+    def _execution_plan_key(result: str, actions: list[Any]) -> str:
+        return json.dumps(
+            {
+                "result": " ".join(result.split()).casefold(),
+                "actions": actions,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
 
     @staticmethod
     def _is_valid_provider_list(providers: Any) -> bool:
@@ -160,10 +181,6 @@ class DecisionAggregator:
             "semantic": item.get("semantic"),
         }
 
-    @staticmethod
-    def _canonical_text(value: str) -> str:
-        return " ".join(value.split()).casefold()
-
     @classmethod
     def _failure(
         cls,
@@ -189,7 +206,7 @@ class DecisionAggregator:
             "failed_providers": [],
             "candidate_results": [],
             "selection": {
-                "strategy": "majority_support_then_input_order",
+                "strategy": "majority_executable_plan_then_input_order",
                 "winner_support": 0,
                 "successful_provider_count": 0,
                 "consensus": False,
