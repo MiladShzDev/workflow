@@ -249,7 +249,11 @@ class TaskService {
       }
 
       final returnedRequestId = request['id'];
-      if (returnedRequestId is! String || returnedRequestId != requestId) {
+      final returnedStatus = request['status'];
+      if (returnedRequestId is! String ||
+          returnedRequestId != requestId ||
+          returnedStatus is! String ||
+          !_historyStatuses.contains(returnedStatus)) {
         return null;
       }
 
