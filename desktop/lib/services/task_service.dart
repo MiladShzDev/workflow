@@ -394,7 +394,10 @@ class TaskService {
         tasks.add(item);
       }
 
-      if (rawCount < 0 || rawOffset != offset || rawLimit != limit) {
+      if (rawCount < 0 ||
+          rawCount != tasks.length ||
+          rawOffset != offset ||
+          rawLimit != limit) {
         return const TaskHistoryResult(
           success: false,
           tasks: <Map<String, dynamic>>[],
