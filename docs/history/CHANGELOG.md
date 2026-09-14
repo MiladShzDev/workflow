@@ -2,6 +2,13 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — TaskHistoryViewer Selection Context Race Hardening
+- `97618801ebbbb7c184dc8127c138d141f3d07130` — invalidate pending Task History detail selections when the History context is reset or the status filter changes
+- `78c3c273cdff6ab41282bcab8a94ab3995c44609` — add deterministic regression coverage for stale task-detail response after History context change
+- `0373d9efa2c4a5d014150c0691c72351ccf0905e` — record focused and full Desktop validation evidence
+- Local Desktop validation on 2026-09-14 — context-race **1/1 passed**; stale-selection **1/1 passed**; TaskHistoryViewer **12/12 passed**; full `flutter test` **96/96 passed**; `flutter analyze` passed; `git diff --check` passed
+- Validation record: `docs/history/PHASE10_TASK_HISTORY_VIEWER_SELECTION_CONTEXT_RACE_2026-09-14.md`
+
 ## Phase 10 — TaskHistoryViewer Stale Selection Hardening
 - `37fb5f4553bbc7573cba2fe89849a7bec6047dbd` — guard stale asynchronous Task History detail responses with a selection generation
 - `2b38d8b3d5b1128057522868718543fe31e62671` — add stale Task History selection regression coverage
@@ -74,7 +81,7 @@
 - `c002b38a3a8005257d7376836c31b12af5d8eab7` — harden Desktop `ProviderService` response parsing, timeout/error handling, injectable HTTP client, and request identity validation
 - `5d7c4057bd895f7bb1b6c5b0a40472ee052a30bb` — fix ProviderService test/import integration
 - `dea81f3c93242f204c8ce5605df1a4ce12b0eabb` — add focused ProviderService malformed-response regression coverage
-- `3aa95d387946547ebc26704787bdb28045e64dae` — harden `AIWebViewManager` provider lifecycle against disconnect/controller-ready races and clean bridge registration state
+- `3aa95d387946547ebc26704787bdb28045e64dae9` — harden `AIWebViewManager` provider lifecycle against disconnect/controller-ready races and clean bridge registration state
 - `d6be5a6674ea01871523c5eca66c2267c1083c51` — add focused AIWebViewManager lifecycle regression coverage
 - `bc0986d671bbd3aab9558f0d9be4c51406be15ee` — remove direct `WebViewBridgeService.register()` ownership from `AIWebView`; bridge registration remains owned by `AIWebViewManager`
 - Local Desktop validation — ProviderService focused **7/7 passed**; full suite **52/52 passed** after lifecycle hardening; `flutter analyze` passed; `git diff --check` passed
