@@ -95,379 +95,163 @@ class ActionValidator:
     ) -> ActionResult:
 
         if action_name == "create_file":
-
-            path = (
-                parameters.get("path")
-                or parameters.get("filename")
-            )
-
+            path = parameters.get("path") or parameters.get("filename")
             if not path:
-                return ActionResult(
-                    success=False,
-                    message="File path is required",
-                )
-
+                return ActionResult(success=False, message="File path is required")
             if not isinstance(path, str):
-                return ActionResult(
-                    success=False,
-                    message="File path must be a string",
-                )
-
+                return ActionResult(success=False, message="File path must be a string")
             content = parameters.get("content", "")
             if content is not None and not isinstance(content, str):
-                return ActionResult(
-                    success=False,
-                    message="File content must be a string",
-                )
-
+                return ActionResult(success=False, message="File content must be a string")
             path_validation = self._validate_workspace_path(path)
-
             if not path_validation.success:
                 return path_validation
 
         elif action_name == "write_file":
-
             path = parameters.get("path")
             if not path:
-                return ActionResult(
-                    success=False,
-                    message="File path is required",
-                )
-
+                return ActionResult(success=False, message="File path is required")
             if not isinstance(path, str):
-                return ActionResult(
-                    success=False,
-                    message="File path must be a string",
-                )
-
+                return ActionResult(success=False, message="File path must be a string")
             if "content" not in parameters:
-                return ActionResult(
-                    success=False,
-                    message="File content is required",
-                )
-
+                return ActionResult(success=False, message="File content is required")
             if not isinstance(parameters["content"], str):
-                return ActionResult(
-                    success=False,
-                    message="File content must be a string",
-                )
-
+                return ActionResult(success=False, message="File content must be a string")
             path_validation = self._validate_workspace_path(path)
-
             if not path_validation.success:
                 return path_validation
 
         elif action_name == "read_file":
-
             path = parameters.get("path")
             if not path:
-                return ActionResult(
-                    success=False,
-                    message="File path is required",
-                )
-
+                return ActionResult(success=False, message="File path is required")
             if not isinstance(path, str):
-                return ActionResult(
-                    success=False,
-                    message="File path must be a string",
-                )
-
+                return ActionResult(success=False, message="File path must be a string")
             path_validation = self._validate_workspace_path(path)
-
             if not path_validation.success:
                 return path_validation
 
         elif action_name == "delete_file":
-
             path = parameters.get("path")
             if not path:
-                return ActionResult(
-                    success=False,
-                    message="File path is required",
-                )
-
+                return ActionResult(success=False, message="File path is required")
             if not isinstance(path, str):
-                return ActionResult(
-                    success=False,
-                    message="File path must be a string",
-                )
-
+                return ActionResult(success=False, message="File path must be a string")
             path_validation = self._validate_workspace_path(path)
-
             if not path_validation.success:
                 return path_validation
 
         elif action_name == "move_file":
-
             source = parameters.get("source")
             destination = parameters.get("destination")
-
             if not source:
-                return ActionResult(
-                    success=False,
-                    message="Source path is required",
-                )
-
+                return ActionResult(success=False, message="Source path is required")
             if not destination:
-                return ActionResult(
-                    success=False,
-                    message="Destination path is required",
-                )
-
+                return ActionResult(success=False, message="Destination path is required")
             if not isinstance(source, str) or not isinstance(destination, str):
-                return ActionResult(
-                    success=False,
-                    message="Source and destination paths must be strings",
-                )
-
+                return ActionResult(success=False, message="Source and destination paths must be strings")
             source_validation = self._validate_workspace_path(source)
-
             if not source_validation.success:
                 return source_validation
-
             destination_validation = self._validate_workspace_path(destination)
-
             if not destination_validation.success:
                 return destination_validation
 
         elif action_name == "create_directory":
-
             path = parameters.get("path")
             if not path:
-                return ActionResult(
-                    success=False,
-                    message="Directory path is required",
-                )
-
+                return ActionResult(success=False, message="Directory path is required")
             if not isinstance(path, str):
-                return ActionResult(
-                    success=False,
-                    message="Directory path must be a string",
-                )
-
+                return ActionResult(success=False, message="Directory path must be a string")
             path_validation = self._validate_workspace_path(path)
-
             if not path_validation.success:
                 return path_validation
 
         elif action_name == "list_files":
-
             path = parameters.get("path", ".")
-
             if not isinstance(path, str):
-                return ActionResult(
-                    success=False,
-                    message="Directory path must be a string",
-                )
-
+                return ActionResult(success=False, message="Directory path must be a string")
             path_validation = self._validate_workspace_path(path)
-
             if not path_validation.success:
                 return path_validation
 
         elif action_name == "search_files":
-
             query = parameters.get("query")
             if not query:
-                return ActionResult(
-                    success=False,
-                    message="Search query is required",
-                )
-
+                return ActionResult(success=False, message="Search query is required")
             if not isinstance(query, str):
-                return ActionResult(
-                    success=False,
-                    message="Search query must be a string",
-                )
-
+                return ActionResult(success=False, message="Search query must be a string")
             path = parameters.get("path", ".")
-
             if not isinstance(path, str):
-                return ActionResult(
-                    success=False,
-                    message="Directory path must be a string",
-                )
-
+                return ActionResult(success=False, message="Directory path must be a string")
             path_validation = self._validate_workspace_path(path)
-
             if not path_validation.success:
                 return path_validation
 
         elif action_name == "command":
-
             command = parameters.get("command")
             if not command:
-                return ActionResult(
-                    success=False,
-                    message="Command is required",
-                )
-
+                return ActionResult(success=False, message="Command is required")
             if not isinstance(command, str):
-                return ActionResult(
-                    success=False,
-                    message="Command must be a string",
-                )
-
+                return ActionResult(success=False, message="Command must be a string")
             command_validation = self._validate_command(command)
-
             if not command_validation.success:
                 return command_validation
-
             cwd = parameters.get("cwd")
-
             if cwd is not None:
                 if not isinstance(cwd, str):
-                    return ActionResult(
-                        success=False,
-                        message="Command cwd must be a string",
-                    )
-
+                    return ActionResult(success=False, message="Command cwd must be a string")
                 cwd_validation = self._validate_workspace_path(cwd)
-
                 if not cwd_validation.success:
                     return cwd_validation
-
-            workspace_validation = self._validate_command_workspace_arguments(
-                command
-            )
-
+            workspace_validation = self._validate_command_workspace_arguments(command)
             if not workspace_validation.success:
                 return workspace_validation
-
             timeout = parameters.get("timeout", 30)
-
-            if (
-                not isinstance(timeout, int)
-                or isinstance(timeout, bool)
-                or timeout <= 0
-                or timeout > 300
-            ):
-                return ActionResult(
-                    success=False,
-                    message="Invalid command timeout",
-                )
+            if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0 or timeout > 300:
+                return ActionResult(success=False, message="Invalid command timeout")
 
         elif action_name == "git":
-
             operation = parameters.get("operation")
-
             if not isinstance(operation, str) or not operation.strip():
-                return ActionResult(
-                    success=False,
-                    message="Git operation is required",
-                )
-
+                return ActionResult(success=False, message="Git operation is required")
             operation = operation.strip().lower()
-
             if operation not in self._ALLOWED_GIT_OPERATIONS:
-                return ActionResult(
-                    success=False,
-                    message=(
-                        "Git operation is not allowed: "
-                        f"{operation}"
-                    ),
-                )
+                return ActionResult(success=False, message=f"Git operation is not allowed: {operation}")
 
-        return ActionResult(
-            success=True,
-            message="Parameters are valid",
-        )
+        return ActionResult(success=True, message="Parameters are valid")
 
-    def _validate_workspace_path(
-        self,
-        path: str,
-    ) -> ActionResult:
-
+    def _validate_workspace_path(self, path: str) -> ActionResult:
         if not isinstance(path, str) or not path.strip():
-            return ActionResult(
-                success=False,
-                message="Path is required",
-            )
-
+            return ActionResult(success=False, message="Path is required")
         if self._workspace_manager is None:
-            return ActionResult(
-                success=False,
-                message="Workspace validation is not configured",
-            )
-
+            return ActionResult(success=False, message="Workspace validation is not configured")
         workspace = self._workspace_manager.get_workspace()
-
         if workspace is None:
-            return ActionResult(
-                success=False,
-                message="Workspace is not configured",
-            )
-
+            return ActionResult(success=False, message="Workspace is not configured")
         try:
+            workspace = Path(workspace).expanduser().resolve()
             requested = (workspace / path).resolve()
             requested.relative_to(workspace)
         except (OSError, ValueError):
-            return ActionResult(
-                success=False,
-                message="Path is outside workspace",
-            )
+            return ActionResult(success=False, message="Path is outside workspace")
+        return ActionResult(success=True, message="Path is valid")
 
-        return ActionResult(
-            success=True,
-            message="Path is valid",
-        )
-
-    def _validate_command_workspace_arguments(
-        self,
-        command: str,
-    ) -> ActionResult:
+    def _validate_command_workspace_arguments(self, command: str) -> ActionResult:
         if self._workspace_manager is None:
-            return ActionResult(
-                success=False,
-                message="Workspace validation is not configured",
-            )
-
+            return ActionResult(success=False, message="Workspace validation is not configured")
         workspace = self._workspace_manager.get_workspace()
-
         if workspace is None:
-            return ActionResult(
-                success=False,
-                message="Workspace is not configured",
-            )
+            return ActionResult(success=False, message="Workspace is not configured")
+        if not self._command_executor.validate_workspace_arguments(command, workspace):
+            return ActionResult(success=False, message="Command path is outside workspace")
+        return ActionResult(success=True, message="Command paths are valid")
 
-        if not self._command_executor.validate_workspace_arguments(
-            command,
-            workspace,
-        ):
-            return ActionResult(
-                success=False,
-                message="Command path is outside workspace",
-            )
-
-        return ActionResult(
-            success=True,
-            message="Command paths are valid",
-        )
-
-    def _validate_command(
-        self,
-        command: str,
-    ) -> ActionResult:
-
+    def _validate_command(self, command: str) -> ActionResult:
         if not isinstance(command, str) or not command.strip():
-            return ActionResult(
-                success=False,
-                message="Command cannot be empty",
-            )
-
+            return ActionResult(success=False, message="Command cannot be empty")
         if self._command_executor is None:
-            return ActionResult(
-                success=False,
-                message="Command validation is not configured",
-            )
-
+            return ActionResult(success=False, message="Command validation is not configured")
         if not self._command_executor.is_allowed(command):
-            return ActionResult(
-                success=False,
-                message="Command is not allowed",
-            )
-
-        return ActionResult(
-            success=True,
-            message="Command is valid",
-        )
+            return ActionResult(success=False, message="Command is not allowed")
+        return ActionResult(success=True, message="Command is valid")
