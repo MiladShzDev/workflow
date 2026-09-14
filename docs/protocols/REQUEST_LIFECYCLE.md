@@ -34,6 +34,16 @@ RequestWorker می‌تواند `provider_names` را بدون شکستن مسی
 ## Terminal-State Integrity
 `RequestStateManager.set_response` فقط برای request غیر-terminal مجاز است. response دیررس پس از `completed`، `failed` یا `cancelled` نباید state یا response موجود را تغییر دهد.
 
+## Process-Restart Recovery
+RequestStateManager در startup stateهای persisted را بررسی می‌کند. هر request غیر-terminal که در `queued` یا `running` باقی مانده باشد، در اولین recovery به‌صورت fail-closed به terminal `failed` تبدیل می‌شود.
+
+- response recovery دارای `success: false` و `status: "failed"` است.
+- reason ثابت recovery برابر `Execution interrupted by process restart` است.
+- requestهای `completed`، `failed` و `cancelled` بدون تغییر باقی می‌مانند.
+- recovery idempotent است؛ request بازیابی‌شده دوباره تغییر نمی‌کند.
+- recovery به معنی resume، retry، rollback یا exactly-once نیست.
+- late execution response پس از recovery نمی‌تواند terminal state را overwrite کند.
+
 ## Invariants
 - No orphan task
 - No duplicate execution for one request id
@@ -41,3 +51,4 @@ RequestWorker می‌تواند `provider_names` را بدون شکستن مسی
 - No execution after queued cancellation
 - semaphore/resource release after cancellation or timeout
 - bounded request concurrency
+- persisted `queued`/`running` requests do not remain non-terminal after process restart

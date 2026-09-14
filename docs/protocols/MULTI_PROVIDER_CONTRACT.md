@@ -67,6 +67,18 @@ DecisionAggregator:
 ## Execution Boundary
 فقط winner وارد downstream Action execution می‌شود؛ actionهای سایر Providerها merge نمی‌شوند. برای executable work، winner باید executable action consensus معتبر داشته باشد.
 
+## Request Recovery After Process Restart
+RequestState persistence باید recovery را fail-closed تعریف کند:
+- requestهای `queued` و `running` که هنگام ایجاد مجدد `RequestStateManager` در storage باقی مانده‌اند، orphaned/interrupted در نظر گرفته می‌شوند.
+- این requestها قابل resume تلقی نمی‌شوند؛ زیرا contract فعلی persistence، execution intent/progress قابل resume، retry یا exactly-once را ذخیره و تضمین نمی‌کند.
+- هر request orphaned باید به `failed` transition شود.
+- response recovery باید شامل `success=false`، `status=failed` و reason ثابت `Execution interrupted by process restart` باشد.
+- requestهای terminal (`completed`، `failed`، `cancelled`) نباید در recovery تغییر کنند.
+- recovery باید idempotent باشد؛ اجرای مجدد recovery نباید request terminal را دوباره تغییر دهد.
+- `created` request که هنوز وارد queue نشده است orphaned execution محسوب نمی‌شود و نباید صرفاً به دلیل restart تغییر کند.
+
+این policy عمداً resume، retry، rollback و exactly-once را ادعا نمی‌کند.
+
 ## Lifecycle Contract
 - `max_concurrency >= 1` اجباری است و fan-out از این سقف عبور نمی‌کند.
 - `provider_timeout` اختیاری است و در صورت وجود باید `> 0` باشد.
