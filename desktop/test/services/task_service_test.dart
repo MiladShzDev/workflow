@@ -326,6 +326,84 @@ void main() {
     expect(client.requests, hasLength(1));
   });
 
+  test('history success with blank task id fails closed', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 0,
+        'limit': 10,
+        'tasks': [
+          {
+            'id': '   ',
+            'task': 'historical task',
+            'status': 'completed',
+          },
+        ],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Invalid history tasks payload');
+    expect(client.requests, hasLength(1));
+  });
+
+  test('history success with unknown task status fails closed', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 0,
+        'limit': 10,
+        'tasks': [
+          {
+            'id': 'request-11',
+            'task': 'historical task',
+            'status': 'unknown',
+          },
+        ],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Invalid history tasks payload');
+    expect(client.requests, hasLength(1));
+  });
+
+  test('history success with non-string task prompt fails closed', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'count': 1,
+        'offset': 0,
+        'limit': 10,
+        'tasks': [
+          {
+            'id': 'request-11',
+            'task': 123,
+            'status': 'completed',
+          },
+        ],
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.getTaskHistory();
+
+    expect(result.success, false);
+    expect(result.tasks, isEmpty);
+    expect(result.error, 'Invalid history tasks payload');
+    expect(client.requests, hasLength(1));
+  });
+
   test('history success with malformed pagination fails closed', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
