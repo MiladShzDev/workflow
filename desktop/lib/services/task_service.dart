@@ -258,7 +258,7 @@ class TaskService {
       }
 
       if (decoded['success'] != true) {
-        return decoded;
+        return null;
       }
 
       final request = decoded['request'];
@@ -287,19 +287,33 @@ class TaskService {
     int offset = 0,
     String? status,
   }) async {
-    if (limit < 1 || offset < 0) {
-      return const TaskHistoryResult(
+    if (limit < 1) {
+      return TaskHistoryResult(
         success: false,
-        tasks: <Map<String, dynamic>>[],
-        error: 'Invalid history pagination parameters',
+        tasks: const <Map<String, dynamic>>[],
+        error: 'limit must be at least 1',
+        limit: limit,
+        offset: offset,
+      );
+    }
+
+    if (offset < 0) {
+      return TaskHistoryResult(
+        success: false,
+        tasks: const <Map<String, dynamic>>[],
+        error: 'offset must be non-negative',
+        limit: limit,
+        offset: offset,
       );
     }
 
     if (status != null && !_historyStatuses.contains(status)) {
-      return const TaskHistoryResult(
+      return TaskHistoryResult(
         success: false,
-        tasks: <Map<String, dynamic>>[],
-        error: 'Invalid history status',
+        tasks: const <Map<String, dynamic>>[],
+        error: 'Unknown request status: $status',
+        limit: limit,
+        offset: offset,
       );
     }
 
@@ -347,14 +361,6 @@ class TaskService {
         );
       }
 
-      if (rawCount < 0 || rawOffset != offset || rawLimit != limit) {
-        return const TaskHistoryResult(
-          success: false,
-          tasks: <Map<String, dynamic>>[],
-          error: 'Invalid history pagination payload',
-        );
-      }
-
       final tasks = <Map<String, dynamic>>[];
       for (final item in rawTasks) {
         if (item is! Map<String, dynamic>) {
@@ -381,6 +387,14 @@ class TaskService {
         }
 
         tasks.add(item);
+      }
+
+      if (rawCount < 0 || rawOffset != offset || rawLimit != limit) {
+        return const TaskHistoryResult(
+          success: false,
+          tasks: <Map<String, dynamic>>[],
+          error: 'Invalid history pagination payload',
+        );
       }
 
       return TaskHistoryResult(
