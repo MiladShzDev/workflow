@@ -31,6 +31,7 @@ class ProviderBridge:
             result = {
                 "success": False,
                 "provider": provider_name,
+                "request_id": request_id,
                 "reason": "Provider not found",
                 "result": "",
                 "actions": [],
@@ -54,6 +55,7 @@ class ProviderBridge:
             result = {
                 "success": False,
                 "provider": provider_name,
+                "request_id": request_id,
                 "reason": "Provider not connected",
                 "result": "",
                 "actions": [],
@@ -115,6 +117,7 @@ class ProviderBridge:
                 result = {
                     "success": False,
                     "provider": provider_name,
+                    "request_id": request_id,
                     "reason": (
                         "Provider returned "
                         "an empty response"
@@ -167,6 +170,7 @@ class ProviderBridge:
             result = {
                 "success": False,
                 "provider": provider_name,
+                "request_id": request_id,
                 "reason": str(exc),
                 "result": "",
                 "actions": [],
