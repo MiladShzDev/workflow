@@ -14,6 +14,11 @@ class RequestStateManager:
         "cancelled",
     })
 
+    RECOVERABLE_INTERRUPTED_STATUSES = frozenset({
+        "queued",
+        "running",
+    })
+
     ALLOWED_TRANSITIONS = {
         "created": frozenset({"queued", "failed", "cancelled"}),
         "queued": frozenset({"running", "failed", "cancelled"}),
@@ -26,6 +31,7 @@ class RequestStateManager:
     def __init__(self, store: RequestStore | None = None):
         self.store = store or RequestStore()
         self.requests: dict[str, dict[str, Any]] = self.store.load_all()
+        self.recover_interrupted_requests()
 
     def create(self, request_id: str, provider: str, prompt: str):
         now = self._now()
@@ -41,6 +47,32 @@ class RequestStateManager:
         self.store.save(request_id, state)
         self.requests[request_id] = state
         request_metrics.request_created(request_id)
+
+    def recover_interrupted_requests(self) -> int:
+        """Fail closed requests left queued/running across a process restart."""
+        recovered = 0
+        for request_id, state in list(self.requests.items()):
+            if state.get("status") not in self.RECOVERABLE_INTERRUPTED_STATUSES:
+                continue
+
+            current = state["status"]
+            if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
+                continue
+
+            updated_state = deepcopy(state)
+            updated_state["response"] = {
+                "success": False,
+                "status": "failed",
+                "reason": "Execution interrupted by process restart",
+            }
+            updated_state["status"] = "failed"
+            updated_state["updated_at"] = self._now()
+            self.store.save(request_id, updated_state)
+            self.requests[request_id] = updated_state
+            request_metrics.status_changed(request_id, current, "failed")
+            recovered += 1
+
+        return recovered
 
     def update_status(self, request_id: str, status: str) -> bool:
         state = self.requests.get(request_id)
