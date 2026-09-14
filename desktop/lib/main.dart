@@ -80,7 +80,7 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> loadTasks() async {
     final loadedTasks = await TaskService.getTasks();
     if (!mounted) return;
-    setState(() => tasks = loadedTasks);
+    setState(() => tasks = loadedTasks.tasks);
   }
 
   Future<void> checkBackend() async {
