@@ -347,13 +347,18 @@ class TaskService {
       }
 
       final rawTasks = decoded['tasks'];
+      if (rawTasks is! List) {
+        return const TaskHistoryResult(
+          success: false,
+          tasks: <Map<String, dynamic>>[],
+          error: 'Invalid history tasks payload',
+        );
+      }
+
       final rawCount = decoded['count'];
       final rawOffset = decoded['offset'];
       final rawLimit = decoded['limit'];
-      if (rawTasks is! List ||
-          rawCount is! int ||
-          rawOffset is! int ||
-          rawLimit is! int) {
+      if (rawCount is! int || rawOffset is! int || rawLimit is! int) {
         return const TaskHistoryResult(
           success: false,
           tasks: <Map<String, dynamic>>[],
@@ -419,10 +424,6 @@ class TaskService {
     int offset = 0,
     String? status,
   }) {
-    return getTaskHistory(
-      limit: limit,
-      offset: offset,
-      status: status,
-    );
+    return getTaskHistory(limit: limit, offset: offset, status: status);
   }
 }
