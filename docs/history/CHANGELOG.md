@@ -2,6 +2,17 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — TaskService `provider_names` Input Boundary Hardening
+- `e78515318188ccfabc70e458a9a32748c8c675a7` — reject empty/blank `providerNames` values at the Desktop `TaskService.queueTask()` input boundary before any HTTP request
+- `985e563dbcc84580e8cdd107f62492bbb91a885b` — add focused regression coverage for empty/blank provider names and preservation of valid provider-name lists
+- `f472fb7177002cc3b927a091e02389b8f57dc0db` — preserve established TaskService history/status failure semantics while retaining strict response validation
+- `c874ba86a69385389934f47d7fb28aac428e2ad1` — preserve canonical malformed-history task failure ordering
+- `2e505ebf9fca8d0cbb2f1f92351b0409e0196cdd` — align `main.dart` with the `TaskHistoryResult` return contract
+- `3b0c3e6b8c92197ce2e857d558d8ce1cf254f45e` — align recent-task loading with the strict history pagination response contract
+- `8ae05dc26974797e02358d8ac381591723023e73` — harden AgentShell sidebar `ListTile` material context and remove the unused `ProviderPanel` import
+- Local Desktop validation on 2026-09-14 — focused TaskService **39/39 passed**; AgentShell navigation **6/6 passed**; full `flutter test` **125/125 passed**; `flutter analyze` passed; `git diff --check` passed
+- Validation record: `docs/history/PHASE10_TASKSERVICE_PROVIDER_NAMES_INPUT_BOUNDARY_2026-09-14.md`
+
 ## Phase 10 — TaskHistoryViewer Selection Context Race Hardening
 - `97618801ebbbb7c184dc8127c138d141f3d07130` — invalidate pending Task History detail selections when the History context is reset or the status filter changes
 - `78c3c273cdff6ab41282bcab8a94ab3995c44609` — add deterministic regression coverage for stale task-detail response after History context change
