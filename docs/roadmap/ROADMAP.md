@@ -67,7 +67,7 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status: Phase 10 requirements validated through recovery, partial-action persistence, Task API recovery-boundary coverage, and final Desktop/Backend regression validation; next requirement inspection pending**
+**Status: TaskExecutionViewer cancellation hardening complete and validated; prior Phase 10 recovery, partial-action persistence, Task API recovery-boundary coverage, and Desktop/Backend regression validation remain complete and validated; next requirement inspection pending**
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
@@ -136,7 +136,8 @@ Validation evidence:
 - Focused recovery suite — **9/9 passed**
 - Static validation passed.
 - Task API recovery boundary coverage — **3/3 passed** after adding explicit queued-request exposure coverage.
-- Full Backend regression after this coverage — **275/275 passed**.
+- Full Backend regression after this coverage — **276/276 passed**.
+- Batch process-restart recovery regression — **5/5 passed**.
 
 ### Partial Action Execution Persistence
 **Status: Complete and validated**
@@ -158,7 +159,8 @@ Implementation commits:
 Validation evidence:
 - Focused partial persistence test — **1/1 passed**
 - Regression suite — **24/24 passed**
-- Full Backend suite — **274/274 passed**
+- Full Backend suite at that historical validation point — **274/274 passed**
+- Current full Backend regression after subsequent recovery coverage — **276/276 passed**
 - `python -m py_compile` — **passed**
 - `git diff --check` — **passed**
 
@@ -181,19 +183,50 @@ Documentation commits:
 
 Latest validation evidence:
 - `python -m unittest tests/test_api_task_recovery.py` — **3/3 passed**
-- `python -m unittest discover -s tests -p 'test_*.py'` — **275/275 passed**
+- `python -m unittest tests/test_request_state_recovery.py` — **5/5 passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **276/276 passed**
 
-### Final Desktop Validation
+### TaskExecutionViewer Cancellation
 **Status: Complete and validated**
 
-Validated on the repaired `main` checkout:
-- `flutter test test/screens/agent_shell_navigation_test.dart` — **5/5 passed**
-- `flutter analyze` — **passed** (`No issues found!`)
-- `flutter test` — **89/89 passed**
-- `git diff --check` — **passed**
+Evidence-backed requirement:
+- `TaskExecutionViewer` already rendered `queued` and `running` executions, but did not expose a user control to cancel the selected task even though the existing Task API and `TaskService.cancelTask()` contract already supported cancellation.
+- This was a Desktop presentation/control gap, not a backend protocol gap.
 
-The Desktop shell restoration commit was:
-- `c3b7249255cbc5c808797f30a0f9fee2cf61d25a` — restore complete Desktop main shell while preserving exact request identity validation.
+Implemented:
+- Added `Cancel` control only for valid `queued`/`running` executions.
+- Reused the existing `TaskService.cancelTask(requestId)` contract without changing the backend endpoint or lifecycle model.
+- Added in-flight cancellation state to prevent duplicate cancellation calls.
+- Successful cancellation updates the selected execution to terminal `cancelled`.
+- Failed cancellation keeps the existing execution state and surfaces an explicit error.
+- Terminal executions do not expose cancellation controls.
+
+Implementation commit:
+- `66ffb17a215d42fe8974c9a90075c4f6f4ae1a1e`
+
+Test commit:
+- `60c48a66d8d31908f63d4c714f7dfae8394ade9f`
+
+Validation evidence:
+- `flutter test test/screens/task_execution_viewer_test.dart` — **4/4 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter test` — **90/90 passed**
+- `git diff --check` — **passed**
+- Full validation details: `docs/history/PHASE10_TASK_EXECUTION_VIEWER_CANCELLATION_2026-09-14.md`
+
+### Final Desktop / Backend Regression Validation
+**Status: Complete and validated**
+
+Backend:
+- `python -m unittest tests/test_request_state_recovery.py` — **5/5 passed**
+- `python -m unittest tests/test_api_task_recovery.py` — **3/3 passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **276/276 passed**
+
+Desktop:
+- `flutter test test/screens/task_execution_viewer_test.dart` — **4/4 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter test` — **90/90 passed**
+- `git diff --check` — **passed**
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
@@ -204,6 +237,7 @@ The Desktop shell restoration commit was:
 - A slice is complete only with reproducible validation evidence.
 - Process-restart recovery must use the existing terminal `failed` state; no resume/retry/rollback/exactly-once semantics are implied.
 - Partial action persistence records only actions actually executed; it does not imply rollback or exactly-once execution.
+- TaskExecutionViewer cancellation must reuse the existing Task API cancellation contract and must not create a parallel cancellation lifecycle.
 
 ### Next Planning Gate
 Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, backend persistence/recovery boundaries, related contracts/tests, and remaining user-visible gaps before defining a new slice. Do not invent a Slice 10.3 from assumptions.
