@@ -21,6 +21,11 @@ class RequestWorkerRecoveryBoundaryTests(unittest.TestCase):
             recovered = RequestStateManager(RequestStore(Path(directory)))
             self.assertEqual(
                 recovered.get("queued-recovery-001")["status"],
+                "queued",
+            )
+            self.assertEqual(recovered.recover_interrupted_requests(), 1)
+            self.assertEqual(
+                recovered.get("queued-recovery-001")["status"],
                 "failed",
             )
 
@@ -51,6 +56,11 @@ class RequestWorkerRecoveryBoundaryTests(unittest.TestCase):
             )
 
             recovered = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(
+                recovered.get("running-recovery-001")["status"],
+                "running",
+            )
+            self.assertEqual(recovered.recover_interrupted_requests(), 1)
             self.assertEqual(
                 recovered.get("running-recovery-001")["status"],
                 "failed",
