@@ -23,7 +23,14 @@ runner = TaskRunner(
 async def create_task(
     payload: dict,
 ):
-    task = payload.get("task", "")
+    task = payload.get("task")
+    if not isinstance(task, str) or not task.strip():
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "message": "task must be a non-empty string",
+        }
+
     provider_name = payload.get("provider_name")
     provider_names = payload.get("provider_names")
 
