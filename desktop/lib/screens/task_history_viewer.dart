@@ -50,6 +50,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
     final requestOffset = reset ? 0 : offset;
 
     if (reset) {
+      _selectionGeneration++;
       setState(() {
         loading = true;
         loadingMore = false;
