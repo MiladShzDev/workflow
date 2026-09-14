@@ -60,6 +60,48 @@ void main() {
     );
   });
 
+  test('sendPrompt rejects application-level prompt failure', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":false,"request_id":"request-1","status":"failed","reason":"Request could not be queued"}',
+          200,
+        ),
+      ),
+    );
+
+    expect(
+      ProviderService.sendPrompt('chatgpt_web', 'hello'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('sendPrompt rejects missing request id', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response('{"success":true}', 200),
+      ),
+    );
+
+    expect(
+      ProviderService.sendPrompt('chatgpt_web', 'hello'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('sendPrompt rejects non-string request id', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response('{"success":true,"request_id":123}', 200),
+      ),
+    );
+
+    expect(
+      ProviderService.sendPrompt('chatgpt_web', 'hello'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
   test('getRequestStatus rejects non-object request payload', () async {
     ProviderService.setHttpClient(
       MockClient(
@@ -108,7 +150,7 @@ void main() {
   test('sendPromptAndWait rejects non-string request id', () async {
     ProviderService.setHttpClient(
       MockClient(
-        (_) async => http.Response('{"request_id":123}', 200),
+        (_) async => http.Response('{"success":true,"request_id":123}', 200),
       ),
     );
 
@@ -121,7 +163,7 @@ void main() {
   test('sendPromptAndWait rejects blank request id', () async {
     ProviderService.setHttpClient(
       MockClient(
-        (_) async => http.Response('{"request_id":"   "}', 200),
+        (_) async => http.Response('{"success":true,"request_id":"   "}', 200),
       ),
     );
 
