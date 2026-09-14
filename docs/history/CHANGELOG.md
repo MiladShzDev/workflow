@@ -2,6 +2,13 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — TaskHistoryViewer Stale Selection Hardening
+- `37fb5f4553bbc7573cba2fe89849a7bec6047dbd` — guard stale asynchronous Task History detail responses with a selection generation
+- `2b38d8b3d5b1128057522868718543fe31e62671` — add stale Task History selection regression coverage
+- `3d0c19594003cfd90c2da36717418ea63f1a2cd3` — record focused and full Desktop validation evidence
+- Local Desktop validation on 2026-09-14 — focused race **1/1 passed**; TaskHistoryViewer **12/12 passed**; full `flutter test` **95/95 passed**; `flutter analyze` passed; `git diff --check` passed
+- Validation record: `docs/history/PHASE10_TASK_HISTORY_VIEWER_STALE_SELECTION_2026-09-14.md`
+
 ## Phase 10 — AgentShell Recent-Task Stale Selection Hardening
 - `05abcd22fd849a63159c35bdaf35002e4a1168c1` — guard stale asynchronous Recent Task detail responses with a selection generation
 - `9369def2df332ba990f48035140ef97c5a0e545d` — add stale Recent Task selection regression coverage
