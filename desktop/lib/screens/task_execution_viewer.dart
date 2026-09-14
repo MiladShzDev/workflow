@@ -23,6 +23,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
   Map<String, dynamic>? selectedExecution;
   bool loadingMetrics = true;
   bool cancelling = false;
+  bool refreshingExecution = false;
 
   @override
   void initState() {
@@ -41,6 +42,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     if (!identical(nextExecution, previousExecution)) {
       selectedExecution = nextExecution;
       cancelling = false;
+      refreshingExecution = false;
     }
   }
 
@@ -68,7 +70,41 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     setState(() {
       selectedExecution = result;
       cancelling = false;
+      refreshingExecution = false;
     });
+  }
+
+  Future<void> refreshSelectedTask() async {
+    final source = selectedExecution;
+    final requestId = source?['id'];
+
+    if (refreshingExecution || requestId is! String || requestId.trim().isEmpty) {
+      return;
+    }
+
+    setState(() {
+      refreshingExecution = true;
+    });
+
+    final detail = await TaskService.getTaskStatus(requestId);
+
+    if (!mounted) return;
+
+    if (detail != null && detail['id'] == requestId) {
+      setState(() {
+        selectedExecution = detail;
+        refreshingExecution = false;
+      });
+      return;
+    }
+
+    setState(() {
+      refreshingExecution = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Unable to refresh task details')),
+    );
   }
 
   Future<void> cancelSelectedTask() async {
@@ -126,6 +162,9 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final title = source['task']?.toString() ?? 'Untitled task';
     final status = source['status']?.toString() ?? 'unknown';
     final requestId = source['id'];
+    final canRefresh = !refreshingExecution &&
+        requestId is String &&
+        requestId.trim().isNotEmpty;
     final canCancel = !cancelling &&
         (status == 'queued' || status == 'running') &&
         requestId is String &&
@@ -187,6 +226,18 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
                   label: Text(cancelling ? 'Cancelling…' : 'Cancel'),
                 ),
               ],
+              const Spacer(),
+              IconButton(
+                onPressed: canRefresh ? refreshSelectedTask : null,
+                icon: refreshingExecution
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh_rounded),
+                tooltip: 'Refresh task',
+              ),
             ],
           ),
           const SizedBox(height: 20),
