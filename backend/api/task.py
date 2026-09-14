@@ -34,6 +34,14 @@ async def create_task(
     provider_name = payload.get("provider_name")
     provider_names = payload.get("provider_names")
 
+    if provider_name is not None:
+        if not isinstance(provider_name, str) or not provider_name.strip():
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "message": "provider_name must be a non-empty string",
+            }
+
     if provider_names is not None:
         if not isinstance(provider_names, list):
             return {
@@ -51,6 +59,13 @@ async def create_task(
                 "status": "invalid_request",
                 "message": "provider_names must be a non-empty list of strings",
             }
+
+    if provider_name is not None and provider_names is not None:
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "message": "provider_name and provider_names cannot be used together",
+        }
 
     return await runner.run(
         task,
