@@ -14,6 +14,22 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
         app.include_router(router)
         cls.client = TestClient(app)
 
+    def test_task_must_be_a_non_empty_string(self):
+        for task in (None, 123, {}, [], "", "   "):
+            with self.subTest(task=task):
+                response = self.client.post(
+                    "/api/v1/task",
+                    json={"task": task},
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["success"], False)
+                self.assertEqual(response.json()["status"], "invalid_request")
+                self.assertEqual(
+                    response.json()["message"],
+                    "task must be a non-empty string",
+                )
+
     def test_provider_names_must_be_a_list(self):
         response = self.client.post(
             "/api/v1/task",
