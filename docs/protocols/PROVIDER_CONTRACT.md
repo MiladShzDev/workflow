@@ -15,6 +15,8 @@ Application-level provider rejection نیز failure واقعی است و نبا�
 Provider selection باید policy-driven باشد و fan-out ناخواسته ایجاد نکند.
 
 ## Desktop ProviderService Boundary
-`ProviderService.sendPromptAndWait()` باید پیش از استخراج `request_id` و آغاز polling، `success: true` را در پاسخ queue بررسی کند. پاسخ HTTP 200 با `success: false` باید fail-closed رد شود و نباید polling برای request rejected آغاز شود.
+`ProviderService.sendPrompt()` باید پاسخ queue را fail-closed اعتبارسنجی کند: `success` باید دقیقاً `true` باشد و `request_id` باید `String` غیرخالی باشد. پاسخ HTTP 200 با `success: false`، نبود `request_id` یا `request_id` با type نادرست نباید به caller به‌عنوان queue موفق تحویل داده شود.
+
+`ProviderService.sendPromptAndWait()` از همین queue contract استفاده می‌کند و فقط پس از دریافت queue معتبر وارد polling می‌شود. پاسخ rejected نباید باعث polling شود.
 
 `ProviderService.getRequestStatus(request_id)` نیز باید شناسه request بازگشتی را به‌صورت type-safe بررسی کند: `request.id` باید `String` باشد و دقیقاً با `request_id` درخواستی برابر باشد. پاسخ status متعلق به request دیگری نباید وارد polling lifecycle یا terminal-state handling شود.
