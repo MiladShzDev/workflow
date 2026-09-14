@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict, is_dataclass
 from collections import Counter
 from typing import Any
 
@@ -71,12 +72,20 @@ class DecisionAggregator:
 
         groups: dict[str, list[dict[str, Any]]] = {}
         order: list[str] = []
-        for item in successful:
-            key = self._execution_plan_key(item["result"], item["actions"])
-            if key not in groups:
-                groups[key] = []
-                order.append(key)
-            groups[key].append(item)
+        try:
+            for item in successful:
+                key = self._execution_plan_key(item["result"], item["actions"])
+                if key not in groups:
+                    groups[key] = []
+                    order.append(key)
+                groups[key].append(item)
+        except (TypeError, ValueError):
+            return self._failure(
+                request_id,
+                "Invalid executable action plan",
+                provider_count=len(results),
+                failed_provider_count=len(failed),
+            )
 
         counts = Counter({key: len(groups[key]) for key in groups})
         winner_key = max(order, key=lambda key: counts[key])
@@ -133,10 +142,17 @@ class DecisionAggregator:
                 "result": " ".join(result.split()).casefold(),
                 "actions": actions,
             },
+            default=DecisionAggregator._json_default,
             ensure_ascii=False,
             sort_keys=True,
             separators=(",", ":"),
         )
+
+    @staticmethod
+    def _json_default(value: Any) -> Any:
+        if is_dataclass(value):
+            return asdict(value)
+        raise TypeError(f"Unsupported executable action value: {type(value).__name__}")
 
     @staticmethod
     def _is_valid_provider_list(providers: Any) -> bool:
