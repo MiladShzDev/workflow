@@ -67,7 +67,7 @@ Validate and harden the production boundary between the Flutter Desktop client, 
 - Sync roadmap, current-phase, project context, validation log, and changelog after each validated slice.
 
 ## Phase 10 — Desktop Task History & Execution Detail Integration
-**Status: TaskHistoryViewer stale selection hardening complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated; prior Phase 10 recovery, persistence, Task API, ProviderService, WebView lifecycle, and Desktop regression hardening remain complete and validated; next requirement inspection pending**
+**Status: TaskHistoryViewer selection-context race hardening complete and validated; TaskHistoryViewer stale selection hardening complete and validated; TaskExecutionViewer cancellation/refresh/stale-response hardening complete and validated; AgentShell stale Recent Task selection hardening complete and validated; prior Phase 10 recovery, persistence, Task API, ProviderService, WebView lifecycle, and Desktop regression hardening remain complete and validated; next requirement inspection pending**
 
 ### Phase 10 Objective
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving the repository's existing request identity, Task API contract, lifecycle states, and fail-closed behavior.
@@ -293,6 +293,34 @@ Validation evidence from developer execution on 2026-09-14:
 Validation record:
 - `docs/history/PHASE10_TASK_HISTORY_VIEWER_STALE_SELECTION_2026-09-14.md`
 
+### TaskHistoryViewer Selection Context Race Hardening
+**Status: Complete and validated**
+
+Concrete gap:
+- A pending Task History detail response could complete after the user changed the History context (for example, by changing the status filter/resetting the list) and still trigger historical Task Execution navigation.
+
+Implemented:
+- A History reset now advances `_selectionGeneration`, invalidating all pending selections from the previous History context.
+- Existing selection generation, mounted-state, and request-identity guards remain unchanged.
+- No backend API, Task API contract, lifecycle state, or execution protocol changed.
+
+Implementation commit:
+- `97618801ebbbb7c184dc8127c138d141f3d07130`
+
+Regression test commit:
+- `78c3c273cdff6ab41282bcab8a94ab3995c44609`
+
+Validation evidence from developer execution on 2026-09-14:
+- `flutter test test/screens/task_history_viewer_selection_context_race_test.dart` — **1/1 passed**
+- `flutter test test/screens/task_history_viewer_selection_race_test.dart` — **1/1 passed**
+- `flutter test test/screens/task_history_viewer_test.dart` — **12/12 passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `flutter test` — **96/96 passed**
+- `git diff --check` — **passed**
+
+Validation record:
+- `docs/history/PHASE10_TASK_HISTORY_VIEWER_SELECTION_CONTEXT_RACE_2026-09-14.md`
+
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts; do not invent a second history/detail protocol.
 - Historical task selection must resolve through the exact persisted `request_id`.
@@ -306,6 +334,7 @@ Validation record:
 - TaskExecutionViewer asynchronous refresh/cancellation/detail responses must not mutate a newer selection or disposed widget state.
 - AgentShell asynchronous Recent Task detail responses must not overwrite a newer user selection.
 - TaskHistoryViewer asynchronous task-detail responses must not overwrite a newer user selection.
+- TaskHistoryViewer History-context resets must invalidate pending task-detail selections from the previous context.
 
 ### Next Planning Gate
 Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, backend persistence/recovery boundaries, related contracts/tests, and remaining user-visible gaps before defining a new slice. Do not invent a Slice 10.3 from assumptions.
