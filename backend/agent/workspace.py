@@ -20,7 +20,15 @@ class WorkspaceManager:
                 raise ValueError("Workspace path cannot contain symlinks")
 
     def set_workspace(self, path: str) -> Path:
-        workspace = Path(path).expanduser().resolve()
+        workspace = Path(path).expanduser()
+
+        # A workspace path itself must not be a symlink.  Resolve only after
+        # this boundary check so platform-level aliases such as macOS's
+        # /var -> /private/var do not make an otherwise valid workspace fail.
+        if workspace.is_symlink():
+            raise ValueError("Workspace path cannot contain symlinks")
+
+        workspace = workspace.resolve()
 
         if not workspace.exists():
             raise FileNotFoundError("Workspace does not exist")
