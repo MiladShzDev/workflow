@@ -2,6 +2,20 @@
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
+## Phase 10 — TaskExecutionViewer Cancellation
+- `66ffb17a215d42fe8974c9a90075c4f6f4ae1a1e` — expose task cancellation in `TaskExecutionViewer` using the existing `TaskService.cancelTask()` contract; no backend protocol or lifecycle state changed
+- `60c48a66d8d31908f63d4c714f7dfae8394ade9f` — add execution-viewer cancellation regression coverage
+- Local Desktop validation on 2026-09-14 — focused TaskExecutionViewer **4/4 passed**; full `flutter test` **90/90 passed**; `flutter analyze` passed; `git diff --check` passed
+- Validation record: `docs/history/PHASE10_TASK_EXECUTION_VIEWER_CANCELLATION_2026-09-14.md`
+
+## Phase 10 — Backend Process-Restart Recovery Batch Coverage
+- `d36e7b639bf6e681aef45bb2f6819f2074354aa3` — add batch process-restart recovery regression coverage for queued/running/completed requests
+- `d45ad33516f00b7fea5c00509c3de6d88745a85` — record validation evidence
+- Local Backend validation on 2026-09-14 — focused recovery **5/5 passed**; Task API recovery boundary **3/3 passed**; full backend **276/276 passed**
+
+## Phase 10 — Backend Final Validation Documentation
+- `ca1a1535c5df1f28efadc8889def24806cb8b8d1` — update final Backend validation record from 275 to 276 tests and record batch process-restart recovery evidence
+
 ## Phase 10 — TaskService Cancellation Response Contract Hardening
 - `72c3f7bc8e89e2640f0036b3b9d7237fedc71eb1` — harden Desktop `TaskService.cancelTask()` request identity validation and require a confirmed `cancelled` terminal state before reporting successful cancellation
 - `25523fa5fdcb0fe128f8c8522d1c6e308d239ebb` — add focused cancellation response contract regression coverage
