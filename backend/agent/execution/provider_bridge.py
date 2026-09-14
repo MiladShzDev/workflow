@@ -144,6 +144,7 @@ class ProviderBridge:
             result = {
                 "success": True,
                 "provider": provider_name,
+                "request_id": request_id,
                 "result": text,
                 "actions": actions,
                 "semantic": (

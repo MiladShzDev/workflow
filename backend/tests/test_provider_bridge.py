@@ -72,6 +72,11 @@ class ProviderBridgeTests(unittest.TestCase):
             result["success"]
         )
 
+        self.assertEqual(
+            result["request_id"],
+            "request-1",
+        )
+
 
         self.assertEqual(
             result["provider"],
