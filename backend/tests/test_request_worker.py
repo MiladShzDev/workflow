@@ -54,6 +54,19 @@ class ControlledEngine:
             self.active -= 1
 
 
+class ResponseRaceManager(RequestStateManager):
+
+    def __init__(self):
+        super().__init__()
+        self.inject_race = True
+
+    def set_response(self, request_id, response):
+        if self.inject_race:
+            self.inject_race = False
+            self.cancel(request_id, "cancelled during response persistence")
+        return super().set_response(request_id, response)
+
+
 class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     def _create(self, manager, request_id):
@@ -257,6 +270,37 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             manager.get(request_id)["response"]["reason"],
             "cancelled by test",
+        )
+
+    async def test_response_persistence_race_returns_terminal_manager_state(self):
+        manager = ResponseRaceManager()
+        engine = ControlledEngine()
+        worker = RequestWorker(engine)
+        request_id = "worker-response-race"
+        self._create(manager, request_id)
+
+        self.assertTrue(
+            await worker.submit(
+                request_id,
+                "default",
+                "coding",
+                "response race",
+                manager,
+            )
+        )
+        task = worker._tasks[request_id]
+        result = await task
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "cancelled")
+        self.assertEqual(
+            result["reason"],
+            "cancelled during response persistence",
+        )
+        self.assertEqual(manager.get(request_id)["status"], "cancelled")
+        self.assertEqual(
+            manager.get(request_id)["response"]["reason"],
+            "cancelled during response persistence",
         )
 
 
