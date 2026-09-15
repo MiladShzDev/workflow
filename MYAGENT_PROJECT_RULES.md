@@ -556,147 +556,44 @@ MYAGENT_PROJECT_CONTEXT_UPDATED.md
 
 باید همچنان به‌عنوان root entrypoint با وضعیت واقعی پروژه سازگار باشد.
 
-## 14. فرآیند استاندارد اجرای هر مرحله
+## 14. روش اجرای Batch برای تغییرات مرتبط
 
-برای هر task مهندسی:
+برای مجموعه‌ای از gapها یا فایل‌های مرتبط، کار باید به‌صورت **bounded architectural batch** انجام شود، نه به‌صورت تغییرات تصادفی و مستقل.
 
-Phase A — Inspect
-Repository
- ↓
-Project Context
- ↓
-Relevant Architecture
- ↓
-Relevant Contracts
- ↓
-Relevant Code
+قواعد Batch:
 
-Phase B — Plan
-محدوده تغییر مشخص شود.
-impact مشخص شود.
-contract و architecture بررسی شود.
-کمترین تغییر لازم انتخاب شود.
+1. Batch باید یک مرز معماری/دامنه مشخص داشته باشد؛ برای مثال Execution Lifecycle، Workspace، Desktop/WebView یا یک Contract مشخص.
+2. قبل از تغییر، همه فایل‌ها، dependencyها، APIها، contractها و تست‌های مستقیم همان batch بررسی شوند.
+3. می‌توان چند gap یا حدود 10 تا 20 فایل مرتبط را در یک batch تغییر داد، مشروط بر اینکه همه آن‌ها متعلق به یک architectural slice مشخص باشند.
+4. تست‌های مستقیم و regressionهای لازم باید همراه همان batch اضافه یا اصلاح شوند.
+5. validation اصلی batch پس از تکمیل مجموعه تغییرات انجام شود؛ در صورت شکست، علت مشخص شود، اصلاحات انجام شود و suite مربوطه دوباره اجرا شود.
+6. موفقیت هیچ تست یا validation بدون evidence واقعی پذیرفته نیست.
+7. پس از سبز شدن validation، در صورت وجود CI، CI نیز بررسی شود.
+8. فقط پس از validation موفق، وضعیت مستندات، validation log، changelog و context به‌روزرسانی شود.
+9. batch نباید شامل فایل‌ها یا تغییرات unrelated باشد و نباید صرفاً برای افزایش حجم تغییرات بزرگ شود.
+10. اگر batch بیش از حد بزرگ یا از نظر وابستگی مبهم شد، باید به چند batch کوچک‌تر و قابل validation تقسیم شود.
+11. در پایان هر batch باید دقیقاً مشخص باشد: scope، فایل‌های تغییرکرده، تست‌های مرتبط، commandهای validation، evidence، commit SHA و وضعیت PASS/FAIL.
 
-Phase C — Implement
-فقط تغییرات لازم اعمال شود.
-abstraction غیرضروری ایجاد نشود.
-security boundary حفظ شود.
+ترتیب استاندارد اجرای batch:
 
-Phase D — Validate
-validation مستقیم
-unit test در صورت نیاز
-integration/E2E در صورت نیاز
-CI در صورت وجود
+```text
+Repository / Context Inspection
+        ↓
+Batch Scope Definition
+        ↓
+Dependency / Contract Review
+        ↓
+Implementation
+        ↓
+Direct + Regression Tests
+        ↓
+Batch Validation
+        ↓
+CI Validation (if available)
+        ↓
+Documentation Sync
+        ↓
+Commit / Evidence Record
+```
 
-Phase E — Commit
-
-پس از موفقیت:
-
-implementation
-→ validation
-→ commit
-
-Phase F — Documentation
-
-سپس:
-
-implementation
-→ validation evidence
-→ documentation update
-→ documentation commit
-
-مستندات نباید وضعیت آینده یا فرضی را به‌عنوان وضعیت فعلی ثبت کنند.
-
-Phase G — Final Status
-
-گزارش نهایی فقط شامل:
-
-کار انجام‌شده
-فایل‌های تغییرکرده
-validation واقعی
-commit SHA
-وضعیت فعلی
-مرحله بعد
-
-باشد.
-
-## 15. دستورات
-
-محل اجرای هر دستور مشخص شود.
-برای هر دستور cd مناسب یا مسیر کامل ارائه شود.
-دستورات باید copy/paste-ready باشند.
-برای ویرایش فایل‌ها اولویت با Python Heredoc است.
-در صورت جایگزینی کامل فایل، کل محتوای نهایی ارائه شود.
-از commandهای destructive یا غیرقابل بازگشت بدون ضرورت و کنترل استفاده نشود.
-
-## 16. اصل نهایی
-
-هدف MYAGENT ساخت یک Coding Agent حرفه‌ای، امن، قابل توسعه و production-grade با معماری شفاف مشابه سیستم‌های مدرن Agent/Coding Assistant است.
-
-اولویت تصمیم‌گیری:
-
-Correctness
-    →
-Security
-    →
-Architecture
-    →
-Maintainability
-    →
-Reliability
-    →
-Performance
-    →
-Simplicity
-
-و مهم‌تر از همه:
-
-Repository Reality
-    >
-Documentation Memory
-    >
-Conversation Memory
-    >
-Assumption
-
-هر تصمیم باید بر وضعیت واقعی Repository، قراردادهای موجود و evidence حاصل از validation استوار باشد.
-
-## 17. اجرای Batch کنترل‌شده برای افزایش سرعت
-
-برای افزایش سرعت توسعه، بررسی و پیاده‌سازی می‌توان چند تغییر مرتبط و هم‌خانواده را در یک iteration یا batch واحد بررسی و اجرا کرد، مشروط بر اینکه کیفیت، معماری و validation کاهش پیدا نکند.
-
-قواعد این روش:
-
-- ابتدا scope کل batch، dependencyها، contractها، architecture boundaryها و ریسک‌های مشترک شناسایی شوند.
-- فایل‌ها و componentهای مرتبط تا حد امکان در یک pass بررسی شوند و از رفت‌وبرگشت غیرضروری بین فایل‌های هم‌خانواده جلوگیری شود.
-- تغییرات مستقل و کم‌ریسک می‌توانند در یک batch اجرا شوند؛ تغییرات وابسته باید بر اساس نتیجه تغییر قبلی ادامه پیدا کنند.
-- افزایش حجم batch نباید باعث عبور از architecture، contract، security یا execution boundaryهای canonical شود.
-- validation هر تغییر باید متناسب با ریسک آن حفظ شود؛ batch کردن کار بهانه‌ای برای حذف focused test، regression test، integration test یا validation لازم نیست.
-- پس از implementation، validation باید به‌صورت لایه‌ای انجام شود: ابتدا validation مستقیم، سپس regression و در صورت نیاز integration/E2E و CI.
-- تغییرات unrelated همچنان نباید وارد یک batch یا commit شوند.
-- commitها باید از نظر موضوعی منسجم باقی بمانند؛ افزایش حجم implementation به معنای ایجاد commitهای مبهم یا بیش‌ازحد بزرگ نیست.
-- اگر batch باعث تغییر architecture، protocol، lifecycle، security boundary، provider contract یا action contract شود، فرآیند بخش 12 همچنان اجباری است.
-- مستندات و validation evidence باید در همان milestone با Repository sync شوند.
-- هدف از batch execution افزایش throughput و کاهش overhead بررسی است، نه کاهش rigor مهندسی.
-
-### یک تغییر مهم نسبت به قوانین فعلی
-
-مهم‌ترین اصلاح این است که دیگر این قانون:
-
-> «مرجع اصلی ... فایل `MYAGENT_PROJECT_CONTEXT_UPDATED.md` است»
-
-به معنای «همه اطلاعات پروژه داخل همین فایل است» نباشد.
-
-بلکه:
-
-**`MYAGENT_PROJECT_CONTEXT_UPDATED.md` = Entry Point**
-
-و:
-
-**Documentation Architecture = مجموعه Source of Truthهای تخصصی.**
-
-این مدل با ساختار جدیدی که الان در Repository ایجاد شده سازگار است؛ در Repository نیز `docs/00_PROJECT_CONTEXT.md`، `01_PRODUCT_VISION.md`، `02_SYSTEM_ARCHITECTURE.md` و `03_ARCHITECTURE_DECISIONS.md` ایجاد شده‌اند. 
-
-همچنین Backend documentation فعلی صراحتاً معماری، lifecycle، Multi-Provider، Decision/Aggregation، Semantic → Action و security boundary را تفکیک کرده است. 
-
-**پیشنهاد من:** همین نسخه را به‌عنوان قوانین نهایی پروژه قرار بده؛ بعد از آن دیگر ساختار Documentation Architecture را بدون دلیل معماری تغییر ندهیم و هر مستند جدید را در domain مناسب خودش اضافه کنیم.
+این روش جایگزین validation مرحله‌ای نیست؛ validation سریع در طول کار در صورت نیاز انجام می‌شود، اما معیار پذیرش نهایی batch باید بر اساس یک validation suite منسجم و evidence واقعی باشد.
