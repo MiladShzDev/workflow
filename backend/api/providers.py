@@ -174,13 +174,27 @@ async def send_prompt(
     )
 
     if not submitted:
-        request_manager.update_status(request_id, "failed")
+        request_manager.set_response(
+            request_id,
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "Request could not be queued",
+            },
+        )
+        state = request_manager.get(request_id) or {}
+        response = state.get("response")
+        reason = (
+            response.get("reason")
+            if isinstance(response, dict)
+            else "Request could not be queued"
+        )
         return {
             "success": False,
             "request_id": request_id,
             "provider": provider,
-            "status": "failed",
-            "reason": "Request could not be queued",
+            "status": state.get("status", "failed"),
+            "reason": reason,
         }
 
     return {
