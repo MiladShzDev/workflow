@@ -1,7 +1,7 @@
 import unittest
 
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient, WebSocketDisconnect
 
 from api.events import event_manager, router
 
@@ -109,6 +109,25 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         first.data["status"] = "completed"
         self.assertEqual(second.data, {})
+
+    def test_websocket_blank_request_id_is_rejected_before_subscription(self):
+        calls = []
+        original_subscribe = event_manager.subscribe
+
+        def record_subscribe(request_id):
+            calls.append(request_id)
+            return original_subscribe(request_id)
+
+        event_manager.subscribe = record_subscribe
+        try:
+            with self.assertRaises(WebSocketDisconnect) as context:
+                with self.client.websocket_connect("/api/v1/events/%20%20"):
+                    pass
+        finally:
+            event_manager.subscribe = original_subscribe
+
+        self.assertEqual(context.exception.code, 1008)
+        self.assertEqual(calls, [])
 
 
 if __name__ == "__main__":
