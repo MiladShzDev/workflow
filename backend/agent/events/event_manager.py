@@ -136,27 +136,6 @@ class EventManager:
 
 
     @staticmethod
-    def _validate_event(
-        event: dict,
-    ):
-        if not isinstance(event, dict):
-            raise ValueError(
-                "event must be a map"
-            )
-
-        for key in (
-            "type",
-            "request_id",
-            "provider",
-        ):
-            value = event.get(key)
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError(
-                    f"event {key} must be a non-empty string"
-                )
-
-
-    @staticmethod
     def _validate_request_id(
         request_id: str,
     ):
@@ -164,5 +143,27 @@ class EventManager:
             raise ValueError(
                 "request_id must be a non-empty string"
             )
+
+    @staticmethod
+    def _validate_event(event: dict):
+        if not isinstance(event, dict):
+            raise ValueError("event must be a dict")
+
+        for key in ("type", "request_id"):
+            value = event.get(key)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"event {key} must be a non-empty string"
+                )
+
+        if "provider" in event:
+            provider = event["provider"]
+            if provider is not None and (
+                not isinstance(provider, str)
+                or not provider.strip()
+            ):
+                raise ValueError(
+                    "event provider must be a non-empty string or None"
+                )
 
 event_manager = EventManager()
