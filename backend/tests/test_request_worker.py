@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from unittest.mock import patch
 
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
@@ -283,6 +284,35 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(manager.get(request_ids[2])["status"], "created")
         self.assertFalse(worker.is_running(request_ids[0]))
         self.assertFalse(worker.is_running(request_ids[1]))
+
+    async def test_submit_task_creation_failure_is_terminal_and_truthful(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine()
+        worker = RequestWorker(engine)
+        request_id = "worker-submit-create-task-failure"
+        self._create(manager, request_id)
+
+        with patch(
+            "agent.execution.request_worker.asyncio.create_task",
+            side_effect=RuntimeError("event loop unavailable"),
+        ):
+            submitted = await worker.submit(
+                request_id,
+                "default",
+                "coding",
+                "submission failure",
+                manager,
+            )
+
+        state = manager.get(request_id)
+        self.assertFalse(submitted)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "Request execution task could not be created: event loop unavailable",
+        )
+        self.assertEqual(state["response"]["status"], "failed")
+        self.assertFalse(worker.is_running(request_id))
 
     def test_invalid_pending_limit_is_rejected(self):
         with self.assertRaises(ValueError):
