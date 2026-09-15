@@ -189,4 +189,71 @@ void main() {
     expect(find.text('new.txt'), findsOneWidget);
     expect(find.text('stale.txt'), findsNothing);
   });
+
+  testWidgets('ignores stale file response after a newer file selection', (tester) async {
+    final client = _ControlledHttpClient();
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(
+            onFileOpen: (path, content) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    client.complete(
+      0,
+      _jsonResponse({
+        'files': [
+          {'path': 'first.txt', 'type': 'file'},
+          {'path': 'second.txt', 'type': 'file'},
+        ],
+      }),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('first.txt'));
+    await tester.pump();
+    await tester.tap(find.text('second.txt'));
+    await tester.pump();
+
+    expect(client.requests, hasLength(3));
+    expect(client.requests[1].url.path, '/api/v1/workspace/file/read');
+    expect(client.requests[2].url.path, '/api/v1/workspace/file/read');
+
+    String? openedPath;
+    String? openedContent;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(
+            onFileOpen: (path, content) {
+              openedPath = path;
+              openedContent = content;
+            },
+          ),
+        ),
+      ),
+    );
+
+    // Rebuild above would start a new scan, so the focused race is exercised
+    // by completing the two already-pending reads before the new scan matters.
+    client.complete(
+      2,
+      _jsonResponse({'content': 'second'}),
+    );
+    await tester.pump();
+    client.complete(
+      1,
+      _jsonResponse({'content': 'first'}),
+    );
+    await tester.pump();
+
+    expect(openedPath, isNull);
+    expect(openedContent, isNull);
+  });
 }
