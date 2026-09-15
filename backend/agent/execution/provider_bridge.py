@@ -2,7 +2,6 @@ from typing import Any
 
 import httpx
 
-from agent.actions.protocol import ActionProtocol
 from agent.events.event_manager import event_manager
 from agent.router.provider_registry import get_provider
 from agent.response.pipeline import ResponsePipeline
@@ -155,20 +154,9 @@ class ProviderBridge:
                 request_id,
             )
 
-            pipeline_result = (
-                self.response_pipeline.process(
-                    raw_result
-                )
-            )
-
-            structured_response = (
-                pipeline_result["response"]
-            )
-
-            raw_actions = pipeline_result["actions"]
-            normalized_actions = ActionProtocol.normalize_many_strict(
-                raw_actions
-            )
+            pipeline_result = self.response_pipeline.process(raw_result)
+            structured_response = pipeline_result["response"]
+            normalized_actions = pipeline_result["actions"]
 
             actions = [
                 {
@@ -178,24 +166,17 @@ class ProviderBridge:
                 for action in normalized_actions
             ]
 
-            text = (
-                structured_response.explanation.strip()
-            )
+            text = structured_response.explanation.strip()
 
             if not text and not actions:
                 result = {
                     "success": False,
                     "provider": provider_name,
                     "request_id": request_id,
-                    "reason": (
-                        "Provider returned "
-                        "an empty response"
-                    ),
+                    "reason": "Provider returned an empty response",
                     "result": "",
                     "actions": [],
-                    "metadata": (
-                        structured_response.metadata
-                    ),
+                    "metadata": structured_response.metadata,
                     "raw": raw_result,
                 }
 
@@ -216,12 +197,8 @@ class ProviderBridge:
                 "request_id": request_id,
                 "result": text,
                 "actions": actions,
-                "semantic": (
-                    pipeline_result["intent"].to_dict()
-                ),
-                "metadata": (
-                    structured_response.metadata
-                ),
+                "semantic": pipeline_result["intent"].to_dict(),
+                "metadata": structured_response.metadata,
                 "raw": raw_result,
             }
 
