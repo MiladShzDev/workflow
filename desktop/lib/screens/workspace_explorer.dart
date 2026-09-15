@@ -21,6 +21,7 @@ class WorkspaceExplorer extends StatefulWidget {
 class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   List<Map<String, dynamic>> files = [];
   int _loadGeneration = 0;
+  int _openGeneration = 0;
 
   @override
   void initState() {
@@ -39,6 +40,19 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     setState(() {
       files = result;
     });
+  }
+
+  Future<void> _openFile(String path) async {
+    final generation = ++_openGeneration;
+    final content = await WorkspaceService.readFile(path);
+
+    if (!mounted || generation != _openGeneration) {
+      return;
+    }
+
+    if (content != null) {
+      widget.onFileOpen?.call(path, content);
+    }
   }
 
   @override
@@ -103,11 +117,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                               return;
                             }
 
-                            final content = await WorkspaceService.readFile(path);
-
-                            if (content != null) {
-                              widget.onFileOpen?.call(path, content);
-                            }
+                            await _openFile(path);
                           },
                         ),
                       );
