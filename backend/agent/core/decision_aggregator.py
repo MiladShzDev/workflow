@@ -1,6 +1,5 @@
 import json
 from dataclasses import fields, is_dataclass
-from collections import Counter
 from typing import Any
 
 
@@ -26,15 +25,36 @@ class DecisionAggregator:
         if not isinstance(results, list):
             return self._failure(request_id, "Invalid provider results")
 
-        if any(not self._is_valid_result(item, request_id) for item in results):
-            return self._failure(
-                request_id,
-                "Invalid provider result entry",
-                provider_count=len(results),
-            )
+        result_providers: list[str] = []
+        provider_names: set[str] = set()
+        successful: list[dict[str, Any]] = []
+        failed: list[dict[str, Any]] = []
+        duplicate_provider = False
 
-        result_providers = [item["provider"] for item in results]
-        if len(result_providers) != len(set(result_providers)):
+        # Validate and classify in one pass.  The validation pass must finish
+        # before duplicate detection so malformed entries keep their existing
+        # fail-closed precedence over duplicate-provider errors.
+        for item in results:
+            if not self._is_valid_result(item, request_id):
+                return self._failure(
+                    request_id,
+                    "Invalid provider result entry",
+                    provider_count=len(results),
+                )
+
+            provider = item["provider"]
+            result_providers.append(provider)
+            if provider in provider_names:
+                duplicate_provider = True
+            else:
+                provider_names.add(provider)
+
+            if item["success"] is True:
+                successful.append(item)
+            else:
+                failed.append(item)
+
+        if duplicate_provider:
             return self._failure(
                 request_id,
                 "Duplicate provider result",
@@ -44,23 +64,12 @@ class DecisionAggregator:
         if providers is not None:
             if not self._is_valid_provider_list(providers):
                 return self._failure(request_id, "Invalid provider list")
-            if set(result_providers) != set(providers):
+            if provider_names != set(providers):
                 return self._failure(
                     request_id,
                     "Provider list does not match provider results",
                     provider_count=len(results),
                 )
-
-        successful = [
-            item
-            for item in results
-            if item["success"] is True
-        ]
-        failed = [
-            item
-            for item in results
-            if item["success"] is False
-        ]
 
         if not successful:
             return self._failure(
@@ -75,10 +84,12 @@ class DecisionAggregator:
         try:
             for item in successful:
                 key = self._execution_plan_key(item["result"], item["actions"])
-                if key not in groups:
-                    groups[key] = []
+                group = groups.get(key)
+                if group is None:
+                    group = []
+                    groups[key] = group
                     order.append(key)
-                groups[key].append(item)
+                group.append(item)
         except (TypeError, ValueError):
             return self._failure(
                 request_id,
@@ -87,10 +98,16 @@ class DecisionAggregator:
                 failed_provider_count=len(failed),
             )
 
-        counts = Counter({key: len(groups[key]) for key in groups})
-        winner_key = max(order, key=lambda key: counts[key])
+        winner_key = order[0]
+        winner_support = len(groups[winner_key])
+        for key in order[1:]:
+            support = len(groups[key])
+            if support > winner_support:
+                winner_key = key
+                winner_support = support
+
         winner = groups[winner_key][0]
-        support = counts[winner_key]
+        support = winner_support
         successful_count = len(successful)
         consensus = support > 1
         no_consensus = successful_count > 1 and not consensus
