@@ -127,19 +127,26 @@ class MultiProviderExecutor:
 
                 return dict(result)
 
-        tasks = [
-            asyncio.create_task(run_provider(provider))
-            for provider in unique_providers
-        ]
+        # The overwhelmingly common single-provider path does not need task
+        # creation or gather scheduling overhead. Directly awaiting the
+        # provider also preserves cancellation propagation without an
+        # intermediate task lifecycle.
+        if len(unique_providers) == 1:
+            results = [await run_provider(unique_providers[0])]
+        else:
+            tasks = [
+                asyncio.create_task(run_provider(provider))
+                for provider in unique_providers
+            ]
 
-        try:
-            results = await asyncio.gather(*tasks)
-        except asyncio.CancelledError:
-            for task in tasks:
-                if not task.done():
-                    task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
-            raise
+            try:
+                results = await asyncio.gather(*tasks)
+            except asyncio.CancelledError:
+                for task in tasks:
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+                raise
 
         return {
             "success": any(
