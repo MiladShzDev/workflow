@@ -1,9 +1,8 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:myagent/services/workspace_service.dart';
+import 'package:desktop/services/workspace_service.dart';
 
 class _WorkspaceScanClient extends http.BaseClient {
   _WorkspaceScanClient(this.body);
