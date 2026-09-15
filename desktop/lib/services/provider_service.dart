@@ -20,6 +20,8 @@ class ProviderService {
   }
 
   static Future<bool> registerProvider(String provider) async {
+    if (provider.trim().isEmpty) return false;
+
     try {
       final response = await _client
           .post(
@@ -38,6 +40,8 @@ class ProviderService {
   }
 
   static Future<bool> disconnectProvider(String provider) async {
+    if (provider.trim().isEmpty) return false;
+
     try {
       final response = await _client
           .post(Uri.parse('$baseUrl/api/v1/providers/$provider/disconnect'))
@@ -81,19 +85,10 @@ class ProviderService {
     String prompt,
   ) async {
     if (provider.trim().isEmpty) {
-      throw ArgumentError.value(
-        provider,
-        'provider',
-        'must not be blank',
-      );
+      throw ArgumentError('provider must be a non-empty string');
     }
-
     if (prompt.trim().isEmpty) {
-      throw ArgumentError.value(
-        prompt,
-        'prompt',
-        'must not be blank',
-      );
+      throw ArgumentError('prompt must be a non-empty string');
     }
 
     final response = await _client
@@ -223,6 +218,8 @@ class ProviderService {
   }
 
   static Future<bool> updateController(String provider) async {
+    if (provider.trim().isEmpty) return false;
+
     try {
       final response = await _client
           .post(
