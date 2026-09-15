@@ -85,6 +85,23 @@ class RequestLifecycleTests(unittest.IsolatedAsyncioTestCase):
             "queued",
         )
 
+    async def test_created_request_cannot_be_cancelled(self):
+        manager = RequestStateManager()
+        request_id = "request-created-cancellation-test"
+
+        manager.create(
+            request_id,
+            "chatgpt_web",
+            "test prompt",
+        )
+
+        self.assertFalse(manager.cancel(request_id))
+        self.assertEqual(
+            manager.get(request_id)["status"],
+            "created",
+        )
+        self.assertIsNone(manager.get(request_id)["response"])
+
 
 if __name__ == "__main__":
     unittest.main()
