@@ -25,7 +25,6 @@ class DecisionAggregator:
         if not isinstance(results, list):
             return self._failure(request_id, "Invalid provider results")
 
-        result_providers: list[str] = []
         provider_names: set[str] = set()
         successful: list[dict[str, Any]] = []
         failed: list[dict[str, Any]] = []
@@ -43,7 +42,6 @@ class DecisionAggregator:
                 )
 
             provider = item["provider"]
-            result_providers.append(provider)
             if provider in provider_names:
                 duplicate_provider = True
             else:
