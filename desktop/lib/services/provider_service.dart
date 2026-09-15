@@ -9,6 +9,21 @@ class ProviderService {
   static const Duration pollInterval = Duration(milliseconds: 500);
   static const Duration pollingTimeout = Duration(seconds: 30);
 
+  static const Set<String> _requestStatuses = <String>{
+    'created',
+    'queued',
+    'running',
+    'completed',
+    'failed',
+    'cancelled',
+  };
+
+  static const Set<String> _terminalRequestStatuses = <String>{
+    'completed',
+    'failed',
+    'cancelled',
+  };
+
   static http.Client _client = http.Client();
 
   static void setHttpClient(http.Client client) {
@@ -113,8 +128,12 @@ class ProviderService {
     }
 
     final requestId = data['request_id'];
+    final status = data['status'];
     if (requestId is! String || requestId.trim().isEmpty) {
       throw Exception('Provider request did not return request_id');
+    }
+    if (status is! String || status != 'queued') {
+      throw Exception('Provider request returned invalid queued status');
     }
 
     return data;
@@ -147,8 +166,12 @@ class ProviderService {
 
     final normalizedRequest = Map<String, dynamic>.from(request);
     final returnedRequestId = normalizedRequest['id'];
+    final status = normalizedRequest['status'];
     if (returnedRequestId is! String || returnedRequestId != requestId) {
       throw Exception('Provider request identity mismatch');
+    }
+    if (status is! String || !_requestStatuses.contains(status)) {
+      throw Exception('Provider request returned invalid status');
     }
 
     return normalizedRequest;
@@ -176,9 +199,7 @@ class ProviderService {
       final request = await getRequestStatus(requestId);
       final status = request['status'];
 
-      if (status == 'completed' ||
-          status == 'failed' ||
-          status == 'cancelled') {
+      if (status is String && _terminalRequestStatuses.contains(status)) {
         return request;
       }
 
