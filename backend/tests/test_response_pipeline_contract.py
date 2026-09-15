@@ -24,6 +24,7 @@ class ResponsePipelineContractTests(unittest.TestCase):
         intent = object()
 
         pipeline.parser.parse = Mock(return_value=structured)
+        pipeline.extractor.extract = Mock(return_value=[])
         pipeline.semantic_analyzer.analyze = Mock(return_value=object())
         pipeline.intent_converter.convert = Mock(return_value=intent)
         pipeline.action_mapper.map = Mock(return_value=[mapped_action])
