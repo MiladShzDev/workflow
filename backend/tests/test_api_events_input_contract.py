@@ -163,6 +163,55 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    def test_subscription_request_id_must_be_non_empty(self):
+        manager = EventManager()
+
+        for request_id in ("", "   ", None, 123):
+            with self.subTest(request_id=request_id):
+                with self.assertRaises(ValueError):
+                    manager.subscribe(request_id)
+
+    def test_unsubscribe_request_id_must_be_non_empty(self):
+        manager = EventManager()
+        queue = manager.subscribe("request-1")
+
+        for request_id in ("", "   ", None, 123):
+            with self.subTest(request_id=request_id):
+                with self.assertRaises(ValueError):
+                    manager.unsubscribe(request_id, queue)
+
+    def test_unsubscribe_removes_only_the_requested_queue(self):
+        async def scenario():
+            manager = EventManager()
+            first = manager.subscribe("request-1")
+            second = manager.subscribe("request-1")
+
+            manager.unsubscribe("request-1", first)
+
+            self.assertIn("request-1", manager.listeners)
+            self.assertEqual(manager.listeners["request-1"], [second])
+
+            event = {
+                "type": "response",
+                "request_id": "request-1",
+                "provider": "chatgpt_web",
+            }
+            await manager.publish(event)
+
+            self.assertEqual(second.qsize(), 1)
+            self.assertEqual(await second.get(), event)
+            self.assertEqual(first.qsize(), 0)
+
+        asyncio.run(scenario())
+
+    def test_unsubscribe_last_queue_removes_request_listener_entry(self):
+        manager = EventManager()
+        queue = manager.subscribe("request-1")
+
+        manager.unsubscribe("request-1", queue)
+
+        self.assertNotIn("request-1", manager.listeners)
+
 
 if __name__ == "__main__":
     unittest.main()
