@@ -197,19 +197,19 @@ class RequestWorker:
         if not request_manager.update_status(request_id, "queued"):
             return False
 
+        process_coro = self.process(
+            request_id=request_id,
+            project_id=project_id,
+            capability=capability,
+            task=task,
+            request_manager=request_manager,
+            provider_name=provider_name,
+            provider_names=provider_names,
+        )
         try:
-            task_handle = asyncio.create_task(
-                self.process(
-                    request_id=request_id,
-                    project_id=project_id,
-                    capability=capability,
-                    task=task,
-                    request_manager=request_manager,
-                    provider_name=provider_name,
-                    provider_names=provider_names,
-                )
-            )
+            task_handle = asyncio.create_task(process_coro)
         except Exception as exc:
+            process_coro.close()
             self._record_submission_failure(
                 request_id,
                 f"Request execution task could not be created: {exc}",
