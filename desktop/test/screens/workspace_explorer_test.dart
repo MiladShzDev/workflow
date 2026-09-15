@@ -220,7 +220,10 @@ void main() {
         ],
       }),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('first.txt'), findsOneWidget);
+    expect(find.text('second.txt'), findsOneWidget);
 
     await tester.tap(find.text('first.txt'));
     await tester.pump();
@@ -235,7 +238,7 @@ void main() {
       2,
       _jsonResponse({'content': 'second'}),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(openedPath, 'second.txt');
     expect(openedContent, 'second');
@@ -244,7 +247,7 @@ void main() {
       1,
       _jsonResponse({'content': 'first'}),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(openedPath, 'second.txt');
     expect(openedContent, 'second');
