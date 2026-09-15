@@ -1,0 +1,115 @@
+import unittest
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from api.events import event_manager, router
+
+
+class EventsApiInputContractTests(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        app = FastAPI()
+        app.include_router(router)
+        cls.client = TestClient(app)
+
+    def test_event_identifiers_must_be_non_empty_strings(self):
+        invalid_events = (
+            {"type": "", "request_id": "request-1", "provider": "chatgpt_web"},
+            {"type": "   ", "request_id": "request-1", "provider": "chatgpt_web"},
+            {"type": "response", "request_id": "", "provider": "chatgpt_web"},
+            {"type": "response", "request_id": "   ", "provider": "chatgpt_web"},
+            {"type": "response", "request_id": "request-1", "provider": ""},
+            {"type": "response", "request_id": "request-1", "provider": "   "},
+            {"type": 123, "request_id": "request-1", "provider": "chatgpt_web"},
+            {"type": "response", "request_id": 123, "provider": "chatgpt_web"},
+            {"type": "response", "request_id": "request-1", "provider": 123},
+        )
+
+        for event in invalid_events:
+            with self.subTest(event=event):
+                response = self.client.post(
+                    "/api/v1/events/publish",
+                    json=event,
+                )
+                self.assertEqual(response.status_code, 422)
+
+    def test_invalid_event_is_rejected_before_publish(self):
+        calls = []
+        original_publish = event_manager.publish
+
+        async def record_publish(event):
+            calls.append(event)
+
+        event_manager.publish = record_publish
+        try:
+            response = self.client.post(
+                "/api/v1/events/publish",
+                json={
+                    "type": "   ",
+                    "request_id": "request-1",
+                    "provider": "chatgpt_web",
+                },
+            )
+        finally:
+            event_manager.publish = original_publish
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(calls, [])
+
+    def test_valid_event_is_published_unchanged(self):
+        calls = []
+        original_publish = event_manager.publish
+
+        async def record_publish(event):
+            calls.append(event)
+
+        event_manager.publish = record_publish
+        try:
+            response = self.client.post(
+                "/api/v1/events/publish",
+                json={
+                    "type": "response",
+                    "request_id": "request-1",
+                    "provider": "chatgpt_web",
+                    "data": {"status": "completed"},
+                },
+            )
+        finally:
+            event_manager.publish = original_publish
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"success": True})
+        self.assertEqual(
+            calls,
+            [
+                {
+                    "type": "response",
+                    "request_id": "request-1",
+                    "provider": "chatgpt_web",
+                    "data": {"status": "completed"},
+                }
+            ],
+        )
+
+    def test_event_data_defaults_to_independent_empty_dict(self):
+        from api.events import EventRequest
+
+        first = EventRequest(
+            type="response",
+            request_id="request-1",
+            provider="chatgpt_web",
+        )
+        second = EventRequest(
+            type="response",
+            request_id="request-2",
+            provider="chatgpt_web",
+        )
+
+        first.data["status"] = "completed"
+        self.assertEqual(second.data, {})
+
+
+if __name__ == "__main__":
+    unittest.main()
