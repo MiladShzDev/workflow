@@ -28,6 +28,7 @@ class ResponsePipeline:
 
         if explicit_actions:
             actions = explicit_actions
+            actions_are_normalized = False
 
             semantic_intent = self.semantic_analyzer.analyze(
                 structured_response.explanation
@@ -48,15 +49,22 @@ class ResponsePipeline:
             actions = self.action_mapper.map(
                 structured_intent
             )
+            actions_are_normalized = True
 
             if not actions:
                 actions = self._extract_command_actions(
                     structured_response
                 )
+                actions_are_normalized = True
+
+        if not actions_are_normalized:
+            actions = ActionProtocol.normalize_many(
+                actions
+            )
 
         return {
             "response": structured_response,
-            "actions": self._normalize_actions(actions),
+            "actions": actions,
             "intent": structured_intent,
         }
 
