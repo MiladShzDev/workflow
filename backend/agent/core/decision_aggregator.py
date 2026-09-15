@@ -1,5 +1,5 @@
 import json
-from dataclasses import asdict, is_dataclass
+from dataclasses import fields, is_dataclass
 from collections import Counter
 from typing import Any
 
@@ -151,7 +151,10 @@ class DecisionAggregator:
     @staticmethod
     def _json_default(value: Any) -> Any:
         if is_dataclass(value):
-            return asdict(value)
+            return {
+                field.name: getattr(value, field.name)
+                for field in fields(value)
+            }
         raise TypeError(f"Unsupported executable action value: {type(value).__name__}")
 
     @staticmethod
