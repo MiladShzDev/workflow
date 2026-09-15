@@ -70,9 +70,30 @@ class EventManager:
         listener,
     ):
 
+        if listener is None:
+            raise ValueError(
+                "listener must not be None"
+            )
+
         self.global_listeners.append(
             listener
         )
+
+
+    def unsubscribe_global(
+        self,
+        listener,
+    ):
+
+        if listener is None:
+            raise ValueError(
+                "listener must not be None"
+            )
+
+        if listener in self.global_listeners:
+            self.global_listeners.remove(
+                listener
+            )
 
 
     def unsubscribe(
