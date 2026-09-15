@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Task History/Execution Detail integration, Desktop selection/lifecycle hardening, Provider/WebView lifecycle hardening, and Action execution failure-boundary hardening complete and validated. Latest validated backend suite: 303/303; latest validated Desktop suite: 139/139. Continue evidence-backed repository inspection; do not invent a Slice 10.3.**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Task History/Execution Detail integration, Desktop selection/lifecycle hardening, Provider/WebView lifecycle hardening, Action execution failure-boundary hardening, RequestWorker terminal response-race hardening, and repository Desktop CI infrastructure are complete and validated. Latest validated backend suite: 306/306; latest validated Desktop suite: 139/139.**
 
 ### Phase 7 Final Status
 
@@ -59,37 +59,9 @@ Phase 8 با validation واقعی کامل شد:
 
 Validate and harden the production boundary between Flutter Desktop, WebView/Provider Bridge, FastAPI Task API, and backend request lifecycle without duplicating backend hardening already completed in Phase 8.
 
-### Slice 9.1 — Task API Contract Hardening — Complete
+### Phase 9 Closure
 
-Desktop `TaskService` now enforces the actual Task API submit/status contract and does not enter polling on rejected, malformed, or request-ID-missing submissions.
-
-Validation: `flutter analyze` passed; `flutter test` passed **6/6**.
-
-### Slice 9.2 — Bridge Input / Contract Hardening — Complete
-
-The Flutter bridge boundary validates JSON/object shape, provider, prompt and request identity, returns client errors for malformed JSON/request payloads, and preserves application-level provider failures as `success: false` responses.
-
-### Slice 9.3 — Bridge Lifecycle Hardening — Complete
-
-The Provider WebView bridge lifecycle has explicit request tracking, cancellation, cleanup, JavaScript timeout, response timeout, provider-disconnect detection, unregister support, and cancellation endpoint handling.
-
-Local validation:
-- `flutter analyze` — **passed** (`No issues found`)
-- `flutter test` — **passed** (`16/16`)
-
-### Slice 9.4 — Cross-Layer Lifecycle Hardening — Complete
-
-Implementation:
-- `3709deb00ea266bc69a44ff861bee05715562220` — propagate cancellation from backend ProviderBridge to Desktop Bridge.
-- `208d885eac3b95404dc5474b0b44df4c236fd3e3` — deduplicate engine cancellation per request ID.
-- `d6598caec10e0045354466ffb349a331698d1050` — Task API request identity lifecycle coverage.
-
-Validation evidence:
-- Backend CI Run `34611589485` — **success**.
-- Backend tests: **140 tests passed**.
-- Local Desktop: `flutter analyze` passed; `flutter test` passed **16/16**.
-
-**Phase 9 is closed.**
+Phase 9 — Desktop ↔ Backend Integration & E2E Hardening is complete.
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
@@ -138,9 +110,6 @@ Validation:
 
 **Status:** Complete and validated.
 
-Concrete gap:
-- `ActionExecutor.execute()` previously invoked `ActionValidator.validate()` without an exception boundary, allowing internal validation failures to escape the canonical Action execution boundary.
-
 Implementation commit: `9744f21190f73abadc80d39117839f79c2002edf`.
 Test commit: `0b9c07162ffba1a3b14c5cc1c71d1d99346f4aab`.
 
@@ -149,6 +118,44 @@ Validation:
 - Full backend suite — **303/303 passed**.
 - `python -m compileall -q agent api core main.py` — **passed**.
 - `git diff --check` — **passed**.
+
+#### RequestWorker Timeout / Exception Response-Race Hardening
+
+**Status:** Complete and validated.
+
+Concrete gap:
+- Timeout and engine-exception branches did not honor a failed `RequestStateManager.set_response()` caused by a concurrent terminal-state transition.
+- This could return a failure result inconsistent with the terminal response already persisted by the request manager.
+
+Implementation commit:
+- `2d9fac39fb8457d6f95977c9c4413586f6bc27bd` — centralize response persistence through `_store_response()` for timeout and exception paths.
+
+Test commit:
+- `ae5ca9c11339457b92fe5c6405ea6006a4ae275f` — add timeout and exception response-persistence race regressions.
+
+Validation:
+- `python -m unittest tests/test_request_worker.py tests/test_request_state_response_contract.py` — **27/27 passed**.
+- `python -m unittest discover -s tests -p 'test_*.py'` — **306/306 passed**.
+- `python -m compileall -q agent api core main.py` — **passed**.
+- `git diff --check` — **passed**.
+
+#### Desktop CI Infrastructure
+
+**Status:** Complete and validated.
+
+Implementation commit:
+- `2aa00b5e763fdc4bf6256defeb4284b18ac58663` — add `.github/workflows/desktop-ci.yml` for Flutter/macOS CI.
+
+Validated CI behavior:
+- Desktop CI installs Flutter stable on `macos-latest`.
+- `flutter pub get` succeeds.
+- `flutter analyze` succeeds with no issues.
+- Full Desktop suite passes **139/139**.
+- Backend CI triggered by the same main-branch push also succeeds.
+
+CI evidence:
+- Desktop CI run `34992337081` — **success**.
+- Backend CI run `34992337189` — **success**.
 
 ### Phase 10 Guardrails
 
@@ -162,6 +169,8 @@ Validation:
 - Desktop asynchronous selection responses must not overwrite newer selections or disposed widget state.
 - Provider/WebView lifecycle cleanup must not restore stale runtime registration after disconnect/dispose.
 - Action validation failures must remain inside the canonical Action execution failure boundary.
+- RequestWorker response persistence must remain consistent with terminal RequestStateManager state under cancellation/timeout/exception races.
+- Backend and Desktop changes must have executable CI coverage where the repository supports it.
 
 ### Current Next Action
-Continue evidence-backed Phase 10 repository inspection. The latest Desktop lifecycle/selection and backend Action validation boundaries are implemented, regression-covered, and validated. Select the next concrete requirement from actual repository code/contracts/tests; do not invent a Slice 10.3 from assumptions.
+Continue evidence-backed Phase 10 repository inspection. The latest Desktop lifecycle/selection, backend Action validation, RequestWorker response-race, and CI infrastructure boundaries are implemented, regression-covered, and validated. Select the next concrete requirement from actual repository code/contracts/tests; do not invent a Slice 10.3 from assumptions.
