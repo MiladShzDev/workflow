@@ -3,7 +3,6 @@ import unittest
 from fastapi.testclient import TestClient
 
 from agent.core.request_state import RequestStateManager
-from agent.task_runner import TaskRunner
 from main import app
 from api import providers as providers_api
 
