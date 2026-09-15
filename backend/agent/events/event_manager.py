@@ -16,9 +16,12 @@ class EventManager:
         for listener in list(
             self.global_listeners
         ):
-            await listener.handle(
-                event
-            )
+            try:
+                await listener.handle(
+                    event
+                )
+            except Exception:
+                continue
 
 
         request_id = event.get(
@@ -106,6 +109,5 @@ class EventManager:
             del self.listeners[
                 request_id
             ]
-
 
 event_manager = EventManager()
