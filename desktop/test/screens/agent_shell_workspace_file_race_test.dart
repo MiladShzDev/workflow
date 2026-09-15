@@ -5,16 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:myagent/main.dart';
-
-import '../test_helpers.dart';
+import 'package:myagent/services/task_service.dart';
+import 'package:myagent/services/workspace_service.dart';
 
 class _ControlledWorkspaceClient extends http.BaseClient {
   final Map<String, Completer<http.Response>> readRequests = {};
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    if (request.method == 'GET' &&
-        request.url.path == '/api/v1/task') {
+    if (request.method == 'GET' && request.url.path == '/api/v1/task') {
       return _response(
         request,
         <String, dynamic>{
@@ -27,12 +26,8 @@ class _ControlledWorkspaceClient extends http.BaseClient {
       );
     }
 
-    if (request.method == 'GET' &&
-        request.url.path == '/api/v1/workspace/scan') {
-      return _response(
-        request,
-        <String, dynamic>{'files': <dynamic>[]},
-      );
+    if (request.method == 'GET' && request.url.path == '/api/v1/workspace/scan') {
+      return _response(request, <String, dynamic>{'files': <dynamic>[]});
     }
 
     if (request.method == 'POST' &&
@@ -41,7 +36,7 @@ class _ControlledWorkspaceClient extends http.BaseClient {
       final path = body['path'] as String;
       final completer = Completer<http.Response>();
       readRequests[path] = completer;
-      return completer.future.then((response) => response);
+      return completer.future;
     }
 
     return _response(request, <String, dynamic>{});
@@ -60,7 +55,7 @@ class _ControlledWorkspaceClient extends http.BaseClient {
     );
   }
 
-  Future<void> closePendingReads() async {
+  void closePendingReads() {
     for (final completer in readRequests.values) {
       if (!completer.isCompleted) {
         completer.complete(http.Response('', 499));
@@ -93,14 +88,14 @@ void main() {
 
   setUp(() {
     client = _ControlledWorkspaceClient();
-    // The two services keep independent clients; the same controlled client is
-    // sufficient because it is only used by this widget test.
-    // TaskService.setHttpClient is intentionally not used here because the
-    // production widget only needs an empty history response.
+    TaskService.setHttpClient(client);
+    WorkspaceService.setHttpClient(client);
   });
 
-  tearDown(() async {
-    await client.closePendingReads();
+  tearDown(() {
+    client.closePendingReads();
+    TaskService.resetHttpClient();
+    WorkspaceService.resetHttpClient();
   });
 
   testWidgets(
@@ -109,58 +104,44 @@ void main() {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1.0;
 
-      // WorkspaceService is the dependency used by AgentShell for sidebar
-      // file reads and by the nested WorkspaceExplorer for its initial scan.
-      // TaskService is left on its normal client because history failure is
-      // safely handled as an empty task list during startup.
-      //
-      // This test exercises AgentShell.openWorkspaceFile through the actual
-      // sidebar callback rather than testing WorkspaceExplorer's own guard.
-      final entries = <Map<String, dynamic>>[
-        <String, dynamic>{'type': 'file', 'path': 'alpha.txt'},
-        <String, dynamic>{'type': 'file', 'path': 'beta.txt'},
-      ];
+      try {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: AgentShell(
+              initialWorkspaceEntries: [
+                {'type': 'file', 'path': 'alpha.txt'},
+                {'type': 'file', 'path': 'beta.txt'},
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
 
-      // The test client must be installed before AgentShell is pumped.
-      // WorkspaceService is imported lazily through main.dart, so use its
-      // public test hook through the widget's runtime dependency.
-      // ignore: invalid_use_of_visible_for_testing_member
-      WorkspaceService.setHttpClient(client);
+        await tester.tap(find.text('alpha.txt').first);
+        await tester.pump();
+        await tester.tap(find.text('beta.txt').first);
+        await tester.pump();
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: AgentShell(initialWorkspaceEntries: [
-            {'type': 'file', 'path': 'alpha.txt'},
-            {'type': 'file', 'path': 'beta.txt'},
-          ]),
-        ),
-      );
-      await tester.pump();
+        expect(
+          client.readRequests.keys,
+          containsAll(<String>{'alpha.txt', 'beta.txt'}),
+        );
 
-      await tester.tap(find.text('alpha.txt').first);
-      await tester.pump();
-      await tester.tap(find.text('beta.txt').first);
-      await tester.pump();
+        await client.completeRead('beta.txt', 'NEWER CONTENT');
+        await tester.pump();
 
-      expect(client.readRequests.keys, containsAll(<String>{'alpha.txt', 'beta.txt'}));
+        expect(find.text('NEWER CONTENT'), findsOneWidget);
 
-      await client.completeRead('beta.txt', 'NEWER CONTENT');
-      await tester.pump();
+        await client.completeRead('alpha.txt', 'STALE CONTENT');
+        await tester.pump();
 
-      expect(find.text('beta.txt'), findsWidgets);
-      expect(find.text('NEWER CONTENT'), findsOneWidget);
-
-      await client.completeRead('alpha.txt', 'STALE CONTENT');
-      await tester.pump();
-
-      expect(find.text('beta.txt'), findsWidgets);
-      expect(find.text('NEWER CONTENT'), findsOneWidget);
-      expect(find.text('STALE CONTENT'), findsNothing);
-
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-      // ignore: invalid_use_of_visible_for_testing_member
-      WorkspaceService.resetHttpClient();
+        expect(find.text('beta.txt'), findsWidgets);
+        expect(find.text('NEWER CONTENT'), findsOneWidget);
+        expect(find.text('STALE CONTENT'), findsNothing);
+      } finally {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      }
     },
   );
 }
