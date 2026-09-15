@@ -194,11 +194,17 @@ void main() {
     final client = _ControlledHttpClient();
     WorkspaceService.setHttpClient(client);
 
+    String? openedPath;
+    String? openedContent;
+
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: WorkspaceExplorer(
-            onFileOpen: (path, content) {},
+            onFileOpen: (path, content) {
+              openedPath = path;
+              openedContent = content;
+            },
           ),
         ),
       ),
@@ -225,35 +231,22 @@ void main() {
     expect(client.requests[1].url.path, '/api/v1/workspace/file/read');
     expect(client.requests[2].url.path, '/api/v1/workspace/file/read');
 
-    String? openedPath;
-    String? openedContent;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: WorkspaceExplorer(
-            onFileOpen: (path, content) {
-              openedPath = path;
-              openedContent = content;
-            },
-          ),
-        ),
-      ),
-    );
-
-    // Rebuild above would start a new scan, so the focused race is exercised
-    // by completing the two already-pending reads before the new scan matters.
     client.complete(
       2,
       _jsonResponse({'content': 'second'}),
     );
     await tester.pump();
+
+    expect(openedPath, 'second.txt');
+    expect(openedContent, 'second');
+
     client.complete(
       1,
       _jsonResponse({'content': 'first'}),
     );
     await tester.pump();
 
-    expect(openedPath, isNull);
-    expect(openedContent, isNull);
+    expect(openedPath, 'second.txt');
+    expect(openedContent, 'second');
   });
 }
