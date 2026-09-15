@@ -1,5 +1,5 @@
 from fastapi import APIRouter, WebSocket
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 from agent.events.event_manager import event_manager
 
@@ -11,7 +11,14 @@ class EventRequest(BaseModel):
     type: str
     request_id: str
     provider: str
-    data: dict = {}
+    data: dict = Field(default_factory=dict)
+
+    @field_validator("type", "request_id", "provider")
+    @classmethod
+    def validate_identifier(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("event identifiers must be non-empty strings")
+        return value
 
 
 @router.post("/api/v1/events/publish")
