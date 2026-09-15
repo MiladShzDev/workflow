@@ -62,6 +62,7 @@ class _AgentShellState extends State<AgentShell> {
   String? activeRequestId;
   bool taskRunning = false;
   int _selectionGeneration = 0;
+  int _tasksGeneration = 0;
 
   @override
   void initState() {
@@ -77,8 +78,9 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> loadTasks() async {
+    final generation = ++_tasksGeneration;
     final loadedTasks = await TaskService.getTasks(limit: 10);
-    if (!mounted) return;
+    if (!mounted || generation != _tasksGeneration) return;
     setState(() => tasks = loadedTasks.tasks);
   }
 
