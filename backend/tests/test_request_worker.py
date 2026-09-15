@@ -107,6 +107,7 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(manager.get(second_id)["status"], "cancelled")
         self.assertNotIn(second_id, engine.calls)
+        self.assertEqual(engine.cancel_calls, [])
         self.assertEqual(engine.max_active, 1)
         self.assertEqual(engine.active, 0)
 
