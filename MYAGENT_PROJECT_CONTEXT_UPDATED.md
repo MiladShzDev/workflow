@@ -29,7 +29,12 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration** در وضعیت production hardening قرار دارد. Task History/Execution Detail integration، Desktop selection/lifecycle hardening، Provider/WebView lifecycle hardening، Action execution failure-boundary hardening، RequestWorker response-race/submission hardening، Provider API queue-failure lifecycle hardening و Desktop CI infrastructure پیاده‌سازی شده‌اند. آخرین Backend batch دارای validation محلی کامل است.
+**Phase 10 — Desktop Task History & Execution Detail Integration** در وضعیت production hardening قرار دارد. Task History/Execution Detail integration، Desktop selection/lifecycle hardening، Provider/WebView lifecycle hardening، Action execution failure-boundary hardening، RequestWorker response-race/submission hardening، Provider API queue-failure lifecycle hardening و Desktop CI infrastructure پیاده‌سازی شده‌اند.
+
+آخرین repository hardening commit در شاخه Phase 10:
+- `9d1306bb5719d8460fa7a1573c06179bf79b1a0a` — حذف helperهای obsolete و بدون call-site از `ResponsePipeline` پس از بررسی contract/testهای موجود؛ بدون تغییر در execution semantics.
+
+این تغییر هنوز validation محلی یا CI evidence مستقل ندارد و تا ثبت evidence، PASS ادعا نمی‌شود.
 
 ### آخرین Validation Evidence
 
@@ -42,13 +47,13 @@ Implementation/test commits:
 - `58836adbc7339513780c621cc8ffc9c01d0bea9f` — initial regression coverage.
 - `f37d7ad47daf904e0bf15e2adbfa1f13fbac0841` — finalized regression coverage.
 
-Validated locally on the exact current batch:
-- `python -m unittest tests/test_api_provider_queue_saturation.py tests/test_api_provider_prompt_input_contract.py tests/test_request_worker.py tests/test_request_state_response_contract.py` — **34/34 passed**.
-- `python -m unittest discover -s tests -p 'test_*.py'` — **310/310 passed**.
+Validated locally on that batch:
+- focused lifecycle/provider/request-state tests — **34/34 passed**.
+- full Backend suite — **310/310 passed**.
 - `python -m compileall -q agent api core main.py` — **passed**.
 - `git diff --check` — **passed**.
 
-CI status for commit `f37d7ad47daf904e0bf15e2adbfa1f13fbac0841`: no status checks/workflow evidence available through the connected GitHub integration. Therefore this batch is **not claimed as CI-validated**.
+CI status for the exact test commit was unavailable through the connected GitHub integration; therefore this batch was not claimed as CI-validated.
 
 Validation record:
 - `docs/history/PHASE10_PROVIDER_API_QUEUE_SATURATION_2026-09-15.md`
@@ -68,8 +73,6 @@ Validated locally:
 - full Backend suite at that validation point — **308/308 passed**.
 - `compileall` — passed.
 - `git diff --check` — passed.
-
-No CI run was available for the test commit at validation time.
 
 #### RequestWorker Timeout / Exception Response-Race Hardening
 
@@ -135,4 +138,4 @@ Validation:
 
 ## Current Next Action
 
-Continue evidence-backed Phase 10 repository inspection for the next concrete requirement. Do not invent a Slice 10.3 from assumptions. The next gap must be derived from the current Repository code, contracts, and tests, followed by focused regression, full-suite validation, CI evidence where available, and documentation sync.
+Validate the current Phase 10 head `9d1306bb5719d8460fa7a1573c06179bf79b1a0a` through the repository's executable Backend/Desktop CI. If CI exposes a real failure, inspect the failure before changing code. If CI passes, perform the final contract/evidence synchronization and close Phase 10 only when the evidence is complete.
