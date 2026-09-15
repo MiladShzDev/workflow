@@ -9,6 +9,38 @@ import 'package:desktop/services/provider_service.dart';
 void main() {
   tearDown(ProviderService.resetHttpClient);
 
+  test('sendPrompt rejects blank provider before HTTP', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        requests++;
+        return http.Response('{"success":true,"request_id":"request-1"}', 200);
+      }),
+    );
+
+    expect(
+      ProviderService.sendPrompt('   ', 'hello'),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(requests, 0);
+  });
+
+  test('sendPrompt rejects blank prompt before HTTP', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        requests++;
+        return http.Response('{"success":true,"request_id":"request-1"}', 200);
+      }),
+    );
+
+    expect(
+      ProviderService.sendPrompt('chatgpt_web', '   '),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(requests, 0);
+  });
+
   test('registerProvider fails closed on malformed JSON', () async {
     ProviderService.setHttpClient(
       MockClient((_) async => http.Response('not-json', 200)),
@@ -91,9 +123,7 @@ void main() {
 
   test('sendPrompt rejects non-string request id', () async {
     ProviderService.setHttpClient(
-      MockClient(
-        (_) async => http.Response('{"success":true,"request_id":123}', 200),
-      ),
+      MockClient((_) async => http.Response('{"success":true,"request_id":123}', 200)),
     );
 
     expect(
