@@ -121,9 +121,9 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         event_manager.subscribe = record_subscribe
         try:
-            with self.assertRaises(WebSocketDisconnect) as context:
-                with self.client.websocket_connect("/api/v1/events/%20%20"):
-                    pass
+            with self.client.websocket_connect("/api/v1/events/%20%20") as websocket:
+                with self.assertRaises(WebSocketDisconnect) as context:
+                    websocket.receive_text()
         finally:
             event_manager.subscribe = original_subscribe
 
