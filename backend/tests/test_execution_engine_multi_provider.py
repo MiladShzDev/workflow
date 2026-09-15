@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import dataclass
 from unittest.mock import AsyncMock, patch
 
 from agent.actions.models import ActionExecutionResult, ActionResult
@@ -125,6 +126,28 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["execution"]["reason"], "Provider identity mismatch")
         engine.orchestrator.execute.assert_not_called()
         self.assertEqual(context.tasks[0]["status"], "failed")
+
+    def test_json_safe_dataclass_avoids_asdict_double_traversal(self):
+        @dataclass
+        class Nested:
+            value: str
+
+        @dataclass
+        class Payload:
+            nested: Nested
+            values: tuple[int, int]
+
+        payload = Payload(nested=Nested("ok"), values=(1, 2))
+        self.assertEqual(
+            ExecutionEngine._json_safe(payload),
+            {"nested": {"value": "ok"}, "values": [1, 2]},
+        )
+
+    def test_json_safe_preserves_mapping_key_stringification(self):
+        self.assertEqual(
+            ExecutionEngine._json_safe({1: "one", "two": {3: "three"}}),
+            {"1": "one", "two": {"3": "three"}},
+        )
 
 
 if __name__ == "__main__":
