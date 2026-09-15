@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,31 @@ void main() {
     manager.create('chatgpt_web', 'https://chat.openai.com');
 
     await manager.disconnect('chatgpt_web');
+
+    expect(manager.exists('chatgpt_web'), isTrue);
+    expect(manager.isConnected('chatgpt_web'), isFalse);
+
+    manager.dispose();
+  });
+
+  test('recreate during pending disconnect is not cleared by stale disconnect', () async {
+    final response = Completer<http.Response>();
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/providers/chatgpt_web/disconnect');
+      return response.future;
+    });
+    ProviderService.setHttpClient(client);
+
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    final disconnectFuture = manager.disconnect('chatgpt_web');
+    await Future<void>.delayed(Duration.zero);
+
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+    response.complete(http.Response(jsonEncode({'success': true}), 200));
+
+    await disconnectFuture;
 
     expect(manager.exists('chatgpt_web'), isTrue);
     expect(manager.isConnected('chatgpt_web'), isFalse);
