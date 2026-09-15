@@ -20,6 +20,7 @@ class WorkspaceExplorer extends StatefulWidget {
 
 class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   List<Map<String, dynamic>> files = [];
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -28,9 +29,10 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   }
 
   Future<void> loadFiles() async {
+    final generation = ++_loadGeneration;
     final result = await WorkspaceService.scanWorkspace();
 
-    if (!mounted) {
+    if (!mounted || generation != _loadGeneration) {
       return;
     }
 
