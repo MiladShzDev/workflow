@@ -74,12 +74,13 @@ docs/
 - Phase 10 Task API `provider_names` boundary hardening: **11/11 focused backend tests; 142/142 full backend tests**
 - Phase 10 Desktop task-submission rejection hardening: **40/40 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
 - Phase 10 ProviderService contract/parsing hardening: **7/7 focused tests; 50/50 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 AIWebViewManager provider lifecycle hardening: **2/2 focused tests; 52/52 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 AIWebView bridge-registration ownership refactor: **52/52 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 AIWebViewManager provider lifecycle hardening: **4/4 focused tests; 139/139 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 ProviderPanel / WorkspaceExplorer lifecycle hardening: **4/4 focused Workspace Explorer tests; 137/137 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
+- Phase 10 ActionExecutor validation-failure boundary hardening: **22/22 focused backend tests; 303/303 full backend tests; `compileall` passed; `git diff --check` passed**
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: WorkspaceService / Workspace Explorer contract hardening and consolidation complete and validated; Task API `provider_names` boundary hardening complete and validated; Desktop task-submission rejection hardening complete and validated; ProviderService contract/parsing hardening complete and validated; AIWebViewManager provider lifecycle hardening and AIWebView bridge-registration ownership refactor complete and validated; Slice 10.2 and prior Phase 10 validation slices complete and validated**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Task History/Execution Detail integration, Desktop lifecycle/selection hardening, Provider/WebView lifecycle hardening, and Action execution failure-boundary hardening complete and validated. Continue evidence-backed repository inspection for the next concrete requirement; do not invent a Slice 10.3.**
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
@@ -101,6 +102,71 @@ Backend CI Run `34611589485` passed with **140 tests**. Local Desktop validation
 ### Phase 10 Objective
 
 Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
+
+### Latest Validated Phase 10 Batches
+
+#### AIWebViewManager Lifecycle Generation Hardening
+
+**Status:** Complete and validated.
+
+Concrete gap:
+- Async controller/provider registration could continue after `disconnect()` or `dispose()` and restore stale runtime state.
+
+Implemented:
+- Per-provider lifecycle generations.
+- Explicit disposed-state guard.
+- Generation checks around asynchronous controller update and provider registration.
+- Cleanup of stale controller/bridge state when lifecycle changes.
+
+Implementation commit: `dc07b81b67b33a677786831d9e9f9d0dfe55cad7`.
+Test commit: `1d8d7bd53e1956e0a8122880f95c00622d1e7b22`.
+
+Validation:
+- `flutter test test/webviews/ai_webview_manager_test.dart` — **4/4 passed**.
+- `flutter test` — **139/139 passed**.
+- `flutter analyze` — **passed**.
+- `git diff --check` — **passed**.
+
+#### ProviderPanel / WorkspaceExplorer Lifecycle Hardening
+
+**Status:** Complete and validated.
+
+Concrete gaps:
+- `ProviderPanel` did not dispose its owned `AIWebViewManager`.
+- `WorkspaceExplorer` lacked a generation guard for asynchronous file-open responses.
+
+Implementation:
+- `ProviderPanel.dispose()` now disposes its owned manager.
+- `WorkspaceExplorer._openFile()` uses a selection generation so stale file responses cannot replace a newer selection.
+
+Implementation commits: `dc33b1f6b659765d4de27099ac3b501404af913b`, `7901bb9e2d04bf31f52486e92fcbd775affa4c13`.
+Test/timing commits: `96a571c2a96dbad5dbd1c1d6150653343297d259`, `196d8b3f03ea7d23b36b77f9666dbfa66778f74e`.
+
+Validation:
+- `flutter test test/screens/workspace_explorer_test.dart` — **4/4 passed**.
+- `flutter test` — **137/137 passed**.
+- `flutter analyze` — **passed**.
+- `git diff --check` — **passed**.
+
+#### ActionExecutor Validation Failure Boundary Hardening
+
+**Status:** Complete and validated.
+
+Concrete gap:
+- `ActionExecutor.execute()` called `ActionValidator.validate()` outside an exception boundary, allowing validator-internal failures to escape the canonical execution boundary.
+
+Implementation:
+- Validation exceptions are converted to `ActionResult(success=False, message="Action validation failed")`.
+- Existing Action execution and result-contract validation remain unchanged.
+
+Implementation commit: `9744f21190f73abadc80d39117839f79c2002edf`.
+Test commit: `0b9c07162ffba1a3b14c5cc1c71d1d99346f4aab`.
+
+Validation:
+- Focused ActionExecutor/ActionProtocol/Planner tests — **22/22 passed**.
+- Full backend suite — **303/303 passed**.
+- `python -m compileall -q agent api core main.py` — **passed**.
+- `git diff --check` — **passed**.
 
 ### ProviderService Contract / Parsing Hardening
 
@@ -150,7 +216,7 @@ Implemented and validated:
 - Direct `WebViewBridgeService.register()` ownership was removed from `AIWebView`.
 - `AIWebView` continues to invoke `onControllerReady` after page load.
 - `AIWebViewManager` is the sole owner of provider/controller bridge registration.
-- No backend API, provider protocol, request lifecycle state, or Workspace contract changed.
+- No backend API, provider protocol, request lifecycle state, or execution protocol changed.
 
 Implementation commit:
 - `bc0986d671bbd3aab9558f0d9be4c51406be15ee`
@@ -166,7 +232,6 @@ Implemented and validated:
 - `AgentShell.sendMessage()` checks `queued['success']` before accepting a request ID or entering `waitForCompletion()` polling.
 - Backend application-level rejection messages are surfaced when available.
 - A response with `success: false` and an ID cannot become a running Desktop task.
-- The accidentally truncated `desktop/lib/main.dart` was restored to the valid shell implementation.
 - No backend API, lifecycle state, or execution protocol was changed.
 
 Implementation commit:
@@ -174,116 +239,34 @@ Implementation commit:
 
 Validation evidence:
 - `flutter test` — **40/40 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
+- `flutter analyze` — **passed**.
 - `git diff --check` — **passed**.
 
 ### WorkspaceService / Workspace Explorer Contract Hardening and Consolidation
 
 Implemented and validated:
-- Backend `GET /api/v1/workspace/scan` returns entries under `files`; Desktop `WorkspaceService.scanWorkspace()` consumes that actual field instead of `entries`.
-- Malformed/non-map scan payloads and non-list `files` payloads fail closed to `[]`.
-- `readFile()` rejects malformed payloads and non-string `content`.
-- `WorkspaceService` supports an injectable HTTP client for deterministic tests.
-- `WorkspaceExplorer` uses the canonical `WorkspaceService` for scan and file-open operations.
-- `main.dart` opens workspace files through `WorkspaceService` instead of the obsolete duplicate `FileSystemService`.
-- The obsolete duplicate `desktop/lib/services/filesystem_service.dart` has been removed after tracing its remaining consumer.
-- No backend API contract was changed.
+- Backend `GET /api/v1/workspace/scan` returns entries under `files`; Desktop consumes that actual field.
+- Malformed scan/read payloads fail closed.
+- Workspace Explorer uses canonical `WorkspaceService` rather than the obsolete duplicate `FileSystemService`.
+- No backend Workspace API contract changed.
 
 Validation evidence:
 - Workspace Explorer focused tests — **2/2 passed**.
 - WorkspaceService focused tests — **3/3 passed**.
-- Full Desktop Flutter suite — **40/40 passed**.
-- `flutter analyze` — **passed** (`No issues found!`).
+- Full Desktop suite — **40/40 passed**.
+- `flutter analyze` — **passed**.
 - `git diff --check` — **passed**.
 
 ### Task API Provider Selection Boundary Hardening
 
 Implemented and validated:
-- `POST /api/v1/task` rejects non-list `provider_names` as `invalid_request`.
-- Empty `provider_names` lists are rejected.
-- Provider names must be non-empty strings; malformed values are rejected before entering `TaskRunner`.
-- Valid provider-name lists are forwarded unchanged to the existing `TaskRunner.run()` path.
+- `POST /api/v1/task` rejects malformed `provider_names` before entering `TaskRunner`.
+- Valid provider-name lists are forwarded unchanged.
 - No new lifecycle state or execution protocol was introduced.
-
-Implementation/test commits:
-- `152ccb6f7f5017dd27958f0a33b1ca704bd5b72d`
-- `6da0e43560f6db6045b406226f7fd4539e831db9`
 
 Validation evidence:
 - Focused backend tests — **11/11 passed**.
-- Full backend suite — **142/142 passed**.
-
-### Slice 10.1 — Task History → Execution Detail Integration
-
-Implemented and validated:
-- Task History preserves the exact `request_id`.
-- Historical task detail is loaded through the existing `GET /api/v1/task/{request_id}` contract.
-- Historical task details open in the existing Task Execution Viewer.
-- Existing statuses remain unchanged: `completed`, `failed`, `cancelled`, `queued`, and `running`.
-- Failed detail lookup does not invoke the successful selection callback or claim false detail state.
-
-Validation evidence:
-- Dedicated widget tests: **2/2 passed**.
-- `flutter analyze`: **passed**.
-- Full Desktop test suite: **17/17 passed**.
-- `git diff --check`: **passed**.
-
-### Slice 10.2 — First-Class Desktop Task History Navigation
-
-Implemented and validated:
-- Desktop shell exposes a first-class Task History entry point before an execution is selected.
-- Existing `TaskHistoryViewer` route returns the exact historical task detail.
-- Historical detail uses the existing `GET /api/v1/task/{request_id}` contract.
-- Historical detail opens in the existing `TaskExecutionViewer`.
-- Failed detail lookup remains fail-closed.
-
-Validation evidence:
-- `flutter analyze`: **passed**.
-- Focused Task History widget tests: **3/3 passed**.
-- Full Desktop Flutter test suite: **18/18 passed**.
-- `git diff --check`: **passed**.
-
-### Navigation Integration Validation
-
-Validated chain:
-
-`History button → TaskHistoryViewer → GET /api/v1/task/{request_id} → exact historical detail → TaskExecutionViewer`
-
-Validation evidence:
-- Shell navigation tests — **3/3 passed**.
-- Task History focused tests — **3/3 passed**.
-- `flutter analyze` — **passed**.
-- `git diff --check` — **passed**.
-
-### Detail Failure-Semantics Hardening
-
-Implemented and validated:
-- `TaskService.getTaskStatus()` returns `null` for application-level `success: false` detail responses.
-- Missing/mismatched detail identity is rejected.
-- HTTP/network/malformed-response failures remain fail-closed.
-- No backend or Task API contract was changed.
-
-Validation evidence:
-- Task History focused tests — **5/5 passed**.
-- Shell navigation focused tests — **3/3 passed**.
-- `flutter analyze` — **passed**.
-- `git diff --check` — **passed**.
-
-### Task Execution Viewer Coverage
-
-Validation evidence:
-- Dedicated Task Execution Viewer tests — **3/3 passed**.
-- Full Desktop suite at that stage — **28/28 passed**.
-- `flutter analyze` — **passed**.
-- `git diff --check` — **passed**.
-
-### Task History Viewer Contract Coverage
-
-Validation evidence:
-- Dedicated Task History Viewer tests — **12/12 passed**.
-- Full Desktop suite at that stage — **35/35 passed**.
-- `flutter analyze` — **passed**.
-- `git diff --check` — **passed**.
+- Full backend suite at validation time — **142/142 passed**.
 
 ### Phase 10 Guardrails
 - Reuse existing Task API and request identity contracts.
@@ -299,4 +282,4 @@ Validation evidence:
 - Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating bridge state.
 
 ### Current Next Action
-Repository inspection for the next evidence-backed Phase 10 requirement. Do not invent a Slice 10.3 from assumptions; inspect the current Desktop/backend contracts and tests before selecting the next concrete gap.
+Continue evidence-backed Phase 10 repository inspection. The latest concrete Desktop selection/lifecycle race and Action execution validation boundary are implemented, regression-covered, and validated. Select the next requirement from actual repository code/contracts/tests; do not invent a Slice 10.3 from assumptions.
