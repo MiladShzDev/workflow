@@ -38,7 +38,7 @@ Implementation:
 
 Validation status:
 - Local execution evidence is not available in the current session.
-- CI evidence for the resulting head is pending through the connected GitHub integration.
+- CI evidence for the resulting head was attempted and recorded below; the job failed before any executable workflow step was exposed.
 - Therefore this cleanup is **not claimed as validated yet**.
 
 ### Latest Contract Hardening — Task Queue Accepted-State Boundary
@@ -57,6 +57,36 @@ Regression:
 Validation status:
 - GitHub workflow lookup for `a765a24cba4fc9024297cce21ab0de48923a578e` returned no associated workflow run through the connected integration.
 - Therefore this latest change was not claimed as CI-validated.
+
+### Latest Exact-Head CI Evidence — Pre-Step / No-Log Failure
+
+**Status: BLOCKED — not a source-code failure diagnosis.**
+
+Exact implementation/documentation head that was validated:
+- `75902e23baf94896bc492a915e3630b712ef8cca`
+
+Backend CI:
+- run `35033487144` / #747
+- job `104598674668` (`backend (3.12)`) — `failure`
+- exposed steps: `[]`
+- logs: unavailable (`logs_url: null`)
+
+Desktop CI:
+- run `35033487202` / #66
+- job `104598697604` (`desktop`) — `failure`
+- exposed steps: `[]`
+- logs: unavailable (`logs_url: null`)
+
+Both failed jobs were individually retried before this evidence was recorded; the retries again completed with `failure` and no exposed steps/logs.
+
+Interpretation:
+- The connector exposes no evidence that Checkout, dependency installation, compile, unit tests, Flutter analyze, or application code execution was reached.
+- Consequently these results do not identify a code/test defect and do not justify speculative source changes.
+
+Evidence record:
+- `docs/history/PHASE10_CURRENT_HEAD_CI_BLOCKED_2026-09-15.md`
+
+The evidence record itself and subsequent documentation synchronization are documentation-only commits; they must receive fresh exact-head CI evidence before Phase 10 can close.
 
 ### Latest Validated Batch — Provider API Queue-Saturation Failure Lifecycle
 
@@ -164,4 +194,4 @@ CI evidence:
 
 ### Current Next Action
 
-Validate the current Phase 10 head through executable Backend/Desktop CI. If CI exposes a real code/test failure, inspect and fix that concrete failure. If CI passes, synchronize final validation evidence and close Phase 10 without introducing an artificial slice.
+The current branch head is now documentation-synchronized after recording the exact-head CI evidence. Fresh CI should be checked for the new documentation head. If CI exposes a real code/test failure, inspect the concrete step/log before changing source. If both workflows execute and pass, synchronize final validation evidence and close Phase 10 without introducing an artificial slice. If CI again fails before steps with no logs, do not modify application code speculatively; preserve the evidence and investigate CI/job infrastructure separately.
