@@ -84,6 +84,21 @@ class ResponseRaceManager(RequestStateManager):
         return super().set_response(request_id, response)
 
 
+class CancellationSchedulingEngine(ControlledEngine):
+
+    def __init__(self):
+        super().__init__()
+        self.pending_cancellation = None
+
+    def cancel(self, request_id):
+        self.cancel_calls.append(request_id)
+        self.pending_cancellation = self._cancel_impl()
+        return self.pending_cancellation
+
+    async def _cancel_impl(self):
+        return True
+
+
 class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     def _create(self, manager, request_id):
@@ -313,6 +328,26 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(state["response"]["status"], "failed")
         self.assertFalse(worker.is_running(request_id))
+
+    async def test_engine_cancellation_task_creation_failure_closes_coroutine(self):
+        manager = RequestStateManager()
+        engine = CancellationSchedulingEngine()
+        worker = RequestWorker(engine)
+        request_id = "worker-engine-cancel-create-task-failure"
+        self._create(manager, request_id)
+        self.assertTrue(manager.update_status(request_id, "queued"))
+
+        with patch(
+            "agent.execution.request_worker.asyncio.create_task",
+            side_effect=RuntimeError("event loop unavailable"),
+        ):
+            self.assertTrue(worker.cancel(request_id, manager))
+
+        self.assertEqual(manager.get(request_id)["status"], "cancelled")
+        self.assertEqual(engine.cancel_calls, [request_id])
+        self.assertIsNotNone(engine.pending_cancellation)
+        self.assertIsNone(engine.pending_cancellation.cr_frame)
+        self.assertFalse(worker._engine_cancellations)
 
     def test_invalid_pending_limit_is_rejected(self):
         with self.assertRaises(ValueError):
