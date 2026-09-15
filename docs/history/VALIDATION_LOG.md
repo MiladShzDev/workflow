@@ -2,6 +2,85 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 10 — ActionExecutor Validation Failure Boundary — Final Validation
+
+Validation target:
+
+fail-closed کردن مرز `ActionExecutor.execute()` در برابر exception داخل `ActionValidator.validate()`، تا خطای داخلی validation از execution boundary خارج نشود.
+
+Implementation commit:
+- `9744f21190f73abadc80d39117839f79c2002edf` — catch validation exceptions and return a failed `ActionResult`.
+
+Test implementation commit:
+- `0b9c07162ffba1a3b14c5cc1c71d1d99346f4aab` — add regression coverage for an exploding action registry during validation.
+
+Validated behavior:
+- Exceptions raised by action validation are converted to `success: false`.
+- Validation failures do not escape `ActionExecutor.execute()` as uncaught exceptions.
+- Existing action-execution and result-contract behavior remains unchanged.
+- No Task API, Provider API, lifecycle state, or execution protocol changed.
+
+Backend validation performed locally:
+- `python -m unittest tests/test_action_executor_failure.py tests/test_action_executor_contract.py tests/test_action_protocol.py tests/test_action_planner_contract.py` — **22/22 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **303/303 tests passed**
+- `python -m compileall -q agent api core main.py` — **passed**
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
+## Phase 10 — AIWebViewManager Lifecycle Generation Hardening — Final Validation
+
+Validation target:
+
+تثبیت lifecycle `AIWebViewManager` در برابر continuationهای async قدیمی پس از `disconnect()`/`dispose()` و جلوگیری از re-register شدن provider در lifecycle منقضی‌شده.
+
+Implementation commit:
+- `dc07b81b67b33a677786831d9e9f9d0dfe55cad7` — add lifecycle generations, disposed-state guards, stale controller cleanup, and async registration checks.
+
+Test implementation commit:
+- `1d8d7bd53e1956e0a8122880f95c00622d1e7b22` — add disposed-manager and idempotent-dispose regression coverage.
+
+Validated behavior:
+- Disposed managers ignore later provider creation.
+- Disposal is idempotent and removes provider bridge state.
+- Provider/controller registration is guarded by lifecycle generation and disposed state.
+- Stale async controller-registration continuations cannot restore an invalid provider lifecycle.
+- No backend API, provider protocol, request lifecycle state, or Workspace contract changed.
+
+Desktop validation performed locally:
+- `flutter test test/webviews/ai_webview_manager_test.dart` — **4/4 tests passed**
+- `flutter test` — **139/139 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
+## Phase 10 — ProviderPanel / WorkspaceExplorer Desktop Lifecycle Hardening — Final Validation
+
+Validation target:
+
+مالکیت lifecycle `AIWebViewManager` در `ProviderPanel` و جلوگیری از اعمال پاسخ دیررس `WorkspaceService.readFile()` برای انتخاب قدیمی در `WorkspaceExplorer`.
+
+Implementation commits:
+- `dc33b1f6b659765d4de27099ac3b501404af913b` — dispose the owned `AIWebViewManager` from `ProviderPanel`.
+- `7901bb9e2d04bf31f52486e92fcbd775affa4c13` — add file-open selection generation protection in `WorkspaceExplorer`.
+- `96a571c2a96dbad5dbd1c1d6150653343297d259` — finalize stale-selection regression coverage.
+- `196d8b3f03ea7d23b36b77f9666dbfa66778f74e` — stabilize widget timing with `pumpAndSettle()` and explicit file assertions.
+
+Validated behavior:
+- `ProviderPanel` disposes its owned `AIWebViewManager`.
+- `WorkspaceExplorer` ignores stale file-open responses after a newer selection.
+- Existing workspace scan generation protection remains intact.
+- No backend API or Workspace protocol contract changed.
+
+Desktop validation performed locally:
+- `flutter test test/screens/workspace_explorer_test.dart` — **4/4 tests passed**
+- `flutter test` — **137/137 tests passed**
+- `flutter analyze` — **passed** (`No issues found!`)
+- `git diff --check` — **passed** (no output)
+
+Status: **PASS**
+
 ## Phase 10 — RequestStore Atomic Persistence & Directory Durability Hardening — Final Validation
 
 Validation target:
@@ -12,7 +91,7 @@ Implementation commit:
 - `c7e2cddd738478b72073b20a6fbbea5fc648afab` — harden RequestStore persistence with unique temporary files, file `fsync`, atomic replacement, temporary-file cleanup, and directory `fsync` after replacement.
 
 Test implementation commit:
-- `9b7312a5ca0a53daeee41f94bcf900296bacffb9` — add regression coverage for file/directory sync and persisted request state.
+- `9b7312a5ca0a53daeee41f94bcf900296bacff9` — add regression coverage for file/directory sync and persisted request state.
 
 Previous RequestStore cleanup implementation:
 - `0eb257b929dd1e52091e22a2ea09ced9f464a8fb`
