@@ -212,6 +212,64 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         self.assertNotIn("request-1", manager.listeners)
 
+    def test_global_listener_must_not_be_none(self):
+        manager = EventManager()
+
+        with self.assertRaises(ValueError):
+            manager.subscribe_global(None)
+
+        with self.assertRaises(ValueError):
+            manager.unsubscribe_global(None)
+
+    def test_unsubscribe_global_removes_only_the_requested_listener(self):
+        async def scenario():
+            manager = EventManager()
+            calls = []
+
+            class FirstListener:
+                async def handle(self, event):
+                    calls.append("first")
+
+            class SecondListener:
+                async def handle(self, event):
+                    calls.append("second")
+
+            first = FirstListener()
+            second = SecondListener()
+            manager.subscribe_global(first)
+            manager.subscribe_global(second)
+
+            manager.unsubscribe_global(first)
+
+            self.assertEqual(manager.global_listeners, [second])
+
+            await manager.publish(
+                {
+                    "type": "response",
+                    "request_id": "request-1",
+                    "provider": "chatgpt_web",
+                }
+            )
+
+            self.assertEqual(calls, ["second"])
+
+        asyncio.run(scenario())
+
+    def test_unsubscribe_global_is_idempotent_for_unknown_listener(self):
+        manager = EventManager()
+
+        class Listener:
+            async def handle(self, event):
+                pass
+
+        registered = Listener()
+        unknown = Listener()
+        manager.subscribe_global(registered)
+
+        manager.unsubscribe_global(unknown)
+
+        self.assertEqual(manager.global_listeners, [registered])
+
 
 if __name__ == "__main__":
     unittest.main()
