@@ -153,7 +153,6 @@ class EventsApiInputContractTests(unittest.TestCase):
             event = {
                 "type": "response",
                 "request_id": "request-1",
-                "provider": "chatgpt_web",
             }
 
             await manager.publish(event)
@@ -194,7 +193,6 @@ class EventsApiInputContractTests(unittest.TestCase):
             event = {
                 "type": "response",
                 "request_id": "request-1",
-                "provider": "chatgpt_web",
             }
             await manager.publish(event)
 
@@ -247,7 +245,6 @@ class EventsApiInputContractTests(unittest.TestCase):
                 {
                     "type": "response",
                     "request_id": "request-1",
-                    "provider": "chatgpt_web",
                 }
             )
 
@@ -270,30 +267,28 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         self.assertEqual(manager.global_listeners, [registered])
 
-    def test_publish_rejects_non_map_event(self):
+    def test_publish_requires_event_dict(self):
         async def scenario():
             manager = EventManager()
 
-            for event in (None, [], "event", 123):
+            for event in (None, "event", [], 123):
                 with self.subTest(event=event):
                     with self.assertRaises(ValueError):
                         await manager.publish(event)
 
         asyncio.run(scenario())
 
-    def test_publish_rejects_malformed_event_identifiers(self):
+    def test_publish_requires_type_and_request_id(self):
         async def scenario():
             manager = EventManager()
-            base = {
-                "type": "response",
-                "request_id": "request-1",
-                "provider": "chatgpt_web",
-            }
 
             invalid_events = (
-                {**base, "type": ""},
-                {**base, "request_id": "   "},
-                {**base, "provider": 123},
+                {"request_id": "request-1"},
+                {"type": "response"},
+                {"type": "", "request_id": "request-1"},
+                {"type": "response", "request_id": "   "},
+                {"type": 123, "request_id": "request-1"},
+                {"type": "response", "request_id": 123},
             )
 
             for event in invalid_events:
@@ -303,30 +298,47 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
-    def test_publish_delivers_valid_event_to_global_and_request_listeners(self):
+    def test_publish_accepts_optional_provider_string_or_none(self):
         async def scenario():
             manager = EventManager()
-            calls = []
 
-            class Listener:
-                async def handle(self, event):
-                    calls.append(event)
+            await manager.publish(
+                {
+                    "type": "response",
+                    "request_id": "request-1",
+                }
+            )
+            await manager.publish(
+                {
+                    "type": "execution_result_ready",
+                    "request_id": "request-2",
+                    "provider": None,
+                }
+            )
+            await manager.publish(
+                {
+                    "type": "response",
+                    "request_id": "request-3",
+                    "provider": "chatgpt_web",
+                }
+            )
 
-            listener = Listener()
-            queue = manager.subscribe("request-1")
-            manager.subscribe_global(listener)
+        asyncio.run(scenario())
 
-            event = {
-                "type": "response",
-                "request_id": "request-1",
-                "provider": "chatgpt_web",
-                "data": {"status": "completed"},
-            }
+    def test_publish_rejects_invalid_optional_provider(self):
+        async def scenario():
+            manager = EventManager()
 
-            await manager.publish(event)
-
-            self.assertEqual(calls, [event])
-            self.assertEqual(await queue.get(), event)
+            for provider in ("", "   ", 123, [], {}):
+                with self.subTest(provider=provider):
+                    with self.assertRaises(ValueError):
+                        await manager.publish(
+                            {
+                                "type": "response",
+                                "request_id": "request-1",
+                                "provider": provider,
+                            }
+                        )
 
         asyncio.run(scenario())
 
