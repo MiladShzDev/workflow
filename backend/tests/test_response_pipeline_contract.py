@@ -29,19 +29,15 @@ class ResponsePipelineContractTests(unittest.TestCase):
         pipeline.action_mapper.map = Mock(return_value=[mapped_action])
 
         original_normalize_many = ActionProtocol.normalize_many
-        ActionProtocol.normalize_many = Mock(
-            wraps=original_normalize_many
-        )
+        normalize_many_mock = Mock(wraps=original_normalize_many)
+        ActionProtocol.normalize_many = normalize_many_mock
         try:
             result = pipeline.process("map this request")
         finally:
             ActionProtocol.normalize_many = original_normalize_many
 
         self.assertEqual(result["actions"], [mapped_action])
-        self.assertEqual(
-            ActionProtocol.normalize_many.call_count,
-            0,
-        )
+        self.assertEqual(normalize_many_mock.call_count, 0)
 
     def test_explicit_actions_still_cross_normalization_boundary(self):
         pipeline = ResponsePipeline()
