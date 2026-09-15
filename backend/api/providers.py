@@ -2,7 +2,7 @@ import uuid
 
 import httpx
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from agent.providers.core.webview_controller import WebViewController
 from core.agent_container import container
@@ -25,6 +25,13 @@ class ControllerRequest(BaseModel):
 
 class PromptRequest(BaseModel):
     prompt: str
+
+    @field_validator("prompt")
+    @classmethod
+    def validate_prompt(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("prompt must be a non-empty string")
+        return value
 
 
 async def flutter_bridge_sender(
