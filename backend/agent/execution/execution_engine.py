@@ -1,4 +1,4 @@
-from dataclasses import asdict, is_dataclass
+from dataclasses import fields, is_dataclass
 
 from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
@@ -171,7 +171,6 @@ class ExecutionEngine:
         semantic_intent = self.semantic_analyzer.analyze(task)
         structured_intent = self.intent_converter.convert(semantic_intent)
         actions = self.action_mapper.map(structured_intent)
-        actions = ActionProtocol.normalize_many(actions)
         return actions, structured_intent
 
     @staticmethod
@@ -273,15 +272,19 @@ class ExecutionEngine:
         await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
         return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
 
-    def _json_safe(self, value):
+    @staticmethod
+    def _json_safe(value):
         if value is None:
             return None
         if is_dataclass(value):
-            return self._json_safe(asdict(value))
+            return {
+                field.name: ExecutionEngine._json_safe(getattr(value, field.name))
+                for field in fields(value)
+            }
         if isinstance(value, dict):
-            return {str(key): self._json_safe(item) for key, item in value.items()}
+            return {str(key): ExecutionEngine._json_safe(item) for key, item in value.items()}
         if isinstance(value, (list, tuple)):
-            return [self._json_safe(item) for item in value]
+            return [ExecutionEngine._json_safe(item) for item in value]
         if isinstance(value, set):
-            return [self._json_safe(item) for item in value]
+            return [ExecutionEngine._json_safe(item) for item in value]
         return value

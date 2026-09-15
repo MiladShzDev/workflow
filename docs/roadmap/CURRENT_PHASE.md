@@ -23,6 +23,70 @@ Connect historical tasks selected from Desktop Task History to the existing Task
 - RequestState terminal-response fail-closed semantics.
 - RequestWorker cancellation, timeout/exception response-race, submission-failure, and engine-cancellation scheduling hardening.
 - Desktop Flutter CI infrastructure.
+- ResponsePipeline hot-path consolidation, including removal of obsolete private normalization/freezing helpers after call-site/contract inspection.
+
+### Latest Repository Hardening — ResponsePipeline Dead-Path Cleanup
+
+**Status: Implementation complete; validation evidence pending.**
+
+Concrete gap observed during current repository inspection:
+- `ResponsePipeline` retained private `_normalize_actions`, `_freeze_parameters`, and `_freeze_value` helpers that had no runtime call path after mapped actions became canonicalized at the `ActionMapper` boundary and explicit actions continued to normalize through `ActionProtocol.normalize_many()`.
+- Retaining those obsolete helpers increased maintenance surface and preserved a second, unused freezing implementation beside the canonical `ActionProtocol._freeze()` path.
+
+Implementation:
+- `9d1306bb5719d8460fa7a1573c06179bf79b1a0a` — remove the obsolete private helper block without changing the active processing or normalization branches.
+
+Validation status:
+- Local execution evidence is not available in the current session.
+- CI evidence for the resulting head was attempted and recorded below; the job failed before any executable workflow step was exposed.
+- Therefore this cleanup is **not claimed as validated yet**.
+
+### Latest Contract Hardening — Task Queue Accepted-State Boundary
+
+**Status: Implementation complete; local/CI validation evidence pending for the latest commits.**
+
+Concrete gap observed during Desktop Task API contract inspection:
+- `TaskService.queueTask()` previously accepted any canonical lifecycle status on an application-level successful queue response. The backend queue endpoint is expected to return `status: "queued"` for a successful submission. Accepting `running`, `completed`, or another lifecycle state at this boundary could incorrectly enter the polling lifecycle from a malformed or semantically inconsistent submission response.
+
+Implementation:
+- `ec44c7b092bdc5ae6e5a7bd3b648e341658859ee` — require the accepted Task queue response to contain a non-empty request id and exactly `status: "queued"`.
+
+Regression:
+- `a765a24cba4fc9024297cce21ab0de48923a578e` — add regression coverage rejecting accepted queue responses with non-queued lifecycle and non-string statuses while preserving canonical queued behavior.
+
+Validation status:
+- GitHub workflow lookup for `a765a24cba4fc9024297cce21ab0de48923a578e` returned no associated workflow run through the connected integration.
+- Therefore this latest change was not claimed as CI-validated.
+
+### Latest Exact-Head CI Evidence — Pre-Step / No-Log Failure
+
+**Status: BLOCKED — not a source-code failure diagnosis.**
+
+Exact implementation/documentation head that was validated:
+- `75902e23baf94896bc492a915e3630b712ef8cca`
+
+Backend CI:
+- run `35033487144` / #747
+- job `104598674668` (`backend (3.12)`) — `failure`
+- exposed steps: `[]`
+- logs: unavailable (`logs_url: null`)
+
+Desktop CI:
+- run `35033487202` / #66
+- job `104598697604` (`desktop`) — `failure`
+- exposed steps: `[]`
+- logs: unavailable (`logs_url: null`)
+
+Both failed jobs were individually retried before this evidence was recorded; the retries again completed with `failure` and no exposed steps/logs.
+
+Interpretation:
+- The connector exposes no evidence that Checkout, dependency installation, compile, unit tests, Flutter analyze, or application code execution was reached.
+- Consequently these results do not identify a code/test defect and do not justify speculative source changes.
+
+Evidence record:
+- `docs/history/PHASE10_CURRENT_HEAD_CI_BLOCKED_2026-09-15.md`
+
+The evidence record itself and subsequent documentation synchronization are documentation-only commits; they must receive fresh exact-head CI evidence before Phase 10 can close.
 
 ### Latest Validated Batch — Provider API Queue-Saturation Failure Lifecycle
 
@@ -37,14 +101,14 @@ Implementation/test commits:
 - `f37d7ad47daf904e0bf15e2adbfa1f13fbac0841` — finalized regression coverage.
 
 Validation evidence:
-- `python -m unittest tests/test_api_provider_queue_saturation.py tests/test_api_provider_prompt_input_contract.py tests/test_request_worker.py tests/test_request_state_response_contract.py` — **34/34 passed**.
-- `python -m unittest discover -s tests -p 'test_*.py'` — **310/310 passed**.
+- focused lifecycle/provider/request-state tests — **34/34 passed**.
+- full Backend suite — **310/310 passed**.
 - `python -m compileall -q agent api core main.py` — **passed**.
 - `git diff --check` — **passed**.
 
 CI:
-- No workflow run/status evidence is currently available through the connected GitHub integration for `f37d7ad47daf904e0bf15e2adbfa1f13fbac0841`.
-- Therefore this batch is not claimed as CI-validated.
+- No workflow run/status evidence was available through the connected GitHub integration for the exact test commit.
+- Therefore this batch was not claimed as CI-validated.
 
 Validation record:
 - `docs/history/PHASE10_PROVIDER_API_QUEUE_SATURATION_2026-09-15.md`
@@ -117,6 +181,7 @@ CI evidence:
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - Task API provider selection input must be validated at the API boundary before entering TaskRunner.
 - Desktop task submission must not enter polling when the Task API returns an application-level rejection.
+- Accepted Desktop Task queue responses must use the canonical `queued` lifecycle state before polling begins.
 - Provider/WebView bridge registration ownership belongs to `AIWebViewManager`, not `AIWebView`.
 - Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating bridge state.
 - ProviderService polling must treat `completed`, `failed`, and `cancelled` as terminal and must not poll indefinitely.
@@ -129,8 +194,4 @@ CI evidence:
 
 ### Current Next Action
 
-Perform the next evidence-backed Phase 10 repository inspection across the current Backend/Desktop contracts and tests. Select the next concrete requirement only from an observed gap. Follow:
-
-`Inspection → Contract Review → Implementation → Regression Tests → Full Validation → CI → Documentation`
-
-Do not invent a new slice from assumptions.
+The current branch head is now documentation-synchronized after recording the exact-head CI evidence. Fresh CI should be checked for the new documentation head. If CI exposes a real code/test failure, inspect the concrete step/log before changing source. If both workflows execute and pass, synchronize final validation evidence and close Phase 10 without introducing an artificial slice. If CI again fails before steps with no logs, do not modify application code speculatively; preserve the evidence and investigate CI/job infrastructure separately.

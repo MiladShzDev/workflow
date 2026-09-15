@@ -51,6 +51,43 @@ class ActionProtocolTests(unittest.TestCase):
         )
         self.assertEqual(len(actions), 1)
 
+    def test_normalize_many_preserves_first_occurrence_order(self):
+        actions = ActionProtocol.normalize_many(
+            [
+                {"action": "write", "path": "one.py"},
+                {"action": "create", "path": "two.py"},
+                {"action": "write_file", "path": "one.py"},
+                {"action": "read", "path": "three.py"},
+            ]
+        )
+
+        self.assertEqual(
+            [(action.name, action.parameters["path"]) for action in actions],
+            [
+                ("write_file", "one.py"),
+                ("create_file", "two.py"),
+                ("read_file", "three.py"),
+            ],
+        )
+
+    def test_normalize_many_ignores_invalid_entries_without_affecting_order(self):
+        actions = ActionProtocol.normalize_many(
+            [
+                {"action": "read", "path": "one.py"},
+                {"parameters": {"path": "invalid.py"}},
+                None,
+                {"action": "write", "path": "two.py"},
+            ]
+        )
+
+        self.assertEqual(
+            [(action.name, action.parameters["path"]) for action in actions],
+            [
+                ("read_file", "one.py"),
+                ("write_file", "two.py"),
+            ],
+        )
+
     def test_strict_normalization_rejects_malformed_action(self):
         with self.assertRaisesRegex(ValueError, "Invalid action at index 1"):
             ActionProtocol.normalize_many_strict(

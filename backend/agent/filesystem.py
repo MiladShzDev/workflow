@@ -118,35 +118,64 @@ class FileSystemManager:
         parent_fd, _ = self._open_parent_directory(path, create_missing=True)
         os.close(parent_fd)
 
+    def _open_scan_directory(self, workspace: Path, target: Path) -> int:
+        """Open the scan target without following symlinks after validation."""
+        flags = os.O_RDONLY
+        flags |= getattr(os, "O_DIRECTORY", 0)
+        flags |= getattr(os, "O_NOFOLLOW", 0)
+
+        relative = target.relative_to(workspace)
+        if not relative.parts:
+            return os.open(workspace, flags)
+
+        parent_fd, name = self._open_parent_directory(target)
+        try:
+            return os.open(name, flags, dir_fd=parent_fd)
+        finally:
+            os.close(parent_fd)
+
     def scan(self, relative_path: str = "."):
         workspace = self._workspace_root()
         target = self._resolve_safe_path(relative_path)
 
-        if not target.exists():
+        try:
+            target_fd = self._open_scan_directory(workspace, target)
+        except FileNotFoundError:
             raise FileNotFoundError("Directory not found")
-        if not target.is_dir():
+        except NotADirectoryError:
             raise NotADirectoryError("Path is not a directory")
+        except OSError as exc:
+            if exc.errno in {
+                getattr(os, "ELOOP", 40),
+                getattr(os, "ENOTDIR", 20),
+            }:
+                raise ValueError("Workspace path cannot contain symlinks") from exc
+            raise
 
-        entries = []
         ignored = {
             ".git", ".venv", "node_modules", ".dart_tool",
             "build", ".idea", ".DS_Store",
         }
 
-        for path in target.iterdir():
-            if path.name in ignored or path.is_symlink():
-                continue
-            relative = path.relative_to(workspace)
-            entries.append({
-                "name": path.name,
-                "path": str(relative),
-                "type": "directory" if path.is_dir() else "file",
-            })
+        try:
+            entries = []
+            for entry in os.scandir(target_fd):
+                if entry.name in ignored or entry.is_symlink():
+                    continue
 
-        return sorted(
-            entries,
-            key=lambda item: (item["type"] != "directory", item["path"].lower()),
-        )
+                relative = target.relative_to(workspace) / entry.name
+                entries.append({
+                    "name": entry.name,
+                    "path": str(relative),
+                    "type": "directory" if entry.is_dir(follow_symlinks=False) else "file",
+                })
+
+            return sorted(
+                entries,
+                key=lambda item: (item["type"] != "directory", item["path"].lower()),
+            )
+        finally:
+            os.close(target_fd)
 
     def search(self, query: str, relative_path: str = ".", search_content: bool = True) -> list[dict]:
         workspace = self._workspace_root()

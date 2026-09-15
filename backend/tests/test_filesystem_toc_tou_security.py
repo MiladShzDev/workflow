@@ -63,6 +63,50 @@ class FileSystemTocTouSecurityTests(unittest.TestCase):
 
             self.assertFalse((outside / "new-dir").exists())
 
+    def test_scan_uses_descriptor_relative_no_follow_traversal(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            outside = Path(temp_dir) / "outside"
+            root.mkdir()
+            outside.mkdir()
+            (root / "safe.txt").write_text("safe", encoding="utf-8")
+            (root / "link").symlink_to(outside, target_is_directory=True)
+            filesystem = self._filesystem(root)
+
+            result = filesystem.scan()
+
+            self.assertEqual(
+                result,
+                [{
+                    "name": "safe.txt",
+                    "path": "safe.txt",
+                    "type": "file",
+                }],
+            )
+
+    def test_scan_nested_directory_does_not_follow_final_symlink(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            nested = root / "nested"
+            outside = Path(temp_dir) / "outside"
+            root.mkdir()
+            nested.mkdir()
+            outside.mkdir()
+            (nested / "safe.txt").write_text("safe", encoding="utf-8")
+            (nested / "link").symlink_to(outside, target_is_directory=True)
+            filesystem = self._filesystem(root)
+
+            result = filesystem.scan("nested")
+
+            self.assertEqual(
+                result,
+                [{
+                    "name": "safe.txt",
+                    "path": "nested/safe.txt",
+                    "type": "file",
+                }],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

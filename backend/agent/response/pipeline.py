@@ -28,6 +28,7 @@ class ResponsePipeline:
 
         if explicit_actions:
             actions = explicit_actions
+            actions_are_normalized = False
 
             semantic_intent = self.semantic_analyzer.analyze(
                 structured_response.explanation
@@ -48,15 +49,22 @@ class ResponsePipeline:
             actions = self.action_mapper.map(
                 structured_intent
             )
+            actions_are_normalized = True
 
             if not actions:
                 actions = self._extract_command_actions(
                     structured_response
                 )
+                actions_are_normalized = True
+
+        if not actions_are_normalized:
+            actions = ActionProtocol.normalize_many(
+                actions
+            )
 
         return {
             "response": structured_response,
-            "actions": self._normalize_actions(actions),
+            "actions": actions,
             "intent": structured_intent,
         }
 
@@ -116,58 +124,3 @@ class ResponsePipeline:
             if isinstance(command, str)
             and command.strip()
         ]
-
-
-    def _normalize_actions(
-            self,
-            actions,
-    ) -> list[ActionRequest]:
-
-        return ActionProtocol.normalize_many(
-            actions
-        )
-
-
-    def _freeze_parameters(
-        self,
-        parameters,
-    ):
-
-        return tuple(
-            sorted(
-                (
-                    str(key),
-                    self._freeze_value(value),
-                )
-                for key, value in parameters.items()
-            )
-        )
-
-    def _freeze_value(
-        self,
-        value,
-    ):
-
-        if isinstance(value, dict):
-            return self._freeze_parameters(
-                value
-            )
-
-        if isinstance(
-            value,
-            (list, tuple),
-        ):
-            return tuple(
-                self._freeze_value(item)
-                for item in value
-            )
-
-        if isinstance(value, set):
-            return tuple(
-                sorted(
-                    self._freeze_value(item)
-                    for item in value
-                )
-            )
-
-        return value

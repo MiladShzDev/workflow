@@ -76,13 +76,28 @@ class ActionProtocol:
         if not isinstance(values, list):
             return []
 
+        # Normalize and deduplicate in one pass.  The previous two-pass
+        # implementation first allocated every normalized action and then
+        # traversed that list again for deduplication.
         result = []
+        seen = set()
+
         for value in values:
             action = cls.normalize(value)
-            if action is not None:
-                result.append(action)
+            if action is None:
+                continue
 
-        return cls.deduplicate(result)
+            key = (
+                action.name,
+                cls._freeze(action.parameters),
+            )
+            if key in seen:
+                continue
+
+            seen.add(key)
+            result.append(action)
+
+        return result
 
     @classmethod
     def normalize_many_strict(

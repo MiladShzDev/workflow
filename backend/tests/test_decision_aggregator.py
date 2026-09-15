@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import dataclass
 
 from agent.core.decision_aggregator import DecisionAggregator
 
@@ -143,6 +144,24 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["support"], 2)
         self.assertEqual(result["selected_provider"], "a")
 
+    def test_execution_plan_serialization_preserves_nested_dataclass_shape(self):
+        @dataclass
+        class Nested:
+            value: str
+
+        @dataclass
+        class Payload:
+            nested: Nested
+            values: tuple[int, int]
+
+        key = self.aggregator._execution_plan_key(
+            "  same   answer ",
+            [Payload(nested=Nested("ok"), values=(1, 2))],
+        )
+        self.assertIn('"nested":{"value":"ok"}', key)
+        self.assertIn('"values":[1,2]', key)
+        self.assertIn('"result":"same answer"', key)
+
     def test_invalid_results_fail_closed(self):
         result = self.aggregator.aggregate({
             "request_id": "request-5",
@@ -255,6 +274,22 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertFalse(result["success"])
         self.assertEqual(result["reason"], "Duplicate provider result")
         self.assertEqual(result["actions"], [])
+
+    def test_malformed_entry_keeps_precedence_over_duplicate_provider(self):
+        request_id = "request-validation-precedence"
+        malformed = self._result(request_id, "a", True, "answer")
+        malformed["actions"] = None
+        result = self.aggregator.aggregate({
+            "request_id": request_id,
+            "results": [
+                self._result(request_id, "a", True, "answer"),
+                malformed,
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+        self.assertEqual(result["provider_count"], 2)
 
     def test_invalid_execution_object_fails_closed(self):
         result = self.aggregator.aggregate(None)

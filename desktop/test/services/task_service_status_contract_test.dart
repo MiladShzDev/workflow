@@ -160,4 +160,20 @@ void main() {
     expect(result, isNull);
     expect(client.requests, hasLength(1));
   });
+
+  test('queueTask rejects accepted response with non-queued lifecycle status', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': 'request-1',
+        'status': 'running',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask('running task');
+
+    expect(result, isNull);
+    expect(client.requests, hasLength(1));
+  });
 }

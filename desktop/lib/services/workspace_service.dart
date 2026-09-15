@@ -91,9 +91,29 @@ class WorkspaceService {
         return [];
       }
 
-      return (data['files'] as List)
-          .whereType<Map<String, dynamic>>()
-          .toList();
+      final rawFiles = data['files'] as List<dynamic>;
+      final files = <Map<String, dynamic>>[];
+
+      for (final entry in rawFiles) {
+        if (entry is! Map<String, dynamic>) {
+          return [];
+        }
+
+        final path = entry['path'];
+        final type = entry['type'];
+        if (path is! String ||
+            path.isEmpty ||
+            (type != 'file' && type != 'directory')) {
+          return [];
+        }
+
+        files.add(<String, dynamic>{
+          'path': path,
+          'type': type,
+        });
+      }
+
+      return files;
     } catch (_) {
       return [];
     }

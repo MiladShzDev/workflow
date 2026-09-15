@@ -54,92 +54,41 @@ class MultiProviderExecutor:
                 "reason": "No providers supplied",
             }
 
-        semaphore = asyncio.Semaphore(self.max_concurrency)
+        # The overwhelmingly common single-provider path bypasses both the
+        # semaphore and task/gather machinery. This keeps the hot path to one
+        # bridge await while preserving the exact provider result contract.
+        if len(unique_providers) == 1:
+            results = [
+                await self._execute_provider(
+                    unique_providers[0],
+                    prompt,
+                    request_id,
+                )
+            ]
+        else:
+            semaphore = asyncio.Semaphore(self.max_concurrency)
 
-        async def run_provider(provider: str) -> dict[str, Any]:
-            async with semaphore:
-                try:
-                    if self.provider_timeout is None:
-                        result = await self.bridge.execute(
-                            provider,
-                            prompt,
-                            request_id,
-                        )
-                    else:
-                        result = await asyncio.wait_for(
-                            self.bridge.execute(
-                                provider,
-                                prompt,
-                                request_id,
-                            ),
-                            timeout=self.provider_timeout,
-                        )
-                except asyncio.TimeoutError:
-                    return {
-                        "success": False,
-                        "provider": provider,
-                        "request_id": request_id,
-                        "reason": "Provider execution timed out",
-                        "result": "",
-                        "actions": [],
-                    }
-                except asyncio.CancelledError:
-                    raise
-                except Exception as exc:
-                    return {
-                        "success": False,
-                        "provider": provider,
-                        "request_id": request_id,
-                        "reason": str(exc),
-                        "result": "",
-                        "actions": [],
-                    }
+            async def run_provider(provider: str) -> dict[str, Any]:
+                async with semaphore:
+                    return await self._execute_provider(
+                        provider,
+                        prompt,
+                        request_id,
+                    )
 
-                if not self._is_valid_result(result):
-                    return {
-                        "success": False,
-                        "provider": provider,
-                        "request_id": request_id,
-                        "reason": "Invalid provider result",
-                        "result": "",
-                        "actions": [],
-                    }
+            tasks = [
+                asyncio.create_task(run_provider(provider))
+                for provider in unique_providers
+            ]
 
-                if result["provider"] != provider:
-                    return {
-                        "success": False,
-                        "provider": provider,
-                        "request_id": request_id,
-                        "reason": "Provider identity mismatch",
-                        "result": "",
-                        "actions": [],
-                    }
-
-                if result["request_id"] != request_id:
-                    return {
-                        "success": False,
-                        "provider": provider,
-                        "request_id": request_id,
-                        "reason": "Request identity mismatch",
-                        "result": "",
-                        "actions": [],
-                    }
-
-                return dict(result)
-
-        tasks = [
-            asyncio.create_task(run_provider(provider))
-            for provider in unique_providers
-        ]
-
-        try:
-            results = await asyncio.gather(*tasks)
-        except asyncio.CancelledError:
-            for task in tasks:
-                if not task.done():
-                    task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
-            raise
+            try:
+                results = await asyncio.gather(*tasks)
+            except asyncio.CancelledError:
+                for task in tasks:
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+                raise
 
         return {
             "success": any(
@@ -150,6 +99,81 @@ class MultiProviderExecutor:
             "providers": unique_providers,
             "results": results,
         }
+
+    async def _execute_provider(
+        self,
+        provider: str,
+        prompt: str,
+        request_id: str,
+    ) -> dict[str, Any]:
+        try:
+            if self.provider_timeout is None:
+                result = await self.bridge.execute(
+                    provider,
+                    prompt,
+                    request_id,
+                )
+            else:
+                result = await asyncio.wait_for(
+                    self.bridge.execute(
+                        provider,
+                        prompt,
+                        request_id,
+                    ),
+                    timeout=self.provider_timeout,
+                )
+        except asyncio.TimeoutError:
+            return {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": "Provider execution timed out",
+                "result": "",
+                "actions": [],
+            }
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            return {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": str(exc),
+                "result": "",
+                "actions": [],
+            }
+
+        if not self._is_valid_result(result):
+            return {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": "Invalid provider result",
+                "result": "",
+                "actions": [],
+            }
+
+        if result["provider"] != provider:
+            return {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": "Provider identity mismatch",
+                "result": "",
+                "actions": [],
+            }
+
+        if result["request_id"] != request_id:
+            return {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": "Request identity mismatch",
+                "result": "",
+                "actions": [],
+            }
+
+        return dict(result)
 
     @staticmethod
     def _invalid_input(request_id: Any, reason: str) -> dict[str, Any]:
