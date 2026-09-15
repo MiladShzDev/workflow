@@ -12,6 +12,7 @@ class EventManager:
         self,
         event: dict,
     ):
+        self._validate_event(event)
 
         for listener in list(
             self.global_listeners
@@ -132,6 +133,27 @@ class EventManager:
             del self.listeners[
                 request_id
             ]
+
+
+    @staticmethod
+    def _validate_event(
+        event: dict,
+    ):
+        if not isinstance(event, dict):
+            raise ValueError(
+                "event must be a map"
+            )
+
+        for key in (
+            "type",
+            "request_id",
+            "provider",
+        ):
+            value = event.get(key)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"event {key} must be a non-empty string"
+                )
 
 
     @staticmethod
