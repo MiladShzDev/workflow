@@ -29,7 +29,13 @@ class ActionExecutor:
         request: ActionRequest,
     ) -> ActionResult:
 
-        validation = self._validator.validate(request)
+        try:
+            validation = self._validator.validate(request)
+        except Exception:
+            return ActionResult(
+                success=False,
+                message="Action validation failed",
+            )
 
         if not validation.success:
             return validation
