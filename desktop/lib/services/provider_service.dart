@@ -80,6 +80,22 @@ class ProviderService {
     String provider,
     String prompt,
   ) async {
+    if (provider.trim().isEmpty) {
+      throw ArgumentError.value(
+        provider,
+        'provider',
+        'must not be blank',
+      );
+    }
+
+    if (prompt.trim().isEmpty) {
+      throw ArgumentError.value(
+        prompt,
+        'prompt',
+        'must not be blank',
+      );
+    }
+
     final response = await _client
         .post(
           Uri.parse('$baseUrl/api/v1/providers/$provider/send'),
