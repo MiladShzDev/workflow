@@ -275,6 +275,22 @@ class DecisionAggregatorTests(unittest.TestCase):
         self.assertEqual(result["reason"], "Duplicate provider result")
         self.assertEqual(result["actions"], [])
 
+    def test_malformed_entry_keeps_precedence_over_duplicate_provider(self):
+        request_id = "request-validation-precedence"
+        malformed = self._result(request_id, "a", True, "answer")
+        malformed["actions"] = None
+        result = self.aggregator.aggregate({
+            "request_id": request_id,
+            "results": [
+                self._result(request_id, "a", True, "answer"),
+                malformed,
+            ],
+        })
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "Invalid provider result entry")
+        self.assertEqual(result["provider_count"], 2)
+
     def test_invalid_execution_object_fails_closed(self):
         result = self.aggregator.aggregate(None)
 
