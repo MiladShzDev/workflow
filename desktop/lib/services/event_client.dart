@@ -20,6 +20,8 @@ class EventClient {
   }
 
   static Future<void> send(Map<String, dynamic> event) async {
+    _validateEvent(event);
+
     final response = await _httpClient
         .post(
           endpoint,
@@ -35,6 +37,34 @@ class EventClient {
     final decoded = jsonDecode(response.body);
     if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
       throw StateError('event_publish_failed');
+    }
+  }
+
+  static void _validateEvent(Map<String, dynamic> event) {
+    const identifiers = <String>[
+      'type',
+      'request_id',
+      'provider',
+    ];
+
+    for (final key in identifiers) {
+      final value = event[key];
+      if (value is! String || value.trim().isEmpty) {
+        throw ArgumentError.value(
+          value,
+          key,
+          'must be a non-empty string',
+        );
+      }
+    }
+
+    final data = event['data'];
+    if (data != null && data is! Map<String, dynamic>) {
+      throw ArgumentError.value(
+        data,
+        'data',
+        'must be a map when provided',
+      );
     }
   }
 }
