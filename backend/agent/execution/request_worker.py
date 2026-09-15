@@ -245,7 +245,12 @@ class RequestWorker:
         try:
             cancellation = cancel(request_id)
             if asyncio.iscoroutine(cancellation):
-                task = asyncio.create_task(cancellation)
+                try:
+                    task = asyncio.create_task(cancellation)
+                except Exception:
+                    cancellation.close()
+                    self._engine_cancellations.discard(request_id)
+                    return
                 task.add_done_callback(
                     lambda completed: self._finish_engine_cancellation(
                         request_id,
