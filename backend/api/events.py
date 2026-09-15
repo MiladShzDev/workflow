@@ -41,6 +41,10 @@ async def events_socket(
 ):
     await websocket.accept()
 
+    if not request_id.strip():
+        await websocket.close(code=1008)
+        return
+
     queue = event_manager.subscribe(
         request_id
     )
