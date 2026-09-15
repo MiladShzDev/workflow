@@ -48,6 +48,7 @@ class EventManager:
         self,
         request_id: str,
     ):
+        self._validate_request_id(request_id)
 
         queue = asyncio.Queue()
 
@@ -79,6 +80,7 @@ class EventManager:
         request_id: str,
         queue=None,
     ):
+        self._validate_request_id(request_id)
 
         if request_id not in self.listeners:
             return
@@ -109,5 +111,15 @@ class EventManager:
             del self.listeners[
                 request_id
             ]
+
+
+    @staticmethod
+    def _validate_request_id(
+        request_id: str,
+    ):
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError(
+                "request_id must be a non-empty string"
+            )
 
 event_manager = EventManager()
