@@ -18,6 +18,8 @@ class AIWebViewManager extends ChangeNotifier {
   final Map<String, bool> _registered = {};
   final Set<String> _createdProviders = {};
   final Set<String> _disconnectedProviders = {};
+  final Map<String, int> _lifecycleGenerations = {};
+  bool _disposed = false;
 
   bool exists(String provider) {
     return _createdProviders.contains(provider);
@@ -27,6 +29,9 @@ class AIWebViewManager extends ChangeNotifier {
     String provider,
     String url,
   ) {
+    if (_disposed) return;
+
+    _advanceGeneration(provider);
     _disconnectedProviders.remove(provider);
     _createdProviders.add(provider);
   }
@@ -68,10 +73,25 @@ class AIWebViewManager extends ChangeNotifier {
     );
   }
 
+  int _advanceGeneration(String provider) {
+    final next = (_lifecycleGenerations[provider] ?? 0) + 1;
+    _lifecycleGenerations[provider] = next;
+    return next;
+  }
+
+  bool _isCurrentGeneration(String provider, int generation) {
+    return !_disposed && _lifecycleGenerations[provider] == generation;
+  }
+
   Future<void> _handleControllerReady(
     String provider,
     WebViewController controller,
   ) async {
+    if (_disposed) return;
+
+    final generation = _lifecycleGenerations[provider] ?? 0;
+    if (_disconnectedProviders.contains(provider)) return;
+
     _createdProviders.add(provider);
     _controllers[provider] = controller;
 
@@ -80,7 +100,8 @@ class AIWebViewManager extends ChangeNotifier {
       controller,
     );
 
-    if (_disconnectedProviders.contains(provider)) {
+    if (!_isCurrentGeneration(provider, generation) ||
+        _disconnectedProviders.contains(provider)) {
       WebViewBridgeService.unregister(provider);
       _controllers.remove(provider);
       return;
@@ -90,18 +111,26 @@ class AIWebViewManager extends ChangeNotifier {
       provider,
     );
 
-    if (connected && !_disconnectedProviders.contains(provider)) {
-      await _registerProvider(provider);
-    } else if (_disconnectedProviders.contains(provider)) {
+    if (!_isCurrentGeneration(provider, generation) ||
+        _disconnectedProviders.contains(provider)) {
       WebViewBridgeService.unregister(provider);
-      _controllers.remove(provider);
+      if (_controllers[provider] == controller) {
+        _controllers.remove(provider);
+      }
+      return;
+    }
+
+    if (connected) {
+      await _registerProvider(provider, generation);
     }
   }
 
   Future<void> _registerProvider(
     String provider,
+    int generation,
   ) async {
-    if (_registered[provider] == true ||
+    if (!_isCurrentGeneration(provider, generation) ||
+        _registered[provider] == true ||
         _disconnectedProviders.contains(provider)) {
       return;
     }
@@ -110,7 +139,9 @@ class AIWebViewManager extends ChangeNotifier {
       provider,
     );
 
-    if (!success || _disconnectedProviders.contains(provider)) {
+    if (!_isCurrentGeneration(provider, generation) ||
+        !success ||
+        _disconnectedProviders.contains(provider)) {
       return;
     }
 
@@ -134,6 +165,8 @@ class AIWebViewManager extends ChangeNotifier {
     String provider,
     String prompt,
   ) async {
+    if (_disposed) return;
+
     final result = await ProviderService.sendPrompt(
       provider,
       prompt,
@@ -143,14 +176,17 @@ class AIWebViewManager extends ChangeNotifier {
   }
 
   Future<void> disconnect(String provider) async {
+    if (_disposed) return;
+
     final success = await ProviderService.disconnectProvider(
       provider,
     );
 
-    if (!success) {
+    if (!success || _disposed) {
       return;
     }
 
+    _advanceGeneration(provider);
     _disconnectedProviders.add(provider);
     _registered.remove(provider);
     _controllers.remove(provider);
@@ -161,6 +197,9 @@ class AIWebViewManager extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (_disposed) return;
+
+    _disposed = true;
     for (final provider in _controllers.keys) {
       WebViewBridgeService.unregister(provider);
     }
@@ -168,6 +207,7 @@ class AIWebViewManager extends ChangeNotifier {
     _registered.clear();
     _createdProviders.clear();
     _disconnectedProviders.clear();
+    _lifecycleGenerations.clear();
     super.dispose();
   }
 }
