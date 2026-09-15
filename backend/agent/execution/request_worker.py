@@ -106,7 +106,19 @@ class RequestWorker:
                 state = request_manager.get(request_id)
                 if state is not None and state.get("status") == "cancelled":
                     return {"success": False, "status": "cancelled", "reason": "Request cancelled"}
-                request_manager.set_response(request_id, result)
+                if not request_manager.set_response(request_id, result):
+                    state = request_manager.get(request_id)
+                    if state is not None and state.get("status") in request_manager.TERMINAL_STATUSES:
+                        return state.get("response") or {
+                            "success": False,
+                            "status": state.get("status", "failed"),
+                            "reason": "Request reached a terminal state before execution response was stored",
+                        }
+                    return {
+                        "success": False,
+                        "status": "failed",
+                        "reason": "Execution response could not be stored",
+                    }
                 return result
 
         except asyncio.TimeoutError:
