@@ -171,7 +171,6 @@ class ExecutionEngine:
         semantic_intent = self.semantic_analyzer.analyze(task)
         structured_intent = self.intent_converter.convert(semantic_intent)
         actions = self.action_mapper.map(structured_intent)
-        actions = ActionProtocol.normalize_many(actions)
         return actions, structured_intent
 
     @staticmethod
@@ -200,7 +199,7 @@ class ExecutionEngine:
                 await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
                 return {"project": project_id, "task": task, "provider": provider, "status": "completed", "route": route, "execution": execution, "context": context.get_context()}
 
-            execution = {"success": False, "provider": provider, "result": execution_result.get("result", ""), "actions": [], "metadata": execution_result.get("metadata", {}), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic)}
+            execution = {"success": False, "provider": provider, "result": execution_result.get("result", ""), "actions": [], "metadata": execution_result.get("metadata", {}), "raw": execution_result.get("raw", {}), "semantic": self._json_safe(semantic)}
             context.update_task(task_index, "failed", failure_message, execution, [])
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
             return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
