@@ -2,6 +2,7 @@ import unittest
 import asyncio
 from unittest.mock import patch
 
+from agent.actions.protocol import ActionProtocol
 from agent.execution.provider_bridge import ProviderBridge
 from agent.router.provider_registry import init_registry
 from agent.provider_manager import ProviderManager
@@ -382,6 +383,30 @@ class ProviderBridgeTests(unittest.TestCase):
             result["actions"][0]["name"],
             "create_file",
         )
+
+
+    def test_response_pipeline_actions_are_not_normalized_twice(self):
+        init_registry(
+            MockManager()
+        )
+
+        bridge = ProviderBridge()
+
+        with patch.object(
+            ActionProtocol,
+            "normalize_many_strict",
+        ) as normalize_many_strict:
+            result = asyncio.run(
+                bridge.execute(
+                    "mock",
+                    "create file",
+                    "request-normalization-hot-path",
+                )
+            )
+
+        self.assertTrue(result["success"])
+        normalize_many_strict.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
