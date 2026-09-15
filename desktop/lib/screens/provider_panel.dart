@@ -34,6 +34,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
   @override
   void dispose() {
+    manager.dispose();
     promptController.dispose();
     super.dispose();
   }
