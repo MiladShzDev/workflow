@@ -49,12 +49,51 @@ void main() {
     expect(await ProviderService.registerProvider('chatgpt_web'), isFalse);
   });
 
+  test('registerProvider rejects blank provider before HTTP', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        requests++;
+        return http.Response('{"success":true}', 200);
+      }),
+    );
+
+    expect(await ProviderService.registerProvider('   '), isFalse);
+    expect(requests, 0);
+  });
+
+  test('disconnectProvider rejects blank provider before HTTP', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        requests++;
+        return http.Response('{"success":true}', 200);
+      }),
+    );
+
+    expect(await ProviderService.disconnectProvider('   '), isFalse);
+    expect(requests, 0);
+  });
+
   test('updateController fails closed when success is not true', () async {
     ProviderService.setHttpClient(
       MockClient((_) async => http.Response('{"success":"true"}', 200)),
     );
 
     expect(await ProviderService.updateController('chatgpt_web'), isFalse);
+  });
+
+  test('updateController rejects blank provider before HTTP', () async {
+    var requests = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        requests++;
+        return http.Response('{"success":true}', 200);
+      }),
+    );
+
+    expect(await ProviderService.updateController('   '), isFalse);
+    expect(requests, 0);
   });
 
   test('getProviders rejects malformed providers payload', () async {
