@@ -48,13 +48,89 @@ void main() {
     );
   });
 
+  test('rejects blank event identifiers before sending the request', () async {
+    var requestCount = 0;
+    EventClient.setHttpClientForTesting(
+      _FakeClient((_) async {
+        requestCount += 1;
+        return http.Response('{"success":true}', 200);
+      }),
+    );
+
+    for (final key in const ['type', 'request_id', 'provider']) {
+      for (final value in const ['', '   ']) {
+        await expectLater(
+          EventClient.send({
+            'type': 'execution_completed',
+            'request_id': 'request-1',
+            'provider': 'chatgpt_web',
+            key: value,
+          }),
+          throwsA(isA<ArgumentError>()),
+        );
+      }
+    }
+
+    expect(requestCount, 0);
+  });
+
+  test('rejects non-string event identifiers before sending the request', () async {
+    var requestCount = 0;
+    EventClient.setHttpClientForTesting(
+      _FakeClient((_) async {
+        requestCount += 1;
+        return http.Response('{"success":true}', 200);
+      }),
+    );
+
+    for (final key in const ['type', 'request_id', 'provider']) {
+      await expectLater(
+        EventClient.send({
+          'type': 'execution_completed',
+          'request_id': 'request-1',
+          'provider': 'chatgpt_web',
+          key: 123,
+        }),
+        throwsA(isA<ArgumentError>()),
+      );
+    }
+
+    expect(requestCount, 0);
+  });
+
+  test('rejects invalid event data before sending the request', () async {
+    var requestCount = 0;
+    EventClient.setHttpClientForTesting(
+      _FakeClient((_) async {
+        requestCount += 1;
+        return http.Response('{"success":true}', 200);
+      }),
+    );
+
+    await expectLater(
+      EventClient.send({
+        'type': 'execution_completed',
+        'request_id': 'request-1',
+        'provider': 'chatgpt_web',
+        'data': 'invalid',
+      }),
+      throwsA(isA<ArgumentError>()),
+    );
+
+    expect(requestCount, 0);
+  });
+
   test('rejects non-200 event publish response', () async {
     EventClient.setHttpClientForTesting(
       _FakeClient((_) async => http.Response('{"success":false}', 500)),
     );
 
     await expectLater(
-      EventClient.send({}),
+      EventClient.send({
+        'type': 'execution_completed',
+        'request_id': 'request-1',
+        'provider': 'chatgpt_web',
+      }),
       throwsA(isA<StateError>()),
     );
   });
@@ -65,7 +141,11 @@ void main() {
     );
 
     await expectLater(
-      EventClient.send({}),
+      EventClient.send({
+        'type': 'execution_completed',
+        'request_id': 'request-1',
+        'provider': 'chatgpt_web',
+      }),
       throwsA(isA<StateError>()),
     );
   });
@@ -76,7 +156,11 @@ void main() {
     );
 
     await expectLater(
-      EventClient.send({}),
+      EventClient.send({
+        'type': 'execution_completed',
+        'request_id': 'request-1',
+        'provider': 'chatgpt_web',
+      }),
       throwsA(isA<FormatException>()),
     );
   });
