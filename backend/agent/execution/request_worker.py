@@ -195,9 +195,11 @@ class RequestWorker:
         state = request_manager.get(request_id)
         if state is None or state.get("status") in request_manager.TERMINAL_STATUSES:
             return False
+        current_status = state.get("status")
         if not request_manager.cancel(request_id):
             return False
-        self._schedule_engine_cancel(request_id)
+        if current_status == "running":
+            self._schedule_engine_cancel(request_id)
         task = self._tasks.get(request_id)
         if task is not None and not task.done():
             task.cancel()
