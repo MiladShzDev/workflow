@@ -1,9 +1,11 @@
+import asyncio
 import unittest
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from agent.events.event_manager import EventManager
 from api.events import event_manager, router
 
 
@@ -129,6 +131,37 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         self.assertEqual(context.exception.code, 1008)
         self.assertEqual(calls, [])
+
+    def test_failing_global_listener_does_not_block_other_listeners_or_request_queue(self):
+        async def scenario():
+            manager = EventManager()
+            calls = []
+
+            class FailingListener:
+                async def handle(self, event):
+                    calls.append("failing")
+                    raise RuntimeError("listener failed")
+
+            class HealthyListener:
+                async def handle(self, event):
+                    calls.append("healthy")
+
+            manager.subscribe_global(FailingListener())
+            manager.subscribe_global(HealthyListener())
+            queue = manager.subscribe("request-1")
+
+            event = {
+                "type": "response",
+                "request_id": "request-1",
+                "provider": "chatgpt_web",
+            }
+
+            await manager.publish(event)
+
+            self.assertEqual(calls, ["failing", "healthy"])
+            self.assertEqual(await queue.get(), event)
+
+        asyncio.run(scenario())
 
 
 if __name__ == "__main__":
