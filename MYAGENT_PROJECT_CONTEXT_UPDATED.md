@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Task History/Execution Detail integration, Desktop selection/lifecycle hardening, Provider/WebView lifecycle hardening, Action execution failure-boundary hardening, RequestWorker terminal response-race hardening, and repository Desktop CI infrastructure are complete and validated. Latest validated backend suite: 306/306; latest validated Desktop suite: 139/139.**
+**Phase 10 — Desktop Task History & Execution Detail Integration: Task History/Execution Detail integration, Desktop selection/lifecycle hardening, Provider/WebView lifecycle hardening, Action execution failure-boundary hardening, RequestWorker terminal response-race hardening, and repository Desktop CI infrastructure are complete and validated. A new TaskRunner failure-response contract hardening is implemented but awaits final CI/local validation.**
 
 ### Phase 7 Final Status
 
@@ -65,7 +65,7 @@ Phase 9 — Desktop ↔ Backend Integration & E2E Hardening is complete.
 
 ### Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** Task History/Execution Detail integration and the latest evidence-backed Desktop/backend hardening batches are complete and validated.
+**Status:** Task History/Execution Detail integration and the latest evidence-backed Desktop/backend hardening batches are complete and validated. The latest TaskRunner failure-response hardening is implemented and currently pending validation.
 
 Objective: connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Phase 10 also records evidence-backed Desktop surface hardening discovered through repository inspection without inventing a new backend protocol.
 
@@ -157,6 +157,41 @@ CI evidence:
 - Desktop CI run `34992337081` — **success**.
 - Backend CI run `34992337189` — **success**.
 
+#### RequestWorker Submission Failure Hardening
+
+**Status:** Implemented; final validation pending.
+
+Concrete gaps:
+- `RequestWorker.submit()` could leave a request queued when `asyncio.create_task()` failed.
+- The coroutine created for a failed task submission could remain unclosed.
+- Timeout and exception response paths had already been hardened, but submission failure needed the same terminal-state discipline.
+
+Implementation commits:
+- `4b066facb6f99a89d199c901add1ab53987467aa` — record submission failures as terminal failures.
+- `e1a12774675fcd450c18df8aadc7f70f99168491` — close an unsubmitted coroutine when task creation fails.
+
+Regression test commit:
+- `d17593e336218cef828d3de4134f2922d3f7572a` — verify task-creation failure becomes terminal and truthful.
+
+#### TaskRunner Failure-Response Contract Hardening
+
+**Status:** Implemented; final validation pending.
+
+Concrete gap:
+- When `RequestWorker.submit()` rejects before entering the queue, `TaskRunner` previously changed `created` directly to `failed` without storing a terminal failure response.
+- This produced a terminal request whose `response` could remain `None`, weakening the RequestState terminal-response contract and making later status/detail consumers less deterministic.
+
+Implementation commit:
+- `66153daa1f927da042ff4e0b8051287911a22e0f` — persist `success: false`, `status: failed`, and reason `Task could not be queued` through `RequestStateManager.set_response()` and return the persisted failure payload in the TaskRunner response.
+
+Regression test commit:
+- `384f0381880e955b21130328cd350e52887a1fe3` — extend Task API queue-saturation regression coverage to require the persisted terminal failure response.
+
+Validation status:
+- Backend CI run `34994168608` — **in progress** at documentation update time.
+- Desktop CI run `34994168618` — **in progress** at documentation update time.
+- Local focused/full-suite evidence for this exact head is not yet recorded; therefore this batch is **not yet marked PASS/VALIDATED**.
+
 ### Phase 10 Guardrails
 
 - Reuse existing Task API and request identity contracts.
@@ -170,7 +205,8 @@ CI evidence:
 - Provider/WebView lifecycle cleanup must not restore stale runtime registration after disconnect/dispose.
 - Action validation failures must remain inside the canonical Action execution failure boundary.
 - RequestWorker response persistence must remain consistent with terminal RequestStateManager state under cancellation/timeout/exception races.
+- Terminal failed requests created by submission rejection must carry a persisted failure response rather than only a status transition.
 - Backend and Desktop changes must have executable CI coverage where the repository supports it.
 
 ### Current Next Action
-Continue evidence-backed Phase 10 repository inspection. The latest Desktop lifecycle/selection, backend Action validation, RequestWorker response-race, and CI infrastructure boundaries are implemented, regression-covered, and validated. Select the next concrete requirement from actual repository code/contracts/tests; do not invent a Slice 10.3 from assumptions.
+Finish validation of the TaskRunner failure-response hardening at the exact current `main` head. Only after focused regression, full backend suite, compile/static checks, and CI completion succeed should this batch be marked validated. Then continue evidence-backed Phase 10 repository inspection for the next concrete requirement; do not invent a Slice 10.3 from assumptions.
