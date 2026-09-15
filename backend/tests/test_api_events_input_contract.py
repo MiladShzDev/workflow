@@ -1,7 +1,8 @@
 import unittest
 
 from fastapi import FastAPI
-from fastapi.testclient import TestClient, WebSocketDisconnect
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
 from api.events import event_manager, router
 
