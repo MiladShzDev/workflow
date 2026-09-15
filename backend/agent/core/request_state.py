@@ -20,7 +20,7 @@ class RequestStateManager:
     })
 
     ALLOWED_TRANSITIONS = {
-        "created": frozenset({"queued", "failed", "cancelled"}),
+        "created": frozenset({"queued", "failed"}),
         "queued": frozenset({"running", "failed", "cancelled"}),
         "running": frozenset({"completed", "failed", "cancelled"}),
         "completed": frozenset(),
@@ -162,6 +162,11 @@ class RequestStateManager:
     def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
         state = self.requests.get(request_id)
         if state is None or state["status"] in self.TERMINAL_STATUSES:
+            return False
+        if "cancelled" not in self.ALLOWED_TRANSITIONS.get(
+            state["status"],
+            frozenset(),
+        ):
             return False
 
         updated_state = deepcopy(state)
