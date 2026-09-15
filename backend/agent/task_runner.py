@@ -78,15 +78,23 @@ class TaskRunner:
         )
 
         if not submitted:
-            self.request_manager.update_status(request_id, "failed")
+            self.request_manager.set_response(
+                request_id,
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "Task could not be queued",
+                },
+            )
+            state = self.request_manager.get(request_id) or {}
             return {
                 "success": False,
                 "id": request_id,
                 "task": task,
-                "status": "failed",
+                "status": state.get("status", "failed"),
                 "message": "Task could not be queued",
-                "created_at": datetime.now().isoformat(),
-                "data": {},
+                "created_at": state.get("created_at", datetime.now().isoformat()),
+                "data": state.get("response") if isinstance(state.get("response"), dict) else {},
                 "actions": [],
             }
 
