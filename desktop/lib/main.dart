@@ -63,6 +63,7 @@ class _AgentShellState extends State<AgentShell> {
   bool taskRunning = false;
   int _selectionGeneration = 0;
   int _tasksGeneration = 0;
+  int _fileOpenGeneration = 0;
 
   @override
   void initState() {
@@ -191,8 +192,9 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> openWorkspaceFile(String path) async {
+    final generation = ++_fileOpenGeneration;
     final content = await WorkspaceService.readFile(path);
-    if (!mounted || content == null) return;
+    if (!mounted || generation != _fileOpenGeneration || content == null) return;
     setState(() { openedFilePath = path; openedFileContent = content; });
   }
 
