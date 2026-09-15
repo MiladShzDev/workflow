@@ -24,6 +24,24 @@ Connect historical tasks selected from Desktop Task History to the existing Task
 - RequestWorker cancellation, timeout/exception response-race, submission-failure, and engine-cancellation scheduling hardening.
 - Desktop Flutter CI infrastructure.
 
+### Latest Contract Hardening — Task Queue Accepted-State Boundary
+
+**Status: Implementation complete; local/CI validation evidence pending for the latest commits.**
+
+Concrete gap observed during Desktop Task API contract inspection:
+- `TaskService.queueTask()` previously accepted any canonical lifecycle status on an application-level successful queue response. The backend queue endpoint is expected to return `status: "queued"` for a successful submission. Accepting `running`, `completed`, or another lifecycle state at this boundary could incorrectly enter the polling lifecycle from a malformed or semantically inconsistent submission response.
+
+Implementation:
+- `ec44c7b092bdc5ae6e5a7bd3b648e341658859ee` — require the accepted Task queue response to contain a non-empty request id and exactly `status: "queued"`.
+
+Regression:
+- `a765a24cba4fc9024297cce21ab0de48923a578e` — add regression coverage rejecting accepted queue responses with non-queued lifecycle and non-string statuses while preserving canonical queued behavior.
+
+Validation status:
+- GitHub workflow lookup for `a765a24cba4fc9024297cce21ab0de48923a578e` currently returns no associated workflow run through the connected integration.
+- Therefore this latest change is not claimed as CI-validated yet.
+- Local Flutter test/analyze results for this exact commit must be recorded before marking the batch validated.
+
 ### Latest Validated Batch — Provider API Queue-Saturation Failure Lifecycle
 
 **Status: PASS — local validation complete; CI evidence unavailable for the exact test commit.**
@@ -117,6 +135,7 @@ CI evidence:
 - Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
 - Task API provider selection input must be validated at the API boundary before entering TaskRunner.
 - Desktop task submission must not enter polling when the Task API returns an application-level rejection.
+- Accepted Desktop Task queue responses must use the canonical `queued` lifecycle state before polling begins.
 - Provider/WebView bridge registration ownership belongs to `AIWebViewManager`, not `AIWebView`.
 - Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating bridge state.
 - ProviderService polling must treat `completed`, `failed`, and `cancelled` as terminal and must not poll indefinitely.
