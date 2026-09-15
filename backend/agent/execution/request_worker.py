@@ -106,20 +106,7 @@ class RequestWorker:
                 state = request_manager.get(request_id)
                 if state is not None and state.get("status") == "cancelled":
                     return {"success": False, "status": "cancelled", "reason": "Request cancelled"}
-                if not request_manager.set_response(request_id, result):
-                    state = request_manager.get(request_id)
-                    if state is not None and state.get("status") in request_manager.TERMINAL_STATUSES:
-                        return state.get("response") or {
-                            "success": False,
-                            "status": state.get("status", "failed"),
-                            "reason": "Request reached a terminal state before execution response was stored",
-                        }
-                    return {
-                        "success": False,
-                        "status": "failed",
-                        "reason": "Execution response could not be stored",
-                    }
-                return result
+                return self._store_response(request_id, result, request_manager)
 
         except asyncio.TimeoutError:
             self._schedule_engine_cancel(request_id)
@@ -132,8 +119,7 @@ class RequestWorker:
                 "reason": "Request execution timed out",
                 "timeout_seconds": self.timeout_seconds,
             }
-            request_manager.set_response(request_id, result)
-            return result
+            return self._store_response(request_id, result, request_manager)
 
         except asyncio.CancelledError:
             self._schedule_engine_cancel(request_id)
@@ -145,14 +131,31 @@ class RequestWorker:
             if state is not None and state.get("status") == "cancelled":
                 return state.get("response") or {"success": False, "status": "cancelled", "reason": "Request cancelled"}
             result = {"success": False, "error": str(exc)}
-            request_manager.set_response(request_id, result)
-            return result
+            return self._store_response(request_id, result, request_manager)
 
         finally:
             if execution_started:
                 state = request_manager.get(request_id)
                 status = state.get("status", "failed") if state is not None else "failed"
                 request_metrics.request_finished(request_id, status)
+
+    @staticmethod
+    def _store_response(request_id: str, result, request_manager):
+        if request_manager.set_response(request_id, result):
+            return result
+
+        state = request_manager.get(request_id)
+        if state is not None and state.get("status") in request_manager.TERMINAL_STATUSES:
+            return state.get("response") or {
+                "success": False,
+                "status": state.get("status", "failed"),
+                "reason": "Request reached a terminal state before execution response was stored",
+            }
+        return {
+            "success": False,
+            "status": "failed",
+            "reason": "Execution response could not be stored",
+        }
 
     async def submit(
         self,
