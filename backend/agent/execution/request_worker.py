@@ -157,6 +157,22 @@ class RequestWorker:
             "reason": "Execution response could not be stored",
         }
 
+    @staticmethod
+    def _record_submission_failure(request_id: str, reason: str, request_manager):
+        failure = {
+            "success": False,
+            "status": "failed",
+            "reason": reason,
+        }
+        if request_manager.set_response(request_id, failure):
+            return
+
+        state = request_manager.get(request_id)
+        if state is not None and state.get("status") in request_manager.TERMINAL_STATUSES:
+            return
+
+        request_manager.update_status(request_id, "failed")
+
     async def submit(
         self,
         request_id: str,
@@ -194,12 +210,11 @@ class RequestWorker:
                 )
             )
         except Exception as exc:
-            failure = {
-                "success": False,
-                "status": "failed",
-                "reason": f"Request execution task could not be created: {exc}",
-            }
-            request_manager.set_response(request_id, failure)
+            self._record_submission_failure(
+                request_id,
+                f"Request execution task could not be created: {exc}",
+                request_manager,
+            )
             return False
 
         self._tasks[request_id] = task_handle
