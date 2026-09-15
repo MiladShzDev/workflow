@@ -114,6 +114,16 @@ void main() {
     'stale task history response cannot overwrite a newer refresh',
     (tester) async {
       final client = _TaskHistoryRaceClient();
+      final view = tester.view;
+      final originalPhysicalSize = view.physicalSize;
+      final originalDevicePixelRatio = view.devicePixelRatio;
+      addTearDown(() {
+        view.physicalSize = originalPhysicalSize;
+        view.devicePixelRatio = originalDevicePixelRatio;
+      });
+      view.physicalSize = const Size(1400, 900);
+      view.devicePixelRatio = 1.0;
+
       TaskService.setHttpClient(client);
 
       await tester.pumpWidget(const MaterialApp(home: AgentShell()));
