@@ -50,4 +50,27 @@ void main() {
 
     manager.dispose();
   });
+
+  test('disposed manager ignores later create operations', () {
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    manager.dispose();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    expect(manager.exists('chatgpt_web'), isFalse);
+    expect(manager.providers(), isEmpty);
+  });
+
+  test('dispose is idempotent and unregisters provider bridge state', () {
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    manager.dispose();
+    manager.dispose();
+
+    expect(manager.exists('chatgpt_web'), isFalse);
+    expect(manager.providers(), isEmpty);
+    expect(WebViewBridgeService.exists('chatgpt_web'), isFalse);
+  });
 }
