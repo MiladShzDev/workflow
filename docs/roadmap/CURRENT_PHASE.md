@@ -23,6 +23,23 @@ Connect historical tasks selected from Desktop Task History to the existing Task
 - RequestState terminal-response fail-closed semantics.
 - RequestWorker cancellation, timeout/exception response-race, submission-failure, and engine-cancellation scheduling hardening.
 - Desktop Flutter CI infrastructure.
+- ResponsePipeline hot-path consolidation, including removal of obsolete private normalization/freezing helpers after call-site/contract inspection.
+
+### Latest Repository Hardening — ResponsePipeline Dead-Path Cleanup
+
+**Status: Implementation complete; validation evidence pending.**
+
+Concrete gap observed during current repository inspection:
+- `ResponsePipeline` retained private `_normalize_actions`, `_freeze_parameters`, and `_freeze_value` helpers that had no runtime call path after mapped actions became canonicalized at the `ActionMapper` boundary and explicit actions continued to normalize through `ActionProtocol.normalize_many()`.
+- Retaining those obsolete helpers increased maintenance surface and preserved a second, unused freezing implementation beside the canonical `ActionProtocol._freeze()` path.
+
+Implementation:
+- `9d1306bb5719d8460fa7a1573c06179bf79b1a0a` — remove the obsolete private helper block without changing the active processing or normalization branches.
+
+Validation status:
+- Local execution evidence is not available in the current session.
+- CI evidence for the resulting head is pending through the connected GitHub integration.
+- Therefore this cleanup is **not claimed as validated yet**.
 
 ### Latest Contract Hardening — Task Queue Accepted-State Boundary
 
@@ -38,9 +55,8 @@ Regression:
 - `a765a24cba4fc9024297cce21ab0de48923a578e` — add regression coverage rejecting accepted queue responses with non-queued lifecycle and non-string statuses while preserving canonical queued behavior.
 
 Validation status:
-- GitHub workflow lookup for `a765a24cba4fc9024297cce21ab0de48923a578e` currently returns no associated workflow run through the connected integration.
-- Therefore this latest change is not claimed as CI-validated yet.
-- Local Flutter test/analyze results for this exact commit must be recorded before marking the batch validated.
+- GitHub workflow lookup for `a765a24cba4fc9024297cce21ab0de48923a578e` returned no associated workflow run through the connected integration.
+- Therefore this latest change was not claimed as CI-validated.
 
 ### Latest Validated Batch — Provider API Queue-Saturation Failure Lifecycle
 
@@ -55,14 +71,14 @@ Implementation/test commits:
 - `f37d7ad47daf904e0bf15e2adbfa1f13fbac0841` — finalized regression coverage.
 
 Validation evidence:
-- `python -m unittest tests/test_api_provider_queue_saturation.py tests/test_api_provider_prompt_input_contract.py tests/test_request_worker.py tests/test_request_state_response_contract.py` — **34/34 passed**.
-- `python -m unittest discover -s tests -p 'test_*.py'` — **310/310 passed**.
+- focused lifecycle/provider/request-state tests — **34/34 passed**.
+- full Backend suite — **310/310 passed**.
 - `python -m compileall -q agent api core main.py` — **passed**.
 - `git diff --check` — **passed**.
 
 CI:
-- No workflow run/status evidence is currently available through the connected GitHub integration for `f37d7ad47daf904e0bf15e2adbfa1f13fbac0841`.
-- Therefore this batch is not claimed as CI-validated.
+- No workflow run/status evidence was available through the connected GitHub integration for the exact test commit.
+- Therefore this batch was not claimed as CI-validated.
 
 Validation record:
 - `docs/history/PHASE10_PROVIDER_API_QUEUE_SATURATION_2026-09-15.md`
@@ -148,8 +164,4 @@ CI evidence:
 
 ### Current Next Action
 
-Perform the next evidence-backed Phase 10 repository inspection across the current Backend/Desktop contracts and tests. Select the next concrete requirement only from an observed gap. Follow:
-
-`Inspection → Contract Review → Implementation → Regression Tests → Full Validation → CI → Documentation`
-
-Do not invent a new slice from assumptions.
+Validate the current Phase 10 head through executable Backend/Desktop CI. If CI exposes a real code/test failure, inspect and fix that concrete failure. If CI passes, synchronize final validation evidence and close Phase 10 without introducing an artificial slice.
