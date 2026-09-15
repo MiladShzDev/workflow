@@ -33,8 +33,34 @@ docs/
 
 آخرین repository hardening commit در شاخه Phase 10:
 - `9d1306bb5719d8460fa7a1573c06179bf79b1a0a` — حذف helperهای obsolete و بدون call-site از `ResponsePipeline` پس از بررسی contract/testهای موجود؛ بدون تغییر در execution semantics.
+- `75902e23baf94896bc492a915e3630b712ef8cca` — synchronization قبلی مستندات Phase 10.
+- `6b34f733f14ad1b05b6c546ad88a797cc0935174` — ثبت evidence رسمی برای شکست pre-step/no-log در CI دقیق current head.
 
-این تغییر هنوز validation محلی یا CI evidence مستقل ندارد و تا ثبت evidence، PASS ادعا نمی‌شود.
+### Current Exact-Head CI Evidence
+
+Current Phase 10 head قبل از evidence commit:
+- `75902e23baf94896bc492a915e3630b712ef8cca`
+
+Backend CI:
+- workflow run `35033487144` / run #747
+- job `104598674668` (`backend (3.12)`) — `failure`
+- exposed steps: `[]`
+- logs: unavailable / `logs_url: null`
+
+Desktop CI:
+- workflow run `35033487202` / run #66
+- job `104598697604` (`desktop`) — `failure`
+- exposed steps: `[]`
+- logs: unavailable / `logs_url: null`
+
+هر دو job در سطح job با `failure` خاتمه یافته‌اند، بدون اینکه step یا log اجرایی در connector قابل مشاهده باشد. این jobها پیش از ثبت evidence نیز به‌صورت individual rerun شده‌اند و retryها نیز همان pre-step/no-log failure را نشان داده‌اند.
+
+نتیجه: این evidence هیچ failure در checkout، dependency installation، compile، test، Flutter analyze یا application code execution را ثابت نمی‌کند و مبنای قابل قبولی برای تغییر speculative در source نیست.
+
+Validation record:
+- `docs/history/PHASE10_CURRENT_HEAD_CI_BLOCKED_2026-09-15.md`
+
+بنابراین Phase 10 هنوز **closed / CI-validated** اعلام نمی‌شود.
 
 ### آخرین Validation Evidence
 
@@ -138,4 +164,4 @@ Validation:
 
 ## Current Next Action
 
-Validate the current Phase 10 head `9d1306bb5719d8460fa7a1573c06179bf79b1a0a` through the repository's executable Backend/Desktop CI. If CI exposes a real failure, inspect the failure before changing code. If CI passes, perform the final contract/evidence synchronization and close Phase 10 only when the evidence is complete.
+The documentation-only evidence commit `6b34f733f14ad1b05b6c546ad88a797cc0935174` is now the exact branch head and may trigger fresh CI. Validate that new exact head through executable Backend/Desktop CI. If CI exposes a real failure, inspect the concrete step/log before changing source. If both workflows execute and pass, perform final contract/evidence synchronization and close Phase 10. If CI again fails before steps with no logs, do not modify application code speculatively; preserve the evidence and investigate CI/job infrastructure separately.
