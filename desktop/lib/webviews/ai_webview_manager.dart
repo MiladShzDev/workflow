@@ -178,11 +178,12 @@ class AIWebViewManager extends ChangeNotifier {
   Future<void> disconnect(String provider) async {
     if (_disposed) return;
 
+    final generation = _lifecycleGenerations[provider] ?? 0;
     final success = await ProviderService.disconnectProvider(
       provider,
     );
 
-    if (!success || _disposed) {
+    if (!success || !_isCurrentGeneration(provider, generation)) {
       return;
     }
 
