@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -43,7 +44,12 @@ class MyAgentApp extends StatelessWidget {
 }
 
 class AgentShell extends StatefulWidget {
-  const AgentShell({super.key});
+  @visibleForTesting
+  const AgentShell({super.key, this.initialWorkspaceEntries = const []});
+
+  @visibleForTesting
+  final List<Map<String, dynamic>> initialWorkspaceEntries;
+
   @override
   State<AgentShell> createState() => _AgentShellState();
 }
@@ -68,6 +74,7 @@ class _AgentShellState extends State<AgentShell> {
   @override
   void initState() {
     super.initState();
+    workspaceEntries = List<Map<String, dynamic>>.from(widget.initialWorkspaceEntries);
     checkBackend();
     loadTasks();
   }
@@ -353,7 +360,7 @@ class SidebarSectionTitle extends StatelessWidget {
   final String title;
   const SidebarSectionTitle({super.key, required this.title});
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8), child: Text(title, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2)));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8), child: Text(title, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2));
 }
 
 class SidebarItem extends StatelessWidget {
