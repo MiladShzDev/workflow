@@ -270,6 +270,66 @@ class EventsApiInputContractTests(unittest.TestCase):
 
         self.assertEqual(manager.global_listeners, [registered])
 
+    def test_publish_rejects_non_map_event(self):
+        async def scenario():
+            manager = EventManager()
+
+            for event in (None, [], "event", 123):
+                with self.subTest(event=event):
+                    with self.assertRaises(ValueError):
+                        await manager.publish(event)
+
+        asyncio.run(scenario())
+
+    def test_publish_rejects_malformed_event_identifiers(self):
+        async def scenario():
+            manager = EventManager()
+            base = {
+                "type": "response",
+                "request_id": "request-1",
+                "provider": "chatgpt_web",
+            }
+
+            invalid_events = (
+                {**base, "type": ""},
+                {**base, "request_id": "   "},
+                {**base, "provider": 123},
+            )
+
+            for event in invalid_events:
+                with self.subTest(event=event):
+                    with self.assertRaises(ValueError):
+                        await manager.publish(event)
+
+        asyncio.run(scenario())
+
+    def test_publish_delivers_valid_event_to_global_and_request_listeners(self):
+        async def scenario():
+            manager = EventManager()
+            calls = []
+
+            class Listener:
+                async def handle(self, event):
+                    calls.append(event)
+
+            listener = Listener()
+            queue = manager.subscribe("request-1")
+            manager.subscribe_global(listener)
+
+            event = {
+                "type": "response",
+                "request_id": "request-1",
+                "provider": "chatgpt_web",
+                "data": {"status": "completed"},
+            }
+
+            await manager.publish(event)
+
+            self.assertEqual(calls, [event])
+            self.assertEqual(await queue.get(), event)
+
+        asyncio.run(scenario())
+
 
 if __name__ == "__main__":
     unittest.main()
