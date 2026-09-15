@@ -50,6 +50,12 @@ class TaskApiQueueSaturationTest(unittest.TestCase):
         self.assertIsNotNone(state)
         self.assertEqual(state["status"], "failed")
         self.assertEqual(state["prompt"], "queued task")
+        self.assertEqual(state["response"]["success"], False)
+        self.assertEqual(state["response"]["status"], "failed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "Task could not be queued",
+        )
 
     def test_queue_saturation_does_not_report_success(self):
         response = self.client.post(
