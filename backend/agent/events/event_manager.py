@@ -31,6 +31,13 @@ class EventManager:
         if not queues:
             return
 
+        # A request normally has one consumer.  Avoid copying the queue list
+        # on this hot path; delivery remains synchronous and ordered because
+        # put_nowait() cannot suspend.
+        if len(queues) == 1:
+            queues[0].put_nowait(event)
+            return
+
         # Subscribed queues are created unbounded by subscribe(), so delivery
         # never needs an await.  Keeping queue delivery synchronous here also
         # preserves per-publish ordering while removing an event-loop context
@@ -128,5 +135,6 @@ class EventManager:
                 raise ValueError(
                     "event provider must be a non-empty string or None"
                 )
+
 
 event_manager = EventManager()
