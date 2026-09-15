@@ -7,7 +7,6 @@ class EventManager:
         self.listeners = {}
         self.global_listeners = []
 
-
     async def publish(
         self,
         event: dict,
@@ -24,26 +23,20 @@ class EventManager:
             except Exception:
                 continue
 
-
         request_id = event.get(
             "request_id"
         )
 
-
-        if request_id not in self.listeners:
+        queues = self.listeners.get(request_id)
+        if not queues:
             return
 
-
-        queues = list(
-            self.listeners[request_id]
-        )
-
-
-        for queue in queues:
-            await queue.put(
-                event
-            )
-
+        # Subscribed queues are created unbounded by subscribe(), so delivery
+        # never needs an await.  Keeping queue delivery synchronous here also
+        # preserves per-publish ordering while removing an event-loop context
+        # switch from every subscriber notification.
+        for queue in list(queues):
+            queue.put_nowait(event)
 
     def subscribe(
         self,
@@ -53,49 +46,35 @@ class EventManager:
 
         queue = asyncio.Queue()
 
-
         if request_id not in self.listeners:
             self.listeners[request_id] = []
 
-
-        self.listeners[request_id].append(
-            queue
-        )
-
+        self.listeners[request_id].append(queue)
 
         return queue
-
 
     def subscribe_global(
         self,
         listener,
     ):
-
         if listener is None:
             raise ValueError(
                 "listener must not be None"
             )
 
-        self.global_listeners.append(
-            listener
-        )
-
+        self.global_listeners.append(listener)
 
     def unsubscribe_global(
         self,
         listener,
     ):
-
         if listener is None:
             raise ValueError(
                 "listener must not be None"
             )
 
         if listener in self.global_listeners:
-            self.global_listeners.remove(
-                listener
-            )
-
+            self.global_listeners.remove(listener)
 
     def unsubscribe(
         self,
@@ -107,33 +86,17 @@ class EventManager:
         if request_id not in self.listeners:
             return
 
-
         if queue is None:
-
-            del self.listeners[
-                request_id
-            ]
-
+            del self.listeners[request_id]
             return
 
-
-        queues = self.listeners[
-            request_id
-        ]
-
+        queues = self.listeners[request_id]
 
         if queue in queues:
-            queues.remove(
-                queue
-            )
-
+            queues.remove(queue)
 
         if not queues:
-
-            del self.listeners[
-                request_id
-            ]
-
+            del self.listeners[request_id]
 
     @staticmethod
     def _validate_request_id(
