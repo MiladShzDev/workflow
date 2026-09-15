@@ -76,7 +76,7 @@ class TaskService {
     final requestId = queued['id'];
     if (requestId is! String || requestId.trim().isEmpty) {
       debugPrint('TASK ERROR: Accepted task has no valid request id');
-      return queued;
+      return null;
     }
 
     return await waitForCompletion(requestId, initial: queued);
@@ -142,7 +142,7 @@ class TaskService {
       if (requestId is! String ||
           requestId.trim().isEmpty ||
           status is! String ||
-          !_historyStatuses.contains(status)) {
+          status != 'queued') {
         debugPrint('TASK QUEUE ERROR: Invalid accepted task contract');
         return null;
       }
