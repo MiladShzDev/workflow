@@ -31,6 +31,11 @@ class TrackingAction(Action):
         raise AssertionError("action executed after failure")
 
 
+class ExplodingRegistry(ActionRegistry):
+    def get(self, name):
+        raise RuntimeError("registry lookup failure")
+
+
 class ActionExecutorFailureBoundaryTests(unittest.TestCase):
 
     def test_action_executor_propagates_action_failure_without_duplicate_execution(self):
@@ -70,6 +75,20 @@ class ActionExecutorFailureBoundaryTests(unittest.TestCase):
             self.assertFalse(
                 (Path(temp_dir) / "failure.txt").exists()
             )
+
+    def test_action_executor_fails_closed_when_validation_raises(self):
+        registry = ExplodingRegistry()
+        executor = ActionExecutor(registry)
+
+        result = executor.execute(
+            ActionRequest(
+                name="create_file",
+                parameters={"path": "safe.txt"},
+            )
+        )
+
+        self.assertFalse(result.success)
+        self.assertEqual(result.message, "Action validation failed")
 
     def test_orchestrator_stops_after_action_executor_failure(self):
         with tempfile.TemporaryDirectory() as temp_dir:
