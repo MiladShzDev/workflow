@@ -54,6 +54,22 @@ class ControlledEngine:
             self.active -= 1
 
 
+class ExplodingEngine(ControlledEngine):
+
+    async def execute(
+        self,
+        project_id,
+        capability,
+        task,
+        request_id,
+        provider_name=None,
+        provider_names=None,
+    ):
+        self.calls.append(request_id)
+        self.started.set()
+        raise RuntimeError("engine exploded")
+
+
 class ResponseRaceManager(RequestStateManager):
 
     def __init__(self):
@@ -144,6 +160,52 @@ class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(engine.cancel_calls, [request_id])
         self.assertEqual(engine.active, 0)
         self.assertFalse(worker.is_running(request_id))
+
+    async def test_timeout_response_persistence_race_returns_terminal_manager_state(self):
+        manager = ResponseRaceManager()
+        engine = ControlledEngine(delay=1.0)
+        worker = RequestWorker(engine, timeout_seconds=0.01)
+        request_id = "worker-timeout-response-race"
+        self._create(manager, request_id)
+
+        self.assertTrue(
+            await worker.submit(
+                request_id,
+                "default",
+                "coding",
+                "timeout response race",
+                manager,
+            )
+        )
+        result = await worker._tasks[request_id]
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "cancelled")
+        self.assertEqual(result["reason"], "cancelled during response persistence")
+        self.assertEqual(manager.get(request_id)["status"], "cancelled")
+
+    async def test_exception_response_persistence_race_returns_terminal_manager_state(self):
+        manager = ResponseRaceManager()
+        engine = ExplodingEngine()
+        worker = RequestWorker(engine)
+        request_id = "worker-exception-response-race"
+        self._create(manager, request_id)
+
+        self.assertTrue(
+            await worker.submit(
+                request_id,
+                "default",
+                "coding",
+                "exception response race",
+                manager,
+            )
+        )
+        result = await worker._tasks[request_id]
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "cancelled")
+        self.assertEqual(result["reason"], "cancelled during response persistence")
+        self.assertEqual(manager.get(request_id)["status"], "cancelled")
 
     async def test_request_concurrency_is_bounded_across_requests(self):
         manager = RequestStateManager()
