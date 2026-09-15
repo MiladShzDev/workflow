@@ -166,17 +166,27 @@ class RequestWorker:
         if not request_manager.update_status(request_id, "queued"):
             return False
 
-        task_handle = asyncio.create_task(
-            self.process(
-                request_id=request_id,
-                project_id=project_id,
-                capability=capability,
-                task=task,
-                request_manager=request_manager,
-                provider_name=provider_name,
-                provider_names=provider_names,
+        try:
+            task_handle = asyncio.create_task(
+                self.process(
+                    request_id=request_id,
+                    project_id=project_id,
+                    capability=capability,
+                    task=task,
+                    request_manager=request_manager,
+                    provider_name=provider_name,
+                    provider_names=provider_names,
+                )
             )
-        )
+        except Exception as exc:
+            failure = {
+                "success": False,
+                "status": "failed",
+                "reason": f"Request execution task could not be created: {exc}",
+            }
+            request_manager.set_response(request_id, failure)
+            return False
+
         self._tasks[request_id] = task_handle
         task_handle.add_done_callback(lambda completed: self._cleanup_task(request_id, completed))
         return True
