@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -29,6 +30,31 @@ class _FakeHttpClient extends http.BaseClient {
       reasonPhrase: response.reasonPhrase,
       request: request,
     );
+  }
+}
+
+class _ControlledHttpClient extends http.BaseClient {
+  final List<http.BaseRequest> requests = [];
+  final List<Completer<http.Response>> _responses = [];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    final completer = Completer<http.Response>();
+    _responses.add(completer);
+    final response = await completer.future;
+
+    return http.StreamedResponse(
+      Stream<List<int>>.value(response.bodyBytes),
+      response.statusCode,
+      headers: response.headers,
+      reasonPhrase: response.reasonPhrase,
+      request: request,
+    );
+  }
+
+  void complete(int index, http.Response response) {
+    _responses[index].complete(response);
   }
 }
 
@@ -116,5 +142,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(client.requests, hasLength(1));
+  });
+
+  testWidgets('ignores stale scan response after a newer refresh', (tester) async {
+    final client = _ControlledHttpClient();
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(client.requests, hasLength(1));
+    expect(client.requests.single.url.path, '/api/v1/workspace/scan');
+
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pump();
+    expect(client.requests, hasLength(2));
+
+    client.complete(
+      1,
+      _jsonResponse({
+        'files': [
+          {'path': 'new.txt', 'type': 'file'},
+        ],
+      }),
+    );
+    await tester.pump();
+
+    expect(find.text('new.txt'), findsOneWidget);
+
+    client.complete(
+      0,
+      _jsonResponse({
+        'files': [
+          {'path': 'stale.txt', 'type': 'file'},
+        ],
+      }),
+    );
+    await tester.pump();
+
+    expect(find.text('new.txt'), findsOneWidget);
+    expect(find.text('stale.txt'), findsNothing);
   });
 }
