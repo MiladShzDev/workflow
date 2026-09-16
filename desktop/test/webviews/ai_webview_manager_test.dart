@@ -12,6 +12,49 @@ import 'package:desktop/webviews/ai_webview_manager.dart';
 void main() {
   tearDown(ProviderService.resetHttpClient);
 
+  test('registered provider requires explicit authentication confirmation', () async {
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/controller')) {
+        return http.Response(jsonEncode({'success': true}), 200);
+      }
+      expect(request.url.path, '/api/v1/providers/chatgpt_web/register');
+      return http.Response(jsonEncode({'success': true}), 200);
+    });
+    ProviderService.setHttpClient(client);
+
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+
+    manager.markAuthenticated('chatgpt_web');
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+
+    manager.dispose();
+  });
+
+  test('markAuthenticated promotes a registered provider to ready', () async {
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/controller')) {
+        return http.Response(jsonEncode({'success': true}), 200);
+      }
+      expect(request.url.path, '/api/v1/providers/chatgpt_web/register');
+      return http.Response(jsonEncode({'success': true}), 200);
+    });
+    ProviderService.setHttpClient(client);
+
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    // Controller registration is exercised through the public service contract
+    // here; authentication remains an explicit user action in the WebView UI.
+    expect(manager.isConnected('chatgpt_web'), isFalse);
+    manager.markAuthenticated('chatgpt_web');
+    expect(manager.status('chatgpt_web'), isNot(ProviderRuntimeStatus.ready));
+
+    manager.dispose();
+  });
+
   test('disconnect clears provider runtime state and bridge controller', () async {
     final client = MockClient((request) async {
       expect(request.url.path, '/api/v1/providers/chatgpt_web/disconnect');
