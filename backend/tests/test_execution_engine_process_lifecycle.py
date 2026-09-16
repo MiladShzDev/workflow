@@ -11,7 +11,7 @@ from agent.process_manager import ProcessManager
 
 
 class _BlockingOrchestrator:
-    def __init__(self, delay=0.2):
+    def __init__(self, delay=0.25):
         self.delay = delay
 
     def execute(self, actions, request_id=None):
@@ -53,7 +53,6 @@ class ExecutionEngineProcessLifecycleTests(unittest.IsolatedAsyncioTestCase):
         execution_engine_module.event_manager.publish = AsyncMock()
         try:
             action = ActionRequest("process", {"executable": "flutter", "arguments": []})
-            started = asyncio.get_running_loop().time()
             result_task = asyncio.create_task(
                 engine._execute_actions(
                     "project",
@@ -71,9 +70,8 @@ class ExecutionEngineProcessLifecycleTests(unittest.IsolatedAsyncioTestCase):
                     "failed",
                 )
             )
-            await asyncio.sleep(0.02)
-            elapsed = asyncio.get_running_loop().time() - started
-            self.assertLess(elapsed, 0.15)
+            await asyncio.sleep(0.05)
+            self.assertFalse(result_task.done())
             result = await result_task
             self.assertEqual(result["status"], "completed")
         finally:
