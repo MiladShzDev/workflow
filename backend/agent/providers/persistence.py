@@ -29,7 +29,11 @@ class ProviderStore:
             entries = raw.get("providers", [])
             if not isinstance(entries, list):
                 raise ValueError("Provider store providers must be a list")
-            return tuple(self._from_dict(entry) for entry in entries)
+            providers = tuple(self._from_dict(entry) for entry in entries)
+            ids = tuple(provider.id for provider in providers)
+            if len(ids) != len(set(ids)):
+                raise ValueError("Provider store contains duplicate provider ids")
+            return providers
 
     def save(self, providers: tuple[ProviderDefinition, ...]) -> None:
         payload = {
@@ -78,18 +82,44 @@ class ProviderStore:
         }
         if set(raw) != allowed:
             raise ValueError("Provider entry has invalid fields")
+
+        provider_id = raw["id"]
+        display_name = raw["display_name"]
+        provider_type = raw["provider_type"]
+        endpoint = raw["endpoint"]
         capabilities = raw["capabilities"]
+        enabled = raw["enabled"]
         configuration = raw["configuration"]
+
+        if not isinstance(provider_id, str):
+            raise ValueError("Provider id must be a string")
+        if not isinstance(display_name, str):
+            raise ValueError("Provider display name must be a string")
+        if not isinstance(provider_type, str):
+            raise ValueError("Provider type must be a string")
+        if endpoint is not None and not isinstance(endpoint, str):
+            raise ValueError("Provider endpoint must be a string or null")
+        if not isinstance(enabled, bool):
+            raise ValueError("Provider enabled must be a boolean")
         if not isinstance(capabilities, list) or not all(isinstance(v, str) for v in capabilities):
             raise ValueError("Provider capabilities must be a list of strings")
         if not isinstance(configuration, dict):
             raise ValueError("Provider configuration must be an object")
-        return ProviderDefinition(
-            id=raw["id"],
-            display_name=raw["display_name"],
-            provider_type=ProviderType(raw["provider_type"]),
-            endpoint=raw["endpoint"],
-            capabilities=tuple(capabilities),
-            enabled=raw["enabled"],
-            configuration=configuration,
-        )
+
+        try:
+            provider_type_value = ProviderType(provider_type)
+        except ValueError as exc:
+            raise ValueError("Unsupported provider type") from exc
+
+        try:
+            return ProviderDefinition(
+                id=provider_id,
+                display_name=display_name,
+                provider_type=provider_type_value,
+                endpoint=endpoint,
+                capabilities=tuple(capabilities),
+                enabled=enabled,
+                configuration=configuration,
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid provider definition: {exc}") from exc
