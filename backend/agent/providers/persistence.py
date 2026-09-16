@@ -11,9 +11,10 @@ from agent.providers.models import ProviderDefinition, ProviderType
 
 
 class ProviderStore:
-    """Durable storage for non-secret, user-managed provider definitions."""
+    """Durable storage for non-secret provider metadata and secret references."""
 
-    VERSION = 1
+    VERSION = 2
+    LEGACY_VERSION = 1
 
     def __init__(self, path: str | Path):
         self.path = Path(path)
@@ -24,12 +25,15 @@ class ProviderStore:
             if not self.path.exists():
                 return ()
             raw = json.loads(self.path.read_text(encoding="utf-8"))
-            if not isinstance(raw, dict) or raw.get("version") != self.VERSION:
+            if not isinstance(raw, dict):
+                raise ValueError("Provider store must be an object")
+            version = raw.get("version")
+            if version not in {self.LEGACY_VERSION, self.VERSION}:
                 raise ValueError("Unsupported provider store version")
             entries = raw.get("providers", [])
             if not isinstance(entries, list):
                 raise ValueError("Provider store providers must be a list")
-            return tuple(self._from_dict(entry) for entry in entries)
+            return tuple(self._from_dict(entry, version=version) for entry in entries)
 
     def save(self, providers: tuple[ProviderDefinition, ...]) -> None:
         payload = {
@@ -66,30 +70,44 @@ class ProviderStore:
             "capabilities": list(provider.capabilities),
             "enabled": provider.enabled,
             "configuration": dict(provider.configuration),
+            "secret_refs": dict(provider.secret_refs),
         }
 
     @staticmethod
-    def _from_dict(raw: Any) -> ProviderDefinition:
+    def _from_dict(raw: Any, *, version: int) -> ProviderDefinition:
         if not isinstance(raw, dict):
             raise ValueError("Provider entry must be an object")
         allowed = {
             "id", "display_name", "provider_type", "endpoint",
             "capabilities", "enabled", "configuration",
         }
+        if version == ProviderStore.VERSION:
+            allowed.add("secret_refs")
         if set(raw) != allowed:
             raise ValueError("Provider entry has invalid fields")
         capabilities = raw["capabilities"]
         configuration = raw["configuration"]
+        secret_refs = raw.get("secret_refs", {})
         if not isinstance(capabilities, list) or not all(isinstance(v, str) for v in capabilities):
             raise ValueError("Provider capabilities must be a list of strings")
         if not isinstance(configuration, dict):
             raise ValueError("Provider configuration must be an object")
+        if not isinstance(secret_refs, dict) or not all(
+            isinstance(key, str) and isinstance(value, str)
+            for key, value in secret_refs.items()
+        ):
+            raise ValueError("Provider secret references must be an object of strings")
+        try:
+            provider_type = ProviderType(raw["provider_type"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Unsupported provider type") from exc
         return ProviderDefinition(
             id=raw["id"],
             display_name=raw["display_name"],
-            provider_type=ProviderType(raw["provider_type"]),
+            provider_type=provider_type,
             endpoint=raw["endpoint"],
             capabilities=tuple(capabilities),
             enabled=raw["enabled"],
             configuration=configuration,
+            secret_refs=secret_refs,
         )
