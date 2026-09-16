@@ -45,8 +45,10 @@ class ProviderBridge:
                 if provider is None or not self._provider_manager.is_dynamic(provider_name):
                     raise LookupError("Provider runtime adapter is not available")
                 return provider
-        if self._provider_manager is not None:
-            return self._provider_manager.get(provider_name)
+
+        # Preserve the canonical legacy/static provider registry when there is
+        # no matching dynamic definition. This is important for compatibility
+        # with existing ProviderBridge callers and isolated test registries.
         return get_provider(provider_name)
 
     async def execute(self, provider_name: str, prompt: str, request_id: str) -> dict[str, Any]:
@@ -68,8 +70,8 @@ class ProviderBridge:
             return result
         try:
             provider_status = provider.status()
-        except Exception:
-            result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider status check failed", "result": "", "actions": []}
+        except Exception as exc:
+            result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": f"Provider status check failed: {exc}", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
         if not isinstance(provider_status, dict):
