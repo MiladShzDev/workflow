@@ -32,6 +32,7 @@ class ActionProtocol:
         "terminal": "command",
         "process": "process",
         "git": "git",
+        "ide": "ide",
     }
 
     _ALLOWED_PARAMETERS = {
@@ -46,6 +47,7 @@ class ActionProtocol:
         "command": frozenset({"command", "cwd", "timeout"}),
         "process": frozenset({"executable", "arguments", "cwd", "timeout"}),
         "git": frozenset({"operation"}),
+        "ide": frozenset({"ide", "project_path", "timeout"}),
     }
 
     @classmethod

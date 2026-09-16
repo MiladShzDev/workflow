@@ -4,6 +4,7 @@ from agent.actions.create_file import CreateFileAction
 from agent.actions.delete_file import DeleteFileAction
 from agent.actions.executor import ActionExecutor
 from agent.actions.git import GitAction
+from agent.actions.ide import IdeAction
 from agent.actions.list_files import ListFilesAction
 from agent.actions.move_file import MoveFileAction
 from agent.actions.process import ProcessAction
@@ -75,6 +76,9 @@ class AgentContainer:
         )
         self.action_registry.register(
             ProcessAction(self.process_manager, self.workspace_manager)
+        )
+        self.action_registry.register(
+            IdeAction(self.process_manager, self.workspace_manager)
         )
         self.action_registry.register(GitAction(self.git_sandbox))
 
