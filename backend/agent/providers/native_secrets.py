@@ -38,11 +38,7 @@ def _validate_value(value: str) -> str:
 
 
 class NativeSecretStore:
-    """SecretStore facade over an OS credential backend.
-
-    The gateway is deliberately injectable so CI never needs real credentials.
-    Production construction selects the native backend for the running OS.
-    """
+    """SecretStore facade over an OS credential backend."""
 
     def __init__(self, gateway: _NativeGateway) -> None:
         self._gateway = gateway
@@ -83,32 +79,19 @@ class _MacOSKeychainGateway:
     def _configure(self) -> None:
         security = self._security
         security.SecKeychainFindGenericPassword.argtypes = [
-            ctypes.c_void_p,
-            ctypes.c_uint32,
-            ctypes.c_void_p,
-            ctypes.c_uint32,
-            ctypes.c_void_p,
-            ctypes.POINTER(ctypes.c_uint32),
-            ctypes.POINTER(ctypes.c_void_p),
-            ctypes.POINTER(ctypes.c_void_p),
+            ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32,
+            ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32),
+            ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p),
         ]
         security.SecKeychainFindGenericPassword.restype = ctypes.c_int32
         security.SecKeychainAddGenericPassword.argtypes = [
-            ctypes.c_void_p,
-            ctypes.c_uint32,
-            ctypes.c_void_p,
-            ctypes.c_uint32,
-            ctypes.c_void_p,
-            ctypes.c_uint32,
-            ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32,
+            ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
             ctypes.POINTER(ctypes.c_void_p),
         ]
         security.SecKeychainAddGenericPassword.restype = ctypes.c_int32
         security.SecKeychainItemModifyAttributesAndData.argtypes = [
-            ctypes.c_void_p,
-            ctypes.c_void_p,
-            ctypes.c_uint32,
-            ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
         ]
         security.SecKeychainItemModifyAttributesAndData.restype = ctypes.c_int32
         security.SecKeychainItemDelete.argtypes = [ctypes.c_void_p]
@@ -127,16 +110,10 @@ class _MacOSKeychainGateway:
         data = ctypes.c_void_p()
         item = ctypes.c_void_p()
         status = self._security.SecKeychainFindGenericPassword(
-            None,
-            len(service),
-            ctypes.c_char_p(service),
-            len(account),
-            ctypes.c_char_p(account),
-            ctypes.byref(length),
-            ctypes.byref(data),
-            ctypes.byref(item),
+            None, len(service), ctypes.c_char_p(service), len(account),
+            ctypes.c_char_p(account), ctypes.byref(length), ctypes.byref(data), ctypes.byref(item),
         )
-        if status == 44:  # errSecItemNotFound
+        if status == 44:
             return None, None
         if status != 0:
             raise NativeSecretStoreError(f"Keychain lookup failed: {status}")
@@ -146,8 +123,7 @@ class _MacOSKeychainGateway:
             self._security.SecKeychainItemFreeContent(None, data)
 
     def get(self, reference: str) -> str | None:
-        item, value = self._find(reference)
-        del item
+        _, value = self._find(reference)
         return None if value is None else value.decode("utf-8")
 
     def set(self, reference: str, value: str) -> None:
@@ -164,14 +140,8 @@ class _MacOSKeychainGateway:
             return
         created = ctypes.c_void_p()
         status = self._security.SecKeychainAddGenericPassword(
-            None,
-            len(service),
-            ctypes.c_char_p(service),
-            len(account),
-            ctypes.c_char_p(account),
-            len(secret),
-            ctypes.c_char_p(secret),
-            ctypes.byref(created),
+            None, len(service), ctypes.c_char_p(service), len(account), ctypes.c_char_p(account),
+            len(secret), ctypes.c_char_p(secret), ctypes.byref(created),
         )
         if status != 0:
             raise NativeSecretStoreError(f"Keychain write failed: {status}")
@@ -188,36 +158,24 @@ class _MacOSKeychainGateway:
         return True
 
     def references(self) -> tuple[str, ...]:
-        # Keychain enumeration requires a separate search API and can expose
-        # account metadata. The production boundary intentionally does not
-        # provide a metadata index until that API is implemented and tested.
         return ()
 
 
 class _WindowsCredentialGateway:
-    """Windows Credential Manager gateway.
-
-    This class is constructed only on Windows. Native structures are kept
-    private so credential values never become part of provider metadata APIs.
-    """
+    """Windows Credential Manager gateway."""
 
     CRED_TYPE_GENERIC = 1
+    CRED_PERSIST_LOCAL_MACHINE = 2
     ERROR_NOT_FOUND = 1168
 
     class _Credential(ctypes.Structure):
         _fields_ = [
-            ("Flags", ctypes.c_uint32),
-            ("Type", ctypes.c_uint32),
-            ("TargetName", ctypes.c_wchar_p),
-            ("Comment", ctypes.c_wchar_p),
-            ("LastWritten", ctypes.c_byte * 8),
-            ("CredentialBlobSize", ctypes.c_uint32),
-            ("CredentialBlob", ctypes.POINTER(ctypes.c_byte)),
-            ("Persist", ctypes.c_uint32),
-            ("AttributeCount", ctypes.c_uint32),
-            ("Attributes", ctypes.c_void_p),
-            ("TargetAlias", ctypes.c_wchar_p),
-            ("UserName", ctypes.c_wchar_p),
+            ("Flags", ctypes.c_uint32), ("Type", ctypes.c_uint32),
+            ("TargetName", ctypes.c_wchar_p), ("Comment", ctypes.c_wchar_p),
+            ("LastWritten", ctypes.c_byte * 8), ("CredentialBlobSize", ctypes.c_uint32),
+            ("CredentialBlob", ctypes.POINTER(ctypes.c_byte)), ("Persist", ctypes.c_uint32),
+            ("AttributeCount", ctypes.c_uint32), ("Attributes", ctypes.c_void_p),
+            ("TargetAlias", ctypes.c_wchar_p), ("UserName", ctypes.c_wchar_p),
         ]
 
     def __init__(self, config: PlatformSecretStoreConfig) -> None:
@@ -231,12 +189,10 @@ class _WindowsCredentialGateway:
     def _configure(self) -> None:
         self._advapi32.CredReadW.argtypes = [
             ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32,
-            ctypes.POINTER(ctypes.POINTER(self._Credential))
+            ctypes.POINTER(ctypes.POINTER(self._Credential)),
         ]
         self._advapi32.CredReadW.restype = ctypes.c_bool
-        self._advapi32.CredWriteW.argtypes = [
-            ctypes.POINTER(self._Credential), ctypes.c_uint32
-        ]
+        self._advapi32.CredWriteW.argtypes = [ctypes.POINTER(self._Credential), ctypes.c_uint32]
         self._advapi32.CredWriteW.restype = ctypes.c_bool
         self._advapi32.CredDeleteW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32]
         self._advapi32.CredDeleteW.restype = ctypes.c_bool
@@ -255,20 +211,20 @@ class _WindowsCredentialGateway:
             raise NativeSecretStoreError("Credential Manager lookup failed")
         try:
             raw = ctypes.string_at(credential.contents.CredentialBlob, credential.contents.CredentialBlobSize)
-            return raw.decode("utf-16-le")
+            return raw.decode("utf-8")
         finally:
             self._advapi32.CredFree(credential)
 
     def set(self, reference: str, value: str) -> None:
         target = self._target(reference)
-        blob = value.encode("utf-16-le")
+        blob = value.encode("utf-8")
         blob_buffer = (ctypes.c_byte * len(blob)).from_buffer_copy(blob)
         credential = self._Credential()
         credential.Type = self.CRED_TYPE_GENERIC
         credential.TargetName = target
         credential.CredentialBlobSize = len(blob)
         credential.CredentialBlob = ctypes.cast(blob_buffer, ctypes.POINTER(ctypes.c_byte))
-        credential.Persist = 2  # CRED_PERSIST_LOCAL_MACHINE
+        credential.Persist = self.CRED_PERSIST_LOCAL_MACHINE
         if not self._advapi32.CredWriteW(ctypes.byref(credential), 0):
             raise NativeSecretStoreError("Credential Manager write failed")
 
@@ -283,9 +239,7 @@ class _WindowsCredentialGateway:
         return ()
 
 
-def create_platform_secret_store(
-    config: PlatformSecretStoreConfig | None = None,
-) -> SecretStore:
+def create_platform_secret_store(config: PlatformSecretStoreConfig | None = None) -> SecretStore:
     """Create the production OS-native SecretStore; never falls back to plaintext."""
     config = config or PlatformSecretStoreConfig()
     if sys.platform == "darwin":
