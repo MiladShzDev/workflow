@@ -1,0 +1,87 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'package:desktop/services/provider_definition_service.dart';
+
+void main() {
+  tearDown(ProviderDefinitionService.resetHttpClient);
+
+  test('list validates dynamic provider definitions', () async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      expect(request.url.path, '/api/v1/provider-definitions');
+      expect(request.url.queryParameters['include_disabled'], 'true');
+      return http.Response(jsonEncode({
+        'providers': [
+          {
+            'id': 'google_ai_studio',
+            'display_name': 'Google AI Studio',
+            'provider_type': 'web',
+            'endpoint': 'https://aistudio.google.com',
+            'enabled': true,
+          },
+        ],
+      }), 200);
+    }));
+
+    final providers = await ProviderDefinitionService.list();
+    expect(providers.single['id'], 'google_ai_studio');
+  });
+
+  test('list rejects malformed provider entries', () async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      return http.Response(jsonEncode({'providers': [{}]}), 200);
+    }));
+
+    expect(
+      ProviderDefinitionService.list(),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('create sends strict dynamic provider payload', () async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      expect(request.method, 'POST');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['id'], 'google_ai_studio');
+      expect(body['provider_type'], 'web');
+      expect(body['secret_refs'], isEmpty);
+      return http.Response(jsonEncode(body), 201);
+    }));
+
+    final result = await ProviderDefinitionService.create(
+      id: 'google_ai_studio',
+      displayName: 'Google AI Studio',
+      providerType: 'web',
+      endpoint: 'https://aistudio.google.com',
+    );
+    expect(result['id'], 'google_ai_studio');
+  });
+
+  test('delete requires 204 response', () async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      expect(request.method, 'DELETE');
+      expect(request.url.path, '/api/v1/provider-definitions/google_ai_studio');
+      return http.Response('', 204);
+    }));
+
+    await ProviderDefinitionService.delete('google_ai_studio');
+  });
+
+  test('non-success responses expose only server detail or stable fallback', () async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      return http.Response(jsonEncode({'detail': 'Provider already exists'}), 409);
+    }));
+
+    expect(
+      ProviderDefinitionService.create(
+        id: 'duplicate',
+        displayName: 'Duplicate',
+        providerType: 'web',
+      ),
+      throwsA(predicate((error) => error.toString().contains('Provider already exists'))),
+    );
+  });
+}

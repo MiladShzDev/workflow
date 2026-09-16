@@ -5,41 +5,39 @@ import '../services/provider_service.dart';
 import '../services/webview_bridge_service.dart';
 import 'ai_webview.dart';
 
-class AIWebViewManager extends ChangeNotifier {
-  static const Map<String, String> providerUrls = {
-    'chatgpt_web': 'https://chat.openai.com',
-    'claude_web': 'https://claude.ai',
-    'gemini_web': 'https://gemini.google.com',
-    'copilot_web': 'https://copilot.microsoft.com',
-    'perplexity_web': 'https://www.perplexity.ai',
-  };
+enum ProviderRuntimeStatus {
+  idle,
+  loading,
+  ready,
+  error,
+  disconnected,
+}
 
+class AIWebViewManager extends ChangeNotifier {
   final Map<String, WebViewController> _controllers = {};
   final Map<String, bool> _registered = {};
+  final Map<String, ProviderRuntimeStatus> _statuses = {};
   final Set<String> _createdProviders = {};
   final Set<String> _disconnectedProviders = {};
   final Map<String, int> _lifecycleGenerations = {};
   bool _disposed = false;
 
-  bool exists(String provider) {
-    return _createdProviders.contains(provider);
-  }
+  bool exists(String provider) => _createdProviders.contains(provider);
 
-  void create(
-    String provider,
-    String url,
-  ) {
+  ProviderRuntimeStatus status(String provider) =>
+      _statuses[provider] ?? ProviderRuntimeStatus.idle;
+
+  void create(String provider, String url) {
     if (_disposed) return;
-
     _advanceGeneration(provider);
     _disconnectedProviders.remove(provider);
     _createdProviders.add(provider);
+    _statuses[provider] = ProviderRuntimeStatus.loading;
+    notifyListeners();
   }
 
-  Widget buildView(
-    String provider,
-    String url,
-  ) {
+  Widget buildView(String provider, String url) {
+    create(provider, url);
     return AIWebView(
       key: ValueKey('ai-webview-$provider'),
       provider: provider,
@@ -48,28 +46,6 @@ class AIWebViewManager extends ChangeNotifier {
       onControllerReady: (controller) async {
         await _handleControllerReady(provider, controller);
       },
-    );
-  }
-
-  Widget buildBackgroundRuntime() {
-    return IgnorePointer(
-      child: SizedBox(
-        width: 1,
-        height: 1,
-        child: Stack(
-          children: providerUrls.entries.map((entry) {
-            return SizedBox(
-              key: ValueKey('background-provider-${entry.key}'),
-              width: 1,
-              height: 1,
-              child: buildView(
-                entry.key,
-                entry.value,
-              ),
-            );
-          }).toList(),
-        ),
-      ),
     );
   }
 
@@ -94,11 +70,7 @@ class AIWebViewManager extends ChangeNotifier {
 
     _createdProviders.add(provider);
     _controllers[provider] = controller;
-
-    WebViewBridgeService.register(
-      provider,
-      controller,
-    );
+    WebViewBridgeService.register(provider, controller);
 
     if (!_isCurrentGeneration(provider, generation) ||
         _disconnectedProviders.contains(provider)) {
@@ -107,9 +79,7 @@ class AIWebViewManager extends ChangeNotifier {
       return;
     }
 
-    final connected = await ProviderService.updateController(
-      provider,
-    );
+    final connected = await ProviderService.updateController(provider);
 
     if (!_isCurrentGeneration(provider, generation) ||
         _disconnectedProviders.contains(provider)) {
@@ -122,76 +92,57 @@ class AIWebViewManager extends ChangeNotifier {
 
     if (connected) {
       await _registerProvider(provider, generation);
+    } else {
+      _statuses[provider] = ProviderRuntimeStatus.error;
+      notifyListeners();
     }
   }
 
-  Future<void> _registerProvider(
-    String provider,
-    int generation,
-  ) async {
+  Future<void> _registerProvider(String provider, int generation) async {
     if (!_isCurrentGeneration(provider, generation) ||
         _registered[provider] == true ||
         _disconnectedProviders.contains(provider)) {
       return;
     }
 
-    final success = await ProviderService.registerProvider(
-      provider,
-    );
+    final success = await ProviderService.registerProvider(provider);
 
     if (!_isCurrentGeneration(provider, generation) ||
-        !success ||
         _disconnectedProviders.contains(provider)) {
       return;
     }
 
+    if (!success) {
+      _statuses[provider] = ProviderRuntimeStatus.error;
+      notifyListeners();
+      return;
+    }
+
     _registered[provider] = true;
+    _statuses[provider] = ProviderRuntimeStatus.ready;
     notifyListeners();
   }
 
-  WebViewController? getController(String provider) {
-    return _controllers[provider];
-  }
+  WebViewController? getController(String provider) => _controllers[provider];
 
-  List<String> providers() {
-    return _createdProviders.toList();
-  }
+  List<String> providers() => _createdProviders.toList();
 
-  bool isConnected(String provider) {
-    return _registered[provider] == true;
-  }
-
-  Future<void> sendPrompt(
-    String provider,
-    String prompt,
-  ) async {
-    if (_disposed) return;
-
-    final result = await ProviderService.sendPrompt(
-      provider,
-      prompt,
-    );
-
-    debugPrint(result.toString());
-  }
+  bool isConnected(String provider) => _registered[provider] == true;
 
   Future<void> disconnect(String provider) async {
     if (_disposed) return;
 
     final generation = _lifecycleGenerations[provider] ?? 0;
-    final success = await ProviderService.disconnectProvider(
-      provider,
-    );
+    final success = await ProviderService.disconnectProvider(provider);
 
-    if (!success || !_isCurrentGeneration(provider, generation)) {
-      return;
-    }
+    if (!success || !_isCurrentGeneration(provider, generation)) return;
 
     _advanceGeneration(provider);
     _disconnectedProviders.add(provider);
     _registered.remove(provider);
     _controllers.remove(provider);
     _createdProviders.remove(provider);
+    _statuses[provider] = ProviderRuntimeStatus.disconnected;
     WebViewBridgeService.unregister(provider);
     notifyListeners();
   }
@@ -206,6 +157,7 @@ class AIWebViewManager extends ChangeNotifier {
     }
     _controllers.clear();
     _registered.clear();
+    _statuses.clear();
     _createdProviders.clear();
     _disconnectedProviders.clear();
     _lifecycleGenerations.clear();

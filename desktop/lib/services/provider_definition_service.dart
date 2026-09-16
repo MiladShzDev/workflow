@@ -1,0 +1,127 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+class ProviderDefinitionService {
+  static const String baseUrl = 'http://127.0.0.1:8765';
+  static const Duration requestTimeout = Duration(seconds: 10);
+
+  static http.Client _client = http.Client();
+
+  static void setHttpClient(http.Client client) {
+    _client = client;
+  }
+
+  static void resetHttpClient() {
+    _client = http.Client();
+  }
+
+  static Future<List<Map<String, dynamic>>> list({
+    bool includeDisabled = true,
+  }) async {
+    final response = await _client.get(
+      Uri.parse('$baseUrl/api/v1/provider-definitions?include_disabled=$includeDisabled'),
+    ).timeout(requestTimeout);
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load provider definitions');
+    }
+    final data = _decodeMap(response.body);
+    final providers = data?['providers'];
+    if (providers is! List) {
+      throw Exception('Invalid provider definitions response');
+    }
+    return providers.map((item) {
+      if (item is! Map) throw Exception('Invalid provider definition entry');
+      final value = Map<String, dynamic>.from(item);
+      _requireString(value, 'id');
+      _requireString(value, 'display_name');
+      _requireString(value, 'provider_type');
+      if (value['enabled'] is! bool) throw Exception('Invalid provider enabled flag');
+      return value;
+    }).toList();
+  }
+
+  static Future<Map<String, dynamic>> create({
+    required String id,
+    required String displayName,
+    required String providerType,
+    String? endpoint,
+  }) async {
+    final response = await _client.post(
+      Uri.parse('$baseUrl/api/v1/provider-definitions'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'id': id,
+        'display_name': displayName,
+        'provider_type': providerType,
+        'endpoint': endpoint,
+        'capabilities': <String>[],
+        'enabled': true,
+        'configuration': <String, dynamic>{},
+        'secret_refs': <String, String>{},
+      }),
+    ).timeout(requestTimeout);
+    return _decodeSuccess(response, 'Failed to create provider definition');
+  }
+
+  static Future<Map<String, dynamic>> update(
+    String id, {
+    String? displayName,
+    String? endpoint,
+    bool? enabled,
+  }) async {
+    final body = <String, dynamic>{};
+    if (displayName != null) body['display_name'] = displayName;
+    if (endpoint != null) body['endpoint'] = endpoint;
+    if (enabled != null) body['enabled'] = enabled;
+    final response = await _client.patch(
+      Uri.parse('$baseUrl/api/v1/provider-definitions/$id'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    ).timeout(requestTimeout);
+    return _decodeSuccess(response, 'Failed to update provider definition');
+  }
+
+  static Future<Map<String, dynamic>> setEnabled(String id, bool enabled) async {
+    final response = await _client.post(
+      Uri.parse('$baseUrl/api/v1/provider-definitions/$id/${enabled ? 'enable' : 'disable'}'),
+    ).timeout(requestTimeout);
+    return _decodeSuccess(response, 'Failed to change provider state');
+  }
+
+  static Future<void> delete(String id) async {
+    final response = await _client.delete(
+      Uri.parse('$baseUrl/api/v1/provider-definitions/$id'),
+    ).timeout(requestTimeout);
+    if (response.statusCode != 204) {
+      throw Exception('Failed to delete provider definition');
+    }
+  }
+
+  static Map<String, dynamic> _decodeSuccess(http.Response response, String fallback) {
+    Map<String, dynamic>? data;
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) data = Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      data = null;
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300 || data == null) {
+      final detail = data?['detail'];
+      throw Exception(detail is String && detail.isNotEmpty ? detail : fallback);
+    }
+    return data;
+  }
+
+  static Map<String, dynamic>? _decodeMap(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map) return null;
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  static void _requireString(Map<String, dynamic> value, String key) {
+    if (value[key] is! String || (value[key] as String).trim().isEmpty) {
+      throw Exception('Invalid provider definition $key');
+    }
+  }
+}
