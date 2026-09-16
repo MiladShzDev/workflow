@@ -15,11 +15,7 @@ _runtime_definition_registry: DefinitionRegistry | None = None
 _runtime_credential_resolver: ProviderCredentialResolver | None = None
 
 
-def configure_provider_runtime(
-    provider_manager,
-    definition_registry: DefinitionRegistry,
-    credential_resolver: ProviderCredentialResolver,
-) -> None:
+def configure_provider_runtime(provider_manager, definition_registry: DefinitionRegistry, credential_resolver: ProviderCredentialResolver) -> None:
     global _runtime_provider_manager, _runtime_definition_registry, _runtime_credential_resolver
     _runtime_provider_manager = provider_manager
     _runtime_definition_registry = definition_registry
@@ -31,19 +27,13 @@ class ProviderBridge:
     DESKTOP_BRIDGE_URL = "http://127.0.0.1:9876"
     CANCEL_TIMEOUT_SECONDS = 5.0
 
-    def __init__(
-        self,
-        provider_manager=None,
-        definition_registry: DefinitionRegistry | None = None,
-        credential_resolver: ProviderCredentialResolver | None = None,
-    ):
+    def __init__(self, provider_manager=None, definition_registry: DefinitionRegistry | None = None, credential_resolver: ProviderCredentialResolver | None = None):
         self.response_pipeline = ResponsePipeline()
         self._provider_manager = provider_manager if provider_manager is not None else _runtime_provider_manager
         self._definition_registry = definition_registry if definition_registry is not None else _runtime_definition_registry
         self._credential_resolver = credential_resolver if credential_resolver is not None else _runtime_credential_resolver
 
     def _resolve_provider(self, provider_name: str):
-        definition = None
         if self._definition_registry is not None:
             definition = self._definition_registry.get(provider_name)
             if definition is not None:
@@ -52,10 +42,9 @@ class ProviderBridge:
                 if definition.provider_type is not ProviderType.WEB:
                     raise LookupError("Provider runtime adapter is not available")
                 provider = self._provider_manager.get(provider_name) if self._provider_manager is not None else None
-                if provider is None:
+                if provider is None or not self._provider_manager.is_dynamic(provider_name):
                     raise LookupError("Provider runtime adapter is not available")
                 return provider
-
         if self._provider_manager is not None:
             return self._provider_manager.get(provider_name)
         return get_provider(provider_name)
@@ -67,26 +56,22 @@ class ProviderBridge:
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Prompt must be a string", "result": "", "actions": []}
         if not isinstance(request_id, str) or not request_id.strip():
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Request ID must be a non-empty string", "result": "", "actions": []}
-
         try:
             provider = self._resolve_provider(provider_name)
         except LookupError as exc:
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": str(exc), "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
-
         if provider is None:
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider not found", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
-
         try:
             provider_status = provider.status()
         except Exception:
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider status check failed", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
-
         if not isinstance(provider_status, dict):
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Invalid provider status", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
@@ -95,7 +80,6 @@ class ProviderBridge:
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider not connected", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
-
         await event_manager.publish({"type": "provider_started", "request_id": request_id, "provider": provider_name})
         try:
             raw_result = await provider.send(prompt, request_id)

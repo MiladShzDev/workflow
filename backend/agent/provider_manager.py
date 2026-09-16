@@ -12,17 +12,10 @@ class ProviderManager:
         self.providers: dict[str, BaseAIProvider] = {}
         self._dynamic_provider_ids: set[str] = set()
 
-    def register(
-        self,
-        provider: BaseAIProvider,
-    ):
+    def register(self, provider: BaseAIProvider):
         self.providers[provider.name] = provider
 
-    def register_dynamic(
-        self,
-        definition: ProviderDefinition,
-        credential_resolver: ProviderCredentialResolver | None = None,
-    ) -> None:
+    def register_dynamic(self, definition: ProviderDefinition, credential_resolver: ProviderCredentialResolver | None = None) -> None:
         if definition.provider_type is not ProviderType.WEB:
             raise ValueError("Only web providers have a runtime adapter")
         if not definition.enabled:
@@ -30,10 +23,7 @@ class ProviderManager:
         existing = self.providers.get(definition.id)
         if existing is not None and definition.id not in self._dynamic_provider_ids:
             raise ValueError(f"Provider id is already reserved: {definition.id}")
-        self.providers[definition.id] = DynamicWebProvider(
-            definition,
-            credential_resolver,
-        )
+        self.providers[definition.id] = DynamicWebProvider(definition, credential_resolver)
         self._dynamic_provider_ids.add(definition.id)
 
     def unregister_dynamic(self, provider_id: str) -> bool:
@@ -43,11 +33,10 @@ class ProviderManager:
         self._dynamic_provider_ids.discard(provider_id)
         return True
 
-    def sync_dynamic(
-        self,
-        definitions: tuple[ProviderDefinition, ...],
-        credential_resolver: ProviderCredentialResolver | None = None,
-    ) -> None:
+    def is_dynamic(self, provider_id: str) -> bool:
+        return provider_id in self._dynamic_provider_ids
+
+    def sync_dynamic(self, definitions: tuple[ProviderDefinition, ...], credential_resolver: ProviderCredentialResolver | None = None) -> None:
         configured = {definition.id: definition for definition in definitions}
         for provider_id in tuple(self._dynamic_provider_ids):
             definition = configured.get(provider_id)
@@ -57,63 +46,32 @@ class ProviderManager:
         for definition in definitions:
             if not definition.enabled or definition.provider_type is not ProviderType.WEB:
                 continue
+            if definition.id in self.providers and definition.id not in self._dynamic_provider_ids:
+                continue
             self.register_dynamic(definition, credential_resolver)
 
     def list_providers(self):
+        return [{"name": provider.name, "status": provider.status()} for provider in self.providers.values()]
 
-        return [
-            {
-                "name": provider.name,
-                "status": provider.status(),
-            }
-            for provider in self.providers.values()
-        ]
-
-    def get(
-        self,
-        name: str,
-    ) -> BaseAIProvider | None:
-
+    def get(self, name: str) -> BaseAIProvider | None:
         return self.providers.get(name)
 
-    def attach(
-        self,
-        name: str,
-        controller: Any,
-    ) -> bool:
-
+    def attach(self, name: str, controller: Any) -> bool:
         provider = self.get(name)
-
         if provider is None:
             return False
-
         provider.attach(controller)
-
         return True
 
-    def detach(
-        self,
-        name: str,
-    ) -> bool:
-
+    def detach(self, name: str) -> bool:
         provider = self.get(name)
-
         if provider is None:
             return False
-
         provider.detach()
-
         return True
 
-    def get_available_provider(
-        self,
-    ) -> BaseAIProvider | None:
-
+    def get_available_provider(self) -> BaseAIProvider | None:
         for provider in self.providers.values():
-
-            if provider.status().get(
-                "available"
-            ):
+            if provider.status().get("available"):
                 return provider
-
         return None
