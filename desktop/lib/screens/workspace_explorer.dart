@@ -7,12 +7,7 @@ class WorkspaceExplorer extends StatefulWidget {
   final String? content;
   final Function(String path, String content)? onFileOpen;
 
-  const WorkspaceExplorer({
-    super.key,
-    this.filePath,
-    this.content,
-    this.onFileOpen,
-  });
+  const WorkspaceExplorer({super.key, this.filePath, this.content, this.onFileOpen});
 
   @override
   State<WorkspaceExplorer> createState() => _WorkspaceExplorerState();
@@ -22,161 +17,260 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   List<Map<String, dynamic>> files = [];
   int _loadGeneration = 0;
   int _openGeneration = 0;
+  String? _selectedPath;
+  String? _selectedType;
+  late final TextEditingController _editorController = TextEditingController();
+  bool _editing = false;
+  bool _busy = false;
 
   @override
   void initState() {
     super.initState();
+    _selectedPath = widget.filePath;
+    _editorController.text = widget.content ?? '';
+    _selectedType = widget.filePath == null ? null : 'file';
     loadFiles();
+  }
+
+  @override
+  void didUpdateWidget(covariant WorkspaceExplorer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.filePath != oldWidget.filePath || widget.content != oldWidget.content) {
+      _selectedPath = widget.filePath;
+      _selectedType = widget.filePath == null ? null : 'file';
+      _editorController.text = widget.content ?? '';
+      _editing = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _editorController.dispose();
+    super.dispose();
   }
 
   Future<void> loadFiles() async {
     final generation = ++_loadGeneration;
     final result = await WorkspaceService.scanWorkspace();
-
-    if (!mounted || generation != _loadGeneration) {
-      return;
-    }
-
-    setState(() {
-      files = result;
-    });
+    if (!mounted || generation != _loadGeneration) return;
+    setState(() => files = result);
   }
 
   Future<void> _openFile(String path) async {
     final generation = ++_openGeneration;
     final content = await WorkspaceService.readFile(path);
+    if (!mounted || generation != _openGeneration || content == null) return;
+    setState(() {
+      _selectedPath = path;
+      _selectedType = 'file';
+      _editorController.text = content;
+      _editing = false;
+    });
+    widget.onFileOpen?.call(path, content);
+  }
 
-    if (!mounted || generation != _openGeneration) {
+  Future<String?> _nameDialog({required String title, String initial = ''}) async {
+    final controller = TextEditingController(text: initial);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Workspace-relative name'),
+          onSubmitted: (_) => Navigator.pop(context, controller.text.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('Continue')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null || result.trim().isEmpty) return null;
+    return result.trim();
+  }
+
+  Future<void> _createFile() async {
+    final path = await _nameDialog(title: 'New file');
+    if (!mounted || path == null) return;
+    setState(() => _busy = true);
+    final success = await WorkspaceService.createFile(path, '');
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to create file; it may already exist')));
       return;
     }
+    await loadFiles();
+    await _openFile(path);
+  }
 
-    if (content != null) {
-      widget.onFileOpen?.call(path, content);
+  Future<void> _createDirectory() async {
+    final path = await _nameDialog(title: 'New folder');
+    if (!mounted || path == null) return;
+    setState(() => _busy = true);
+    final success = await WorkspaceService.createDirectory(path);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success ? 'Folder created' : 'Failed to create folder')));
+    if (success) await loadFiles();
+  }
+
+  Future<void> _renameSelected() async {
+    final path = _selectedPath;
+    if (path == null) return;
+    final next = await _nameDialog(title: 'Rename / move', initial: path);
+    if (!mounted || next == null || next == path) return;
+    setState(() => _busy = true);
+    final success = await WorkspaceService.moveEntry(path, next);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to rename / move entry')));
+      return;
     }
+    await loadFiles();
+    if (_selectedType == 'file') await _openFile(next);
+    if (mounted) setState(() => _selectedPath = next);
+  }
+
+  Future<void> _deleteSelected() async {
+    final path = _selectedPath;
+    if (path == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete workspace entry?'),
+        content: Text('Delete "$path"? This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    setState(() => _busy = true);
+    final success = await WorkspaceService.deleteEntry(path);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Delete failed; folders must be empty')));
+      return;
+    }
+    setState(() {
+      _selectedPath = null;
+      _selectedType = null;
+      _editorController.clear();
+      _editing = false;
+    });
+    await loadFiles();
+  }
+
+  Future<void> _saveFile() async {
+    final path = _selectedPath;
+    if (path == null || _selectedType != 'file') return;
+    setState(() => _busy = true);
+    final success = await WorkspaceService.writeFile(path, _editorController.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to save file')));
+      return;
+    }
+    setState(() => _editing = false);
+    widget.onFileOpen?.call(path, _editorController.text);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('File saved')));
   }
 
   @override
   Widget build(BuildContext context) {
+    final selected = _selectedPath;
+    final isFile = _selectedType == 'file' && selected != null;
     return Container(
       color: const Color(0xff121214),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              children: [
-                Container(
-                  height: 50,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'FILES',
-                          style: TextStyle(
-                            color: Colors.white54,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: loadFiles,
-                        icon: const Icon(
-                          Icons.refresh,
-                          size: 18,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: files.length,
-                    itemBuilder: (context, index) {
-                      final file = files[index];
-                      final path = file['path'] ?? '';
-                      final type = file['type'] ?? 'file';
-
-                      return Material(
-                        color: Colors.transparent,
-                        child: ListTile(
-                          dense: true,
-                          leading: Icon(
-                            type == 'directory'
-                                ? Icons.folder_outlined
-                                : Icons.description_outlined,
-                            size: 18,
-                          ),
-                          title: Text(
-                            path,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                          onTap: () async {
-                            if (type != 'file') {
-                              return;
-                            }
-
-                            await _openFile(path);
-                          },
-                        ),
-                      );
+      child: Row(children: [
+        Expanded(
+          child: Column(children: [
+            Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(children: [
+                const Expanded(child: Text('FILES', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold))),
+                IconButton(tooltip: 'New file', onPressed: _busy ? null : _createFile, icon: const Icon(Icons.note_add_outlined, size: 18)),
+                IconButton(tooltip: 'New folder', onPressed: _busy ? null : _createDirectory, icon: const Icon(Icons.create_new_folder_outlined, size: 18)),
+                IconButton(tooltip: 'Refresh', onPressed: _busy ? null : loadFiles, icon: const Icon(Icons.refresh, size: 18)),
+              ]),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: files.length,
+                itemBuilder: (context, index) {
+                  final file = files[index];
+                  final path = file['path'] as String? ?? '';
+                  final type = file['type'] as String? ?? 'file';
+                  final active = path == selected;
+                  return ListTile(
+                    dense: true,
+                    selected: active,
+                    leading: Icon(type == 'directory' ? Icons.folder_outlined : Icons.description_outlined, size: 18),
+                    title: Text(path, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                    trailing: active
+                        ? PopupMenuButton<String>(
+                            tooltip: 'Manage',
+                            onSelected: (value) { if (value == 'rename') _renameSelected(); if (value == 'delete') _deleteSelected(); },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(value: 'rename', child: Text('Rename / Move')),
+                              PopupMenuItem(value: 'delete', child: Text('Delete')),
+                            ],
+                          )
+                        : null,
+                    onTap: () async {
+                      setState(() { _selectedPath = path; _selectedType = type; });
+                      if (type == 'file') await _openFile(path);
                     },
-                  ),
-                ),
-              ],
+                  );
+                },
+              ),
             ),
-          ),
-          const VerticalDivider(
-            width: 1,
-            color: Color(0xff2A2A2E),
-          ),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              child: widget.content == null
-                  ? const Center(
-                      child: Text(
-                        'Select a file',
-                        style: TextStyle(color: Colors.white38),
+          ]),
+        ),
+        const VerticalDivider(width: 1, color: Color(0xff2A2A2E)),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: selected == null
+                ? const Center(child: Text('Select a file', style: TextStyle(color: Colors.white38)))
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text(selected, style: const TextStyle(color: Colors.white54, fontSize: 13), overflow: TextOverflow.ellipsis)),
+                      if (isFile && !_editing) TextButton.icon(onPressed: _busy ? null : () => setState(() => _editing = true), icon: const Icon(Icons.edit_outlined, size: 16), label: const Text('Edit')),
+                      if (isFile && _editing) FilledButton.icon(onPressed: _busy ? null : _saveFile, icon: const Icon(Icons.save_outlined, size: 16), label: const Text('Save')),
+                    ]),
+                    const SizedBox(height: 15),
+                    Expanded(
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(color: const Color(0xff18181B), borderRadius: BorderRadius.circular(12)),
+                        child: isFile
+                            ? TextField(
+                                controller: _editorController,
+                                enabled: _editing && !_busy,
+                                expands: true,
+                                maxLines: null,
+                                minLines: null,
+                                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                                decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
+                              )
+                            : const Center(child: Text('Folder selected', style: TextStyle(color: Colors.white38))),
                       ),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.filePath ?? '',
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        Expanded(
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: const Color(0xff18181B),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: SingleChildScrollView(
-                              child: Text(
-                                widget.content!,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
-            ),
+                  ]),
           ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }
