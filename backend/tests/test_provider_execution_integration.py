@@ -1,56 +1,97 @@
+import tempfile
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from agent.actions.command import CommandAction
+from agent.actions.create_file import CreateFileAction
 from agent.actions.executor import ActionExecutor
+from agent.actions.registry import ActionRegistry
+from agent.command_executor import CommandExecutor
 from agent.execution.execution_engine import ExecutionEngine
+from agent.filesystem import FileSystemManager
 from agent.orchestrator import Orchestrator
 from agent.response.models import ProviderAction
-from agent.execution.provider_bridge import ProviderBridge
+from agent.workspace import WorkspaceManager
+
+
+class FakeProvider:
+    name = "fake_provider"
+
+    def __init__(self, response):
+        self.response = response
+        self.sent = []
+
+    def status(self):
+        return {"connected": True}
+
+    async def send(self, message, request_id):
+        self.sent.append((message, request_id))
+        return self.response
 
 
 class FakeContext:
     def __init__(self):
         self.tasks = []
         self.provider_events = []
+        self.file_changes = []
+
+    def add_task(self, task):
+        self.tasks.append({"task": task, "status": "created"})
+
+    def add_provider_event(self, provider, event):
+        self.provider_events.append({"provider": provider, "event": event})
+
+    def add_file_change(self, file, action):
+        self.file_changes.append({"file": file, "action": action})
 
     def get_context(self):
         return {
             "tasks": self.tasks,
-            "files": [],
-            "providers": [],
+            "provider_events": self.provider_events,
+            "file_changes": self.file_changes,
         }
 
-    def update_task(self, index, status, message, result, actions):
-        self.tasks[index]["status"] = status
-        self.tasks[index]["message"] = message
-        self.tasks[index]["result"] = result
-        self.tasks[index]["actions"] = actions
-
-
-class FakeProvider:
-    def __init__(self, response):
-        self.response = response
-        self.sent = []
-
-    async def send_prompt(self, task, request_id=None):
-        self.sent.append((task, request_id))
-        return self.response
+    def update_task(self, index, status, message, execution, actions):
+        self.tasks[index].update(
+            {
+                "status": status,
+                "message": message,
+                "execution": execution,
+                "actions": actions,
+            }
+        )
 
 
 class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
+
+    def setUp(self):
+        self._temp_dirs = []
+
+    def tearDown(self):
+        for temp_dir in self._temp_dirs:
+            temp_dir.cleanup()
+
     def _engine(self):
-        temp_dir = TemporaryDirectory()
-        workspace_manager = WorkspaceManager(Path(temp_dir.name))
-        command_executor = CommandExecutor(workspace_manager)
+        temp_dir = tempfile.TemporaryDirectory()
+        self._temp_dirs.append(temp_dir)
+
+        workspace_manager = WorkspaceManager()
+        workspace_manager.set_workspace(temp_dir.name)
+        filesystem = FileSystemManager(workspace_manager)
+        command_executor = CommandExecutor()
+
+        registry = ActionRegistry()
+        registry.register(CreateFileAction(filesystem))
+        registry.register(CommandAction(command_executor, workspace_manager))
+
         executor = ActionExecutor(
+            registry,
             workspace_manager=workspace_manager,
             command_executor=command_executor,
         )
         orchestrator = Orchestrator(executor)
         context = FakeContext()
-        context.tasks.append({"status": "running"})
         return ExecutionEngine(orchestrator, context), context, Path(temp_dir.name)
 
     async def test_provider_response_reaches_executor_through_canonical_pipeline(self):
@@ -120,15 +161,17 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
             result = await engine.execute(
                 project_id="integration-project",
                 capability="coding",
-                task="پاک کن",
-                request_id="provider-integration-unsafe-001",
+                task="فایل‌ها را پاک کن",
+                request_id="provider-integration-002",
                 provider_name="fake_provider",
             )
 
+        action_result = result["execution"]["actions"][0]
         self.assertEqual(result["status"], "failed")
-        self.assertEqual(result["execution"]["actions"], [])
-        self.assertFalse((workspace / "integration.txt").exists())
+        self.assertFalse(action_result["success"])
+        self.assertEqual(action_result["message"], "Command is not allowed")
         self.assertEqual(context.tasks[0]["status"], "failed")
+        self.assertEqual(list(workspace.iterdir()), [])
 
 
 if __name__ == "__main__":
