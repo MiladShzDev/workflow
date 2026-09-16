@@ -211,25 +211,28 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                   final path = file['path'] as String? ?? '';
                   final type = file['type'] as String? ?? 'file';
                   final active = path == selected;
-                  return ListTile(
-                    dense: true,
-                    selected: active,
-                    leading: Icon(type == 'directory' ? Icons.folder_outlined : Icons.description_outlined, size: 18),
-                    title: Text(path, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
-                    trailing: active
-                        ? PopupMenuButton<String>(
-                            tooltip: 'Manage',
-                            onSelected: (value) { if (value == 'rename') _renameSelected(); if (value == 'delete') _deleteSelected(); },
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(value: 'rename', child: Text('Rename / Move')),
-                              PopupMenuItem(value: 'delete', child: Text('Delete')),
-                            ],
-                          )
-                        : null,
-                    onTap: () async {
-                      setState(() { _selectedPath = path; _selectedType = type; });
-                      if (type == 'file') await _openFile(path);
-                    },
+                  return Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      dense: true,
+                      selected: active,
+                      leading: Icon(type == 'directory' ? Icons.folder_outlined : Icons.description_outlined, size: 18),
+                      title: Text(path, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                      trailing: active
+                          ? PopupMenuButton<String>(
+                              tooltip: 'Manage',
+                              onSelected: (value) { if (value == 'rename') _renameSelected(); if (value == 'delete') _deleteSelected(); },
+                              itemBuilder: (_) => const [
+                                PopupMenuItem(value: 'rename', child: Text('Rename / Move')),
+                                PopupMenuItem(value: 'delete', child: Text('Delete')),
+                              ],
+                            )
+                          : null,
+                      onTap: () async {
+                        setState(() { _selectedPath = path; _selectedType = type; });
+                        if (type == 'file') await _openFile(path);
+                      },
+                    ),
                   );
                 },
               ),
