@@ -37,7 +37,7 @@ class ProviderPersistenceTests(unittest.TestCase):
             store = ProviderStore(path)
             store.save((self.make_provider(),))
             self.assertEqual(json.loads(path.read_text()), {
-                "version": 1,
+                "version": 2,
                 "providers": [{
                     "id": "p1",
                     "display_name": "Provider 1",
@@ -46,8 +46,17 @@ class ProviderPersistenceTests(unittest.TestCase):
                     "capabilities": ["chat"],
                     "enabled": True,
                     "configuration": {"model": "example"},
+                    "secret_refs": {},
                 }],
             })
+
+    def test_v1_store_loads_without_secret_refs(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "providers.json"
+            entry = ProviderStore._to_dict(self.make_provider())
+            entry.pop("secret_refs")
+            path.write_text(json.dumps({"version": 1, "providers": [entry]}), encoding="utf-8")
+            self.assertEqual(ProviderStore(path).load()[0].secret_refs, {})
 
     def test_registry_persists_add_update_remove_and_order(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -89,6 +98,7 @@ class ProviderPersistenceTests(unittest.TestCase):
             for field, value, message in cases:
                 with self.subTest(field=field):
                     entry = ProviderStore._to_dict(self.make_provider())
+                    entry.pop("secret_refs")
                     entry[field] = value
                     path.write_text(json.dumps({"version": 1, "providers": [entry]}), encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, message):
@@ -98,7 +108,7 @@ class ProviderPersistenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "providers.json"
             entry = ProviderStore._to_dict(self.make_provider())
-            path.write_text(json.dumps({"version": 1, "providers": [entry, entry]}), encoding="utf-8")
+            path.write_text(json.dumps({"version": 2, "providers": [entry, entry]}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicate provider ids"):
                 ProviderStore(path).load()
 
@@ -107,8 +117,17 @@ class ProviderPersistenceTests(unittest.TestCase):
             path = Path(directory) / "providers.json"
             entry = ProviderStore._to_dict(self.make_provider())
             entry["provider_type"] = "unknown"
-            path.write_text(json.dumps({"version": 1, "providers": [entry]}), encoding="utf-8")
+            path.write_text(json.dumps({"version": 2, "providers": [entry]}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Unsupported provider type"):
+                ProviderStore(path).load()
+
+    def test_invalid_secret_refs_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "providers.json"
+            entry = ProviderStore._to_dict(self.make_provider())
+            entry["secret_refs"] = {"api_key": 123}
+            path.write_text(json.dumps({"version": 2, "providers": [entry]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "secret references"):
                 ProviderStore(path).load()
 
 
