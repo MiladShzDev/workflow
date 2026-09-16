@@ -33,18 +33,23 @@ class CreateFileAction(Action):
                 message="File path is required",
             )
 
-        content = request.parameters.get(
-            "content",
-            "",
-        )
+        if "content" not in request.parameters:
+            return ActionResult(
+                success=False,
+                message="File content is required",
+            )
 
-        if content is None:
-            content = ""
+        content = request.parameters["content"]
+        if not isinstance(content, str):
+            return ActionResult(
+                success=False,
+                message="File content must be a string",
+            )
 
         try:
             self._filesystem.write_text(
                 path,
-                str(content),
+                content,
             )
 
             return ActionResult(
