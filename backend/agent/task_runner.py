@@ -163,10 +163,15 @@ class TaskRunner:
         offset: int = 0,
         include_archived: bool = False,
     ) -> list[dict[str, Any]]:
+        if limit < 1:
+            raise ValueError("limit must be at least 1")
+        if offset < 0:
+            raise ValueError("offset must be non-negative")
+
         requests = self.request_manager.list_requests(
             status=status,
-            limit=max(limit * 2, limit),
-            offset=offset,
+            limit=max(len(self.request_manager.requests), 1),
+            offset=0,
         )
         visible: list[dict[str, Any]] = []
         for request in requests:
@@ -185,9 +190,8 @@ class TaskRunner:
                 "archived": metadata.get("archived") is True,
             }
             visible.append(item)
-            if len(visible) >= limit:
-                break
-        return visible
+
+        return visible[offset : offset + limit]
 
     def update_history_metadata(
         self,
