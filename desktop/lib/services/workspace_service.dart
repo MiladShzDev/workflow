@@ -6,178 +6,86 @@ import 'package:http/http.dart' as http;
 
 class WorkspaceService {
   static const String baseUrl = 'http://127.0.0.1:8765';
-
   static http.Client _client = http.Client();
 
   @visibleForTesting
-  static void setHttpClient(http.Client client) {
-    _client.close();
-    _client = client;
-  }
+  static void setHttpClient(http.Client client) { _client.close(); _client = client; }
 
   @visibleForTesting
-  static void resetHttpClient() {
-    _client.close();
-    _client = http.Client();
-  }
+  static void resetHttpClient() { _client.close(); _client = http.Client(); }
 
-  static Map<String, String> get _jsonHeaders => const {
-        'Content-Type': 'application/json',
-      };
+  static Map<String, String> get _jsonHeaders => const {'Content-Type': 'application/json'};
 
-  static Future<String?> pickFolder() async {
-    return FilePicker.getDirectoryPath();
-  }
+  static Future<String?> pickFolder() async => FilePicker.getDirectoryPath();
 
   static Future<bool> sendWorkspace(String path) async {
     try {
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/workspace'),
-            headers: _jsonHeaders,
-            body: jsonEncode({'path': path}),
-          )
-          .timeout(const Duration(seconds: 5));
-
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace'), headers: _jsonHeaders, body: jsonEncode({'path': path})).timeout(const Duration(seconds: 5));
       return response.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 
   static Future<String?> readFile(String path) async {
     try {
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/workspace/file/read'),
-            headers: _jsonHeaders,
-            body: jsonEncode({'path': path}),
-          )
-          .timeout(const Duration(seconds: 5));
-
-      if (response.statusCode != 200) {
-        return null;
-      }
-
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace/file/read'), headers: _jsonHeaders, body: jsonEncode({'path': path})).timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return null;
       final data = jsonDecode(response.body);
-      if (data is! Map<String, dynamic>) {
-        return null;
-      }
+      if (data is! Map<String, dynamic> || data['content'] is! String) return null;
+      return data['content'] as String;
+    } catch (_) { return null; }
+  }
 
-      return data['content'] is String ? data['content'] as String : null;
-    } catch (_) {
-      return null;
-    }
+  static Future<bool> createFile(String path, String content) async {
+    try {
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace/file/create'), headers: _jsonHeaders, body: jsonEncode({'path': path, 'content': content})).timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (_) { return false; }
   }
 
   static Future<bool> writeFile(String path, String content) async {
     try {
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/workspace/file/write'),
-            headers: _jsonHeaders,
-            body: jsonEncode({
-              'path': path,
-              'content': content,
-            }),
-          )
-          .timeout(const Duration(seconds: 5));
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace/file/write'), headers: _jsonHeaders, body: jsonEncode({'path': path, 'content': content})).timeout(const Duration(seconds: 5));
       return response.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 
   static Future<bool> createDirectory(String path) async {
     try {
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/workspace/directory/create'),
-            headers: _jsonHeaders,
-            body: jsonEncode({'path': path}),
-          )
-          .timeout(const Duration(seconds: 5));
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace/directory/create'), headers: _jsonHeaders, body: jsonEncode({'path': path})).timeout(const Duration(seconds: 5));
       return response.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 
   static Future<bool> deleteEntry(String path) async {
     try {
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/workspace/delete'),
-            headers: _jsonHeaders,
-            body: jsonEncode({'path': path}),
-          )
-          .timeout(const Duration(seconds: 5));
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace/delete'), headers: _jsonHeaders, body: jsonEncode({'path': path})).timeout(const Duration(seconds: 5));
       return response.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 
   static Future<bool> moveEntry(String source, String destination) async {
     try {
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/workspace/move'),
-            headers: _jsonHeaders,
-            body: jsonEncode({
-              'source': source,
-              'destination': destination,
-            }),
-          )
-          .timeout(const Duration(seconds: 5));
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace/move'), headers: _jsonHeaders, body: jsonEncode({'source': source, 'destination': destination})).timeout(const Duration(seconds: 5));
       return response.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 
   static Future<List<Map<String, dynamic>>> scanWorkspace() async {
     try {
-      final response = await _client
-          .get(
-            Uri.parse('$baseUrl/api/v1/workspace/scan'),
-          )
-          .timeout(const Duration(seconds: 5));
-
-      if (response.statusCode != 200) {
-        return [];
-      }
-
+      final response = await _client.get(Uri.parse('$baseUrl/api/v1/workspace/scan')).timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return [];
       final data = jsonDecode(response.body);
-      if (data is! Map<String, dynamic> || data['files'] is! List) {
-        return [];
-      }
-
+      if (data is! Map<String, dynamic> || data['files'] is! List) return [];
       final rawFiles = data['files'] as List<dynamic>;
       final files = <Map<String, dynamic>>[];
-
       for (final entry in rawFiles) {
-        if (entry is! Map<String, dynamic>) {
-          return [];
-        }
-
+        if (entry is! Map<String, dynamic>) return [];
         final path = entry['path'];
         final type = entry['type'];
-        if (path is! String ||
-            path.isEmpty ||
-            (type != 'file' && type != 'directory')) {
-          return [];
-        }
-
-        files.add(<String, dynamic>{
-          'path': path,
-          'type': type,
-        });
+        if (path is! String || path.isEmpty || (type != 'file' && type != 'directory')) return [];
+        files.add(<String, dynamic>{'path': path, 'type': type});
       }
-
       return files;
-    } catch (_) {
-      return [];
-    }
+    } catch (_) { return []; }
   }
 }

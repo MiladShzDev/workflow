@@ -12,15 +12,31 @@ class FileSystemManagementTests(unittest.TestCase):
         manager.set_workspace(str(workspace))
         return FileSystemManager(manager)
 
+    def test_create_file_preserves_content(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            filesystem = self._filesystem(root)
+            filesystem.create_file("hello.txt", "MYAGENT E2E PASS")
+            self.assertEqual((root / "hello.txt").read_text(encoding="utf-8"), "MYAGENT E2E PASS")
+
+    def test_create_file_rejects_existing_path_without_overwrite(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            (root / "hello.txt").write_text("original", encoding="utf-8")
+            filesystem = self._filesystem(root)
+            with self.assertRaises(FileExistsError):
+                filesystem.create_file("hello.txt", "replacement")
+            self.assertEqual((root / "hello.txt").read_text(encoding="utf-8"), "original")
+
     def test_create_directory_is_idempotent_for_existing_directory(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
             root.mkdir()
             filesystem = self._filesystem(root)
-
             filesystem.create_directory("src/lib")
             filesystem.create_directory("src/lib")
-
             self.assertTrue((root / "src" / "lib").is_dir())
 
     def test_create_directory_rejects_existing_file(self):
@@ -29,7 +45,6 @@ class FileSystemManagementTests(unittest.TestCase):
             root.mkdir()
             (root / "entry.txt").write_text("x", encoding="utf-8")
             filesystem = self._filesystem(root)
-
             with self.assertRaises(OSError):
                 filesystem.create_directory("entry.txt")
 
@@ -40,10 +55,8 @@ class FileSystemManagementTests(unittest.TestCase):
             (root / "dir").mkdir()
             (root / "dir" / "file.txt").write_text("x", encoding="utf-8")
             filesystem = self._filesystem(root)
-
             with self.assertRaises(OSError):
                 filesystem.delete_directory("dir")
-
             self.assertTrue((root / "dir").exists())
 
     def test_delete_directory_cannot_delete_workspace_root(self):
@@ -51,10 +64,8 @@ class FileSystemManagementTests(unittest.TestCase):
             root = Path(temp_dir) / "workspace"
             root.mkdir()
             filesystem = self._filesystem(root)
-
             with self.assertRaises(ValueError):
                 filesystem.delete_directory(".")
-
             self.assertTrue(root.exists())
 
     def test_move_supports_directories_inside_workspace(self):
@@ -64,14 +75,9 @@ class FileSystemManagementTests(unittest.TestCase):
             (root / "old").mkdir()
             (root / "old" / "file.txt").write_text("x", encoding="utf-8")
             filesystem = self._filesystem(root)
-
             filesystem.move_file("old", "new")
-
             self.assertFalse((root / "old").exists())
-            self.assertEqual(
-                (root / "new" / "file.txt").read_text(encoding="utf-8"),
-                "x",
-            )
+            self.assertEqual((root / "new" / "file.txt").read_text(encoding="utf-8"), "x")
 
     def test_move_rejects_destination_through_symlink(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -82,10 +88,8 @@ class FileSystemManagementTests(unittest.TestCase):
             (root / "source.txt").write_text("x", encoding="utf-8")
             (root / "link").symlink_to(outside, target_is_directory=True)
             filesystem = self._filesystem(root)
-
             with self.assertRaises(ValueError):
                 filesystem.move_file("source.txt", "link/new.txt")
-
             self.assertTrue((root / "source.txt").exists())
             self.assertFalse((outside / "new.txt").exists())
 
