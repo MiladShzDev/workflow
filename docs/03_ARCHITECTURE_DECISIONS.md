@@ -158,3 +158,20 @@ Credential و secret به این boundary تعلق ندارند و در این �
 - چند Provider و چند instance از یک سرویس با ID مستقل باقی می‌مانند.
 - schema migration می‌تواند در نسخه بعدی به‌صورت explicit اضافه شود؛ نسخه فعلی فقط version `1` را می‌پذیرد.
 - runtime adapters و OS-native secret storage همچنان boundaryهای جداگانه هستند.
+
+## ADR-016 — Explicit Web Provider Authentication State
+**Status:** Accepted
+
+**Context:**
+Dynamic Web Provider runtime تا این مرحله lifecycle اتصال (`idle/loading/ready/error/disconnected`) را نشان می‌داد، اما `ready` لزوماً به معنای احراز هویت کاربر داخل WebView نبود. MYAGENT نباید credential، password، cookie یا token کاربر را استخراج یا در metadata/log ذخیره کند.
+
+**Decision:**
+برای Web Providerها lifecycle Desktop به‌صورت `idle → loading → authRequired → ready` توسعه می‌یابد. پس از ثبت موفق runtime، وضعیت به `authRequired` می‌رود و کاربر login را مستقیماً داخل WebView انجام می‌دهد. فقط پس از تأیید صریح کاربر (`I am signed in`) وضعیت به `ready` می‌رود و ارسال request از UI تا رسیدن به `ready` مسدود است. `markAuthenticated` بدون runtime registration اجازه transition به `ready` نمی‌دهد.
+
+این قرارداد عمداً credential inspection یا provider-specific login automation ندارد. Session/cookie persistence به رفتار و قابلیت WebView/OS واگذار می‌شود و MYAGENT credential values را لمس نمی‌کند.
+
+**Consequences:**
+- UI تفاوت بین «WebView باز است» و «کاربر login را تأیید کرده» را صریح نشان می‌دهد.
+- Providerهای غیر Web و runtime adapterهای آینده تحت این transition قرار نمی‌گیرند مگر قرارداد مخصوص خودشان آن را تعریف کند.
+- login automation، تشخیص خودکار authentication از محتوای صفحه و credential extraction عمداً خارج از این slice باقی می‌مانند.
+- اجرای prompt از UI پیش از `ready` ممکن نیست.

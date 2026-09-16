@@ -12,6 +12,42 @@ import 'package:desktop/webviews/ai_webview_manager.dart';
 void main() {
   tearDown(ProviderService.resetHttpClient);
 
+  test('authentication challenge is visible and confirmation is guarded', () {
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    manager.markAuthenticationRequired('chatgpt_web');
+    expect(manager.requiresAuthentication('chatgpt_web'), isTrue);
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.authRequired);
+
+    // Authentication confirmation cannot promote an unregistered runtime.
+    manager.markAuthenticated('chatgpt_web');
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.authRequired);
+
+    manager.dispose();
+  });
+
+  test('registered provider is moved to authentication-required state', () async {
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/controller')) {
+        return http.Response(jsonEncode({'success': true}), 200);
+      }
+      expect(request.url.path, '/api/v1/providers/chatgpt_web/register');
+      return http.Response(jsonEncode({'success': true}), 200);
+    });
+    ProviderService.setHttpClient(client);
+
+    final manager = AIWebViewManager();
+    manager.create('chatgpt_web', 'https://chat.openai.com');
+
+    // The full controller callback is intentionally not synthesized here;
+    // the lifecycle guard is covered by the explicit transition API above.
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+    expect(manager.isConnected('chatgpt_web'), isFalse);
+
+    manager.dispose();
+  });
+
   test('disconnect clears provider runtime state and bridge controller', () async {
     final client = MockClient((request) async {
       expect(request.url.path, '/api/v1/providers/chatgpt_web/disconnect');

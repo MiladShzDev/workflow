@@ -186,7 +186,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final provider = selected;
     final prompt = promptController.text.trim();
     final definition = provider == null ? null : _definition(provider);
-    if (provider == null || prompt.isEmpty || sending || definition?['enabled'] != true) return;
+    if (provider == null ||
+        prompt.isEmpty ||
+        sending ||
+        definition?['enabled'] != true ||
+        manager.status(provider) != ProviderRuntimeStatus.ready) {
+      return;
+    }
 
     setState(() {
       sending = true;
@@ -199,7 +205,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
     try {
       final queued = await ProviderService.sendPrompt(provider, prompt);
       final id = queued['request_id'];
-      if (id is! String || id.isEmpty) throw Exception('Provider request did not return request_id');
+      if (id is! String || id.isEmpty) {
+        throw Exception('Provider request did not return request_id');
+      }
       if (!mounted) return;
       setState(() {
         requestId = id;
@@ -233,6 +241,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
     switch (manager.status(id)) {
       case ProviderRuntimeStatus.loading:
         return 'Loading';
+      case ProviderRuntimeStatus.authRequired:
+        return 'Login required';
       case ProviderRuntimeStatus.ready:
         return 'Ready';
       case ProviderRuntimeStatus.error:
@@ -251,6 +261,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       case ProviderRuntimeStatus.error:
         return Colors.redAccent;
       case ProviderRuntimeStatus.loading:
+      case ProviderRuntimeStatus.authRequired:
         return Colors.amberAccent;
       default:
         return Colors.white38;
@@ -337,8 +348,30 @@ class _ProviderPanelState extends State<ProviderPanel> {
       return Center(child: Text('Runtime adapter for $type providers is not available in this slice.', style: const TextStyle(color: Colors.white54)));
     }
 
+    final runtimeStatus = manager.status(selected!);
+    final authRequired = runtimeStatus == ProviderRuntimeStatus.authRequired;
+
     return Column(children: [
       Expanded(child: currentView ?? const Center(child: CircularProgressIndicator())),
+      if (authRequired)
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          color: const Color(0xFF24200E),
+          child: Row(children: [
+            const Expanded(
+              child: Text(
+                'Sign in to this provider in the WebView above. MYAGENT does not read or store your credentials.',
+                style: TextStyle(color: Colors.amberAccent),
+              ),
+            ),
+            const SizedBox(width: 12),
+            FilledButton.icon(
+              onPressed: () => manager.markAuthenticated(selected!),
+              icon: const Icon(Icons.verified_user_outlined),
+              label: const Text('I am signed in'),
+            ),
+          ]),
+        ),
       _RequestLifecyclePanel(
         provider: currentProvider,
         controller: promptController,
