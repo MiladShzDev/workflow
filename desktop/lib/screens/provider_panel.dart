@@ -373,7 +373,7 @@ Future<Map<String, String>?> _showProviderDialog(
           TextField(controller: idController, enabled: !editing, decoration: const InputDecoration(labelText: 'Provider ID')),
           TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Display name')),
           DropdownButtonFormField<String>(
-            value: type,
+            initialValue: type,
             decoration: const InputDecoration(labelText: 'Type'),
             items: const [
               DropdownMenuItem(value: 'web', child: Text('Web')),
