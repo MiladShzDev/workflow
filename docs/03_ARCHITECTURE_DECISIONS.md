@@ -141,3 +141,20 @@ Computer Use از یک قرارداد عمومی برای مشاهده و عمل
 - ProcessManager یکی از اجزای Computer Use است، نه کل آن.
 - Android Studio launch فعلی صرفاً یک vertical slice محسوب می‌شود.
 - screen observation و UI automation عمومی باید به‌صورت مرحله‌ای و platform-specific تکمیل شوند.
+
+## ADR-015 — Versioned Dynamic Provider Persistence Boundary
+**Status:** Accepted
+
+**Context:**
+Provider Registry باید از یک registry صرفاً in-memory به تنظیمات کاربرمحور و durable تبدیل شود، بدون اینکه credential یا execution evidence وارد این storage شود. نصب تازه نیز باید بتواند بدون Provider شروع شود.
+
+**Decision:**
+تعریف‌های غیرحساس Provider در یک `ProviderStore` نسخه‌دار JSON نگهداری می‌شوند و `ProviderRegistry` در صورت داشتن store، تغییرات add/update/remove/reorder را durable می‌کند. نبودن فایل store معادل state خالی است. نوشتن فایل atomic است و schema version به‌صورت صریح ذخیره می‌شود؛ schema ناشناخته fail-closed است. API مدیریتی جداگانه عملیات list/create/update/enable/disable/reorder/delete را ارائه می‌کند.
+
+Credential و secret به این boundary تعلق ندارند و در این مرحله در store پذیرفته نمی‌شوند. حذف Provider فقط definition را حذف می‌کند و به execution records دست نمی‌زند.
+
+**Consequences:**
+- Provider configuration پس از restart قابل بازیابی است.
+- چند Provider و چند instance از یک سرویس با ID مستقل باقی می‌مانند.
+- schema migration می‌تواند در نسخه بعدی به‌صورت explicit اضافه شود؛ نسخه فعلی فقط version `1` را می‌پذیرد.
+- runtime adapters و OS-native secret storage همچنان boundaryهای جداگانه هستند.
