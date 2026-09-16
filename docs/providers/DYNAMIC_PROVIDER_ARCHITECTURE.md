@@ -42,13 +42,34 @@ API مدیریتی در `/api/v1/provider-definitions` عملیات زیر را 
 - reorder
 - delete
 
-فیلدهای metadata و configuration از secretها جدا هستند و `ProviderDefinition` کلیدهای secret-like را رد می‌کند. این store محل نگهداری credential نیست؛ secret-store بومی macOS/Windows در slice بعدی اضافه می‌شود.
+فیلدهای metadata و configuration از secretها جدا هستند و `ProviderDefinition` کلیدهای secret-like را رد می‌کند. این store محل نگهداری credential نیست؛ credentialها از طریق abstraction مربوط به Secret Store مدیریت می‌شوند.
 
-## چرخه‌حیات
+## چرخه‌حیات Web Provider
 
-`configured → enabled/disabled → connecting → ready | login_required | error | disconnected`
+برای Web Provider در Desktop:
 
-Provider Manager مسئول registry، اعتبارسنجی، persistence، lifecycle و محدودیت منابع است. Provider Adapter مسئول اتصال همان نوع Provider است و حق mutation مستقیم Workspace را ندارد.
+```text
+idle
+  ↓
+loading
+  ↓
+authRequired
+  ↓
+ready
+```
+
+مسیرهای failure/disconnect نیز وجود دارند:
+
+```text
+loading → error
+ready/authRequired → disconnected
+```
+
+پس از ثبت موفق runtime، Provider در وضعیت `authRequired` قرار می‌گیرد. کاربر login را مستقیماً داخل WebView انجام می‌دهد و MYAGENT credential را مشاهده یا استخراج نمی‌کند. سپس کاربر صریحاً وضعیت login را تأیید می‌کند و runtime به `ready` می‌رود. ارسال prompt از UI فقط در `ready` مجاز است.
+
+`markAuthenticated` بدون runtime registration اجازه transition به `ready` نمی‌دهد. این guard مانع از آن می‌شود که صرفاً با کلیک UI، یک runtime ثبت‌نشده usable فرض شود.
+
+تشخیص خودکار login از DOM/cookie و login automation provider-specific در این slice وجود ندارد. Session persistence به قابلیت WebView و سیستم‌عامل واگذار می‌شود.
 
 ## امنیت و پلتفرم
 
@@ -56,7 +77,16 @@ Provider Manager مسئول registry، اعتبارسنجی، persistence، life
 - WebView login باید user-driven باشد و MYAGENT نباید credential را استخراج کند.
 - همه Provider outputها untrusted هستند و از Semantic Layer و ActionValidator عبور می‌کنند.
 - طراحی باید مستقل از macOS و Windows باشد.
+- Provider status یک presentation/runtime boundary است و نباید credential یا execution evidence را تغییر دهد.
 
 ## محدوده فعلی
 
-این slice قرارداد registry را به persistence نسخه‌دار و API مدیریتی متصل می‌کند، اما هنوز runtime adapterهای dynamic، secret-store بومی، UI مدیریت Provider و pluginهای اجرایی را پیاده‌سازی نمی‌کند.
+تعریف‌های dynamic، persistence، API، runtime Web adapter و Desktop lifecycle management پیاده‌سازی شده‌اند. این slice authentication state را به‌صورت صریح به Desktop runtime اضافه می‌کند: `authRequired` پس از registration و `ready` فقط پس از تأیید صریح کاربر.
+
+موارد خارج از این slice:
+
+- تشخیص خودکار login بر اساس محتوای Provider.
+- استخراج credential/cookie/token.
+- login automation provider-specific.
+- runtime adapter کامل برای `api`، `local` و `custom`.
+- executable provider plugins.
