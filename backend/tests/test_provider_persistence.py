@@ -37,7 +37,7 @@ class ProviderPersistenceTests(unittest.TestCase):
             store = ProviderStore(path)
             store.save((self.make_provider(),))
             self.assertEqual(json.loads(path.read_text()), {
-                "version": 1,
+                "version": 2,
                 "providers": [{
                     "id": "p1",
                     "display_name": "Provider 1",
@@ -46,6 +46,7 @@ class ProviderPersistenceTests(unittest.TestCase):
                     "capabilities": ["chat"],
                     "enabled": True,
                     "configuration": {"model": "example"},
+                    "secret_refs": {},
                 }],
             })
 
