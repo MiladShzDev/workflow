@@ -1,18 +1,63 @@
 from typing import Any
 
 from agent.providers.core.base_provider import BaseAIProvider
+from agent.providers.credential_resolver import ProviderCredentialResolver
+from agent.providers.dynamic import DynamicWebProvider
+from agent.providers.models import ProviderDefinition, ProviderType
 
 
 class ProviderManager:
 
     def __init__(self):
         self.providers: dict[str, BaseAIProvider] = {}
+        self._dynamic_provider_ids: set[str] = set()
 
     def register(
         self,
         provider: BaseAIProvider,
     ):
         self.providers[provider.name] = provider
+
+    def register_dynamic(
+        self,
+        definition: ProviderDefinition,
+        credential_resolver: ProviderCredentialResolver | None = None,
+    ) -> None:
+        if definition.provider_type is not ProviderType.WEB:
+            raise ValueError("Only web providers have a runtime adapter")
+        if not definition.enabled:
+            raise ValueError("Disabled provider cannot be registered")
+        existing = self.providers.get(definition.id)
+        if existing is not None and definition.id not in self._dynamic_provider_ids:
+            raise ValueError(f"Provider id is already reserved: {definition.id}")
+        self.providers[definition.id] = DynamicWebProvider(
+            definition,
+            credential_resolver,
+        )
+        self._dynamic_provider_ids.add(definition.id)
+
+    def unregister_dynamic(self, provider_id: str) -> bool:
+        if provider_id not in self._dynamic_provider_ids:
+            return False
+        self.providers.pop(provider_id, None)
+        self._dynamic_provider_ids.discard(provider_id)
+        return True
+
+    def sync_dynamic(
+        self,
+        definitions: tuple[ProviderDefinition, ...],
+        credential_resolver: ProviderCredentialResolver | None = None,
+    ) -> None:
+        configured = {definition.id: definition for definition in definitions}
+        for provider_id in tuple(self._dynamic_provider_ids):
+            definition = configured.get(provider_id)
+            if definition is None or not definition.enabled or definition.provider_type is not ProviderType.WEB:
+                self.unregister_dynamic(provider_id)
+
+        for definition in definitions:
+            if not definition.enabled or definition.provider_type is not ProviderType.WEB:
+                continue
+            self.register_dynamic(definition, credential_resolver)
 
     def list_providers(self):
 

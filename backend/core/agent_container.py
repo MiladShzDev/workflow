@@ -21,6 +21,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
+from agent.execution.provider_bridge import configure_provider_runtime
 from agent.execution.request_worker import RequestWorker
 from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
@@ -31,12 +32,31 @@ from agent.provider_manager import ProviderManager
 from agent.providers.chatgpt_web import ChatGPTWebProvider
 from agent.providers.claude_web import ClaudeWebProvider
 from agent.providers.copilot_web import CopilotWebProvider
+from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.gemini_web import GeminiWebProvider
+from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
 from agent.providers.persistence import ProviderStore
-from agent.providers.registry import ProviderRegistry
 from agent.providers.perplexity_web import PerplexityWebProvider
+from agent.providers.registry import ProviderRegistry
 from agent.router.provider_registry import init_registry
 from agent.workspace import WorkspaceManager
+
+
+class _UnavailableSecretStore:
+    def get(self, reference: str):
+        raise NativeSecretStoreError("No supported OS-native secret store is available")
+
+    def set(self, reference: str, value: str) -> None:
+        raise NativeSecretStoreError("No supported OS-native secret store is available")
+
+    def delete(self, reference: str) -> bool:
+        raise NativeSecretStoreError("No supported OS-native secret store is available")
+
+    def has(self, reference: str) -> bool:
+        raise NativeSecretStoreError("No supported OS-native secret store is available")
+
+    def references(self) -> tuple[str, ...]:
+        return ()
 
 
 class AgentContainer:
@@ -60,15 +80,27 @@ class AgentContainer:
             "copilot_web": CopilotWebProvider(),
             "perplexity_web": PerplexityWebProvider(),
         }
-
         for provider in self.providers.values():
             self.provider_manager.register(provider)
-
         init_registry(self.provider_manager)
 
         provider_store = ProviderStore(Path(__file__).resolve().parent.parent / "data" / "providers.json")
         self.provider_registry = ProviderRegistry(provider_store)
         self.provider_registry.load()
+        try:
+            secret_store = create_platform_secret_store()
+        except NativeSecretStoreError:
+            secret_store = _UnavailableSecretStore()
+        self.provider_credential_resolver = ProviderCredentialResolver(secret_store)
+        self.provider_manager.sync_dynamic(
+            self.provider_registry.list(),
+            self.provider_credential_resolver,
+        )
+        configure_provider_runtime(
+            self.provider_manager,
+            self.provider_registry,
+            self.provider_credential_resolver,
+        )
 
         self.action_registry = ActionRegistry()
         self.action_registry.register(CreateFileAction(self.filesystem))
@@ -79,15 +111,9 @@ class AgentContainer:
         self.action_registry.register(CreateDirectoryAction(self.filesystem))
         self.action_registry.register(ListFilesAction(self.filesystem))
         self.action_registry.register(SearchFilesAction(self.filesystem))
-        self.action_registry.register(
-            CommandAction(self.command_executor, self.workspace_manager)
-        )
-        self.action_registry.register(
-            ProcessAction(self.process_manager, self.workspace_manager)
-        )
-        self.action_registry.register(
-            IdeAction(self.process_manager, self.workspace_manager)
-        )
+        self.action_registry.register(CommandAction(self.command_executor, self.workspace_manager))
+        self.action_registry.register(ProcessAction(self.process_manager, self.workspace_manager))
+        self.action_registry.register(IdeAction(self.process_manager, self.workspace_manager))
         self.action_registry.register(GitAction(self.git_sandbox))
 
         self.action_executor = ActionExecutor(
@@ -110,6 +136,12 @@ class AgentContainer:
         self.request_manager = RequestStateManager()
         self.request_manager.recover_interrupted_requests()
         self.request_worker = RequestWorker(self.execution_engine)
+
+    def sync_provider_runtime(self) -> None:
+        self.provider_manager.sync_dynamic(
+            self.provider_registry.list(),
+            self.provider_credential_resolver,
+        )
 
 
 container = AgentContainer()

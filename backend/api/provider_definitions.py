@@ -99,7 +99,9 @@ async def list_provider_definitions(include_disabled: bool = True):
 @router.post("", status_code=201)
 async def create_provider_definition(request: ProviderDefinitionRequest):
     try:
-        registry.add(request.to_definition())
+        definition = request.to_definition()
+        registry.add(definition)
+        container.sync_provider_runtime()
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(registry.get(request.id))
@@ -121,7 +123,11 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
         configuration=values.get("configuration", current.configuration),
         secret_refs=values.get("secret_refs", current.secret_refs),
     )
-    registry.upsert(updated)
+    try:
+        registry.upsert(updated)
+        container.sync_provider_runtime()
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(updated)
 
 
@@ -150,6 +156,7 @@ async def _set_enabled(provider_id: str, enabled: bool):
         secret_refs=current.secret_refs,
     )
     registry.upsert(updated)
+    container.sync_provider_runtime()
     return serialize(updated)
 
 
@@ -166,3 +173,4 @@ async def reorder_provider_definitions(request: ProviderReorderRequest):
 async def delete_provider_definition(provider_id: str):
     if not registry.remove(provider_id):
         raise HTTPException(status_code=404, detail="Provider not found")
+    container.sync_provider_runtime()
