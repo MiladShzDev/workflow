@@ -53,10 +53,11 @@ class ProcessManager:
             return self._failure("Process working directory is invalid")
         if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0 or timeout > self.MAX_TIMEOUT_SECONDS:
             return self._failure("Invalid process timeout")
+
+        request_id = self._request_id.get()
         if not self._semaphore.acquire(timeout=0):
             return self._failure("Process capacity is exhausted")
 
-        request_id = self._request_id.get()
         process = None
         try:
             if request_id is not None and self._is_cancelled(request_id):
@@ -117,8 +118,9 @@ class ProcessManager:
                         processes.discard(process)
                         if not processes:
                             self._processes.pop(request_id, None)
-                    if request_id is not None:
-                        self._cancelled_requests.discard(request_id)
+            if request_id is not None:
+                with self._lock:
+                    self._cancelled_requests.discard(request_id)
             self._semaphore.release()
 
     def cancel(self, request_id: str) -> int:
