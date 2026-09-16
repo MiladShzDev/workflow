@@ -1,4 +1,6 @@
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -18,7 +20,39 @@ class ProcessManagerTests(unittest.TestCase):
             result = ProcessManager().run("python", ["-c", "import time; time.sleep(30)"], Path(directory), 1)
         self.assertFalse(result.success)
         self.assertTrue(result.timed_out)
+        self.assertFalse(result.cancelled)
         self.assertIsNotNone(result.return_code)
+
+    def test_cancellation_terminates_process_and_marks_result(self):
+        manager = ProcessManager()
+        results = []
+
+        with tempfile.TemporaryDirectory() as directory:
+            manager.set_request_id("request-cancel")
+            worker = threading.Thread(
+                target=lambda: results.append(
+                    manager.run(
+                        "python",
+                        ["-c", "import time; time.sleep(30)"],
+                        Path(directory),
+                        30,
+                    )
+                )
+            )
+            worker.start()
+            deadline = time.monotonic() + 5
+            while manager.active_count() != 1 and time.monotonic() < deadline:
+                time.sleep(0.01)
+            manager.cancel("request-cancel")
+            worker.join(timeout=5)
+            manager.reset_request_id(manager.set_request_id(None))
+
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(len(results), 1)
+        self.assertFalse(results[0].success)
+        self.assertTrue(results[0].cancelled)
+        self.assertFalse(results[0].timed_out)
+        self.assertEqual(manager.active_count(), 0)
 
     def test_capacity_is_bounded(self):
         manager = ProcessManager(max_concurrent=1)
