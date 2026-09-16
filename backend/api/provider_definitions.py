@@ -22,6 +22,13 @@ def validate_configuration(value: dict[str, Any]) -> dict[str, Any]:
     return value
 
 
+def validate_secret_refs(value: dict[str, str]) -> dict[str, str]:
+    if any(not isinstance(key, str) or not key.strip() or not isinstance(ref, str) or not ref.strip()
+           for key, ref in value.items()):
+        raise ValueError("Provider secret references must contain non-empty strings")
+    return value
+
+
 class ProviderDefinitionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -32,8 +39,10 @@ class ProviderDefinitionRequest(BaseModel):
     capabilities: list[str] = Field(default_factory=list)
     enabled: bool = True
     configuration: dict[str, Any] = Field(default_factory=dict)
+    secret_refs: dict[str, str] = Field(default_factory=dict)
 
     _validate_configuration = field_validator("configuration")(validate_configuration)
+    _validate_secret_refs = field_validator("secret_refs")(validate_secret_refs)
 
     def to_definition(self) -> ProviderDefinition:
         return ProviderDefinition(
@@ -44,6 +53,7 @@ class ProviderDefinitionRequest(BaseModel):
             capabilities=tuple(self.capabilities),
             enabled=self.enabled,
             configuration=self.configuration,
+            secret_refs=self.secret_refs,
         )
 
 
@@ -56,8 +66,10 @@ class ProviderUpdateRequest(BaseModel):
     capabilities: list[str] | None = None
     enabled: bool | None = None
     configuration: dict[str, Any] | None = None
+    secret_refs: dict[str, str] | None = None
 
     _validate_configuration = field_validator("configuration")(validate_configuration)
+    _validate_secret_refs = field_validator("secret_refs")(validate_secret_refs)
 
 
 class ProviderReorderRequest(BaseModel):
@@ -75,6 +87,7 @@ def serialize(provider: ProviderDefinition) -> dict[str, Any]:
         "capabilities": list(provider.capabilities),
         "enabled": provider.enabled,
         "configuration": dict(provider.configuration),
+        "secret_refs": dict(provider.secret_refs),
     }
 
 
@@ -106,6 +119,7 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
         capabilities=tuple(values.get("capabilities", current.capabilities)),
         enabled=values.get("enabled", current.enabled),
         configuration=values.get("configuration", current.configuration),
+        secret_refs=values.get("secret_refs", current.secret_refs),
     )
     registry.upsert(updated)
     return serialize(updated)
@@ -133,6 +147,7 @@ async def _set_enabled(provider_id: str, enabled: bool):
         capabilities=current.capabilities,
         enabled=enabled,
         configuration=current.configuration,
+        secret_refs=current.secret_refs,
     )
     registry.upsert(updated)
     return serialize(updated)
