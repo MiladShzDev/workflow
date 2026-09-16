@@ -8,6 +8,7 @@ from agent.planner.planner import ActionPlanner
 from agent.execution.request_worker import RequestWorker
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
+from agent.storage.history_metadata_store import HistoryMetadataStore
 
 
 class TaskRunner:
@@ -20,6 +21,7 @@ class TaskRunner:
         request_worker: RequestWorker,
         context: ProjectContext,
         request_manager: RequestStateManager,
+        history_metadata_store: HistoryMetadataStore | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -27,6 +29,7 @@ class TaskRunner:
         self._request_worker = request_worker
         self.context = context
         self.request_manager = request_manager
+        self.history_metadata_store = history_metadata_store or HistoryMetadataStore()
 
     async def run(
         self,
@@ -158,9 +161,59 @@ class TaskRunner:
         status: str | None = None,
         limit: int = 50,
         offset: int = 0,
+        include_archived: bool = False,
     ) -> list[dict[str, Any]]:
-        return self.request_manager.list_requests(
+        requests = self.request_manager.list_requests(
             status=status,
-            limit=limit,
+            limit=max(limit * 2, limit),
             offset=offset,
         )
+        visible: list[dict[str, Any]] = []
+        for request in requests:
+            request_id = request.get("request_id")
+            if not isinstance(request_id, str) or not request_id:
+                continue
+            metadata = self.history_metadata_store.get(request_id)
+            if metadata.get("deleted") is True:
+                continue
+            if metadata.get("archived") is True and not include_archived:
+                continue
+            item = dict(request)
+            item["history"] = {
+                "title": metadata.get("title"),
+                "annotation": metadata.get("annotation"),
+                "archived": metadata.get("archived") is True,
+            }
+            visible.append(item)
+            if len(visible) >= limit:
+                break
+        return visible
+
+    def update_history_metadata(
+        self,
+        request_id: str,
+        *,
+        title: str | None = None,
+        annotation: str | None = None,
+        archived: bool | None = None,
+    ) -> dict[str, Any] | None:
+        if self.request_manager.get(request_id) is None:
+            return None
+        metadata = self.history_metadata_store.get(request_id)
+        if title is not None:
+            metadata["title"] = title
+        if annotation is not None:
+            metadata["annotation"] = annotation
+        if archived is not None:
+            metadata["archived"] = archived
+        metadata["deleted"] = False
+        self.history_metadata_store.set(request_id, metadata)
+        return metadata
+
+    def delete_history_metadata(self, request_id: str) -> bool:
+        if self.request_manager.get(request_id) is None:
+            return False
+        metadata = self.history_metadata_store.get(request_id)
+        metadata["deleted"] = True
+        self.history_metadata_store.set(request_id, metadata)
+        return True
