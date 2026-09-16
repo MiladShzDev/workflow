@@ -92,6 +92,7 @@ class AgentContainer:
         self.execution_engine = ExecutionEngine(
             self.orchestrator,
             self.project_context,
+            self.process_manager,
         )
 
         self.request_manager = RequestStateManager()
