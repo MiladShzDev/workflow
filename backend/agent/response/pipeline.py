@@ -49,13 +49,13 @@ class ResponsePipeline:
             actions = self.action_mapper.map(
                 structured_intent
             )
-            actions_are_normalized = True
+            actions_are_normalized = False
 
             if not actions:
                 actions = self._extract_command_actions(
                     structured_response
                 )
-                actions_are_normalized = True
+                actions_are_normalized = False
 
         if not actions_are_normalized:
             actions = ActionProtocol.normalize_many(
