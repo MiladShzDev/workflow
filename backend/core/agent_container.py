@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from agent.actions.command import CommandAction
 from agent.actions.create_directory import CreateDirectoryAction
 from agent.actions.create_file import CreateFileAction
@@ -30,6 +32,8 @@ from agent.providers.chatgpt_web import ChatGPTWebProvider
 from agent.providers.claude_web import ClaudeWebProvider
 from agent.providers.copilot_web import CopilotWebProvider
 from agent.providers.gemini_web import GeminiWebProvider
+from agent.providers.persistence import ProviderStore
+from agent.providers.registry import ProviderRegistry
 from agent.providers.perplexity_web import PerplexityWebProvider
 from agent.router.provider_registry import init_registry
 from agent.workspace import WorkspaceManager
@@ -61,6 +65,10 @@ class AgentContainer:
             self.provider_manager.register(provider)
 
         init_registry(self.provider_manager)
+
+        provider_store = ProviderStore(Path(__file__).resolve().parent.parent / "data" / "providers.json")
+        self.provider_registry = ProviderRegistry(provider_store)
+        self.provider_registry.load()
 
         self.action_registry = ActionRegistry()
         self.action_registry.register(CreateFileAction(self.filesystem))
