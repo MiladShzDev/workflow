@@ -15,6 +15,8 @@ class ActionValidator:
         "log",
         "branch",
     })
+    _ALLOWED_PROCESS_EXECUTABLES = frozenset({"flutter", "dart"})
+    _MAX_PROCESS_TIMEOUT_SECONDS = 600
 
     def __init__(
         self,
@@ -345,6 +347,50 @@ class ActionValidator:
                 return ActionResult(
                     success=False,
                     message="Invalid command timeout",
+                )
+
+        elif action_name == "process":
+
+            executable = parameters.get("executable")
+            if executable not in self._ALLOWED_PROCESS_EXECUTABLES:
+                return ActionResult(
+                    success=False,
+                    message="Process executable is not allowed",
+                )
+
+            arguments = parameters.get("arguments", [])
+            if not isinstance(arguments, list) or not all(
+                isinstance(argument, str) for argument in arguments
+            ):
+                return ActionResult(
+                    success=False,
+                    message="Process arguments must be a list of strings",
+                )
+
+            cwd = parameters.get("cwd", ".")
+            if not isinstance(cwd, str):
+                return ActionResult(
+                    success=False,
+                    message="Process cwd must be a string",
+                )
+
+            cwd_validation = self._validate_workspace_path(cwd)
+            if not cwd_validation.success:
+                return ActionResult(
+                    success=False,
+                    message="Process working directory is outside workspace",
+                )
+
+            timeout = parameters.get("timeout", 120)
+            if (
+                not isinstance(timeout, int)
+                or isinstance(timeout, bool)
+                or timeout <= 0
+                or timeout > self._MAX_PROCESS_TIMEOUT_SECONDS
+            ):
+                return ActionResult(
+                    success=False,
+                    message="Invalid process timeout",
                 )
 
         elif action_name == "git":
