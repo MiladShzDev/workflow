@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import 'ai_webview_manager.dart';
 
 class ProviderRuntime extends StatelessWidget {
   final Widget child;
@@ -13,17 +10,9 @@ class ProviderRuntime extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final manager = context.read<AIWebViewManager>();
-
-    return Stack(
-      children: [
-        child,
-        Positioned(
-          left: 0,
-          top: 0,
-          child: manager.buildBackgroundRuntime(),
-        ),
-      ],
-    );
+    // Provider WebViews are now created only from persisted dynamic
+    // provider definitions by the ProviderPanel. A fresh installation
+    // therefore starts with zero provider runtimes.
+    return child;
   }
 }
