@@ -8,6 +8,7 @@ import 'ai_webview.dart';
 enum ProviderRuntimeStatus {
   idle,
   loading,
+  authRequired,
   ready,
   error,
   disconnected,
@@ -26,6 +27,9 @@ class AIWebViewManager extends ChangeNotifier {
 
   ProviderRuntimeStatus status(String provider) =>
       _statuses[provider] ?? ProviderRuntimeStatus.idle;
+
+  bool requiresAuthentication(String provider) =>
+      status(provider) == ProviderRuntimeStatus.authRequired;
 
   void create(String provider, String url) {
     if (_disposed) return;
@@ -119,9 +123,23 @@ class AIWebViewManager extends ChangeNotifier {
     }
 
     _registered[provider] = true;
+    _statuses[provider] = ProviderRuntimeStatus.authRequired;
+    notifyListeners();
+  }
+
+  /// Records the user's explicit confirmation that authentication completed
+  /// inside the provider WebView. Credential values are never read or stored.
+  void markAuthenticated(String provider) {
+    if (_disposed || !_isCurrentProvider(provider)) return;
+    if (_registered[provider] != true) return;
+
     _statuses[provider] = ProviderRuntimeStatus.ready;
     notifyListeners();
   }
+
+  bool _isCurrentProvider(String provider) =>
+      _createdProviders.contains(provider) &&
+      !_disconnectedProviders.contains(provider);
 
   WebViewController? getController(String provider) => _controllers[provider];
 
