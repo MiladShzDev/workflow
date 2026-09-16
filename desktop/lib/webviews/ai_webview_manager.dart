@@ -130,7 +130,6 @@ class AIWebViewManager extends ChangeNotifier {
   /// MYAGENT never reads, extracts, or persists provider credentials.
   void markAuthenticationRequired(String provider) {
     if (_disposed || !_isCurrentProvider(provider)) return;
-    if (_registered[provider] != true) return;
 
     _statuses[provider] = ProviderRuntimeStatus.authRequired;
     notifyListeners();
