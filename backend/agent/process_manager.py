@@ -58,11 +58,10 @@ class ProcessManager:
 
         request_id = self._request_id.get()
         process = None
-        with self._lock:
-            if request_id is not None:
-                self._cancelled_requests.discard(request_id)
-
         try:
+            if request_id is not None and self._is_cancelled(request_id):
+                return ProcessResult(False, "Process execution cancelled", "", "", None, cancelled=True)
+
             process = subprocess.Popen(
                 [executable, *arguments],
                 cwd=str(cwd),
@@ -74,6 +73,9 @@ class ProcessManager:
             )
             with self._lock:
                 self._processes.setdefault(request_id, set()).add(process)
+
+            if request_id is not None and self._is_cancelled(request_id):
+                self._terminate_process_group(process)
 
             try:
                 stdout, stderr = process.communicate(timeout=timeout)
