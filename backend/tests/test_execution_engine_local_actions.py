@@ -16,7 +16,11 @@ class ExecutionEngineLocalActionsTests(unittest.TestCase):
         engine.action_mapper = Mock()
 
         semantic_intent = object()
-        structured_intent = StructuredIntent(operations=[], commands=[])
+        structured_intent = StructuredIntent(
+            intent="create_file",
+            requires_execution=True,
+            operations=[],
+        )
         mapped_actions = [
             ActionRequest(
                 name="create_file",

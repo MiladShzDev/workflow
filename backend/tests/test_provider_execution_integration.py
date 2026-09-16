@@ -103,7 +103,10 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 "actions": [
                     ProviderAction(
                         name="create",
-                        parameters={"file": "integration.txt"},
+                        parameters={
+                            "file": "integration.txt",
+                            "content": "",
+                        },
                     )
                 ],
             }
