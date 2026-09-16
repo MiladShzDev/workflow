@@ -286,6 +286,7 @@ class TaskService {
     int limit = 20,
     int offset = 0,
     String? status,
+    bool includeArchived = false,
   }) async {
     if (limit < 1) {
       return TaskHistoryResult(
@@ -321,6 +322,7 @@ class TaskService {
       final query = <String, String>{
         'limit': '$limit',
         'offset': '$offset',
+        'include_archived': includeArchived ? 'true' : 'false',
       };
       if (status != null) {
         query['status'] = status;
@@ -391,6 +393,15 @@ class TaskService {
           );
         }
 
+        final history = item['history'];
+        if (history != null && history is! Map<String, dynamic>) {
+          return const TaskHistoryResult(
+            success: false,
+            tasks: <Map<String, dynamic>>[],
+            error: 'Invalid history metadata payload',
+          );
+        }
+
         tasks.add(item);
       }
 
@@ -419,6 +430,58 @@ class TaskService {
         tasks: const <Map<String, dynamic>>[],
         error: 'History request error: $error',
       );
+    }
+  }
+
+  static Future<bool> updateHistoryMetadata(
+    String requestId, {
+    String? title,
+    String? annotation,
+    bool? archived,
+  }) async {
+    if (requestId.trim().isEmpty ||
+        (title == null && annotation == null && archived == null)) {
+      return false;
+    }
+
+    try {
+      final payload = <String, dynamic>{};
+      if (title != null) payload['title'] = title;
+      if (annotation != null) payload['annotation'] = annotation;
+      if (archived != null) payload['archived'] = archived;
+
+      final response = await _client
+          .patch(
+            Uri.parse('$baseUrl/api/v1/task/$requestId/history'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(payload),
+          )
+          .timeout(requestTimeout);
+
+      if (response.statusCode != 200) return false;
+      final decoded = jsonDecode(response.body);
+      return decoded is Map<String, dynamic> && decoded['success'] == true;
+    } catch (error) {
+      debugPrint('TASK HISTORY UPDATE ERROR: $error');
+      return false;
+    }
+  }
+
+  static Future<bool> deleteHistoryMetadata(String requestId) async {
+    if (requestId.trim().isEmpty) return false;
+
+    try {
+      final response = await _client
+          .delete(
+            Uri.parse('$baseUrl/api/v1/task/$requestId/history'),
+          )
+          .timeout(requestTimeout);
+      if (response.statusCode != 200) return false;
+      final decoded = jsonDecode(response.body);
+      return decoded is Map<String, dynamic> && decoded['success'] == true;
+    } catch (error) {
+      debugPrint('TASK HISTORY DELETE ERROR: $error');
+      return false;
     }
   }
 
