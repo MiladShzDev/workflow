@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import contextvars
+import os
+import signal
+import subprocess
+import threading
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class ProcessResult:
+    success: bool
+    message: str
+    stdout: str
+    stderr: str
+    return_code: int | None
+    timed_out: bool = False
+    cancelled: bool = False
+
+
+class ProcessManager:
+    """Run trusted, non-shell processes with bounded resources and cleanup."""
+
+    MAX_CONCURRENT_PROCESSES = 2
+    MAX_TIMEOUT_SECONDS = 600
+    MAX_OUTPUT_BYTES = 1_048_576
+    _request_id = contextvars.ContextVar("myagent_process_request_id", default=None)
+
+    def __init__(self, max_concurrent: int = MAX_CONCURRENT_PROCESSES):
+        if not isinstance(max_concurrent, int) or isinstance(max_concurrent, bool) or max_concurrent <= 0 or max_concurrent > self.MAX_CONCURRENT_PROCESSES:
+            raise ValueError("Invalid max_concurrent")
+        self._semaphore = threading.BoundedSemaphore(max_concurrent)
+        self._lock = threading.Lock()
+        self._processes: dict[str | None, set[subprocess.Popen]] = {}
+
+    @classmethod
+    def set_request_id(cls, request_id: str | None):
+        return cls._request_id.set(request_id)
+
+    @classmethod
+    def reset_request_id(cls, token):
+        cls._request_id.reset(token)
+
+    def run(self, executable: str, arguments: list[str], cwd: Path, timeout: int) -> ProcessResult:
+        if not isinstance(executable, str) or not executable: return self._failure("Executable is required")
+        if not isinstance(arguments, list) or not all(isinstance(arg, str) for arg in arguments): return self._failure("Process arguments must be a list of strings")
+        if not isinstance(cwd, Path) or not cwd.is_absolute() or not cwd.exists() or not cwd.is_dir(): return self._failure("Process working directory is invalid")
+        if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0 or timeout > self.MAX_TIMEOUT_SECONDS: return self._failure("Invalid process timeout")
+        if not self._semaphore.acquire(timeout=0): return self._failure("Process capacity is exhausted")
+        request_id = self._request_id.get()
+        process = None
+        try:
+            process = subprocess.Popen([executable, *arguments], cwd=str(cwd), shell=False, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+            with self._lock: self._processes.setdefault(request_id, set()).add(process)
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+                return ProcessResult(process.returncode == 0, "Process completed successfully" if process.returncode == 0 else "Process exited with a non-zero status", self._decode_output(stdout), self._decode_output(stderr), process.returncode)
+            except subprocess.TimeoutExpired:
+                self._terminate_process_group(process)
+                stdout, stderr = process.communicate()
+                return ProcessResult(False, "Process execution timed out", self._decode_output(stdout), self._decode_output(stderr), process.returncode, timed_out=True)
+        except OSError as exc:
+            return self._failure(str(exc))
+        finally:
+            if process is not None:
+                with self._lock:
+                    processes = self._processes.get(request_id)
+                    if processes is not None:
+                        processes.discard(process)
+                        if not processes: self._processes.pop(request_id, None)
+            self._semaphore.release()
+
+    def cancel(self, request_id: str) -> int:
+        if not isinstance(request_id, str) or not request_id.strip(): return 0
+        with self._lock: processes = list(self._processes.get(request_id, set()))
+        for process in processes: self._terminate_process_group(process)
+        return len(processes)
+
+    def cancel_all(self) -> int:
+        with self._lock: processes = [p for group in self._processes.values() for p in group]
+        for process in processes: self._terminate_process_group(process)
+        return len(processes)
+
+    def active_count(self) -> int:
+        with self._lock: return sum(len(group) for group in self._processes.values())
+
+    @classmethod
+    def _decode_output(cls, value: bytes | str) -> str:
+        if isinstance(value, str): return value[: cls.MAX_OUTPUT_BYTES]
+        return value[: cls.MAX_OUTPUT_BYTES].decode("utf-8", errors="replace")
+
+    @staticmethod
+    def _terminate_process_group(process: subprocess.Popen) -> None:
+        if process.poll() is not None: return
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+            process.wait(timeout=2)
+        except (OSError, subprocess.TimeoutExpired):
+            try: os.killpg(process.pid, signal.SIGKILL)
+            except OSError: pass
+            try: process.wait(timeout=2)
+            except subprocess.TimeoutExpired: pass
+
+    @staticmethod
+    def _failure(message: str) -> ProcessResult:
+        return ProcessResult(False, message, "", "", None)
