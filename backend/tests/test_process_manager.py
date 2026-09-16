@@ -27,10 +27,10 @@ class ProcessManagerTests(unittest.TestCase):
         manager = ProcessManager()
         results = []
 
-        with tempfile.TemporaryDirectory() as directory:
-            manager.set_request_id("request-cancel")
-            worker = threading.Thread(
-                target=lambda: results.append(
+        def run_process(directory: str):
+            token = manager.set_request_id("request-cancel")
+            try:
+                results.append(
                     manager.run(
                         "python",
                         ["-c", "import time; time.sleep(30)"],
@@ -38,14 +38,18 @@ class ProcessManagerTests(unittest.TestCase):
                         30,
                     )
                 )
-            )
+            finally:
+                manager.reset_request_id(token)
+
+        with tempfile.TemporaryDirectory() as directory:
+            worker = threading.Thread(target=run_process, args=(directory,))
             worker.start()
             deadline = time.monotonic() + 5
             while manager.active_count() != 1 and time.monotonic() < deadline:
                 time.sleep(0.01)
-            manager.cancel("request-cancel")
+            self.assertEqual(manager.active_count(), 1)
+            self.assertEqual(manager.cancel("request-cancel"), 1)
             worker.join(timeout=5)
-            manager.reset_request_id(manager.set_request_id(None))
 
         self.assertFalse(worker.is_alive())
         self.assertEqual(len(results), 1)
