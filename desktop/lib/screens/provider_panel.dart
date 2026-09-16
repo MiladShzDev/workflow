@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
 import '../webviews/ai_webview_manager.dart';
 
@@ -14,38 +15,178 @@ class _ProviderPanelState extends State<ProviderPanel> {
   final AIWebViewManager manager = AIWebViewManager();
   final TextEditingController promptController = TextEditingController();
 
-  final Map<String, String> providers = {
-    'chatgpt_web': 'https://chat.openai.com',
-    'claude_web': 'https://claude.ai',
-    'gemini_web': 'https://gemini.google.com',
-    'copilot_web': 'https://copilot.microsoft.com',
-    'perplexity_web': 'https://www.perplexity.ai',
-  };
-
+  List<Map<String, dynamic>> providers = [];
   String? selected;
-  Widget? currentView;
   String? currentProvider;
-
+  Widget? currentView;
   String requestStatus = 'idle';
   String? requestId;
   String requestResponse = '';
   String? requestError;
   bool sending = false;
+  bool loadingProviders = true;
+  String? loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    manager.addListener(_onRuntimeChanged);
+    loadProviders();
+  }
 
   @override
   void dispose() {
+    manager.removeListener(_onRuntimeChanged);
     manager.dispose();
     promptController.dispose();
     super.dispose();
   }
 
+  void _onRuntimeChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> loadProviders() async {
+    setState(() {
+      loadingProviders = true;
+      loadError = null;
+    });
+    try {
+      final loaded = await ProviderDefinitionService.list();
+      if (!mounted) return;
+      setState(() {
+        providers = loaded;
+        loadingProviders = false;
+        if (selected != null && !loaded.any((p) => p['id'] == selected)) {
+          selected = null;
+          currentProvider = null;
+          currentView = null;
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        loadingProviders = false;
+        loadError = error.toString();
+      });
+    }
+  }
+
+  Map<String, dynamic>? _definition(String id) {
+    for (final provider in providers) {
+      if (provider['id'] == id) return provider;
+    }
+    return null;
+  }
+
+  Future<void> selectProvider(Map<String, dynamic> provider) async {
+    final id = provider['id'] as String?;
+    if (id == null || id.isEmpty) return;
+
+    setState(() {
+      selected = id;
+      currentProvider = id;
+      requestStatus = 'idle';
+      requestId = null;
+      requestResponse = '';
+      requestError = null;
+    });
+
+    final type = provider['provider_type'];
+    final endpoint = provider['endpoint'];
+    if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
+      setState(() => currentView = null);
+      return;
+    }
+
+    setState(() {
+      currentView = manager.buildView(id, endpoint);
+    });
+  }
+
+  Future<void> addProvider() async {
+    final data = await _showProviderDialog(context);
+    if (!mounted || data == null) return;
+    try {
+      await ProviderDefinitionService.create(
+        id: data['id']!,
+        displayName: data['display_name']!,
+        providerType: data['provider_type']!,
+        endpoint: data['endpoint'],
+      );
+      await loadProviders();
+      final created = _definition(data['id']!);
+      if (created != null) await selectProvider(created);
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
+  Future<void> editProvider(Map<String, dynamic> provider) async {
+    final data = await _showProviderDialog(context, initial: provider);
+    if (!mounted || data == null) return;
+    try {
+      await ProviderDefinitionService.update(
+        provider['id'] as String,
+        displayName: data['display_name'],
+        endpoint: data['endpoint'],
+      );
+      await loadProviders();
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
+  Future<void> toggleProvider(Map<String, dynamic> provider) async {
+    final id = provider['id'] as String;
+    try {
+      await ProviderDefinitionService.setEnabled(id, provider['enabled'] != true);
+      await loadProviders();
+      if (provider['enabled'] == true && selected == id) {
+        await manager.disconnect(id);
+        if (mounted) setState(() => currentView = null);
+      }
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
+  Future<void> deleteProvider(Map<String, dynamic> provider) async {
+    final id = provider['id'] as String;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Remove provider?'),
+        content: Text('Remove "${provider['display_name']}" from configured providers? Existing execution history is preserved.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await manager.disconnect(id);
+      await ProviderDefinitionService.delete(id);
+      if (!mounted) return;
+      setState(() {
+        if (selected == id) {
+          selected = null;
+          currentProvider = null;
+          currentView = null;
+        }
+      });
+      await loadProviders();
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
   Future<void> runPrompt() async {
     final provider = selected;
     final prompt = promptController.text.trim();
-
-    if (provider == null || prompt.isEmpty || sending) {
-      return;
-    }
+    final definition = provider == null ? null : _definition(provider);
+    if (provider == null || prompt.isEmpty || sending || definition?['enabled'] != true) return;
 
     setState(() {
       sending = true;
@@ -57,46 +198,62 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     try {
       final queued = await ProviderService.sendPrompt(provider, prompt);
-      final id = queued['request_id'] as String?;
-
-      if (id == null || id.isEmpty) {
-        throw Exception('Provider request did not return request_id');
-      }
-
+      final id = queued['request_id'];
+      if (id is! String || id.isEmpty) throw Exception('Provider request did not return request_id');
       if (!mounted) return;
-
       setState(() {
         requestId = id;
         requestStatus = queued['status'] as String? ?? 'queued';
       });
-
       final completed = await ProviderService.waitForCompletion(id);
-
       if (!mounted) return;
-
       final status = completed['status'] as String? ?? 'failed';
       final response = completed['response'];
-
       setState(() {
         requestStatus = status;
         requestResponse = response?.toString() ?? '';
-        requestError = status == 'failed'
-            ? response?.toString() ?? 'Request failed'
-            : null;
+        requestError = status == 'failed' ? response?.toString() ?? 'Request failed' : null;
       });
     } catch (error) {
       if (!mounted) return;
-
       setState(() {
         requestStatus = 'failed';
         requestError = error.toString();
       });
     } finally {
-      if (mounted) {
-        setState(() {
-          sending = false;
-        });
-      }
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _runtimeLabel(String id) {
+    switch (manager.status(id)) {
+      case ProviderRuntimeStatus.loading:
+        return 'Loading';
+      case ProviderRuntimeStatus.ready:
+        return 'Ready';
+      case ProviderRuntimeStatus.error:
+        return 'Error';
+      case ProviderRuntimeStatus.disconnected:
+        return 'Disconnected';
+      case ProviderRuntimeStatus.idle:
+        return 'Not opened';
+    }
+  }
+
+  Color _runtimeColor(String id) {
+    switch (manager.status(id)) {
+      case ProviderRuntimeStatus.ready:
+        return Colors.greenAccent;
+      case ProviderRuntimeStatus.error:
+        return Colors.redAccent;
+      case ProviderRuntimeStatus.loading:
+        return Colors.amberAccent;
+      default:
+        return Colors.white38;
     }
   }
 
@@ -107,80 +264,152 @@ class _ProviderPanelState extends State<ProviderPanel> {
       body: Row(
         children: [
           SizedBox(
-            width: 220,
+            width: 300,
             child: Column(
               children: [
-                const SizedBox(height: 20),
-                ...providers.keys.map((provider) {
-                  final active = selected == provider;
-
-                  return Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: sending
-                            ? null
-                            : () {
-                                setState(() {
-                                  selected = provider;
-                                  currentProvider = provider;
-                                  currentView = manager.buildView(
-                                    provider,
-                                    providers[provider]!,
-                                  );
-                                  requestStatus = 'idle';
-                                  requestId = null;
-                                  requestResponse = '';
-                                  requestError = null;
-                                });
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(children: [
+                    const Expanded(child: Text('Providers', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
+                    IconButton(onPressed: loadingProviders ? null : loadProviders, icon: const Icon(Icons.refresh)),
+                    IconButton(onPressed: addProvider, icon: const Icon(Icons.add)),
+                  ]),
+                ),
+                const Divider(),
+                if (loadingProviders)
+                  const Expanded(child: Center(child: CircularProgressIndicator()))
+                else if (loadError != null)
+                  Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(loadError!, textAlign: TextAlign.center))))
+                else if (providers.isEmpty)
+                  const Expanded(child: Center(child: Padding(padding: EdgeInsets.all(20), child: Text('No providers configured.\nUse + to add your first provider.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54)))))
+                else
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: providers.length,
+                      itemBuilder: (_, index) {
+                        final provider = providers[index];
+                        final id = provider['id'] as String;
+                        final active = selected == id;
+                        return Material(
+                          color: active ? const Color(0xFF202023) : Colors.transparent,
+                          child: ListTile(
+                            selected: active,
+                            leading: Icon(Icons.smart_toy_outlined, color: provider['enabled'] == true ? Colors.white70 : Colors.white24),
+                            title: Text(provider['display_name'] as String),
+                            subtitle: Text('${provider['provider_type']} • ${_runtimeLabel(id)}', style: TextStyle(color: _runtimeColor(id), fontSize: 11)),
+                            onTap: provider['enabled'] == true ? () => selectProvider(provider) : null,
+                            trailing: PopupMenuButton<String>(
+                              onSelected: (value) {
+                                if (value == 'edit') editProvider(provider);
+                                if (value == 'toggle') toggleProvider(provider);
+                                if (value == 'delete') deleteProvider(provider);
                               },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              active ? Colors.deepPurple : null,
-                        ),
-                        child: Text(provider),
-                      ),
+                              itemBuilder: (_) => [
+                                const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                                PopupMenuItem(value: 'toggle', child: Text(provider['enabled'] == true ? 'Disable' : 'Enable')),
+                                const PopupMenuItem(value: 'delete', child: Text('Remove')),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                }),
+                  ),
               ],
             ),
           ),
           const VerticalDivider(width: 1),
-          Expanded(
-            child: currentView == null
-                ? const Center(
-                    child: Text(
-                      'Select an AI provider',
-                      style: TextStyle(color: Colors.white54),
-                    ),
-                  )
-                : Column(
-                    children: [
-                      Expanded(child: currentView!),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 320),
-                        child: SingleChildScrollView(
-                          child: _RequestLifecyclePanel(
-                            provider: currentProvider,
-                            controller: promptController,
-                            status: requestStatus,
-                            requestId: requestId,
-                            response: requestResponse,
-                            error: requestError,
-                            sending: sending,
-                            onSend: runPrompt,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
+          Expanded(child: _buildContent()),
         ],
       ),
     );
   }
+
+  Widget _buildContent() {
+    final provider = selected == null ? null : _definition(selected!);
+    if (provider == null) {
+      return const Center(child: Text('Select a configured provider', style: TextStyle(color: Colors.white54)));
+    }
+    final type = provider['provider_type'];
+    final endpoint = provider['endpoint'];
+    if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
+      return Center(child: Text('Runtime adapter for $type providers is not available in this slice.', style: const TextStyle(color: Colors.white54)));
+    }
+
+    return Column(children: [
+      Expanded(child: currentView ?? const Center(child: CircularProgressIndicator())),
+      _RequestLifecyclePanel(
+        provider: currentProvider,
+        controller: promptController,
+        status: requestStatus,
+        requestId: requestId,
+        response: requestResponse,
+        error: requestError,
+        sending: sending,
+        onSend: runPrompt,
+      ),
+    ]);
+  }
+}
+
+Future<Map<String, String>?> _showProviderDialog(
+  BuildContext context, {
+  Map<String, dynamic>? initial,
+}) async {
+  final idController = TextEditingController(text: initial?['id'] as String? ?? '');
+  final nameController = TextEditingController(text: initial?['display_name'] as String? ?? '');
+  final endpointController = TextEditingController(text: initial?['endpoint'] as String? ?? '');
+  var type = initial?['provider_type'] as String? ?? 'web';
+  final editing = initial != null;
+
+  final result = await showDialog<Map<String, String>>(
+    context: context,
+    builder: (_) => StatefulBuilder(builder: (context, setState) => AlertDialog(
+      title: Text(editing ? 'Edit provider' : 'Add provider'),
+      content: SizedBox(
+        width: 480,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: idController, enabled: !editing, decoration: const InputDecoration(labelText: 'Provider ID')),
+          TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Display name')),
+          DropdownButtonFormField<String>(
+            value: type,
+            decoration: const InputDecoration(labelText: 'Type'),
+            items: const [
+              DropdownMenuItem(value: 'web', child: Text('Web')),
+              DropdownMenuItem(value: 'api', child: Text('API')),
+              DropdownMenuItem(value: 'local', child: Text('Local model')),
+              DropdownMenuItem(value: 'custom', child: Text('Custom')),
+            ],
+            onChanged: editing ? null : (value) => setState(() => type = value ?? 'web'),
+          ),
+          TextField(controller: endpointController, decoration: const InputDecoration(labelText: 'Endpoint / login URL')),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(
+          onPressed: () {
+            final id = idController.text.trim();
+            final name = nameController.text.trim();
+            final endpoint = endpointController.text.trim();
+            if (id.isEmpty || name.isEmpty) return;
+            Navigator.pop(context, {
+              'id': id,
+              'display_name': name,
+              'provider_type': type,
+              'endpoint': endpoint,
+            });
+          },
+          child: Text(editing ? 'Save' : 'Add'),
+        ),
+      ],
+    )),
+  );
+  idController.dispose();
+  nameController.dispose();
+  endpointController.dispose();
+  return result;
 }
 
 class _RequestLifecyclePanel extends StatelessWidget {
@@ -204,107 +433,26 @@ class _RequestLifecyclePanel extends StatelessWidget {
     required this.onSend,
   });
 
-  Widget _scrollableText(String value) {
-    return Container(
-      constraints: const BoxConstraints(maxHeight: 140),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF2A2A2E)),
-      ),
-      child: SingleChildScrollView(
-        child: SelectableText(value),
-      ),
-    );
-  }
+  Widget _text(String value) => Container(
+    constraints: const BoxConstraints(maxHeight: 140),
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(color: const Color(0xFF18181B), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF2A2A2E))),
+    child: SingleChildScrollView(child: SelectableText(value)),
+  );
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: const BoxDecoration(
-        color: Color(0xFF121214),
-        border: Border(
-          top: BorderSide(color: Color(0xFF2A2A2E)),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              const Text(
-                'Request lifecycle',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const Spacer(),
-              Text(
-                status,
-                style: TextStyle(
-                  color: status == 'failed'
-                      ? Colors.redAccent
-                      : status == 'completed'
-                          ? Colors.greenAccent
-                          : Colors.white70,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (requestId != null)
-            Text(
-              'Request ID: $requestId',
-              style: const TextStyle(
-                color: Colors.white38,
-                fontSize: 11,
-              ),
-            ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: controller,
-            minLines: 2,
-            maxLines: 4,
-            enabled: !sending && provider != null,
-            decoration: const InputDecoration(
-              hintText: 'Send a prompt to the selected provider...',
-              filled: true,
-              fillColor: Color(0xFF18181B),
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.icon(
-              onPressed: sending || provider == null ? null : onSend,
-              icon: sending
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.send),
-              label: Text(sending ? 'Running...' : 'Run request'),
-            ),
-          ),
-          if (error != null) ...[
-            const SizedBox(height: 8),
-            _scrollableText(error!),
-          ],
-          if (response.isNotEmpty && status == 'completed') ...[
-            const SizedBox(height: 8),
-            const Text(
-              'Response',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            _scrollableText(response),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: const BoxDecoration(color: Color(0xFF121214), border: Border(top: BorderSide(color: Color(0xFF2A2A2E)))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      Row(children: [const Text('Request lifecycle', style: TextStyle(fontWeight: FontWeight.w700)), const Spacer(), Text(status)]),
+      if (requestId != null) Text('Request ID: $requestId', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+      const SizedBox(height: 8),
+      TextField(controller: controller, minLines: 2, maxLines: 4, enabled: !sending && provider != null, decoration: const InputDecoration(hintText: 'Send a prompt to the selected provider...', filled: true, fillColor: Color(0xFF18181B), border: OutlineInputBorder())),
+      const SizedBox(height: 8),
+      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: sending || provider == null ? null : onSend, icon: sending ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send), label: Text(sending ? 'Running...' : 'Run request'))),
+      if (error != null) ...[const SizedBox(height: 8), _text(error!)],
+      if (response.isNotEmpty && status == 'completed') ...[const SizedBox(height: 8), const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 4), _text(response)],
+    ]),
+  );
 }
