@@ -30,6 +30,7 @@ class ActionProtocol:
         "run": "command",
         "execute": "command",
         "terminal": "command",
+        "process": "process",
         "git": "git",
     }
 
@@ -43,6 +44,7 @@ class ActionProtocol:
         "list_files": frozenset({"path"}),
         "search_files": frozenset({"query", "path"}),
         "command": frozenset({"command", "cwd", "timeout"}),
+        "process": frozenset({"executable", "arguments", "cwd", "timeout"}),
         "git": frozenset({"operation"}),
     }
 

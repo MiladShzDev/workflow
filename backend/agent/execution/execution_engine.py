@@ -1,9 +1,11 @@
 from dataclasses import fields, is_dataclass
+import asyncio
 
 from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
 from agent.execution.multi_provider_executor import MultiProviderExecutor
 from agent.orchestrator import Orchestrator
+from agent.process_manager import ProcessManager
 from agent.router.ai_router import AIRouter
 from agent.context.context_tracker import ContextTracker
 from agent.semantic.analyzer import SemanticAnalyzer
@@ -20,6 +22,7 @@ class ExecutionEngine:
         self,
         orchestrator: Orchestrator,
         context,
+        process_manager: ProcessManager | None = None,
     ):
         self.router = AIRouter()
         self.bridge = ProviderBridge()
@@ -29,12 +32,17 @@ class ExecutionEngine:
         self.intent_converter = IntentConverter()
         self.action_mapper = ActionMapper()
         self.orchestrator = orchestrator
+        self.process_manager = process_manager
         self.context = context
         self.context_tracker = ContextTracker(context)
 
     async def cancel(self, request_id: str) -> bool:
-        """Propagate cancellation to the active desktop provider bridge request."""
-        return await self.bridge.cancel(request_id)
+        """Cancel active local processes and the provider bridge request."""
+        process_cancelled = False
+        if self.process_manager is not None:
+            process_cancelled = self.process_manager.cancel(request_id) > 0
+        provider_cancelled = await self.bridge.cancel(request_id)
+        return process_cancelled or provider_cancelled
 
     async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None) -> dict:
         context = self.context
@@ -205,7 +213,11 @@ class ExecutionEngine:
             return {"project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
 
         try:
-            action_results_raw = self.orchestrator.execute(actions, request_id=request_id)
+            action_results_raw = await asyncio.to_thread(
+                self.orchestrator.execute,
+                actions,
+                request_id=request_id,
+            )
         except Exception as exc:
             execution = {
                 "success": False,

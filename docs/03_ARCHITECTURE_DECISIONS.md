@@ -92,3 +92,20 @@ Execution Record در `RequestStore` و lifecycle state در `RequestStateManage
 - remove از History باعث حذف audit/execution record نمی‌شود.
 - Task Detail همچنان با `request_id` و execution record اصلی قابل بازیابی است.
 - metadata failure یا corruption نباید به‌عنوان execution success تفسیر شود.
+
+## ADR-012 — Bounded Local Process Execution Boundary
+**Status:** Accepted
+
+**Context:**
+Computer Use در MYAGENT باید بتواند ابزارهای توسعه محلی مانند Flutter/Dart را اجرا کند، اما اجرای process یک trust boundary متفاوت از Actionهای filesystem است. اجرای synchronous یک process از داخل event loop نیز می‌تواند cancellation و timeout مربوط به RequestWorker را مسدود کند.
+
+**Decision:**
+Local process execution از طریق `ProcessManager` و `process` Action انجام می‌شود و مستقیماً shell آزاد در اختیار مدل قرار نمی‌گیرد. Executableها در ActionValidator و ProcessAction allowlist می‌شوند، arguments به‌صورت argv و با `shell=False` اجرا می‌شوند، working directory به Workspace محدود است و concurrency، timeout، خروجی، process-group termination و cancellation bounded هستند. `ExecutionEngine` اجرای synchronous `Orchestrator.execute()` را برای این boundary به worker thread منتقل می‌کند و cancellation را هم‌زمان به `ProcessManager` و `ProviderBridge` propagates می‌کند.
+
+Cancellation قبل از ثبت process نیز به‌عنوان request-level cancellation نگهداری می‌شود تا race بین cancel و process registration نتواند process ناخواسته ایجاد کند.
+
+**Consequences:**
+- event loop در زمان اجرای processهای محلی آزاد می‌ماند و RequestWorker می‌تواند cancellation/timeout را اعمال کند.
+- processهای محلی قابل‌مشاهده، bounded و قابل terminate هستند و orphan شدن process group کنترل می‌شود.
+- provider cancellation و local process cancellation یک lifecycle مشترک در ExecutionEngine دارند.
+- `flutter` و `dart` در این مرحله ابزارهای مجاز هستند؛ IDE/UI automation همچنان نیازمند لایه‌های بعدی Process/IDE integration است.

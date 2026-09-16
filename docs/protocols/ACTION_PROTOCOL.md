@@ -6,6 +6,8 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 ## Pipeline
 `Provider Output → SemanticAnalyzer/IntentConverter/ActionMapper → ActionProtocol → ActionValidator → ActionExecutor → Workspace`
 
+برای local Computer Use، process execution همچنان داخل همین action boundary باقی می‌ماند و از مسیر `process Action → ProcessManager → OS process` عبور می‌کند.
+
 ## Rules
 - canonicalization با validation membership یکی نیست.
 - ActionValidator/Executor مرجع نهایی مجاز بودن Action هستند.
@@ -26,6 +28,11 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - strict normalization علاوه بر malformed و duplicate action، پارامترهای ناشناخته برای هر action را نیز fail-closed رد می‌کند؛ پارامترهای alias مانند `filename`/`body` ابتدا به canonical form تبدیل می‌شوند.
 - اگر هر action در Bridge payload قابل canonicalization نباشد، کل provider execution قبل از Orchestrator fail-closed می‌شود.
 - هر terminal provider execution failure در مسیر single-provider باید علاوه بر `context.update_task(..., "failed", ...)` یک `execution_result_ready` event نیز منتشر کند تا event lifecycle با task lifecycle همگام بماند.
+- `process` فقط executableهای allowlisted مانند `flutter` و `dart` را می‌پذیرد و arguments باید به‌صورت argv معتبر ارائه شوند؛ shell command string مجاز نیست.
+- `process` باید working directory داخل Workspace داشته باشد و symlink componentهای مسیر رد می‌شوند.
+- ProcessManager باید process را با `shell=False`، `stdin=DEVNULL` و process-group isolation اجرا کند و concurrency، timeout و captured output را bounded نگه دارد.
+- cancellation یک process باید process group را terminate کند؛ cancellation race پیش از process registration نیز باید مانع اجرای process شود.
+- اجرای synchronous Orchestrator در ExecutionEngine نباید event loop را block کند؛ local action execution باید خارج از event loop اجرا شود تا RequestWorker بتواند timeout/cancellation را اعمال کند.
 
 ## Security
 Action payload untrusted است؛ arguments و paths باید policy و Workspace boundary را پاس کنند.
