@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from pydantic import BaseModel, Field
 
 from core.agent_container import container
 from agent.task_runner import TaskRunner
@@ -17,6 +18,12 @@ runner = TaskRunner(
     context=container.project_context,
     request_manager=container.request_manager,
 )
+
+
+class HistoryMetadataRequest(BaseModel):
+    title: str | None = Field(default=None, max_length=200)
+    annotation: str | None = Field(default=None, max_length=2000)
+    archived: bool | None = None
 
 
 @router.post("/task")
@@ -123,12 +130,14 @@ async def get_task_history(
     status: str | None = None,
     limit: int = 50,
     offset: int = 0,
+    include_archived: bool = False,
 ):
     try:
         tasks = runner.get_history(
             status=status,
             limit=limit,
             offset=offset,
+            include_archived=include_archived,
         )
     except ValueError as exc:
         return {
@@ -152,7 +161,65 @@ async def get_task_history(
                 "message": runner._message_for(task),
                 "created_at": task.get("created_at"),
                 "updated_at": task.get("updated_at"),
+                "history": task.get("history", {}),
             }
             for task in tasks
         ],
+    }
+
+
+@router.patch("/task/{request_id}/history")
+async def update_task_history_metadata(
+    request_id: str,
+    payload: HistoryMetadataRequest,
+):
+    values = payload.model_dump(exclude_unset=True)
+    if not values:
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "message": "At least one history metadata field is required",
+        }
+
+    if "title" in values and values["title"] is not None:
+        values["title"] = values["title"].strip()
+        if not values["title"]:
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "message": "title must not be blank",
+            }
+
+    if "annotation" in values and values["annotation"] is not None:
+        values["annotation"] = values["annotation"].strip()
+
+    metadata = runner.update_history_metadata(request_id, **values)
+    if metadata is None:
+        return {
+            "success": False,
+            "status": "not_found",
+            "message": "Task not found",
+        }
+
+    return {
+        "success": True,
+        "request_id": request_id,
+        "history": metadata,
+    }
+
+
+@router.delete("/task/{request_id}/history")
+async def delete_task_history_metadata(request_id: str):
+    deleted = runner.delete_history_metadata(request_id)
+    if not deleted:
+        return {
+            "success": False,
+            "status": "not_found",
+            "message": "Task not found",
+        }
+
+    return {
+        "success": True,
+        "request_id": request_id,
+        "message": "Task removed from user history metadata; execution evidence remains immutable",
     }
