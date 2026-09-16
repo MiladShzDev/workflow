@@ -109,3 +109,35 @@ Cancellation قبل از ثبت process نیز به‌عنوان request-level c
 - processهای محلی قابل‌مشاهده، bounded و قابل terminate هستند و orphan شدن process group کنترل می‌شود.
 - provider cancellation و local process cancellation یک lifecycle مشترک در ExecutionEngine دارند.
 - `flutter` و `dart` در این مرحله ابزارهای مجاز هستند؛ IDE/UI automation همچنان نیازمند لایه‌های بعدی Process/IDE integration است.
+
+## ADR-013 — Dynamic Provider Platform
+**Status:** Accepted
+
+**Context:**
+MYAGENT نباید به فهرست ثابتی از Providerها وابسته باشد. نصب اولیه می‌تواند بدون Provider باشد و کاربر باید بتواند هر تعداد Provider مجاز را از UI اضافه و مدیریت کند؛ از جمله Providerهای وب جدید مانند Google AI Studio.
+
+**Decision:**
+Providerها به‌صورت data-driven definition در یک Provider Registry مدیریت می‌شوند و از Adapterهای runtime جدا هستند. تعریف‌ها باید شناسه مستقل، نوع (`web`, `api`, `local`, `custom`)، نام نمایشی، endpoint/configuration غیرحساس، قابلیت‌ها و وضعیت فعال‌بودن داشته باشند. چند instance از یک سرویس مجاز است. Providerهای وب از login تعاملی کاربر در WebView استفاده می‌کنند؛ secretها در manifest یا log ذخیره نمی‌شوند و باید در secret store بومی سیستم‌عامل نگهداری شوند.
+
+افزودن Provider داده‌ای نباید به معنای اجرای کد دلخواه باشد. Providerهای executable آینده فقط با manifest معتبر، مجوزهای صریح، trust verification و sandbox قابل نصب هستند.
+
+**Consequences:**
+- نصب اولیه بدون Provider معتبر است.
+- UI و runtime باید از Registry به‌صورت پویا ساخته شوند.
+- حذف یا ویرایش Provider نباید execution evidence را تغییر دهد.
+- Adapterهای اختصاصی فقط برای قابلیت‌هایی لازم‌اند که با قرارداد عمومی قابل پوشش نیستند.
+
+## ADR-014 — Cross-Platform Computer Use Boundary
+**Status:** Accepted
+
+**Context:**
+Computer Use باید بتواند محیط عمومی macOS و Windows را کنترل کند؛ از IDEها و terminalها تا برنامه‌های عمومی سیستم‌عامل. راه‌حل وابسته به Android Studio یا یک ابزار خاص قابل قبول نیست.
+
+**Decision:**
+Computer Use از یک قرارداد عمومی برای مشاهده و عملیات UI، application/window control و process control استفاده می‌کند. اجرای واقعی از طریق `ComputerUseEngine` و Adapterهای مستقل `macOS` و `Windows` انجام می‌شود. تمام عملیات باید از ComputerUsePolicy، اعتبارسنجی، محدودیت منابع، cancellation و audit عبور کنند. shell دلخواه و automation بدون policy مجاز نیست.
+
+**Consequences:**
+- IDEها و برنامه‌های جدید بدون تغییر در Agent Core قابل پشتیبانی می‌شوند، مشروط به قابلیت‌های Adapter و policy.
+- ProcessManager یکی از اجزای Computer Use است، نه کل آن.
+- Android Studio launch فعلی صرفاً یک vertical slice محسوب می‌شود.
+- screen observation و UI automation عمومی باید به‌صورت مرحله‌ای و platform-specific تکمیل شوند.
