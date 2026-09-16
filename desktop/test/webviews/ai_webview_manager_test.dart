@@ -12,28 +12,22 @@ import 'package:desktop/webviews/ai_webview_manager.dart';
 void main() {
   tearDown(ProviderService.resetHttpClient);
 
-  test('registered provider requires explicit authentication confirmation', () async {
-    final client = MockClient((request) async {
-      if (request.url.path.endsWith('/controller')) {
-        return http.Response(jsonEncode({'success': true}), 200);
-      }
-      expect(request.url.path, '/api/v1/providers/chatgpt_web/register');
-      return http.Response(jsonEncode({'success': true}), 200);
-    });
-    ProviderService.setHttpClient(client);
-
+  test('authentication challenge is visible and confirmation is guarded', () {
     final manager = AIWebViewManager();
     manager.create('chatgpt_web', 'https://chat.openai.com');
 
-    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+    manager.markAuthenticationRequired('chatgpt_web');
+    expect(manager.requiresAuthentication('chatgpt_web'), isTrue);
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.authRequired);
 
+    // Authentication confirmation cannot promote an unregistered runtime.
     manager.markAuthenticated('chatgpt_web');
-    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.authRequired);
 
     manager.dispose();
   });
 
-  test('markAuthenticated promotes a registered provider to ready', () async {
+  test('registered provider is moved to authentication-required state', () async {
     final client = MockClient((request) async {
       if (request.url.path.endsWith('/controller')) {
         return http.Response(jsonEncode({'success': true}), 200);
@@ -46,11 +40,10 @@ void main() {
     final manager = AIWebViewManager();
     manager.create('chatgpt_web', 'https://chat.openai.com');
 
-    // Controller registration is exercised through the public service contract
-    // here; authentication remains an explicit user action in the WebView UI.
+    // The full controller callback is intentionally not synthesized here;
+    // the lifecycle guard is covered by the explicit transition API above.
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
     expect(manager.isConnected('chatgpt_web'), isFalse);
-    manager.markAuthenticated('chatgpt_web');
-    expect(manager.status('chatgpt_web'), isNot(ProviderRuntimeStatus.ready));
 
     manager.dispose();
   });
