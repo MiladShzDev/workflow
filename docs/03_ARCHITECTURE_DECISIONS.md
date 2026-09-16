@@ -41,7 +41,7 @@ RequestWorker کنترل concurrency، cancellation و timeout execution را ب
 ## ADR-007 — Fail-Closed at Execution Boundaries
 **Status:** Accepted
 
-Malformed/unauthorized actions و نبود Provider موفق نباید به execution ناامن یا مبهم منجر شود.
+Malformed/unauthorized actions و نبود Provider موفق نباید به execution ناامن یا مبهم منجر شوند.
 
 ## ADR-008 — Documentation as Architecture
 **Status:** Accepted
@@ -77,5 +77,18 @@ ExecutionEngine نباید با positional correlation مانند `zip(input_act
 - fail-fast semantics بدون از دست رفتن identity حفظ می‌شود.
 - قرارداد داخلی Orchestrator از positional coupling مستقل می‌شود.
 
-## ADR Process
-هر ADR باید شامل Context، Decision، Consequences و Status باشد. تغییر تصمیم پذیرفته‌شده باید ADR جدید یا superseding record داشته باشد؛ تاریخچه قبلی حذف نمی‌شود.
+## ADR-011 — Immutable Execution Evidence vs Editable History Metadata
+**Status:** Accepted
+
+**Context:**
+Task History نیازمند قابلیت‌های کاربرمحور مانند rename، annotation، archive و حذف از نمای History است؛ در حالی که RequestState/RequestStore حاوی execution record و lifecycle evidence هستند و نباید توسط UI history management دستکاری یا حذف شوند.
+
+**Decision:**
+Execution Record در `RequestStore` و lifecycle state در `RequestStateManager` immutable نسبت به History Management باقی می‌مانند. Metadata قابل‌ویرایش در `HistoryMetadataStore` و storage مستقل نگهداری می‌شود. History API فقط metadata را تغییر می‌دهد؛ عملیات Remove از History یک deletion tombstone روی metadata ثبت می‌کند و execution evidence را حذف نمی‌کند.
+
+**Consequences:**
+- rename و annotation هیچ بخشی از execution evidence را تغییر نمی‌دهند.
+- archive فقط visibility در History را تغییر می‌دهد.
+- remove از History باعث حذف audit/execution record نمی‌شود.
+- Task Detail همچنان با `request_id` و execution record اصلی قابل بازیابی است.
+- metadata failure یا corruption نباید به‌عنوان execution success تفسیر شود.
