@@ -6,6 +6,7 @@ from agent.actions.executor import ActionExecutor
 from agent.actions.git import GitAction
 from agent.actions.list_files import ListFilesAction
 from agent.actions.move_file import MoveFileAction
+from agent.actions.process import ProcessAction
 from agent.actions.read_file import ReadFileAction
 from agent.actions.registry import ActionRegistry
 from agent.actions.search_files import SearchFilesAction
@@ -22,6 +23,7 @@ from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
 from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
+from agent.process_manager import ProcessManager
 from agent.provider_manager import ProviderManager
 from agent.providers.chatgpt_web import ChatGPTWebProvider
 from agent.providers.claude_web import ClaudeWebProvider
@@ -38,6 +40,7 @@ class AgentContainer:
         self.workspace_manager = WorkspaceManager()
         self.filesystem = FileSystemManager(self.workspace_manager)
         self.command_executor = CommandExecutor()
+        self.process_manager = ProcessManager()
         self.git_sandbox = GitSandbox(self.workspace_manager)
         self.project_context = ProjectContext("default")
         self.context_tracker = ContextTracker(self.project_context)
@@ -70,6 +73,9 @@ class AgentContainer:
         self.action_registry.register(
             CommandAction(self.command_executor, self.workspace_manager)
         )
+        self.action_registry.register(
+            ProcessAction(self.process_manager, self.workspace_manager)
+        )
         self.action_registry.register(GitAction(self.git_sandbox))
 
         self.action_executor = ActionExecutor(
@@ -81,6 +87,7 @@ class AgentContainer:
         self.orchestrator = Orchestrator(
             self.action_executor,
             self.action_planner,
+            self.process_manager,
         )
         self.execution_engine = ExecutionEngine(
             self.orchestrator,
