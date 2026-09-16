@@ -1,5 +1,10 @@
 """Dynamic provider platform primitives."""
 
+from agent.providers.credential_resolver import (
+    ProviderCredentialResolutionError,
+    ProviderCredentialResolver,
+    ResolvedProviderCredentials,
+)
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.native_secrets import (
     NativeSecretStore,
@@ -21,4 +26,7 @@ __all__ = [
     "NativeSecretStoreError",
     "PlatformSecretStoreConfig",
     "create_platform_secret_store",
+    "ProviderCredentialResolver",
+    "ProviderCredentialResolutionError",
+    "ResolvedProviderCredentials",
 ]
