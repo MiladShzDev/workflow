@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agent.providers.models import ProviderDefinition, ProviderType
 from core.agent_container import container
@@ -11,6 +11,15 @@ from core.agent_container import container
 
 router = APIRouter(prefix="/api/v1/provider-definitions", tags=["provider-definitions"])
 registry = container.provider_registry
+
+
+_SECRET_KEYS = {"password", "token", "secret", "cookie", "api_key"}
+
+
+def validate_configuration(value: dict[str, Any]) -> dict[str, Any]:
+    if any(key.lower() in _SECRET_KEYS for key in value):
+        raise ValueError("Provider secrets must not be stored in configuration")
+    return value
 
 
 class ProviderDefinitionRequest(BaseModel):
@@ -23,6 +32,8 @@ class ProviderDefinitionRequest(BaseModel):
     capabilities: list[str] = Field(default_factory=list)
     enabled: bool = True
     configuration: dict[str, Any] = Field(default_factory=dict)
+
+    _validate_configuration = field_validator("configuration")(validate_configuration)
 
     def to_definition(self) -> ProviderDefinition:
         return ProviderDefinition(
@@ -45,6 +56,8 @@ class ProviderUpdateRequest(BaseModel):
     capabilities: list[str] | None = None
     enabled: bool | None = None
     configuration: dict[str, Any] | None = None
+
+    _validate_configuration = field_validator("configuration")(validate_configuration)
 
 
 class ProviderReorderRequest(BaseModel):
