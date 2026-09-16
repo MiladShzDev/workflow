@@ -29,125 +29,65 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration** در وضعیت production hardening قرار دارد. Task History/Execution Detail integration، Desktop selection/lifecycle hardening، Provider/WebView lifecycle hardening، Action execution failure-boundary hardening، RequestWorker response-race/submission hardening، Provider API queue-failure lifecycle hardening و Desktop CI infrastructure پیاده‌سازی شده‌اند.
+**Phase 10 — Desktop Task History & Execution Detail Integration** از نظر implementation و merge به `main` تکمیل شده و در مرحله نهایی production hardening قرار دارد؛ تنها closure gate باقی‌مانده، executable CI evidence برای Backend و Desktop است.
 
-آخرین repository hardening commit در شاخه Phase 10:
-- `9d1306bb5719d8460fa7a1573c06179bf79b1a0a` — حذف helperهای obsolete و بدون call-site از `ResponsePipeline` پس از بررسی contract/testهای موجود؛ بدون تغییر در execution semantics.
-- `75902e23baf94896bc492a915e3630b712ef8cca` — synchronization قبلی مستندات Phase 10.
-- `6b34f733f14ad1b05b6c546ad88a797cc0935174` — ثبت evidence رسمی برای شکست pre-step/no-log در CI دقیق current head.
+آخرین main head:
+- `02788a05e9a1dc3e211440b0dbbf9441759e1efb` — merge commit مربوط به PR #11.
 
-### Current Exact-Head CI Evidence
+PR #11 در `main` merge شده و implementationهای Phase 10 شامل Task History/Execution Detail integration، Desktop lifecycle/selection hardening، Provider/WebView lifecycle hardening، Workspace security/contract hardening، Action execution failure-boundary hardening، RequestWorker lifecycle hardening، Provider API submission-failure persistence، ResponsePipeline dead-path cleanup و Desktop CI infrastructure را دربر می‌گیرد.
 
-Current Phase 10 head قبل از evidence commit:
-- `75902e23baf94896bc492a915e3630b712ef8cca`
+### Exact Main-Head CI Evidence — 2026-09-16
 
 Backend CI:
-- workflow run `35033487144` / run #747
-- job `104598674668` (`backend (3.12)`) — `failure`
+- run `35035229236` / #751
+- job `104602739082` (`backend (3.12)`) — `failure`
 - exposed steps: `[]`
-- logs: unavailable / `logs_url: null`
+- logs: unavailable (`logs_url: null`)
 
 Desktop CI:
-- workflow run `35033487202` / run #66
-- job `104598697604` (`desktop`) — `failure`
+- run `35035229214` / #70
+- job `104602738662` (`desktop`) — `failure`
 - exposed steps: `[]`
-- logs: unavailable / `logs_url: null`
+- logs: unavailable (`logs_url: null`)
 
-هر دو job در سطح job با `failure` خاتمه یافته‌اند، بدون اینکه step یا log اجرایی در connector قابل مشاهده باشد. این jobها پیش از ثبت evidence نیز به‌صورت individual rerun شده‌اند و retryها نیز همان pre-step/no-log failure را نشان داده‌اند.
-
-نتیجه: این evidence هیچ failure در checkout، dependency installation، compile، test، Flutter analyze یا application code execution را ثابت نمی‌کند و مبنای قابل قبولی برای تغییر speculative در source نیست.
+هر دو workflow در سطح job قبل از اولین step متوقف شده‌اند و هیچ log اجرایی در connector در دسترس نیست. بنابراین این evidence هیچ failure در Checkout، dependency installation، compile، unit test، Flutter analyze یا application code ثابت نمی‌کند و مبنای تغییر speculative در source نیست.
 
 Validation record:
-- `docs/history/PHASE10_CURRENT_HEAD_CI_BLOCKED_2026-09-15.md`
-
-بنابراین Phase 10 هنوز **closed / CI-validated** اعلام نمی‌شود.
+- `docs/history/PHASE10_MAIN_HEAD_CI_BLOCKED_2026-09-16.md`
 
 ### آخرین Validation Evidence
 
-#### Provider API Queue-Saturation Failure Lifecycle
+Provider API queue-saturation failure lifecycle:
+- focused lifecycle/provider/request-state tests: **34/34 passed**
+- full Backend suite: **310/310 passed**
+- `python -m compileall -q agent api core main.py`: **passed**
+- `git diff --check`: **passed**
 
-**Status: PASS — local validation complete**
+RequestWorker engine-cancellation submission hardening:
+- focused RequestWorker/request-state/queue-saturation tests: **31/31 passed**
+- full Backend suite at validation point: **308/308 passed**
+- compileall: **passed**
+- git diff --check: **passed**
 
-Implementation/test commits:
-- `56f40a1ad4c931ea78445bcd4547d98652543938` — persist provider API submission failures as terminal responses.
-- `58836adbc7339513780c621cc8ffc9c01d0bea9f` — initial regression coverage.
-- `f37d7ad47daf904e0bf15e2adbfa1f13fbac0841` — finalized regression coverage.
+RequestWorker timeout/exception response-race hardening:
+- focused tests: **27/27 passed**
+- full Backend suite: **306/306 passed**
+- compileall: **passed**
+- git diff --check: **passed**
 
-Validated locally on that batch:
-- focused lifecycle/provider/request-state tests — **34/34 passed**.
-- full Backend suite — **310/310 passed**.
-- `python -m compileall -q agent api core main.py` — **passed**.
-- `git diff --check` — **passed**.
+ActionExecutor validation failure boundary:
+- focused tests: **22/22 passed**
+- full Backend suite at validation time: **303/303 passed**
+- compileall: **passed**
+- git diff --check: **passed**
 
-CI status for the exact test commit was unavailable through the connected GitHub integration; therefore this batch was not claimed as CI-validated.
+Desktop CI infrastructure baseline:
+- Desktop runs `34992337081` and `34993520270`: **success**
+- Backend runs `34992337189` and `34993520366`: **success**
+- Desktop baseline suite: **139/139 passed**
+- `flutter analyze`: **passed**
 
-Validation record:
-- `docs/history/PHASE10_PROVIDER_API_QUEUE_SATURATION_2026-09-15.md`
-
-#### RequestWorker Engine-Cancellation Submission Hardening
-
-**Status: Local validation PASS; CI evidence pending**
-
-Implementation commit:
-- `3c4069ee424a26b2db76156219530a9a06f3985f`
-
-Regression test commit:
-- `cf0ef4d7c81b9b0ac4ac9275512b7f4bb30dcfb3`
-
-Validated locally:
-- focused RequestWorker/request-state/queue-saturation tests — **31/31 passed**.
-- full Backend suite at that validation point — **308/308 passed**.
-- `compileall` — passed.
-- `git diff --check` — passed.
-
-#### RequestWorker Timeout / Exception Response-Race Hardening
-
-**Status: Complete and validated**
-
-Implementation commit:
-- `2d9fac39fb8457d6f95977c9c4413586f6bc27bd`
-
-Test commit:
-- `ae5ca9c11339457b92fe5c6405ea6006a4ae275f`
-
-Validation:
-- focused tests — **27/27 passed**.
-- full Backend suite — **306/306 passed**.
-- `compileall` — passed.
-- `git diff --check` — passed.
-
-#### Desktop CI Infrastructure
-
-**Status: Complete and validated**
-
-Implementation commit:
-- `2aa00b5e763fdc4bf6256defeb4284b18ac58663`
-
-CI evidence:
-- Desktop CI run `34992337081` — **success**.
-- Backend CI run `34992337189` — **success**.
-- Later Desktop run `34993520270` — **success**.
-- Later Backend run `34993520366` — **success**.
-
-Desktop full suite evidence at the validated baseline: **139/139 passed**; `flutter analyze` passed.
-
-#### ActionExecutor Validation Failure Boundary Hardening
-
-**Status: Complete and validated**
-
-Implementation commit:
-- `9744f21190f73abadc80d39117839f79c2002edf4`
-
-Test commit:
-- `0b9c07162ffba1a3b14c5cc1c71d1d99346f4aab`
-
-Validation:
-- focused — **22/22 passed**.
-- full Backend suite at validation time — **303/303 passed**.
-- `compileall` — passed.
-- `git diff --check` — passed.
-
-## Phase 10 Guardrails
+### Phase 10 Guardrails
 
 - Reuse existing Task API and request identity contracts.
 - Do not introduce a second history/detail protocol.
@@ -164,4 +104,4 @@ Validation:
 
 ## Current Next Action
 
-The documentation-only evidence commit `6b34f733f14ad1b05b6c546ad88a797cc0935174` is now the exact branch head and may trigger fresh CI. Validate that new exact head through executable Backend/Desktop CI. If CI exposes a real failure, inspect the concrete step/log before changing source. If both workflows execute and pass, perform final contract/evidence synchronization and close Phase 10. If CI again fails before steps with no logs, do not modify application code speculatively; preserve the evidence and investigate CI/job infrastructure separately.
+Phase 10 implementation is merged. Do not modify application source based on the current pre-step/no-log CI failures. Obtain executable Backend and Desktop CI evidence on the current `main` head. If a real step-level failure appears, fix that concrete failure and revalidate. If both workflows execute and pass, perform final documentation/validation synchronization and close Phase 10.
