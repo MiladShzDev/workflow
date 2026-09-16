@@ -21,6 +21,10 @@ class WorkspaceService {
     _client = http.Client();
   }
 
+  static Map<String, String> get _jsonHeaders => const {
+        'Content-Type': 'application/json',
+      };
+
   static Future<String?> pickFolder() async {
     return FilePicker.getDirectoryPath();
   }
@@ -30,12 +34,8 @@ class WorkspaceService {
       final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/workspace'),
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'path': path,
-            }),
+            headers: _jsonHeaders,
+            body: jsonEncode({'path': path}),
           )
           .timeout(const Duration(seconds: 5));
 
@@ -50,12 +50,8 @@ class WorkspaceService {
       final response = await _client
           .post(
             Uri.parse('$baseUrl/api/v1/workspace/file/read'),
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'path': path,
-            }),
+            headers: _jsonHeaders,
+            body: jsonEncode({'path': path}),
           )
           .timeout(const Duration(seconds: 5));
 
@@ -71,6 +67,72 @@ class WorkspaceService {
       return data['content'] is String ? data['content'] as String : null;
     } catch (_) {
       return null;
+    }
+  }
+
+  static Future<bool> writeFile(String path, String content) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/api/v1/workspace/file/write'),
+            headers: _jsonHeaders,
+            body: jsonEncode({
+              'path': path,
+              'content': content,
+            }),
+          )
+          .timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> createDirectory(String path) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/api/v1/workspace/directory/create'),
+            headers: _jsonHeaders,
+            body: jsonEncode({'path': path}),
+          )
+          .timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> deleteEntry(String path) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/api/v1/workspace/delete'),
+            headers: _jsonHeaders,
+            body: jsonEncode({'path': path}),
+          )
+          .timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> moveEntry(String source, String destination) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/api/v1/workspace/move'),
+            headers: _jsonHeaders,
+            body: jsonEncode({
+              'source': source,
+              'destination': destination,
+            }),
+          )
+          .timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
     }
   }
 

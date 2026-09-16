@@ -33,6 +33,15 @@ class FileSearchRequest(BaseModel):
     search_content: bool = True
 
 
+class WorkspacePathRequest(BaseModel):
+    path: str
+
+
+class WorkspaceMoveRequest(BaseModel):
+    source: str
+    destination: str
+
+
 @router.get("")
 async def get_workspace():
     workspace = workspace_manager.get_workspace()
@@ -165,6 +174,70 @@ async def write_workspace_file(request: FileWriteRequest):
     return {
         "success": True,
         "path": request.path,
+    }
+
+
+@router.post("/directory/create")
+async def create_directory(request: WorkspacePathRequest):
+    try:
+        filesystem.create_directory(request.path)
+    except RuntimeError:
+        raise HTTPException(status_code=409, detail="Workspace is not configured")
+    except FileExistsError:
+        raise HTTPException(status_code=409, detail="Path already exists")
+    except NotADirectoryError:
+        raise HTTPException(status_code=400, detail="Parent path is not a directory")
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+
+    return {"success": True, "path": request.path}
+
+
+@router.post("/delete")
+async def delete_workspace_entry(request: WorkspacePathRequest):
+    try:
+        entries = filesystem.scan(request.path)
+        filesystem.delete_directory(request.path) if entries is not None else None
+    except NotADirectoryError:
+        try:
+            filesystem.delete_file(request.path)
+        except FileNotFoundError:
+            raise HTTPException(status_code=404, detail="Path not found")
+        except ValueError as exc:
+            raise HTTPException(status_code=403, detail=str(exc))
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Path not found")
+    except OSError as exc:
+        if getattr(exc, "errno", None) == 39:
+            raise HTTPException(status_code=409, detail="Directory is not empty")
+        raise
+    except RuntimeError:
+        raise HTTPException(status_code=409, detail="Workspace is not configured")
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+
+    return {"success": True, "path": request.path}
+
+
+@router.post("/move")
+async def move_workspace_entry(request: WorkspaceMoveRequest):
+    try:
+        filesystem.move_file(request.source, request.destination)
+    except RuntimeError:
+        raise HTTPException(status_code=409, detail="Workspace is not configured")
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Source or parent path not found")
+    except FileExistsError:
+        raise HTTPException(status_code=409, detail="Destination already exists")
+    except IsADirectoryError:
+        raise HTTPException(status_code=400, detail="Invalid directory operation")
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+
+    return {
+        "success": True,
+        "source": request.source,
+        "destination": request.destination,
     }
 
 

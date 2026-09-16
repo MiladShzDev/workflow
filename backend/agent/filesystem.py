@@ -281,6 +281,18 @@ class FileSystemManager:
         finally:
             os.close(parent_fd)
 
+    def delete_directory(self, relative_path: str) -> None:
+        path = self._resolve_safe_path(relative_path)
+        workspace = self._workspace_root()
+        if path == workspace:
+            raise ValueError("Workspace root cannot be deleted")
+
+        parent_fd, name = self._open_parent_directory(path)
+        try:
+            os.rmdir(name, dir_fd=parent_fd)
+        finally:
+            os.close(parent_fd)
+
     def move_file(self, source: str, destination: str) -> None:
         source_path = self._resolve_safe_path(source)
         destination_path = self._resolve_safe_path(destination)

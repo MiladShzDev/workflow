@@ -1,0 +1,94 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.filesystem import FileSystemManager
+from agent.workspace import WorkspaceManager
+
+
+class FileSystemManagementTests(unittest.TestCase):
+    def _filesystem(self, workspace: Path) -> FileSystemManager:
+        manager = WorkspaceManager()
+        manager.set_workspace(str(workspace))
+        return FileSystemManager(manager)
+
+    def test_create_directory_is_idempotent_for_existing_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            filesystem = self._filesystem(root)
+
+            filesystem.create_directory("src/lib")
+            filesystem.create_directory("src/lib")
+
+            self.assertTrue((root / "src" / "lib").is_dir())
+
+    def test_create_directory_rejects_existing_file(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            (root / "entry.txt").write_text("x", encoding="utf-8")
+            filesystem = self._filesystem(root)
+
+            with self.assertRaises(OSError):
+                filesystem.create_directory("entry.txt")
+
+    def test_delete_directory_requires_empty_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            (root / "dir").mkdir()
+            (root / "dir" / "file.txt").write_text("x", encoding="utf-8")
+            filesystem = self._filesystem(root)
+
+            with self.assertRaises(OSError):
+                filesystem.delete_directory("dir")
+
+            self.assertTrue((root / "dir").exists())
+
+    def test_delete_directory_cannot_delete_workspace_root(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            filesystem = self._filesystem(root)
+
+            with self.assertRaises(ValueError):
+                filesystem.delete_directory(".")
+
+            self.assertTrue(root.exists())
+
+    def test_move_supports_directories_inside_workspace(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            (root / "old").mkdir()
+            (root / "old" / "file.txt").write_text("x", encoding="utf-8")
+            filesystem = self._filesystem(root)
+
+            filesystem.move_file("old", "new")
+
+            self.assertFalse((root / "old").exists())
+            self.assertEqual(
+                (root / "new" / "file.txt").read_text(encoding="utf-8"),
+                "x",
+            )
+
+    def test_move_rejects_destination_through_symlink(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            outside = Path(temp_dir) / "outside"
+            root.mkdir()
+            outside.mkdir()
+            (root / "source.txt").write_text("x", encoding="utf-8")
+            (root / "link").symlink_to(outside, target_is_directory=True)
+            filesystem = self._filesystem(root)
+
+            with self.assertRaises(ValueError):
+                filesystem.move_file("source.txt", "link/new.txt")
+
+            self.assertTrue((root / "source.txt").exists())
+            self.assertFalse((outside / "new.txt").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
