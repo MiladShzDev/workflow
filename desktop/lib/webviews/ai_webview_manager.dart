@@ -123,6 +123,15 @@ class AIWebViewManager extends ChangeNotifier {
     }
 
     _registered[provider] = true;
+    markAuthenticationRequired(provider);
+  }
+
+  /// Marks the Web provider as waiting for user authentication in its WebView.
+  /// MYAGENT never reads, extracts, or persists provider credentials.
+  void markAuthenticationRequired(String provider) {
+    if (_disposed || !_isCurrentProvider(provider)) return;
+    if (_registered[provider] != true) return;
+
     _statuses[provider] = ProviderRuntimeStatus.authRequired;
     notifyListeners();
   }
