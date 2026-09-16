@@ -4,6 +4,7 @@ from agent.actions.models import (
 )
 from agent.actions.executor import ActionExecutor
 from agent.planner.planner import ActionPlanner
+from agent.process_manager import ProcessManager
 
 
 class Orchestrator:
@@ -12,9 +13,11 @@ class Orchestrator:
         self,
         action_executor: ActionExecutor,
         planner: ActionPlanner | None = None,
+        process_manager: ProcessManager | None = None,
     ):
         self._action_executor = action_executor
         self._planner = planner or ActionPlanner()
+        self._process_manager = process_manager
 
     def execute(
         self,
@@ -32,22 +35,30 @@ class Orchestrator:
             actions
         )
 
-        results = []
+        token = None
+        if self._process_manager is not None:
+            token = self._process_manager.set_request_id(request_id)
 
-        for action in planned_actions:
-            result = self._action_executor.execute(
-                action
-            )
+        try:
+            results = []
 
-            results.append(
-                ActionExecutionResult(
-                    request=action,
-                    result=result,
-                    request_id=request_id,
+            for action in planned_actions:
+                result = self._action_executor.execute(
+                    action
                 )
-            )
 
-            if not result.success:
-                break
+                results.append(
+                    ActionExecutionResult(
+                        request=action,
+                        result=result,
+                        request_id=request_id,
+                    )
+                )
 
-        return results
+                if not result.success:
+                    break
+
+            return results
+        finally:
+            if token is not None:
+                self._process_manager.reset_request_id(token)
