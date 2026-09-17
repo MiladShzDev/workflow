@@ -1,9 +1,4 @@
-"""Trusted macOS Computer Use adapter.
-
-This adapter intentionally exposes only bounded application lifecycle
-operations. UI automation and screen capture require explicit native
-capability work and remain fail-closed until implemented.
-"""
+"""Trusted macOS Computer Use adapter."""
 
 from __future__ import annotations
 
@@ -12,17 +7,19 @@ import subprocess
 from typing import Any
 
 from agent.computer_use.adapter import ComputerUseAdapter
+from agent.computer_use.macos_screen_observer import MacOSScreenObserver
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 
 
 class MacOSComputerAdapter(ComputerUseAdapter):
-    """Trusted adapter for narrowly-scoped macOS application operations."""
+    """Trusted adapter for bounded macOS application and screen operations."""
 
     _SUPPORTED = frozenset(
         {
             ComputerUseAction.LAUNCH_APPLICATION,
             ComputerUseAction.FOCUS_APPLICATION,
             ComputerUseAction.CLOSE_APPLICATION,
+            ComputerUseAction.READ_SCREEN,
         }
     )
 
@@ -44,6 +41,13 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         if action not in self._SUPPORTED:
             return ComputerUseResult(False, "macOS action is not implemented")
 
+        if action is ComputerUseAction.READ_SCREEN:
+            try:
+                image = MacOSScreenObserver().capture_png_base64(timeout_seconds)
+            except (OSError, RuntimeError, ValueError) as exc:
+                return ComputerUseResult(False, str(exc))
+            return ComputerUseResult(True, "macOS screen capture completed", {"mime_type": "image/png", "image_base64": image})
+
         application = parameters.get("application")
         if not isinstance(application, str) or not application.strip():
             return ComputerUseResult(False, "Application name is required")
@@ -53,22 +57,13 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             if action is ComputerUseAction.LAUNCH_APPLICATION:
                 command = ["open", "-a", application]
             elif action is ComputerUseAction.FOCUS_APPLICATION:
-                script = (
-                    'tell application "System Events" to set frontmost of '
-                    f'process "{self._escape_applescript(application)}" to true'
-                )
+                script = ('tell application "System Events" to set frontmost of '
+                          f'process "{self._escape_applescript(application)}" to true')
                 command = ["osascript", "-e", script]
             else:
                 script = f'tell application "{self._escape_applescript(application)}" to quit'
                 command = ["osascript", "-e", script]
-
-            completed = subprocess.run(
-                command,
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=timeout_seconds,
-            )
+            completed = subprocess.run(command, check=False, capture_output=True, text=True, timeout=timeout_seconds)
         except subprocess.TimeoutExpired:
             return ComputerUseResult(False, "macOS application operation timed out")
         except OSError as exc:
