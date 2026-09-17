@@ -31,7 +31,7 @@ Relevant merged commits:
 
 ## Pending validation
 
-PR #42 (`4dda3eee8f1803f47c46a115174bfc2d8f9f5902`) adds guarded macOS input automation for:
+PR #42 (`fdd29b40d860e6e9ac78cad07e9745a415794d75`) adds guarded macOS input automation for:
 
 - `CLICK`
 - `TYPE_TEXT`
@@ -39,7 +39,7 @@ PR #42 (`4dda3eee8f1803f47c46a115174bfc2d8f9f5902`) adds guarded macOS input aut
 
 The branch is synchronized with current `main` and is `behind_by=0`, `ahead_by=1`, and mergeable. The synchronization preserved the intended three changed files. The implementation uses bounded parameters and `osascript` argument-vector execution with `shell=False` semantics. It deliberately excludes arbitrary shell execution, unrestricted shortcuts, OCR, and permission escalation.
 
-PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs continue to fail before executable steps. On the synchronized head, Backend rerun job `105183201702` again failed with `steps=[]` and no exposed step logs; Desktop rerun job `105183177326` was queued at the latest check. This is tracked separately in Issue #43 and is not treated as an application-code failure.
+PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs continue to fail before executable steps. On head `fdd29b40d860e6e9ac78cad07e9745a415794d75`, Backend job `105183773568` and Desktop job `105183772968` both concluded `failure` with `steps=null` and no exposed job logs. This is tracked separately in Issue #43 and is not treated as an application-code failure.
 
 PR #46 (`29ac3c5e1d5e065791c2693f14cbba2309692ee4`) has been merged. It adds Product E2E contract coverage for the bounded project workflow:
 
