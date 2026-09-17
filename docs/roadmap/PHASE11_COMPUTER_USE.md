@@ -35,11 +35,13 @@ The implementation uses bounded parameters and `osascript` argument-vector execu
 
 PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs repeatedly fail before their first executable step with no exposed logs. This is tracked separately in Issue #43 and is not treated as an application-code failure.
 
-PR #46 (`151ff00746700c1edfce587e6729b13922e61395`) adds Product E2E contract coverage for the bounded project workflow. It uses the existing Action boundary to exercise:
+PR #46 (`29ac3c5e1d5e065791c2693f14cbba2309692ee4`) adds Product E2E contract coverage for the bounded project workflow. It uses the existing Action boundary to exercise:
 
 `create_directory → create_file → ide → process`
 
-The contract verifies workspace containment, allowlisted Android Studio launch, allowlisted Flutter execution, action ordering, and both stop-on-failure and stop-on-cancellation behavior. It does not claim a real IDE/process E2E run; external process calls are recorded deterministically so the contract can execute in CI without requiring a local IDE installation.
+The contract verifies workspace containment, allowlisted Android Studio launch, allowlisted Flutter execution, action ordering, and both stop-on-failure and stop-on-cancellation behavior. Local validation on the current head passed all 3 tests. It does not claim a real IDE/process E2E run; external process calls are recorded deterministically so the contract can execute without requiring a local IDE installation.
+
+GitHub Actions for PR #46's current head still reproduce the repository's pre-step/no-log CI blocker; no CI pass is claimed.
 
 ## Security boundary
 
@@ -78,7 +80,9 @@ PR #42 local validation:
 - `python -m compileall agent` — passed.
 - `git diff --check` — passed.
 
-PR #46 contract validation is still pending local executable evidence. Its GitHub Actions jobs currently reproduce the repository's pre-step/no-log CI blocker, so no CI test pass is claimed.
+PR #46 local validation:
+- `python -m unittest tests.test_product_e2e_workflow_contract` — **3/3 passed** on commit `29ac3c5e1d5e065791c2693f14cbba2309692ee4`.
+- GitHub Actions for the same head remain pre-step/no-log failures; no CI test pass is claimed.
 
 ## Out of scope for this slice
 
@@ -91,4 +95,4 @@ PR #46 contract validation is still pending local executable evidence. Its GitHu
 
 ## Next concrete requirement
 
-Run PR #46's Product E2E contract locally on the macOS development environment, then execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. Keep external OS interaction behind trusted adapters and do not introduce arbitrary shell execution.
+Complete PR #46 integration after its successful local contract validation, then execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. Keep external OS interaction behind trusted adapters and do not introduce arbitrary shell execution.
