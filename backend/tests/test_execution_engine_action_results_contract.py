@@ -67,6 +67,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         engine, context = self._engine()
         engine.orchestrator.execute = Mock(side_effect=RuntimeError("orchestrator boom"))
         result = await self._execute(engine, context, [self._action()])
+        self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Orchestrator execution failed: orchestrator boom")
         self.assertEqual(context.tasks[0]["status"], "failed")
@@ -76,6 +77,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         engine, context = self._engine()
         engine.orchestrator.execute = Mock(return_value=None)
         result = await self._execute(engine, context, [self._action()])
+        self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Invalid orchestrator result collection")
         self.assertEqual(context.tasks[0]["status"], "failed")
@@ -84,6 +86,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         engine, context = self._engine()
         engine.orchestrator.execute = Mock(return_value=[])
         result = await self._execute(engine, context, [self._action()])
+        self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Invalid orchestrator result count")
         self.assertEqual(context.tasks[0]["status"], "failed")
@@ -97,6 +100,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         ])
         with patch("agent.execution.execution_engine.event_manager.publish", new=AsyncMock()) as publish:
             result = await self._execute(engine, context, actions)
+        self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Invalid orchestrator result count")
         self.assertEqual(context.tasks[0]["status"], "failed")
@@ -108,6 +112,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         engine.orchestrator.execute = Mock(return_value=[{"success": True, "message": "ok", "data": {}}])
         with patch("agent.execution.execution_engine.event_manager.publish", new=AsyncMock()) as publish:
             result = await self._execute(engine, context, [self._action()])
+        self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Invalid orchestrator action result or request identity")
         self.assertEqual(context.tasks[0]["status"], "failed")
@@ -122,6 +127,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
         ])
         with patch("agent.execution.execution_engine.event_manager.publish", new=AsyncMock()) as publish:
             result = await self._execute(engine, context, [action])
+        self.assertTrue(result["success"])
         self.assertEqual(result["status"], "completed")
         self.assertTrue(result["execution"]["success"])
         self.assertEqual(result["execution"]["actions"][0]["name"], "create_file")
@@ -140,6 +146,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
             self._executed(command, ActionResult(success=False, message="command failed", data={})),
         ])
         result = await self._execute(engine, context, [command, write])
+        self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["actions"], [
             {"name": "write_file", "success": True, "message": "written", "data": {"path": "write.txt"}},
@@ -154,6 +161,7 @@ class ExecutionEngineActionResultsContractTests(unittest.IsolatedAsyncioTestCase
             self._executed(action, ActionResult(success=False, message="Action not registered", data={}))
         ])
         result = await self._execute(engine, context, [action])
+        self.assertFalse(result["success"])
         self.assertEqual(result["status"], "failed")
         self.assertFalse(result["execution"]["success"])
         self.assertEqual(result["execution"]["actions"][0]["name"], "create_file")
