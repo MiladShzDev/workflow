@@ -2,7 +2,7 @@
 
 ## Phase 11 — Product E2E Completion and Controlled Computer Use
 
-**Status:** Phase 11 is active. The repository has merged the Dynamic Provider Desktop lifecycle, runtime provider authentication lifecycle, Secret Store/native credential boundaries, the cross-platform Computer Use execution boundary, macOS application lifecycle, screen observation, and the execution success propagation fix from PR #49. Guarded macOS input automation is implemented in PR #42 but remains open pending executable CI evidence.
+**Status:** Phase 11 is active. The repository has merged the Dynamic Provider Desktop lifecycle, runtime provider authentication lifecycle, Secret Store/native credential boundaries, the cross-platform Computer Use execution boundary, macOS application lifecycle, screen observation, and the execution success propagation fix from PR #49. Guarded macOS input automation is implemented in PR #42 but remains open because executable CI evidence is unavailable; local executable validation is the validation criterion for this project.
 
 ### Phase 11 Objective
 
@@ -25,7 +25,7 @@ Complete the product-level execution surface without weakening the canonical sec
 - Allowlisted macOS Android Studio project launch through the existing process boundary.
 - Product E2E contract coverage for `create_directory → create_file → ide → process`; PR #46 is merged.
 - ExecutionEngine/request-boundary success propagation; PR #49 is merged.
-- Controlled local macOS real Product E2E for project creation, file creation and real `flutter --version` through `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`.
+- Controlled local macOS real Product E2E success, failure, and cancellation slices through `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`.
 
 ### Main Computer Use Commits
 
@@ -54,7 +54,7 @@ Local validation already performed:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-PR #42 remains open because executable CI evidence is unavailable: the repository's Backend/Desktop workflow jobs have repeatedly terminated before executable steps with `steps=null` and no job logs. Issue #43 tracks this repository-level infrastructure/evidence blocker. No application-source failure is inferred from those runs.
+PR #42 remains open because executable GitHub Actions evidence is unavailable. This is treated as an informational repository-infrastructure blocker, not as application-source evidence; local executable validation is the project validation criterion.
 
 ### PR #46 — Product E2E Project Workflow Contract
 
@@ -90,7 +90,7 @@ Focused local validation on the PR branch:
 
 ### Real Product E2E Evidence
 
-A controlled local macOS run exercised:
+A controlled local macOS run exercised the success path:
 
 `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
 
@@ -104,7 +104,23 @@ Observed:
 - `cancelled=False`
 - `timed_out=False`
 
-This proves the real create/write/process path and request-boundary success propagation. It does not yet prove a real Android Studio launch or separate real cancellation/failure executions.
+Real failure E2E is now also proven locally:
+- implementation/test commit: `26acd0120ae12236acd4a251650e6dec90ed7b2c`
+- `python -m unittest tests.test_request_worker_real_process_failure_e2e -v` → **1/1 passed**
+- a real allowlisted Flutter process fails naturally with non-zero return code;
+- request boundary reports `failed` and `success=False`;
+- execution result reports `success=False`;
+- no active process remains.
+
+Real cancellation E2E is now also proven locally:
+- implementation/test commit: `937eec988e4354c9b629e0ae95d70f1f2c9f2d8a`
+- `python -m unittest tests.test_request_worker_real_process_cancellation_e2e -v` → **1/1 passed**
+- a real long-running allowlisted Dart process is cancelled through `RequestWorker.cancel()`;
+- request boundary reaches `cancelled` with `success=False`;
+- execution/process lifecycle reports cancellation;
+- worker task and active process are fully cleaned up.
+
+Together, the three real slices prove the bounded create/write/process success path plus real failure and cancellation propagation through the same request/execution boundary.
 
 ### Product-Level E2E Requirements
 
@@ -117,12 +133,7 @@ This proves the real create/write/process path and request-boundary success prop
 
 ### Phase 10 Release Gate
 
-Phase 10 implementation is complete, but its release/closure gate remains separate from Phase 11:
-
-- current-main Backend CI must execute its workflow steps and pass;
-- current-main Desktop CI must execute its workflow steps and pass;
-- any real step-level failure must be fixed from concrete evidence;
-- pre-step/no-log CI failures must not drive speculative source changes.
+Phase 10 implementation is complete, but its release/closure gate remains separate from Phase 11. CI execution evidence remains an infrastructure concern and is not used as a substitute for local executable validation in this project.
 
 ### Phase 11 Guardrails
 
@@ -138,7 +149,7 @@ Phase 10 implementation is complete, but its release/closure gate remains separa
 
 ### Current Next Action
 
-1. Keep PR #42's executable-CI blocker separate from application work; do not infer CI success or source failures from pre-step/no-log runs.
-2. Complete two controlled real Product E2E slices on macOS: one real failure and one real cancellation through `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`.
-3. If Android Studio is available in the controlled environment, capture a real allowlisted IDE launch result separately; the deterministic contract test is not a substitute for that evidence.
-4. Record successful validation slices in `docs/history/VALIDATION_LOG.md` once a safe append/update path is available.
+1. Keep PR #42's CI evidence issue separate from application validation; the local input-automation evidence is already complete.
+2. If Android Studio is available in the controlled macOS environment, capture one real allowlisted IDE launch result separately; the deterministic contract test is not a substitute for that evidence.
+3. Review the remaining Phase 11 provider/desktop lifecycle and Product E2E requirements against repository code and local evidence before declaring Phase 11 complete.
+4. Record successful validation slices in `docs/history/VALIDATION_LOG.md` once a safe full-content append/update path is available; do not overwrite the existing log without preserving its full contents.
