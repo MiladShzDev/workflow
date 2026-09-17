@@ -35,11 +35,11 @@ The implementation uses bounded parameters and `osascript` argument-vector execu
 
 PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs repeatedly fail before their first executable step with no exposed logs. This is tracked separately in Issue #43 and is not treated as an application-code failure.
 
-PR #46 (`de2f347178ab06973c9ce1772ac64d6efe939c79`) adds Product E2E contract coverage for the bounded project workflow. It uses the existing Action boundary to exercise:
+PR #46 (`151ff00746700c1edfce587e6729b13922e61395`) adds Product E2E contract coverage for the bounded project workflow. It uses the existing Action boundary to exercise:
 
 `create_directory → create_file → ide → process`
 
-The test verifies workspace containment, allowlisted Android Studio launch, allowlisted Flutter execution, action ordering, and stop-on-failure behavior. It does not claim a real IDE/process E2E run; external process calls are recorded deterministically so the contract can execute in CI without requiring a local IDE installation.
+The contract verifies workspace containment, allowlisted Android Studio launch, allowlisted Flutter execution, action ordering, and both stop-on-failure and stop-on-cancellation behavior. It does not claim a real IDE/process E2E run; external process calls are recorded deterministically so the contract can execute in CI without requiring a local IDE installation.
 
 ## Security boundary
 
