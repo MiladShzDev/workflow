@@ -48,6 +48,25 @@ void main() {
     manager.dispose();
   });
 
+  test('buildView starts a runtime without notifying during widget build', () {
+    final manager = AIWebViewManager();
+    var notifications = 0;
+    manager.addListener(() => notifications++);
+
+    final view = manager.buildView(
+      'chatgpt_web',
+      'https://chat.openai.com',
+      hidden: true,
+    );
+
+    expect(view, isNotNull);
+    expect(manager.exists('chatgpt_web'), isTrue);
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+    expect(notifications, 0);
+
+    manager.dispose();
+  });
+
   test('disconnect clears provider runtime state and bridge controller', () async {
     final client = MockClient((request) async {
       expect(request.url.path, '/api/v1/providers/chatgpt_web/disconnect');

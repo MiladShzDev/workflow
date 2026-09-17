@@ -33,11 +33,15 @@ class AIWebViewManager extends ChangeNotifier {
 
   void create(String provider, String url) {
     if (_disposed) return;
+    _startLoading(provider);
+    notifyListeners();
+  }
+
+  void _startLoading(String provider) {
     _advanceGeneration(provider);
     _disconnectedProviders.remove(provider);
     _createdProviders.add(provider);
     _statuses[provider] = ProviderRuntimeStatus.loading;
-    notifyListeners();
   }
 
   Widget buildView(
@@ -64,7 +68,11 @@ class AIWebViewManager extends ChangeNotifier {
       );
     }
 
-    create(provider, url);
+    // ProviderRuntime calls buildView() while Flutter is already building the
+    // widget tree. Starting the runtime here must not notify listeners, since
+    // that would synchronously request another build and trigger Flutter's
+    // "setState() or markNeedsBuild() called during build" assertion.
+    _startLoading(provider);
     return AIWebView(
       key: ValueKey('ai-webview-$provider'),
       provider: provider,
