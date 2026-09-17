@@ -48,6 +48,47 @@ class ComputerUseSemanticContractTests(unittest.TestCase):
             "read_screen",
         )
 
+    def test_analyzer_parses_persian_natural_language_launch(self):
+        intent = self.analyzer.analyze(
+            "Calculator را باز کن"
+        )
+
+        self.assertTrue(intent.requires_execution)
+        self.assertEqual(intent.intent, "computer_use")
+        self.assertEqual(
+            intent.operations[0].parameters["action"],
+            "launch_application",
+        )
+        self.assertEqual(
+            intent.operations[0].parameters["parameters"]["application"],
+            "Calculator",
+        )
+
+    def test_analyzer_parses_english_natural_language_launch(self):
+        intent = self.analyzer.analyze(
+            "open Calculator"
+        )
+
+        self.assertTrue(intent.requires_execution)
+        self.assertEqual(intent.intent, "computer_use")
+        self.assertEqual(
+            intent.operations[0].parameters["action"],
+            "launch_application",
+        )
+        self.assertEqual(
+            intent.operations[0].parameters["parameters"]["application"],
+            "Calculator",
+        )
+
+    def test_natural_language_file_request_is_not_promoted_to_computer_use(self):
+        intent = self.analyzer.analyze(
+            "open file report.txt"
+        )
+
+        self.assertFalse(intent.requires_execution)
+        self.assertEqual(intent.intent, "explanation_only")
+        self.assertEqual(intent.operations, [])
+
     def test_converter_and_mapper_preserve_computer_use_parameters(self):
         intent = self.analyzer.analyze(
             '{"action":"computer_use","parameters":{'
