@@ -46,7 +46,7 @@ docs/
 - Workspace Explorer mutation UI برای create/edit/save/delete/rename/move/directory operations
 - Task History metadata management بدون حذف execution evidence
 - Product E2E workflow contract برای `create_directory → create_file → ide → process`
-- bounded real Product E2E از مسیر `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
+- bounded real Product E2E success/failure/cancellation از مسیر `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
 
 ### Computer Use Evidence
 
@@ -65,7 +65,7 @@ PR #42 local evidence:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-Latest known CI evidence on the current PR #42 head remains non-executable: the Backend/Desktop jobs terminate before executable steps with no exposed step/log evidence. Issue #43 tracks this repository-level blocker. No application-source failure is inferred from those runs.
+PR #42 remains open because executable GitHub Actions evidence is unavailable. This is treated as a repository-infrastructure/evidence issue, not application-source failure; local executable validation is the project validation criterion.
 
 ### Product E2E Evidence
 
@@ -93,7 +93,7 @@ A controlled local macOS run has now exercised the real execution path:
 
 `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
 
-Observed evidence:
+Success slice:
 - request status: `completed`
 - result status: `completed`
 - top-level `success`: `True`
@@ -104,21 +104,42 @@ Observed evidence:
 - `cancelled=False`
 - `timed_out=False`
 
+Real failure slice:
+- commit `26acd0120ae12236acd4a251650e6dec90ed7b2c`
+- `python -m unittest tests.test_request_worker_real_process_failure_e2e -v` — **1/1 passed**
+- real allowlisted Flutter process fails naturally;
+- request/execution boundary reports failure with `success=False`;
+- non-zero process return code is preserved;
+- active process cleanup is verified.
+
+Real cancellation slice:
+- commit `937eec988e4354c9b629e0ae95d70f1f2c9f2d8a`
+- `python -m unittest tests.test_request_worker_real_process_cancellation_e2e -v` — **1/1 passed**
+- real long-running allowlisted Dart process is cancelled through `RequestWorker.cancel()`;
+- request reaches `cancelled` with `success=False`;
+- worker task and active process cleanup are verified.
+
+These three real slices now provide local executable evidence for bounded success, failure and cancellation propagation through the same request/execution boundary.
+
 This evidence exposed and led to the fix merged in PR #49: `ExecutionEngine` previously returned `status=completed` without the top-level `success` field required by the request boundary.
 
-The real run proves the create/write/process path and request-boundary success propagation. It does **not** by itself prove a real Android Studio launch or a separate real cancellation/failure run; those remain explicit validation slices.
+### Remaining Phase 11 Closure Work
+
+The real Product E2E success/failure/cancellation slice is now complete. Remaining closure work is limited to:
+
+1. If Android Studio is available in the controlled macOS environment, capture a real allowlisted IDE launch result separately; the deterministic contract test is not a substitute for that evidence.
+2. Review the remaining Phase 11 provider/desktop lifecycle and Product E2E requirements against repository code and local evidence before declaring Phase 11 complete.
+3. Preserve validation evidence in `docs/history/VALIDATION_LOG.md`; because the existing log cannot currently be safely reconstructed for a full-content update, do not overwrite it until a safe append/full-content patch path is available.
 
 ## Phase 10 Release Gate
 
-Phase 10 implementation در main تکمیل شده، اما closure/release gate آن مستقل از Phase 11 باقی مانده است: Backend و Desktop CI باید روی current main واقعاً execute شوند و pass کنند. تا آن زمان Phase 10 را از نظر release closure بسته‌شده اعلام نمی‌کنیم.
+Phase 10 implementation در main تکمیل شده، اما closure/release gate آن مستقل از Phase 11 باقی مانده است. GitHub CI evidence is treated as an infrastructure concern and is not used as a substitute for the local executable validation criterion adopted for this project.
 
 ## Current Next Action
 
-1. PR #42 executable CI evidence هنوز blocker مستقل است و نباید از pre-step/no-log failureها source failure استنباط شود.
-2. Real Product E2E را با دو slice کنترل‌شده تکمیل کنیم: یک failure واقعی و یک cancellation واقعی از مسیر `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`.
-3. در صورت فراهم بودن محیط macOS و Android Studio، launch واقعی IDE را نیز جداگانه ثبت کنیم؛ contract test جای evidence واقعی را نمی‌گیرد.
-4. پس از هر slice، focused validation و documentation evidence ثبت شود.
-5. `docs/history/VALIDATION_LOG.md` باید با evidenceهای جدید append شود؛ تا وقتی کل محتوای آن به‌صورت امن قابل بازسازی/patch نباشد، نباید overwrite شود.
+1. بررسی نهایی repository code + canonical Phase 11 docs برای remaining lifecycle/provider/Product E2E gaps.
+2. در صورت وجود Android Studio در محیط controlled macOS، real allowlisted IDE launch را validate و ثبت کن.
+3. پس از رفع/تأیید تمام موارد remaining، Phase 11 closure را فقط بر اساس code + local executable evidence + documentation sync اعلام کن.
 
 ## Canonical Phase 11 Documentation
 
