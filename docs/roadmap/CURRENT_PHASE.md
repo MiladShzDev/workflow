@@ -59,8 +59,8 @@ No application-source change should be made speculatively in response to these p
 
 ### PR #46 — Product E2E Project Workflow Contract
 
-Head:
-- `de2f347178ab06973c9ce1772ac64d6efe939c79`
+Current head:
+- `151ff00746700c1edfce587e6729b13922e61395`
 
 The contract test exercises project creation through the existing Action boundary rather than creating the project directory directly. The covered sequence is:
 
@@ -71,9 +71,10 @@ The test also verifies:
 - allowlisted Android Studio launch through `/usr/bin/open`;
 - allowlisted `flutter` process execution;
 - action ordering;
-- stop-on-failure behavior.
+- stop-on-failure behavior;
+- stop-on-cancellation behavior.
 
-CI for this PR remains non-executable under the same pre-step/no-log pattern. No merge is claimed until validation evidence is available.
+GitHub Actions for this head still terminate before the first executable workflow step with no exposed step/log evidence. No CI test pass is claimed.
 
 ### Product-Level E2E Requirements
 
