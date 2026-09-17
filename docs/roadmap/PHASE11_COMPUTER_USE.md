@@ -31,15 +31,15 @@ Relevant merged commits:
 
 ## Pending validation
 
-PR #42 (`a440c17b9fb25bde294d6423455ac1128501dcd7`) adds guarded macOS input automation for:
+PR #42 (`4dda3eee8f1803f47c46a115174bfc2d8f9f5902`) adds guarded macOS input automation for:
 
 - `CLICK`
 - `TYPE_TEXT`
 - `PRESS_KEY`
 
-The implementation uses bounded parameters and `osascript` argument-vector execution with `shell=False` semantics. It deliberately excludes arbitrary shell execution, unrestricted shortcuts, OCR, and permission escalation.
+The branch is synchronized with current `main` and is `behind_by=0`, `ahead_by=1`, and mergeable. The synchronization preserved the intended three changed files. The implementation uses bounded parameters and `osascript` argument-vector execution with `shell=False` semantics. It deliberately excludes arbitrary shell execution, unrestricted shortcuts, OCR, and permission escalation.
 
-PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs repeatedly fail before their first executable step with no exposed logs. The latest rerun evidence is still pre-step/no-log failure for both jobs. This is tracked separately in Issue #43 and is not treated as an application-code failure.
+PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs continue to fail before executable steps. On the synchronized head, Backend rerun job `105183201702` again failed with `steps=[]` and no exposed step logs; Desktop rerun job `105183177326` was queued at the latest check. This is tracked separately in Issue #43 and is not treated as an application-code failure.
 
 PR #46 (`29ac3c5e1d5e065791c2693f14cbba2309692ee4`) has been merged. It adds Product E2E contract coverage for the bounded project workflow:
 
@@ -87,7 +87,7 @@ PR #42 local validation:
 PR #46 local validation:
 - `python -m unittest tests.test_product_e2e_workflow_contract` — **3/3 passed** on commit `29ac3c5e1d5e065791c2693f14cbba2309692ee4`.
 - The PR was merged as `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd`.
-- GitHub Actions for the PR head reproduced the repository's pre-step/no-log CI blocker; no CI test pass is claimed.
+- GitHub Actions for the PR #46 head reproduced the repository's pre-step/no-log CI blocker; no CI test pass is claimed.
 
 ## Out of scope for this slice
 
