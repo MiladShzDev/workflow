@@ -76,15 +76,22 @@ class _AIWebViewState extends State<AIWebView> {
 
   @override
   Widget build(BuildContext context) {
+    final webView = WebViewWidget(
+      controller: controller,
+    );
+
     if (widget.hidden) {
-      return const SizedBox(
-        width: 1,
-        height: 1,
+      // Keep the native WebView mounted so startup restoration can actually
+      // load the provider page and establish its controller bridge.
+      return IgnorePointer(
+        child: SizedBox(
+          width: 1,
+          height: 1,
+          child: webView,
+        ),
       );
     }
 
-    return WebViewWidget(
-      controller: controller,
-    );
+    return webView;
   }
 }
