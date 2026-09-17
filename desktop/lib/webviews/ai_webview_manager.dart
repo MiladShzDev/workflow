@@ -51,6 +51,19 @@ class AIWebViewManager extends ChangeNotifier {
       return WebViewWidget(controller: existingController);
     }
 
+    // A startup runtime may already be loading the provider WebView. Do not
+    // create a second AIWebView while that first platform view is pending;
+    // doing so would advance the lifecycle generation and invalidate the
+    // startup controller callback. The returned view follows this manager
+    // until the preloaded controller becomes available.
+    if (_createdProviders.contains(provider) &&
+        !_disconnectedProviders.contains(provider)) {
+      return _ManagedProviderView(
+        manager: this,
+        provider: provider,
+      );
+    }
+
     create(provider, url);
     return AIWebView(
       key: ValueKey('ai-webview-$provider'),
@@ -216,5 +229,45 @@ class AIWebViewManager extends ChangeNotifier {
     _disconnectedProviders.clear();
     _lifecycleGenerations.clear();
     super.dispose();
+  }
+}
+
+class _ManagedProviderView extends StatefulWidget {
+  final AIWebViewManager manager;
+  final String provider;
+
+  const _ManagedProviderView({
+    required this.manager,
+    required this.provider,
+  });
+
+  @override
+  State<_ManagedProviderView> createState() => _ManagedProviderViewState();
+}
+
+class _ManagedProviderViewState extends State<_ManagedProviderView> {
+  @override
+  void initState() {
+    super.initState();
+    widget.manager.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    widget.manager.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.manager.getController(widget.provider);
+    if (controller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return WebViewWidget(controller: controller);
   }
 }
