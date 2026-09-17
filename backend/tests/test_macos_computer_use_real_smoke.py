@@ -53,7 +53,7 @@ class MacOSComputerUseRealSmokeTests(unittest.TestCase):
             self.assertIsInstance(image_base64, str)
             self.assertGreater(len(image_base64), 0)
             decoded = base64.b64decode(image_base64, validate=True)
-            self.assertTrue(decoded.startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
+            self.assertTrue(decoded.startswith(b"\x89PNG\r\n\x1a\n"))
 
             key = self.adapter.execute(
                 ComputerUseAction.PRESS_KEY,
