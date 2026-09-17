@@ -1,7 +1,6 @@
 import unittest
 
 from agent.actions.models import ActionRequest
-from agent.agent import Agent
 from agent.semantic.action_mapper import ActionMapper
 from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
