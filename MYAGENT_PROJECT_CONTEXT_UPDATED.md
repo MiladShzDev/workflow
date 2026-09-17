@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 11 — Product E2E Completion and Controlled Computer Use** مرحله جاری پروژه است.
+**Phase 11 — Product E2E Completion and Controlled Computer Use** مرحله جاری پروژه است و implementation/closure evidence پایه آن تکمیل شده است. پروژه اکنون وارد **Manual Real Product E2E Validation** شده است.
 
 تا این نقطه، Repository شامل این قابلیت‌های Phase 11 است:
 
@@ -54,9 +54,7 @@ Merged:
 - `c201d296cfca4dbdc7fef18a49e5b7ae39627585` — Computer Use contract/policy/adapter/engine boundary
 - `b9009f6103af8ea64450f181879a87fbbb47362a` — macOS application lifecycle adapter
 - `8e348645bc7906b209210ad76d08d185d8244882` — macOS screen observation
-
-Pending PR:
-- PR #42 — head `c7dcb975e6419933f7bc91dadde7ad3c6e417169` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`).
+- `ac8225d30e6dab107ad8bd8958872ce97883e577` — PR #42 squash merge: guarded macOS input automation
 
 PR #42 local evidence:
 - input automation: **5/5 passed**
@@ -65,13 +63,15 @@ PR #42 local evidence:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-PR #42 remains open because executable GitHub Actions evidence is unavailable. This is treated as a repository-infrastructure/evidence issue, not application-source failure; local executable validation is the project validation criterion.
+GitHub Actions evidence برای PR #42 قابل اتکا نبود و پروژه تصمیم گرفته است closure/validation را بر اساس local executable evidence انجام دهد.
 
 ### Product E2E Evidence
 
 Merged:
 - PR #46 — `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd` — bounded Product E2E workflow contract.
 - PR #49 — `4acf9d2ea78bf81543214172f07ec6e64a271678` — execution success propagation at the request boundary.
+- PR #50 — `0bbd3d8963cb0873029fe1dbe26f8e7d55e561b1` — Phase 11 real E2E documentation sync.
+- PR #51 — `9eb0bc9258e8b3d2016956279742a2c9d757f7bb` — Phase 11 closure evidence.
 
 Contract coverage:
 - project creation through `CreateDirectoryAction`
@@ -89,7 +89,7 @@ Local executable validation:
 
 ### Bounded Real Product E2E
 
-A controlled local macOS run has now exercised the real execution path:
+A controlled local macOS run exercised the real execution path:
 
 `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
 
@@ -119,31 +119,78 @@ Real cancellation slice:
 - request reaches `cancelled` with `success=False`;
 - worker task and active process cleanup are verified.
 
-These three real slices now provide local executable evidence for bounded success, failure and cancellation propagation through the same request/execution boundary.
+These three real slices provide local executable evidence for bounded success, failure and cancellation propagation through the same request/execution boundary.
 
-This evidence exposed and led to the fix merged in PR #49: `ExecutionEngine` previously returned `status=completed` without the top-level `success` field required by the request boundary.
+### Manual Real Product E2E — Current Checkpoint
 
-### Remaining Phase 11 Closure Work
+Smoke test on the real macOS Desktop + Backend passed:
+- Desktop application launches.
+- Backend is reachable on `127.0.0.1:8765`.
+- Agent reports online.
+- Workspace can be selected.
+- Workspace Explorer loads/scans the workspace.
+- Task submission reaches `POST /api/v1/task` and the task can be queried afterward.
 
-The real Product E2E success/failure/cancellation slice is now complete. Remaining closure work is limited to:
+The first manual natural-language file task exposed a real semantic parsing bug:
 
-1. If Android Studio is available in the controlled macOS environment, capture a real allowlisted IDE launch result separately; the deterministic contract test is not a substitute for that evidence.
-2. Review the remaining Phase 11 provider/desktop lifecycle and Product E2E requirements against repository code and local evidence before declaring Phase 11 complete.
-3. Preserve validation evidence in `docs/history/VALIDATION_LOG.md`; because the existing log cannot currently be safely reconstructed for a full-content update, do not overwrite it until a safe append/full-content patch path is available.
+> `یک فایل به نام MYAGENT_REAL_TEST.md در workspace فعلی ایجاد کن و داخل آن بنویس: MyAgent real product test passed.`
+
+Root cause:
+- the request reached the semantic/action layer and was recognized as a file operation;
+- `backend/agent/semantic/action_mapper.py` did not support the valid Persian syntax `داخل آن بنویس: <content>`;
+- content extraction therefore produced no usable content and the create-file action could not execute successfully.
+
+Fix prepared in PR #52:
+- PR #52 — `fix: parse Persian file content in real product tasks`
+- head: `4217980dd9be507eab5254ae8345d68b61704194`
+- adds support for the exact manual-test syntax and regression coverage.
+- **PR #52 is not merged yet; local executable validation is required before merge.**
+
+### Current Manual Provider Test
+
+The real Desktop was started from the clean validation worktree:
+
+`/Users/milad/Documents/Develop/myagent-e2e-validation/desktop`
+
+Observed runtime behavior:
+- macOS Desktop builds and launches successfully.
+- Provider WebView successfully opens `https://chatgpt.com/`.
+- ChatGPT authentication flow redirects through `auth.openai.com` and Google OAuth.
+- The WebView reaches `https://chatgpt.com/#` after the authentication flow.
+
+This provides real evidence that the Web Provider WebView/authentication lifecycle is executing in the product. The next manual checkpoint is to confirm that the Provider UI reports the expected authenticated/ready state and that a real provider-backed task can be executed.
+
+### Current UI Issue Observed During Manual Test
+
+The Desktop also reports a real Flutter layout issue:
+
+- `RenderFlex overflowed by 21 pixels on the right`
+- widget: `Row`
+- file: `desktop/lib/screens/workspace_explorer.dart:199:22`
+- available width reported by Flutter: `99.5`
+
+This is a genuine Desktop UI bug, but it is independent of the Provider authentication path and was not the root cause of the failed Persian file task.
+
+`Failed to foreground app; open returned 1` was also observed during `flutter run -d macos`; it is currently treated as a separate macOS foregrounding/runtime issue until reproduced as a functional blocker.
+
+### Current Next Action
+
+1. Continue the manual Provider lifecycle test and confirm Provider state becomes usable/ready after WebView authentication.
+2. Run a simple real provider-backed task, e.g. a short conversational request, to prove the LLM request path end-to-end.
+3. In the clean validation worktree, validate PR #52 locally and then merge it if the regression and focused tests pass.
+4. Re-run the exact real manual file task and verify `MYAGENT_REAL_TEST.md` is physically created in the selected workspace with the expected content.
+5. Address the observed `WorkspaceExplorer` `RenderFlex` overflow as a separate Desktop UI fix.
+6. Continue real failure/cancellation UI tests and, if available, real allowlisted Android Studio launch evidence.
+7. Keep GitHub Actions informational; local executable evidence remains the project validation criterion.
 
 ## Phase 10 Release Gate
 
 Phase 10 implementation در main تکمیل شده، اما closure/release gate آن مستقل از Phase 11 باقی مانده است. GitHub CI evidence is treated as an infrastructure concern and is not used as a substitute for the local executable validation criterion adopted for this project.
-
-## Current Next Action
-
-1. بررسی نهایی repository code + canonical Phase 11 docs برای remaining lifecycle/provider/Product E2E gaps.
-2. در صورت وجود Android Studio در محیط controlled macOS، real allowlisted IDE launch را validate و ثبت کن.
-3. پس از رفع/تأیید تمام موارد remaining، Phase 11 closure را فقط بر اساس code + local executable evidence + documentation sync اعلام کن.
 
 ## Canonical Phase 11 Documentation
 
 - `docs/roadmap/CURRENT_PHASE.md`
 - `docs/roadmap/PHASE11_PROVIDER_DESKTOP_LIFECYCLE.md`
 - `docs/roadmap/PHASE11_COMPUTER_USE.md`
+- `docs/history/PHASE11_CLOSURE.md`
 - `docs/history/VALIDATION_LOG.md`
