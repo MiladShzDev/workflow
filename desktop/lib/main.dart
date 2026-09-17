@@ -238,7 +238,7 @@ class _AgentShellState extends State<AgentShell> {
             builder: (context, constraints) {
               final execution = selectedExecution;
               final showExecutionSideBySide = execution != null && constraints.maxWidth >= 1100;
-              final mainPanes = Expanded(child: Row(children: [
+              final mainPanes = Row(children: [
                 Expanded(flex: 3, child: AgentHome(
                   connected: connected,
                   workspace: workspace,
@@ -254,19 +254,21 @@ class _AgentShellState extends State<AgentShell> {
                   content: openedFileContent,
                   onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
                 )),
-              ]));
+              ]);
 
               if (showExecutionSideBySide) {
                 return Row(children: [
-                  mainPanes,
+                  Expanded(child: mainPanes),
                   Expanded(flex: 2, child: TaskExecutionViewer(execution: execution)),
                 ]);
               }
 
               if (execution != null) {
+                const executionHeight = 260.0;
+                final mainHeight = (constraints.maxHeight - executionHeight).clamp(0.0, double.infinity);
                 return Column(children: [
-                  mainPanes,
-                  SizedBox(height: 260, child: TaskExecutionViewer(execution: execution)),
+                  SizedBox(height: mainHeight, child: mainPanes),
+                  SizedBox(height: executionHeight, child: TaskExecutionViewer(execution: execution)),
                 ]);
               }
 
