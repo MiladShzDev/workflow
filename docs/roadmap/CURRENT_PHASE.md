@@ -53,9 +53,11 @@ Local validation already performed:
 - `git diff --check`: passed
 
 Latest CI blocker evidence on the synchronized head:
-- Backend run `35213078810`, job `105175005333`: `steps=null`, `logs_url=null`.
-- Desktop run `35213078814`, job `105175005174`: `steps=null`, `logs_url=null`.
-- Both terminate before the first executable workflow step, so there is still no step-level application failure evidence.
+- Backend run `35213078810`, original job `105175005333`: `steps=null`, `logs_url=null`.
+- Backend rerun on the same run ID: job `105180034396`, `conclusion=failure`, `steps=null`, `logs_url=null`.
+- Desktop run `35213078814`, original job `105175005174`: `steps=null`, `logs_url=null`.
+- Desktop rerun on the same run ID: job `105180081777`, `conclusion=failure`, `steps=null`, `logs_url=null`.
+- Both reruns again terminate before the first executable workflow step, so there is still no step-level application failure evidence.
 - Issue #43 tracks this CI infrastructure/evidence blocker.
 
 No application-source change should be made speculatively in response to these pre-step/no-log failures.
