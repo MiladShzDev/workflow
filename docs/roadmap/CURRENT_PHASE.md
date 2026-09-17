@@ -22,7 +22,7 @@ Complete the product-level execution surface without weakening the canonical sec
 - Task History metadata operations: rename, annotation, archive/unarchive and remove-from-history without deleting execution evidence.
 - Bounded process execution for allowlisted `flutter` and `dart` commands with workspace containment, concurrency limits, timeout handling and process-group cancellation.
 - Allowlisted macOS Android Studio project launch through the existing process boundary.
-- Product E2E contract coverage for `create_directory → create_file → ide → process` using the real ActionExecutor/ActionValidator/Orchestrator stack; PR #46 has successful local validation and remains pending merge.
+- Product E2E contract coverage for `create_directory → create_file → ide → process` using the real ActionExecutor/ActionValidator/Orchestrator stack; PR #46 has successful local validation and is merged.
 
 ### Main Computer Use Commits
 
@@ -33,7 +33,9 @@ Complete the product-level execution surface without weakening the canonical sec
 ### PR #42 — Guarded macOS Input Automation
 
 Current synced head:
-- `b3f235f9ca549055dcbb6284e2008e2d3770943d`
+- `a440c17b9fb25bde294d6423455ac1128501dcd7`
+
+The branch was synchronized with current `main` before the latest CI evidence check and is now mergeable.
 
 Adds:
 - bounded `CLICK`
@@ -50,9 +52,10 @@ Local validation already performed:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-CI blocker:
-- Backend run `35202282791` and Desktop run `35202282913` repeatedly terminate before the first executable workflow step.
-- Exposed jobs have `steps=[]` and `logs_url=null`.
+Latest CI blocker evidence on the synchronized head:
+- Backend run `35213078810`, job `105175005333`: `steps=null`, `logs_url=null`.
+- Desktop run `35213078814`, job `105175005174`: `steps=null`, `logs_url=null`.
+- Both terminate before the first executable workflow step, so there is still no step-level application failure evidence.
 - Issue #43 tracks this CI infrastructure/evidence blocker.
 
 No application-source change should be made speculatively in response to these pre-step/no-log failures.
@@ -110,4 +113,7 @@ Phase 10 implementation is complete, but its release/closure gate remains separa
 
 ### Current Next Action
 
-Execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. In parallel, retain PR #42's CI evidence blocker as a separate infrastructure issue and do not infer CI success from local validation.
+1. Keep PR #42's executable-CI blocker separate from application work; do not infer CI success or source failures from pre-step/no-log runs.
+2. Execute the bounded real Product E2E workflow on a controlled local macOS environment: create/write project → launch allowlisted IDE → run allowlisted process → observe result → cancel/fail safely.
+3. Capture the real local evidence for observation and cancellation/failure through the existing RequestWorker → ExecutionEngine → Orchestrator → ProcessManager path.
+4. Record each successful validation slice in `docs/history/VALIDATION_LOG.md` before declaring the slice complete.
