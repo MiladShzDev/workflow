@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 
 from agent.semantic.models import (
@@ -27,6 +28,11 @@ class SemanticAnalyzer:
         computer_use = self._extract_computer_use_operation(
             text
         )
+
+        if not computer_use:
+            computer_use = self._extract_natural_language_computer_use_operation(
+                text
+            )
 
         if computer_use:
             return ProviderIntent(
@@ -145,6 +151,75 @@ class SemanticAnalyzer:
         return Operation(
             type="computer_use",
             parameters=parameters,
+        )
+
+    def _extract_natural_language_computer_use_operation(
+            self,
+            text: str,
+    ) -> Operation | None:
+        """Recognize only explicit, bounded application-launch requests.
+
+        This intentionally does not infer arbitrary computer actions from
+        general prose. More computer-use operations can be added here only
+        with an explicit semantic contract and corresponding tests.
+        """
+        normalized = " ".join(text.strip().split())
+        if not normalized:
+            return None
+
+        english_match = re.fullmatch(
+            r"(?:open|launch|start)\s+(?:the\s+)?(.+?)(?:\s+app(?:lication)?)?",
+            normalized,
+            flags=re.IGNORECASE,
+        )
+        if english_match:
+            application = self._normalize_application_name(
+                english_match.group(1)
+            )
+            if application and not self._looks_like_file_request(application):
+                return self._launch_application_operation(application)
+
+        persian_match = re.fullmatch(
+            r"(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن",
+            normalized,
+            flags=re.IGNORECASE,
+        )
+        if persian_match:
+            application = self._normalize_application_name(
+                persian_match.group(1)
+            )
+            if application and not self._looks_like_file_request(application):
+                return self._launch_application_operation(application)
+
+        return None
+
+    @staticmethod
+    def _normalize_application_name(value: str) -> str:
+        application = value.strip().strip(".,،؛:!?؟\"'")
+        if application.lower().endswith(".app"):
+            application = application[:-4].strip()
+        return application
+
+    @staticmethod
+    def _looks_like_file_request(application: str) -> bool:
+        lower = application.lower()
+        return (
+            lower.startswith("file ")
+            or lower.startswith("فایل ")
+            or "/" in application
+            or "\\" in application
+        )
+
+    @staticmethod
+    def _launch_application_operation(application: str) -> Operation:
+        return Operation(
+            type="computer_use",
+            parameters={
+                "action": "launch_application",
+                "parameters": {
+                    "application": application,
+                },
+            },
         )
 
     def _extract_file_operations(
