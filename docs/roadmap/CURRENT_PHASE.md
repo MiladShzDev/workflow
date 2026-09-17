@@ -59,8 +59,7 @@ No application-source change should be made speculatively in response to these p
 
 ### PR #46 — Product E2E Project Workflow Contract
 
-Current head:
-- `29ac3c5e1d5e065791c2693f14cbba2309692ee4`
+Merged into `main` as commit `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd`.
 
 The contract test exercises project creation through the existing Action boundary rather than creating the project directory directly. The covered sequence is:
 
@@ -77,7 +76,7 @@ The test also verifies:
 Local executable validation:
 - `python -m unittest tests.test_product_e2e_workflow_contract` → **3/3 passed**.
 
-GitHub Actions for this head still terminate before the first executable workflow step with no exposed step/log evidence. No CI test pass is claimed.
+GitHub Actions for the PR #46 head terminated before the first executable workflow step with no exposed step/log evidence. No CI test pass is claimed.
 
 ### Product-Level E2E Requirements
 
@@ -111,4 +110,4 @@ Phase 10 implementation is complete, but its release/closure gate remains separa
 
 ### Current Next Action
 
-Integrate the validated PR #46 Product E2E contract, then execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. In parallel, retain PR #42's CI evidence blocker as a separate infrastructure issue and do not infer CI success from local validation.
+Execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. In parallel, retain PR #42's CI evidence blocker as a separate infrastructure issue and do not infer CI success from local validation.
