@@ -20,7 +20,7 @@ class MacOSComputerAdapterTests(unittest.TestCase):
     def test_unsupported_ui_action_is_rejected(self):
         adapter = MacOSComputerAdapter()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 1, "y": 2}, 5)
+            result = adapter.execute(ComputerUseAction.DOUBLE_CLICK, {"x": 1, "y": 2}, 5)
         self.assertFalse(result.success)
         self.assertIn("not implemented", result.message)
 
