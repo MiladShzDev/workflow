@@ -40,11 +40,13 @@ docs/
 - Cross-platform Computer Use execution boundary
 - macOS application lifecycle adapter
 - macOS screen observation
+- guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`) در PR #42
 - bounded process execution برای `flutter` و `dart`
 - allowlisted Android Studio project launch
 - Workspace Explorer mutation UI برای create/edit/save/delete/rename/move/directory operations
 - Task History metadata management بدون حذف execution evidence
 - Product E2E workflow contract برای `create_directory → create_file → ide → process`
+- bounded real Product E2E از مسیر `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
 
 ### Computer Use Evidence
 
@@ -54,7 +56,7 @@ Merged:
 - `8e348645bc7906b209210ad76d08d185d8244882` — macOS screen observation
 
 Pending PR:
-- PR #42 — `55b1bdd9dc92a001be33f63d43dc8e2c980898a2` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`), synchronized with current `main`, `behind_by=0`, `ahead_by=1`, and mergeable.
+- PR #42 — head `c7dcb975e6419933f7bc91dadde7ad3c6e417169` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`).
 
 PR #42 local evidence:
 - input automation: **5/5 passed**
@@ -63,18 +65,13 @@ PR #42 local evidence:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-Latest CI blocker evidence on head `55b1bdd9dc92a001be33f63d43dc8e2c980898a2`:
-- Backend run `35215972571`, job `105184424190`: `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Desktop run `35215972626`, job `105184424803`: `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Both terminate before executable workflow steps; no step-level application failure evidence exists.
-- Issue #43 tracks the blocker.
-
-این pre-step/no-log evidence failure در حال حاضر failure در application source را ثابت نمی‌کند و نباید مبنای تغییر speculative باشد.
+Latest known CI evidence on the current PR #42 head remains non-executable: the Backend/Desktop jobs terminate before executable steps with no exposed step/log evidence. Issue #43 tracks this repository-level blocker. No application-source failure is inferred from those runs.
 
 ### Product E2E Evidence
 
 Merged:
 - PR #46 — `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd` — bounded Product E2E workflow contract.
+- PR #49 — `4acf9d2ea78bf81543214172f07ec6e64a271678` — execution success propagation at the request boundary.
 
 Contract coverage:
 - project creation through `CreateDirectoryAction`
@@ -86,10 +83,30 @@ Contract coverage:
 - stop-on-failure
 - stop-on-cancellation
 
-Local executable validation on PR #46 head `29ac3c5e1d5e065791c2693f14cbba2309692ee4`:
-- `python -m unittest tests.test_product_e2e_workflow_contract` — **3/3 passed**
+Local executable validation:
+- `python -m unittest tests.test_product_e2e_workflow_contract` — **3/3 passed** on PR #46 head `29ac3c5e1d5e065791c2693f14cbba2309692ee4`.
+- `python -m unittest tests.test_execution_engine_action_results_contract tests.test_request_worker tests.test_execution_engine_process_lifecycle tests.test_product_e2e_workflow_contract -v` — **28/28 passed** on the PR #49 validation branch.
 
-The GitHub Actions runs for that head remained pre-step/no-log failures, so no CI pass is claimed.
+### Bounded Real Product E2E
+
+A controlled local macOS run has now exercised the real execution path:
+
+`RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
+
+Observed evidence:
+- request status: `completed`
+- result status: `completed`
+- top-level `success`: `True`
+- execution success: `True`
+- project directory created
+- README file created
+- real `flutter --version` executed with `return_code=0`
+- `cancelled=False`
+- `timed_out=False`
+
+This evidence exposed and led to the fix merged in PR #49: `ExecutionEngine` previously returned `status=completed` without the top-level `success` field required by the request boundary.
+
+The real run proves the create/write/process path and request-boundary success propagation. It does **not** by itself prove a real Android Studio launch or a separate real cancellation/failure run; those remain explicit validation slices.
 
 ## Phase 10 Release Gate
 
@@ -97,10 +114,11 @@ Phase 10 implementation در main تکمیل شده، اما closure/release gat
 
 ## Current Next Action
 
-1. برای PR #42 executable CI evidence به‌دست آورده شود؛ latest Backend and Desktop jobs on the synchronized head still fail pre-step/no-log, so no source failure is inferred.
-2. Bounded real Product E2E workflow تکمیل شود: create/write project → launch allowlisted IDE → run allowlisted process → observe result → cancellation/failure.
-3. Observation و cancellation/failure evidence را در مسیر واقعی محصول، بدون bypass امنیتی و بدون arbitrary shell، تکمیل کنیم.
-4. پس از هر slice، focused validation و documentation evidence ثبت شود؛ validation log هنوز باید برای evidenceهای جدید Phase 11 append شود.
+1. PR #42 executable CI evidence هنوز blocker مستقل است و نباید از pre-step/no-log failureها source failure استنباط شود.
+2. Real Product E2E را با دو slice کنترل‌شده تکمیل کنیم: یک failure واقعی و یک cancellation واقعی از مسیر `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`.
+3. در صورت فراهم بودن محیط macOS و Android Studio، launch واقعی IDE را نیز جداگانه ثبت کنیم؛ contract test جای evidence واقعی را نمی‌گیرد.
+4. پس از هر slice، focused validation و documentation evidence ثبت شود.
+5. `docs/history/VALIDATION_LOG.md` باید با evidenceهای جدید append شود؛ تا وقتی کل محتوای آن به‌صورت امن قابل بازسازی/patch نباشد، نباید overwrite شود.
 
 ## Canonical Phase 11 Documentation
 
