@@ -23,9 +23,9 @@ Relevant merged commits:
 - `b9009f6103af8ea64450f181879a87fbbb47362a` — trusted macOS application adapter.
 - `8e348645bc7906b209210ad76d08d185d8244882` — guarded macOS screen observation.
 
-## Pending implementation
+## Pending implementation / validation
 
-PR #42 (`b4408c14c47905f2e11275798ec7d6bcc0afe3fa`) adds guarded macOS input automation for:
+PR #42 (`b3f235f9ca549055dcbb6284e2008e2d3770943d`) adds guarded macOS input automation for:
 
 - `CLICK`
 - `TYPE_TEXT`
@@ -34,6 +34,14 @@ PR #42 (`b4408c14c47905f2e11275798ec7d6bcc0afe3fa`) adds guarded macOS input aut
 The implementation uses bounded parameters and `osascript` argument-vector execution with `shell=False` semantics. It deliberately excludes arbitrary shell execution, unrestricted shortcuts, OCR, and permission escalation.
 
 PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs repeatedly fail before their first executable step with no exposed logs. This is tracked separately in Issue #43 and is not treated as an application-code failure.
+
+PR #46 (`29ac3c5e1d5e065791c2693f14cbba2309692ee4`) adds Product E2E contract coverage for the bounded project workflow. It uses the existing Action boundary to exercise:
+
+`create_directory → create_file → ide → process`
+
+The contract verifies workspace containment, allowlisted Android Studio launch, allowlisted Flutter execution, action ordering, and both stop-on-failure and stop-on-cancellation behavior. Local validation on the current head passed all 3 tests. It does not claim a real IDE/process E2E run; external process calls are recorded deterministically so the contract can execute without requiring a local IDE installation.
+
+GitHub Actions for PR #46's current head still reproduce the repository's pre-step/no-log CI blocker; no CI pass is claimed.
 
 ## Security boundary
 
@@ -72,7 +80,9 @@ PR #42 local validation:
 - `python -m compileall agent` — passed.
 - `git diff --check` — passed.
 
-CI evidence for PR #42 is currently non-executable: Backend and Desktop jobs terminate before the first workflow step with `steps=[]` and no exposed logs. See Issue #43.
+PR #46 local validation:
+- `python -m unittest tests.test_product_e2e_workflow_contract` — **3/3 passed** on commit `29ac3c5e1d5e065791c2693f14cbba2309692ee4`.
+- GitHub Actions for the same head remain pre-step/no-log failures; no CI test pass is claimed.
 
 ## Out of scope for this slice
 
@@ -81,8 +91,8 @@ CI evidence for PR #42 is currently non-executable: Backend and Desktop jobs ter
 - unrestricted keyboard shortcuts
 - OCR or semantic screen understanding
 - automatic Accessibility or Screen Recording permission escalation
-- declaring generic Computer Use complete without executable CI evidence for the affected PR
+- declaring generic Computer Use complete without executable validation evidence for the affected PR
 
 ## Next concrete requirement
 
-Complete the guarded input automation review/CI gate, then integrate Computer Use with the existing action/execution lifecycle only through explicit contracts. Product-level E2E should prove a bounded workflow such as creating a project in the selected Workspace, opening the project in an allowlisted IDE, running an allowlisted process, observing the result, and supporting cancellation/failure without introducing arbitrary shell execution.
+Complete PR #46 integration after its successful local contract validation, then execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. Keep external OS interaction behind trusted adapters and do not introduce arbitrary shell execution.

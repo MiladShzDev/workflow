@@ -22,6 +22,7 @@ Complete the product-level execution surface without weakening the canonical sec
 - Task History metadata operations: rename, annotation, archive/unarchive and remove-from-history without deleting execution evidence.
 - Bounded process execution for allowlisted `flutter` and `dart` commands with workspace containment, concurrency limits, timeout handling and process-group cancellation.
 - Allowlisted macOS Android Studio project launch through the existing process boundary.
+- Product E2E contract coverage for `create_directory → create_file → ide → process` using the real ActionExecutor/ActionValidator/Orchestrator stack; PR #46 has successful local validation and remains pending merge.
 
 ### Main Computer Use Commits
 
@@ -31,8 +32,8 @@ Complete the product-level execution surface without weakening the canonical sec
 
 ### PR #42 — Guarded macOS Input Automation
 
-Head:
-- `b4408c14c47905f2e11275798ec7d6bcc0afe3fa`
+Current synced head:
+- `b3f235f9ca549055dcbb6284e2008e2d3770943d`
 
 Adds:
 - bounded `CLICK`
@@ -55,6 +56,27 @@ CI blocker:
 - Issue #43 tracks this CI infrastructure/evidence blocker.
 
 No application-source change should be made speculatively in response to these pre-step/no-log failures.
+
+### PR #46 — Product E2E Project Workflow Contract
+
+Merged into `main` as commit `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd`.
+
+The contract test exercises project creation through the existing Action boundary rather than creating the project directory directly. The covered sequence is:
+
+`create_directory → create_file → ide → process`
+
+The test also verifies:
+- Workspace/project containment;
+- allowlisted Android Studio launch through `/usr/bin/open`;
+- allowlisted `flutter` process execution;
+- action ordering;
+- stop-on-failure behavior;
+- stop-on-cancellation behavior.
+
+Local executable validation:
+- `python -m unittest tests.test_product_e2e_workflow_contract` → **3/3 passed**.
+
+GitHub Actions for the PR #46 head terminated before the first executable workflow step with no exposed step/log evidence. No CI test pass is claimed.
 
 ### Product-Level E2E Requirements
 
@@ -88,4 +110,4 @@ Phase 10 implementation is complete, but its release/closure gate remains separa
 
 ### Current Next Action
 
-First, obtain executable CI evidence for PR #42 and resolve any concrete step-level failure. In parallel, continue repository-backed product E2E hardening for the bounded project workflow. The next implementation slice must be derived from an actual missing contract/test/evidence, not from assumptions.
+Execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. In parallel, retain PR #42's CI evidence blocker as a separate infrastructure issue and do not infer CI success from local validation.
