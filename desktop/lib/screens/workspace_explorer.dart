@@ -196,12 +196,35 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
             Container(
               height: 52,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(children: [
-                const Expanded(child: Text('FILES', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold))),
-                IconButton(tooltip: 'New file', onPressed: _busy ? null : _createFile, icon: const Icon(Icons.note_add_outlined, size: 18)),
-                IconButton(tooltip: 'New folder', onPressed: _busy ? null : _createDirectory, icon: const Icon(Icons.create_new_folder_outlined, size: 18)),
-                IconButton(tooltip: 'Refresh', onPressed: _busy ? null : loadFiles, icon: const Icon(Icons.refresh, size: 18)),
-              ]),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 180) {
+                    return Row(children: [
+                      const Expanded(child: Text('FILES', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold))),
+                      PopupMenuButton<String>(
+                        tooltip: 'File actions',
+                        enabled: !_busy,
+                        onSelected: (value) {
+                          if (value == 'new_file') _createFile();
+                          if (value == 'new_folder') _createDirectory();
+                          if (value == 'refresh') loadFiles();
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'new_file', child: Text('New file')),
+                          PopupMenuItem(value: 'new_folder', child: Text('New folder')),
+                          PopupMenuItem(value: 'refresh', child: Text('Refresh')),
+                        ],
+                      ),
+                    ]);
+                  }
+                  return Row(children: [
+                    const Expanded(child: Text('FILES', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold))),
+                    IconButton(tooltip: 'New file', onPressed: _busy ? null : _createFile, icon: const Icon(Icons.note_add_outlined, size: 18)),
+                    IconButton(tooltip: 'New folder', onPressed: _busy ? null : _createDirectory, icon: const Icon(Icons.create_new_folder_outlined, size: 18)),
+                    IconButton(tooltip: 'Refresh', onPressed: _busy ? null : loadFiles, icon: const Icon(Icons.refresh, size: 18)),
+                  ]);
+                },
+              ),
             ),
             Expanded(
               child: ListView.builder(
