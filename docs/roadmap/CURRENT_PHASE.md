@@ -1,90 +1,91 @@
 # Current Phase
-## Phase 10 — Desktop Task History & Execution Detail Integration
 
-**Status:** Implementation complete and merged into `main`. Final closure is blocked only by executable GitHub Actions evidence: both current-main Backend CI and Desktop CI terminate before the first workflow step with no logs exposed by the connected GitHub integration. No application-code failure has been identified.
+## Phase 11 — Product E2E Completion and Controlled Computer Use
 
-### Phase 10 Objective
+**Status:** Phase 11 is active. The repository has already merged the Dynamic Provider Desktop lifecycle, runtime provider authentication lifecycle, Secret Store/native credential boundaries, and the cross-platform Computer Use execution boundary. macOS application lifecycle and screen observation are also merged. Guarded macOS input automation is implemented in PR #42 but is still awaiting executable CI evidence.
 
-Connect historical tasks selected from Desktop Task History to the existing Task Execution Detail view while preserving request identity, Task API contracts, lifecycle semantics, and fail-closed behavior. Continue hardening only where a concrete repository gap is demonstrated by current code/tests.
+### Phase 11 Objective
+
+Complete the product-level execution surface without weakening the canonical security boundary. The target is a bounded workflow in which MYAGENT can create or modify a project inside the selected Workspace, launch an allowlisted IDE, run an allowlisted process, observe results, and handle cancellation/failure while preserving immutable execution evidence and provider isolation.
 
 ### Completed Areas
 
-- Task History → Execution Detail integration and first-class Desktop navigation.
-- TaskExecutionViewer lifecycle, refresh/cancellation, and stale-response hardening.
-- TaskHistoryViewer stale-selection protection and contract coverage.
-- AgentShell stale Recent Task selection protection.
-- TaskService request-identity, history parsing, and queue-accepted-state hardening.
-- ProviderService parsing, application-level rejection, bounded polling, cancellation-terminal-state, and request-identity hardening.
-- AIWebViewManager lifecycle generation/disconnect/dispose hardening and bridge-registration ownership.
-- WorkspaceService / Workspace Explorer contract consolidation and asynchronous selection hardening.
-- Filesystem symlink and TOCTOU security hardening.
-- DecisionAggregator malformed provider-result fail-closed validation.
-- ActionExecutor validation failure boundary hardening.
-- RequestStore atomic persistence and durability hardening.
-- RequestState terminal-response fail-closed semantics.
-- RequestWorker cancellation, timeout/exception response-race, submission-failure, and engine-cancellation scheduling hardening.
-- Provider API queue-saturation failure persistence through the terminal RequestState response contract.
-- Desktop Flutter CI infrastructure.
-- ResponsePipeline hot-path consolidation and obsolete private helper removal.
+- Dynamic persisted Provider definitions and Desktop Provider lifecycle.
+- Provider/WebView runtime lifecycle hardening.
+- Explicit Web Provider authentication lifecycle.
+- Platform-neutral SecretStore abstraction and OS-native secret adapters.
+- Runtime Provider credential resolution with secret-value isolation.
+- Cross-platform Computer Use request/policy/adapter/engine contracts.
+- macOS application launch/focus/close adapter.
+- macOS screen observation with bounded capture and fail-closed permission behavior.
+- Workspace Explorer manual file/directory create, edit/save, rename/move, delete and refresh through the existing WorkspaceService boundary.
+- Task History metadata operations: rename, annotation, archive/unarchive and remove-from-history without deleting execution evidence.
+- Bounded process execution for allowlisted `flutter` and `dart` commands with workspace containment, concurrency limits, timeout handling and process-group cancellation.
+- Allowlisted macOS Android Studio project launch through the existing process boundary.
 
-### Main Merge
+### Main Computer Use Commits
 
-- PR #11 — `Harden Desktop workspace and Task response contracts` — merged.
-- Main merge commit: `02788a05e9a1dc3e211440b0dbbf9441759e1efb`.
+- `c201d296cfca4dbdc7fef18a49e5b7ae39627585` — cross-platform Computer Use execution boundary.
+- `b9009f6103af8ea64450f181879a87fbbb47362a` — trusted macOS application adapter.
+- `8e348645bc7906b209210ad76d08d185d8244882` — guarded macOS screen observation.
 
-### Latest Main-Head CI Evidence — 2026-09-16
+### PR #42 — Guarded macOS Input Automation
 
-Backend CI:
-- run `35035229236` / #751
-- job `104602739082` (`backend (3.12)`) — `failure`
-- exposed steps: `[]`
-- logs: unavailable (`logs_url: null`)
+Head:
+- `b4408c14c47905f2e11275798ec7d6bcc0afe3fa`
 
-Desktop CI:
-- run `35035229214` / #70
-- job `104602738662` (`desktop`) — `failure`
-- exposed steps: `[]`
-- logs: unavailable (`logs_url: null`)
+Adds:
+- bounded `CLICK`
+- bounded `TYPE_TEXT`
+- allowlisted `PRESS_KEY`
+- `osascript` argument-vector execution
+- timeout/error handling
+- no Accessibility permission bypass
 
-Both jobs fail at job level before any executable workflow step is exposed. This does not identify a Checkout, dependency, compile, test, Flutter analyze, or application-code failure. The same pre-step/no-log behavior was reproduced on the prior exact-head CI retries.
+Local validation already performed:
+- input automation: **5/5 passed**
+- screen observer: **2/2 passed**
+- macOS application adapter: **4/4 passed**
+- `python -m compileall agent`: passed
+- `git diff --check`: passed
 
-Evidence record:
-- `docs/history/PHASE10_MAIN_HEAD_CI_BLOCKED_2026-09-16.md`
+CI blocker:
+- Backend run `35202282791` and Desktop run `35202282913` repeatedly terminate before the first executable workflow step.
+- Exposed jobs have `steps=[]` and `logs_url=null`.
+- Issue #43 tracks this CI infrastructure/evidence blocker.
 
-### Local Validation Evidence Already Established
+No application-source change should be made speculatively in response to these pre-step/no-log failures.
 
-- Provider API queue-saturation lifecycle batch: **34/34 focused**, **310/310 full Backend**, compileall and diff-check passed.
-- RequestWorker engine-cancellation batch: **31/31 focused**, **308/308 full Backend**, compileall and diff-check passed.
-- RequestWorker timeout/exception response-race batch: **27/27 focused**, **306/306 full Backend**, compileall and diff-check passed.
-- ActionExecutor validation-failure batch: **22/22 focused**, **303/303 full Backend**, compileall and diff-check passed.
-- Desktop CI baseline: **139/139 tests passed**, `flutter analyze` passed; earlier Backend/Desktop workflow runs also passed.
+### Product-Level E2E Requirements
 
-### Phase 10 Guardrails
+1. Prove deterministic file creation/write semantics: requested content must reach the selected Workspace file.
+2. Prove manual Workspace editing operations through the existing Local Agent/Action execution security boundary.
+3. Preserve immutable execution/audit evidence while allowing history metadata management.
+4. Expose guarded Computer Use only through explicit contracts and trusted adapters.
+5. Prove a bounded project workflow: create project → open allowlisted IDE → run allowlisted process → observe result → cancel/fail safely.
+6. Provider runtime must expose loading/ready/error/auth-required states and user-driven login where applicable.
 
-- Reuse existing Task API and request identity contracts.
-- Do not introduce a second history/detail protocol.
-- Do not add backend lifecycle states for a Desktop presentation concern.
-- Keep the canonical execution boundary unchanged.
-- Keep provider/WebView runtime composition separate from shell-level Task navigation.
-- Workspace Explorer must consume the actual backend workspace response contract and fail closed on malformed payloads.
-- Task API provider selection input must be validated at the API boundary before entering TaskRunner.
-- Desktop task submission must not enter polling when the Task API returns an application-level rejection.
-- Accepted Desktop Task queue responses must use the canonical `queued` lifecycle state before polling begins.
-- Provider/WebView bridge registration ownership belongs to `AIWebViewManager`.
-- Provider lifecycle cleanup must handle disconnect races and late controller-ready callbacks without recreating stale bridge state.
-- ProviderService polling must treat `completed`, `failed`, and `cancelled` as terminal.
-- Task history parsing must fail closed on malformed task lists, task entries, and pagination metadata.
-- Task request identity must remain type-safe.
-- TaskExecutionViewer and TaskHistoryViewer asynchronous responses must not mutate newer selections or disposed widget state.
-- RequestWorker response persistence must remain consistent with terminal RequestStateManager state under cancellation, timeout, exception, and submission races.
-- Terminal failed requests created by submission rejection must carry a persisted failure response.
-- Backend and Desktop changes must have executable CI coverage where the repository supports it.
+### Phase 10 Release Gate
 
-### Closure Gate
+Phase 10 implementation is complete, but its release/closure gate remains separate from Phase 11:
 
-1. Current-main Backend CI must execute its steps and pass.
-2. Current-main Desktop CI must execute its steps and pass.
-3. If a concrete step-level failure appears, fix only that concrete failure and revalidate.
-4. After both workflows pass, synchronize `docs/00_PROJECT_CONTEXT.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and `docs/history/VALIDATION_LOG.md`, then mark Phase 10 closed.
+- current-main Backend CI must execute its workflow steps and pass;
+- current-main Desktop CI must execute its workflow steps and pass;
+- any real step-level failure must be fixed from concrete evidence;
+- pre-step/no-log CI failures must not drive speculative source changes.
 
-**Important:** Do not make speculative source changes in response to pre-step/no-log CI failures.
+### Phase 11 Guardrails
+
+- Provider must not directly mutate Workspace.
+- All Workspace mutation remains behind `Local Agent → ActionProtocol → ActionValidator → ActionExecutor → Workspace`.
+- Provider output remains untrusted.
+- Computer Use adapter selection is trusted application configuration, not provider-controlled input.
+- OS actions are allowlisted and parameter-bounded.
+- Process execution remains non-shell, allowlisted, workspace-contained, bounded and cancellable.
+- Secrets are never persisted, serialized, logged or returned in action results.
+- Destructive operations require explicit policy/confirmation.
+- No Phase 11 slice is complete without focused validation and repository evidence.
+
+### Current Next Action
+
+First, obtain executable CI evidence for PR #42 and resolve any concrete step-level failure. In parallel, continue repository-backed product E2E hardening for the bounded project workflow. The next implementation slice must be derived from an actual missing contract/test/evidence, not from assumptions.

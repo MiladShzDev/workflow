@@ -29,79 +29,59 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 10 — Desktop Task History & Execution Detail Integration** از نظر implementation و merge به `main` تکمیل شده و در مرحله نهایی production hardening قرار دارد؛ تنها closure gate باقی‌مانده، executable CI evidence برای Backend و Desktop است.
+**Phase 11 — Product E2E Completion and Controlled Computer Use** مرحله جاری پروژه است.
 
-آخرین main head:
-- `02788a05e9a1dc3e211440b0dbbf9441759e1efb` — merge commit مربوط به PR #11.
+تا این نقطه، Repository شامل این قابلیت‌های Phase 11 است:
 
-PR #11 در `main` merge شده و implementationهای Phase 10 شامل Task History/Execution Detail integration، Desktop lifecycle/selection hardening، Provider/WebView lifecycle hardening، Workspace security/contract hardening، Action execution failure-boundary hardening، RequestWorker lifecycle hardening، Provider API submission-failure persistence، ResponsePipeline dead-path cleanup و Desktop CI infrastructure را دربر می‌گیرد.
+- Dynamic Provider Desktop lifecycle
+- Web Provider authentication lifecycle
+- SecretStore و OS-native credential boundaries
+- Runtime Provider credential resolution
+- Cross-platform Computer Use execution boundary
+- macOS application lifecycle adapter
+- macOS screen observation
+- bounded process execution برای `flutter` و `dart`
+- allowlisted Android Studio project launch
+- Workspace Explorer mutation UI برای create/edit/save/delete/rename/move/directory operations
+- Task History metadata management بدون حذف execution evidence
 
-### Exact Main-Head CI Evidence — 2026-09-16
+### Computer Use Evidence
 
-Backend CI:
-- run `35035229236` / #751
-- job `104602739082` (`backend (3.12)`) — `failure`
-- exposed steps: `[]`
-- logs: unavailable (`logs_url: null`)
+Merged:
+- `c201d296cfca4dbdc7fef18a49e5b7ae39627585` — Computer Use contract/policy/adapter/engine boundary
+- `b9009f6103af8ea64450f181879a87fbbb47362a` — macOS application lifecycle adapter
+- `8e348645bc7906b209210ad76d08d185d8244882` — macOS screen observation
 
-Desktop CI:
-- run `35035229214` / #70
-- job `104602738662` (`desktop`) — `failure`
-- exposed steps: `[]`
-- logs: unavailable (`logs_url: null`)
+Pending PR:
+- PR #42 — `b4408c14c47905f2e11275798ec7d6bcc0afe3fa` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`)
 
-هر دو workflow در سطح job قبل از اولین step متوقف شده‌اند و هیچ log اجرایی در connector در دسترس نیست. بنابراین این evidence هیچ failure در Checkout، dependency installation، compile، unit test، Flutter analyze یا application code ثابت نمی‌کند و مبنای تغییر speculative در source نیست.
+PR #42 local evidence:
+- input automation: **5/5 passed**
+- screen observer: **2/2 passed**
+- macOS application adapter: **4/4 passed**
+- `python -m compileall agent`: passed
+- `git diff --check`: passed
 
-Validation record:
-- `docs/history/PHASE10_MAIN_HEAD_CI_BLOCKED_2026-09-16.md`
+CI blocker:
+- Backend run `35202282791` and Desktop run `35202282913` repeatedly fail before the first executable workflow step.
+- Exposed jobs report `steps=[]` and `logs_url=null`.
+- Issue #43 tracks the blocker.
 
-### آخرین Validation Evidence
+این pre-step/no-log evidence failure در حال حاضر failure در application source را ثابت نمی‌کند و نباید مبنای تغییر speculative باشد.
 
-Provider API queue-saturation failure lifecycle:
-- focused lifecycle/provider/request-state tests: **34/34 passed**
-- full Backend suite: **310/310 passed**
-- `python -m compileall -q agent api core main.py`: **passed**
-- `git diff --check`: **passed**
+## Phase 10 Release Gate
 
-RequestWorker engine-cancellation submission hardening:
-- focused RequestWorker/request-state/queue-saturation tests: **31/31 passed**
-- full Backend suite at validation point: **308/308 passed**
-- compileall: **passed**
-- git diff --check: **passed**
-
-RequestWorker timeout/exception response-race hardening:
-- focused tests: **27/27 passed**
-- full Backend suite: **306/306 passed**
-- compileall: **passed**
-- git diff --check: **passed**
-
-ActionExecutor validation failure boundary:
-- focused tests: **22/22 passed**
-- full Backend suite at validation time: **303/303 passed**
-- compileall: **passed**
-- git diff --check: **passed**
-
-Desktop CI infrastructure baseline:
-- Desktop runs `34992337081` and `34993520270`: **success**
-- Backend runs `34992337189` and `34993520366`: **success**
-- Desktop baseline suite: **139/139 passed**
-- `flutter analyze`: **passed**
-
-### Phase 10 Guardrails
-
-- Reuse existing Task API and request identity contracts.
-- Do not introduce a second history/detail protocol.
-- Do not add backend lifecycle states for a Desktop presentation concern.
-- Keep the canonical execution boundary unchanged.
-- Keep provider/WebView runtime composition separate from shell-level Task navigation.
-- Task request identity must remain type-safe and must not be widened through implicit string coercion.
-- Desktop asynchronous selection responses must not overwrite newer selections or disposed widget state.
-- Provider/WebView lifecycle cleanup must not restore stale runtime registration after disconnect/dispose.
-- Action validation failures must remain inside the canonical Action execution failure boundary.
-- RequestWorker response persistence must remain consistent with terminal RequestStateManager state under cancellation/timeout/exception races.
-- Terminal failed requests created by submission rejection must carry a persisted failure response.
-- Backend and Desktop changes must have executable CI coverage where the repository supports it.
+Phase 10 implementation در main تکمیل شده، اما closure/release gate آن مستقل از Phase 11 باقی مانده است: Backend و Desktop CI باید روی current main واقعاً execute شوند و pass کنند. تا آن زمان Phase 10 را از نظر release closure بسته‌شده اعلام نمی‌کنیم.
 
 ## Current Next Action
 
-Phase 10 implementation is merged. Do not modify application source based on the current pre-step/no-log CI failures. Obtain executable Backend and Desktop CI evidence on the current `main` head. If a real step-level failure appears, fix that concrete failure and revalidate. If both workflows execute and pass, perform final documentation/validation synchronization and close Phase 10.
+1. برای PR #42 executable CI evidence به‌دست آورده شود و فقط failureهای واقعی step-level اصلاح شوند.
+2. Product E2E bounded project workflow تکمیل شود: create/write project → launch allowlisted IDE → run allowlisted process → observe result → cancellation/failure.
+3. پس از هر slice، focused validation و documentation evidence ثبت شود.
+
+## Canonical Phase 11 Documentation
+
+- `docs/roadmap/CURRENT_PHASE.md`
+- `docs/roadmap/PHASE11_PROVIDER_DESKTOP_LIFECYCLE.md`
+- `docs/roadmap/PHASE11_COMPUTER_USE.md`
+- `docs/history/VALIDATION_LOG.md`
