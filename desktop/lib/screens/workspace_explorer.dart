@@ -199,7 +199,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final narrow = constraints.maxWidth < 180;
-                  final actionWidth = narrow ? 48.0 : 144.0;
+                  final actionWidth = narrow ? 28.0 : 144.0;
                   final titleWidth = constraints.maxWidth > actionWidth
                       ? constraints.maxWidth - actionWidth
                       : 0.0;
@@ -214,19 +214,24 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                           style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                       ),
-                      PopupMenuButton<String>(
-                        tooltip: 'File actions',
-                        enabled: !_busy,
-                        onSelected: (value) {
-                          if (value == 'new_file') _createFile();
-                          if (value == 'new_folder') _createDirectory();
-                          if (value == 'refresh') loadFiles();
-                        },
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'new_file', child: Text('New file')),
-                          PopupMenuItem(value: 'new_folder', child: Text('New folder')),
-                          PopupMenuItem(value: 'refresh', child: Text('Refresh')),
-                        ],
+                      SizedBox(
+                        width: actionWidth,
+                        child: PopupMenuButton<String>(
+                          tooltip: 'File actions',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+                          enabled: !_busy,
+                          onSelected: (value) {
+                            if (value == 'new_file') _createFile();
+                            if (value == 'new_folder') _createDirectory();
+                            if (value == 'refresh') loadFiles();
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'new_file', child: Text('New file')),
+                            PopupMenuItem(value: 'new_folder', child: Text('New folder')),
+                            PopupMenuItem(value: 'refresh', child: Text('Refresh')),
+                          ],
+                        ),
                       ),
                     ]);
                   }
