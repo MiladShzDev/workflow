@@ -60,6 +60,21 @@ void main() {
     expect(result['id'], 'google_ai_studio');
   });
 
+  test('update can persist non-secret authentication confirmation', () async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      expect(request.method, 'PATCH');
+      expect(request.url.path, '/api/v1/provider-definitions/google_ai_studio');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['configuration'], {'authenticated': true});
+      return http.Response(jsonEncode({'id': 'google_ai_studio'}), 200);
+    }));
+
+    await ProviderDefinitionService.update(
+      'google_ai_studio',
+      configuration: {'authenticated': true},
+    );
+  });
+
   test('delete requires 204 response', () async {
     ProviderDefinitionService.setHttpClient(MockClient((request) async {
       expect(request.method, 'DELETE');
