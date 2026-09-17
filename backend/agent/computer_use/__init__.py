@@ -1,11 +1,13 @@
 from agent.computer_use.adapter import ComputerUseAdapter, UnsupportedPlatformAdapter
 from agent.computer_use.engine import ComputerUseEngine
+from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 
 __all__ = [
     "ComputerUseAction",
     "ComputerUseAdapter",
     "ComputerUseEngine",
+    "MacOSComputerAdapter",
     "ComputerUsePolicy",
     "ComputerUseRequest",
     "ComputerUseResult",
