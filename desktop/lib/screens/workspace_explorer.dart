@@ -198,9 +198,22 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  if (constraints.maxWidth < 180) {
+                  final narrow = constraints.maxWidth < 180;
+                  final actionWidth = narrow ? 48.0 : 144.0;
+                  final titleWidth = constraints.maxWidth > actionWidth
+                      ? constraints.maxWidth - actionWidth
+                      : 0.0;
+
+                  if (narrow) {
                     return Row(children: [
-                      const Expanded(child: Text('FILES', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold))),
+                      SizedBox(
+                        width: titleWidth,
+                        child: const Text(
+                          'FILES',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                      ),
                       PopupMenuButton<String>(
                         tooltip: 'File actions',
                         enabled: !_busy,
@@ -217,8 +230,16 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                       ),
                     ]);
                   }
+
                   return Row(children: [
-                    const Expanded(child: Text('FILES', style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold))),
+                    SizedBox(
+                      width: titleWidth,
+                      child: const Text(
+                        'FILES',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                    ),
                     IconButton(tooltip: 'New file', onPressed: _busy ? null : _createFile, icon: const Icon(Icons.note_add_outlined, size: 18)),
                     IconButton(tooltip: 'New folder', onPressed: _busy ? null : _createDirectory, icon: const Icon(Icons.create_new_folder_outlined, size: 18)),
                     IconButton(tooltip: 'Refresh', onPressed: _busy ? null : loadFiles, icon: const Icon(Icons.refresh, size: 18)),
