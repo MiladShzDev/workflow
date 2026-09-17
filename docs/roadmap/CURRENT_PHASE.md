@@ -22,7 +22,7 @@ Complete the product-level execution surface without weakening the canonical sec
 - Task History metadata operations: rename, annotation, archive/unarchive and remove-from-history without deleting execution evidence.
 - Bounded process execution for allowlisted `flutter` and `dart` commands with workspace containment, concurrency limits, timeout handling and process-group cancellation.
 - Allowlisted macOS Android Studio project launch through the existing process boundary.
-- Product E2E contract coverage for `create_directory → create_file → ide → process` using the real ActionExecutor/ActionValidator/Orchestrator stack; PR #46 is pending validation/merge.
+- Product E2E contract coverage for `create_directory → create_file → ide → process` using the real ActionExecutor/ActionValidator/Orchestrator stack; PR #46 has successful local validation and remains pending merge.
 
 ### Main Computer Use Commits
 
@@ -60,7 +60,7 @@ No application-source change should be made speculatively in response to these p
 ### PR #46 — Product E2E Project Workflow Contract
 
 Current head:
-- `151ff00746700c1edfce587e6729b13922e61395`
+- `29ac3c5e1d5e065791c2693f14cbba2309692ee4`
 
 The contract test exercises project creation through the existing Action boundary rather than creating the project directory directly. The covered sequence is:
 
@@ -73,6 +73,9 @@ The test also verifies:
 - action ordering;
 - stop-on-failure behavior;
 - stop-on-cancellation behavior.
+
+Local executable validation:
+- `python -m unittest tests.test_product_e2e_workflow_contract` → **3/3 passed**.
 
 GitHub Actions for this head still terminate before the first executable workflow step with no exposed step/log evidence. No CI test pass is claimed.
 
@@ -108,4 +111,4 @@ Phase 10 implementation is complete, but its release/closure gate remains separa
 
 ### Current Next Action
 
-Obtain executable validation evidence for PR #46 and PR #42. For PR #46, run the Product E2E contract locally on the project's macOS development environment because the current GitHub Actions jobs are non-executable. Then complete the bounded real Product E2E workflow evidence before declaring Phase 11 complete.
+Integrate the validated PR #46 Product E2E contract, then execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. In parallel, retain PR #42's CI evidence blocker as a separate infrastructure issue and do not infer CI success from local validation.
