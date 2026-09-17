@@ -1,9 +1,11 @@
+import json
 from typing import Any
 
 from agent.semantic.models import (
-ProviderIntent,
-Operation,
+    ProviderIntent,
+    Operation,
 )
+
 
 class SemanticAnalyzer:
 
@@ -20,6 +22,18 @@ class SemanticAnalyzer:
             return ProviderIntent(
                 intent="empty",
                 requires_execution=False,
+            )
+
+        computer_use = self._extract_computer_use_operation(
+            text
+        )
+
+        if computer_use:
+            return ProviderIntent(
+                intent="computer_use",
+                requires_execution=True,
+                operations=[computer_use],
+                explanation=text,
             )
 
         operations = self._extract_file_operations(
@@ -75,6 +89,38 @@ class SemanticAnalyzer:
                     return value.strip()
 
         return ""
+
+    def _extract_computer_use_operation(
+            self,
+            text: str,
+    ) -> Operation | None:
+        payload = text.strip()
+
+        if payload.startswith("```") and payload.endswith("```"):
+            lines = payload.splitlines()
+            if len(lines) >= 3:
+                payload = "\n".join(lines[1:-1]).strip()
+
+        try:
+            parsed = json.loads(payload)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return None
+
+        if not isinstance(parsed, dict):
+            return None
+
+        action_name = parsed.get("action")
+        if action_name not in ("computer", "computer_use"):
+            return None
+
+        parameters = parsed.get("parameters")
+        if not isinstance(parameters, dict):
+            return None
+
+        return Operation(
+            type="computer_use",
+            parameters=parameters,
+        )
 
     def _extract_file_operations(
             self,

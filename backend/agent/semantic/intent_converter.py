@@ -70,6 +70,15 @@ class IntentConverter:
         explanation: str,
     ):
 
+        if operation.type == "computer_use":
+            parameters = operation.parameters
+            if not isinstance(parameters, dict):
+                return None
+            return SemanticOperation(
+                name="computer_use",
+                parameters=dict(parameters),
+            )
+
         if operation.type != "file_operation":
             return None
 
