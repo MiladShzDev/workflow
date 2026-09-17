@@ -31,7 +31,7 @@ Relevant merged commits:
 - `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd` — Product E2E workflow contract merge.
 - `4acf9d2ea78bf81543214172f07ec6e64a271678` — request-boundary execution success propagation.
 
-## Pending validation
+## PR #42 — Guarded macOS Input Automation
 
 PR #42 adds guarded macOS input automation for:
 
@@ -44,7 +44,16 @@ Current PR #42 head:
 
 The implementation uses bounded parameters and `osascript` argument-vector execution with `shell=False` semantics. It deliberately excludes arbitrary shell execution, unrestricted shortcuts, OCR, and permission escalation.
 
-PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs have repeatedly failed before executable steps with no exposed step/log evidence. This is tracked separately in Issue #43 and is not treated as an application-code failure.
+Local validation already performed:
+- `tests/test_macos_input_automation.py` — **5/5 passed**
+- `tests/test_macos_screen_observer.py` — **2/2 passed**
+- `tests/test_macos_computer_use_adapter.py` — **4/4 passed**
+- `python -m compileall agent` — passed
+- `git diff --check` — passed
+
+PR #42 remains open because executable GitHub Actions evidence is unavailable. This is treated as a repository-infrastructure/evidence issue, not application-source failure; local executable validation is the project validation criterion.
+
+## Product E2E Contract
 
 PR #46 has been merged. It adds Product E2E contract coverage for:
 
@@ -58,10 +67,12 @@ A controlled local macOS validation has now exercised the real path:
 
 `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
 
+### Success slice
+
 Observed evidence:
 - request status: `completed`
 - result status: `completed`
-- top-level `success`: `True`
+- top-level `success=True`
 - execution success: `True`
 - project directory created
 - README created
@@ -69,9 +80,29 @@ Observed evidence:
 - `cancelled=False`
 - `timed_out=False`
 
-The run exposed the missing top-level execution success field at the request boundary. PR #49 fixed that mismatch and is merged.
+This run exposed the missing top-level execution success field at the request boundary. PR #49 fixed that mismatch and is merged.
 
-The evidence proves the real create/write/process path. It does not yet prove a real Android Studio launch or separate real cancellation/failure runs. Those remain explicit validation slices.
+### Real failure slice
+
+Implementation/test commit:
+- `26acd0120ae12236acd4a251650e6dec90ed7b2c`
+
+Validation:
+- `python -m unittest tests.test_request_worker_real_process_failure_e2e -v` → **1/1 passed**
+
+The test uses the real RequestWorker, ExecutionEngine, Orchestrator, ProcessAction and ProcessManager path and an allowlisted Flutter command that fails naturally. It verifies failure propagation to the request boundary, `success=False`, non-zero process return code, and cleanup of active processes.
+
+### Real cancellation slice
+
+Implementation/test commit:
+- `937eec988e4354c9b629e0ae95d70f1f2c9f2d8a`
+
+Validation:
+- `python -m unittest tests.test_request_worker_real_process_cancellation_e2e -v` → **1/1 passed**
+
+The test uses the real RequestWorker, ExecutionEngine, Orchestrator, ProcessAction and ProcessManager path with a long-running allowlisted Dart process. It cancels the request through `RequestWorker.cancel()` and verifies `cancelled` request state, `success=False`, process/task cleanup, and zero active processes after cancellation.
+
+These three slices now provide local executable evidence for real success, failure, and cancellation propagation through the bounded Product E2E request/execution path.
 
 ## Security boundary
 
@@ -121,7 +152,12 @@ PR #49 focused validation:
 - `tests.test_product_e2e_workflow_contract`
 - **28/28 tests passed** on the PR branch.
 
-GitHub Actions for these PRs have not provided executable step-level pass evidence; no CI pass is claimed.
+Real Product E2E local validation:
+- success slice: real project/file/process path passed with `flutter --version` return code 0.
+- failure slice: `tests.test_request_worker_real_process_failure_e2e` — **1/1 passed**.
+- cancellation slice: `tests.test_request_worker_real_process_cancellation_e2e` — **1/1 passed**.
+
+GitHub Actions execution evidence is not used as the validation criterion for these local slices.
 
 ## Out of scope for this slice
 
@@ -130,12 +166,9 @@ GitHub Actions for these PRs have not provided executable step-level pass eviden
 - unrestricted keyboard shortcuts
 - OCR or semantic screen understanding
 - automatic Accessibility or Screen Recording permission escalation
-- declaring generic Computer Use complete without executable validation evidence for the affected PR
 
 ## Next concrete requirement
 
-1. Execute a controlled real Product E2E failure slice through `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager` using an allowlisted process that fails naturally.
-2. Execute a controlled real cancellation slice through the same path using an allowlisted process that runs long enough to cancel, without arbitrary shell execution.
-3. If Android Studio is available in the controlled macOS environment, capture a real allowlisted IDE launch result separately.
-4. Obtain executable CI evidence for PR #42 or document the repository-level GitHub Actions infrastructure blocker with sufficient current evidence. Do not infer source failure from pre-step/no-log workflow failures.
-5. Append successful validation evidence to `docs/history/VALIDATION_LOG.md` only through a safe full-content update/patch path.
+1. If Android Studio is available in the controlled macOS environment, capture a real allowlisted IDE launch result separately; the deterministic contract test is not a substitute for that evidence.
+2. Review the remaining Phase 11 provider/desktop lifecycle and Product E2E requirements against repository code and local evidence before declaring Phase 11 complete.
+3. Append successful validation evidence to `docs/history/VALIDATION_LOG.md` only through a safe full-content update/patch path; do not overwrite the existing log without preserving its full contents.
