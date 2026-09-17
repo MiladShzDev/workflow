@@ -36,36 +36,45 @@ Observed:
 
 ## Backend Evidence
 
-Command:
+Latest observed task:
 
-`curl -s http://127.0.0.1:8765/api/v1/task`
-
-Observed newest task:
-
-- request id: `edb0a6a7-61e3-4428-971d-b5a7626c76f8`
+- request id: `3e092c1c-0983-4b20-b31e-6b593a9f00c5`
 - status: `completed`
 - message: `Task completed successfully`
-- created: `2026-09-18T08:02:51.914952+00:00`
-- updated: `2026-09-18T08:02:51.927959+00:00`
+- created: `2026-09-18T08:28:57.907107+00:00`
+- updated: `2026-09-18T08:28:57.915868+00:00`
 
-The same prompt has older `failed` history entries from before PR #60. Those records remain immutable historical evidence.
+An earlier successful request for the same prompt was also recorded as request `edb0a6a7-61e3-4428-971d-b5a7626c76f8`. Older failed history entries from before PR #60 remain immutable historical evidence.
+
+## Physical Artifact Verification — PASS
+
+The selected workspace is the repository-independent default workspace resolved by `backend/agent/workspace.py`:
+
+`/Users/milad/Documents/Develop/test`
+
+Physical verification command:
+
+`cat /Users/milad/Documents/Develop/test/MYAGENT_REAL_TEST.md`
+
+Observed exact file content:
+
+```text
+MyAgent real product test passed.
+```
+
+The artifact was also located by:
+
+`find /Users/milad/Documents/Develop -name 'MYAGENT_REAL_TEST.md' -print`
+
+which returned:
+
+`/Users/milad/Documents/Develop/test/MYAGENT_REAL_TEST.md`
+
+Therefore both terminal task lifecycle and physical workspace artifact evidence are now verified.
 
 ## Interpretation
 
-The exact real-product natural-language task now reaches a terminal `completed` state after PR #60. This confirms the semantic parsing fix is effective on the actual Desktop → Backend execution path.
-
-## Pending Physical Artifact Check
-
-The submitted verification command:
-
-`cat backend/workspace/MYAGENT_REAL_TEST.md 2>/dev/null || cat MYAGENT_REAL_TEST.md 2>/dev/null || find . -name MYAGENT_REAL_TEST.md -print`
-
-did not emit a file path or file content in the captured output. Therefore physical artifact existence/content is **not yet recorded as PASS evidence** in this document.
-
-Required final artifact evidence:
-
-- `MYAGENT_REAL_TEST.md` exists in the selected Workspace.
-- Its exact content is `MyAgent real product test passed.`.
+The exact real-product natural-language task reaches a terminal `completed` state and produces the requested physical workspace artifact with the exact requested content after PR #60. This provides end-to-end evidence across Desktop → Provider/WebView → Backend task lifecycle → semantic conversion → workspace mutation.
 
 ## Related Implementation
 
@@ -77,4 +86,4 @@ It fixes the `IntentConverter` content extraction path for the valid Persian syn
 
 ## Separate Runtime Observation
 
-`Failed to foreground app; open returned 1` appeared during `flutter run -d macos`. The successful task completion demonstrates that this observation did not prevent this Product E2E task from reaching `completed`; it remains a separate macOS runtime observation.
+`Failed to foreground app; open returned 1` appeared during `flutter run -d macos`. The successful task completion and physical artifact verification demonstrate that this observation did not prevent this Product E2E task from completing; it remains a separate macOS runtime observation.
