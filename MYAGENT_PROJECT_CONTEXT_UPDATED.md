@@ -54,7 +54,7 @@ Merged:
 - `8e348645bc7906b209210ad76d08d185d8244882` — macOS screen observation
 
 Pending PR:
-- PR #42 — `fdd29b40d860e6e9ac78cad07e9745a415794d75` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`), synchronized with current `main`, `behind_by=0`, `ahead_by=1`, and mergeable.
+- PR #42 — `55b1bdd9dc92a001be33f63d43dc8e2c980898a2` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`), synchronized with current `main`, `behind_by=0`, `ahead_by=1`, and mergeable.
 
 PR #42 local evidence:
 - input automation: **5/5 passed**
@@ -63,9 +63,9 @@ PR #42 local evidence:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-Latest CI blocker evidence on head `fdd29b40d860e6e9ac78cad07e9745a415794d75`:
-- Backend run `35215771859`, job `105183773568`: `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Desktop run `35215771792`, job `105183772968`: `conclusion=failure`, `steps=null`, `logs_url=null`.
+Latest CI blocker evidence on head `55b1bdd9dc92a001be33f63d43dc8e2c980898a2`:
+- Backend run `35215972571`, job `105184424190`: `conclusion=failure`, `steps=null`, `logs_url=null`.
+- Desktop run `35215972626`, job `105184424803`: `conclusion=failure`, `steps=null`, `logs_url=null`.
 - Both terminate before executable workflow steps; no step-level application failure evidence exists.
 - Issue #43 tracks the blocker.
 
