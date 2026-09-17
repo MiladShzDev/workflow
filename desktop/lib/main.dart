@@ -234,24 +234,45 @@ class _AgentShellState extends State<AgentShell> {
             onRefresh: checkBackend,
             onToggleSidebar: () => setState(() => sidebarCollapsed = !sidebarCollapsed),
           ),
-          Expanded(child: Row(children: [
-            Expanded(flex: 3, child: AgentHome(
-              connected: connected,
-              workspace: workspace,
-              selectedTask: selectedTask,
-              controller: controller,
-              onSend: sendMessage,
-              onCancel: cancelActiveTask,
-              taskRunning: taskRunning,
-              onOpenWorkspace: openWorkspace,
-            )),
-            Expanded(flex: 2, child: WorkspaceExplorer(
-              filePath: openedFilePath,
-              content: openedFileContent,
-              onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
-            )),
-            if (selectedExecution != null) Expanded(flex: 2, child: TaskExecutionViewer(execution: selectedExecution!)),
-          ])),
+          Expanded(child: LayoutBuilder(
+            builder: (context, constraints) {
+              final execution = selectedExecution;
+              final showExecutionSideBySide = execution != null && constraints.maxWidth >= 1100;
+              final mainPanes = Expanded(child: Row(children: [
+                Expanded(flex: 3, child: AgentHome(
+                  connected: connected,
+                  workspace: workspace,
+                  selectedTask: selectedTask,
+                  controller: controller,
+                  onSend: sendMessage,
+                  onCancel: cancelActiveTask,
+                  taskRunning: taskRunning,
+                  onOpenWorkspace: openWorkspace,
+                )),
+                Expanded(flex: 2, child: WorkspaceExplorer(
+                  filePath: openedFilePath,
+                  content: openedFileContent,
+                  onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
+                )),
+              ]));
+
+              if (showExecutionSideBySide) {
+                return Row(children: [
+                  mainPanes,
+                  Expanded(flex: 2, child: TaskExecutionViewer(execution: execution)),
+                ]);
+              }
+
+              if (execution != null) {
+                return Column(children: [
+                  mainPanes,
+                  SizedBox(height: 260, child: TaskExecutionViewer(execution: execution)),
+                ]);
+              }
+
+              return mainPanes;
+            },
+          )),
           const StatusBar(),
         ])),
       ]),
