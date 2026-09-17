@@ -135,7 +135,7 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
                 ["-a", "Android Studio"],
             )
             self.assertEqual(process_manager.calls[1]["arguments"], ["--version"])
-            self.assertEqual(process_manager.calls[1]["cwd"], project)
+            self.assertEqual(process_manager.calls[1]["cwd"], project.resolve())
 
     def test_process_failure_stops_remaining_actions(self):
         class FailingProcessManager(RecordingProcessManager):
@@ -168,10 +168,8 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
             project.mkdir()
             workspace_manager = WorkspaceManager()
             workspace_manager.set_workspace(str(workspace))
-            filesystem = FileSystemManager(workspace_manager)
             process_manager = FailingProcessManager()
             registry = ActionRegistry()
-            registry.register(CreateFileAction(filesystem))
             registry.register(ProcessAction(process_manager, workspace_manager))
             executor = ActionExecutor(registry, workspace_manager=workspace_manager)
             orchestrator = Orchestrator(executor, process_manager=process_manager)
@@ -187,10 +185,12 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
                     },
                 ),
                 ActionRequest(
-                    "create_file",
+                    "process",
                     {
-                        "path": "demo/should-not-be-created.txt",
-                        "content": "unexpected",
+                        "executable": "flutter",
+                        "arguments": ["should-not-run"],
+                        "cwd": "demo",
+                        "timeout": 30,
                     },
                 ),
             ]
@@ -200,10 +200,13 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
             self.assertEqual(len(results), 1)
             self.assertFalse(results[0].result.success)
             self.assertEqual(results[0].result.data["return_code"], 1)
-            self.assertFalse((project / "should-not-be-created.txt").exists())
             self.assertEqual(
                 [call["executable"] for call in process_manager.calls],
                 ["flutter"],
+            )
+            self.assertEqual(
+                [call["arguments"] for call in process_manager.calls],
+                [["test"]],
             )
 
     def test_process_cancellation_stops_remaining_actions(self):
@@ -237,10 +240,8 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
             project.mkdir()
             workspace_manager = WorkspaceManager()
             workspace_manager.set_workspace(str(workspace))
-            filesystem = FileSystemManager(workspace_manager)
             process_manager = CancelledProcessManager()
             registry = ActionRegistry()
-            registry.register(CreateFileAction(filesystem))
             registry.register(ProcessAction(process_manager, workspace_manager))
             executor = ActionExecutor(registry, workspace_manager=workspace_manager)
             orchestrator = Orchestrator(executor, process_manager=process_manager)
@@ -256,10 +257,12 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
                     },
                 ),
                 ActionRequest(
-                    "create_file",
+                    "process",
                     {
-                        "path": "demo/should-not-be-created-after-cancel.txt",
-                        "content": "unexpected",
+                        "executable": "flutter",
+                        "arguments": ["should-not-run-after-cancel"],
+                        "cwd": "demo",
+                        "timeout": 30,
                     },
                 ),
             ]
@@ -270,12 +273,13 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
             self.assertFalse(results[0].result.success)
             self.assertTrue(results[0].result.data["cancelled"])
             self.assertIsNone(results[0].result.data["return_code"])
-            self.assertFalse(
-                (project / "should-not-be-created-after-cancel.txt").exists()
-            )
             self.assertEqual(
                 [call["executable"] for call in process_manager.calls],
                 ["flutter"],
+            )
+            self.assertEqual(
+                [call["arguments"] for call in process_manager.calls],
+                [["test"]],
             )
 
 
