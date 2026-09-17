@@ -54,7 +54,7 @@ Merged:
 - `8e348645bc7906b209210ad76d08d185d8244882` — macOS screen observation
 
 Pending PR:
-- PR #42 — `a440c17b9fb25bde294d6423455ac1128501dcd7` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`), synchronized with current `main` at the time of the latest branch sync and currently mergeable.
+- PR #42 — `fdd29b40d860e6e9ac78cad07e9745a415794d75` — guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`), synchronized with current `main`, `behind_by=0`, `ahead_by=1`, and mergeable.
 
 PR #42 local evidence:
 - input automation: **5/5 passed**
@@ -63,12 +63,10 @@ PR #42 local evidence:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-Latest CI blocker evidence:
-- Backend original run `35213078810`, job `105175005333`: `steps=null`, `logs_url=null`.
-- Backend rerun on the same run ID: job `105180034396`, `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Desktop original run `35213078814`, job `105175005174`: `steps=null`, `logs_url=null`.
-- Desktop rerun on the same run ID: job `105180081777`, `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Both reruns again terminate before the first executable workflow step; no step-level application failure evidence exists.
+Latest CI blocker evidence on head `fdd29b40d860e6e9ac78cad07e9745a415794d75`:
+- Backend run `35215771859`, job `105183773568`: `conclusion=failure`, `steps=null`, `logs_url=null`.
+- Desktop run `35215771792`, job `105183772968`: `conclusion=failure`, `steps=null`, `logs_url=null`.
+- Both terminate before executable workflow steps; no step-level application failure evidence exists.
 - Issue #43 tracks the blocker.
 
 این pre-step/no-log evidence failure در حال حاضر failure در application source را ثابت نمی‌کند و نباید مبنای تغییر speculative باشد.
@@ -99,7 +97,7 @@ Phase 10 implementation در main تکمیل شده، اما closure/release gat
 
 ## Current Next Action
 
-1. برای PR #42 executable CI evidence به‌دست آورده شود؛ latest original and rerun jobs still fail pre-step/no-log, so no source failure is inferred.
+1. برای PR #42 executable CI evidence به‌دست آورده شود؛ latest Backend and Desktop jobs on the synchronized head still fail pre-step/no-log, so no source failure is inferred.
 2. Bounded real Product E2E workflow تکمیل شود: create/write project → launch allowlisted IDE → run allowlisted process → observe result → cancellation/failure.
 3. Observation و cancellation/failure evidence را در مسیر واقعی محصول، بدون bypass امنیتی و بدون arbitrary shell، تکمیل کنیم.
 4. پس از هر slice، focused validation و documentation evidence ثبت شود؛ validation log هنوز باید برای evidenceهای جدید Phase 11 append شود.
