@@ -40,15 +40,42 @@ class AIWebViewManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  Widget buildView(String provider, String url) {
+  Widget buildView(
+    String provider,
+    String url, {
+    bool hidden = false,
+    bool authenticated = false,
+  }) {
+    final existingController = _controllers[provider];
+    if (existingController != null && !_disconnectedProviders.contains(provider)) {
+      return WebViewWidget(controller: existingController);
+    }
+
+    // A startup runtime may already be loading the provider WebView. Do not
+    // create a second AIWebView while that first platform view is pending;
+    // doing so would advance the lifecycle generation and invalidate the
+    // startup controller callback. The returned view follows this manager
+    // until the preloaded controller becomes available.
+    if (_createdProviders.contains(provider) &&
+        !_disconnectedProviders.contains(provider)) {
+      return _ManagedProviderView(
+        manager: this,
+        provider: provider,
+      );
+    }
+
     create(provider, url);
     return AIWebView(
       key: ValueKey('ai-webview-$provider'),
       provider: provider,
       url: url,
-      hidden: false,
+      hidden: hidden,
       onControllerReady: (controller) async {
-        await _handleControllerReady(provider, controller);
+        await _handleControllerReady(
+          provider,
+          controller,
+          authenticated: authenticated,
+        );
       },
     );
   }
@@ -65,8 +92,9 @@ class AIWebViewManager extends ChangeNotifier {
 
   Future<void> _handleControllerReady(
     String provider,
-    WebViewController controller,
-  ) async {
+    WebViewController controller, {
+    required bool authenticated,
+  }) async {
     if (_disposed) return;
 
     final generation = _lifecycleGenerations[provider] ?? 0;
@@ -95,14 +123,22 @@ class AIWebViewManager extends ChangeNotifier {
     }
 
     if (connected) {
-      await _registerProvider(provider, generation);
+      await _registerProvider(
+        provider,
+        generation,
+        authenticated: authenticated,
+      );
     } else {
       _statuses[provider] = ProviderRuntimeStatus.error;
       notifyListeners();
     }
   }
 
-  Future<void> _registerProvider(String provider, int generation) async {
+  Future<void> _registerProvider(
+    String provider,
+    int generation, {
+    required bool authenticated,
+  }) async {
     if (!_isCurrentGeneration(provider, generation) ||
         _registered[provider] == true ||
         _disconnectedProviders.contains(provider)) {
@@ -123,7 +159,12 @@ class AIWebViewManager extends ChangeNotifier {
     }
 
     _registered[provider] = true;
-    markAuthenticationRequired(provider);
+    if (authenticated) {
+      _statuses[provider] = ProviderRuntimeStatus.ready;
+      notifyListeners();
+    } else {
+      markAuthenticationRequired(provider);
+    }
   }
 
   /// Marks the Web provider as waiting for user authentication in its WebView.
@@ -188,5 +229,45 @@ class AIWebViewManager extends ChangeNotifier {
     _disconnectedProviders.clear();
     _lifecycleGenerations.clear();
     super.dispose();
+  }
+}
+
+class _ManagedProviderView extends StatefulWidget {
+  final AIWebViewManager manager;
+  final String provider;
+
+  const _ManagedProviderView({
+    required this.manager,
+    required this.provider,
+  });
+
+  @override
+  State<_ManagedProviderView> createState() => _ManagedProviderViewState();
+}
+
+class _ManagedProviderViewState extends State<_ManagedProviderView> {
+  @override
+  void initState() {
+    super.initState();
+    widget.manager.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    widget.manager.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.manager.getController(widget.provider);
+    if (controller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return WebViewWidget(controller: controller);
   }
 }

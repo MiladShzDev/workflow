@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
@@ -12,7 +13,7 @@ class ProviderPanel extends StatefulWidget {
 }
 
 class _ProviderPanelState extends State<ProviderPanel> {
-  final AIWebViewManager manager = AIWebViewManager();
+  late final AIWebViewManager manager;
   final TextEditingController promptController = TextEditingController();
 
   List<Map<String, dynamic>> providers = [];
@@ -30,6 +31,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
   @override
   void initState() {
     super.initState();
+    manager = context.read<AIWebViewManager>();
     manager.addListener(_onRuntimeChanged);
     loadProviders();
   }
@@ -37,7 +39,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
   @override
   void dispose() {
     manager.removeListener(_onRuntimeChanged);
-    manager.dispose();
     promptController.dispose();
     super.dispose();
   }
@@ -79,6 +80,34 @@ class _ProviderPanelState extends State<ProviderPanel> {
     return null;
   }
 
+  bool _isPersistedAuthenticated(Map<String, dynamic> provider) {
+    final configuration = provider['configuration'];
+    return configuration is Map && configuration['authenticated'] == true;
+  }
+
+  Future<void> _markAuthenticated(String providerId) async {
+    final provider = _definition(providerId);
+    if (provider == null) return;
+
+    final existing = provider['configuration'];
+    final configuration = <String, dynamic>{
+      if (existing is Map) ...Map<String, dynamic>.from(existing),
+      'authenticated': true,
+    };
+
+    try {
+      await ProviderDefinitionService.update(
+        providerId,
+        configuration: configuration,
+      );
+      if (!mounted) return;
+      manager.markAuthenticated(providerId);
+      await loadProviders();
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
   Future<void> selectProvider(Map<String, dynamic> provider) async {
     final id = provider['id'] as String?;
     if (id == null || id.isEmpty) return;
@@ -100,7 +129,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
 
     setState(() {
-      currentView = manager.buildView(id, endpoint);
+      currentView = manager.buildView(
+        id,
+        endpoint,
+        authenticated: _isPersistedAuthenticated(provider),
+      );
     });
   }
 
@@ -272,6 +305,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('Providers'),
+        leading: IconButton(
+          key: const ValueKey<String>('provider-panel-back-button'),
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+      ),
       body: Row(
         children: [
           SizedBox(
@@ -366,7 +408,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
             ),
             const SizedBox(width: 12),
             FilledButton.icon(
-              onPressed: () => manager.markAuthenticated(selected!),
+              onPressed: () => _markAuthenticated(selected!),
               icon: const Icon(Icons.verified_user_outlined),
               label: const Text('I am signed in'),
             ),

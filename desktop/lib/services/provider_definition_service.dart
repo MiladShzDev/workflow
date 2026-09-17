@@ -69,11 +69,13 @@ class ProviderDefinitionService {
     String? displayName,
     String? endpoint,
     bool? enabled,
+    Map<String, dynamic>? configuration,
   }) async {
     final body = <String, dynamic>{};
     if (displayName != null) body['display_name'] = displayName;
     if (endpoint != null) body['endpoint'] = endpoint;
     if (enabled != null) body['enabled'] = enabled;
+    if (configuration != null) body['configuration'] = configuration;
     final response = await _client.patch(
       Uri.parse('$baseUrl/api/v1/provider-definitions/$id'),
       headers: {'Content-Type': 'application/json'},
