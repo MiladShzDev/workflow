@@ -36,6 +36,13 @@ class SemanticAnalyzer:
                 explanation=text,
             )
 
+        if self._is_structured_json_object(text):
+            return ProviderIntent(
+                intent="explanation_only",
+                requires_execution=False,
+                explanation=text,
+            )
+
         operations = self._extract_file_operations(
             text
         )
@@ -89,6 +96,24 @@ class SemanticAnalyzer:
                     return value.strip()
 
         return ""
+
+    def _is_structured_json_object(
+            self,
+            text: str,
+    ) -> bool:
+        payload = text.strip()
+
+        if payload.startswith("```") and payload.endswith("```"):
+            lines = payload.splitlines()
+            if len(lines) >= 3:
+                payload = "\n".join(lines[1:-1]).strip()
+
+        try:
+            parsed = json.loads(payload)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return False
+
+        return isinstance(parsed, dict)
 
     def _extract_computer_use_operation(
             self,
