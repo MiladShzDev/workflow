@@ -33,6 +33,8 @@ class ActionProtocol:
         "process": "process",
         "git": "git",
         "ide": "ide",
+        "computer": "computer_use",
+        "computer_use": "computer_use",
     }
 
     _ALLOWED_PARAMETERS = {
@@ -48,6 +50,13 @@ class ActionProtocol:
         "process": frozenset({"executable", "arguments", "cwd", "timeout"}),
         "git": frozenset({"operation"}),
         "ide": frozenset({"ide", "project_path", "timeout"}),
+        "computer_use": frozenset({
+            "action",
+            "parameters",
+            "timeout_seconds",
+            "destructive",
+            "confirmation_required",
+        }),
     }
 
     @classmethod
@@ -80,9 +89,6 @@ class ActionProtocol:
         if not isinstance(values, list):
             return []
 
-        # Normalize and deduplicate in one pass.  The previous two-pass
-        # implementation first allocated every normalized action and then
-        # traversed that list again for deduplication.
         result = []
         seen = set()
 
