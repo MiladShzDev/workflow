@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from agent.actions.command import CommandAction
+from agent.actions.computer_use import ComputerUseActionExecutor
 from agent.actions.create_directory import CreateDirectoryAction
 from agent.actions.create_file import CreateFileAction
 from agent.actions.delete_file import DeleteFileAction
@@ -15,6 +16,9 @@ from agent.actions.registry import ActionRegistry
 from agent.actions.search_files import SearchFilesAction
 from agent.actions.write_file import WriteFileAction
 from agent.command_executor import CommandExecutor
+from agent.computer_use.engine import ComputerUseEngine
+from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.context.context_event_listener import ContextEventListener
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
@@ -102,6 +106,24 @@ class AgentContainer:
             self.provider_credential_resolver,
         )
 
+        self.computer_use_engine = ComputerUseEngine(
+            MacOSComputerAdapter(),
+            ComputerUsePolicy(
+                allowed_actions=frozenset({
+                    ComputerUseAction.LAUNCH_APPLICATION,
+                    ComputerUseAction.FOCUS_APPLICATION,
+                    ComputerUseAction.CLOSE_APPLICATION,
+                    ComputerUseAction.READ_SCREEN,
+                    ComputerUseAction.CLICK,
+                    ComputerUseAction.TYPE_TEXT,
+                    ComputerUseAction.PRESS_KEY,
+                }),
+                allow_destructive=False,
+                require_confirmation_for_destructive=True,
+                max_timeout_seconds=120,
+            ),
+        )
+
         self.action_registry = ActionRegistry()
         self.action_registry.register(CreateFileAction(self.filesystem))
         self.action_registry.register(WriteFileAction(self.filesystem))
@@ -115,6 +137,7 @@ class AgentContainer:
         self.action_registry.register(ProcessAction(self.process_manager, self.workspace_manager))
         self.action_registry.register(IdeAction(self.process_manager, self.workspace_manager))
         self.action_registry.register(GitAction(self.git_sandbox))
+        self.action_registry.register(ComputerUseActionExecutor(self.computer_use_engine))
 
         self.action_executor = ActionExecutor(
             self.action_registry,
