@@ -33,9 +33,9 @@ Complete the product-level execution surface without weakening the canonical sec
 ### PR #42 — Guarded macOS Input Automation
 
 Current synced head:
-- `a440c17b9fb25bde294d6423455ac1128501dcd7`
+- `4dda3eee8f1803f47c46a115174bfc2d8f9f5902`
 
-The branch was synchronized with current `main` before the latest CI evidence check and is now mergeable.
+The branch was synchronized with current `main` and is now `behind_by=0`, `ahead_by=1`, and mergeable. The synchronization preserved exactly the intended three changed files.
 
 Adds:
 - bounded `CLICK`
@@ -52,13 +52,11 @@ Local validation already performed:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-Latest CI blocker evidence on the synchronized head:
-- Backend run `35213078810`, original job `105175005333`: `steps=null`, `logs_url=null`.
-- Backend rerun on the same run ID: job `105180034396`, `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Desktop run `35213078814`, original job `105175005174`: `steps=null`, `logs_url=null`.
-- Desktop rerun on the same run ID: job `105180081777`, `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Both reruns again terminate before the first executable workflow step, so there is still no step-level application failure evidence.
-- Issue #43 tracks this CI infrastructure/evidence blocker.
+Latest CI evidence on the synchronized head:
+- Desktop run `35215528962`; rerun job `105183177326` was queued at the latest check.
+- Backend run `35215528971`; rerun job `105183201702` failed again with `steps=[]` and no exposed step logs.
+- The Backend rerun therefore still terminates before the first executable workflow step; no application-level failure evidence is available.
+- Issue #43 tracks this repository-level CI infrastructure/evidence blocker.
 
 No application-source change should be made speculatively in response to these pre-step/no-log failures.
 
