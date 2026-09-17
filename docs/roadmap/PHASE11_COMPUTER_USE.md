@@ -17,15 +17,21 @@ Phase 11 adds a guarded Computer Use boundary for controlled desktop interaction
   - close application
 - macOS screen observation through bounded `screencapture` capture and Base64 PNG output.
 - Screen Recording permissions are respected; no permission bypass is implemented.
+- macOS input automation implementation for:
+  - `CLICK`
+  - `TYPE_TEXT`
+  - `PRESS_KEY`
+- Product E2E workflow contract covering bounded project creation and execution flow.
 
 Relevant merged commits:
 - `c201d296cfca4dbdc7fef18a49e5b7ae39627585` — cross-platform Computer Use execution boundary.
 - `b9009f6103af8ea64450f181879a87fbbb47362a` — trusted macOS application adapter.
 - `8e348645bc7906b209210ad76d08d185d8244882` — guarded macOS screen observation.
+- `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd` — Product E2E workflow contract merge.
 
-## Pending implementation / validation
+## Pending validation
 
-PR #42 (`b3f235f9ca549055dcbb6284e2008e2d3770943d`) adds guarded macOS input automation for:
+PR #42 (`a440c17b9fb25bde294d6423455ac1128501dcd7`) adds guarded macOS input automation for:
 
 - `CLICK`
 - `TYPE_TEXT`
@@ -33,15 +39,13 @@ PR #42 (`b3f235f9ca549055dcbb6284e2008e2d3770943d`) adds guarded macOS input aut
 
 The implementation uses bounded parameters and `osascript` argument-vector execution with `shell=False` semantics. It deliberately excludes arbitrary shell execution, unrestricted shortcuts, OCR, and permission escalation.
 
-PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs repeatedly fail before their first executable step with no exposed logs. This is tracked separately in Issue #43 and is not treated as an application-code failure.
+PR #42 remains open because the repository's Backend and Desktop GitHub Actions jobs repeatedly fail before their first executable step with no exposed logs. The latest rerun evidence is still pre-step/no-log failure for both jobs. This is tracked separately in Issue #43 and is not treated as an application-code failure.
 
-PR #46 (`29ac3c5e1d5e065791c2693f14cbba2309692ee4`) adds Product E2E contract coverage for the bounded project workflow. It uses the existing Action boundary to exercise:
+PR #46 (`29ac3c5e1d5e065791c2693f14cbba2309692ee4`) has been merged. It adds Product E2E contract coverage for the bounded project workflow:
 
 `create_directory → create_file → ide → process`
 
-The contract verifies workspace containment, allowlisted Android Studio launch, allowlisted Flutter execution, action ordering, and both stop-on-failure and stop-on-cancellation behavior. Local validation on the current head passed all 3 tests. It does not claim a real IDE/process E2E run; external process calls are recorded deterministically so the contract can execute without requiring a local IDE installation.
-
-GitHub Actions for PR #46's current head still reproduce the repository's pre-step/no-log CI blocker; no CI pass is claimed.
+The contract verifies workspace containment, allowlisted Android Studio launch, allowlisted Flutter execution, action ordering, and both stop-on-failure and stop-on-cancellation behavior. Local validation on commit `29ac3c5e1d5e065791c2693f14cbba2309692ee4` passed all 3 tests. It does not claim a real IDE/process E2E run; external process calls are recorded deterministically so the contract can execute without requiring a local IDE installation.
 
 ## Security boundary
 
@@ -82,7 +86,8 @@ PR #42 local validation:
 
 PR #46 local validation:
 - `python -m unittest tests.test_product_e2e_workflow_contract` — **3/3 passed** on commit `29ac3c5e1d5e065791c2693f14cbba2309692ee4`.
-- GitHub Actions for the same head remain pre-step/no-log failures; no CI test pass is claimed.
+- The PR was merged as `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd`.
+- GitHub Actions for the PR head reproduced the repository's pre-step/no-log CI blocker; no CI test pass is claimed.
 
 ## Out of scope for this slice
 
@@ -95,4 +100,6 @@ PR #46 local validation:
 
 ## Next concrete requirement
 
-Complete PR #46 integration after its successful local contract validation, then execute a bounded real Product E2E workflow using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. Keep external OS interaction behind trusted adapters and do not introduce arbitrary shell execution.
+Execute a bounded real Product E2E workflow on the controlled macOS environment using the existing Workspace, allowlisted IDE, ProcessManager, observation, and cancellation/failure contracts. The validation must use a temporary workspace, capture concrete process/observation results, verify cancellation and stop-on-failure behavior, and preserve the existing trusted-adapter/no-arbitrary-shell boundary.
+
+Separately, obtain executable CI evidence for PR #42 or document the repository-level GitHub Actions infrastructure blocker with sufficient evidence. Do not infer source failure from pre-step/no-log workflow failures.
