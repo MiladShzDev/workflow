@@ -2,7 +2,7 @@
 
 ## Phase 11 — Product E2E Completion and Controlled Computer Use
 
-**Status:** Phase 11 is active. The repository has already merged the Dynamic Provider Desktop lifecycle, runtime provider authentication lifecycle, Secret Store/native credential boundaries, and the cross-platform Computer Use execution boundary. macOS application lifecycle and screen observation are also merged. Guarded macOS input automation is implemented in PR #42 but is still awaiting executable CI evidence.
+**Status:** Phase 11 is active. The repository has merged the Dynamic Provider Desktop lifecycle, runtime provider authentication lifecycle, Secret Store/native credential boundaries, the cross-platform Computer Use execution boundary, macOS application lifecycle, screen observation, and the execution success propagation fix from PR #49. Guarded macOS input automation is implemented in PR #42 but remains open pending executable CI evidence.
 
 ### Phase 11 Objective
 
@@ -18,24 +18,26 @@ Complete the product-level execution surface without weakening the canonical sec
 - Cross-platform Computer Use request/policy/adapter/engine contracts.
 - macOS application launch/focus/close adapter.
 - macOS screen observation with bounded capture and fail-closed permission behavior.
+- macOS guarded input automation implementation for `CLICK`, `TYPE_TEXT`, and `PRESS_KEY` in PR #42.
 - Workspace Explorer manual file/directory create, edit/save, rename/move, delete and refresh through the existing WorkspaceService boundary.
 - Task History metadata operations: rename, annotation, archive/unarchive and remove-from-history without deleting execution evidence.
 - Bounded process execution for allowlisted `flutter` and `dart` commands with workspace containment, concurrency limits, timeout handling and process-group cancellation.
 - Allowlisted macOS Android Studio project launch through the existing process boundary.
-- Product E2E contract coverage for `create_directory → create_file → ide → process` using the real ActionExecutor/ActionValidator/Orchestrator stack; PR #46 has successful local validation and is merged.
+- Product E2E contract coverage for `create_directory → create_file → ide → process`; PR #46 is merged.
+- ExecutionEngine/request-boundary success propagation; PR #49 is merged.
+- Controlled local macOS real Product E2E for project creation, file creation and real `flutter --version` through `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`.
 
 ### Main Computer Use Commits
 
 - `c201d296cfca4dbdc7fef18a49e5b7ae39627585` — cross-platform Computer Use execution boundary.
 - `b9009f6103af8ea64450f181879a87fbbb47362a` — trusted macOS application adapter.
 - `8e348645bc7906b209210ad76d08d185d8244882` — guarded macOS screen observation.
+- `4acf9d2ea78bf81543214172f07ec6e64a271678` — request-boundary execution success propagation.
 
 ### PR #42 — Guarded macOS Input Automation
 
-Current synced head:
-- `55b1bdd9dc92a001be33f63d43dc8e2c980898a2`
-
-The branch was synchronized with current `main` and is now `behind_by=0`, `ahead_by=1`, and mergeable. The synchronization preserved exactly the intended three changed files.
+Current head:
+- `c7dcb975e6419933f7bc91dadde7ad3c6e417169`
 
 Adds:
 - bounded `CLICK`
@@ -52,19 +54,13 @@ Local validation already performed:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-Latest CI evidence on head `55b1bdd9dc92a001be33f63d43dc8e2c980898a2`:
-- Backend run `35215972571`, job `105184424190`: `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Desktop run `35215972626`, job `105184424803`: `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Both terminate before the first executable workflow step; no application-level failure evidence is available.
-- Issue #43 tracks this repository-level GitHub Actions infrastructure/evidence blocker.
-
-No application-source change should be made speculatively in response to these pre-step/no-log failures.
+PR #42 remains open because executable CI evidence is unavailable: the repository's Backend/Desktop workflow jobs have repeatedly terminated before executable steps with `steps=null` and no job logs. Issue #43 tracks this repository-level infrastructure/evidence blocker. No application-source failure is inferred from those runs.
 
 ### PR #46 — Product E2E Project Workflow Contract
 
 Merged into `main` as commit `1414a5c5d0b8985d2d1c7dd3c7d5a479a09bdbbd`.
 
-The contract test exercises project creation through the existing Action boundary rather than creating the project directory directly. The covered sequence is:
+The contract test exercises project creation through the existing Action boundary. The covered sequence is:
 
 `create_directory → create_file → ide → process`
 
@@ -79,7 +75,36 @@ The test also verifies:
 Local executable validation:
 - `python -m unittest tests.test_product_e2e_workflow_contract` → **3/3 passed**.
 
-GitHub Actions for the PR #46 head terminated before the first executable workflow step with no exposed step/log evidence. No CI test pass is claimed.
+### PR #49 — Execution Success Contract
+
+Merged as `4acf9d2ea78bf81543214172f07ec6e64a271678`.
+
+The bounded real Product E2E exposed a request-boundary mismatch: `ExecutionEngine` returned `status=completed` without top-level `success`, while `RequestStateManager` requires the boolean success field for completed responses. PR #49 makes the top-level success contract explicit across execution result paths.
+
+Focused local validation on the PR branch:
+- `tests.test_execution_engine_action_results_contract`
+- `tests.test_request_worker`
+- `tests.test_execution_engine_process_lifecycle`
+- `tests.test_product_e2e_workflow_contract`
+- **28/28 tests passed**.
+
+### Real Product E2E Evidence
+
+A controlled local macOS run exercised:
+
+`RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
+
+Observed:
+- request status `completed`
+- result status `completed`
+- top-level `success=True`
+- project directory created
+- README created
+- real `flutter --version` returned `return_code=0`
+- `cancelled=False`
+- `timed_out=False`
+
+This proves the real create/write/process path and request-boundary success propagation. It does not yet prove a real Android Studio launch or separate real cancellation/failure executions.
 
 ### Product-Level E2E Requirements
 
@@ -114,6 +139,6 @@ Phase 10 implementation is complete, but its release/closure gate remains separa
 ### Current Next Action
 
 1. Keep PR #42's executable-CI blocker separate from application work; do not infer CI success or source failures from pre-step/no-log runs.
-2. Execute the bounded real Product E2E workflow on a controlled local macOS environment: create/write project → launch allowlisted IDE → run allowlisted process → observe result → cancel/fail safely.
-3. Capture the real local evidence for observation and cancellation/failure through the existing RequestWorker → ExecutionEngine → Orchestrator → ProcessManager path.
-4. Record each successful validation slice in `docs/history/VALIDATION_LOG.md` before declaring the slice complete.
+2. Complete two controlled real Product E2E slices on macOS: one real failure and one real cancellation through `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`.
+3. If Android Studio is available in the controlled environment, capture a real allowlisted IDE launch result separately; the deterministic contract test is not a substitute for that evidence.
+4. Record successful validation slices in `docs/history/VALIDATION_LOG.md` once a safe append/update path is available.
