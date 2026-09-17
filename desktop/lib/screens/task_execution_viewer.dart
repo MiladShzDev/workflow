@@ -193,11 +193,37 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
         requestId is String &&
         requestId.trim().isNotEmpty;
 
+    final actionWidgets = actions is List && actions.isNotEmpty
+        ? [
+            for (final action in actions)
+              Card(
+                color: const Color(0xff18181B),
+                child: ListTile(
+                  leading: const Icon(Icons.play_circle_outline),
+                  title: Text(
+                    action.toString(),
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+              ),
+          ]
+        : <Widget>[
+            const SizedBox(
+              height: 80,
+              child: Center(
+                child: Text(
+                  'No actions',
+                  style: TextStyle(color: Colors.white54),
+                ),
+              ),
+            ),
+          ];
+
     return Container(
       padding: const EdgeInsets.all(18),
       color: const Color(0xff121214),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ListView(
+        padding: EdgeInsets.zero,
         children: [
           Row(
             children: [
@@ -310,30 +336,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
             ],
           ),
           const SizedBox(height: 10),
-          Expanded(
-            child: actions is List && actions.isNotEmpty
-                ? ListView.builder(
-                    itemCount: actions.length,
-                    itemBuilder: (context, index) {
-                      return Card(
-                        color: const Color(0xff18181B),
-                        child: ListTile(
-                          leading: const Icon(Icons.play_circle_outline),
-                          title: Text(
-                            actions[index].toString(),
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
-                      );
-                    },
-                  )
-                : const Center(
-                    child: Text(
-                      'No actions',
-                      style: TextStyle(color: Colors.white54),
-                    ),
-                  ),
-          ),
+          ...actionWidgets,
         ],
       ),
     );
