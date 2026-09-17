@@ -206,6 +206,78 @@ class ProductE2EWorkflowContractTests(unittest.TestCase):
                 ["flutter"],
             )
 
+    def test_process_cancellation_stops_remaining_actions(self):
+        class CancelledProcessManager(RecordingProcessManager):
+            def run(self, executable, arguments, cwd, timeout):
+                self.calls.append(
+                    {
+                        "executable": executable,
+                        "arguments": list(arguments),
+                        "cwd": cwd,
+                        "timeout": timeout,
+                    }
+                )
+                return type(
+                    "CancelledResult",
+                    (),
+                    {
+                        "success": False,
+                        "message": "Process cancelled",
+                        "stdout": "",
+                        "stderr": "",
+                        "return_code": None,
+                        "timed_out": False,
+                        "cancelled": True,
+                    },
+                )()
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            project = workspace / "demo"
+            project.mkdir()
+            workspace_manager = WorkspaceManager()
+            workspace_manager.set_workspace(str(workspace))
+            filesystem = FileSystemManager(workspace_manager)
+            process_manager = CancelledProcessManager()
+            registry = ActionRegistry()
+            registry.register(CreateFileAction(filesystem))
+            registry.register(ProcessAction(process_manager, workspace_manager))
+            executor = ActionExecutor(registry, workspace_manager=workspace_manager)
+            orchestrator = Orchestrator(executor, process_manager=process_manager)
+
+            actions = [
+                ActionRequest(
+                    "process",
+                    {
+                        "executable": "flutter",
+                        "arguments": ["test"],
+                        "cwd": "demo",
+                        "timeout": 30,
+                    },
+                ),
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": "demo/should-not-be-created-after-cancel.txt",
+                        "content": "unexpected",
+                    },
+                ),
+            ]
+
+            results = orchestrator.execute(actions, request_id="product-e2e-cancel")
+
+            self.assertEqual(len(results), 1)
+            self.assertFalse(results[0].result.success)
+            self.assertTrue(results[0].result.data["cancelled"])
+            self.assertIsNone(results[0].result.data["return_code"])
+            self.assertFalse(
+                (project / "should-not-be-created-after-cancel.txt").exists()
+            )
+            self.assertEqual(
+                [call["executable"] for call in process_manager.calls],
+                ["flutter"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
