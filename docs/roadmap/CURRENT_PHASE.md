@@ -33,7 +33,7 @@ Complete the product-level execution surface without weakening the canonical sec
 ### PR #42 — Guarded macOS Input Automation
 
 Current synced head:
-- `fdd29b40d860e6e9ac78cad07e9745a415794d75`
+- `55b1bdd9dc92a001be33f63d43dc8e2c980898a2`
 
 The branch was synchronized with current `main` and is now `behind_by=0`, `ahead_by=1`, and mergeable. The synchronization preserved exactly the intended three changed files.
 
@@ -52,9 +52,9 @@ Local validation already performed:
 - `python -m compileall agent`: passed
 - `git diff --check`: passed
 
-Latest CI evidence on head `fdd29b40d860e6e9ac78cad07e9745a415794d75`:
-- Backend run `35215771859`, job `105183773568`: `conclusion=failure`, `steps=null`, `logs_url=null`.
-- Desktop run `35215771792`, job `105183772968`: `conclusion=failure`, `steps=null`, `logs_url=null`.
+Latest CI evidence on head `55b1bdd9dc92a001be33f63d43dc8e2c980898a2`:
+- Backend run `35215972571`, job `105184424190`: `conclusion=failure`, `steps=null`, `logs_url=null`.
+- Desktop run `35215972626`, job `105184424803`: `conclusion=failure`, `steps=null`, `logs_url=null`.
 - Both terminate before the first executable workflow step; no application-level failure evidence is available.
 - Issue #43 tracks this repository-level GitHub Actions infrastructure/evidence blocker.
 
