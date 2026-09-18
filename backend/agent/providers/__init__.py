@@ -1,5 +1,5 @@
 from .capabilities import get_capabilities, has_capability, providers_for_capability
-from .intelligence import CapabilityEvidence, CapabilityProfile, CapabilityProfileBuilder, EvidenceSource
+from .intelligence import CapabilityEvidence, CapabilityProfile, CapabilityProfileBuilder, EvidenceSource, ProviderCapabilityRegistry
 from .health import ProviderFailureKind, ProviderHealth, ProviderHealthState, ProviderHealthTracker
 from .quota import ProviderQuota, ProviderQuotaTracker
 
@@ -8,6 +8,7 @@ __all__ = [
     "CapabilityProfile",
     "CapabilityProfileBuilder",
     "EvidenceSource",
+    "ProviderCapabilityRegistry",
     "ProviderFailureKind",
     "ProviderHealth",
     "ProviderHealthState",
