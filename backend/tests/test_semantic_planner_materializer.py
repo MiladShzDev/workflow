@@ -11,7 +11,11 @@ from agent.domain.semantic_planner_materializer import SemanticPlannerMaterializ
 
 class SemanticPlannerMaterializerTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.project = Project(\n            id="project-1",\n            name="Test Project",\n            workspace_id="workspace-1",\n        )
+        self.project = Project(
+            id="project-1",
+            name="Test Project",
+            workspace_id="workspace-1",
+        )
         self.mission = Mission(
             id="mission-1",
             project_id=self.project.id,
