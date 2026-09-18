@@ -1,6 +1,4 @@
-"""Pure autonomous mission domain contracts for Phase 12.
-No Workspace, Provider, or execution side effects are permitted here.
-"""
+"""Pure autonomous mission domain contracts for Phase 12/13. No Workspace, Provider, or execution side effects are permitted here."""
 
 from agent.domain.intake import (
     IntakeKind,
@@ -9,6 +7,8 @@ from agent.domain.intake import (
     ProjectBootstrapPlan,
     ProjectBootstrapRequest,
 )
+from agent.domain.planner import ProjectPlan, ProjectPlanRequest, ReplanPolicy
+from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 
 __all__ = [
     "IntakeKind",
@@ -16,10 +16,9 @@ __all__ = [
     "MissionIntakeRequest",
     "ProjectBootstrapPlan",
     "ProjectBootstrapRequest",
+    "ProjectPlan",
+    "ProjectPlanRequest",
+    "ReplanPolicy",
+    "PlannedTaskSpec",
+    "ProjectPlanBuilder",
 ]
-
-from agent.domain.planner import (
-    ProjectPlan,
-    ProjectPlanRequest,
-    ReplanPolicy,
-)
