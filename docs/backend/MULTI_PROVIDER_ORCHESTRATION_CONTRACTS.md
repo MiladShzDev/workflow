@@ -97,6 +97,45 @@ Terminal states cannot transition again.
 
 A session cannot become ACTIVE unless the selected provider remains eligible under the current routing/health/quota boundary.
 
+
+
+### 2.1 Session manager command surface
+
+The first implementation slice SHALL expose a typed, synchronous domain surface with these operations:
+
+```
+create_session(request_id, task_id, provider_id, attempt_index) -> ProviderSession
+start_session(session_id) -> ProviderSession
+mark_active(session_id) -> ProviderSession
+complete_session(session_id, provider_result) -> ProviderAttemptEvidence
+fail_session(session_id, reason) -> ProviderAttemptEvidence
+cancel_session(session_id, reason) -> ProviderAttemptEvidence
+get_session(session_id) -> ProviderSession
+```
+
+`create_session` is the only operation that creates a session identity. Lifecycle commands SHALL validate the current state and reject invalid transitions. Terminal operations SHALL be idempotent only when the requested terminal state and identity are identical; conflicting terminal updates are rejected.
+
+The manager SHALL maintain an in-memory identity index for the active orchestration scope. A duplicate `(request_id, task_id, provider_id, attempt_index)` MUST NOT create a second session.
+
+The manager SHALL NOT call `ProviderBridge`, `ExecutionEngine`, `Workspace`, `ProcessManager`, or credential stores in this domain-only slice. Runtime composition is a later adapter concern.
+
+### 2.2 Session identity and attempt bounds
+
+`attempt_index` is zero-based and MUST satisfy `0 <= attempt_index < policy.max_provider_attempts`. `provider_id` MUST be the canonical `ProviderDefinition.id` and MUST NOT be derived from display names.
+
+The manager SHALL reject empty or malformed request/task/provider identifiers, negative or out-of-budget attempt indexes, duplicate session identity, and any mutation whose supplied request/task/provider identity differs from the stored identity.
+
+### 2.3 Explicit transition table
+
+| Current | Command | Next |
+|---|---|---|
+| `CREATED` | `start_session` | `STARTING` |
+| `STARTING` | `mark_active` | `ACTIVE` |
+| `ACTIVE` | `complete_session` | `COMPLETED` |
+| `ACTIVE` | `fail_session` | `FAILED` |
+| `ACTIVE` | `cancel_session` | `CANCELLED` |
+
+No other transition is valid. In particular, `CREATED -> ACTIVE` is invalid; `STARTING -> terminal` is invalid; terminal -> any state is invalid; cancellation does not transition through `FAILED`; and failover cannot begin until the prior session is terminal.
 ### 3. Orchestration policy
 
 The policy must explicitly bound:
@@ -136,6 +175,27 @@ Failover is allowed only when:
 
 Failover is not an autonomous retry loop. The attempt/failover budgets are authoritative.
 
+
+
+### 5.1 Deterministic failover procedure
+
+Failover SHALL be a bounded orchestration decision, not an internal retry loop.
+
+For a failed terminal attempt:
+
+1. Record the failed `provider_id` and `attempt_index`.
+2. Increment consumed attempt/failover budget exactly once.
+3. Construct fresh routing requirements from the same immutable TaskGraph task and request context.
+4. Invoke `TaskRouter.route(...)` again through its typed interface.
+5. The routing invocation MUST receive an exclusion set containing every provider already attempted for the task execution scope.
+6. Accept only a typed decision whose selected provider is eligible and is not in the exclusion set.
+7. If no eligible candidate remains, return the typed blocked/failed outcome; do not synthesize a provider.
+8. Create the next session with `attempt_index + 1`.
+9. A failed provider may only be reused if an explicit policy permits a fresh session; the default Phase 14.1 policy is no repeat of an already-attempted provider.
+
+The orchestration layer SHALL NOT select the next provider by iterating the registry, provider display name, capability strings, or health fields itself. Eligibility and candidate selection remain owned by `TaskRouter`.
+
+The router invocation and resulting candidate identity SHALL be recorded in `ProviderAttemptEvidence`.
 ### 6. Bounded fan-out / collaboration
 
 Fan-out is opt-in through policy and has a finite provider count.
@@ -190,6 +250,51 @@ Provider orchestration may coordinate provider runtime calls, but it must not:
 - execute arbitrary processes;
 - own verification or recovery policy.
 
+
+
+### 8.1 Typed result shapes
+
+The minimum typed fields are:
+
+```
+ProviderSession
+  session_id: str
+  request_id: str
+  task_id: str
+  provider_id: str
+  attempt_index: int
+  state: ProviderSessionState
+
+ProviderOrchestrationPolicy
+  max_provider_attempts: int
+  max_failover_transitions: int
+  max_fan_out_providers: int
+  allow_fan_out: bool
+  timeout_seconds: finite positive number
+  allow_repeat_provider: bool
+
+ProviderAttemptEvidence
+  session_id: str
+  request_id: str
+  task_id: str
+  provider_id: str
+  attempt_index: int
+  terminal_state: ProviderSessionState
+  terminal_reason: str
+  routing_evidence: typed routing evidence
+  budget_consumed: typed bounded counters
+
+ProviderOrchestrationResult
+  status: COMPLETED | BLOCKED | FAILED | CANCELLED
+  request_id: str
+  task_id: str
+  selected_provider_id: str | None
+  attempts: ordered immutable sequence[ProviderAttemptEvidence]
+  terminal_reason: str
+  budget_consumption: typed bounded counters
+```
+
+The exact Python representation MAY use frozen dataclasses/enums or an equivalent typed immutable representation, but mutable dictionaries MUST NOT be the canonical domain contract. `routing_evidence` MUST reference provider IDs and typed routing facts; it MUST NOT contain credentials, secret values, or provider-name-based selection rationale.
 ## Failure-closed requirements
 
 The implementation must reject:
