@@ -44,43 +44,28 @@ docs/
 
 ## Current State
 
-- Secure Workspace/FileSystem و Action execution pipeline: validated
-- Semantic/Action pipeline و Provider Web architecture: validated
-- Request persistence/lifecycle/worker: validated
-- cancellation/concurrency/timeout/metrics/history: validated
-- Provider response validation و command security: validated
-- Real Provider Web → Flutter → FastAPI → Agent Core → Local Agent → Workspace E2E: validated
-- Bounded Multi-Provider Execution: validated
-- Decision/Aggregation و integration در ExecutionEngine: validated
-- Phase 7 lifecycle + multi-provider regression: **25/25 OK**
-- Backend CI baseline: Run `34589824690` — **success**
-- Phase 8 malformed provider result resilience: Run `34590225994` — **success**
-- Phase 8 RequestWorker → ExecutionEngine failure lifecycle: Run `34590322670` — **success**
-- Phase 8 Execution Boundary / ActionExecutor failure injection: Run `34590739621` — **success**
-- Phase 8 Provider Action Validation E2E: Run `34591178061` — **success**
-- Phase 8 Request pending-task resource limit: Run `34591506827` — **success**
-- Phase 8 Task API queue-saturation hardening: Run `34592053483` — **success**
-- Phase 9 Slice 9.1 Task API contract: **6/6 Flutter tests passed**
-- Phase 9 Slice 9.2 Bridge input/contract boundary: **validated**
-- Phase 9 Slice 9.3 Bridge lifecycle hardening: **16/16 Flutter tests passed**
-- Phase 9 Slice 9.4 Cross-layer lifecycle hardening: **140 backend tests passed in CI; 16/16 Desktop tests passed**
-- Phase 10 Slice 10.1 Task History → Execution Detail integration: **2/2 focused tests passed; 17/17 Desktop tests passed**
-- Phase 10 Slice 10.2 First-Class Desktop Task History Navigation: **3/3 focused tests passed; 18/18 Desktop tests passed**
-- Phase 10 Navigation Integration Validation: **3/3 focused shell-history tests passed; 3/3 Task History tests passed; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 Detail Failure-Semantics Hardening: **5/5 Task History tests; 3/3 shell navigation tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 Task Execution Viewer Coverage: **3/3 dedicated tests; 28/28 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 Task History Viewer Contract Coverage: **12/12 focused tests; 35/35 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 WorkspaceService / Workspace Explorer contract hardening and consolidation: **2/2 Workspace Explorer tests; 3/3 WorkspaceService tests; 40/40 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 Task API `provider_names` boundary hardening: **11/11 focused backend tests; 142/142 full backend tests**
-- Phase 10 Desktop task-submission rejection hardening: **40/40 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 ProviderService contract/parsing hardening: **7/7 focused tests; 50/50 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 AIWebViewManager provider lifecycle hardening: **4/4 focused tests; 139/139 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 ProviderPanel / WorkspaceExplorer lifecycle hardening: **4/4 focused Workspace Explorer tests; 137/137 Desktop tests; `flutter analyze` passed; `git diff --check` passed**
-- Phase 10 ActionExecutor validation-failure boundary hardening: **22/22 focused backend tests; 303/303 full backend tests; `compileall` passed; `git diff --check` passed**
+Phase 11 foundation remains complete. **Phase 12 is the current implementation phase**, and Slices 12.1–12.4 are implemented, merged to main, and locally validated.
+
+Validated Phase 12 outcomes:
+- Mission / Project / Task / TaskGraph contracts
+- Dynamic Provider Intelligence + Health/Quota lifecycle
+- Task-level Dynamic Routing Contract
+- Bounded Mission / Task / Provider Memory Contracts
+
+Latest validation:
+- local main HEAD: 1cafcc1e52969f69f9dd354aacff7351108fa1b2
+- backend compileall: PASS
+- focused memory contracts: **8/8 PASS**
+- full backend: **487/487 PASS, 2 skipped**
+- git diff --check: PASS
+
+Memory remains a non-authoritative evidence/history boundary. It does not execute providers, retry tasks, mutate Workspace, inspect credentials, mutate Mission/TaskGraph lifecycle, or bypass ExecutionEngine.
 
 ## Current Phase
 
-**Phase 10 — Desktop Task History & Execution Detail Integration: Task History/Execution Detail integration, Desktop lifecycle/selection hardening, Provider/WebView lifecycle hardening, and Action execution failure-boundary hardening complete and validated. Continue evidence-backed repository inspection for the next concrete requirement; do not invent a Slice 10.3.**
+**Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence**
+
+Slices 12.1 through 12.4 are complete and validated. The next slice must be selected from the canonical Phase 12 roadmap and repository contracts after evidence-backed inspection.
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
