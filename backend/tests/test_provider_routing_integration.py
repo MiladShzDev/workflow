@@ -107,7 +107,10 @@ class ProviderRoutingIntegrationTests(unittest.TestCase):
             now=self.NOW,
         )
 
-        self.assertIsNone(result)
+        self.assertFalse(result.routing_decision.routable)
+        self.assertEqual(result.routing_decision.blocked_reason, "no_eligible_provider")
+        self.assertIsNone(result.session)
+        self.assertIsNone(result.session_manager)
 
     def test_excluded_provider_is_not_selected_for_failover_foundation(self):
         registry = ProviderRegistry()
