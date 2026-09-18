@@ -122,9 +122,6 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 3. Flutter/Android Studio autonomous workflow در Issue #71 به‌عنوان acceptance scenario فازهای بعدی باقی می‌ماند و تعریف Phase 12 نیست.
 
 
-1. Review remaining Phase 11 closure requirements against the repository architecture and determine whether any environment-dependent evidence is still required.
-2. Keep GitHub Actions informational; local executable evidence remains the project validation criterion.
-
 ## Canonical Phase 11 Documentation
 
 - `docs/roadmap/CURRENT_PHASE.md`
