@@ -29,7 +29,7 @@ docs/
 
 ## Phase 12 — Current Validated State
 
-Phase 12 implementation slices **12.1 through 12.4** are now merged to main and locally validated.
+Phase 12 implementation slices **12.1 through 12.5** are now merged to main and locally validated.
 
 ### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
 
@@ -54,6 +54,26 @@ Memory boundary:
 - deterministic query and eviction
 - bounded global and per-scope retention
 - no execution, retry/recovery, workspace mutation, credential inspection or ExecutionEngine bypass
+
+### Slice 12.5 — Mission Intake / Project Bootstrap Contracts
+
+Implementation:
+- backend/agent/domain/intake.py
+- backend/tests/test_mission_intake_contracts.py
+- docs/backend/MISSION_INTAKE_BOOTSTRAP_CONTRACTS.md
+
+Validated evidence on local main:
+- merge commit: 9d185bc2da263dd55ecce6ecb1953c1c31311354
+- compileall — PASS
+- focused mission intake contracts — 9/9 PASS
+- full backend — 496/496 PASS, 2 skipped
+- git diff --check — PASS
+
+Boundary:
+- bounded immutable intake/classification records
+- explicit Project bootstrap plan
+- workspace creation is only a plan signal and defaults to false
+- no NLP implementation, persistence, workspace mutation, planning, routing, provider execution, retry/recovery, replan, credential inspection, or Action-pipeline bypass
 
 The next Phase 12 slice must be selected from canonical roadmap/repository evidence rather than assumption.
 
