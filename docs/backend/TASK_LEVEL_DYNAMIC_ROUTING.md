@@ -1,0 +1,77 @@
+# Phase 12 Slice 12.3 — Task-Level Dynamic Routing Contract
+
+## Scope
+
+این slice contract مستقل routing در سطح Task را تعریف می‌کند:
+
+- TaskRoutingRequirements
+- RoutingPolicy
+- RoutingCandidate
+- RoutingDecision
+- TaskRouter
+
+Router از CapabilityProfile و eligibility فعلی Health/Quota استفاده می‌کند و یک decision deterministic و قابل مشاهده تولید می‌کند.
+
+## Candidate Eligibility
+
+Provider فقط در صورت عبور از تمام این مرزها candidate می‌شود:
+
+- Provider فعال باشد.
+- CapabilityProfile برای آن Provider موجود باشد.
+- Health در وضعیت routable باشد.
+- Quota exhausted نباشد.
+- modality موردنیاز را پشتیبانی کند.
+- context capacity حداقل موردنیاز را داشته باشد.
+- reliability حداقل موردنیاز را داشته باشد.
+- latency از سقف صریح Task عبور نکند.
+- حداقل یک capability موردنیاز match شود.
+
+RATE_LIMITED، COOLDOWN، AUTH_REQUIRED، UNAVAILABLE و DISABLED از routing حذف می‌شوند؛ recovery در این slice انجام نمی‌شود.
+
+## Deterministic Decision
+
+برای candidateهای eligible یک score مشترک و بدون provider-specific preference محاسبه می‌شود:
+
+- capability match: وزن پیش‌فرض 0.60
+- reliability: وزن پیش‌فرض 0.25
+- latency: وزن پیش‌فرض 0.15
+
+Complexity روی capability match اعمال می‌شود تا Taskهای پیچیده‌تر نسبت به capabilityهای ضعیف حساس‌تر باشند، بدون hard-code کردن vendor یا provider name.
+
+Tie با provider_id حل می‌شود. Candidateها و reasons در RoutingDecision باقی می‌مانند تا انتخاب قابل مشاهده و audit-friendly باشد.
+
+## Boundaries
+
+Router:
+
+- Provider را اجرا نمی‌کند.
+- retry یا cooldown ایجاد نمی‌کند.
+- health/quota state را mutate نمی‌کند.
+- credential، token یا cookie را inspect نمی‌کند.
+- Workspace را mutate نمی‌کند.
+- ExecutionEngine را تغییر نمی‌دهد.
+- provider switching در حین اجرای Task را پیاده نمی‌کند.
+
+اگر candidate مناسبی وجود نداشته باشد، decision با selected_provider_id=None و blocked_reason=no_eligible_provider برمی‌گردد؛ retry نامحدود انجام نمی‌شود.
+
+## Inputs / Outputs
+
+TaskRoutingRequirements
+        +
+ProviderDefinition[]
+        +
+CapabilityProfile[]
+        +
+ProviderHealthTracker
+        +
+ProviderQuotaTracker
+        ↓
+     TaskRouter
+        ↓
+RoutingDecision
+  ├── selected_provider_id
+  ├── ordered candidates
+  ├── candidate scores
+  └── observable reasons
+
+این contract برای Sliceهای بعدی Provider Session / Multi-Provider Orchestration خواهد بود.
