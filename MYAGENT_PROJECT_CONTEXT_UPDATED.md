@@ -29,7 +29,7 @@ docs/
 
 ## وضعیت فعلی
 
-**Phase 11 — Product E2E Completion and Controlled Computer Use** در مرحله نهایی closure review محصول است. Implementation و focused executable evidence تکمیل شده، یک **Real Product E2E success slice** روی Desktop واقعی macOS + Backend محلی با موفقیت اجرا شده، **فیزیکی بودن artifact خروجی و محتوای دقیق آن نیز verify شده** و **Real macOS Computer Use smoke validation** نیز با موفقیت کامل شده است.
+**Phase 11 — Product E2E Completion and Controlled Computer Use** به‌عنوان foundation محصول تکمیل شده و معماری پروژه اکنون وارد **Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence** شده است. Implementation و focused executable evidence تکمیل شده، یک **Real Product E2E success slice** روی Desktop واقعی macOS + Backend محلی با موفقیت اجرا شده، **فیزیکی بودن artifact خروجی و محتوای دقیق آن نیز verify شده** و **Real macOS Computer Use smoke validation** نیز با موفقیت کامل شده است.
 
 قابلیت‌های مهم Phase 11 که در `main` موجود و merge شده‌اند:
 
@@ -117,6 +117,11 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 
 ## Current Next Action
 
+1. اجرای Phase 12 Slice 12.1: تعریف contractهای Mission/Project/Task/TaskGraph و invariantهای TaskGraph.
+2. سپس پیاده‌سازی Dynamic Provider Intelligence و health/quota lifecycle طبق ADR-017 تا ADR-021.
+3. Flutter/Android Studio autonomous workflow در Issue #71 به‌عنوان acceptance scenario فازهای بعدی باقی می‌ماند و تعریف Phase 12 نیست.
+
+
 1. Review remaining Phase 11 closure requirements against the repository architecture and determine whether any environment-dependent evidence is still required.
 2. Keep GitHub Actions informational; local executable evidence remains the project validation criterion.
 
@@ -129,3 +134,15 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 - `docs/history/VALIDATION_LOG.md`
 - `docs/history/PHASE11_REAL_PRODUCT_E2E_2026-09-18.md`
 - `docs/history/PHASE11_MACOS_COMPUTER_USE_REAL_SMOKE_2026-09-18.md`
+
+
+## Autonomous Architecture Baseline
+
+معماری جدید در این batch در مستندات canonical ثبت شد:
+- `docs/02_SYSTEM_ARCHITECTURE.md` — Mission/Task orchestration و Dynamic Provider Intelligence.
+- `docs/03_ARCHITECTURE_DECISIONS.md` — ADR-017 تا ADR-021.
+- `docs/roadmap/CURRENT_PHASE.md` — Phase 12.
+- `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md` — roadmap رسمی Phase 12 تا 18.
+- `docs/01_PRODUCT_VISION.md` — autonomous software agent direction.
+
+Issue #72 مرجع اجرای Phase 12 است و Issue #71 صرفاً acceptance scenario برای autonomous Flutter/Android Studio workflow است.
