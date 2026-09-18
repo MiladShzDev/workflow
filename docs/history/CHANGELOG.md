@@ -1,3 +1,8 @@
+## Phase 13 — Slice 13.1 Planner / Project Plan Contracts
+- `1ee340ed238cd2985fb3f91fc0c94e99cb758693` — merge Slice 13.1 bounded planner/project-plan contracts
+- Local Backend validation on 2026-09-18 — compileall passed; focused planner contracts 7/7 passed; full backend 503/503 passed, 2 skipped; git diff --check passed
+- Contract documentation: docs/backend/PLANNER_PROJECT_PLAN_CONTRACTS.md
+
 ## Phase 12 — Slice 12.5 Mission Intake / Project Bootstrap Contracts
 - 9d185bc2da263dd55ecce6ecb1953c1c31311354 — merge Slice 12.5 mission intake and project bootstrap contracts
 - Local Backend validation on 2026-09-18 — compileall passed; focused mission intake contracts 9/9 passed; full backend 496/496 passed, 2 skipped; git diff --check passed
