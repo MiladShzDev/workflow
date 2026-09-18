@@ -62,6 +62,23 @@ class ProviderSessionManagerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             manager.fail_session(session.session_id, "late_failure")
 
+    def test_terminal_updates_are_idempotent_only_for_identical_identity(self):
+        manager = ProviderSessionManager()
+        session = manager.create_session("req-1", "task-1", "provider-a", 0)
+        manager.start_session(session.session_id)
+        manager.mark_active(session.session_id)
+
+        result = ProviderResult("req-1", "task-1", "provider-a", "result-1")
+        first = manager.complete_session(session.session_id, result)
+        second = manager.complete_session(session.session_id, result)
+        self.assertIs(first, second)
+
+        with self.assertRaises(ValueError):
+            manager.complete_session(
+                session.session_id,
+                ProviderResult("req-1", "task-1", "provider-a", "result-2"),
+            )
+
     def test_duplicate_identity_is_rejected(self):
         manager = ProviderSessionManager()
         first = manager.create_session("req-1", "task-1", "provider-a", 0)
