@@ -8,7 +8,6 @@ from typing import Mapping, Protocol, Sequence
 from agent.domain.models import Task
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
-from agent.providers.models import ProviderDefinition
 from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import (
@@ -386,14 +385,14 @@ def _session_id(
 
 
 @dataclass(frozen=True, slots=True)
-class ProviderRoutingSession:
-    """Typed bridge from a canonical routing decision to one bounded session."""
+class ProviderRoutingOutcome:
+    """Typed bounded outcome for routing and optional session creation."""
 
     request_id: str
     task_id: str
     routing_decision: RoutingDecision
-    session: ProviderSession
-    session_manager: ProviderSessionManager
+    session: ProviderSession | None = None
+    session_manager: ProviderSessionManager | None = None
 
 
 class ProviderRoutingCoordinator:
@@ -420,7 +419,7 @@ class ProviderRoutingCoordinator:
         routing_policy: RoutingPolicy | None = None,
         now=None,
         excluded_provider_ids: frozenset[str] = frozenset(),
-    ) -> ProviderRoutingSession | None:
+    ) -> ProviderRoutingOutcome:
         request_id = _required_identifier(request_id, "request_id")
         if not isinstance(task, Task):
             raise ValueError("task must be a Task")
@@ -438,7 +437,11 @@ class ProviderRoutingCoordinator:
             excluded_provider_ids=excluded_provider_ids,
         )
         if not decision.routable:
-            return None
+            return ProviderRoutingOutcome(
+                request_id=request_id,
+                task_id=task.id,
+                routing_decision=decision,
+            )
 
         selected_provider_id = decision.selected_provider_id
         if selected_provider_id is None:
@@ -464,7 +467,7 @@ class ProviderRoutingCoordinator:
             selected_provider_id,
             0,
         )
-        return ProviderRoutingSession(
+        return ProviderRoutingOutcome(
             request_id=request_id,
             task_id=task.id,
             routing_decision=decision,
