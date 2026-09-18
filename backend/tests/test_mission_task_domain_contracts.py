@@ -16,8 +16,8 @@ from agent.domain.task_graph import (
 def make_task(
     task_id: str,
     *,
-    mission_id: str = "mission-1",
-    project_id: str = "project-1",
+    mission_id: str = "m1",
+    project_id: str = "p1",
     depends_on: tuple[str, ...] = (),
 ) -> Task:
     return Task(
