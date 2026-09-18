@@ -29,7 +29,7 @@ docs/
 
 ## Phase 13 — Current Validated State
 
-Phase 12 implementation slices **12.1 through 12.5** are merged to main and locally validated. Phase 13 is the current implementation phase, with Slices 13.1 through 13.5 merged and locally validated.
+Phase 12 implementation slices **12.1 through 12.5** are merged to main and locally validated. Phase 13 is the current implementation phase, with Slices 13.1 through 13.7 merged and locally validated.
 
 ### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
 
@@ -99,6 +99,8 @@ The completed Phase 13 implementation chain is now:
 - 13.3 Mission Plan Specification Compiler
 - 13.4 Bounded Replan Validation
 - 13.5 Bounded Semantic Planner Proposal
+- 13.6 Semantic Planner Orchestration Boundary
+- 13.7 Semantic Planner Plan Materialization
 
 Final Phase 13.5 validation evidence:
 - PR #95 merge: `506509459f66ebda5425ac0ea19214590135915b`
@@ -108,6 +110,53 @@ Final Phase 13.5 validation evidence:
 - full backend: 535/535 PASS, 2 skipped
 - compileall: PASS
 - git diff --check: PASS
+
+
+
+### Slice 13.6 — Semantic Planner Orchestration Boundary
+
+Implementation:
+- backend/agent/domain/semantic_planner.py
+- backend/tests/test_semantic_planner.py
+- docs/backend/SEMANTIC_PLANNER_CONTRACTS.md
+
+Merge commit: `84c877926bf02df26a67e6e68dc96dd44f9e6fb4` (PR #100)
+
+Validated evidence:
+- focused semantic-planner/planner regression: 38/38 PASS
+- full backend: 541/541 PASS, 2 skipped
+- compileall: PASS
+- git diff --check: PASS
+
+Boundary:
+- validated ProjectPlanRequest enters a provider-independent SemanticPlanner protocol
+- planner output is an immutable, untrusted SemanticPlannerProposal
+- proposal is validated before conversion to MissionPlanSpecification
+- no provider/model, execution, scheduling, persistence, credential, or Workspace side effects
+
+### Slice 13.7 — Semantic Planner Plan Materialization
+
+Implementation:
+- backend/agent/domain/semantic_planner_materializer.py
+- backend/tests/test_semantic_planner_materializer.py
+- docs/backend/SEMANTIC_PLANNER_MATERIALIZATION_CONTRACTS.md
+
+Merge commit: `a5d47ba345e36977d4536c652c188f246dc2185f` (PR #102)
+
+Validated evidence:
+- focused materialization/planner regression: 47/47 PASS
+- full backend: 550/550 PASS, 2 skipped
+- compileall: PASS
+- git diff --check: PASS
+- validation log commit: `e5e4189b1f58d8aafe1e576a495e0388145aa95e`
+
+Boundary:
+- deterministic composition: SemanticPlannerProposalValidator → MissionPlanSpecificationCompiler → ProjectPlanBuilder
+- preserves Mission/Project identity, task order, acceptance criteria, explicit dependencies, architecture rules and replan policy
+- fail-closed on malformed input, identity/scope mismatch, budget violation and invalid TaskGraph dependencies/cycles
+- no provider/execution/scheduling/persistence/credential/Workspace side effects
+
+The Phase 13 planner chain now terminates at a materialized ProjectPlan/TaskGraph without introducing a natural-language planner, provider execution, scheduler, recovery loop, persistence side effects, or Workspace mutation.
 
 The next Phase 13 slice must be selected from canonical roadmap/repository/GitHub evidence rather than assumption. Implementation handoff: `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md`.
 
