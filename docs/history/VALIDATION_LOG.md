@@ -1,3 +1,36 @@
+## Phase 12 — Slice 12.2 Dynamic Provider Intelligence + Health/Quota Lifecycle — Final Validation
+
+Validation target:
+
+تکمیل contractهای bounded و deterministic برای Dynamic Provider Intelligence و lifecycleهای health/quota، بدون ورود به Task Router، execution retry، autonomous recovery یا credential inspection.
+
+Implementation commits:
+- `5ce6c59407dabe5120d5863fba904d05be8e57ee` — initial Slice 12.2 provider intelligence, health and quota contracts.
+- `81db8d8ea11fc213cc9bdd9a48ee98801e5c1e08` — restore existing `agent.providers` public exports while retaining Slice 12.2 exports.
+- `53a7f5192bb92a83494e2eb1ef099b74a5f0414e` — import `ProviderCapabilityRegistry` in the focused regression test.
+
+Validated behavior:
+- Capability evidence is provenance-aware, bounded, timezone-aware and secret-free.
+- Capability profiles are built deterministically from evidence rather than provider naming.
+- Provider capability evidence is bounded per provider and duplicate evidence IDs are rejected.
+- RATE_LIMITED / COOLDOWN providers remain outside routing until successful probe recovery.
+- Authentication recovery is explicit.
+- DISABLED and UNAVAILABLE providers are not routable.
+- Quota exhaustion excludes a provider until reset.
+- Existing provider package exports remain compatible with pre-Slice 12.2 tests.
+- No Task Router, autonomous retry/recovery, workspace mutation, credential inspection or provider execution changes were introduced.
+
+Backend validation performed locally:
+- `python -m compileall -q agent api core main.py` — **passed**
+- `python -m unittest tests.test_provider_intelligence_health_quota -v` — **17/17 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **471/471 tests passed**, **2 skipped**
+- `git diff --check` — **passed** (no output)
+
+CI policy:
+- GitHub Actions remains informational/non-blocking for this cycle because the observed workflow failures occur before execution steps; local executable validation is the acceptance evidence.
+
+Status: **PASS**
+
 # Validation Log
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
