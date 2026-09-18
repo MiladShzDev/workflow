@@ -28,14 +28,18 @@ Provider Session / Intelligence
  Existing ExecutionEngine
 ```
 
-Phase 13.1 through 13.5 are now implemented and merged:
+Phase 13.1 through 13.7 are now implemented, merged, and locally validated:
 
 - 13.1 — PR #84, merge `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
 - 13.2 — PR #85, merge `4a33ed106646ebb3f5867459731db21d21067364`
 - 13.3 — PR #88, merge `4a33ed106646ebb3f5867459731db21d21067364`
 - 13.4 — PR #91, merge `0af19438c0ffcf03fa80f13acbd4a9f0cfc55bc6`
 - 13.5 — PR #95, merge `506509459f66ebda5425ac0ea19214590135915b`
+- 13.6 — PR #100, merge `84c877926bf02df26a67e6e68dc96dd44f9e6fb4`
+- 13.7 — PR #102, merge `a5d47ba345e36977d4536c652c188f246dc2185f`
 - Phase 13.5 final validation: 10/10 focused, 39/39 planner regression, 535/535 full backend with 2 skipped, compileall PASS, diff-check PASS.
+- Phase 13.6 final validation: 38/38 focused/regression, 541/541 full backend with 2 skipped, compileall PASS, diff-check PASS.
+- Phase 13.7 final validation: 47/47 focused/regression, 550/550 full backend with 2 skipped, compileall PASS, diff-check PASS.
 
 ## Implemented Planner Boundary
 
@@ -119,9 +123,7 @@ Unless a later slice explicitly establishes the contract:
 
 ## Source-of-Truth Rule for the Next Slice
 
-**There is currently no repository issue that explicitly defines a numbered Phase 13.6 slice.**
-
-Therefore the next implementation session must **not invent a Slice 13.6 name or scope from assumption**.
+Slices 13.6 and 13.7 are now implemented and merged. The next implementation session must inspect the current repository, roadmap, architecture/ADR constraints, and GitHub issue/PR history before selecting the next bounded slice. Do not infer a new slice solely from roadmap aspirations or conversation memory.
 
 Before writing production code:
 
@@ -132,6 +134,28 @@ Before writing production code:
 5. Search GitHub issues/PR history for any newly added Phase 13/planner/replanning requirement.
 6. Define one bounded next slice only after that evidence review.
 7. If no explicit slice exists, document the proposed contract boundary and rationale before implementation; do not jump directly into NLP/provider/execution behavior.
+
+## Current Architectural Position After 13.7
+
+The Phase 13 planner path now has the following bounded composition:
+
+```text
+validated ProjectPlanRequest
+        ↓
+SemanticPlanner
+        ↓
+SemanticPlannerProposal (untrusted)
+        ↓
+SemanticPlannerProposalValidator
+        ↓
+MissionPlanSpecificationCompiler
+        ↓
+ProjectPlanBuilder
+        ↓
+ProjectPlan / TaskGraph
+```
+
+13.6 establishes the provider-independent planner orchestration boundary. 13.7 materializes validated proposals into the existing deterministic ProjectPlan/TaskGraph boundary. Neither slice introduces provider calls, scheduling, execution, persistence, credential handling, or Workspace mutation.
 
 ## Safe Likely Evolution — Not Yet an Approved Scope
 
@@ -206,7 +230,7 @@ Expected acceptance evidence:
 >
 > ابتدا `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md`، `docs/roadmap/CURRENT_PHASE.md`، roadmap رسمی، architecture و ADRها را بخوان.
 >
-> Slices 13.1 through 13.5 قبلاً کامل، merge و locally validated شده‌اند.
+> Slices 13.1 through 13.7 قبلاً کامل، merge و locally validated شده‌اند.
 >
 > قبل از هر کدنویسی، با evidence واقعی repository و GitHub issue/PR history مشخص کن که Slice بعدی دقیقاً چیست. چون در حال حاضر Slice 13.2 به‌صورت صریح در repository تعریف نشده، scope را حدس نزن.
 >
