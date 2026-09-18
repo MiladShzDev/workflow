@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from agent.providers.health import ProviderHealthTracker
+from agent.providers.health import ProviderFailureKind, ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.quota import ProviderQuotaTracker
@@ -92,12 +92,12 @@ class TaskRoutingContractTests(unittest.TestCase):
         }
         health.record_failure(
             "limited",
-            __import__("agent.providers.health", fromlist=["ProviderFailureKind"]).ProviderFailureKind.RATE_LIMIT,
+            ProviderFailureKind.RATE_LIMIT,
             now=self.NOW,
         )
         health.record_failure(
             "cooldown",
-            __import__("agent.providers.health", fromlist=["ProviderFailureKind"]).ProviderFailureKind.QUOTA,
+            ProviderFailureKind.QUOTA,
             now=self.NOW,
         )
         quota.update(
