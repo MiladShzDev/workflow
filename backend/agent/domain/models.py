@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Mapping
 
 
 class MissionStatus(str, Enum):
@@ -99,7 +98,6 @@ class Task:
     acceptance_criteria: tuple[str, ...]
     depends_on: tuple[str, ...] = field(default_factory=tuple)
     status: TaskStatus = TaskStatus.PENDING
-    metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         _required_text(self.id, "task.id")
@@ -126,8 +124,6 @@ class Task:
 
         if not isinstance(self.status, TaskStatus):
             raise ValueError("task.status must be a TaskStatus")
-        if not isinstance(self.metadata, Mapping):
-            raise ValueError("task.metadata must be a mapping")
 
     def with_status(self, status: TaskStatus) -> "Task":
         if not isinstance(status, TaskStatus):
@@ -141,5 +137,4 @@ class Task:
             acceptance_criteria=self.acceptance_criteria,
             depends_on=self.depends_on,
             status=status,
-            metadata=dict(self.metadata),
         )
