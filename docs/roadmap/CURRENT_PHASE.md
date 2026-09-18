@@ -2,22 +2,41 @@
 
 ## Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence
 
-**Status:** Phase 11 foundation is retained in main. Phase 12 is now the next implementation phase.
+**Status:** Phase 12 is active. Slices 12.1 through 12.4 are implemented, merged to main, and locally validated.
 
 ### Objective
 
 Build the first autonomous orchestration layer above the existing deterministic Request/ExecutionEngine boundary.
 
-### Initial Scope
+### Completed Implementation Slices
 
-- Mission / Project / Task / TaskGraph domain contracts.
-- Mission intake and classification.
-- Project bootstrap boundaries.
-- Dynamic Provider CapabilityProfile and CapabilityEvidence.
-- Provider health, quota and rate-limit lifecycle.
-- Task-level dynamic routing contract.
-- Initial Mission / Task / Provider memory boundaries.
-- Bounded lifecycle, observability and fail-closed behavior.
+1. **Slice 12.1 — Mission / Project / Task / TaskGraph contracts**
+   - immutable, bounded domain contracts and deterministic TaskGraph validation/order
+   - merged and validated
+
+2. **Slice 12.2 — Dynamic Provider Intelligence + Health/Quota lifecycle**
+   - evidence-based capability profiles
+   - bounded health/quota lifecycle
+   - merged and validated
+
+3. **Slice 12.3 — Task-level Dynamic Routing Contract**
+   - deterministic candidate eligibility and scoring
+   - all required capabilities are hard requirements
+   - merged and validated
+
+4. **Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts**
+   - immutable non-secret memory entries
+   - mission/task/provider scope isolation
+   - bounded deterministic query/eviction
+   - merged and finally validated on main
+
+### Slice 12.4 Validation Evidence
+
+- Final main commit: 1cafcc1e52969f69f9dd354aacff7351108fa1b2
+- compileall — PASS
+- focused memory contracts — 8/8 PASS
+- full backend — 487/487 PASS, 2 skipped
+- git diff --check — PASS
 
 ### Architecture Boundary
 
@@ -53,30 +72,9 @@ Provider Output
 - ExecutionEngine remains a deterministic execution boundary, not a Mission God Object.
 - Secrets never enter capability, health, quota or memory records.
 - No unbounded retry, fan-out or TaskGraph growth.
-
-### Phase 12 Work Packages
-
-1. Mission / Project / Task / TaskGraph models and invariants.
-2. ProviderCapabilityProfile / CapabilityEvidence.
-3. ProviderHealth / QuotaState lifecycle.
-4. TaskRouter candidate contract.
-5. Bounded memory interfaces.
-6. Focused contract and regression tests.
-7. Documentation sync only after executable evidence.
-
-### Dependencies
-
-- Phase 11 Product E2E and Computer Use foundations are available in main.
-- ADR-017 through ADR-021 define the architecture baseline.
-- Issue #72 tracks Phase 12 implementation.
-- Issue #71 is the later Flutter/Android Studio acceptance scenario, not the definition of Phase 12.
-
-### Completed Implementation Slices
-
-- **Slice 12.1 — Mission / Project / Task / TaskGraph contracts:** complete and locally validated.
-- **Slice 12.2 — Dynamic Provider Intelligence + Health/Quota lifecycle:** complete and locally validated with 471/471 backend tests passing and 2 skipped.
-- **Slice 12.3 — Task-level Dynamic Routing Contract:** complete and locally validated from main in PR #79.
+- Memory is evidence/history storage only; it does not own execution authority or lifecycle mutation.
 
 ### Next Implementation Slice
 
-After Slice 12.3 receives final local validation evidence, proceed to the next bounded Phase 12 work package: **bounded Mission / Task / Provider memory interfaces**, without introducing autonomous retry loops or bypassing the deterministic ExecutionEngine boundary.
+Proceed from the canonical Phase 12 roadmap and Issue #72 to the next bounded orchestration contract required after memory: inspect the repository and roadmap first, then implement only the next explicitly supported bounded slice. Do not introduce autonomous retry loops, unbounded scheduling, direct Workspace mutation, or an ExecutionEngine bypass.
+
