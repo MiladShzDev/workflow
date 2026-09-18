@@ -71,8 +71,13 @@ Provider Output
 - Issue #72 tracks Phase 12 implementation.
 - Issue #71 is the later Flutter/Android Studio acceptance scenario, not the definition of Phase 12.
 
+### Completed Implementation Slices
+
+- **Slice 12.1 — Mission / Project / Task / TaskGraph contracts:** complete and locally validated.
+- **Slice 12.2 — Dynamic Provider Intelligence + Health/Quota lifecycle:** complete and locally validated with 471/471 backend tests passing and 2 skipped.
+
 ### Next Implementation Slice
 
-**Phase 12 Slice 12.1 — Mission/Project/Task domain contracts and TaskGraph invariants.**
+**Phase 12 Slice 12.3 — Task-level Dynamic Routing Contract.**
 
-Do not introduce provider scoring or autonomous retry loops before these domain contracts are stable.
+The next slice defines bounded candidate generation and routing-decision contracts using capability evidence plus health/quota eligibility. It must not introduce autonomous retry loops or execution-boundary changes.

@@ -115,11 +115,55 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 
 `Failed to foreground app; open returned 1` still appears during `flutter run -d macos`. It is treated as a separate macOS foregrounding/runtime observation and has not been shown to block the successful task execution or the real Computer Use smoke test.
 
+## Phase 12 — Completed Slices
+
+### Slice 12.1 — Mission / Project / Task / TaskGraph
+
+Slice 12.1 با contractهای immutable و bounded برای Project، Mission، Task و TaskGraph تکمیل و validation شد.
+
+Validation evidence:
+- 16 focused tests passed.
+- Full backend regression at that milestone: 454 tests passed, 2 skipped.
+- docs/backend/MISSION_TASK_DOMAIN_CONTRACTS.md
+
+### Slice 12.2 — Dynamic Provider Intelligence + Health/Quota Lifecycle
+
+Slice 12.2 نیز تکمیل و validation شد.
+
+پیاده‌سازی:
+- CapabilityEvidence
+- CapabilityProfile
+- CapabilityProfileBuilder
+- ProviderCapabilityRegistry
+- ProviderHealth / ProviderHealthTracker
+- ProviderQuota / ProviderQuotaTracker
+
+Contract boundaries:
+- evidence و registry bounded هستند.
+- profile generation deterministic و evidence-based است.
+- secrets/tokens/cookies در این records ذخیره نمی‌شوند.
+- RATE_LIMITED / COOLDOWN تا probe موفق routable نیستند.
+- authentication recovery explicit است.
+- quota exhausted تا reset routable نیست.
+- public exports قبلی agent.providers حفظ شده‌اند.
+
+Validation evidence روی سیستم محلی:
+- python -m compileall -q agent api core main.py — PASS
+- python -m unittest tests.test_provider_intelligence_health_quota -v — 17/17 PASS
+- python -m unittest discover -s tests -p 'test_*.py' — 471/471 PASS, 2 skipped
+- git diff --check — PASS
+
+جزئیات کامل در:
+- docs/backend/PROVIDER_INTELLIGENCE_HEALTH_QUOTA.md
+- docs/history/VALIDATION_LOG.md
+
 ## Current Next Action
 
-1. اجرای Phase 12 Slice 12.1: تعریف contractهای Mission/Project/Task/TaskGraph و invariantهای TaskGraph.
-2. سپس پیاده‌سازی Dynamic Provider Intelligence و health/quota lifecycle طبق ADR-017 تا ADR-021.
-3. Flutter/Android Studio autonomous workflow در Issue #71 به‌عنوان acceptance scenario فازهای بعدی باقی می‌ماند و تعریف Phase 12 نیست.
+**Phase 12 Slice 12.3 — Task-level Dynamic Routing Contract**
+
+گام بعدی تعریف contract مستقل برای candidate generation / routing decision در سطح Task است؛ این slice باید از CapabilityProfile و Health/Quota eligibility استفاده کند، اما هنوز execution retry یا autonomous recovery را وارد ExecutionEngine نکند.
+
+Flutter/Android Studio autonomous workflow در Issue #71 همچنان acceptance scenario فازهای بعدی است و تعریف Phase 12 نیست.
 
 ## Canonical Phase 11 Documentation
 
