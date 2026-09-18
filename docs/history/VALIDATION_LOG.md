@@ -1,3 +1,41 @@
+## Phase 12 — Slice 12.4 Bounded Mission / Task / Provider Memory Contracts — Final Validation
+
+Validation target:
+
+تکمیل memory boundaryهای bounded، deterministic، immutable و non-secret برای Mission / Task / Provider بدون persistence دائمی، semantic retrieval، planner، scheduler، retry/recovery یا execution orchestration.
+
+Implementation / merge:
+- PR #80 — Slice 12.4 bounded memory contracts — merged to main
+- Implementation merge commit: 3069f10fb92339cec89812eb1677dc81ffcaf732
+- PR #82 — correct bounded memory capacity validation — merged to main
+- Final validation target commit: 1cafcc1e52969f69f9dd354aacff7351108fa1b2
+
+Validated behavior:
+- MemoryEntry immutable، bounded، timezone-aware و بدون credential/token/cookie/provider-session fields است.
+- Mission / Task / Provider scopes از یکدیگر جدا هستند و typed wrappers scope را enforce می‌کنند.
+- query limit، summary، tags و store capacities bounded هستند.
+- eviction بر اساس (created_at, entry_id) deterministic است.
+- duplicate entry IDs رد می‌شوند.
+- global capacity مستقل از per-scope capacity enforce می‌شود؛ max_total_entries < max_entries_per_scope به‌اشتباه ممنوع نیست.
+- memory store هیچ execution، retry/recovery، workspace mutation، credential inspection یا ExecutionEngine bypass انجام نمی‌دهد.
+- regression coverage برای focused contractها و ظرفیت global وجود دارد.
+
+Backend validation performed locally from main:
+- python -m compileall -q agent api core main.py — passed
+- python -m unittest tests.test_memory_contracts -v — 8/8 tests passed
+- python -m unittest discover -s tests -p 'test_*.py' — 487/487 tests passed, 2 skipped
+- git diff --check — passed
+
+Validation environment:
+- Local main HEAD: 1cafcc1e52969f69f9dd354aacff7351108fa1b2
+- main was updated with git pull --ff-only origin main before validation.
+- Existing unrelated working-tree changes were preserved and were not part of this validation.
+
+CI policy:
+- GitHub Actions remains informational/non-blocking for this cycle because the observed workflow failures occur before execution steps; local executable validation is the acceptance evidence.
+
+Status: **PASS**
+
 ## Phase 12 — Slice 12.3 Task-Level Dynamic Routing Contract — Final Validation
 
 Validation target:
