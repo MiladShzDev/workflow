@@ -1,8 +1,8 @@
 # Current Phase
 
-## Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence
+## Phase 13 — Autonomous Project Planner
 
-**Status:** Phase 12 is active. Slices 12.1 through 12.5 are implemented, merged to main, and locally validated.
+**Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slice 13.1 is implemented and pending local validation.
 
 ### Objective
 
@@ -87,7 +87,19 @@ Provider Output
 - No unbounded retry, fan-out or TaskGraph growth.
 - Memory is evidence/history storage only; it does not own execution authority or lifecycle mutation.
 
-### Next Implementation Slice
+### Phase 13 Scope
 
-Proceed from the canonical Phase 12 roadmap and Issue #72 to the next bounded orchestration contract required after Mission Intake / Project Bootstrap: inspect the repository and roadmap first, then implement only the next explicitly supported bounded slice. Do not introduce autonomous retry loops, unbounded scheduling, direct Workspace mutation, or an ExecutionEngine bypass.
+Phase 13 converts validated Mission/Project intent into bounded Project Plans and TaskGraphs. The first implementation slice is Slice 13.1 — Planner / Project Plan Contracts.
+
+### Slice 13.1 Status
+
+Implemented on PR #84 and merged to main as `1ee340ed238cd2985fb3f91fc0c94e99cb758693`.
+
+Pending local validation:
+- compileall
+- focused planner contracts
+- full backend regression
+- git diff --check
+
+The slice is contract-only. No natural-language planner, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation is introduced.
 
