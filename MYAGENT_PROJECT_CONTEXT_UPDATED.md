@@ -29,7 +29,7 @@ docs/
 
 ## Phase 12 — Current Validated State
 
-Phase 12 implementation slices **12.1 through 12.5** are now merged to main and locally validated.
+Phase 12 implementation slices **12.1 through 12.5** are now merged to main and locally validated. Phase 13 is now the current implementation phase.
 
 ### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
 
@@ -74,6 +74,24 @@ Boundary:
 - explicit Project bootstrap plan
 - workspace creation is only a plan signal and defaults to false
 - no NLP implementation, persistence, workspace mutation, planning, routing, provider execution, retry/recovery, replan, credential inspection, or Action-pipeline bypass
+
+## Phase 13 — Slice 13.1 Planner / Project Plan Contracts
+
+Implementation:
+- backend/agent/domain/planner.py
+- backend/tests/test_planner_contracts.py
+- docs/backend/PLANNER_PROJECT_PLAN_CONTRACTS.md
+
+Merge commit: `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
+
+Status: implementation merged to main; local validation pending.
+
+Boundary:
+- immutable ProjectPlanRequest / ProjectPlan
+- bounded architecture rules
+- explicit bounded ReplanPolicy
+- canonical TaskGraph remains authoritative
+- no NLP planner, scheduling, provider execution, verification, recovery, persistence, or Workspace mutation
 
 The next Phase 12 slice must be selected from canonical roadmap/repository evidence rather than assumption.
 
