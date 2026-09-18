@@ -2,7 +2,7 @@
 
 ## Phase 13 — Autonomous Project Planner
 
-**Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slice 13.1 is implemented and pending local validation.
+**Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slice 13.1 is implemented, merged to main, and locally validated.
 
 ### Objective
 
@@ -95,11 +95,13 @@ Phase 13 converts validated Mission/Project intent into bounded Project Plans an
 
 Implemented on PR #84 and merged to main as `1ee340ed238cd2985fb3f91fc0c94e99cb758693`.
 
-Pending local validation:
-- compileall
-- focused planner contracts
-- full backend regression
-- git diff --check
+Final local validation on main:
+- compileall — PASS
+- focused planner contracts — **7/7 PASS**
+- full backend regression — **503/503 PASS, 2 skipped**
+- git diff --check — PASS
+
+Validation commit after documentation sync: `2679bd0bca191d68922ff56cba5346478d18fe6a`.
 
 The slice is contract-only. No natural-language planner, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation is introduced.
 
