@@ -2,7 +2,7 @@
 
 ## Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence
 
-**Status:** Phase 12 is active. Slices 12.1 through 12.4 are implemented, merged to main, and locally validated.
+**Status:** Phase 12 is active. Slices 12.1 through 12.5 are implemented, merged to main, and locally validated.
 
 ### Objective
 
@@ -29,6 +29,19 @@ Build the first autonomous orchestration layer above the existing deterministic 
    - mission/task/provider scope isolation
    - bounded deterministic query/eviction
    - merged and finally validated on main
+
+5. **Slice 12.5 — Mission Intake / Project Bootstrap Contracts**
+   - bounded immutable intake/classification contracts
+   - explicit Project bootstrap plan with workspace creation opt-in
+   - no NLP implementation or side effects
+   - merged and locally validated on main
+### Slice 12.5 Validation Evidence
+
+- Final main commit: 9d185bc2da263dd55ecce6ecb1953c1c31311354
+- compileall — PASS
+- focused mission intake contracts — 9/9 PASS
+- full backend — 496/496 PASS, 2 skipped
+- git diff --check — PASS
 
 ### Slice 12.4 Validation Evidence
 
@@ -76,5 +89,5 @@ Provider Output
 
 ### Next Implementation Slice
 
-Proceed from the canonical Phase 12 roadmap and Issue #72 to the next bounded orchestration contract required after memory: inspect the repository and roadmap first, then implement only the next explicitly supported bounded slice. Do not introduce autonomous retry loops, unbounded scheduling, direct Workspace mutation, or an ExecutionEngine bypass.
+Proceed from the canonical Phase 12 roadmap and Issue #72 to the next bounded orchestration contract required after Mission Intake / Project Bootstrap: inspect the repository and roadmap first, then implement only the next explicitly supported bounded slice. Do not introduce autonomous retry loops, unbounded scheduling, direct Workspace mutation, or an ExecutionEngine bypass.
 
