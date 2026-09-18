@@ -24,7 +24,7 @@ Provider فقط در صورت عبور از تمام این مرزها candidate
 - context capacity حداقل موردنیاز را داشته باشد.
 - reliability حداقل موردنیاز را داشته باشد.
 - latency از سقف صریح Task عبور نکند.
-- حداقل یک capability موردنیاز match شود.
+- تمام capabilityهای موردنیاز را با confidence مثبت داشته باشد.
 
 RATE_LIMITED، COOLDOWN، AUTH_REQUIRED، UNAVAILABLE و DISABLED از routing حذف می‌شوند؛ recovery در این slice انجام نمی‌شود.
 
@@ -35,6 +35,8 @@ RATE_LIMITED، COOLDOWN، AUTH_REQUIRED، UNAVAILABLE و DISABLED از routing �
 - capability match: وزن پیش‌فرض 0.60
 - reliability: وزن پیش‌فرض 0.25
 - latency: وزن پیش‌فرض 0.15
+
+Capability score میان confidence تمام capabilityهای موردنیاز محاسبه می‌شود. تمام این capabilityها ابتدا به‌عنوان hard requirement بررسی می‌شوند؛ سپس میانگین آن‌ها score را تشکیل می‌دهد.
 
 Complexity روی capability match اعمال می‌شود تا Taskهای پیچیده‌تر نسبت به capabilityهای ضعیف حساس‌تر باشند، بدون hard-code کردن vendor یا provider name.
 
