@@ -149,9 +149,9 @@ class TaskRouter:
                 profile.specialization_confidence.get(capability, 0.0)
                 for capability in requirements.required_capabilities
             ]
-            capability_score = sum(capability_values) / len(capability_values)
-            if capability_score <= 0:
+            if any(value <= 0.0 for value in capability_values):
                 continue
+            capability_score = sum(capability_values) / len(capability_values)
 
             # Higher complexity makes weak capability matches less competitive
             # without introducing a vendor-specific or provider-name heuristic.
