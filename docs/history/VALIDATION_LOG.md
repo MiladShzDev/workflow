@@ -1,3 +1,39 @@
+## Phase 12 — Slice 12.3 Task-Level Dynamic Routing Contract — Final Validation
+
+Validation target:
+
+تکمیل routing contract در سطح Task با candidate eligibility مبتنی بر CapabilityProfile و Health/Quota، deterministic scoring، tie-break پایدار، و fail-closed بودن در نبود provider مناسب؛ بدون ورود execution، retry، autonomous recovery، credential inspection یا workspace mutation.
+
+Implementation / merge:
+- PR #79 — merged to `main`
+- Merge commit: `60903ef0f57f8b30cc1a4068ca3c9ff766b8ef7d`
+
+Validated behavior:
+- `TaskRoutingRequirements` bounded و type-validated است.
+- Provider فقط در صورت enabled بودن، داشتن CapabilityProfile، health/quota eligibility و عبور از modality/context/reliability/latency requirements وارد candidate set می‌شود.
+- تمام required capabilities به‌عنوان hard requirement بررسی می‌شوند.
+- capability/reliability/latency score deterministic است.
+- tie با `provider_id` حل می‌شود.
+- decision در نبود candidate با `no_eligible_provider` fail closed می‌شود.
+- Router execution، retry، health/quota mutation، credential inspection و workspace mutation انجام نمی‌دهد.
+- regression coverage برای multi-capability hard requirement اضافه شده است.
+
+Backend validation performed locally from `main`:
+- `python -m compileall -q agent api core main.py` — **passed**
+- `python -m unittest tests.test_provider_routing -v` — **8/8 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **479/479 tests passed**, **2 skipped**
+- `git diff --check` — **passed**
+
+Validation environment:
+- Local `main` HEAD: `0fcfa67a8e6810ea3c7dde074bd598802178335f`
+- `main` was up to date with `origin/main` before validation.
+- Existing unrelated working-tree changes were preserved and were not part of this validation.
+
+CI policy:
+- GitHub Actions remains informational/non-blocking for this cycle because the observed workflow failures occur before execution steps; local executable validation is the acceptance evidence.
+
+Status: **PASS**
+
 ## Phase 12 — Slice 12.2 Dynamic Provider Intelligence + Health/Quota Lifecycle — Final Validation
 
 Validation target:
