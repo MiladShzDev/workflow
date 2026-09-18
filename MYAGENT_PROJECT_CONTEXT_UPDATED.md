@@ -157,11 +157,32 @@ Validation evidence روی سیستم محلی:
 - docs/backend/PROVIDER_INTELLIGENCE_HEALTH_QUOTA.md
 - docs/history/VALIDATION_LOG.md
 
-## Current Next Action
+## Phase 12 — Slice 12.3 Implementation Merged
 
-**Phase 12 Slice 12.3 — Task-level Dynamic Routing Contract**
+Slice 12.3 — Task-level Dynamic Routing Contract — implementation و focused regression coverage در **PR #79** به main merge شده است.
 
-گام بعدی تعریف contract مستقل برای candidate generation / routing decision در سطح Task است؛ این slice باید از CapabilityProfile و Health/Quota eligibility استفاده کند، اما هنوز execution retry یا autonomous recovery را وارد ExecutionEngine نکند.
+پیاده‌سازی:
+- TaskRoutingRequirements
+- RoutingPolicy
+- RoutingCandidate
+- RoutingDecision
+- TaskRouter
+- deterministic capability/reliability/latency scoring
+- Health/Quota eligibility filtering
+- deterministic provider_id tie-break
+- تمام required capabilities به‌عنوان hard requirement
+- عدم ورود execution/retry/recovery/credential/workspace mutation به Router
+
+Merge commit:
+- 60903ef0f57f8b30cc1a4068ca3c9ff766b8ef7d
+
+Validation evidence پیش از آخرین hardening:
+- python -m compileall -q agent api core main.py — PASS
+- python -m unittest tests.test_provider_routing -v — 7/7 PASS
+- python -m unittest discover -s tests -p 'test_*.py' — 478/478 PASS, 2 skipped
+- git diff --check — PASS
+
+پس از merge، یک regression test برای hard requirement بودن همه capabilityهای موردنیاز اضافه شد؛ **validation نهایی این تغییر باید روی main توسط validation worktree اجرا و ثبت شود**.
 
 Flutter/Android Studio autonomous workflow در Issue #71 همچنان acceptance scenario فازهای بعدی است و تعریف Phase 12 نیست.
 
