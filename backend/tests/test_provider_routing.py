@@ -154,6 +154,32 @@ class TaskRoutingContractTests(unittest.TestCase):
         self.assertEqual(decision.selected_provider_id, "eligible")
         self.assertEqual(len(decision.candidates), 1)
 
+    def test_required_capabilities_are_all_hard_requirements(self):
+        router, health, quota = self.router()
+        providers = [
+            self.provider("partial"),
+            self.provider("complete"),
+        ]
+        profiles = {
+            "partial": self.profile("partial", coding=0.9, research=0.0),
+            "complete": self.profile("complete", coding=0.9, research=0.8),
+        }
+
+        decision = router.route(
+            self.requirements(required_capabilities=("coding", "research")),
+            providers,
+            profiles,
+            health,
+            quota,
+            now=self.NOW,
+        )
+
+        self.assertEqual(decision.selected_provider_id, "complete")
+        self.assertEqual(
+            tuple(candidate.provider_id for candidate in decision.candidates),
+            ("complete",),
+        )
+
     def test_disabled_provider_and_missing_profile_are_not_candidates(self):
         router, health, quota = self.router()
         providers = [self.provider("disabled", enabled=False), self.provider("missing")]
