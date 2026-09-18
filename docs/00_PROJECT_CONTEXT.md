@@ -44,7 +44,7 @@ docs/
 
 ## Current State
 
-Phase 11 foundation remains complete. **Phase 12 is the current implementation phase**, and Slices 12.1–12.5 are implemented, merged to main, and locally validated.
+Phase 11 foundation remains complete. **Phase 12 is complete**, with Slices 12.1–12.5 implemented, merged to main, and locally validated. **Phase 13 is now the current implementation phase**, with Slice 13.1 implemented and pending local validation.
 
 Validated Phase 12 outcomes:
 - Mission / Project / Task / TaskGraph contracts
@@ -64,9 +64,27 @@ Memory remains a non-authoritative evidence/history boundary. It does not execut
 
 ## Current Phase
 
-**Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence**
+**Phase 13 — Autonomous Project Planner**
 
-Slices 12.1 through 12.5 are complete and validated. The next slice must be selected from the canonical Phase 12 roadmap and repository contracts after evidence-backed inspection.
+Phase 12 Slices 12.1 through 12.5 are complete and validated. Phase 13 Slice 13.1 — Planner / Project Plan Contracts — is implemented and pending local validation.
+
+### Phase 13 — Slice 13.1
+
+Implementation:
+- `backend/agent/domain/planner.py`
+- `backend/tests/test_planner_contracts.py`
+- `docs/backend/PLANNER_PROJECT_PLAN_CONTRACTS.md`
+
+Merge commit: `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
+
+Boundary:
+- immutable ProjectPlanRequest / ProjectPlan
+- bounded architecture rules
+- explicit bounded ReplanPolicy
+- canonical TaskGraph remains authoritative
+- no NLP planner, scheduling, provider execution, verification, recovery, persistence, or Workspace mutation
+
+Status: implementation merged to main; local validation pending.
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
