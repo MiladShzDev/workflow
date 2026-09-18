@@ -117,9 +117,14 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 
 ## Current Next Action
 
-1. اجرای Phase 12 Slice 12.1: تعریف contractهای Mission/Project/Task/TaskGraph و invariantهای TaskGraph.
-2. سپس پیاده‌سازی Dynamic Provider Intelligence و health/quota lifecycle طبق ADR-017 تا ADR-021.
-3. Flutter/Android Studio autonomous workflow در Issue #71 به‌عنوان acceptance scenario فازهای بعدی باقی می‌ماند و تعریف Phase 12 نیست.
+1. Slice 12.1 از نظر implementation و local validation بسته شده است: Mission/Project/Task/TaskGraph contracts و invariantهای TaskGraph با 16 focused test و 454 regression test سبز شده‌اند.
+2. اجرای Slice بعدی Phase 12: Dynamic Provider Intelligence و health/quota lifecycle طبق ADR-017 تا ADR-021.
+3. GitHub Actions فعلاً در چرخه acceptance این development cycle غیرمسدودکننده و صرفاً informational است؛ دلیل ثبت‌شده، failure در job/runner initialization بدون اجرای step روی Slice 12.1 و baseline همان main است. acceptance evidence فعلی بر local compilation، focused tests، full regression و validationهای runtime صریح متکی است.
+4. Flutter/Android Studio autonomous workflow در Issue #71 به‌عنوان acceptance scenario فازهای بعدی باقی می‌ماند و تعریف Phase 12 نیست.
+
+## Validation Policy — Current Development Cycle
+
+به‌دلیل failure تکرارشونده GitHub Actions در سطح runner/job initialization (`steps: []`, `runner_id: 0`) که هم روی Slice 12.1 و هم روی baseline قبلی `main` مشاهده شده، GitHub Actions در این development cycle معیار blocking برای acceptance نیست. Workflowها حذف نشده‌اند و در صورت بازگشت runner infrastructure به حالت سالم، دوباره به‌عنوان signal تکمیلی بررسی می‌شوند. معیار فعلی acceptance، validation محلی قابل تکرار و evidence ثبت‌شده در `docs/history/VALIDATION_LOG.md` است.
 
 ## Canonical Phase 11 Documentation
 
