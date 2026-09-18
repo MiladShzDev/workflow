@@ -9,6 +9,10 @@ from agent.domain.intake import (
 )
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest, ReplanPolicy
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
+from agent.domain.planner_specification import (
+    MissionPlanSpecification,
+    MissionPlanSpecificationCompiler,
+)
 
 __all__ = [
     "IntakeKind",
@@ -21,4 +25,6 @@ __all__ = [
     "ReplanPolicy",
     "PlannedTaskSpec",
     "ProjectPlanBuilder",
+    "MissionPlanSpecification",
+    "MissionPlanSpecificationCompiler",
 ]
