@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 import hashlib
-from typing import Mapping, Protocol, Sequence
+from typing import Mapping, Protocol
 
 from agent.domain.models import Task
 from agent.providers.health import ProviderHealthTracker
