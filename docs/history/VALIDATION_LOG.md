@@ -1,3 +1,32 @@
+## Phase 13.5 — Bounded Semantic Planner Proposal — Final Validation
+
+Implementation:
+- PR #95 — `feat: implement Phase 13.5 semantic planner proposal boundary`
+- Merge commit: `506509459f66ebda5425ac0ea19214590135915b`
+- Contract documentation was merged first in PR #94 at `a45e72b504e967da221498d2c146b20213fdb38c`.
+
+Validated implementation:
+- immutable, provider-independent `SemanticPlannerProposal` boundary;
+- deterministic `SemanticPlannerProposalValidator` trust-boundary validation;
+- Mission/Project scope preservation;
+- `ProjectPlanRequest.max_tasks` budget enforcement;
+- architecture-rule scope preservation;
+- duplicate task ID and invalid task-type rejection;
+- exact conversion to the existing `MissionPlanSpecification` downstream boundary;
+- no provider/model calls, Workspace/filesystem mutation, credential handling, or execution-path bypass.
+
+Local backend validation performed by the developer on `phase13-5-planner-proposal`:
+- `python -m compileall -q agent api core main.py` — PASS;
+- focused `tests.test_planner_proposal`: **10/10 passed**;
+- planner regression set (`planner_contracts`, `planner_builder`, `planner_specification`, `planner_replan`, `planner_proposal`): **39/39 passed**;
+- full backend unittest discovery: **535 tests passed, 2 skipped**;
+- `git diff --check` produced no error output;
+- Python environment: **Python 3.14.6**.
+
+Validation was executed from a dedicated worktree at `origin/phase13-5-planner-proposal`, preserving unrelated changes in the primary worktree.
+
+Status: **validated and merged**.
+
 ## Phase 13 — Slice 13.1 Planner / Project Plan Contracts — Final Validation
 
 - Implementation merge: PR #84, `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
