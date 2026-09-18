@@ -2,7 +2,7 @@
 
 ## Phase 13 — Autonomous Project Planner
 
-**Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slices 13.1 through 13.5 are implemented, merged to main, and locally validated.
+**Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slices 13.1 through 13.7 are implemented, merged to main, and locally validated.
 
 ### Objective
 
@@ -103,6 +103,10 @@ Phase 13 converts validated Mission/Project intent into bounded Project Plans an
 
 13.5 — Bounded Semantic Planner Proposal: PR #95, merged as `506509459f66ebda5425ac0ea19214590135915b`.
 
+13.6 — Semantic Planner Orchestration Boundary: PR #100, merged as `84c877926bf02df26a67e6e68dc96dd44f9e6fb4`.
+
+13.7 — Semantic Planner Plan Materialization: PR #102, merged as `a5d47ba345e36977d4536c652c188f246dc2185f`.
+
 Final validation evidence for the completed Phase 13 slices is recorded in `docs/history/VALIDATION_LOG.md`.
 
 Phase 13.5 final evidence:
@@ -113,7 +117,22 @@ Phase 13.5 final evidence:
 - git diff --check — PASS
 - validation log merge: `803aec103f9eb4cb3785cb5370e5a416ec571e74`
 
-The completed slices remain contract/boundary work. No natural-language planner, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation has been introduced.
+Phase 13.6 final evidence:
+- PR #100 merge: `84c877926bf02df26a67e6e68dc96dd44f9e6fb4`
+- focused semantic-planner + planner regression set — **38/38 PASS**
+- full backend — **541/541 PASS, 2 skipped**
+- compileall — PASS
+- git diff --check — PASS
+
+Phase 13.7 final evidence:
+- PR #102 merge: `a5d47ba345e36977d4536c652c188f246dc2185f`
+- focused materialization + planner regression set — **47/47 PASS**
+- full backend — **550/550 PASS, 2 skipped**
+- compileall — PASS
+- git diff --check — PASS
+- validation log: `e5e4189b1f58d8aafe1e576a495e0388145aa95e`
+
+Phase 13.6 introduced the provider-independent semantic planner orchestration boundary, and Phase 13.7 materializes validated semantic planner proposals through the existing specification compiler and ProjectPlanBuilder. The completed slices remain contract/boundary work. No natural-language planner, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation has been introduced.
 
 
 ## Phase 13 Implementation Handoff
