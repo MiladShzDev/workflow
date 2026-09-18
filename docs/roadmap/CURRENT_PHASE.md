@@ -105,3 +105,7 @@ Validation commit after documentation sync: `2679bd0bca191d68922ff56cba5346478d1
 
 The slice is contract-only. No natural-language planner, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation is introduced.
 
+
+## Phase 13 Implementation Handoff
+
+- `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md` is the canonical handoff for starting Phase 13 work in a new implementation session.
