@@ -33,6 +33,13 @@ from agent.providers.health import (
     ProviderHealthTracker,
 )
 from agent.providers.quota import ProviderQuota, ProviderQuotaTracker
+from agent.providers.routing import (
+    RoutingCandidate,
+    RoutingDecision,
+    RoutingPolicy,
+    TaskRouter,
+    TaskRoutingRequirements,
+)
 
 __all__ = [
     "ProviderDefinition",
@@ -59,6 +66,11 @@ __all__ = [
     "ProviderHealthTracker",
     "ProviderQuota",
     "ProviderQuotaTracker",
+    "RoutingCandidate",
+    "RoutingDecision",
+    "RoutingPolicy",
+    "TaskRouter",
+    "TaskRoutingRequirements",
     "get_capabilities",
     "has_capability",
     "providers_for_capability",
