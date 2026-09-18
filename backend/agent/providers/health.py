@@ -169,6 +169,20 @@ class ProviderHealthTracker:
         self._records[provider_id] = record
         return record
 
+    def mark_authenticated(self, provider_id: str, *, now: datetime | None = None) -> ProviderHealth:
+        current = self.status(provider_id, now=now)
+        if current.state != ProviderHealthState.AUTH_REQUIRED:
+            raise ValueError("provider is not waiting for authentication")
+        record = ProviderHealth(
+            provider_id=provider_id,
+            state=ProviderHealthState.ACTIVE,
+            consecutive_failures=0,
+            total_failures=current.total_failures,
+            updated_at=now or datetime.now(timezone.utc),
+        )
+        self._records[provider_id] = record
+        return record
+
     def record_success(self, provider_id: str, *, now: datetime | None = None) -> ProviderHealth:
         current = self.status(provider_id, now=now)
         if current.state in {
