@@ -121,7 +121,6 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 2. سپس پیاده‌سازی Dynamic Provider Intelligence و health/quota lifecycle طبق ADR-017 تا ADR-021.
 3. Flutter/Android Studio autonomous workflow در Issue #71 به‌عنوان acceptance scenario فازهای بعدی باقی می‌ماند و تعریف Phase 12 نیست.
 
-
 ## Canonical Phase 11 Documentation
 
 - `docs/roadmap/CURRENT_PHASE.md`
@@ -131,7 +130,6 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 - `docs/history/VALIDATION_LOG.md`
 - `docs/history/PHASE11_REAL_PRODUCT_E2E_2026-09-18.md`
 - `docs/history/PHASE11_MACOS_COMPUTER_USE_REAL_SMOKE_2026-09-18.md`
-
 
 ## Autonomous Architecture Baseline
 
@@ -143,3 +141,17 @@ The real Product E2E success slice is now verified at both task-lifecycle and ph
 - `docs/01_PRODUCT_VISION.md` — autonomous software agent direction.
 
 Issue #72 مرجع اجرای Phase 12 است و Issue #71 صرفاً acceptance scenario برای autonomous Flutter/Android Studio workflow است.
+
+## Product UI/UX Roadmap
+
+برای رفع نیاز محصول به یک تجربه بصری حرفه‌ای و یکپارچه، **Phase 19 — Product UI/UX Design System and Visual Excellence** به roadmap رسمی اضافه شده است.
+
+این Phase یک cosmetic cleanup ساده نیست؛ یک workstream مستقل برای UX audit، information architecture، design system، reusable Flutter components، بازطراحی سطوح اصلی Desktop، lifecycle feedback، responsive/adaptive behavior، accessibility، motion و real desktop validation است.
+
+طراحی باید با research روز روی محصولات AI-agent، developer tools و productivity desktop هدایت شود و در عین استفاده از الگوهای اثبات‌شده، visual language متمایز MYAGENT را ایجاد کند.
+
+مرجع اجرایی:
+- `docs/roadmap/PHASE19_UI_UX.md`
+- Issue #75
+
+Phase 19 وضعیت فعلی را تغییر نمی‌دهد؛ **Phase 12 همچنان Current Phase** است و Phase 19 به‌عنوان workstream محصولی roadmap آینده ثبت شده است.
