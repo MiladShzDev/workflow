@@ -84,7 +84,7 @@ Implementation:
 
 Merge commit: `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
 
-Status: implementation merged to main; local validation pending.
+Status: implementation merged to main and locally validated.
 
 Boundary:
 - immutable ProjectPlanRequest / ProjectPlan
@@ -93,7 +93,7 @@ Boundary:
 - canonical TaskGraph remains authoritative
 - no NLP planner, scheduling, provider execution, verification, recovery, persistence, or Workspace mutation
 
-The next Phase 12 slice must be selected from canonical roadmap/repository evidence rather than assumption.
+The next Phase 13 slice must be selected from canonical roadmap/repository evidence rather than assumption.
 
 ## Recent Merged Changes
 
