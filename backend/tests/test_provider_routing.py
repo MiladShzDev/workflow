@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from agent.providers.health import ProviderFailureKind, ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
@@ -65,8 +65,8 @@ class TaskRoutingContractTests(unittest.TestCase):
         router, health, quota = self.router()
         providers = [self.provider("p2"), self.provider("p1")]
         profiles = {
-            "p1": self.profile("p1", coding=0.95, reliability=0.8, latency=120),
-            "p2": self.profile("p2", coding=0.85, reliability=0.95, latency=50),
+            "p1": self.profile("p1", coding=0.95, reliability=0.80, latency=120),
+            "p2": self.profile("p2", coding=0.93, reliability=0.99, latency=20),
         }
 
         decision = router.route(
@@ -104,7 +104,7 @@ class TaskRoutingContractTests(unittest.TestCase):
             "active",
             remaining=0,
             limit=10,
-            reset_at=self.NOW,
+            reset_at=self.NOW + timedelta(minutes=5),
             now=self.NOW,
         )
 
