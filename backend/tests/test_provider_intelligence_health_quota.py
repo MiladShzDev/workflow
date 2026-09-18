@@ -2,7 +2,12 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from agent.providers.health import ProviderFailureKind, ProviderHealthState, ProviderHealthTracker
-from agent.providers.intelligence import CapabilityEvidence, CapabilityProfileBuilder, EvidenceSource
+from agent.providers.intelligence import (
+    CapabilityEvidence,
+    CapabilityProfileBuilder,
+    EvidenceSource,
+    ProviderCapabilityRegistry,
+)
 from agent.providers.quota import ProviderQuotaTracker
 
 
