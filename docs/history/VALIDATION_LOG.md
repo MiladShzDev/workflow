@@ -107,6 +107,18 @@ Status: **PASS**
 
 # Validation Log
 
+## Phase 12 — Slice 12.5 Mission Intake / Project Bootstrap Contracts — Final Validation
+
+- Main merge commit: `9d185bc2da263dd55ecce6ecb1953c1c31311354`
+- Scope: bounded immutable mission-intake/classification and explicit project-bootstrap contracts only.
+- `python -m compileall -q agent api core main.py` — PASS
+- `python -m unittest tests.test_mission_intake_contracts -v` — **9/9 PASS**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **496/496 PASS, 2 skipped**
+- `git diff --check` — PASS
+- No NLP implementation, persistence, workspace mutation, planning, scheduling, provider execution, retry/recovery, replan, credential inspection, or Action-pipeline bypass introduced.
+- Validation was performed on local `main` at the merge commit above; unrelated working-tree modifications were preserved.
+
+
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
 ## Phase 10 — ActionExecutor Validation Failure Boundary — Final Validation
