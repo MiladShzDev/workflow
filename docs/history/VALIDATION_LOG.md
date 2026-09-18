@@ -1,3 +1,13 @@
+## Phase 13 — Slice 13.1 Planner / Project Plan Contracts — Final Validation
+
+- Implementation merge: PR #84, `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
+- Validation main state: `2679bd0bca191d68922ff56cba5346478d18fe6a`
+- `python -m compileall -q agent api core main.py` — PASS
+- `python -m unittest tests.test_planner_contracts -v` — **7/7 PASS**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **503/503 PASS, 2 skipped**
+- `git diff --check` — PASS
+- Boundary confirmed: planner contracts only; no NLP planning, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation.
+
 ## Phase 12 — Slice 12.4 Bounded Mission / Task / Provider Memory Contracts — Final Validation
 
 Validation target:
