@@ -27,9 +27,9 @@ docs/
 
 در صورت اختلاف، Code و Validation Evidence بر documentation قدیمی اولویت دارند؛ هر تغییر معماری/قرارداد/وضعیت باید سپس در documentation canonical sync شود.
 
-## Phase 12 — Current Validated State
+## Phase 13 — Current Validated State
 
-Phase 12 implementation slices **12.1 through 12.5** are now merged to main and locally validated. Phase 13 is now the current implementation phase.
+Phase 12 implementation slices **12.1 through 12.5** are merged to main and locally validated. Phase 13 is the current implementation phase, with Slices 13.1 through 13.5 merged and locally validated.
 
 ### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
 
@@ -93,9 +93,23 @@ Boundary:
 - canonical TaskGraph remains authoritative
 - no NLP planner, scheduling, provider execution, verification, recovery, persistence, or Workspace mutation
 
-The next Phase 13 slice must be selected from canonical roadmap/repository evidence rather than assumption.
+The completed Phase 13 implementation chain is now:
+- 13.1 Planner / Project Plan Contracts
+- 13.2 Deterministic Project Plan Builder
+- 13.3 Mission Plan Specification Compiler
+- 13.4 Bounded Replan Validation
+- 13.5 Bounded Semantic Planner Proposal
 
-Implementation handoff: `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md`.
+Final Phase 13.5 validation evidence:
+- PR #95 merge: `506509459f66ebda5425ac0ea19214590135915b`
+- validation-log merge: `803aec103f9eb4cb3785cb5370e5a416ec571e74`
+- focused proposal tests: 10/10 PASS
+- planner regression: 39/39 PASS
+- full backend: 535/535 PASS, 2 skipped
+- compileall: PASS
+- git diff --check: PASS
+
+The next Phase 13 slice must be selected from canonical roadmap/repository/GitHub evidence rather than assumption. Implementation handoff: `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md`.
 
 ## Recent Merged Changes
 

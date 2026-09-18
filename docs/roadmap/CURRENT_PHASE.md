@@ -2,7 +2,7 @@
 
 ## Phase 13 — Autonomous Project Planner
 
-**Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slice 13.1 is implemented, merged to main, and locally validated.
+**Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slices 13.1 through 13.5 are implemented, merged to main, and locally validated.
 
 ### Objective
 
@@ -89,21 +89,31 @@ Provider Output
 
 ### Phase 13 Scope
 
-Phase 13 converts validated Mission/Project intent into bounded Project Plans and TaskGraphs. The first implementation slice is Slice 13.1 — Planner / Project Plan Contracts.
+Phase 13 converts validated Mission/Project intent into bounded Project Plans and TaskGraphs. The implementation slices completed to date are 13.1 through 13.5; the next slice must be selected from repository/GitHub evidence rather than assumption.
 
-### Slice 13.1 Status
+### Completed Phase 13 Slices
 
-Implemented on PR #84 and merged to main as `1ee340ed238cd2985fb3f91fc0c94e99cb758693`.
+13.1 — Planner / Project Plan Contracts: PR #84, merged as `1ee340ed238cd2985fb3f91fc0c94e99cb758693`.
 
-Final local validation on main:
+13.2 — Deterministic Project Plan Builder: PR #85, merged as `4a33ed106646ebb3f5867459731db21d21067364`.
+
+13.3 — Mission Plan Specification Compiler: PR #88, merged as `4a33ed106646ebb3f5867459731db21d21067364`.
+
+13.4 — Bounded Replan Validation: PR #91, merged as `0af19438c0ffcf03fa80f13acbd4a9f0cfc55bc6`.
+
+13.5 — Bounded Semantic Planner Proposal: PR #95, merged as `506509459f66ebda5425ac0ea19214590135915b`.
+
+Final validation evidence for the completed Phase 13 slices is recorded in `docs/history/VALIDATION_LOG.md`.
+
+Phase 13.5 final evidence:
 - compileall — PASS
-- focused planner contracts — **7/7 PASS**
-- full backend regression — **503/503 PASS, 2 skipped**
+- focused proposal tests — **10/10 PASS**
+- planner regression — **39/39 PASS**
+- full backend — **535/535 PASS, 2 skipped**
 - git diff --check — PASS
+- validation log merge: `803aec103f9eb4cb3785cb5370e5a416ec571e74`
 
-Validation commit after documentation sync: `2679bd0bca191d68922ff56cba5346478d18fe6a`.
-
-The slice is contract-only. No natural-language planner, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation is introduced.
+The completed slices remain contract/boundary work. No natural-language planner, scheduling loop, provider execution, verification, recovery, persistence, or Workspace mutation has been introduced.
 
 
 ## Phase 13 Implementation Handoff
