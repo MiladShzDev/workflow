@@ -77,4 +77,4 @@ Focused tests در `backend/tests/test_memory_contracts.py`:
 - deterministic ordering/tag filtering
 - timezone-aware timestamp helper
 
-Acceptance نهایی این slice پس از اجرای focused و full backend validation روی `main` ثبت خواهد شد.
+Acceptance نهایی این slice ثبت شده است. Validation روی main با compileall، focused memory contracts 8/8، full backend 487/487 با 2 skipped و git diff --check همگی PASS شد. Merge/fix commit نهایی: 1cafcc1e52969f69f9dd354aacff7351108fa1b2.
