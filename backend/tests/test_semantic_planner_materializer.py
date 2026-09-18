@@ -21,6 +21,7 @@ class SemanticPlannerMaterializerTests(unittest.TestCase):
             project_id=self.project.id,
             title="Test Mission",
             objective="Build a bounded plan",
+            acceptance_criteria=("plan is materially bounded",),
         )
         self.request = ProjectPlanRequest(
             mission=self.mission,
