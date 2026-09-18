@@ -15,6 +15,7 @@ from agent.domain.planner_proposal import (
 )
 from agent.domain.planner_replan import BoundedReplanValidator, ReplanProposal
 from agent.domain.semantic_planner import SemanticPlanner, SemanticPlannerBoundary
+from agent.domain.semantic_planner_materializer import SemanticPlannerMaterializer
 from agent.domain.planner_specification import (
     MissionPlanSpecification,
     MissionPlanSpecificationCompiler,
@@ -37,4 +38,5 @@ __all__ = [
     "BoundedReplanValidator",
     "MissionPlanSpecification",
     "MissionPlanSpecificationCompiler",
+    "SemanticPlannerMaterializer",
 ]
