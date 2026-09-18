@@ -1,3 +1,8 @@
+## Phase 12 — Slice 12.5 Mission Intake / Project Bootstrap Contracts
+- 9d185bc2da263dd55ecce6ecb1953c1c31311354 — merge Slice 12.5 mission intake and project bootstrap contracts
+- Local Backend validation on 2026-09-18 — compileall passed; focused mission intake contracts 9/9 passed; full backend 496/496 passed, 2 skipped; git diff --check passed
+- Contract documentation: docs/backend/MISSION_INTAKE_BOOTSTRAP_CONTRACTS.md
+
 ## Phase 12 — Slice 12.4 Bounded Mission / Task / Provider Memory Contracts
 - 3069f10fb92339cec89812eb1677dc81ffcaf732 — merge Slice 12.4 bounded memory contracts
 - 1cafcc1e52969f69f9dd354aacff7351108fa1b2 — correct independent global/per-scope capacity validation
