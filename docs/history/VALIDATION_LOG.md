@@ -2,6 +2,7 @@
 
 این سند evidence-only است؛ ادعاهای وضعیت باید با command/test واقعی ثبت شوند.
 
+## Phase 12 — Slice 12.1 Mission / Project / Task / TaskGraph — Local Validation\n\nValidation target:\n\nبستن Slice 12.1 بر اساس validation محلی، با توجه به اینکه GitHub Actions در commit این Slice و baseline همان main قبل از شروع تست‌ها، در سطح job initialization شکست می‌خورد و هیچ step اجرایی ثبت نمی‌کند.\n\nImplementation commit:\n- `805b00f84d1e94e05865bb35e046e5893c9b6d27` — Phase 12 Slice 12.1 mission and TaskGraph domain contracts.\n\nLocal validation performed on 2026-09-18:\n- `python -m compileall -q agent api core main.py` — **passed**\n- `python -m unittest tests.test_mission_task_domain_contracts -v` — **16/16 tests passed**\n- `python -m unittest discover -s tests -p 'test_*.py'` — **454/454 tests passed** (2 skipped)\n\nRegression baseline:\n- main baseline: **438/438 tests passed** (2 skipped)\n- Slice 12.1 adds **16** focused tests; full local suite remains green.\n\nCI observation:\n- Backend CI run `35342256937` and Desktop CI run `35342256864` both failed before executing any workflow step (`steps: []`, `runner_id: 0`).\n- Re-run attempts reproduced the same pre-step failure pattern.\n- No workflow artifact or job log was available through the connected GitHub Actions API.\n- The same failure pattern is present on the preceding main commit `7e43c12f1c73327c766961d67d0b91c306cbc9b9`, so the CI failure is not evidence of a Slice 12.1 regression.\n\nValidation policy for the current development cycle:\n- GitHub Actions is treated as **informational/non-blocking** while the runner/job initialization failure persists.\n- Local compilation, focused tests, full backend regression, and explicit manual/runtime validation remain the acceptance evidence for this cycle.\n\nStatus: **PASS — Local Validation Accepted; GitHub Actions Non-Blocking**\n\n
 ## Phase 10 — ActionExecutor Validation Failure Boundary — Final Validation
 
 Validation target:
@@ -787,4 +788,3 @@ Local Desktop validation after the Slice 9.4 backend changes:
 
 - Local backend validation: **25 tests passed**
 - Phase 7 exit criteria: **met**
-
