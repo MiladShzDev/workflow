@@ -125,7 +125,7 @@ class TaskGraphInvariantTests(unittest.TestCase):
         self.assertEqual(graph.ready_task_ids(), ("t1", "t3"))
         self.assertEqual(
             graph.ready_task_ids({"t1"}),
-            ("t1", "t2", "t3"),
+            ("t2", "t3"),
         )
 
     def test_graph_rejects_unknown_completed_task(self):
@@ -146,6 +146,16 @@ class TaskGraphInvariantTests(unittest.TestCase):
                 project_id="p1",
                 tasks=(make_task("t1"),),
                 max_parallelism=0,
+            )
+
+    def test_graph_rejects_parallelism_above_task_count(self):
+        with self.assertRaises(ValueError):
+            TaskGraph.from_tasks(
+                graph_id="g1",
+                mission_id="m1",
+                project_id="p1",
+                tasks=(make_task("t1"),),
+                max_parallelism=2,
             )
 
     def test_graph_bounds_task_count(self):
