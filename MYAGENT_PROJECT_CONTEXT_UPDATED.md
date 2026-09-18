@@ -95,6 +95,8 @@ Boundary:
 
 The next Phase 13 slice must be selected from canonical roadmap/repository evidence rather than assumption.
 
+Implementation handoff: `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md`.
+
 ## Recent Merged Changes
 
 - PR #52 — `f8f12b313acb9c17698dd05c797626a8dd5de8` — Persian file-content parsing regression fix در `action_mapper.py`.
