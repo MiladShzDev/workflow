@@ -175,3 +175,28 @@ Dynamic Web Provider runtime تا این مرحله lifecycle اتصال (`idle/
 - Providerهای غیر Web و runtime adapterهای آینده تحت این transition قرار نمی‌گیرند مگر قرارداد مخصوص خودشان آن را تعریف کند.
 - login automation، تشخیص خودکار authentication از محتوای صفحه و credential extraction عمداً خارج از این slice باقی می‌مانند.
 - اجرای prompt از UI پیش از `ready` ممکن نیست.
+
+## ADR-017 — Evidence-Based Dynamic Provider Capability Intelligence
+**Status:** Accepted
+
+Provider specialization is not hard-coded to a vendor or provider ID. Each Provider receives a dynamic CapabilityProfile built from provider metadata, standardized probes, real task outcomes, verification results and historical evidence. The profile stores capabilities, specialization signals, modality/context characteristics, reliability/latency observations, confidence and evidence provenance. Specialization is non-exclusive and can change as evidence changes.
+
+## ADR-018 — Provider Health, Quota and Rate-Limit Lifecycle
+**Status:** Accepted
+
+Provider health must distinguish quota/rate-limit from authentication, network, internal and invalid-request failures. Minimum operational states are ACTIVE, DEGRADED, RATE_LIMITED, COOLDOWN, AUTH_REQUIRED, UNAVAILABLE, and DISABLED. RATE_LIMITED/COOLDOWN providers leave normal routing; compatible providers may be selected with bounded failover. Re-entry after cooldown requires a probe. Secrets never enter health or quota evidence.
+
+## ADR-019 — Task-Level Dynamic Provider Routing
+**Status:** Accepted
+
+Provider selection occurs per Task using capability match, complexity, context, modality, health/availability, quota state, historical success and latency/resource policy. Routing is deterministic, bounded and observable. A running Task cannot silently switch providers without an explicit lifecycle transition and evidence.
+
+## ADR-020 — Mission/Task Graph as Primary Orchestration Units
+**Status:** Accepted
+
+Mission is the high-level orchestration unit and Task is the small, verifiable execution unit. TaskGraph represents dependencies and bounded parallelism. Mission orchestration sits above the existing deterministic ExecutionEngine boundary; ExecutionEngine must not become a Mission God Object.
+
+## ADR-021 — Bounded Autonomous Verification and Recovery
+**Status:** Accepted
+
+Every Task has acceptance/verification criteria. VerificationEngine determines terminal success. RecoveryManager may diagnose, retry, replace a provider or replan the TaskGraph only within explicit retry/recovery/Mission budgets. Unbounded autonomous loops are prohibited.
