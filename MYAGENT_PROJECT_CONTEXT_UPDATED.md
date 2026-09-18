@@ -27,29 +27,35 @@ docs/
 
 در صورت اختلاف، Code و Validation Evidence بر documentation قدیمی اولویت دارند؛ هر تغییر معماری/قرارداد/وضعیت باید سپس در documentation canonical sync شود.
 
-## وضعیت فعلی
+## Phase 12 — Current Validated State
 
-**Phase 11 — Product E2E Completion and Controlled Computer Use** به‌عنوان foundation محصول تکمیل شده و معماری پروژه اکنون وارد **Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence** شده است. Implementation و focused executable evidence تکمیل شده، یک **Real Product E2E success slice** روی Desktop واقعی macOS + Backend محلی با موفقیت اجرا شده، **فیزیکی بودن artifact خروجی و محتوای دقیق آن نیز verify شده** و **Real macOS Computer Use smoke validation** نیز با موفقیت کامل شده است.
+Phase 12 implementation slices **12.1 through 12.4** are now merged to main and locally validated.
 
-قابلیت‌های مهم Phase 11 که در `main` موجود و merge شده‌اند:
+### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
 
-- Dynamic Provider Desktop lifecycle
-- Web Provider authentication lifecycle
-- SecretStore و OS-native credential boundaries
-- Runtime Provider credential resolution
-- Cross-platform Computer Use execution boundary
-- macOS application lifecycle adapter
-- macOS screen observation
-- guarded macOS input automation (`CLICK`, `TYPE_TEXT`, `PRESS_KEY`)
-- real opt-in macOS Computer Use smoke coverage for application lifecycle, screen capture and key input
-- bounded process execution برای `flutter` و `dart`
-- allowlisted Android Studio project launch
-- Workspace Explorer mutation UI
-- Task History metadata و Execution Viewer
-- Product E2E workflow contract برای `create_directory → create_file → ide → process`
-- bounded real Product E2E success/failure/cancellation از مسیر `RequestWorker → ExecutionEngine → Orchestrator → ProcessManager`
-- automatic restoration of enabled Web provider runtimes at Desktop startup
-- Persian natural-language file-content parsing برای syntax واقعی `داخل آن بنویس: <content>`
+Implementation:
+- backend/agent/memory.py
+- backend/tests/test_memory_contracts.py
+- docs/backend/BOUNDED_MEMORY_CONTRACTS.md
+
+Final merge/fix state:
+- PR #80 implementation merge: 3069f10fb92339cec89812eb1677dc81ffcaf732
+- PR #82 capacity-validation fix merge: 1cafcc1e52969f69f9dd354aacff7351108fa1b2
+
+Validated evidence on local main:
+- compileall — PASS
+- focused memory contracts — 8/8 PASS
+- full backend — 487/487 PASS, 2 skipped
+- git diff --check — PASS
+
+Memory boundary:
+- immutable, bounded, timezone-aware, non-secret entries
+- isolated Mission / Task / Provider scopes
+- deterministic query and eviction
+- bounded global and per-scope retention
+- no execution, retry/recovery, workspace mutation, credential inspection or ExecutionEngine bypass
+
+The next Phase 12 slice must be selected from canonical roadmap/repository evidence rather than assumption.
 
 ## Recent Merged Changes
 
