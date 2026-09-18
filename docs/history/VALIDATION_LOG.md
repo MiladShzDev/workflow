@@ -917,3 +917,30 @@ Local Desktop validation after the Slice 9.4 backend changes:
 - Local backend validation: **25 tests passed**
 - Phase 7 exit criteria: **met**
 
+
+
+## Phase 13.4 — Bounded Replan Validation — Final Validation
+
+Implementation:
+- PR #91 — `feat: implement Phase 13.4 bounded replan validation`
+- Merge commit: `0af19438c0ffcf03fa80f13acbd4a9f0cfc55bc6`
+- Contract documentation was merged first in PR #90 at `0cc8763377dbf4b0829c268136db64398a211fba`.
+
+Validated implementation:
+- immutable `ReplanProposal` contract;
+- deterministic `BoundedReplanValidator`;
+- bounded replan attempt enforcement;
+- bounded task-addition enforcement;
+- `ProjectPlanRequest.max_tasks` enforcement;
+- Mission/Project scope preservation;
+- no mutation of the existing `ProjectPlan`;
+- explicit task order/content preservation.
+
+Local backend validation performed by the developer on `phase13-4-replan-validation`:
+- focused replan tests: **8/8 passed**;
+- planner regression set (`planner_contracts`, `planner_builder`, `planner_specification`, `planner_replan`): **29/29 passed**;
+- full backend unittest discovery: **525 tests passed, 2 skipped**;
+- activation command initially reported that `backend/.venv/bin/activate` did not exist, but the shell already had an active `.venv`; subsequent Python validation completed successfully;
+- `git diff --check` produced no error output.
+
+Status: **validated and merged**.
