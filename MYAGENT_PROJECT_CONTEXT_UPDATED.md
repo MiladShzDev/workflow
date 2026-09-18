@@ -51,15 +51,89 @@ docs/
 - automatic restoration of enabled Web provider runtimes at Desktop startup
 - Persian natural-language file-content parsing برای syntax واقعی `داخل آن بنویس: <content>`
 
+## Recent Merged Changes
+
+- PR #52 — `f8f12b313acb9c17698dd05c797626a8dd5de8` — Persian file-content parsing regression fix در `action_mapper.py`.
+- PR #53 — `636c6c0ee5761e495f48bea2a44a195457a16ca` — automatic provider runtime restoration at Desktop startup.
+- PR #54 — `d56283cf407b1036d031917d6ea889bcdb9acc` — Workspace Explorer responsive layout.
+- PR #55 — `b0d33295d10e5688d3be59e0517e849e2d9b3c3a` — narrow Workspace Explorer header.
+- PR #56 — `9e4d8813010fe7e55ba0986501311af8548d4696` — Flutter build/lifecycle layout hardening and narrow-layout regression coverage.
+- PR #57 — `d6cb1bb846d744757150b4365f5006c9109061f9` — very-narrow Workspace Explorer overflow fix.
+- PR #58 — `1d5ae65fed4f5558b604f1b53f8e91079e89dc68` — `LayoutBuilder`/`ParentDataWidget` misuse fix.
+- PR #59 — `9d228300f931fb931d143eb498699279cb75dafc` — TaskExecutionViewer vertical-overflow fix.
+- PR #60 — `1b5eb5f9ffec65e277259416012eb6f9f796bede` — **semantic IntentConverter fix for the exact Persian real-product file-content syntax**, with regression test.
+- PR #63 — `8f4e7c7e7b0cfb14e938cb29d4eadd47a75e60` — opt-in real macOS Computer Use smoke test.
+- PR #64 — `9c28ea359415da01a71b037cb94502d5439bdfab` — fix real smoke test PNG signature assertion.
+
+## Real macOS Computer Use Validation — Current Evidence
+
+On the clean local validation worktree `/Users/milad/Documents/Develop/myagent-e2e-validation`, after `git pull --ff-only origin main`, the opt-in real Computer Use smoke test was executed with the project virtual environment active:
+
+```bash
+MYAGENT_REAL_COMPUTER_USE=1 \
+python3 -m unittest tests/test_macos_computer_use_real_smoke.py -v
+```
+
+Observed result:
+
+```text
+test_real_screen_and_application_lifecycle (...) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.575s
+
+OK
+```
+
+The real smoke test exercised Calculator launch, focus, screen capture, PNG signature validation, Escape key input and application cleanup. This is executable local evidence for the macOS Computer Use OS boundary, not merely mocked unit coverage.
+
+Detailed evidence:
+- `docs/history/PHASE11_MACOS_COMPUTER_USE_REAL_SMOKE_2026-09-18.md`
+- PR #63 merged as `8f4e7c7e7b0cfb14e938cb29d4eadd47a75e60`
+- PR #64 merged as `9c28ea359415da01a71b037cb94502d5439bdfab`
+
+## Real Product E2E Validation — Current Evidence
+
+On the clean local validation worktree `/Users/milad/Documents/Develop/myagent-e2e-validation`, after `git pull --ff-only origin main`, the real macOS Desktop was launched with `flutter run -d macos`.
+
+Observed runtime evidence:
+
+- macOS Desktop built and launched successfully.
+- `AIWebView initState: https://chatgpt.com/`
+- provider WebView page started and finished loading.
+- the exact natural-language task was submitted:
+  `یک فایل به نام MYAGENT_REAL_TEST.md در workspace فعلی ایجاد کن و داخل آن بنویس: MyAgent real product test passed.`
+- Backend task history contains the latest observed request `3e092c1c-0983-4b20-b31e-6b593a9f00c5` with `status: completed` and message `Task completed successfully`.
+- The default workspace resolved by `backend/agent/workspace.py` is `/Users/milad/Documents/Develop/test`.
+- Physical verification confirmed `/Users/milad/Documents/Develop/test/MYAGENT_REAL_TEST.md` exists.
+- `cat /Users/milad/Documents/Develop/test/MYAGENT_REAL_TEST.md` returned exactly `MyAgent real product test passed.`.
+- The previous identical requests that failed before PR #60 remain historical failures and are not overwritten.
+
+The real Product E2E success slice is now verified at both task-lifecycle and physical-artifact levels.
+
+## Known Separate Runtime Observation
+
+`Failed to foreground app; open returned 1` still appears during `flutter run -d macos`. It is treated as a separate macOS foregrounding/runtime observation and has not been shown to block the successful task execution or the real Computer Use smoke test.
+
 ## Current Next Action
 
 1. اجرای Phase 12 Slice 12.1: تعریف contractهای Mission/Project/Task/TaskGraph و invariantهای TaskGraph.
 2. سپس پیاده‌سازی Dynamic Provider Intelligence و health/quota lifecycle طبق ADR-017 تا ADR-021.
 3. Flutter/Android Studio autonomous workflow در Issue #71 به‌عنوان acceptance scenario فازهای بعدی باقی می‌ماند و تعریف Phase 12 نیست.
 
+## Canonical Phase 11 Documentation
+
+- `docs/roadmap/CURRENT_PHASE.md`
+- `docs/roadmap/PHASE11_PROVIDER_DESKTOP_LIFECYCLE.md`
+- `docs/roadmap/PHASE11_COMPUTER_USE.md`
+- `docs/history/PHASE11_CLOSURE.md`
+- `docs/history/VALIDATION_LOG.md`
+- `docs/history/PHASE11_REAL_PRODUCT_E2E_2026-09-18.md`
+- `docs/history/PHASE11_MACOS_COMPUTER_USE_REAL_SMOKE_2026-09-18.md`
+
 ## Autonomous Architecture Baseline
 
-معماری جدید در مستندات canonical ثبت شده است:
+معماری جدید در این batch در مستندات canonical ثبت شد:
 - `docs/02_SYSTEM_ARCHITECTURE.md` — Mission/Task orchestration و Dynamic Provider Intelligence.
 - `docs/03_ARCHITECTURE_DECISIONS.md` — ADR-017 تا ADR-021.
 - `docs/roadmap/CURRENT_PHASE.md` — Phase 12.
