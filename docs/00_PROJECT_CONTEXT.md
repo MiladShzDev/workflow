@@ -44,19 +44,20 @@ docs/
 
 ## Current State
 
-Phase 11 foundation remains complete. **Phase 12 is the current implementation phase**, and Slices 12.1–12.4 are implemented, merged to main, and locally validated.
+Phase 11 foundation remains complete. **Phase 12 is the current implementation phase**, and Slices 12.1–12.5 are implemented, merged to main, and locally validated.
 
 Validated Phase 12 outcomes:
 - Mission / Project / Task / TaskGraph contracts
 - Dynamic Provider Intelligence + Health/Quota lifecycle
 - Task-level Dynamic Routing Contract
 - Bounded Mission / Task / Provider Memory Contracts
+- Mission Intake / Project Bootstrap Contracts
 
 Latest validation:
-- local main HEAD: 1cafcc1e52969f69f9dd354aacff7351108fa1b2
+- local main HEAD: 9d185bc2da263dd55ecce6ecb1953c1c31311354
 - backend compileall: PASS
-- focused memory contracts: **8/8 PASS**
-- full backend: **487/487 PASS, 2 skipped**
+- focused mission intake contracts: **9/9 PASS**
+- full backend: **496/496 PASS, 2 skipped**
 - git diff --check: PASS
 
 Memory remains a non-authoritative evidence/history boundary. It does not execute providers, retry tasks, mutate Workspace, inspect credentials, mutate Mission/TaskGraph lifecycle, or bypass ExecutionEngine.
@@ -65,7 +66,7 @@ Memory remains a non-authoritative evidence/history boundary. It does not execut
 
 **Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence**
 
-Slices 12.1 through 12.4 are complete and validated. The next slice must be selected from the canonical Phase 12 roadmap and repository contracts after evidence-backed inspection.
+Slices 12.1 through 12.5 are complete and validated. The next slice must be selected from the canonical Phase 12 roadmap and repository contracts after evidence-backed inspection.
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
