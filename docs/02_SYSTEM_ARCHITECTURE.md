@@ -35,3 +35,43 @@ MultiProviderExecutor fan-out محدود و جمع‌آوری result را انج
 4. Failure یک Provider نباید بدون contract semantics کل aggregation را مبهم کند.
 5. همه filesystem mutationها داخل Workspace boundary هستند.
 6. Request backlog نباید بدون resource bound رشد کند.
+
+## Autonomous Orchestration Architecture
+
+The existing deterministic execution boundary remains authoritative. A new bounded orchestration layer sits above it:
+
+```text
+Mission
+ → Mission Analyzer
+ → Project Manager
+ → Mission Planner
+ → TaskGraph / Scheduler
+ → Task Router
+ → Provider Intelligence / Session
+ → Existing ExecutionEngine
+ → Verification
+ → Recovery / Replan
+ → Artifact / Completion
+```
+
+The orchestration components are MissionIntake, MissionAnalyzer, ProjectManager, MissionPlanner, TaskGraph, TaskScheduler, TaskRouter, ProviderIntelligence, ProviderSessionManager, AutonomousExecutor, VerificationEngine, RecoveryManager and ArtifactManager. ExecutionEngine remains the deterministic execution boundary and must not become a God Object.
+
+### Mission, Project and Task
+
+Mission is the user-level objective. Project is the workspace-scoped software/product state. Task is the smallest independently verifiable unit. TaskGraph records dependencies and bounded parallelism.
+
+### Dynamic Provider Intelligence
+
+Provider specialization is evidence-based and non-exclusive. CapabilityProfile is built from provider metadata, standardized probes, real outcomes, verification and history. Routing considers capability match, complexity, context, modality, health, quota/rate-limit state, historical success and resource policy.
+
+### Provider Availability
+
+Operational states include ACTIVE, DEGRADED, RATE_LIMITED, COOLDOWN, AUTH_REQUIRED, UNAVAILABLE and DISABLED. RATE_LIMITED/COOLDOWN providers leave normal routing; compatible providers may be selected with bounded failover. Re-entry requires cooldown followed by probe.
+
+### Verification and Recovery
+
+Task success requires verification evidence. On failure: Diagnose → Recovery Strategy → Retry/Replan → Execute → Verify. Retry, recovery and Mission budgets are explicit and bounded.
+
+### Memory
+
+Mission Memory, Task Memory and Provider Session Memory are separate, bounded and provenance-aware. Secrets/credential values are never stored in these records.

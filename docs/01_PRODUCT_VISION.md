@@ -26,3 +26,13 @@ Correctness → Security → Architecture → Maintainability → Reliability �
 
 ## Out of Scope
 اجرای مستقیم arbitrary provider output، دسترسی مستقیم Provider به filesystem، و fan-out نامحدود از scope معماری خارج است.
+
+## Autonomous Software Agent Direction
+
+MYAGENT is evolving from a request-oriented coding agent into a bounded autonomous software agent. A user Mission may be decomposed into a Project and Task Graph, routed dynamically across available Providers, executed through the existing canonical Action boundary, verified, diagnosed and recovered until the Mission reaches a verified terminal state.
+
+Provider specialization is never hard-coded to a specific vendor. Capability is learned from definitions, probes and real outcomes. Quota/rate-limit states remove a Provider from normal routing and allow bounded failover or cooldown/re-probe.
+
+Computer Use remains a general execution capability. Android Studio/Flutter is an acceptance scenario, not the product architecture.
+
+The quality bar remains: Correctness → Security → Architecture → Maintainability → Reliability → Observability → Performance → Simplicity.
