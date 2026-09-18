@@ -54,11 +54,12 @@ Validated Phase 12 outcomes:
 - Mission Intake / Project Bootstrap Contracts
 
 Latest validation:
-- local main HEAD: 9d185bc2da263dd55ecce6ecb1953c1c31311354
+- Phase 12 final validation commit: `9d185bc2da263dd55ecce6ecb1953c1c31311354`
 - backend compileall: PASS
 - focused mission intake contracts: **9/9 PASS**
 - full backend: **496/496 PASS, 2 skipped**
 - git diff --check: PASS
+- Phase 13 Slice 13.1 final validation: **7/7 focused, 503/503 full backend, 2 skipped, git diff --check PASS**
 
 Memory remains a non-authoritative evidence/history boundary. It does not execute providers, retry tasks, mutate Workspace, inspect credentials, mutate Mission/TaskGraph lifecycle, or bypass ExecutionEngine.
 
@@ -66,7 +67,7 @@ Memory remains a non-authoritative evidence/history boundary. It does not execut
 
 **Phase 13 — Autonomous Project Planner**
 
-Phase 12 Slices 12.1 through 12.5 are complete and validated. Phase 13 Slice 13.1 — Planner / Project Plan Contracts — is implemented and pending local validation.
+Phase 12 Slices 12.1 through 12.5 are complete and validated. Phase 13 Slice 13.1 — Planner / Project Plan Contracts — is implemented, merged, and locally validated.
 
 ### Phase 13 — Slice 13.1
 
@@ -84,7 +85,7 @@ Boundary:
 - canonical TaskGraph remains authoritative
 - no NLP planner, scheduling, provider execution, verification, recovery, persistence, or Workspace mutation
 
-Status: implementation merged to main; local validation pending.
+Status: implementation merged to main and locally validated.
 
 ### Phase 8 Closure
 Phase 8 — Production Hardening is complete. Its backend CI, failure-path, resource-limit, and Task API queue-saturation evidence is recorded in the roadmap and validation history.
