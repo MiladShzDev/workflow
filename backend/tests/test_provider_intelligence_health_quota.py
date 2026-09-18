@@ -47,6 +47,32 @@ class ProviderCapabilityIntelligenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CapabilityProfileBuilder().build("p1", (foreign,))
 
+    def test_capability_registry_rebuilds_profile_from_bounded_evidence(self):
+        registry = ProviderCapabilityRegistry(max_evidence_per_provider=2)
+        registry.record(self.evidence("coding", EvidenceSource.PROBE, success=True))
+        registry.record(self.evidence("research", EvidenceSource.PROBE, success=True))
+        registry.record(
+            CapabilityEvidence(
+                provider_id="p1",
+                capability="debugging",
+                source=EvidenceSource.TASK_OUTCOME,
+                confidence=1.0,
+                observed_at=self.NOW,
+                evidence_id="debugging-latest",
+                success=True,
+            )
+        )
+        self.assertEqual(len(registry.evidence_for("p1")), 2)
+        profile = registry.profile_for("p1")
+        self.assertEqual(profile.capabilities, ("debugging", "research"))
+
+    def test_capability_registry_rejects_duplicate_evidence(self):
+        registry = ProviderCapabilityRegistry()
+        evidence = self.evidence("coding", EvidenceSource.PROBE)
+        registry.record(evidence)
+        with self.assertRaises(ValueError):
+            registry.record(evidence)
+
     def test_evidence_rejects_naive_timestamp_and_invalid_confidence(self):
         with self.assertRaises(ValueError):
             self.evidence("coding", EvidenceSource.PROBE, confidence=1.1)
