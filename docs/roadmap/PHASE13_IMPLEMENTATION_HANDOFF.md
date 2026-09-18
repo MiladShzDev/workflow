@@ -28,15 +28,14 @@ Provider Session / Intelligence
  Existing ExecutionEngine
 ```
 
-Phase 13.1 با PR #84 پیاده‌سازی و merge شده است:
+Phase 13.1 through 13.5 are now implemented and merged:
 
-- merge commit: `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
-- final validation on main:
-  - `python -m compileall -q agent api core main.py` — PASS
-  - `python -m unittest tests.test_planner_contracts -v` — 7/7 PASS
-  - `python -m unittest discover -s tests -p 'test_*.py'` — 503/503 PASS, 2 skipped
-  - `git diff --check` — PASS
-- post-validation documentation sync commit: `2679bd0bca191d68922ff56cba5346478d18fe6a`
+- 13.1 — PR #84, merge `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
+- 13.2 — PR #85, merge `4a33ed106646ebb3f5867459731db21d21067364`
+- 13.3 — PR #88, merge `4a33ed106646ebb3f5867459731db21d21067364`
+- 13.4 — PR #91, merge `0af19438c0ffcf03fa80f13acbd4a9f0cfc55bc6`
+- 13.5 — PR #95, merge `506509459f66ebda5425ac0ea19214590135915b`
+- Phase 13.5 final validation: 10/10 focused, 39/39 planner regression, 535/535 full backend with 2 skipped, compileall PASS, diff-check PASS.
 
 ## Implemented Planner Boundary
 
@@ -120,9 +119,9 @@ Unless a later slice explicitly establishes the contract:
 
 ## Source-of-Truth Rule for the Next Slice
 
-**There is currently no repository issue that explicitly defines a numbered Phase 13.2 slice.**
+**There is currently no repository issue that explicitly defines a numbered Phase 13.6 slice.**
 
-Therefore the next implementation session must **not invent a Slice 13.2 name or scope from assumption**.
+Therefore the next implementation session must **not invent a Slice 13.6 name or scope from assumption**.
 
 Before writing production code:
 
@@ -136,7 +135,7 @@ Before writing production code:
 
 ## Safe Likely Evolution — Not Yet an Approved Scope
 
-The architecture suggests that the next missing layer is an implementation boundary that can transform already-validated Mission/Project intent into a deterministic ProjectPlan/TaskGraph without executing anything.
+The architecture now has a bounded untrusted semantic-planner proposal boundary. The next missing layer is the semantic planner behavior itself, but its concrete Slice 13.6 scope is not yet approved and must be established from repository/GitHub evidence before implementation.
 
 This is an architectural observation, **not an approved Slice 13.2 specification**.
 
@@ -207,7 +206,7 @@ Expected acceptance evidence:
 >
 > ابتدا `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md`، `docs/roadmap/CURRENT_PHASE.md`، roadmap رسمی، architecture و ADRها را بخوان.
 >
-> Slice 13.1 قبلاً کامل، merge و locally validated شده است.
+> Slices 13.1 through 13.5 قبلاً کامل، merge و locally validated شده‌اند.
 >
 > قبل از هر کدنویسی، با evidence واقعی repository و GitHub issue/PR history مشخص کن که Slice بعدی دقیقاً چیست. چون در حال حاضر Slice 13.2 به‌صورت صریح در repository تعریف نشده، scope را حدس نزن.
 >
