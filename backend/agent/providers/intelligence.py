@@ -160,5 +160,38 @@ class CapabilityProfileBuilder:
         return (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
+class ProviderCapabilityRegistry:
+    """Bounded in-memory evidence registry for dynamic provider profiles."""
+
+    def __init__(self, *, max_evidence_per_provider: int = 256) -> None:
+        if max_evidence_per_provider < 1:
+            raise ValueError("max_evidence_per_provider must be positive")
+        self._max_evidence = max_evidence_per_provider
+        self._evidence: dict[str, list[CapabilityEvidence]] = {}
+
+    def record(self, evidence: CapabilityEvidence) -> None:
+        items = self._evidence.setdefault(evidence.provider_id, [])
+        if any(item.evidence_id == evidence.evidence_id for item in items):
+            raise ValueError("duplicate evidence_id")
+        items.append(evidence)
+        if len(items) > self._max_evidence:
+            del items[:-self._max_evidence]
+
+    def evidence_for(self, provider_id: str) -> tuple[CapabilityEvidence, ...]:
+        return tuple(self._evidence.get(provider_id, ()))
+
+    def profile_for(
+        self,
+        provider_id: str,
+        *,
+        capability_threshold: float = 0.50,
+    ) -> CapabilityProfile:
+        return CapabilityProfileBuilder().build(
+            provider_id,
+            self.evidence_for(provider_id),
+            capability_threshold=capability_threshold,
+        )
+
+
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
