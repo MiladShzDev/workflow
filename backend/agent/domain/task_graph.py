@@ -45,10 +45,10 @@ class TaskGraph:
         if (
             not isinstance(self.max_parallelism, int)
             or self.max_parallelism < 1
-            or self.max_parallelism > self.max_tasks
+            or self.max_parallelism > min(self.max_tasks, len(self.tasks))
         ):
             raise ValueError(
-                "task_graph.max_parallelism must be between 1 and max_tasks"
+                "task_graph.max_parallelism must be between 1 and the task count"
             )
 
         self._validate_tasks()
@@ -104,7 +104,8 @@ class TaskGraph:
         return tuple(
             task.id
             for task in self.tasks
-            if task.status in ("pending", "ready")
+            if task.id not in completed
+            and task.status in ("pending", "ready")
             and set(task.depends_on).issubset(completed)
         )
 
