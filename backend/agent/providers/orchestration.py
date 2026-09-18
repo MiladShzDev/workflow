@@ -126,6 +126,7 @@ class ProviderAttemptEvidence:
     terminal_reason: str
     routing_evidence: ProviderRoutingEvidence
     budget_consumed: ProviderBudgetConsumption
+    result_id: str | None = None
 
     def __post_init__(self) -> None:
         _required_identifier(self.session_id, "evidence.session_id")
@@ -234,12 +235,18 @@ class ProviderSessionManager(ProviderSessionManagerProtocol):
         self, session_id: str, provider_result: ProviderResult
     ) -> ProviderAttemptEvidence:
         session = self._require(session_id)
-        self._require_state(session, ProviderSessionState.ACTIVE)
         self._validate_result_identity(session, provider_result)
+        if session.state == ProviderSessionState.COMPLETED:
+            evidence = self._evidence[session.session_id]
+            if evidence.result_id == provider_result.result_id:
+                return evidence
+            raise ValueError("conflicting terminal update")
+        self._require_state(session, ProviderSessionState.ACTIVE)
         return self._terminal(
             session,
             ProviderSessionState.COMPLETED,
             "provider_completed",
+            result_id=provider_result.result_id,
         )
 
     def fail_session(
@@ -263,8 +270,13 @@ class ProviderSessionManager(ProviderSessionManagerProtocol):
         self, session_id: str, state: ProviderSessionState, reason: str
     ) -> ProviderAttemptEvidence:
         session = self._require(session_id)
-        self._require_state(session, ProviderSessionState.ACTIVE)
         reason = _required_identifier(reason, "reason")
+        if session.state == state:
+            evidence = self._evidence[session.session_id]
+            if evidence.terminal_reason == reason:
+                return evidence
+            raise ValueError("conflicting terminal update")
+        self._require_state(session, ProviderSessionState.ACTIVE)
         return self._terminal(session, state, reason)
 
     def _terminal(
@@ -272,6 +284,8 @@ class ProviderSessionManager(ProviderSessionManagerProtocol):
         session: ProviderSession,
         state: ProviderSessionState,
         reason: str,
+        *,
+        result_id: str | None = None,
     ) -> ProviderAttemptEvidence:
         evidence = ProviderAttemptEvidence(
             session_id=session.session_id,
@@ -289,6 +303,7 @@ class ProviderSessionManager(ProviderSessionManagerProtocol):
             budget_consumed=ProviderBudgetConsumption(
                 attempts=session.attempt_index + 1
             ),
+            result_id=result_id,
         )
         self._evidence[session.session_id] = evidence
         self._replace(session, state)
