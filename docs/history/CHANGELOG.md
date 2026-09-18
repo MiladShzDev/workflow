@@ -1,3 +1,10 @@
+## Phase 12 — Slice 12.4 Bounded Mission / Task / Provider Memory Contracts
+- 3069f10fb92339cec89812eb1677dc81ffcaf732 — merge Slice 12.4 bounded memory contracts
+- 1cafcc1e52969f69f9dd354aacff7351108fa1b2 — correct independent global/per-scope capacity validation
+- Local Backend validation on 2026-09-18 — compileall passed; focused memory contracts 8/8 passed; full backend 487/487 passed, 2 skipped; git diff --check passed
+- Validation evidence: docs/history/VALIDATION_LOG.md
+- Contract documentation: docs/backend/BOUNDED_MEMORY_CONTRACTS.md
+
 # Engineering Changelog
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
