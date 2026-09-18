@@ -114,10 +114,8 @@ class BoundedMemoryStore:
     ) -> None:
         if max_entries_per_scope < 1:
             raise ValueError("max_entries_per_scope must be positive")
-        if max_total_entries < max_entries_per_scope:
-            raise ValueError(
-                "max_total_entries must be at least max_entries_per_scope"
-            )
+        if max_total_entries < 1:
+            raise ValueError("max_total_entries must be positive")
         self._per_scope_limit = max_entries_per_scope
         self._total_limit = max_total_entries
         self._entries: dict[str, MemoryEntry] = {}
