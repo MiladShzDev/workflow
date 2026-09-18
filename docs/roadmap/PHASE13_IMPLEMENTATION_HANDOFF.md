@@ -1,0 +1,228 @@
+# MYAGENT — Phase 13 Implementation Handoff
+
+## Purpose
+
+این فایل handoff رسمی برای شروع یک session جدید پیاده‌سازی Phase 13 است. مرجع تصمیم‌گیری همچنان Repository و validation واقعی است؛ این فایل scope و نقطه شروع را تثبیت می‌کند و جایگزین Code/Tests/Architecture نیست.
+
+## Current State
+
+Phase 12 کامل و validated است.
+
+Phase 13 با هدف **Autonomous Project Planner** فعال است:
+
+```text
+Mission / Project intent
+        ↓
+      Planner
+        ↓
+   ProjectPlan
+        ↓
+    TaskGraph
+        ↓
+     Scheduler
+        ↓
+   TaskRouter
+        ↓
+Provider Session / Intelligence
+        ↓
+ Existing ExecutionEngine
+```
+
+Phase 13.1 با PR #84 پیاده‌سازی و merge شده است:
+
+- merge commit: `1ee340ed238cd2985fb3f91fc0c94e99cb758693`
+- final validation on main:
+  - `python -m compileall -q agent api core main.py` — PASS
+  - `python -m unittest tests.test_planner_contracts -v` — 7/7 PASS
+  - `python -m unittest discover -s tests -p 'test_*.py'` — 503/503 PASS, 2 skipped
+  - `git diff --check` — PASS
+- post-validation documentation sync commit: `2679bd0bca191d68922ff56cba5346478d18fe6a`
+
+## Implemented Planner Boundary
+
+Files:
+
+- `backend/agent/domain/planner.py`
+- `backend/tests/test_planner_contracts.py`
+- `backend/agent/domain/__init__.py`
+- `docs/backend/PLANNER_PROJECT_PLAN_CONTRACTS.md`
+
+Current contracts:
+
+- `ReplanPolicy`
+- `ProjectPlanRequest`
+- `ProjectPlan`
+
+Current guarantees:
+
+- immutable planner contracts
+- bounded architecture rules
+- bounded replanning policy data
+- mission/project scope consistency
+- canonical `TaskGraph` remains authoritative
+- bounded task/dependency/parallelism configuration
+- no side effects
+
+## Existing Inputs Available to Phase 13
+
+Phase 12 already provides:
+
+- Mission / Project / Task / TaskGraph domain contracts
+- deterministic TaskGraph validation and topological ordering
+- Mission Intake classification and Project Bootstrap planning contracts
+- bounded Mission / Task / Provider memory
+- evidence-based Provider Capability Profile
+- Provider Health / Quota lifecycle
+- deterministic Task Router
+
+Relevant canonical files:
+
+- `backend/agent/domain/models.py`
+- `backend/agent/domain/task_graph.py`
+- `backend/agent/domain/intake.py`
+- `backend/agent/domain/planner.py`
+- `backend/agent/providers/intelligence.py`
+- `backend/agent/providers/health.py`
+- `backend/agent/providers/quota.py`
+- `backend/agent/providers/routing.py`
+- `backend/agent/memory.py`
+
+## Phase 13 Architectural Scope
+
+The roadmap defines Phase 13 as:
+
+- تبدیل Mission به Project Plan و Task Graph
+- تعریف rules
+- تعریف architecture
+- تعریف acceptance criteria
+- ساخت dependency graph
+- bounded replanning
+
+The canonical architecture places the Planner above TaskGraph/Scheduler and below Mission-level intent. The Planner must not become an execution engine.
+
+### Explicitly out of scope for the Planner boundary
+
+Unless a later slice explicitly establishes the contract:
+
+- direct Provider execution
+- Workspace mutation
+- Action execution
+- arbitrary shell/process execution
+- scheduling/execution loops
+- verification execution
+- recovery execution
+- unbounded retry
+- unbounded TaskGraph growth
+- credential inspection
+- secret storage
+- persistence side effects
+- direct bypass of the canonical Action pipeline
+
+## Source-of-Truth Rule for the Next Slice
+
+**There is currently no repository issue that explicitly defines a numbered Phase 13.2 slice.**
+
+Therefore the next implementation session must **not invent a Slice 13.2 name or scope from assumption**.
+
+Before writing production code:
+
+1. Re-read `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
+2. Re-read `docs/roadmap/CURRENT_PHASE.md`.
+3. Re-read `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/03_ARCHITECTURE_DECISIONS.md`.
+4. Inspect the current planner/domain/task-graph/intake code and tests.
+5. Search GitHub issues/PR history for any newly added Phase 13/planner/replanning requirement.
+6. Define one bounded next slice only after that evidence review.
+7. If no explicit slice exists, document the proposed contract boundary and rationale before implementation; do not jump directly into NLP/provider/execution behavior.
+
+## Safe Likely Evolution — Not Yet an Approved Scope
+
+The architecture suggests that the next missing layer is an implementation boundary that can transform already-validated Mission/Project intent into a deterministic ProjectPlan/TaskGraph without executing anything.
+
+This is an architectural observation, **not an approved Slice 13.2 specification**.
+
+Any such implementation must first establish:
+
+- deterministic input/output contract
+- bounded task generation
+- preservation of acceptance criteria
+- explicit dependency semantics
+- architecture/rule propagation
+- bounded replanning semantics
+- deterministic ordering
+- clear failure behavior
+- no provider/workspace/execution side effects
+- focused regression tests
+
+Natural-language decomposition, LLM planner integration, scheduling, provider calls and autonomous execution should not be introduced merely because they are future roadmap concepts.
+
+## Required Validation Pattern
+
+For each Phase 13 implementation slice:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent-e2e-validation
+git fetch origin
+git checkout main
+git pull --ff-only origin main
+
+source backend/.venv/bin/activate
+cd backend
+
+python -m compileall -q agent api core main.py
+
+# focused tests for the slice
+python -m unittest <focused_test_module> -v
+
+# full regression
+python -m unittest discover -s tests -p 'test_*.py'
+
+git diff --check
+```
+
+Expected acceptance evidence:
+
+- compile passes
+- all focused tests pass
+- full backend regression passes
+- no diff-check errors
+- no unrelated user changes are removed
+- validation evidence is recorded in `docs/history/VALIDATION_LOG.md`
+- architecture/status docs are synchronized after successful validation
+
+## Git / Delivery Rules
+
+- Production changes are developed in a dedicated feature branch.
+- Merge target is always `main`.
+- User validation happens only from `main`.
+- Keep commits small and thematic.
+- Do not reset/delete unrelated working-tree changes.
+- Do not claim a slice is complete before local validation evidence exists.
+- CI remains informational if GitHub Actions fails before execution steps; local validation remains the acceptance gate under the established project policy.
+
+## New-Chat Starting Prompt
+
+برای شروع session جدید، این context کافی است:
+
+> Phase 13 — Autonomous Project Planner را از روی repository ادامه بده.
+>
+> ابتدا `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md`، `docs/roadmap/CURRENT_PHASE.md`، roadmap رسمی، architecture و ADRها را بخوان.
+>
+> Slice 13.1 قبلاً کامل، merge و locally validated شده است.
+>
+> قبل از هر کدنویسی، با evidence واقعی repository و GitHub issue/PR history مشخص کن که Slice بعدی دقیقاً چیست. چون در حال حاضر Slice 13.2 به‌صورت صریح در repository تعریف نشده، scope را حدس نزن.
+>
+> سپس یک bounded slice برای Phase 13 تعریف و پیاده‌سازی کن؛ production changes را روی feature branch انجام بده، PR به main بساز/merge کن، و بعد validation را روی main برای من آماده کن.
+>
+> در این Phase فعلاً Planner نباید Workspace را mutate کند، Provider را مستقیم اجرا کند، raw LLM output را اجرا کند، وارد scheduling/execution/recovery شود یا TaskGraph را بدون budget رشد دهد.
+
+## Canonical References
+
+- `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`
+- `docs/roadmap/CURRENT_PHASE.md`
+- `docs/02_SYSTEM_ARCHITECTURE.md`
+- `docs/03_ARCHITECTURE_DECISIONS.md`
+- `docs/backend/PLANNER_PROJECT_PLAN_CONTRACTS.md`
+- `backend/agent/domain/planner.py`
+- `backend/agent/domain/task_graph.py`
+- `backend/agent/domain/intake.py`
+- `docs/history/VALIDATION_LOG.md`
