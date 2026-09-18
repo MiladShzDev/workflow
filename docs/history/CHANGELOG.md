@@ -1,3 +1,9 @@
+## 2026-09-18 — Phase 13 implementation handoff
+
+- Added `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md` as the canonical new-session handoff for Phase 13.
+- Recorded that Slice 13.1 is complete and that the next slice must be selected from repository/issue evidence rather than assumed.
+- Linked the handoff from `docs/roadmap/CURRENT_PHASE.md`.
+
 ## Phase 13 — Slice 13.1 Planner / Project Plan Contracts
 - `1ee340ed238cd2985fb3f91fc0c94e99cb758693` — merge Slice 13.1 bounded planner/project-plan contracts
 - Local Backend validation on 2026-09-18 — compileall passed; focused planner contracts 7/7 passed; full backend 503/503 passed, 2 skipped; git diff --check passed
