@@ -75,11 +75,7 @@ Provider Output
 
 - **Slice 12.1 — Mission / Project / Task / TaskGraph contracts:** complete and locally validated.
 - **Slice 12.2 — Dynamic Provider Intelligence + Health/Quota lifecycle:** complete and locally validated with 471/471 backend tests passing and 2 skipped.
-- **Slice 12.3 — Task-level Dynamic Routing Contract:** implementation merged to main in PR #79; final post-hardening local validation is pending.
-
-### Current Validation Gate
-
-Slice 12.3 is present on main at merge commit 60903ef0f57f8b30cc1a4068ca3c9ff766b8ef7d. The final acceptance gate is a fresh local validation from main, including the focused routing suite and full backend regression after the required-capability hardening.
+- **Slice 12.3 — Task-level Dynamic Routing Contract:** complete and locally validated from main in PR #79.
 
 ### Next Implementation Slice
 
