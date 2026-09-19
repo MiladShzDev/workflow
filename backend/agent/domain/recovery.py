@@ -138,6 +138,7 @@ class RecoveryManager:
         if diagnosis.category in {
             DiagnosisCategory.CANCELLED,
             DiagnosisCategory.EXECUTION_BLOCKED,
+            DiagnosisCategory.VERIFICATION_BLOCKED,
             DiagnosisCategory.DIAGNOSIS_BLOCKED,
         }:
             return self._blocked(recovery, "recovery_not_safe_for_terminal_block")
