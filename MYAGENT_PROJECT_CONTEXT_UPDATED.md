@@ -1,3 +1,21 @@
+## Phase 16 — Batch 2 Completion
+
+PR #114 (`phase16-project-lifecycle-contract`) Batch 2 is locally validated.
+
+Implemented boundary:
+`Project Lifecycle State → bounded BUILD/TEST/LINT/FORMAT Action → ProcessManager → lifecycle result`.
+
+Implementation head:
+`ef8bb986b7c2d6bab6430825ea2cd56851275c0a`.
+
+Evidence:
+- Focused lifecycle/execution/process validation: **31/31 PASS**
+- Full backend: **664 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+
+VERIFY, artifact management, durable lifecycle persistence and final E2E composition remain later Phase 16 batches.
+
 ## Phase 15 — Batch 5 Completion
 
 PR #112 (`phase15-lifecycle-orchestration`) is locally validated.
@@ -45,11 +63,11 @@ docs/
 
 در صورت اختلاف، Code و Validation Evidence بر documentation قدیمی اولویت دارند؛ هر تغییر معماری/قرارداد/وضعیت باید سپس در documentation canonical sync شود.
 
-## Phase 15 — Current Implementation State
+## Phase 16 — Current Implementation State
 
-Phase 14 is complete and locally validated. Phase 15 is now the current implementation phase.
+Phase 14 and Phase 15 are complete and locally validated. Phase 16 is now the current implementation phase.
 
-Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
+Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
 First four bounded batches are implemented and locally validated: Verification Contract + VerificationEngine Boundary, Diagnosis Contract + DiagnosisEngine Boundary, Recovery Contract + RecoveryManager Boundary, followed by the Recovery Integration Boundary.
 
