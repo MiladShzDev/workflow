@@ -1,7 +1,7 @@
 import unittest
 
 from agent.domain.autonomous_runtime import AutonomousRuntimeIntegration
-from agent.domain.diagnosis import DiagnosisExecutionStatus
+from agent.domain.diagnosis import DiagnosisCategory
 from agent.domain.models import Task
 from agent.domain.recovery import RecoveryBudgetConsumption, RecoveryPolicy, RecoveryStrategy
 from agent.domain.recovery_integration import RecoveryIntegrationStrategy
@@ -57,7 +57,7 @@ class AutonomousRuntimeIntegrationTests(unittest.TestCase):
             ),
         )
         self.assertEqual(result.lifecycle.verification.status, VerificationStatus.VERIFIED)
-        self.assertEqual(result.lifecycle.diagnosis.execution_status, DiagnosisExecutionStatus.COMPLETED)
+        self.assertIs(result.lifecycle.diagnosis.category, DiagnosisCategory.NONE)
         self.assertEqual(result.lifecycle.recovery.strategy, RecoveryStrategy.NONE)
         self.assertEqual(result.lifecycle.integration.strategy, RecoveryIntegrationStrategy.NONE)
         self.assertEqual(result.lifecycle.request_id, execution.request_id)
@@ -75,7 +75,7 @@ class AutonomousRuntimeIntegrationTests(unittest.TestCase):
             ),
             next_attempt_index=1,
         )
-        self.assertEqual(result.lifecycle.diagnosis.execution_status, DiagnosisExecutionStatus.FAILED)
+        self.assertIs(result.lifecycle.diagnosis.category, DiagnosisCategory.EXECUTION_FAILED)
         self.assertEqual(result.lifecycle.recovery.strategy, RecoveryStrategy.RETRY)
         self.assertEqual(result.lifecycle.integration.strategy, RecoveryIntegrationStrategy.RETRY)
         self.assertEqual(result.lifecycle.integration.retry.next_attempt_index, 1)
@@ -113,7 +113,7 @@ class AutonomousRuntimeIntegrationTests(unittest.TestCase):
             task=self.task,
             execution=execution,
         )
-        self.assertEqual(result.lifecycle.diagnosis.execution_status, DiagnosisExecutionStatus.BLOCKED)
+        self.assertIs(result.lifecycle.diagnosis.category, DiagnosisCategory.EXECUTION_BLOCKED)
         self.assertEqual(result.lifecycle.recovery.strategy, RecoveryStrategy.BLOCKED)
         self.assertEqual(result.lifecycle.integration.strategy, RecoveryIntegrationStrategy.BLOCKED)
         self.assertIsNone(result.lifecycle.integration.retry)
@@ -128,7 +128,7 @@ class AutonomousRuntimeIntegrationTests(unittest.TestCase):
             task=self.task,
             execution=execution,
         )
-        self.assertEqual(result.lifecycle.diagnosis.execution_status, DiagnosisExecutionStatus.CANCELLED)
+        self.assertIs(result.lifecycle.diagnosis.category, DiagnosisCategory.CANCELLED)
         self.assertEqual(result.lifecycle.recovery.strategy, RecoveryStrategy.BLOCKED)
 
     def test_completed_requires_verification_evidence(self):
