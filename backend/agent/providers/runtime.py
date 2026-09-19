@@ -108,6 +108,11 @@ class ProviderRuntimeCoordinator:
         bridge: ProviderExecutionBridge,
         reason: str = "cancelled_by_request",
     ) -> ProviderOrchestrationResult:
+        if not isinstance(outcome, ProviderRoutingOutcome):
+            raise ValueError("outcome must be a ProviderRoutingOutcome")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("reason must be a non-empty string")
+
         session = outcome.session
         manager = outcome.session_manager
         if session is None or manager is None:
@@ -120,11 +125,24 @@ class ProviderRuntimeCoordinator:
                 terminal_reason=outcome.routing_decision.blocked_reason or "routing_blocked",
                 budget_consumption=ProviderBudgetConsumption(),
             )
-        await bridge.cancel(outcome.request_id)
+
         current = manager.get_session(session.session_id)
         if current.state is not ProviderSessionState.ACTIVE:
             raise ValueError("session must be active before cancellation")
-        evidence = manager.cancel_session(session.session_id, reason)
+
+        cancellation_succeeded = await bridge.cancel(outcome.request_id)
+        if cancellation_succeeded is not True:
+            return ProviderOrchestrationResult(
+                status=ProviderOrchestrationStatus.FAILED,
+                request_id=outcome.request_id,
+                task_id=outcome.task_id,
+                selected_provider_id=session.provider_id,
+                attempts=(),
+                terminal_reason="provider_cancellation_failed",
+                budget_consumption=ProviderBudgetConsumption(),
+            )
+
+        evidence = manager.cancel_session(session.session_id, reason.strip())
         return ProviderOrchestrationResult(
             status=ProviderOrchestrationStatus.CANCELLED,
             request_id=outcome.request_id,
