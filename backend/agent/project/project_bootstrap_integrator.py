@@ -62,11 +62,9 @@ class ProjectBootstrapIntegrator:
         if not isinstance(workspace_path, str) or not workspace_path.strip():
             raise ValueError("workspace_path must not be empty")
 
-        expected_identity = (
-            plan.project.project_id,
-            plan.project.workspace_id,
-        )
-        if state.identity != expected_identity:
+        expected_identity = (plan.project.project_id, plan.project.workspace_id)
+        actual_identity = (state.identity.project_id, state.identity.workspace_id)
+        if actual_identity != expected_identity:
             raise ValueError(
                 "bootstrap plan and lifecycle state identity must match"
             )
