@@ -90,6 +90,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         parameters: dict[str, Any],
         timeout_seconds: int,
     ) -> ComputerUseResult:
+        if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool):
+            return ComputerUseResult(False, "Invalid macOS computer-use timeout")
+        if timeout_seconds < 1 or timeout_seconds > 120:
+            return ComputerUseResult(False, "macOS computer-use timeout is outside the allowed range")
+        if not isinstance(parameters, dict):
+            return ComputerUseResult(False, "Computer-use parameters must be a dictionary")
         if platform.system() != "Darwin":
             return ComputerUseResult(False, "macOS adapter used on a non-macOS host")
         if action not in self._SUPPORTED:
