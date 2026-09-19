@@ -1,3 +1,4 @@
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -71,6 +72,7 @@ class ComputerUseDiscoveryContractTests(unittest.TestCase):
                 "stderr": "",
             },
         )()
+        malicious_selector = 'Calculator"; invalid'
         with patch(
             "agent.computer_use.macos_discovery.platform.system",
             return_value="Darwin",
@@ -79,15 +81,83 @@ class ComputerUseDiscoveryContractTests(unittest.TestCase):
             return_value=completed,
         ) as run:
             result = adapter.list_applications(
-                ApplicationDiscoveryRequest(name='Calculator"; invalid'),
+                ApplicationDiscoveryRequest(name=malicious_selector),
                 DiscoveryLimits(),
                 5,
             )
-        self.assertEqual(result[0].name, "Calculator")
+        self.assertEqual(result, ())
         argv = run.call_args.args[0]
         self.assertEqual(argv[0:2], ["osascript", "-e"])
         self.assertIn("--", argv)
-        self.assertIn('Calculator"; invalid', argv)
+        self.assertIn(malicious_selector, argv)
+        self.assertNotIn(malicious_selector, argv[2])
+
+    def test_macos_window_discovery_is_bounded_and_deterministic(self):
+        adapter = MacOSComputerDiscoveryAdapter()
+        process_result = type(
+            "Completed",
+            (),
+            {
+                "returncode": 0,
+                "stdout": "Calculator\t123\n",
+                "stderr": "",
+            },
+        )()
+        window_result = type(
+            "Completed",
+            (),
+            {
+                "returncode": 0,
+                "stdout": "Second Window\nFirst Window\n\n",
+                "stderr": "",
+            },
+        )()
+        with patch(
+            "agent.computer_use.macos_discovery.platform.system",
+            return_value="Darwin",
+        ), patch(
+            "agent.computer_use.macos_discovery.subprocess.run",
+            side_effect=[process_result, window_result],
+        ):
+            result = adapter.list_windows(
+                WindowDiscoveryRequest("com.apple.Calculator"),
+                DiscoveryLimits(max_windows=1),
+                5,
+            )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].title, "First Window")
+
+    def test_macos_focused_window_filter_fails_closed(self):
+        adapter = MacOSComputerDiscoveryAdapter()
+        with patch(
+            "agent.computer_use.macos_discovery.platform.system",
+            return_value="Darwin",
+        ), patch(
+            "agent.computer_use.macos_discovery.subprocess.run",
+        ) as run:
+            with self.assertRaises(ValueError):
+                adapter.list_windows(
+                    WindowDiscoveryRequest("com.apple.Calculator", focused_only=True),
+                    DiscoveryLimits(),
+                    5,
+                )
+        run.assert_not_called()
+
+    def test_macos_discovery_timeout_is_translated(self):
+        adapter = MacOSComputerDiscoveryAdapter()
+        with patch(
+            "agent.computer_use.macos_discovery.platform.system",
+            return_value="Darwin",
+        ), patch(
+            "agent.computer_use.macos_discovery.subprocess.run",
+            side_effect=subprocess.TimeoutExpired(["osascript"], 5),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "timed out"):
+                adapter.list_applications(
+                    ApplicationDiscoveryRequest(),
+                    DiscoveryLimits(),
+                    5,
+                )
 
     def test_macos_non_macos_fails_closed(self):
         adapter = MacOSComputerDiscoveryAdapter()
