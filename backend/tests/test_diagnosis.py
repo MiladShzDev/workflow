@@ -131,6 +131,7 @@ class DiagnosisEngineTests(unittest.TestCase):
     def test_identity_mismatch_is_fail_closed(self):
         verification = self.verification()
         input_value = DiagnosisInput(
+            request_id="request-1",
             mission_id="mission-1",
             project_id="project-1",
             task_id="wrong-task",
