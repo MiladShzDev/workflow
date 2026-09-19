@@ -42,7 +42,8 @@ class ProjectManager:
         project_id = self._validate_project_id(project_id)
 
         context = ProjectContext(
-            project_id
+            project_id,
+            storage_path=str(self.base_path),
         )
 
         context.update_project(
@@ -63,7 +64,10 @@ class ProjectManager:
     ) -> dict:
         project_id = self._validate_project_id(project_id)
 
-        context = ProjectContext(project_id)
+        context = ProjectContext(
+            project_id,
+            storage_path=str(self.base_path),
+        )
         context.update_project("name", name)
         context.update_project("workspace_id", workspace_id)
         context.update_project("mission_id", mission_id)
