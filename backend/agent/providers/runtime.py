@@ -3,15 +3,23 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Protocol
 
+from agent.domain.models import Task
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.intelligence import CapabilityProfile
 from agent.providers.orchestration import (
     ProviderBudgetConsumption,
+    ProviderOrchestrationPolicy,
     ProviderOrchestrationResult,
     ProviderOrchestrationStatus,
+    ProviderRoutingCoordinator,
     ProviderRoutingOutcome,
     ProviderResult,
     ProviderSessionManager,
     ProviderSessionState,
 )
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import RoutingPolicy, TaskRoutingRequirements
 
 
 class ProviderExecutionBridge(Protocol):
@@ -99,6 +107,188 @@ class ProviderRuntimeCoordinator:
             attempts=(evidence,),
             terminal_reason=evidence.terminal_reason,
             budget_consumption=evidence.budget_consumed,
+        )
+
+    async def execute_with_failover(
+        self,
+        *,
+        outcome: ProviderRoutingOutcome,
+        task: Task,
+        requirements: TaskRoutingRequirements,
+        registry: ProviderRegistry,
+        profiles: dict[str, CapabilityProfile],
+        health: ProviderHealthTracker,
+        quota: ProviderQuotaTracker,
+        prompt: str,
+        bridge: ProviderExecutionBridge,
+        orchestration_policy: ProviderOrchestrationPolicy | None = None,
+        routing_policy: RoutingPolicy | None = None,
+        now=None,
+    ) -> ProviderOrchestrationResult:
+        """Execute a task with explicitly bounded provider failover.
+
+        Each attempt is a fresh routed session. Failover occurs only after a
+        terminal FAILED attempt, excludes every previously attempted provider,
+        and is stopped by the explicit attempt/failover budgets. This method
+        does not select providers itself and does not retry cancelled, blocked,
+        or completed outcomes.
+        """
+        if not isinstance(task, Task):
+            raise ValueError("task must be a Task")
+        if not isinstance(requirements, TaskRoutingRequirements):
+            raise ValueError("requirements must be TaskRoutingRequirements")
+        if requirements.task_id != task.id:
+            raise ValueError("routing requirements task_id must match task.id")
+
+        policy = (
+            orchestration_policy
+            or (
+                outcome.session_manager.policy
+                if outcome.session_manager is not None
+                else ProviderOrchestrationPolicy()
+            )
+        )
+        routing_coordinator = ProviderRoutingCoordinator()
+        initial_result = await self.execute(
+            outcome=outcome,
+            prompt=prompt,
+            bridge=bridge,
+        )
+        attempts = list(initial_result.attempts)
+        attempted_provider_ids = {
+            evidence.provider_id for evidence in attempts
+        }
+
+        if not attempts:
+            return initial_result
+
+        current_status = (
+            ProviderOrchestrationStatus.COMPLETED
+            if attempts[-1].terminal_state is ProviderSessionState.COMPLETED
+            else (
+                ProviderOrchestrationStatus.CANCELLED
+                if attempts[-1].terminal_state is ProviderSessionState.CANCELLED
+                else ProviderOrchestrationStatus.FAILED
+            )
+        )
+
+        failover_transitions = 0
+        while current_status is ProviderOrchestrationStatus.FAILED:
+            if len(attempts) >= policy.max_provider_attempts:
+                return self._aggregate_result(
+                    status=ProviderOrchestrationStatus.FAILED,
+                    request_id=outcome.request_id,
+                    task_id=task.id,
+                    selected_provider_id=None,
+                    attempts=attempts,
+                    terminal_reason="provider_attempt_budget_exhausted",
+                    failover_transitions=failover_transitions,
+                )
+            if failover_transitions >= policy.max_failover_transitions:
+                return self._aggregate_result(
+                    status=ProviderOrchestrationStatus.FAILED,
+                    request_id=outcome.request_id,
+                    task_id=task.id,
+                    selected_provider_id=None,
+                    attempts=attempts,
+                    terminal_reason="provider_failover_budget_exhausted",
+                    failover_transitions=failover_transitions,
+                )
+
+            next_attempt_index = len(attempts)
+            failover_transitions += 1
+            next_outcome = routing_coordinator.route_and_create_session(
+                request_id=outcome.request_id,
+                task=task,
+                requirements=requirements,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                orchestration_policy=policy,
+                routing_policy=routing_policy,
+                now=now,
+                excluded_provider_ids=frozenset(attempted_provider_ids),
+                attempt_index=next_attempt_index,
+            )
+            if next_outcome.session is None:
+                return self._aggregate_result(
+                    status=ProviderOrchestrationStatus.BLOCKED,
+                    request_id=outcome.request_id,
+                    task_id=task.id,
+                    selected_provider_id=None,
+                    attempts=attempts,
+                    terminal_reason=(
+                        next_outcome.routing_decision.blocked_reason
+                        or "no_eligible_provider"
+                    ),
+                    failover_transitions=failover_transitions,
+                )
+
+            next_result = await self.execute(
+                outcome=next_outcome,
+                prompt=prompt,
+                bridge=bridge,
+            )
+            attempts.extend(next_result.attempts)
+            attempted_provider_ids.update(
+                evidence.provider_id for evidence in next_result.attempts
+            )
+            current_status = next_result.status
+
+            if current_status is ProviderOrchestrationStatus.COMPLETED:
+                return self._aggregate_result(
+                    status=current_status,
+                    request_id=outcome.request_id,
+                    task_id=task.id,
+                    selected_provider_id=next_outcome.session.provider_id,
+                    attempts=attempts,
+                    terminal_reason=next_result.terminal_reason,
+                    failover_transitions=failover_transitions,
+                )
+            if current_status is ProviderOrchestrationStatus.CANCELLED:
+                return self._aggregate_result(
+                    status=current_status,
+                    request_id=outcome.request_id,
+                    task_id=task.id,
+                    selected_provider_id=next_outcome.session.provider_id,
+                    attempts=attempts,
+                    terminal_reason=next_result.terminal_reason,
+                    failover_transitions=failover_transitions,
+                )
+
+        return self._aggregate_result(
+            status=current_status,
+            request_id=outcome.request_id,
+            task_id=task.id,
+            selected_provider_id=attempts[-1].provider_id,
+            attempts=attempts,
+            terminal_reason=attempts[-1].terminal_reason,
+            failover_transitions=failover_transitions,
+        )
+
+    @staticmethod
+    def _aggregate_result(
+        *,
+        status: ProviderOrchestrationStatus,
+        request_id: str,
+        task_id: str,
+        selected_provider_id: str | None,
+        attempts: list,
+        terminal_reason: str,
+        failover_transitions: int,
+    ) -> ProviderOrchestrationResult:
+        return ProviderOrchestrationResult(
+            status=status,
+            request_id=request_id,
+            task_id=task_id,
+            selected_provider_id=selected_provider_id,
+            attempts=tuple(attempts),
+            terminal_reason=terminal_reason,
+            budget_consumption=ProviderBudgetConsumption(
+                attempts=len(attempts),
+                failover_transitions=failover_transitions,
+            ),
         )
 
     async def cancel(

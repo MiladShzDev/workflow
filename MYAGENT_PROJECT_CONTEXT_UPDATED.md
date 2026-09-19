@@ -29,7 +29,7 @@ docs/
 
 ## Phase 14 — Current Validated State
 
-Phase 13 is complete through Slice 13.7. Phase 14.1 is merged to main; Phase 14.2.1 and 14.2.2 are implemented and locally validated on the current PR branch.
+Phase 13 is complete through Slice 13.7. Phase 14.1, 14.2.1, 14.2.2 and the bounded multi-attempt provider failover batch are implemented and locally validated on the current branch.
 
 ### Phase 14.1 — Provider Session Domain
 - Merge commit: `8f0491babf089f096eca2fc2f65d91e7fcb98ab4`.
@@ -41,9 +41,19 @@ Phase 13 is complete through Slice 13.7. Phase 14.1 is merged to main; Phase 14.
 
 ### Phase 14.2.2 — Provider Orchestration Runtime
 - ProviderRuntimeCoordinator composes routing outcomes, ProviderSession lifecycle and ProviderExecutionBridge.
-- Local validation: **16/16 passed**, compileall PASS, git diff --check PASS.
-- Cancellation failure preserves ACTIVE session state and does not report CANCELLED.
+- Focused local validation: 16/16 passed; compileall PASS; git diff --check PASS.
+- Cancellation failure preserves ACTIVE session state.
 - Validation record: `docs/history/PHASE14_2_2_PROVIDER_ORCHESTRATION_RUNTIME_VALIDATION_2026-09-19.md`.
+
+### Bounded Provider Failover / Multi-Attempt Orchestration
+- Bounded `max_provider_attempts` and `max_failover_transitions`.
+- Fresh ProviderSession per attempt with deterministic attempt indices.
+- Previously attempted providers excluded from later routing.
+- Failover only after terminal FAILED; COMPLETED, CANCELLED and BLOCKED do not trigger another attempt.
+- TaskRouter remains the sole provider-selection authority.
+- Focused validation: 22/22 passed; full backend 573 passed, 2 skipped; compileall PASS; git diff --check PASS.
+- Branch head: `8cdbe5fee70a4048e1806b4d5bbff038ea03f5b3`.
+- Validation record: `docs/history/PHASE14_BOUNDED_FAILOVER_MULTI_ATTEMPT_VALIDATION_2026-09-19.md`.
 
 ### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
 

@@ -2,7 +2,7 @@
 
 ## Phase 14 — Provider Session and Orchestration Runtime
 
-**Status:** Phase 13 is complete through Slice 13.7. Phase 14.1 is merged and validated. Phase 14.2.1 and Phase 14.2.2 are implemented and locally validated on the current PR branch; 14.2.1 is included as the runtime prerequisite and is not yet on main.
+**Status:** Phase 14.1, Phase 14.2.1, Phase 14.2.2 and the bounded multi-attempt provider failover batch are implemented and locally validated on the current branch.
 
 ### Phase 14.1 — Provider Session Domain
 - Merge commit: `8f0491babf089f096eca2fc2f65d91e7fcb98ab4`.
@@ -17,12 +17,24 @@
 - ProviderRuntimeCoordinator composes routing outcome, session lifecycle and ProviderExecutionBridge.
 - Success, blocked, failure and cancellation are bounded.
 - Cancellation failure preserves ACTIVE session state.
-- Local evidence: 16/16 focused tests, compileall and git diff --check passed.
+- Focused local evidence: 16/16 tests, compileall and git diff --check passed.
 - Validation record: `docs/history/PHASE14_2_2_PROVIDER_ORCHESTRATION_RUNTIME_VALIDATION_2026-09-19.md`.
+
+### Bounded Provider Failover / Multi-Attempt Orchestration
+- Bounded `max_provider_attempts` and `max_failover_transitions`.
+- Fresh ProviderSession per attempt with deterministic attempt indices.
+- Previously attempted providers excluded from subsequent routing.
+- Failover only after terminal FAILED; no failover after COMPLETED, CANCELLED or BLOCKED.
+- TaskRouter remains the sole provider-selection authority.
+- Deterministic ordered attempt evidence and fail-closed budget exhaustion.
+- Focused evidence: 22/22 tests passed; full backend 573 tests passed, 2 skipped; compileall and git diff --check passed.
+- Branch: `phase14-bounded-failover-multi-attempt`.
+- Implementation head: `8cdbe5fee70a4048e1806b4d5bbff038ea03f5b3`.
+- Validation record: `docs/history/PHASE14_BOUNDED_FAILOVER_MULTI_ATTEMPT_VALIDATION_2026-09-19.md`.
 
 ### Architectural Boundary
 
-ProviderRuntimeCoordinator does not perform routing, retry/failover, fan-out, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass.
+ProviderRuntimeCoordinator may orchestrate bounded failover attempts but does not select providers. It does not perform unbounded retry, fan-out, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass.
 
 ## Phase 13
 ## Phase 13 — Autonomous Project Planner
