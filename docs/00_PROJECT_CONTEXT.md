@@ -1,23 +1,17 @@
 ## Phase 16 — Batch 7 Completion
 
-PR #114 (`phase16-project-lifecycle-contract`) Batch 6 is locally validated.
+PR #114 (`phase16-project-lifecycle-contract`) Batch 7 is locally validated.
 
 Implemented boundary:
-`Project bootstrap boundary → bounded lifecycle execution/persistence/artifact/verification composition`.
-
-Implementation commits:
-- `42ee08256432ce1380cdff19efece11d939a2afd` — composition contract
-- `9bd5408e7f7a560035be557c8ed594724b3311d` — composer implementation
-- `2697b3af5a535471250dbe62b6282a3c60df64ed` — focused composition tests
-- `587ac68ef3f8108500647236fb67bde207789cbf` — project export
+`ProjectBootstrapPlan → ProjectBootstrapIntegrator → WorkspaceManager + ProjectManager → ProjectLifecycleComposer → READY / FAILED`.
 
 Evidence:
-- Focused composer validation: **8/8 PASS**
-- Phase 16 lifecycle/composition regression: **47/47 PASS**
-- Full backend: **689 PASS, 2 skipped**
+- Focused bootstrap validation: **8/8 PASS**
+- Phase 16 lifecycle/bootstrap regression: **55/55 PASS**
+- Full backend: **697 PASS, 2 skipped**
 - Compileall: **PASS**
 - Git diff check: **PASS**
-- Validation record: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`
+- Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`
 
 Boundary remains bounded: no automatic resume, process reattachment, scheduling, provider selection, retry/recovery loop, credential recovery, TaskGraph/ProjectPlan mutation, Workspace mutation or second execution/verification authority.
 
