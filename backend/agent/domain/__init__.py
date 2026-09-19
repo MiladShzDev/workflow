@@ -1,5 +1,13 @@
 """Pure autonomous mission domain contracts for Phase 12/13. No Workspace, Provider, or execution side effects are permitted here."""
 
+from agent.domain.diagnosis import (
+    MAX_DIAGNOSIS_REASON_LENGTH,
+    DiagnosisCategory,
+    DiagnosisEngine,
+    DiagnosisExecutionStatus,
+    DiagnosisInput,
+    DiagnosisResult,
+)
 from agent.domain.intake import (
     IntakeKind,
     MissionIntakeClassification,
@@ -32,6 +40,12 @@ from agent.domain.planner_specification import (
 )
 
 __all__ = [
+    "MAX_DIAGNOSIS_REASON_LENGTH",
+    "DiagnosisCategory",
+    "DiagnosisEngine",
+    "DiagnosisExecutionStatus",
+    "DiagnosisInput",
+    "DiagnosisResult",
     "IntakeKind",
     "MissionIntakeClassification",
     "MissionIntakeRequest",
