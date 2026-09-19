@@ -27,7 +27,15 @@ docs/
 
 در صورت اختلاف، Code و Validation Evidence بر documentation قدیمی اولویت دارند؛ هر تغییر معماری/قرارداد/وضعیت باید سپس در documentation canonical sync شود.
 
-## Phase 14 — Current Validated State
+## Phase 15 — Current Implementation State
+
+Phase 14 is complete and locally validated. Phase 15 is now the current implementation phase.
+
+Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
+
+First bounded batch: Verification Contract + VerificationEngine Boundary. No Phase 15 implementation is claimed yet.
+
+### Phase 14 — Previous Validated State
 
 Phase 13 is complete through Slice 13.7. Phase 14.1, 14.2.1, 14.2.2 and the bounded multi-attempt provider failover batch are implemented and locally validated on the current branch.
 
@@ -52,7 +60,8 @@ Phase 13 is complete through Slice 13.7. Phase 14.1, 14.2.1, 14.2.2 and the boun
 - Failover only after terminal FAILED; COMPLETED, CANCELLED and BLOCKED do not trigger another attempt.
 - TaskRouter remains the sole provider-selection authority.
 - Focused validation: 22/22 passed; full backend 573 passed, 2 skipped; compileall PASS; git diff --check PASS.
-- Branch head: `8cdbe5fee70a4048e1806b4d5bbff038ea03f5b3`.
+- Implementation commit before documentation sync: `aeb6c98bb041e044974cadbfe0aac46611341895`.
+- PR #107 merge commit: `140f90f0412e549f3be4e3b576b1064dfb51c64e`.
 - Validation record: `docs/history/PHASE14_BOUNDED_FAILOVER_MULTI_ATTEMPT_VALIDATION_2026-09-19.md`.
 
 ### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
@@ -353,3 +362,7 @@ Issue #72 مرجع اجرای Phase 12 است و Issue #71 صرفاً acceptance
 - Issue #75
 
 Phase 19 وضعیت فعلی را تغییر نمی‌دهد؛ **Phase 12 همچنان Current Phase** است و Phase 19 به‌عنوان workstream محصولی roadmap آینده ثبت شده است.
+
+## Phase 15 Handoff
+
+Phase 15 is governed by ADR-020/ADR-021 and the autonomous roadmap. The first batch is the typed VerificationEngine boundary over existing Task acceptance criteria and execution evidence. Start from `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md` and re-inspect the repository before implementation.
