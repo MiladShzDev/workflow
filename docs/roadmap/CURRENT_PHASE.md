@@ -1,3 +1,16 @@
+## Phase 15 — Batch 5: Bounded Autonomous Execution Lifecycle — Validated
+
+PR #112 — `Phase 15: bounded autonomous execution lifecycle`
+
+- Branch: `phase15-lifecycle-orchestration`
+- Validated implementation head: `fa8d9a5af85129d92b555d4bad5df7ee067fe96d`
+- Lifecycle chain: **Execute → Verify → Diagnose → Recover → Retry/Replan intent**
+- Focused lifecycle + preceding Phase 15 boundaries: **58/58 PASS**
+- Full backend: **631 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- The batch remains a one-shot deterministic evaluation boundary and does not introduce a second provider-selection authority or autonomous loop.
+
 # Current Phase
 
 ## Phase 15 — Autonomous Execution & Recovery
