@@ -1,3 +1,34 @@
+## Phase 16 — Batch 7: Project Bootstrap Integration — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`.
+- Bootstrap contract: `docs/backend/PROJECT_BOOTSTRAP_INTEGRATION_CONTRACT.md`.
+- Bootstrap integrator and workspace/project integration are implemented behind existing authorities.
+- Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- `ProjectBootstrapPlan` integrates through `ProjectBootstrapIntegrator`.
+- `WorkspaceManager` remains the workspace creation/configuration authority.
+- `ProjectManager` / `ProjectContext` remain the project metadata authority.
+- `ProjectLifecycleComposer` remains the lifecycle transition authority.
+- `workspace_id` remains an opaque identity distinct from filesystem paths.
+- Explicit caller-supplied `workspace_path` is required for bootstrap integration.
+- Existing workspace paths are not silently replaced.
+- Identity mismatches and invalid filesystem state fail closed.
+- Standard macOS platform aliases (`/var`, `/tmp`, `/etc`) are accepted while arbitrary symlink components remain rejected.
+- No retry/resume loop, scheduling, provider selection, command execution, verification loop or TaskGraph mutation was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_bootstrap_integrator` — **8/8 tests passed**
+- `python -m unittest tests.test_project_bootstrap_integrator tests.test_project_lifecycle_composer tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_project_verification_integrator tests.test_project_lifecycle_persistence tests.test_project_artifact` — **55/55 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **697 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+The test process emitted a Python `ResourceWarning` for implicit cleanup of a `TemporaryDirectory`; all validation commands completed successfully.
+
+Status: **PASS — Batch 7 implementation and full backend regression locally validated.**
+
 ## Phase 16 — Batch 6: Bounded Project Lifecycle Composition — Final Local Validation
 
 Implementation:
