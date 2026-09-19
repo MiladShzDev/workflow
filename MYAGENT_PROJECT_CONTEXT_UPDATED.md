@@ -1,3 +1,21 @@
+## Phase 15 — Batch 5 Completion
+
+PR #112 (`phase15-lifecycle-orchestration`) is locally validated.
+
+Implemented boundary:
+`Execution Outcome → Verify → Diagnose → Recover → Retry/Replan intent`.
+
+Validated implementation head:
+`fa8d9a5af85129d92b555d4bad5df7ee067fe96d`
+
+Evidence:
+- Focused lifecycle + Phase 15 regression: **58/58 PASS**
+- Full backend: **631 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+
+Authority boundaries remain intact: TaskRouter/Phase 14 remains the provider-selection authority; Phase 13 remains the replan validation/materialization boundary; the new lifecycle is one-shot and intent-only.
+
 # MYAGENT — Project Documentation
 
 این فایل **نقطه ورود رسمی (canonical entrypoint)** مستندات پروژه است و باید به‌صورت index باقی بماند.

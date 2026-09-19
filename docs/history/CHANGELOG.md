@@ -1,3 +1,15 @@
+## Phase 15 — Bounded Autonomous Execution Lifecycle
+
+- PR #112 — `Phase 15: bounded autonomous execution lifecycle`.
+- Branch: `phase15-lifecycle-orchestration`.
+- Validated head: `fa8d9a5af85129d92b555d4bad5df7ee067fe96d`.
+- Added the bounded `AutonomousExecutionLifecycle` composition boundary over VerificationEngine, DiagnosisEngine, RecoveryManager and RecoveryIntegrationBoundary.
+- The lifecycle performs one deterministic evaluation only; it does not own provider selection, execution, retry/replan loops, persistence, scheduling or Workspace/TaskGraph mutation.
+- Local focused Phase 15 lifecycle regression: **58/58 PASS**.
+- Full backend regression: **631 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+
 ## 2026-09-19 — Phase 15 Recovery Integration Boundary
 
 - Implemented explicit `request_id` propagation across Diagnosis and Recovery contracts.
