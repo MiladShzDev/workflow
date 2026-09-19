@@ -103,8 +103,12 @@ class TaskRouter:
         *,
         policy: RoutingPolicy | None = None,
         now=None,
+        excluded_provider_ids: frozenset[str] = frozenset(),
     ) -> RoutingDecision:
         policy = policy or RoutingPolicy()
+        excluded = frozenset(excluded_provider_ids)
+        if any(not isinstance(provider_id, str) or not provider_id.strip() for provider_id in excluded):
+            raise ValueError("excluded_provider_ids must contain non-empty strings")
         unique_providers: dict[str, ProviderDefinition] = {}
         for provider in providers:
             if provider.id in unique_providers:
@@ -114,6 +118,8 @@ class TaskRouter:
         candidates: list[RoutingCandidate] = []
         for provider_id in sorted(unique_providers):
             provider = unique_providers[provider_id]
+            if provider_id in excluded:
+                continue
             profile = profiles.get(provider_id)
             if not provider.enabled or profile is None:
                 continue

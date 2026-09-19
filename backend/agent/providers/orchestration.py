@@ -3,7 +3,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 import hashlib
-from typing import Protocol
+from typing import Mapping, Protocol
+
+from agent.domain.models import Task
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.intelligence import CapabilityProfile
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import (
+    RoutingDecision,
+    RoutingPolicy,
+    TaskRouter,
+    TaskRoutingRequirements,
+)
 
 
 _MAX_IDENTIFIER_LENGTH = 128
@@ -370,3 +382,95 @@ def _session_id(
     identity = f"{request_id}\x00{task_id}\x00{provider_id}\x00{attempt_index}"
     digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
     return f"provider-session-{digest}"
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderRoutingOutcome:
+    """Typed bounded outcome for routing and optional session creation."""
+
+    request_id: str
+    task_id: str
+    routing_decision: RoutingDecision
+    session: ProviderSession | None = None
+    session_manager: ProviderSessionManager | None = None
+
+
+class ProviderRoutingCoordinator:
+    """Integrate canonical TaskRouter selection with bounded session creation.
+
+    This coordinator does not execute providers, mutate TaskGraph/Workspace state,
+    inspect credentials, or choose a provider outside TaskRouter's decision.
+    """
+
+    def __init__(self, router: TaskRouter | None = None) -> None:
+        self._router = router or TaskRouter()
+
+    def route_and_create_session(
+        self,
+        *,
+        request_id: str,
+        task: Task,
+        requirements: TaskRoutingRequirements,
+        registry: ProviderRegistry,
+        profiles: Mapping[str, CapabilityProfile],
+        health: ProviderHealthTracker,
+        quota: ProviderQuotaTracker,
+        orchestration_policy: ProviderOrchestrationPolicy | None = None,
+        routing_policy: RoutingPolicy | None = None,
+        now=None,
+        excluded_provider_ids: frozenset[str] = frozenset(),
+    ) -> ProviderRoutingOutcome:
+        request_id = _required_identifier(request_id, "request_id")
+        if not isinstance(task, Task):
+            raise ValueError("task must be a Task")
+        if requirements.task_id != task.id:
+            raise ValueError("routing requirements task_id must match task.id")
+
+        decision = self._router.route(
+            requirements,
+            registry.list(),
+            profiles,
+            health,
+            quota,
+            policy=routing_policy,
+            now=now,
+            excluded_provider_ids=excluded_provider_ids,
+        )
+        if not decision.routable:
+            return ProviderRoutingOutcome(
+                request_id=request_id,
+                task_id=task.id,
+                routing_decision=decision,
+            )
+
+        selected_provider_id = decision.selected_provider_id
+        if selected_provider_id is None:
+            raise ValueError("routable routing decision must select a provider")
+        if selected_provider_id in excluded_provider_ids:
+            raise ValueError("routing decision selected an excluded provider")
+        if registry.get(selected_provider_id) is None:
+            raise ValueError("routing decision selected an unknown provider")
+
+        policy = orchestration_policy or ProviderOrchestrationPolicy()
+        manager = ProviderSessionManager(
+            policy=policy,
+            routing_evidence=ProviderRoutingEvidence(
+                selected_provider_id=selected_provider_id,
+                candidate_provider_ids=tuple(
+                    candidate.provider_id for candidate in decision.candidates
+                ),
+            ),
+        )
+        session = manager.create_session(
+            request_id,
+            task.id,
+            selected_provider_id,
+            0,
+        )
+        return ProviderRoutingOutcome(
+            request_id=request_id,
+            task_id=task.id,
+            routing_decision=decision,
+            session=session,
+            session_manager=manager,
+        )

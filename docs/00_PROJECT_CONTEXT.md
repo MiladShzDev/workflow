@@ -44,24 +44,7 @@ docs/
 
 ## Current State
 
-Phase 11 foundation remains complete. **Phase 12 is complete**, with Slices 12.1–12.5 implemented, merged to main, and locally validated. **Phase 13 is now the current implementation phase**, with Slice 13.1 implemented and pending local validation.
-
-Validated Phase 12 outcomes:
-- Mission / Project / Task / TaskGraph contracts
-- Dynamic Provider Intelligence + Health/Quota lifecycle
-- Task-level Dynamic Routing Contract
-- Bounded Mission / Task / Provider Memory Contracts
-- Mission Intake / Project Bootstrap Contracts
-
-Latest validation:
-- Phase 12 final validation commit: `9d185bc2da263dd55ecce6ecb1953c1c31311354`
-- backend compileall: PASS
-- focused mission intake contracts: **9/9 PASS**
-- full backend: **496/496 PASS, 2 skipped**
-- git diff --check: PASS
-- Phase 13 Slice 13.1 final validation: **7/7 focused, 503/503 full backend, 2 skipped, git diff --check PASS**
-
-Memory remains a non-authoritative evidence/history boundary. It does not execute providers, retry tasks, mutate Workspace, inspect credentials, mutate Mission/TaskGraph lifecycle, or bypass ExecutionEngine.
+Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1 and Phase 14.2.2 are now the current implementation chain**, with 14.1 merged to main and 14.2.1/14.2.2 implemented and locally validated on the current PR branch.
 
 ## Current Phase
 
@@ -172,6 +155,30 @@ Validation:
 - Full backend suite — **303/303 passed**.
 - `python -m compileall -q agent api core main.py` — **passed**.
 - `git diff --check` — **passed**.
+
+
+
+## Phase 14 — Provider Session and Orchestration Runtime
+
+Phase 14.1 and Phase 14.2.1 are implemented and validated; Phase 14.2.2 is implemented on the current branch and has local validation evidence recorded.
+
+### Phase 14.1 — Provider Session Domain
+- Provider session lifecycle is bounded by the canonical ProviderSessionManager.
+- Merge commit: `8f0491babf089f096eca2fc2f65d91e7fcb98ab4`.
+
+### Phase 14.2.1 — Provider Routing Integration
+- TaskRouter remains the canonical routing authority.
+- Bounded routing exclusions and typed routing outcomes integrate routing with ProviderSession creation.
+- Included in the current Phase 14.2.2 branch because 14.2.1 is a prerequisite and is not yet present on main.
+
+### Phase 14.2.2 — Provider Orchestration Runtime
+- ProviderRuntimeCoordinator composes routing outcomes, ProviderSession lifecycle and ProviderExecutionBridge.
+- Success, blocked, failure and cancellation outcomes are bounded and validated.
+- Cancellation failure preserves an ACTIVE session and does not falsely report CANCELLED.
+- Runtime does not own routing, retry/failover, fan-out, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass.
+- Local validation evidence: 16/16 focused tests passed; compileall passed; git diff --check passed.
+- Validation record: `docs/history/PHASE14_2_2_PROVIDER_ORCHESTRATION_RUNTIME_VALIDATION_2026-09-19.md`.
+- Current branch head before documentation sync: `a6122358cd4139311c712c1523f6db72e966a141`.
 
 ### ProviderService Contract / Parsing Hardening
 

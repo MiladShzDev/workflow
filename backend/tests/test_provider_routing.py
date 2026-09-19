@@ -220,6 +220,30 @@ class TaskRoutingContractTests(unittest.TestCase):
 
         self.assertEqual(decision.selected_provider_id, "p1")
 
+    def test_excluded_provider_ids_are_removed_before_scoring(self):
+        router, health, quota = self.router()
+        providers = [self.provider("p1"), self.provider("p2")]
+        profiles = {
+            "p1": self.profile("p1", coding=0.99),
+            "p2": self.profile("p2", coding=0.80),
+        }
+
+        decision = router.route(
+            self.requirements(),
+            providers,
+            profiles,
+            health,
+            quota,
+            now=self.NOW,
+            excluded_provider_ids=frozenset({"p1"}),
+        )
+
+        self.assertEqual(decision.selected_provider_id, "p2")
+        self.assertEqual(
+            tuple(candidate.provider_id for candidate in decision.candidates),
+            ("p2",),
+        )
+
     def test_duplicate_provider_ids_are_rejected(self):
         router, health, quota = self.router()
         provider = self.provider("p1")

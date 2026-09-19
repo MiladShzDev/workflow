@@ -27,9 +27,23 @@ docs/
 
 در صورت اختلاف، Code و Validation Evidence بر documentation قدیمی اولویت دارند؛ هر تغییر معماری/قرارداد/وضعیت باید سپس در documentation canonical sync شود.
 
-## Phase 13 — Current Validated State
+## Phase 14 — Current Validated State
 
-Phase 12 implementation slices **12.1 through 12.5** are merged to main and locally validated. Phase 13 is the current implementation phase, with Slices 13.1 through 13.7 merged and locally validated.
+Phase 13 is complete through Slice 13.7. Phase 14.1 is merged to main; Phase 14.2.1 and 14.2.2 are implemented and locally validated on the current PR branch.
+
+### Phase 14.1 — Provider Session Domain
+- Merge commit: `8f0491babf089f096eca2fc2f65d91e7fcb98ab4`.
+- ProviderSession lifecycle is bounded by ProviderSessionManager.
+
+### Phase 14.2.1 — Provider Routing Integration
+- TaskRouter remains canonical routing authority.
+- Bounded routing exclusions and typed routing outcomes integrate routing with ProviderSession creation.
+
+### Phase 14.2.2 — Provider Orchestration Runtime
+- ProviderRuntimeCoordinator composes routing outcomes, ProviderSession lifecycle and ProviderExecutionBridge.
+- Local validation: **16/16 passed**, compileall PASS, git diff --check PASS.
+- Cancellation failure preserves ACTIVE session state and does not report CANCELLED.
+- Validation record: `docs/history/PHASE14_2_2_PROVIDER_ORCHESTRATION_RUNTIME_VALIDATION_2026-09-19.md`.
 
 ### Slice 12.4 — Bounded Mission / Task / Provider Memory Contracts
 
