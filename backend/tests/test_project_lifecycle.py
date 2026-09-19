@@ -84,6 +84,19 @@ class ProjectLifecycleContractTests(unittest.TestCase):
         self.assertEqual(paused.stage, ProjectLifecycleStage.PAUSED)
         self.assertEqual(resumed.stage, ProjectLifecycleStage.READY)
 
+    def test_paused_operation_preserves_resume_identity(self):
+        ready = ProjectLifecycleState(self.identity(), ProjectLifecycleStage.READY)
+        testing = ready.transition(
+            ProjectLifecycleStage.TESTING,
+            operation=ProjectLifecycleOperation.TEST,
+            operation_id="test-1",
+        )
+        paused = testing.transition(ProjectLifecycleStage.PAUSED)
+
+        self.assertEqual(paused.operation, ProjectLifecycleOperation.TEST)
+        self.assertEqual(paused.operation_id, "test-1")
+        self.assertEqual(paused.transition(ProjectLifecycleStage.READY).stage, ProjectLifecycleStage.READY)
+
     def test_checkpoint_preserves_identity_and_operation(self):
         checkpoint = ProjectLifecycleCheckpoint(
             identity=self.identity(),
