@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+
+from agent.domain.project_lifecycle import MAX_OPERATION_ID_LENGTH, ProjectLifecycleIdentity
+from agent.filesystem import FileSystemManager
+
+MAX_ARTIFACT_ID_LENGTH = 128
+MAX_ARTIFACT_PATH_LENGTH = 512
+MAX_ARTIFACTS_PER_MANAGER = 256
+
+
+def _text(value: str, field_name: str, max_length: int) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field_name} must be a string")
+    value = value.strip()
+    if not value:
+        raise ValueError(f"{field_name} must not be empty")
+    if len(value) > max_length:
+        raise ValueError(f"{field_name} exceeds maximum length")
+    return value
+
+
+class ProjectArtifactKind(StrEnum):
+    SOURCE = "source"
+    BINARY = "binary"
+    TEST_REPORT = "test-report"
+    LOG = "log"
+    OTHER = "other"
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectArtifact:
+    identity: ProjectLifecycleIdentity
+    artifact_id: str
+    operation_id: str
+    kind: ProjectArtifactKind
+    relative_path: str
+    byte_size: int
+    sha256: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.identity, ProjectLifecycleIdentity):
+            raise ValueError("artifact.identity must be ProjectLifecycleIdentity")
+        _text(self.artifact_id, "artifact.artifact_id", MAX_ARTIFACT_ID_LENGTH)
+        _text(self.operation_id, "artifact.operation_id", MAX_OPERATION_ID_LENGTH)
+        if not isinstance(self.kind, ProjectArtifactKind):
+            raise ValueError("artifact.kind must be ProjectArtifactKind")
+        path = _text(self.relative_path, "artifact.relative_path", MAX_ARTIFACT_PATH_LENGTH)
+        if Path(path).is_absolute():
+            raise ValueError("artifact.relative_path must be relative")
+        if any(part == ".." for part in Path(path).parts):
+            raise ValueError("artifact.relative_path cannot contain parent traversal")
+        if not isinstance(self.byte_size, int) or isinstance(self.byte_size, bool) or self.byte_size < 0:
+            raise ValueError("artifact.byte_size must be a non-negative integer")
+        if not isinstance(self.sha256, str) or len(self.sha256) != 64 or any(
+            char not in "0123456789abcdef" for char in self.sha256
+        ):
+            raise ValueError("artifact.sha256 must be a lowercase SHA-256 hex digest")
+
+
+class ArtifactManager:
+    """Bounded in-memory artifact registry behind the canonical filesystem boundary."""
+
+    def __init__(self, identity: ProjectLifecycleIdentity, filesystem: FileSystemManager) -> None:
+        if not isinstance(identity, ProjectLifecycleIdentity):
+            raise TypeError("identity must be ProjectLifecycleIdentity")
+        if not isinstance(filesystem, FileSystemManager):
+            raise TypeError("filesystem must be FileSystemManager")
+        self._identity = identity
+        self._filesystem = filesystem
+        self._artifacts: dict[str, ProjectArtifact] = {}
+
+    @property
+    def identity(self) -> ProjectLifecycleIdentity:
+        return self._identity
+
+    def register(
+        self,
+        artifact_id: str,
+        operation_id: str,
+        kind: ProjectArtifactKind,
+        relative_path: str,
+    ) -> ProjectArtifact:
+        artifact_id = _text(artifact_id, "artifact_id", MAX_ARTIFACT_ID_LENGTH)
+        operation_id = _text(operation_id, "operation_id", MAX_OPERATION_ID_LENGTH)
+        if not isinstance(kind, ProjectArtifactKind):
+            raise ValueError("kind must be ProjectArtifactKind")
+        relative_path = _text(relative_path, "relative_path", MAX_ARTIFACT_PATH_LENGTH)
+
+        if len(self._artifacts) >= MAX_ARTIFACTS_PER_MANAGER and artifact_id not in self._artifacts:
+            raise ValueError("artifact registry capacity exceeded")
+
+        metadata = self._filesystem.file_metadata(relative_path)
+        artifact = ProjectArtifact(
+            identity=self._identity,
+            artifact_id=artifact_id,
+            operation_id=operation_id,
+            kind=kind,
+            relative_path=relative_path,
+            byte_size=metadata["size"],
+            sha256=metadata["sha256"],
+        )
+        existing = self._artifacts.get(artifact_id)
+        if existing is not None and existing != artifact:
+            raise ValueError("artifact_id is already registered with different metadata")
+        self._artifacts[artifact_id] = artifact
+        return artifact
+
+    def get(self, artifact_id: str) -> ProjectArtifact | None:
+        return self._artifacts.get(
+            _text(artifact_id, "artifact_id", MAX_ARTIFACT_ID_LENGTH)
+        )
+
+    def list(self) -> tuple[ProjectArtifact, ...]:
+        return tuple(self._artifacts.values())
+
+    def remove(self, artifact_id: str) -> ProjectArtifact:
+        artifact_id = _text(artifact_id, "artifact_id", MAX_ARTIFACT_ID_LENGTH)
+        try:
+            return self._artifacts.pop(artifact_id)
+        except KeyError as exc:
+            raise KeyError(f"artifact not found: {artifact_id}") from exc
