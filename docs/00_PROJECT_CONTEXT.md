@@ -17,6 +17,15 @@ Boundary remains bounded: no automatic resume, process reattachment, scheduling,
 
 ## Current Phase
 
+**Phase 17 — General Computer & IDE Agent**
+
+Phase 16 is complete and locally validated. Batches 1–7 are closed. Phase 17 is the next roadmap phase.
+
+Canonical Phase 16 closure: `docs/history/PHASE16_CLOSURE_2026-09-19.md`.
+Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
+
+## Current Phase
+
 **Phase 16 — Software Project Lifecycle**
 
 Phase 15 is complete and locally validated. **Phase 16 is the current implementation phase. Batches 1–7 are implemented and locally validated.**
