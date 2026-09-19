@@ -11,7 +11,21 @@ PR #112 — `Phase 15: bounded autonomous execution lifecycle`
 - Git diff check: **PASS**
 - The batch remains a one-shot deterministic evaluation boundary and does not introduce a second provider-selection authority or autonomous loop.
 
+## Phase 16 — Batch 2: Bounded Project Operation Execution — Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Current implementation head: `ef8bb986b7c2d6bab6430825ea2cd56851275c0a` (documentation sync commits follow).
+- Bounded BUILD/TEST/LINT/FORMAT execution is implemented over the existing Action/Process boundary.
+- Focused lifecycle/execution/process validation: **31/31 PASS** across the three focused commands.
+- Full backend: **664 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- VERIFY, artifact persistence, durable lifecycle persistence and end-to-end lifecycle composition remain future Phase 16 batches.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
+
 # Current Phase
+
 
 ## Phase 15 — Autonomous Execution & Recovery
 
