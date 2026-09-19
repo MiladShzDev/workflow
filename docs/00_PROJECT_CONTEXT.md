@@ -160,7 +160,7 @@ Validation:
 
 ## Phase 14 — Provider Session and Orchestration Runtime
 
-Phase 14.1 and Phase 14.2.1 are implemented and validated; Phase 14.2.2 is implemented on the current branch and has local validation evidence recorded.
+Phase 14.1, Phase 14.2.1, Phase 14.2.2 and the bounded multi-attempt provider failover batch are implemented and locally validated on the current branch.
 
 ### Phase 14.1 — Provider Session Domain
 - Provider session lifecycle is bounded by the canonical ProviderSessionManager.
@@ -169,16 +169,29 @@ Phase 14.1 and Phase 14.2.1 are implemented and validated; Phase 14.2.2 is imple
 ### Phase 14.2.1 — Provider Routing Integration
 - TaskRouter remains the canonical routing authority.
 - Bounded routing exclusions and typed routing outcomes integrate routing with ProviderSession creation.
-- Included in the current Phase 14.2.2 branch because 14.2.1 is a prerequisite and is not yet present on main.
 
 ### Phase 14.2.2 — Provider Orchestration Runtime
 - ProviderRuntimeCoordinator composes routing outcomes, ProviderSession lifecycle and ProviderExecutionBridge.
 - Success, blocked, failure and cancellation outcomes are bounded and validated.
 - Cancellation failure preserves an ACTIVE session and does not falsely report CANCELLED.
-- Runtime does not own routing, retry/failover, fan-out, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass.
-- Local validation evidence: 16/16 focused tests passed; compileall passed; git diff --check passed.
+- Focused local validation: 16/16 passed; compileall passed; git diff --check passed.
 - Validation record: `docs/history/PHASE14_2_2_PROVIDER_ORCHESTRATION_RUNTIME_VALIDATION_2026-09-19.md`.
-- Current branch head before documentation sync: `a6122358cd4139311c712c1523f6db72e966a141`.
+
+### Bounded Provider Failover / Multi-Attempt Orchestration
+- Added bounded `max_provider_attempts` and `max_failover_transitions` enforcement.
+- Each failover creates a fresh ProviderSession with a monotonic attempt index.
+- Previously attempted providers are excluded from subsequent routing.
+- Failover occurs only after a terminal FAILED attempt; COMPLETED, CANCELLED and BLOCKED outcomes do not trigger another attempt.
+- TaskRouter remains the sole provider-selection authority.
+- ProviderRuntimeCoordinator aggregates deterministic ordered attempt evidence and fails closed on attempt/failover exhaustion.
+- Focused local validation: 22/22 passed; full backend regression: 573 passed, 2 skipped; compileall passed; git diff --check passed.
+- Branch: `phase14-bounded-failover-multi-attempt`.
+- Implementation head: `8cdbe5fee70a4048e1806b4d5bbff038ea03f5b3`.
+- Validation record: `docs/history/PHASE14_BOUNDED_FAILOVER_MULTI_ATTEMPT_VALIDATION_2026-09-19.md`.
+
+### Architectural Boundary
+ProviderRuntimeCoordinator may orchestrate bounded failover attempts, but does not perform provider selection itself. It does not mutate TaskGraph or Workspace, inspect credentials, bypass the Action pipeline, introduce autonomous unbounded retry, or change the ExecutionEngine contract.
+
 
 ### ProviderService Contract / Parsing Hardening
 

@@ -1,3 +1,12 @@
+## 2026-09-19 — Phase 14 Bounded Provider Failover / Multi-Attempt Orchestration
+
+- Added bounded multi-attempt provider failover over the existing TaskRouter / ProviderSession / ProviderExecutionBridge boundary.
+- Enforced `max_provider_attempts` and `max_failover_transitions`.
+- Created a fresh ProviderSession per attempt with deterministic attempt indices and excluded previously attempted providers.
+- Failover occurs only after terminal FAILED attempts; COMPLETED, CANCELLED and BLOCKED outcomes remain terminal.
+- Added regression coverage for successful failover, no eligible provider, and fail-closed budget exhaustion.
+- Local validation: focused Phase 14 routing/runtime/session set **22/22 passed**; full backend **573 passed, 2 skipped**; compileall passed; git diff --check passed.
+- Validation record: `docs/history/PHASE14_BOUNDED_FAILOVER_MULTI_ATTEMPT_VALIDATION_2026-09-19.md`.
 ## 2026-09-19 — Phase 14.2.2 Provider Orchestration Runtime
 
 - Added bounded ProviderRuntimeCoordinator over canonical routing, ProviderSession lifecycle and ProviderExecutionBridge.
