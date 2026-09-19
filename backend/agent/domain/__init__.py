@@ -95,5 +95,11 @@ __all__ = [
     "RecoveryManager",
     "RecoveryPolicy",
     "RecoveryStrategy",
+    "MAX_INTEGRATION_ATTEMPT_INDEX",
+    "ProviderRetryRequest",
+    "RecoveryIntegrationBoundary",
+    "RecoveryIntegrationDecision",
+    "RecoveryIntegrationStrategy",
+    "TaskReplanRequest",
     "VerificationStatus",
 ]
