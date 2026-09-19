@@ -2,7 +2,7 @@
 
 ## Phase 15 — Autonomous Execution & Recovery
 
-**Status:** Phase 15 Batches 1–3 (Verification, Diagnosis, Recovery) are implemented and locally validated. The next batch must be selected from repository/roadmap evidence.
+**Status:** Phase 15 Batches 1–4 (Verification, Diagnosis, Recovery, Recovery Integration) are implemented and locally validated. The next batch must be selected from repository/roadmap evidence.
 
 ### Objective
 
@@ -29,6 +29,20 @@ Phase 15 must consume the existing Phase 13 TaskGraph/Task acceptance criteria a
 - **Explicit budgets** — retry, recovery and Mission-level budgets must be enforced fail-closed.
 - **Evidence boundary** — verification and recovery decisions must be deterministic/typed where possible and must preserve Task/Mission identity and ordered evidence.
 - **Phase 14 integration** — provider replacement/failover remains behind the existing TaskRouter/ProviderRuntime boundaries; RecoveryManager does not become a second provider-selection authority.
+
+### Fourth bounded batch — Recovery Integration Boundary — Completed
+
+- PR #111 — `Phase 15: recovery integration boundary`.
+- Branch: `phase15-integration-boundary`.
+- Validated implementation head: `86b1a155204529a779d11f9ac53add7c7c5dae32`.
+- Added explicit `request_id` propagation through Diagnosis/Recovery and typed `RecoveryIntegrationBoundary` translation into Phase 14 retry and Phase 13 replan request contracts.
+- Focused integration + recovery + diagnosis + verification regression: **48/48 tests passed**.
+- Full backend regression: **621 tests passed, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Phase 14 remains provider-selection authority; Phase 13 remains replan validation/materialization authority.
+- No retry/replan loop, provider selection, TaskGraph/ProjectPlan mutation, persistence, Workspace mutation, credential inspection or Action-pipeline bypass.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ### Third bounded batch — Recovery Contract + RecoveryManager — Completed
 
