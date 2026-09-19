@@ -1,3 +1,32 @@
+## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`
+- Implementation head before documentation sync: `95a9adea89399b4671529ac618faa39a83fa0480`
+- Scope: immutable bounded artifact metadata and secure workspace-relative file metadata through the existing `FileSystemManager` boundary.
+
+Validated behavior:
+- Artifact identity preserves project/workspace identity, artifact id, operation id and relative workspace path.
+- Artifact kinds are bounded to source, binary, test-report, log and other.
+- Artifact metadata contains only identity, operation association, kind, relative path, byte size and SHA-256 digest.
+- Artifact content, credentials, tokens, cookies, raw provider output and secrets are excluded from metadata.
+- Absolute paths, parent traversal, symlinks and directories are rejected.
+- SHA-256 metadata is computed through `FileSystemManager.file_metadata()` using a bounded streaming read and secure no-follow file opening.
+- ArtifactManager is bounded to 256 in-memory artifacts and does not become a second filesystem authority.
+- Duplicate artifact IDs are idempotent only when metadata is identical.
+- No artifact persistence, verification, durable lifecycle state, scheduling, retry/recovery loop, provider selection or second execution authority was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_artifact` — **7/7 tests passed**
+- `python -m unittest tests.test_project_artifact tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_process_action tests.test_process_manager` — **38/38 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **671 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Batch 3 implementation and full backend regression locally validated.**
+
+Note: the validation run generated mutable fixture/request data under `backend/data`; these are test-run artifacts and are not part of the Phase 16 implementation.
+
 ## Phase 16 — Batch 2: Bounded Project Operation Execution — Final Local Validation
 
 Implementation:
