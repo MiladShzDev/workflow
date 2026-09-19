@@ -1,3 +1,27 @@
+## Phase 17 — Batch 2: General Screen Observation Boundary — Final Local Validation
+
+Implementation:
+- Branch: `phase17-batch2-screen-observation`.
+- Validated implementation head: `57e060c30927bc926554040d21ab837e03611637`.
+- PR #116 — `Phase 17 Batch 2: general screen observation boundary`.
+- Validation record: `docs/history/PHASE17_BATCH2_SCREEN_OBSERVATION_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- Immutable, bounded screen-observation request/response contracts.
+- Screenshot payload is restricted to PNG and bounded to 8 MiB.
+- macOS observation delegates to the existing trusted `MacOSScreenObserver` through a typed adapter.
+- Existing `READ_SCREEN` execution now crosses the observation boundary while preserving the existing Computer Use execution authority.
+- No provider-controlled adapter selection, arbitrary shell/command execution, permission escalation, OCR, Workspace mutation or second execution authority was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- Focused screen observation: **6/6 tests passed**
+- Existing Computer Use regression: **21/21 tests passed**
+- Combined focused validation: **27/27 tests passed**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Phase 17 Batch 2 implementation and Computer Use regression locally validated.**
+
 ## Phase 17 — Batch 1: Application / Window Discovery Boundary — Final Local Validation
 
 Implementation:
