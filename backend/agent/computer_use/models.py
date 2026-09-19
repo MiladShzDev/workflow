@@ -17,6 +17,7 @@ class ComputerUseAction(str, Enum):
     READ_SCREEN = "read_screen"
     WAIT_FOR = "wait_for"
     CLOSE_APPLICATION = "close_application"
+    RUN_PROCESS = "run_process"
 
 
 @dataclass(frozen=True)

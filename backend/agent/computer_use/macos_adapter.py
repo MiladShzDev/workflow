@@ -11,6 +11,7 @@ from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoun
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.computer_use.screen_observation import ScreenObservationRequest
+from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
 
 
 class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
@@ -67,8 +68,14 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             ComputerUseAction.CLICK,
             ComputerUseAction.TYPE_TEXT,
             ComputerUseAction.PRESS_KEY,
+            ComputerUseAction.RUN_PROCESS,
         }
     )
+
+    def __init__(self, process_manager=None, workspace_manager=None):
+        self._terminal_boundary = None
+        if process_manager is not None and workspace_manager is not None:
+            self._terminal_boundary = TerminalProcessBoundary(process_manager, workspace_manager)
 
     @property
     def platform(self) -> str:
@@ -87,6 +94,32 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return ComputerUseResult(False, "macOS adapter used on a non-macOS host")
         if action not in self._SUPPORTED:
             return ComputerUseResult(False, "macOS action is not implemented")
+
+        if action is ComputerUseAction.RUN_PROCESS:
+            if self._terminal_boundary is None:
+                return ComputerUseResult(False, "Terminal/process boundary is not configured")
+            request = TerminalProcessRequest(
+                executable=parameters.get("executable"),
+                arguments=parameters.get("arguments", []),
+                cwd=parameters.get("cwd", "."),
+                timeout_seconds=timeout_seconds,
+            )
+            result = self._terminal_boundary.execute(request)
+            return ComputerUseResult(
+                result.success,
+                result.message,
+                {
+                    "executable": request.executable,
+                    "arguments": list(request.arguments),
+                    "cwd": request.cwd,
+                    "stdout": result.stdout,
+                    "stderr": result.stderr,
+                    "return_code": result.return_code,
+                    "timed_out": result.timed_out,
+                    "cancelled": result.cancelled,
+                },
+                cancelled=result.cancelled,
+            )
 
         if action is ComputerUseAction.READ_SCREEN:
             try:
