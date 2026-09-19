@@ -5,7 +5,11 @@ from agent.domain.models import Task
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition, ProviderType
-from agent.providers.orchestration import ProviderOrchestrationStatus, ProviderRoutingCoordinator
+from agent.providers.orchestration import (
+    ProviderOrchestrationStatus,
+    ProviderRoutingCoordinator,
+    ProviderSessionState,
+)
 from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
@@ -13,8 +17,9 @@ from agent.providers.runtime import ProviderRuntimeCoordinator
 
 
 class FakeBridge:
-    def __init__(self, response):
+    def __init__(self, response, cancellation_result=True):
         self.response = response
+        self.cancellation_result = cancellation_result
         self.executions = []
         self.cancellations = []
 
@@ -24,7 +29,7 @@ class FakeBridge:
 
     async def cancel(self, request_id):
         self.cancellations.append(request_id)
-        return True
+        return self.cancellation_result
 
 
 class ProviderRuntimeTests(unittest.IsolatedAsyncioTestCase):
@@ -81,6 +86,43 @@ class ProviderRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(result.status, ProviderOrchestrationStatus.BLOCKED)
         self.assertEqual(bridge.executions, [])
+
+    async def test_cancel_success_completes_cancellation_lifecycle(self):
+        manager = self.outcome.session_manager
+        session = self.outcome.session
+        manager.start_session(session.session_id)
+        manager.mark_active(session.session_id)
+        bridge = FakeBridge({"success": True})
+
+        result = await ProviderRuntimeCoordinator().cancel(
+            outcome=self.outcome, bridge=bridge
+        )
+
+        self.assertEqual(result.status, ProviderOrchestrationStatus.CANCELLED)
+        self.assertEqual(manager.get_session(session.session_id).state, ProviderSessionState.CANCELLED)
+        self.assertEqual(bridge.cancellations, ["request-1"])
+
+    async def test_cancel_failure_preserves_active_session(self):
+        manager = self.outcome.session_manager
+        session = self.outcome.session
+        manager.start_session(session.session_id)
+        manager.mark_active(session.session_id)
+        bridge = FakeBridge({"success": True}, cancellation_result=False)
+
+        result = await ProviderRuntimeCoordinator().cancel(
+            outcome=self.outcome, bridge=bridge
+        )
+
+        self.assertEqual(result.status, ProviderOrchestrationStatus.FAILED)
+        self.assertEqual(result.terminal_reason, "provider_cancellation_failed")
+        self.assertEqual(result.attempts, ())
+        self.assertEqual(manager.get_session(session.session_id).state, ProviderSessionState.ACTIVE)
+
+    async def test_cancel_rejects_invalid_outcome(self):
+        with self.assertRaises(ValueError):
+            await ProviderRuntimeCoordinator().cancel(
+                outcome="not-an-outcome", bridge=FakeBridge({"success": True})
+            )
 
 
 if __name__ == "__main__":
