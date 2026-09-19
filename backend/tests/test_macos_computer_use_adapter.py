@@ -136,3 +136,22 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TerminalProcessIntegrationTests(unittest.TestCase):
+    def test_run_process_is_routed_through_terminal_boundary(self):
+        adapter = MacOSComputerAdapter()
+        fake_result = type("Result", (), {"success": True, "message": "Process completed successfully", "stdout": "ok", "stderr": "", "return_code": 0, "timed_out": False, "cancelled": False})()
+        boundary = type("Boundary", (), {"execute": lambda self, request: fake_result})()
+        adapter._terminal_boundary = boundary
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(ComputerUseAction.RUN_PROCESS, {"executable": "flutter", "arguments": ["--version"], "cwd": "."}, 10)
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["stdout"], "ok")
+
+    def test_run_process_fails_closed_without_terminal_boundary(self):
+        adapter = MacOSComputerAdapter()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(ComputerUseAction.RUN_PROCESS, {"executable": "flutter", "arguments": []}, 10)
+        self.assertFalse(result.success)
+        self.assertIn("boundary is not configured", result.message)
