@@ -219,20 +219,39 @@ class IDEWorkflowComposer:
     def execute(self, workflow: WorkflowRequest) -> WorkflowResult:
         if not isinstance(workflow, WorkflowRequest):
             return WorkflowResult(False, "Invalid workflow request", ())
+
+        # Validate and translate the complete immutable step sequence before
+        # executing anything. This prevents partial execution when a later
+        # step is unsupported or malformed.
+        requests: list[tuple[WorkflowStep, ActionRequest]] = []
+        try:
+            for step in workflow.steps:
+                requests.append((step, self.to_action_request(step)))
+        except (TypeError, ValueError) as exc:
+            return WorkflowResult(False, str(exc), ())
+
         started = monotonic()
         results: list[WorkflowStepResult] = []
-        for step in workflow.steps:
+        for step, request in requests:
             elapsed = monotonic() - started
-            if elapsed >= workflow.timeout_seconds:
+            remaining = workflow.timeout_seconds - elapsed
+            if remaining <= 0:
                 return WorkflowResult(
                     False,
                     "Workflow timeout exceeded",
                     tuple(results),
                 )
-            try:
-                request = self.to_action_request(step)
-            except (TypeError, ValueError) as exc:
-                return WorkflowResult(False, str(exc), tuple(results))
+
+            if step.timeout_seconds is not None:
+                effective_timeout = min(step.timeout_seconds, max(1, int(remaining)))
+            else:
+                effective_timeout = max(1, int(remaining))
+
+            if effective_timeout != step.timeout_seconds:
+                parameters = dict(request.parameters)
+                parameters["timeout_seconds"] = effective_timeout
+                request = ActionRequest(name=request.name, parameters=parameters)
+
             result = self._action_executor.execute(request)
             results.append(WorkflowStepResult(step.step_id, step.capability, result))
             if not result.success:
