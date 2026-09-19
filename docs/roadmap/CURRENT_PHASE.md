@@ -1,3 +1,16 @@
+## Phase 17 — Batch 3: Guarded Pointer / Keyboard Interaction Boundary — Completed
+
+- PR #117 — `Phase 17 Batch 3: guarded pointer and keyboard interaction boundary`.
+- Branch: `phase17-batch3-guarded-input`.
+- Validated implementation head: `7d082c7328dc350ce81b1deab8865c95562dc473`.
+- Focused pointer/keyboard + Computer Use adapter validation: **14/14 PASS**.
+- Combined Phase 17 Computer Use regression: **28/28 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Existing `CLICK`, `TYPE_TEXT` and `PRESS_KEY` route through the bounded pointer/keyboard boundary.
+- `ComputerUseEngine` remains the canonical execution authority; unsupported input actions remain outside this batch.
+- Validation record: `docs/history/PHASE17_BATCH3_GUARDED_INPUT_VALIDATION_2026-09-19.md`.
+
 ## Phase 17 — Batch 2: General Screen Observation Boundary — Completed
 
 - PR #116 — `Phase 17 Batch 2: general screen observation boundary`.
@@ -28,10 +41,9 @@
 ## Phase 17 — General Computer & IDE Agent — Active
 
 - Phase 16 is complete and locally validated.
-- Phase 17 starts from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
-- Implementation branch: `phase17-general-computer-ide`.
+- Phase 17 is active with Batches 1–3 completed and locally validated.
 - Canonical handoff: `docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`.
-- First bounded batch: **Application / Window Discovery Boundary**.
+- Next bounded batch: **Terminal / Process Interaction Integration**.
 - Existing Computer Use and ProcessManager boundaries remain authoritative.
 
 ## Phase 16 — Software Project Lifecycle — Completed
