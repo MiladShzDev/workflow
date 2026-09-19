@@ -1,3 +1,23 @@
+## Phase 17 — General Computer & IDE Agent — Started
+
+Phase 16 is complete and locally validated. Phase 17 is now the current implementation phase.
+
+Implementation branch:
+`phase17-general-computer-ide`
+
+Baseline main commit:
+`63992a080bfd4b0789309fd16b5c3572227e0c2c`
+
+Canonical handoff:
+`docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`
+
+First bounded batch:
+**Application / Window Discovery Boundary**
+
+The batch is contract-first and must preserve the existing ComputerUseEngine, trusted platform adapter, ActionProtocol/ActionValidator/ActionExecutor and ProcessManager boundaries.
+
+No Phase 17 implementation batch has been validated yet; therefore no PASS evidence is claimed at phase start.
+
 ## Phase 16 — Batch 3 Completion
 
 PR #114 (`phase16-project-lifecycle-contract`) Batch 3 is locally validated.
