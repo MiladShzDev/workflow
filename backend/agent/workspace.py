@@ -19,6 +19,33 @@ class WorkspaceManager:
             if current.is_symlink():
                 raise ValueError("Workspace path cannot contain symlinks")
 
+    def _validate_workspace_path(self, path: str | Path) -> Path:
+        workspace = Path(path).expanduser()
+        if not str(workspace).strip():
+            raise ValueError("Workspace path must not be empty")
+
+        if workspace.is_symlink():
+            raise ValueError("Workspace path cannot be a symlink")
+
+        self._reject_symlink_components(workspace)
+
+        if workspace.exists():
+            raise FileExistsError("Workspace already exists")
+
+        parent = workspace.parent
+        if not parent.exists():
+            raise FileNotFoundError("Workspace parent does not exist")
+        if not parent.is_dir():
+            raise NotADirectoryError("Workspace parent is not a directory")
+
+        self._reject_symlink_components(parent)
+        return workspace
+
+    def create_workspace(self, path: str | Path) -> Path:
+        workspace = self._validate_workspace_path(path)
+        workspace.mkdir()
+        return self.set_workspace(str(workspace))
+
     def set_workspace(self, path: str) -> Path:
         workspace = Path(path).expanduser()
 
