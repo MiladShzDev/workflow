@@ -1,3 +1,15 @@
+## Phase 17 Batch 1 — Application / Window Discovery Boundary — Completed
+
+- Branch: `phase17-general-computer-ide`.
+- PR #115.
+- Validated head: `94f5794cdbe6261f234a8282573e53917398c50d`.
+- Focused discovery tests: **8/8 PASS**.
+- Computer Use regression: **20/20 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE17_BATCH1_APPLICATION_WINDOW_DISCOVERY_VALIDATION_2026-09-19.md`.
+- Phase 17 Batch 1 is locally validated and the next batch must be selected from fresh repository/contract evidence.
+
 ## Phase 17 — General Computer & IDE Agent — Started
 
 Phase 16 is complete and locally validated. Phase 17 is now the current implementation phase.
