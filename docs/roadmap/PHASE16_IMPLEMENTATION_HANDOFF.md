@@ -64,6 +64,28 @@ Phase 15 is complete and locally validated. Phase 16 is the current implementati
 - BUILD → `flutter build`; TEST → `flutter test`; LINT → `flutter analyze`; FORMAT → bounded `dart format`.
 - Execution remains behind the canonical Action/ProcessManager boundary.
 
+### Batch 7 — Project Bootstrap Integration — In Progress
+
+Batch 7 closes the remaining bootstrap integration gap identified after Batches 1–6.
+
+Current implementation slice:
+- `docs/backend/PROJECT_BOOTSTRAP_INTEGRATION_CONTRACT.md`
+- `backend/agent/project/project_bootstrap_integrator.py`
+- `backend/agent/workspace.py` — bounded workspace creation authority
+- `backend/agent/project/project_manager.py` — bounded bootstrap metadata initialization and project-id path validation
+- `backend/agent/context/project_context.py` — project-manager-scoped context storage
+- `backend/tests/test_project_bootstrap_integrator.py`
+
+Architectural boundary:
+- `workspace_id` remains an opaque identity and is never treated as a filesystem path.
+- Workspace creation remains owned by `WorkspaceManager`.
+- Project metadata initialization remains owned by `ProjectManager` / `ProjectContext`.
+- Lifecycle transitions remain delegated to `ProjectLifecycleComposer`.
+- Workspace creation requires an explicit caller-supplied filesystem path because `ProjectBootstrapPlan` does not contain one.
+- No automatic retry/resume, scheduling, provider selection, command execution, verification loop, or TaskGraph mutation is introduced.
+
+Local validation is still required before Batch 7 can be marked complete.
+
 ## Objective
 
 Phase 16 — Software Project Lifecycle: project lifecycle from bootstrap through build/test/lint/format; artifact management; project verification; resumable state.
