@@ -2,15 +2,22 @@
 
 ## Status
 
-Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–4 are complete and locally validated. Batch 5 design boundary is now defined; implementation and local validation are pending.**
+Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–5 are complete and locally validated. Batch 5 (durable lifecycle and checkpoint persistence) is now closed with developer-provided local evidence.**
 
-### Batch 5 — Durable Lifecycle and Checkpoint Persistence — Design Started
+### Batch 5 — Durable Lifecycle and Checkpoint Persistence — Completed
 
+- Added `backend/agent/project/project_lifecycle_persistence.py`.
+- Added `backend/tests/test_project_lifecycle_persistence.py`.
 - Added `docs/backend/PROJECT_LIFECYCLE_PERSISTENCE_CONTRACT.md`.
-- The next implementation must provide a bounded repository-style persistence adapter for validated `ProjectLifecycleCheckpoint` records.
-- Required properties: typed round-trip validation, exact `(project_id, workspace_id)` isolation, fail-closed corruption handling, bounded storage, atomic replacement, deterministic serialization and explicit absence semantics.
-- Persistence must not execute commands, resume processes, schedule work, select providers, mutate Workspace or become a second lifecycle authority.
-- Focused tests and full local backend validation are required before Batch 5 can be marked complete.
+- `ProjectLifecycleCheckpointStore` provides bounded file-backed persistence with exact `(project_id, workspace_id)` isolation.
+- Typed round-trip decoding is fail-closed; malformed/corrupt records are rejected rather than coerced.
+- Serialization is deterministic and bounded; checkpoint replacement is atomic.
+- Focused persistence validation: **6/6 passed**.
+- Focused lifecycle/execution/verification regression: **32/32 passed**.
+- Full backend: **681 passed, 2 skipped**.
+- Compileall: **PASS**; git diff check: **PASS**.
+- Validation record: `docs/history/PHASE16_BATCH5_PROJECT_LIFECYCLE_PERSISTENCE_VALIDATION_2026-09-19.md`.
+- Persistence does not auto-resume, schedule work, execute commands, select providers, mutate Workspace, restore credentials or become a second lifecycle authority.
 
 ### Batch 4 — Project Verification Integration — Completed
 
