@@ -76,7 +76,7 @@ It does not execute commands, mutate Workspace, persist artifacts, select provid
 
 ## Subsequent bounded batches
 
-1. Bounded build/test/lint/format operation execution over the existing process/action boundary.
+1. ~~Bounded build/test/lint/format operation execution over the existing process/action boundary~~ — completed above.
 2. Artifact contract and bounded artifact management.
 3. Project verification integration.
 4. Durable/resumable lifecycle state integration.
