@@ -1,3 +1,15 @@
+## 2026-09-19 — Phase 15 Recovery Integration Boundary
+
+- Implemented explicit `request_id` propagation across Diagnosis and Recovery contracts.
+- Added typed, immutable `ProviderRetryRequest` and `TaskReplanRequest` translation at the RecoveryIntegrationBoundary.
+- Preserved Phase 14 as the provider-selection authority and Phase 13 as the replan validation/materialization authority.
+- Focused recovery integration + recovery + diagnosis + verification regression: **48/48 tests passed**.
+- Full backend validation on `phase15-integration-boundary`: **621 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — PASS.
+- `git diff --check` — PASS.
+- Validated implementation head: `86b1a155204529a779d11f9ac53add7c7c5dae32`.
+- Validation record: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-09-19 — Phase 15 Recovery Contract + RecoveryManager Boundary
 
 - Implemented bounded typed RecoveryPolicy / RecoveryInput / RecoveryDecision contracts and deterministic RecoveryManager.
