@@ -33,7 +33,20 @@ Phase 14 is complete and locally validated. Phase 15 is now the current implemen
 
 Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
 
-First bounded batch: Verification Contract + VerificationEngine Boundary. No Phase 15 implementation is claimed yet.
+First bounded batch: Verification Contract + VerificationEngine Boundary. It is implemented and locally validated.
+
+### Phase 15 — First Bounded Batch: Verification Contract + VerificationEngine Boundary
+
+- PR #108 — `Phase 15: bounded verification contract and engine`.
+- Branch: `phase15-verification-contract`.
+- Implementation head before documentation sync: `3fc8c8bff1fa48488b8c407bf744759aab6df8cb`.
+- Verification contracts and deterministic VerificationEngine are implemented under `backend/agent/domain/verification.py`.
+- Focused tests: **13/13 PASS**.
+- Full backend: **586 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- The batch remains bounded: no retry/recovery loop, provider selection, persistence, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ### Phase 14 — Previous Validated State
 
