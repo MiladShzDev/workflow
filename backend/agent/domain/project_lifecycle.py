@@ -122,6 +122,9 @@ class ProjectLifecycleState:
                 raise ValueError("active operation stages require operation and operation_id")
             if _OPERATION_STAGE[self.operation] is not self.stage:
                 raise ValueError("operation does not match lifecycle stage")
+        elif self.stage is ProjectLifecycleStage.PAUSED:
+            if self.operation is not None and self.operation_id is None:
+                raise ValueError("paused operation state requires operation_id")
         elif self.operation is not None or self.operation_id is not None:
             raise ValueError("non-operation lifecycle stages cannot carry operation metadata")
 
@@ -144,6 +147,24 @@ class ProjectLifecycleState:
                 raise ValueError("active operation transitions require operation and operation_id")
             if _OPERATION_STAGE[operation] is not target:
                 raise ValueError("operation does not match target lifecycle stage")
+            return ProjectLifecycleState(
+                identity=self.identity,
+                stage=target,
+                operation=operation,
+                operation_id=operation_id,
+            )
+
+        if target is ProjectLifecycleStage.PAUSED and self.stage in _ACTIVE_OPERATION_STAGES:
+            return ProjectLifecycleState(
+                identity=self.identity,
+                stage=target,
+                operation=self.operation,
+                operation_id=self.operation_id,
+            )
+
+        if target is ProjectLifecycleStage.PAUSED and operation is not None:
+            if operation_id is None:
+                raise ValueError("paused operation transitions require operation_id")
             return ProjectLifecycleState(
                 identity=self.identity,
                 stage=target,
