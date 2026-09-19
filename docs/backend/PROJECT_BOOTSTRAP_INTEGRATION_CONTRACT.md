@@ -59,7 +59,7 @@ Workspace creation belongs to `WorkspaceManager`, not to the lifecycle composer 
 The creation operation must:
 
 1. validate the requested path using the same workspace security boundary used by `set_workspace`;
-2. reject the workspace path itself or any parent component that is a symlink;
+2. reject the workspace path itself or any non-platform-alias parent component that is a symlink;
 3. reject an existing path rather than silently reusing or replacing it;
 4. create only the requested workspace directory;
 5. configure the created workspace through the existing WorkspaceManager boundary;
@@ -170,8 +170,13 @@ Batch 7 does not introduce:
 - [ ] Identity mismatches fail closed.
 - [ ] Existing workspace paths are not silently replaced.
 - [ ] No retry, scheduling, provider selection, command execution, verification, or autonomous loop is introduced.
-- [ ] Focused tests cover creation, reuse, identity mismatch, failure, and no-mutation paths.
-- [ ] Full backend regression passes.
-- [ ] Compileall passes.
-- [ ] `git diff --check` passes.
-- [ ] Validation evidence is recorded after user-local validation.
+- [x] Focused tests cover creation, reuse, identity mismatch, failure, and no-mutation paths.
+- [x] Full backend regression passes.
+- [x] Compileall passes.
+- [x] `git diff --check` passes.
+- [x] Validation evidence is recorded after user-local validation.
+
+
+## Validation Status
+
+Batch 7 was locally validated on 2026-09-19. See `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
