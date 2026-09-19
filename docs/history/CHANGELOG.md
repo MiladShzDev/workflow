@@ -1,3 +1,13 @@
+## 2026-09-19 — Phase 16 Batch 7: Project Bootstrap Integration
+
+- Closed the Phase 16 bootstrap integration boundary from `ProjectBootstrapPlan` through `ProjectBootstrapIntegrator`, `WorkspaceManager`, `ProjectManager` and `ProjectLifecycleComposer`.
+- Preserved opaque `workspace_id` identity and explicit caller-supplied filesystem paths.
+- Kept workspace creation and project metadata initialization behind their existing authorities.
+- Added bounded bootstrap integration validation and documented the macOS platform-alias handling required for temporary workspace paths.
+- Local validation: focused bootstrap **8/8 passed**; Phase 16 lifecycle/bootstrap regression **55/55 passed**; full backend **697 passed, 2 skipped**; compileall passed; git diff --check passed.
+- No retry/resume loop, scheduling, provider selection, command execution, verification loop or TaskGraph mutation was introduced.
+- Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
+
 ## 2026-09-19 — Phase 16 Batch 6: Bounded Project Lifecycle Composition
 
 - Added the bounded `ProjectLifecycleComposer` composition boundary over the existing lifecycle executor, checkpoint persistence, artifact manager and verification integrator.
