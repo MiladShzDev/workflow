@@ -1,3 +1,36 @@
+## Phase 17 — Batch 5: IDE-Agnostic Workflow Composition — Locally Validated
+
+PR #119 (`phase17-batch5-ide-workflow-composition`) has passed the authoritative local validation.
+
+Evidence:
+- Validated implementation head before documentation sync: `d2700222fa1207d92057a7da287c47ebd5b8ca2c`
+- Focused Batch 5 + terminal/process regression: **32/32 PASS**
+- Full backend: **739 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE17_BATCH5_IDE_WORKFLOW_COMPOSITION_VALIDATION_2026-09-19.md`
+
+Boundary:
+`Workflow Intent → bounded workflow composition → ActionProtocol/ActionExecutor → ComputerUseEngine → trusted adapter`
+
+Process steps remain:
+`Workflow → RUN_PROCESS → TerminalProcessBoundary → ProcessManager`
+
+The composer validates/translates the complete workflow before execution, executes sequentially, stops on failure, bounds effective step timeouts by the remaining workflow budget, and fails closed for unsupported capabilities. It does not introduce a second execution authority, TaskGraph/workflow graph, scheduler, planner, retry/recovery loop, provider selection, Workspace authority or direct platform/process access.
+
+Cancellation remains inherited from the existing request/execution lifecycle; Batch 5 does not add a new cancellation API.
+
+The local validation run modified generated JSON fixtures under `backend/data/`; these are test-run artifacts and are not part of the implementation.
+
+## Current Phase
+
+**Phase 17 — General Computer & IDE Agent**
+
+Phase 16 is complete and locally validated. Phase 17 Batches 1–5 are now locally validated; Batches 1–4 are merged to main and Batch 5 is ready for PR closure/merge.
+
+Canonical handoff: `docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`.
+Canonical current-phase record: `docs/roadmap/CURRENT_PHASE.md`.
+
 ## Phase 17 — Batch 4: Terminal / Process Interaction Integration — Completed
 
 PR #118 (`phase17-batch4-terminal-process`) Batch 4 is locally validated and merged.

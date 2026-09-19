@@ -1,3 +1,31 @@
+# MYAGENT — Current Project State — 2026-09-19
+
+## Phase 17 — Batch 5 Locally Validated
+
+Phase 16 is complete. Phase 17 Batches 1–5 have been implemented and locally validated; Batches 1–4 are merged to main and Batch 5 PR #119 is ready for closure/merge.
+
+Batch 5:
+- Branch: `phase17-batch5-ide-workflow-composition`
+- PR: #119
+- Validated implementation head before documentation sync: `d2700222fa1207d92057a7da287c47ebd5b8ca2c`
+- Focused validation: **32/32 PASS**
+- Full backend: **739 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE17_BATCH5_IDE_WORKFLOW_COMPOSITION_VALIDATION_2026-09-19.md`
+
+Batch 5 architecture:
+- bounded immutable `WorkflowRequest` / `WorkflowStep`;
+- deterministic translation into canonical `ActionRequest`;
+- complete prevalidation/pretranslation before execution;
+- sequential stop-after-failure semantics;
+- workflow-budget-bounded step timeouts;
+- fail-closed unsupported capabilities;
+- `RUN_PROCESS` remains behind `TerminalProcessBoundary → ProcessManager`;
+- no second execution authority, workflow dependency graph, scheduler, planner, retry/recovery loop, provider-selection authority, Workspace authority or direct platform/process authority.
+
+Cancellation is inherited from the existing request/execution lifecycle. Batch 5 does not introduce a new cancellation API.
+
 ## Phase 17 — Batch 4: Terminal / Process Interaction Integration — Completed
 
 PR #118 (`phase17-batch4-terminal-process`) Batch 4 is locally validated and merged.

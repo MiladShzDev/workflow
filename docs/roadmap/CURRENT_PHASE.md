@@ -1,3 +1,16 @@
+## Phase 17 — Batch 5: IDE-Agnostic Workflow Composition — Locally Validated
+
+- PR #119 — `Phase 17 Batch 5: bounded IDE-agnostic workflow composition`.
+- Branch: `phase17-batch5-ide-workflow-composition`.
+- Validated implementation head before documentation sync: `d2700222fa1207d92057a7da287c47ebd5b8ca2c`.
+- Focused Batch 5 + terminal/process regression: **32/32 PASS**.
+- Full backend: **739 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE17_BATCH5_IDE_WORKFLOW_COMPOSITION_VALIDATION_2026-09-19.md`.
+- Batch 5 is locally validated; PR closure/merge is the remaining repository-state step.
+- The next Phase 17 batch must be selected from fresh repository and contract evidence after Batch 5 merge.
+
 ## Phase 17 — Batch 3: Guarded Pointer / Keyboard Interaction Boundary — Completed
 
 - PR #117 — `Phase 17 Batch 3: guarded pointer and keyboard interaction boundary`.

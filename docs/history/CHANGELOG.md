@@ -1,3 +1,18 @@
+## 2026-09-19 — Phase 17 Batch 5: IDE-Agnostic Workflow Composition
+
+- Batch 5 — **IDE-Agnostic Workflow Composition** — implemented on `phase17-batch5-ide-workflow-composition`.
+- PR #119 — `Phase 17 Batch 5: bounded IDE-agnostic workflow composition`.
+- Validated implementation head before documentation sync: `d2700222fa1207d92057a7da287c47ebd5b8ca2c`.
+- Focused Batch 5 + Phase 17 terminal/process regression: **32/32 PASS**.
+- Full backend regression: **739 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Workflow composition remains a bounded sequential orchestration layer over the canonical ActionExecutor; it does not become a second execution authority.
+- Later unsupported capabilities fail closed before any workflow step executes.
+- Workflow timeout is bounded against remaining workflow budget; cancellation remains inherited from the existing request/execution lifecycle.
+- `RUN_PROCESS` continues through the existing Computer Use terminal boundary and ProcessManager.
+- Validation record: `docs/history/PHASE17_BATCH5_IDE_WORKFLOW_COMPOSITION_VALIDATION_2026-09-19.md`.
+
 ## 2026-09-19 — Phase 17 Batch 4 Complete
 
 - Phase 17 Batch 4 — **Terminal / Process Interaction Integration** — implemented on `phase17-batch4-terminal-process`.

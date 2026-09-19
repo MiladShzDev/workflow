@@ -1,3 +1,34 @@
+## Phase 17 — Batch 5: IDE-Agnostic Workflow Composition — Final Local Validation
+
+Implementation:
+- Branch: `phase17-batch5-ide-workflow-composition`.
+- PR #119 — `Phase 17 Batch 5: bounded IDE-agnostic workflow composition`.
+- Validated implementation head before documentation sync: `d2700222fa1207d92057a7da287c47ebd5b8ca2c`.
+- Validation record: `docs/history/PHASE17_BATCH5_IDE_WORKFLOW_COMPOSITION_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- Immutable, bounded `WorkflowRequest` / `WorkflowStep` records.
+- Deterministic translation to the canonical `ActionRequest` path through `ActionExecutor`.
+- Complete workflow validation/translation occurs before any step executes, preventing partial execution when a later step is unsupported.
+- Sequential execution stops after the first unsuccessful action result.
+- Workflow timeout is bounded by the remaining workflow budget and step timeouts cannot exceed that remaining budget.
+- Unsupported `VERIFY` and currently unsupported discovery capabilities fail closed without execution.
+- `RUN_PROCESS` remains behind the existing Computer Use terminal boundary and `ProcessManager`.
+- No second execution authority, TaskGraph/workflow dependency graph, scheduler, planner, retry/recovery loop, provider-selection authority, Workspace authority or direct platform/process authority was introduced.
+- Cancellation semantics remain inherited from the existing request/execution lifecycle; Batch 5 does not introduce a new cancellation API.
+
+Local backend validation performed by the developer on 2026-09-19:
+- Focused Batch 5 + Phase 17 terminal/process regression: **32/32 tests passed**.
+- Full backend unittest discovery: **739 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+
+The full unittest run emitted a Python `ResourceWarning` for implicit cleanup of a temporary directory; the test process completed successfully.
+
+The local run modified generated JSON fixtures under `backend/data/projects/` and `backend/data/requests/`; these are test-run artifacts and are not part of the Batch 5 implementation.
+
+Status: **PASS — Batch 5 implementation is locally validated and ready for PR closure after documentation synchronization.**
+
 ## Phase 17 — Batch 2: General Screen Observation Boundary — Final Local Validation
 
 Implementation:

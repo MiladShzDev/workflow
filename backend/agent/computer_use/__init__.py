@@ -6,6 +6,7 @@ from agent.computer_use.macos_discovery import MacOSComputerDiscoveryAdapter
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.screen_observation import ScreenObservation, ScreenObservationAdapter, ScreenObservationEngine, ScreenObservationRequest
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
+from agent.computer_use.workflow import IDEWorkflowComposer, WorkflowCapability, WorkflowRequest, WorkflowResult, WorkflowStep, WorkflowStepResult
 from agent.computer_use.macos_adapter import MacOSComputerAdapter, MacOSPointerKeyboardAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 
@@ -30,6 +31,12 @@ __all__ = [
     "ScreenObservationRequest",
     "TerminalProcessBoundary",
     "TerminalProcessRequest",
+    "IDEWorkflowComposer",
+    "WorkflowCapability",
+    "WorkflowRequest",
+    "WorkflowResult",
+    "WorkflowStep",
+    "WorkflowStepResult",
     "WindowDescriptor",
     "WindowDiscoveryRequest",
     "MacOSComputerAdapter",

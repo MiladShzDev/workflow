@@ -2,7 +2,7 @@
 
 ## Status
 
-**Phase 17 is active.** Phase 16 is complete and locally validated. Batches 1–4 are locally validated; Batch 4 is merged to main. Phase 17 starts from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
+**Phase 17 is active.** Phase 16 is complete and locally validated. Batches 1–5 are locally validated; Batches 1–4 are merged to main and Batch 5 is ready for PR closure/merge. Phase 17 started from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
 
 Implementation branch:
 `phase17-general-computer-ide`
@@ -100,6 +100,14 @@ The order must be selected from repository evidence after each completed batch, 
 6. Cross-platform adapter hardening and real acceptance evidence
 
 A later batch must not be started merely because it appears in this list; its exact scope must be revalidated against the repository after the preceding batch closes.
+
+## Batch 5 closure
+
+Batch 5 — IDE-Agnostic Workflow Composition — is locally validated on PR #119. The bounded composer validates/translates the complete workflow before execution, executes sequentially through the canonical ActionExecutor, stops after unsuccessful results, bounds step timeouts by the remaining workflow budget, and fails closed for unsupported capabilities. RUN_PROCESS remains behind the existing TerminalProcessBoundary and ProcessManager. Cancellation remains inherited from the existing request/execution lifecycle; no new cancellation API was introduced.
+
+Local evidence: focused Batch 5 + terminal/process regression **32/32 PASS**, full backend **739 PASS, 2 skipped**, compileall **PASS**, git diff check **PASS**. Validation record: `docs/history/PHASE17_BATCH5_IDE_WORKFLOW_COMPOSITION_VALIDATION_2026-09-19.md`.
+
+PR #119 remains the repository closure step; the next Phase 17 batch must be selected from fresh repository and contract evidence after merge.
 
 ## Batch 4 closure
 
