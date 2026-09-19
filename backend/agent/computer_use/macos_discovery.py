@@ -20,8 +20,8 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
 
     def list_applications(self, request: ApplicationDiscoveryRequest, limits: DiscoveryLimits, timeout_seconds: int) -> tuple[ApplicationDescriptor, ...]:
         self._require_macos()
-        script = 'tell application "System Events" to get {name, bundle identifier, unix id} of every application process'
-        output = self._run(script, timeout_seconds)
+        script = 'on run argv\nset wantedName to item 1 of argv\nset wantedBundle to item 2 of argv\ntell application "System Events"\nset rows to {}\nrepeat with p in application processes\nset n to name of p\nset b to bundle identifier of p\nif (wantedName is "" or n is wantedName) and (wantedBundle is "" or b is wantedBundle) then set end of rows to n & tab & b & tab & (unix id of p as text)\nend repeat\nend tell\nset AppleScript\'s text item delimiters to linefeed\nreturn rows as text\nend run'
+        output = self._run(script, [request.name or "", request.bundle_id or ""], timeout_seconds)
         result = []
         for index, row in enumerate(output.splitlines()):
             parts = row.split(", ")
@@ -53,8 +53,8 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
         self._require_macos()
         if not request.application_id:
             raise ValueError("Application id is required")
-        script = 'tell application "System Events" to get {name, unix id} of every application process whose bundle identifier is "' + self._escape_literal(request.application_id) + '"'
-        process_output = self._run(script, timeout_seconds)
+        script = 'on run argv\nset wantedBundle to item 1 of argv\ntell application "System Events"\nrepeat with p in application processes\nif bundle identifier of p is wantedBundle then return (name of p) & tab & (unix id of p as text)\nend if\nend repeat\nend tell\nreturn ""\nend run'
+        process_output = self._run(script, [request.application_id], timeout_seconds)
         if not process_output.strip():
             return ()
         rows = []
@@ -93,10 +93,10 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
             raise RuntimeError("macOS discovery is available only on macOS")
 
     @staticmethod
-    def _run(script: str, timeout_seconds: int) -> str:
+    def _run(script: str, arguments: list[str], timeout_seconds: int) -> str:
         try:
             completed = subprocess.run(
-                ["osascript", "-e", script],
+                ["osascript", "-e", script, "--", *arguments],
                 check=False,
                 capture_output=True,
                 text=True,
