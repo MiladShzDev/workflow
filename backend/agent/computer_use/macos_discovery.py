@@ -53,6 +53,8 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
         self._require_macos()
         if not request.application_id:
             raise ValueError("Application id is required")
+        if request.focused_only:
+            raise ValueError("Focused-window filtering is not supported by the macOS discovery boundary")
         script = 'on run argv\nset wantedBundle to item 1 of argv\ntell application "System Events"\nrepeat with p in application processes\nif bundle identifier of p is wantedBundle then return (name of p) & tab & (unix id of p as text)\nend if\nend repeat\nend tell\nreturn ""\nend run'
         process_output = self._run(script, [request.application_id], timeout_seconds)
         if not process_output.strip():
