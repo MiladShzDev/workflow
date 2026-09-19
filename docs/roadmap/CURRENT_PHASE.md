@@ -2,7 +2,7 @@
 
 ## Phase 15 — Autonomous Execution & Recovery
 
-**Status:** Ready for bounded contract-first implementation. Phase 14 is complete and locally validated; Phase 15 is now ready for contract-first implementation.
+**Status:** Phase 15 first bounded batch — Verification Contract + VerificationEngine Boundary — is implemented and locally validated. The next batch must be selected from repository/roadmap evidence.
 
 ### Objective
 
@@ -32,7 +32,7 @@ Phase 15 must consume the existing Phase 13 TaskGraph/Task acceptance criteria a
 
 ### First bounded batch
 
-The first implementation batch should be **Verification Contract + VerificationEngine Boundary**.
+The first implementation batch was **Verification Contract + VerificationEngine Boundary** and is now complete and locally validated.
 
 Before implementation, inspect and formalize:
 - Task acceptance criteria in `backend/agent/domain/models.py`;
@@ -61,8 +61,20 @@ The first batch should define the typed verification input/evidence/result contr
 - Verification evidence is typed, bounded and ordered.
 - Acceptance criteria are evaluated fail-closed; malformed verification input cannot produce success.
 - Terminal verification status is explicit and deterministic for the contract batch.
-- Focused tests and full backend regression pass locally before closure.
-- Documentation is synchronized only after real local validation evidence exists.
+- Focused tests and full backend regression passed locally for the first batch.
+- Documentation has been synchronized from real local validation evidence.
+
+### First Batch — Verification Contract + VerificationEngine Boundary — Completed
+
+- PR #108 — `Phase 15: bounded verification contract and engine`.
+- Branch: `phase15-verification-contract`.
+- Implementation head before documentation sync: `3fc8c8bff1fa48488b8c407bf744759aab6df8cb`.
+- Added `backend/agent/domain/verification.py`, `backend/tests/test_verification.py` and `docs/backend/VERIFICATION_CONTRACT.md`.
+- Focused verification tests: **13/13 passed**.
+- Full backend regression: **586 tests passed, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Boundary remains pure/deterministic and does not introduce retry, recovery, provider selection, persistence, TaskGraph mutation or Workspace mutation.
 
 ### Canonical references
 

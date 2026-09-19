@@ -50,9 +50,26 @@ Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.
 
 **Phase 15 — Autonomous Execution & Recovery**
 
-Phase 14 is closed and locally validated. The next bounded batch is the Verification Contract + VerificationEngine Boundary; no Phase 15 implementation is claimed yet.
+Phase 14 is closed and locally validated. The first Phase 15 bounded batch — Verification Contract + VerificationEngine Boundary — is implemented and locally validated.
 
 Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
+
+## Phase 15 — First Bounded Batch Completed
+
+### Verification Contract + VerificationEngine Boundary
+
+- PR #108 — `Phase 15: bounded verification contract and engine`.
+- Branch: `phase15-verification-contract`.
+- Implementation head before documentation sync: `3fc8c8bff1fa48488b8c407bf744759aab6df8cb`.
+- Typed immutable contracts: `VerificationInput`, `VerificationEvidence`, `VerificationResult`, `VerificationStatus`.
+- `VerificationEngine` is deterministic, identity-preserving and fail-closed.
+- Task acceptance criteria remain authoritative; evidence is bounded and deterministically ordered.
+- Focused validation: **13/13 tests passed**.
+- Full backend validation: **586 tests passed, 2 skipped**.
+- Compileall: **PASS**.
+- `git diff --check`: **PASS**.
+- No retry/recovery loop, provider selection, persistence, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass was introduced.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## Previous Phase — Phase 14 — Provider Session and Orchestration Runtime
 

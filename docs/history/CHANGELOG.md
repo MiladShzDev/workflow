@@ -1,3 +1,15 @@
+## 2026-09-19 — Phase 15 Verification Contract + VerificationEngine Boundary
+
+- Implemented the bounded typed VerificationInput / VerificationEvidence / VerificationResult contract and deterministic VerificationEngine.
+- Preserved Mission/Project/Task identity and Task acceptance criteria as the authoritative verification scope.
+- Enforced bounded, immutable evidence with deterministic criterion ordering and fail-closed handling of duplicate, unknown and incomplete evidence.
+- Added focused regression coverage: **13/13 tests passed**.
+- Full backend validation on `phase15-verification-contract`: **586 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — PASS.
+- `git diff --check` — PASS.
+- Validation record: `docs/history/VALIDATION_LOG.md`.
+- Implementation head before documentation sync: `3fc8c8bff1fa48488b8c407bf744759aab6df8cb`.
+
 ## 2026-09-19 — Phase 14 Closure / Phase 15 Handoff
 
 - Closed Phase 14 after implementation of Provider Session Domain, routing integration, orchestration runtime and bounded multi-attempt provider failover.

@@ -1,3 +1,29 @@
+## Phase 15 — Verification Contract + VerificationEngine Boundary — Final Local Validation
+
+Implementation:
+- PR #108 — `Phase 15: bounded verification contract and engine`
+- Branch: `phase15-verification-contract`
+- Implementation head before documentation sync: `3fc8c8bff1fa48488b8c407bf744759aab6df8cb`
+- Scope: typed, deterministic, fail-closed Task verification boundary only.
+
+Validated behavior:
+- Verification outcomes preserve Mission/Project/Task identity.
+- Task acceptance criteria remain authoritative.
+- Evidence is typed, immutable, bounded and deterministically ordered by Task acceptance-criteria order.
+- Duplicate and unknown criterion evidence is rejected fail-closed.
+- Incomplete evidence, identity mismatch and acceptance-criteria mismatch produce explicit `BLOCKED` results.
+- Any failed acceptance criterion produces explicit `FAILED`; all criteria satisfied produces `VERIFIED`.
+- Malformed verification records cannot produce `VERIFIED`.
+- No retry loop, RecoveryManager, provider selection, persistence, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass was introduced.
+
+Local backend validation performed by the developer:
+- `python -m unittest tests.test_verification` — **13/13 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **586 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — implementation and full backend regression locally validated.**
+
 ## Phase 14 — Bounded Provider Failover / Multi-Attempt Orchestration — Final Local Validation
 
 Implementation:
