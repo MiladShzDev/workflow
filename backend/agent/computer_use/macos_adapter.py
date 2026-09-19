@@ -7,8 +7,9 @@ import subprocess
 from typing import Any
 
 from agent.computer_use.adapter import ComputerUseAdapter
-from agent.computer_use.macos_screen_observer import MacOSScreenObserver
+from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
+from agent.computer_use.screen_observation import ScreenObservationRequest
 
 
 class MacOSComputerAdapter(ComputerUseAdapter):
@@ -46,17 +47,19 @@ class MacOSComputerAdapter(ComputerUseAdapter):
 
         if action is ComputerUseAction.READ_SCREEN:
             try:
-                image = MacOSScreenObserver().capture_png_base64(timeout_seconds)
+                observation = MacOSScreenObservationAdapter().capture(
+                    ScreenObservationRequest(timeout_seconds=timeout_seconds)
+                )
             except (OSError, RuntimeError, ValueError) as exc:
                 return ComputerUseResult(False, str(exc))
-            return ComputerUseResult(True, "macOS screen capture completed", {"mime_type": "image/png", "image_base64": image})
-
-        if action is ComputerUseAction.CLICK:
-            return self._click(parameters, timeout_seconds)
-        if action is ComputerUseAction.TYPE_TEXT:
-            return self._type_text(parameters, timeout_seconds)
-        if action is ComputerUseAction.PRESS_KEY:
-            return self._press_key(parameters, timeout_seconds)
+            return ComputerUseResult(
+                True,
+                "macOS screen capture completed",
+                {
+                    "mime_type": observation.mime_type,
+                    "image_base64": observation.image_base64,
+                },
+            )
 
         application = parameters.get("application")
         if not isinstance(application, str) or not application.strip():
