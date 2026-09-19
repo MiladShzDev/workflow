@@ -2,7 +2,21 @@
 
 ## Status
 
-Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–5 are complete and locally validated. Batch 5 (durable lifecycle and checkpoint persistence) is now closed with developer-provided local evidence.**
+Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–6 are complete and locally validated. Batch 6 (bounded project lifecycle composition) is now closed with developer-provided local evidence.**
+
+### Batch 6 — Bounded Project Lifecycle Composition — Completed
+
+- Added `backend/agent/project/project_lifecycle_composer.py`.
+- Added `backend/tests/test_project_lifecycle_composer.py`.
+- Added `docs/backend/PROJECT_LIFECYCLE_COMPOSITION_CONTRACT.md`.
+- Composes existing lifecycle, execution, checkpoint persistence, artifact and verification boundaries without replacing their authorities.
+- Bootstrap is explicit and external: `PLANNED → BOOTSTRAPPING`, followed by caller-controlled success/failure to `READY`/`FAILED`.
+- No Workspace mutation, automatic resume, process reattachment, scheduling, retry/recovery loop, provider/session restoration or second execution/verification authority.
+- Focused composer validation: **8/8 passed**.
+- Focused Phase 16 lifecycle/composition regression: **47/47 passed**.
+- Full backend: **689 passed, 2 skipped**.
+- Compileall: **PASS**; git diff check: **PASS**.
+- Validation record: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`.
 
 ### Batch 5 — Durable Lifecycle and Checkpoint Persistence — Completed
 
