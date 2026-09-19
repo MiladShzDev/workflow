@@ -59,7 +59,7 @@ PR #112 — `Phase 15: bounded autonomous execution lifecycle`
 
 ## Phase 16 — Software Project Lifecycle
 
-**Status:** Phase 16 is current. Batches 1–3 are implemented and locally validated; Batch 4 is the next bounded implementation batch.
+**Status:** Phase 16 is current. Batches 1–5 are implemented and locally validated; Batch 5 durable lifecycle/checkpoint persistence is complete.
 
 ## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management — Completed
 
