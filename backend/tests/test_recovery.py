@@ -60,6 +60,12 @@ class RecoveryManagerTests(unittest.TestCase):
         result = RecoveryManager().decide(RecoveryInput(self.diagnosis(DiagnosisCategory.CANCELLED)))
         self.assertEqual(result.strategy, RecoveryStrategy.BLOCKED)
 
+    def test_blocked_verification_does_not_retry(self):
+        result = RecoveryManager().decide(
+            RecoveryInput(self.diagnosis(DiagnosisCategory.VERIFICATION_BLOCKED))
+        )
+        self.assertEqual(result.strategy, RecoveryStrategy.BLOCKED)
+
     def test_diagnosis_blocked_does_not_retry(self):
         result = RecoveryManager().decide(RecoveryInput(self.diagnosis(DiagnosisCategory.DIAGNOSIS_BLOCKED)))
         self.assertEqual(result.strategy, RecoveryStrategy.BLOCKED)
