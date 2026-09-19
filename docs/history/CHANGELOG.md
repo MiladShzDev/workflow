@@ -1,3 +1,11 @@
+# Phase 17 — General Computer & IDE Agent — Phase Start — 2026-09-19
+
+- Started Phase 17 from fresh main inspection at `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
+- Created implementation branch `phase17-general-computer-ide`.
+- Added canonical handoff: `docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`.
+- First bounded batch: Application / Window Discovery Boundary.
+- No Phase 17 implementation validation is claimed at phase start.
+
 ## 2026-09-19 — Phase 16 Batch 7: Project Bootstrap Integration
 
 - Closed the Phase 16 bootstrap integration boundary from `ProjectBootstrapPlan` through `ProjectBootstrapIntegrator`, `WorkspaceManager`, `ProjectManager` and `ProjectLifecycleComposer`.
