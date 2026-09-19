@@ -1,3 +1,31 @@
+## Phase 16 — Batch 6: Bounded Project Lifecycle Composition — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`.
+- Composition contract: `42ee08256432ce1380cdff19efece11d939a2afd`.
+- Composer implementation: `9bd5408e7f7a560035be557c8ed594724b3311d`.
+- Focused tests: `2697b3af5a535471250dbe62b6282a3c60df64ed`.
+- Project export: `587ac68ef3f8108500647236fb67bde207789cbf`.
+- Validation record: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- Explicit bootstrap boundary: `PLANNED → BOOTSTRAPPING`, with caller-controlled completion to `READY` or `FAILED`.
+- Project operation execution delegates to the existing bounded lifecycle executor.
+- Checkpoint persistence remains explicit and identity-scoped; no automatic resume is introduced.
+- Artifact registration delegates to the bounded `ArtifactManager`.
+- Verification delegates to the existing `ProjectVerificationIntegrator`.
+- Exact `(project_id, workspace_id)` identity mismatches are rejected.
+- No scheduler, retry/recovery loop, process reattachment, provider/session restoration, credential handling, TaskGraph/ProjectPlan mutation, Workspace mutation, second execution authority or second verification engine was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_lifecycle_composer` — **8/8 tests passed**
+- `python -m unittest tests.test_project_lifecycle_composer tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_project_verification_integrator tests.test_project_lifecycle_persistence tests.test_project_artifact` — **47/47 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **689 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Batch 6 implementation and full backend regression locally validated.**
+
 ## Phase 16 — Batch 5: Durable Lifecycle and Checkpoint Persistence — Final Local Validation
 
 Implementation:
