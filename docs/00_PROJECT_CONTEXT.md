@@ -59,7 +59,27 @@ docs/
 
 ## Current State
 
-Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are complete and locally validated. Phase 15 is now the current implementation phase.**
+Phase 13 is complete through Slice 13.7. Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are complete and locally validated. **Phase 15 is complete and Phase 16 is now the current implementation phase.**
+
+## Phase 16 — Current Implementation State
+
+Phase 15 is complete and locally validated. **Phase 16 is now the current implementation phase.**
+
+Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
+
+### Phase 16 — Batch 2 Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Bounded project operation execution is implemented through the existing Action/Process boundary.
+- BUILD/TEST/LINT/FORMAT operation mappings are deterministic and typed.
+- Lifecycle success/failure transitions are integrated; cancellation delegates to ProcessManager.
+- Focused validation: **31/31 PASS**.
+- Full backend: **664 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- No artifact persistence, provider selection, scheduling, retry/recovery loop or second execution authority was introduced.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## Current Phase
 
