@@ -1,0 +1,899 @@
+{
+  "project": {},
+  "tasks": [
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T18:58:59.470579+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T18:58:59.472642+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T19:01:28.943861+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T19:01:28.946724+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T19:19:48.955840+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T19:19:48.958239+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T19:28:02.230515+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T19:28:02.233105+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T19:37:37.926185+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T19:37:37.929359+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T19:47:35.997321+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T19:47:36.000197+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T19:51:13.877279+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T19:51:13.880428+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T19:52:03.451609+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T19:52:03.454713+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T20:05:59.204876+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T20:05:59.208171+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T21:02:19.446552+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T21:02:19.450004+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T21:03:57.627868+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T21:03:57.631191+00:00"
+    },
+    {
+      "task": "create two provider e2e files",
+      "time": "2026-09-19T21:08:51.557140+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_multi_provider",
+        "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_first_e2e.txt",
+            "data": {
+              "path": "provider_first_e2e.txt"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_second_e2e.txt",
+            "data": {
+              "path": "provider_second_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"actions\": [\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_first_e2e.txt\",\n      \"content\": \"first provider file\"\n    },\n    {\n      \"action\": \"create_file\",\n      \"path\": \"provider_second_e2e.txt\",\n      \"content\": \"second provider file\"\n    }\n  ]\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_first_e2e.txt",
+          "data": {
+            "path": "provider_first_e2e.txt"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_second_e2e.txt",
+          "data": {
+            "path": "provider_second_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-09-19T21:08:51.560619+00:00"
+    }
+  ],
+  "decisions": [],
+  "files_changed": [
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T18:58:59.472097+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T18:58:59.472379+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:01:28.945989+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:01:28.946380+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:19:48.957473+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:19:48.957866+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:28:02.232230+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:28:02.232679+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:37:37.928281+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:37:37.928780+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:47:35.999117+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:47:35.999673+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:51:13.879255+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:51:13.879864+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:52:03.453513+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T19:52:03.454126+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T20:05:59.206977+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T20:05:59.207585+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T21:02:19.448665+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T21:02:19.449372+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T21:03:57.629885+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T21:03:57.630524+00:00"
+    },
+    {
+      "file": "provider_first_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T21:08:51.559224+00:00"
+    },
+    {
+      "file": "provider_second_e2e.txt",
+      "action": "create_file",
+      "time": "2026-09-19T21:08:51.559933+00:00"
+    }
+  ],
+  "provider_history": [
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T18:58:59.470735+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T19:01:28.944123+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T19:19:48.956012+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T19:28:02.230672+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T19:37:37.926375+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T19:47:35.997502+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T19:51:13.877473+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T19:52:03.451816+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T20:05:59.205129+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T21:02:19.446776+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T21:03:57.628106+00:00"
+    },
+    {
+      "provider": "mock_multi_provider",
+      "event": "execution_started",
+      "time": "2026-09-19T21:08:51.557377+00:00"
+    }
+  ],
+  "updated_at": "2026-09-19T21:08:51.560621+00:00"
+}

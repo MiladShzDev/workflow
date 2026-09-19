@@ -1,0 +1,18 @@
+{
+  "request_id": "request-state-completed-status-mismatch",
+  "provider": "auto",
+  "prompt": "test prompt",
+  "status": "failed",
+  "response": {
+    "success": false,
+    "status": "failed",
+    "reason": "Invalid execution response",
+    "response": {
+      "success": false,
+      "status": "completed",
+      "reason": "inconsistent response"
+    }
+  },
+  "created_at": "2026-09-19T21:08:53.319078+00:00",
+  "updated_at": "2026-09-19T21:08:53.319588+00:00"
+}
