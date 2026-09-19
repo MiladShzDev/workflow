@@ -88,7 +88,7 @@ Phase 15 is complete and locally validated. **Phase 16 is now the current implem
 
 Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
-### Phase 16 — Batch 2 Completed
+### Phase 16 — Batch 5 Completed
 
 - PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
 - Branch: `phase16-project-lifecycle-contract`.
