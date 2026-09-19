@@ -44,11 +44,11 @@ docs/
 
 ## Current State
 
-Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1 and Phase 14.2.2 are now the current implementation chain**, with 14.1 merged to main and 14.2.1/14.2.2 implemented and locally validated on the current PR branch.
+Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are the current implementation chain**, with the Phase 14 runtime/failover work locally validated on the current branch.
 
 ## Current Phase
 
-**Phase 13 — Autonomous Project Planner**
+**Phase 14 — Provider Session and Orchestration Runtime**
 
 Phase 12 Slices 12.1 through 12.5 are complete and validated. Phase 13 Slice 13.1 — Planner / Project Plan Contracts — is implemented, merged, and locally validated.
 
