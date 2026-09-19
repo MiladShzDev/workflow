@@ -1,3 +1,28 @@
+## Phase 15 — Bounded Autonomous Execution Lifecycle — Final Local Validation
+
+Implementation:
+- PR #112 — `Phase 15: bounded autonomous execution lifecycle`
+- Branch: `phase15-lifecycle-orchestration`
+- Validated implementation head: `fa8d9a5af85129d92b555d4bad5df7ee067fe96d`
+- Scope: one deterministic bounded composition of Execution Outcome → Verification → Diagnosis → Recovery → Retry/Replan intent.
+
+Validated behavior:
+- COMPLETED execution invokes the typed VerificationEngine boundary.
+- Diagnosis consumes the execution outcome and typed verification result.
+- Recovery consumes diagnosis plus explicit bounded recovery/retry/replan/Mission budgets.
+- RecoveryIntegrationBoundary translates RETRY/REPLAN into typed Phase 14/Phase 13 intents without provider selection or execution.
+- request/mission/project/task identity is preserved across all lifecycle boundaries.
+- Terminal NONE/BLOCKED outcomes produce no dispatch request.
+- No internal retry/replan loop, provider selection, ProviderRuntimeCoordinator invocation, Action execution, TaskGraph/ProjectPlan mutation, planner invocation, persistence, scheduling, Workspace mutation, credential inspection or canonical Action-pipeline bypass was introduced.
+
+Local backend validation performed by the developer:
+- `python -m unittest tests.test_autonomous_lifecycle tests.test_recovery_integration tests.test_recovery tests.test_diagnosis tests.test_verification` — **58/58 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **631 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — implementation and full backend regression locally validated.**
+
 ## Phase 15 — Recovery Integration Boundary — Final Local Validation
 
 Implementation:
