@@ -1,3 +1,15 @@
+## 2026-09-19 — Phase 17 Batch 2 Complete
+
+- Phase 17 Batch 2 — **General Screen Observation Boundary** — implemented on `phase17-batch2-screen-observation`.
+- Validated implementation head: `57e060c30927bc926554040d21ab837e03611637`.
+- Screen observation focused validation: **6/6 PASS**.
+- Computer Use regression: **21/21 PASS**.
+- Combined validation: **27/27 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE17_BATCH2_SCREEN_OBSERVATION_VALIDATION_2026-09-19.md`.
+- Existing `READ_SCREEN` now routes through the bounded trusted screen-observation boundary; no second execution authority, arbitrary command path, permission escalation, OCR or Workspace mutation was introduced.
+
 ## 2026-09-19 — Phase 17 Batch 1 Complete
 
 - Phase 17 Batch 1 — **Application / Window Discovery Boundary** — implemented on `phase17-general-computer-ide`.
