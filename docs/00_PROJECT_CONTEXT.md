@@ -1,3 +1,20 @@
+## Phase 17 — Batch 4: Terminal / Process Interaction Integration — Completed
+
+PR #118 (`phase17-batch4-terminal-process`) Batch 4 is locally validated and merged.
+
+Implemented boundary:
+`ComputerUseAction.RUN_PROCESS → TerminalProcessBoundary → ProcessManager`, exposed through the trusted macOS Computer Use adapter.
+
+Evidence:
+- Focused terminal/process + Computer Use regression: **42/42 PASS**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Final branch head before merge: `8995dbc3e591b1718bdece46f834420766a3b2ed`
+- Merge commit: `91fa37a5ea4852da0792848a9b26e2cfe5164f64`
+- Validation record: `docs/history/PHASE17_BATCH4_TERMINAL_PROCESS_VALIDATION_2026-09-19.md`
+
+The boundary preserves ProcessManager as the sole local-process authority, uses bounded argv execution, allowlisted executables, workspace confinement and symlink rejection, and fails closed when the trusted terminal boundary is not configured.
+
 ## Phase 17 — Batch 3: Guarded Pointer / Keyboard Interaction Boundary — Completed
 
 PR #117 (`phase17-batch3-guarded-input`) Batch 3 is locally validated.

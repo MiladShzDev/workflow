@@ -1,3 +1,16 @@
+## 2026-09-19 — Phase 17 Batch 4 Complete
+
+- Phase 17 Batch 4 — **Terminal / Process Interaction Integration** — implemented on `phase17-batch4-terminal-process`.
+- Final branch head before merge: `8995dbc3e591b1718bdece46f834420766a3b2ed`.
+- PR #118 — `Phase 17 Batch 4: terminal and process interaction integration`.
+- Merge commit: `91fa37a5ea4852da0792848a9b26e2cfe5164f64`.
+- Focused terminal/process + Computer Use regression: **42/42 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Process execution remains behind the existing ProcessManager authority; no second raw-process authority was introduced.
+- Terminal execution remains bounded by executable allowlisting, argv semantics, workspace confinement/symlink rejection and the existing ProcessManager timeout/resource lifecycle.
+- Validation record: `docs/history/PHASE17_BATCH4_TERMINAL_PROCESS_VALIDATION_2026-09-19.md`.
+
 ## 2026-09-19 — Phase 17 Batch 3 Complete
 
 - Phase 17 Batch 3 — **Guarded Pointer / Keyboard Interaction Boundary** — implemented on `phase17-batch3-guarded-input`.

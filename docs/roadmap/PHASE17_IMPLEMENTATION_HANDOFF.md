@@ -2,7 +2,7 @@
 
 ## Status
 
-**Phase 17 is active.** Phase 16 is complete and locally validated. Phase 17 starts from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
+**Phase 17 is active.** Phase 16 is complete and locally validated. Batches 1–4 are locally validated; Batch 4 is merged to main. Phase 17 starts from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
 
 Implementation branch:
 `phase17-general-computer-ide`
@@ -100,6 +100,10 @@ The order must be selected from repository evidence after each completed batch, 
 6. Cross-platform adapter hardening and real acceptance evidence
 
 A later batch must not be started merely because it appears in this list; its exact scope must be revalidated against the repository after the preceding batch closes.
+
+## Batch 4 closure
+
+Batch 4 — Terminal / Process Interaction Integration — is complete and merged via PR #118. The validated path is `ComputerUseAction.RUN_PROCESS → TerminalProcessBoundary → ProcessManager`, with trusted macOS adapter routing. Local validation passed at 42/42 focused regression tests, compileall PASS and git diff check PASS. The next batch must be selected from fresh repository and contract evidence.
 
 ## Acceptance criteria for Batch 1
 
