@@ -1,8 +1,80 @@
 # Current Phase
 
+## Phase 15 — Autonomous Execution & Recovery
+
+**Status:** Ready for bounded contract-first implementation. Phase 14 is complete and locally validated; Phase 15 is now ready for contract-first implementation.
+
+### Objective
+
+Introduce the bounded autonomous lifecycle:
+
+```
+Execute
+  ↓
+Verify
+  ↓
+Diagnose
+  ↓
+Recover
+  ↓
+Retry / Replan
+```
+
+Phase 15 must consume the existing Phase 13 TaskGraph/Task acceptance criteria and Phase 14 execution/orchestration evidence without replacing the canonical ExecutionEngine or allowing unbounded autonomous loops.
+
+### Required architectural components
+
+- **VerificationEngine** — evaluates Task acceptance/verification criteria and determines terminal success from structured verification evidence.
+- **RecoveryManager** — consumes failed verification/execution outcomes, diagnoses bounded recovery paths, and may select retry, provider replacement/failover, or bounded replan only under explicit budgets.
+- **Explicit budgets** — retry, recovery and Mission-level budgets must be enforced fail-closed.
+- **Evidence boundary** — verification and recovery decisions must be deterministic/typed where possible and must preserve Task/Mission identity and ordered evidence.
+- **Phase 14 integration** — provider replacement/failover remains behind the existing TaskRouter/ProviderRuntime boundaries; RecoveryManager does not become a second provider-selection authority.
+
+### First bounded batch
+
+The first implementation batch should be **Verification Contract + VerificationEngine Boundary**.
+
+Before implementation, inspect and formalize:
+- Task acceptance criteria in `backend/agent/domain/models.py`;
+- existing execution/orchestration result contracts in `backend/agent/providers/`;
+- Task/TaskGraph lifecycle and current execution boundaries;
+- any existing verification/evidence types in the repository;
+- ADR-020 and ADR-021.
+
+The first batch should define the typed verification input/evidence/result contract and a fail-closed VerificationEngine boundary. It should not introduce retry loops, RecoveryManager behavior, provider selection, persistence, or Workspace mutation.
+
+### Explicit Phase 15 non-goals for the first batch
+
+- no autonomous retry loop;
+- no RecoveryManager implementation;
+- no TaskGraph mutation/replan implementation;
+- no new provider-selection logic;
+- no credential inspection;
+- no persistence layer;
+- no direct Workspace/filesystem mutation;
+- no bypass of `ActionProtocol → ActionValidator → ActionExecutor`;
+- no unbounded loop or scheduler.
+
+### Acceptance direction
+
+- Every verified Task outcome is tied to the correct Mission/Project/Task identity.
+- Verification evidence is typed, bounded and ordered.
+- Acceptance criteria are evaluated fail-closed; malformed verification input cannot produce success.
+- Terminal verification status is explicit and deterministic for the contract batch.
+- Focused tests and full backend regression pass locally before closure.
+- Documentation is synchronized only after real local validation evidence exists.
+
+### Canonical references
+
+- `docs/03_ARCHITECTURE_DECISIONS.md` — ADR-020 / ADR-021
+- `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`
+- `docs/backend/MULTI_PROVIDER_ORCHESTRATION_CONTRACTS.md`
+- `backend/agent/domain/models.py`
+- `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`
+
 ## Phase 14 — Provider Session and Orchestration Runtime
 
-**Status:** Phase 14.1, Phase 14.2.1, Phase 14.2.2 and the bounded multi-attempt provider failover batch are implemented and locally validated on the current branch.
+**Status:** Phase 14 is complete: Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are implemented and locally validated. Phase 15 is now the current implementation phase.
 
 ### Phase 14.1 — Provider Session Domain
 - Merge commit: `8f0491babf089f096eca2fc2f65d91e7fcb98ab4`.
@@ -175,3 +247,7 @@ Phase 13.6 introduced the provider-independent semantic planner orchestration bo
 ## Phase 13 Implementation Handoff
 
 - `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md` is the canonical handoff for starting Phase 13 work in a new implementation session.
+
+## Phase 15 Implementation Handoff
+
+- `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md` is the canonical handoff for starting Phase 15 in a new implementation session.
