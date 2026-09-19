@@ -23,6 +23,31 @@ Local backend validation performed by the developer:
 
 Status: **PASS — implementation and full backend regression locally validated.**
 
+## Phase 15 — Diagnosis Contract + DiagnosisEngine Boundary — Final Local Validation
+
+Implementation:
+- PR #109 — `Phase 15: bounded diagnosis contract`
+- Branch: `phase15-diagnosis-contract`
+- Implementation head before documentation sync: `0fb13dc02743f3ba7c5aaa2b71aa96b433e305aa`
+- Scope: typed, deterministic, fail-closed diagnosis classification above Phase 14 execution/orchestration outcomes and Phase 15 VerificationResult.
+
+Validated behavior:
+- Diagnosis preserves Mission/Project/Task identity.
+- Execution terminal outcomes are adapter-neutral and deterministically classified.
+- COMPLETED without verification fails closed as `DIAGNOSIS_BLOCKED`.
+- Verification identity mismatch fails closed as `DIAGNOSIS_BLOCKED`.
+- VERIFIED maps to `NONE`; FAILED and BLOCKED verification map to explicit verification diagnosis categories.
+- Execution FAILED, BLOCKED and CANCELLED map to explicit execution diagnosis categories.
+- Diagnosis remains bounded, immutable and free of retry/recovery decisions, provider selection, TaskGraph mutation/replan, persistence, Workspace/filesystem mutation, credential inspection or Action-pipeline bypass.
+
+Local backend validation performed by the developer:
+- `python -m unittest tests.test_diagnosis tests.test_verification` — **24/24 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **597 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — implementation and full backend regression locally validated.**
+
 ## Phase 15 — Verification Contract + VerificationEngine Boundary — Final Local Validation
 
 Implementation:
