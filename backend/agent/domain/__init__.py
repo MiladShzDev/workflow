@@ -16,6 +16,16 @@ from agent.domain.planner_proposal import (
 from agent.domain.planner_replan import BoundedReplanValidator, ReplanProposal
 from agent.domain.semantic_planner import SemanticPlanner, SemanticPlannerBoundary
 from agent.domain.semantic_planner_materializer import SemanticPlannerMaterializer
+from agent.domain.verification import (
+    MAX_EVIDENCE_DETAIL_LENGTH,
+    MAX_EVIDENCE_SOURCE_LENGTH,
+    MAX_VERIFICATION_EVIDENCE,
+    VerificationEngine,
+    VerificationEvidence,
+    VerificationInput,
+    VerificationResult,
+    VerificationStatus,
+)
 from agent.domain.planner_specification import (
     MissionPlanSpecification,
     MissionPlanSpecificationCompiler,
@@ -39,4 +49,12 @@ __all__ = [
     "MissionPlanSpecification",
     "MissionPlanSpecificationCompiler",
     "SemanticPlannerMaterializer",
+    "MAX_EVIDENCE_DETAIL_LENGTH",
+    "MAX_EVIDENCE_SOURCE_LENGTH",
+    "MAX_VERIFICATION_EVIDENCE",
+    "VerificationEngine",
+    "VerificationEvidence",
+    "VerificationInput",
+    "VerificationResult",
+    "VerificationStatus",
 ]
