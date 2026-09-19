@@ -1,5 +1,13 @@
 """Pure autonomous mission domain contracts for Phase 12/13. No Workspace, Provider, or execution side effects are permitted here."""
 
+from agent.domain.autonomous_lifecycle import (
+    MAX_LIFECYCLE_REASON_LENGTH,
+    MAX_LIFECYCLE_REQUEST_ID_LENGTH,
+    AutonomousExecutionLifecycle,
+    AutonomousLifecycleInput,
+    AutonomousLifecycleResult,
+)
+
 from agent.domain.diagnosis import (
     MAX_DIAGNOSIS_REASON_LENGTH,
     DiagnosisCategory,
@@ -62,6 +70,11 @@ from agent.domain.planner_specification import (
 )
 
 __all__ = [
+    "MAX_LIFECYCLE_REASON_LENGTH",
+    "MAX_LIFECYCLE_REQUEST_ID_LENGTH",
+    "AutonomousExecutionLifecycle",
+    "AutonomousLifecycleInput",
+    "AutonomousLifecycleResult",
     "MAX_DIAGNOSIS_REASON_LENGTH",
     "DiagnosisCategory",
     "DiagnosisEngine",
