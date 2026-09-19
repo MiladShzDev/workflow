@@ -1,3 +1,19 @@
+## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management — Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Validated implementation head before documentation sync: `95a9adea89399b4671529ac618faa39a83fa0480`.
+- Immutable bounded artifact metadata is implemented behind the existing `FileSystemManager` filesystem boundary.
+- Artifact registration is workspace-relative, symlink-safe, directory-safe and SHA-256 evidenced.
+- ArtifactManager is bounded and in-memory; durable artifact persistence remains out of scope.
+- Focused artifact validation: **7/7 PASS**.
+- Lifecycle/execution/process regression: **38/38 PASS**.
+- Full backend: **671 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Project verification, durable/resumable lifecycle state and final end-to-end lifecycle composition remain future Phase 16 batches.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## Phase 15 — Batch 5: Bounded Autonomous Execution Lifecycle — Validated
 
 PR #112 — `Phase 15: bounded autonomous execution lifecycle`
@@ -26,6 +42,25 @@ PR #112 — `Phase 15: bounded autonomous execution lifecycle`
 
 # Current Phase
 
+## Phase 16 — Software Project Lifecycle
+
+**Status:** Phase 16 is current. Batches 1–3 are implemented and locally validated; Batch 4 is the next bounded implementation batch.
+
+## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management — Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Validated implementation head before documentation sync: `95a9adea89399b4671529ac618faa39a83fa0480`.
+- Immutable bounded artifact metadata is implemented behind the existing `FileSystemManager` filesystem boundary.
+- Artifact registration is workspace-relative, symlink-safe, directory-safe and SHA-256 evidenced.
+- ArtifactManager is bounded and in-memory; durable artifact persistence remains out of scope.
+- Focused artifact validation: **7/7 PASS**.
+- Lifecycle/execution/process regression: **38/38 PASS**.
+- Full backend: **671 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Project verification, durable/resumable lifecycle state and final end-to-end lifecycle composition remain future Phase 16 batches.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## Phase 15 — Autonomous Execution & Recovery
 
