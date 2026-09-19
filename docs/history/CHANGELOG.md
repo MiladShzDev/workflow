@@ -1,3 +1,11 @@
+## 2026-09-19 — Phase 16 Batch 5: Durable Lifecycle and Checkpoint Persistence
+
+- Added bounded file-backed `ProjectLifecycleCheckpointStore` with typed checkpoint round-trip, exact project/workspace isolation, deterministic JSON serialization, fail-closed corruption handling, bounded storage and atomic replacement.
+- Added focused persistence regression coverage for round-trip, identity isolation, replacement, deletion/absence and malformed/corrupt records.
+- Local validation: persistence **6/6 passed**; lifecycle/execution/verification regression **32/32 passed**; full backend **681 passed, 2 skipped**; compileall passed; git diff --check passed.
+- Validation record: `docs/history/PHASE16_BATCH5_PROJECT_LIFECYCLE_PERSISTENCE_VALIDATION_2026-09-19.md`.
+- Durable persistence remains a storage boundary only; automatic resume, scheduling, provider selection, execution, Workspace mutation and retry/recovery loops remain out of scope.
+
 ## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management
 
 - `df6c7a72994d263803e67815f7691b63eaac252c` — add the Phase 16 artifact contract.
