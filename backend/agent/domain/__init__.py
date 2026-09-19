@@ -64,6 +64,14 @@ from agent.domain.verification import (
     VerificationResult,
     VerificationStatus,
 )
+from agent.domain.project_artifact import (
+    MAX_ARTIFACT_ID_LENGTH,
+    MAX_ARTIFACT_PATH_LENGTH,
+    MAX_ARTIFACTS_PER_MANAGER,
+    ArtifactManager,
+    ProjectArtifact,
+    ProjectArtifactKind,
+)
 from agent.domain.project_lifecycle import (
     MAX_OPERATION_ID_LENGTH,
     MAX_PROJECT_ID_LENGTH,
@@ -135,6 +143,12 @@ __all__ = [
     "RecoveryIntegrationStrategy",
     "TaskReplanRequest",
     "VerificationStatus",
+    "MAX_ARTIFACT_ID_LENGTH",
+    "MAX_ARTIFACT_PATH_LENGTH",
+    "MAX_ARTIFACTS_PER_MANAGER",
+    "ArtifactManager",
+    "ProjectArtifact",
+    "ProjectArtifactKind",
     "MAX_OPERATION_ID_LENGTH",
     "MAX_PROJECT_ID_LENGTH",
     "MAX_RESUME_TOKEN_LENGTH",
