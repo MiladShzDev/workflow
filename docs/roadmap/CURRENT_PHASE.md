@@ -1,3 +1,14 @@
+# Current Phase
+
+## Phase 17 — General Computer & IDE Agent — Active
+
+- Phase 16 is complete and locally validated.
+- Phase 17 starts from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
+- Implementation branch: `phase17-general-computer-ide`.
+- Canonical handoff: `docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`.
+- First bounded batch: **Application / Window Discovery Boundary**.
+- Existing Computer Use and ProcessManager boundaries remain authoritative.
+
 ## Phase 16 — Software Project Lifecycle — Completed
 
 - PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
