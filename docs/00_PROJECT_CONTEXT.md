@@ -1,4 +1,4 @@
-## Phase 16 — Batch 6 Completion
+## Phase 16 — Batch 7 Completion
 
 PR #114 (`phase16-project-lifecycle-contract`) Batch 6 is locally validated.
 
@@ -25,7 +25,7 @@ Boundary remains bounded: no automatic resume, process reattachment, scheduling,
 
 **Phase 16 — Software Project Lifecycle**
 
-Phase 15 is complete and locally validated. **Phase 16 is the current implementation phase. Batches 1–6 are implemented and locally validated.**
+Phase 15 is complete and locally validated. **Phase 16 is the current implementation phase. Batches 1–7 are implemented and locally validated.**
 
 Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
