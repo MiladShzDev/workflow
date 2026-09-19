@@ -64,6 +64,18 @@ from agent.domain.verification import (
     VerificationResult,
     VerificationStatus,
 )
+from agent.domain.project_lifecycle import (
+    MAX_OPERATION_ID_LENGTH,
+    MAX_PROJECT_ID_LENGTH,
+    MAX_RESUME_TOKEN_LENGTH,
+    MAX_TOTAL_STEPS,
+    MAX_WORKSPACE_ID_LENGTH,
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+    ProjectLifecycleState,
+)
 from agent.domain.planner_specification import (
     MissionPlanSpecification,
     MissionPlanSpecificationCompiler,
@@ -123,4 +135,14 @@ __all__ = [
     "RecoveryIntegrationStrategy",
     "TaskReplanRequest",
     "VerificationStatus",
+    "MAX_OPERATION_ID_LENGTH",
+    "MAX_PROJECT_ID_LENGTH",
+    "MAX_RESUME_TOKEN_LENGTH",
+    "MAX_TOTAL_STEPS",
+    "MAX_WORKSPACE_ID_LENGTH",
+    "ProjectLifecycleCheckpoint",
+    "ProjectLifecycleIdentity",
+    "ProjectLifecycleOperation",
+    "ProjectLifecycleStage",
+    "ProjectLifecycleState",
 ]
