@@ -1,5 +1,6 @@
 import os
 import hashlib
+import stat
 from pathlib import Path
 
 from agent.workspace import WorkspaceManager
@@ -177,7 +178,7 @@ class FileSystemManager:
                 dir_fd=parent_fd,
             )
             stat_result = os.fstat(descriptor)
-            if not os.path.isfile(path):
+            if not stat.S_ISREG(stat_result.st_mode):
                 raise ValueError("Artifact path must be a regular file")
             digest = hashlib.sha256()
             with os.fdopen(descriptor, "rb") as handle:
