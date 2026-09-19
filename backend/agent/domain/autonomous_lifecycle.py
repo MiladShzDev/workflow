@@ -12,10 +12,12 @@ from agent.domain.models import Task
 from agent.domain.recovery import (
     RecoveryBudgetConsumption,
     RecoveryDecision,
-    RecoveryIntegrationBoundary,
-    RecoveryIntegrationDecision,
     RecoveryManager,
     RecoveryPolicy,
+)
+from agent.domain.recovery_integration import (
+    RecoveryIntegrationBoundary,
+    RecoveryIntegrationDecision,
 )
 from agent.domain.verification import (
     VerificationEngine,
