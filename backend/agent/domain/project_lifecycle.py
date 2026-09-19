@@ -128,6 +128,20 @@ class ProjectLifecycleState:
         elif self.operation is not None or self.operation_id is not None:
             raise ValueError("non-operation lifecycle stages cannot carry operation metadata")
 
+    @classmethod
+    def restore_from_checkpoint(
+        cls,
+        checkpoint: "ProjectLifecycleCheckpoint",
+        expected_identity: ProjectLifecycleIdentity,
+    ) -> "ProjectLifecycleState":
+        if not isinstance(checkpoint, ProjectLifecycleCheckpoint):
+            raise ValueError("checkpoint must be ProjectLifecycleCheckpoint")
+        if not isinstance(expected_identity, ProjectLifecycleIdentity):
+            raise ValueError("expected_identity must be ProjectLifecycleIdentity")
+        if checkpoint.identity != expected_identity:
+            raise ValueError("checkpoint identity does not match expected project")
+        return checkpoint.as_state()
+
     def transition(
         self,
         target: ProjectLifecycleStage,
