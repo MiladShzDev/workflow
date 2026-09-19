@@ -1,38 +1,33 @@
-## Phase 16 — Batch 5 Completion
+## Phase 16 — Batch 6 Completion
 
-PR #114 (`phase16-project-lifecycle-contract`) Batch 5 is locally validated.
+PR #114 (`phase16-project-lifecycle-contract`) Batch 6 is locally validated.
 
 Implemented boundary:
-`ProjectLifecycleCheckpoint → bounded file-backed persistence → typed restore/absence semantics`.
+`Project bootstrap boundary → bounded lifecycle execution/persistence/artifact/verification composition`.
 
 Implementation commits:
-- `b7e0d56922267ca11e8f86b9babd04d558653191` — persistence implementation
-- `4b22db88c725f62180f782c015dd3eefbd617612` — focused persistence tests
+- `42ee08256432ce1380cdff19efece11d939a2afd` — composition contract
+- `9bd5408e7f7a560035be557c8ed594724b3311d` — composer implementation
+- `2697b3af5a535471250dbe62b6282a3c60df64ed` — focused composition tests
+- `587ac68ef3f8108500647236fb67bde207789cbf` — project export
 
 Evidence:
-- Focused persistence validation: **6/6 PASS**
-- Lifecycle/execution/verification regression: **32/32 PASS**
-- Full backend: **681 PASS, 2 skipped**
+- Focused composer validation: **8/8 PASS**
+- Phase 16 lifecycle/composition regression: **47/47 PASS**
+- Full backend: **689 PASS, 2 skipped**
 - Compileall: **PASS**
 - Git diff check: **PASS**
-- Validation record: `docs/history/PHASE16_BATCH5_PROJECT_LIFECYCLE_PERSISTENCE_VALIDATION_2026-09-19.md`
+- Validation record: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`
 
-Boundary remains storage-only: no automatic resume, scheduling, provider selection, execution, Workspace mutation, credential recovery or retry/recovery loop.
+Boundary remains bounded: no automatic resume, process reattachment, scheduling, provider selection, retry/recovery loop, credential recovery, TaskGraph/ProjectPlan mutation, Workspace mutation or second execution/verification authority.
 
-## Phase 15 — Batch 5 Completion
+## Current Phase
 
-PR #112 (`phase15-lifecycle-orchestration`) completed the bounded autonomous execution lifecycle composition.
+**Phase 16 — Software Project Lifecycle**
 
-The canonical one-shot lifecycle is:
-`Execution Outcome → Verification → Diagnosis → Recovery → Retry/Replan intent`.
+Phase 15 is complete and locally validated. **Phase 16 is the current implementation phase. Batches 1–6 are implemented and locally validated.**
 
-The composition preserves request/mission/project/task identity and delegates authority to the existing Phase 14 provider-routing/orchestration boundary and Phase 13 replan boundary. It does not execute providers/actions, select providers, mutate TaskGraph/ProjectPlan/Workspace, persist state, schedule tasks, inspect credentials, or implement a retry/replan loop.
-
-Local validation:
-- Focused Phase 15 lifecycle + prior boundaries: **58/58 PASS**
-- Full backend: **631 PASS, 2 skipped**
-- Compileall: **PASS**
-- Git diff check: **PASS**
+Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
 # MYAGENT — Project Context
 
