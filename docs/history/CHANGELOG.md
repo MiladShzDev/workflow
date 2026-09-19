@@ -1,3 +1,16 @@
+## 2026-09-19 — Phase 17 Batch 3 Complete
+
+- Phase 17 Batch 3 — **Guarded Pointer / Keyboard Interaction Boundary** — implemented on `phase17-batch3-guarded-input`.
+- Validated implementation head: `7d082c7328dc350ce81b1deab8865c95562dc473`.
+- PR #117 — `Phase 17 Batch 3: guarded pointer and keyboard interaction boundary`.
+- Focused pointer/keyboard + Computer Use adapter validation: **14/14 PASS**.
+- Combined Phase 17 Computer Use regression (screen observation, discovery, macOS adapter): **28/28 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Existing `CLICK`, `TYPE_TEXT` and `PRESS_KEY` now route through the bounded input boundary; `ComputerUseEngine` remains the canonical execution authority.
+- macOS input execution uses fixed AppleScript templates with argv execution and `shell=False`; coordinate, text, key and timeout bounds are enforced.
+- Validation record: `docs/history/PHASE17_BATCH3_GUARDED_INPUT_VALIDATION_2026-09-19.md`.
+
 ## 2026-09-19 — Phase 17 Batch 2 Complete
 
 - Phase 17 Batch 2 — **General Screen Observation Boundary** — implemented on `phase17-batch2-screen-observation`.
