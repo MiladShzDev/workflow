@@ -1,3 +1,28 @@
+## Phase 15 — Recovery Integration Boundary — Final Local Validation
+
+Implementation:
+- PR #111 — `Phase 15: recovery integration boundary`
+- Branch: `phase15-integration-boundary`
+- Validated implementation head: `86b1a155204529a779d11f9ac53add7c7c5dae32`
+- Scope: explicit `request_id` propagation and typed translation of Phase 15 recovery intent into the existing Phase 14 retry and Phase 13 replan boundaries.
+
+Validated behavior:
+- `DiagnosisInput`, `DiagnosisResult` and `RecoveryDecision` preserve bounded `request_id` identity.
+- `RecoveryIntegrationBoundary` maps RETRY only to an immutable `ProviderRetryRequest` and REPLAN only to an immutable `TaskReplanRequest`.
+- Retry requests deliberately contain no provider-selection field; Phase 14 remains the provider-selection authority.
+- Replan requests contain no plan mutation; Phase 13 remains the replan validation/materialization authority.
+- NONE and BLOCKED decisions produce no dispatch request.
+- Integration requires explicit bounded retry/replan attempt indices and preserves Mission/Project/Task/request identity.
+- No retry/replan loop, TaskRouter invocation, provider selection, TaskGraph/ProjectPlan mutation, persistence, Workspace mutation, credential inspection or Action-pipeline bypass was introduced.
+
+Local backend validation performed by the developer:
+- `python -m unittest tests.test_recovery_integration tests.test_recovery tests.test_diagnosis tests.test_verification` — **48/48 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **621 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — implementation and full backend regression locally validated.**
+
 ## Phase 15 — Recovery Contract + RecoveryManager Boundary — Final Local Validation
 
 Implementation:

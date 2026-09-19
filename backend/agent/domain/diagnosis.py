@@ -7,6 +7,7 @@ from agent.domain.verification import VerificationResult, VerificationStatus
 
 
 MAX_DIAGNOSIS_REASON_LENGTH = 256
+MAX_REQUEST_ID_LENGTH = 128
 
 
 def _text(value: str, field_name: str, max_length: int | None = None) -> str:
@@ -39,6 +40,7 @@ class DiagnosisCategory(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class DiagnosisInput:
+    request_id: str
     mission_id: str
     project_id: str
     task_id: str
@@ -47,6 +49,7 @@ class DiagnosisInput:
     verification: VerificationResult | None = None
 
     def __post_init__(self) -> None:
+        request_id = _text(self.request_id, "diagnosis.request_id", MAX_REQUEST_ID_LENGTH)
         mission_id = _text(self.mission_id, "diagnosis.mission_id")
         project_id = _text(self.project_id, "diagnosis.project_id")
         task_id = _text(self.task_id, "diagnosis.task_id")
@@ -61,6 +64,7 @@ class DiagnosisInput:
             self.verification, VerificationResult
         ):
             raise ValueError("diagnosis.verification must be a VerificationResult")
+        object.__setattr__(self, "request_id", request_id)
         object.__setattr__(self, "mission_id", mission_id)
         object.__setattr__(self, "project_id", project_id)
         object.__setattr__(self, "task_id", task_id)
@@ -70,6 +74,7 @@ class DiagnosisInput:
 @dataclass(frozen=True, slots=True)
 class DiagnosisResult:
     category: DiagnosisCategory
+    request_id: str
     mission_id: str
     project_id: str
     task_id: str
@@ -78,6 +83,7 @@ class DiagnosisResult:
     def __post_init__(self) -> None:
         if not isinstance(self.category, DiagnosisCategory):
             raise ValueError("diagnosis.category must be a DiagnosisCategory")
+        _text(self.request_id, "diagnosis.request_id", MAX_REQUEST_ID_LENGTH)
         _text(self.mission_id, "diagnosis.mission_id")
         _text(self.project_id, "diagnosis.project_id")
         _text(self.task_id, "diagnosis.task_id")
@@ -147,6 +153,7 @@ class DiagnosisEngine:
     def _blocked(diagnosis: DiagnosisInput, reason: str) -> DiagnosisResult:
         return DiagnosisResult(
             category=DiagnosisCategory.DIAGNOSIS_BLOCKED,
+            request_id=diagnosis.request_id,
             mission_id=diagnosis.mission_id,
             project_id=diagnosis.project_id,
             task_id=diagnosis.task_id,
@@ -161,6 +168,7 @@ class DiagnosisEngine:
     ) -> DiagnosisResult:
         return DiagnosisResult(
             category=category,
+            request_id=diagnosis.request_id,
             mission_id=diagnosis.mission_id,
             project_id=diagnosis.project_id,
             task_id=diagnosis.task_id,

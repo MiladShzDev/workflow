@@ -14,7 +14,7 @@ from agent.domain.recovery import (
 
 class RecoveryManagerTests(unittest.TestCase):
     def diagnosis(self, category=DiagnosisCategory.EXECUTION_FAILED):
-        return DiagnosisResult(category, "mission-1", "project-1", "task-1", "failure")
+        return DiagnosisResult(category, "request-1", "mission-1", "project-1", "task-1", "failure")
 
     def test_failure_consumes_one_bounded_retry_budget(self):
         result = RecoveryManager().decide(RecoveryInput(self.diagnosis()))
@@ -107,7 +107,7 @@ class RecoveryManagerTests(unittest.TestCase):
     def test_provider_selection_is_forbidden(self):
         with self.assertRaises(ValueError):
             RecoveryDecision(
-                RecoveryStrategy.RETRY, "mission-1", "project-1", "task-1",
+                RecoveryStrategy.RETRY, "request-1", "mission-1", "project-1", "task-1",
                 "retry", RecoveryBudgetConsumption(), "provider-1"
             )
 

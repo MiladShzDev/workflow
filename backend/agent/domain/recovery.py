@@ -5,11 +5,13 @@ from enum import StrEnum
 
 from agent.domain.diagnosis import DiagnosisCategory, DiagnosisResult
 
+
 MAX_RECOVERY_ATTEMPTS = 16
 MAX_RETRY_ATTEMPTS = 8
 MAX_REPLAN_ATTEMPTS = 8
 MAX_MISSION_RECOVERY_ATTEMPTS = 32
 MAX_RECOVERY_REASON_LENGTH = 256
+MAX_REQUEST_ID_LENGTH = 128
 
 
 def _text(value: str, field_name: str, max_length: int | None = None) -> str:
@@ -44,18 +46,24 @@ class RecoveryPolicy:
             ("max_recovery_attempts", self.max_recovery_attempts, MAX_RECOVERY_ATTEMPTS),
             ("max_retry_attempts", self.max_retry_attempts, MAX_RETRY_ATTEMPTS),
             ("max_replan_attempts", self.max_replan_attempts, MAX_REPLAN_ATTEMPTS),
-            ("max_mission_recovery_attempts", self.max_mission_recovery_attempts, MAX_MISSION_RECOVERY_ATTEMPTS),
+            (
+                "max_mission_recovery_attempts",
+                self.max_mission_recovery_attempts,
+                MAX_MISSION_RECOVERY_ATTEMPTS,
+            ),
         ):
             if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= maximum:
-                raise ValueError(f"{field_name} is outside the allowed bound")
+                raise ValueError(f"{field_name} is outside its bounded range")
         if self.max_retry_attempts > self.max_recovery_attempts:
             raise ValueError("max_retry_attempts cannot exceed max_recovery_attempts")
         if self.max_replan_attempts > self.max_recovery_attempts:
             raise ValueError("max_replan_attempts cannot exceed max_recovery_attempts")
-        if not isinstance(self.allow_retry, bool):
-            raise ValueError("allow_retry must be a bool")
-        if not isinstance(self.allow_replan, bool):
-            raise ValueError("allow_replan must be a bool")
+        if self.max_mission_recovery_attempts < self.max_recovery_attempts:
+            raise ValueError(
+                "max_mission_recovery_attempts cannot be lower than max_recovery_attempts"
+            )
+        if not isinstance(self.allow_retry, bool) or not isinstance(self.allow_replan, bool):
+            raise ValueError("allow_retry and allow_replan must be bool")
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +103,7 @@ class RecoveryInput:
 @dataclass(frozen=True, slots=True)
 class RecoveryDecision:
     strategy: RecoveryStrategy
+    request_id: str
     mission_id: str
     project_id: str
     task_id: str
@@ -105,6 +114,7 @@ class RecoveryDecision:
     def __post_init__(self) -> None:
         if not isinstance(self.strategy, RecoveryStrategy):
             raise ValueError("recovery.strategy must be a RecoveryStrategy")
+        _text(self.request_id, "recovery.request_id", MAX_REQUEST_ID_LENGTH)
         _text(self.mission_id, "recovery.mission_id")
         _text(self.project_id, "recovery.project_id")
         _text(self.task_id, "recovery.task_id")
@@ -166,7 +176,16 @@ class RecoveryManager:
         return self._blocked(recovery, "recovery_strategy_budget_exhausted")
 
     @staticmethod
-    def _decision(recovery, strategy, reason, *, recovery_attempts=None, retry_attempts=None, replan_attempts=None, mission_recovery_attempts=None):
+    def _decision(
+        recovery,
+        strategy,
+        reason,
+        *,
+        recovery_attempts=None,
+        retry_attempts=None,
+        replan_attempts=None,
+        mission_recovery_attempts=None,
+    ):
         current = recovery.budget_consumption
         consumed = RecoveryBudgetConsumption(
             recovery_attempts=current.recovery_attempts if recovery_attempts is None else recovery_attempts,
@@ -177,6 +196,7 @@ class RecoveryManager:
         diagnosis = recovery.diagnosis
         return RecoveryDecision(
             strategy=strategy,
+            request_id=diagnosis.request_id,
             mission_id=diagnosis.mission_id,
             project_id=diagnosis.project_id,
             task_id=diagnosis.task_id,

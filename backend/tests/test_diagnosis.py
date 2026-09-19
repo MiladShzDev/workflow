@@ -43,6 +43,7 @@ class DiagnosisEngineTests(unittest.TestCase):
 
     def diagnosis(self, status, reason="execution_result"):
         return DiagnosisInput(
+            request_id="request-1",
             mission_id="mission-1",
             project_id="project-1",
             task_id="task-1",
@@ -55,6 +56,7 @@ class DiagnosisEngineTests(unittest.TestCase):
             self.diagnosis(DiagnosisExecutionStatus.FAILED, "provider_execution_failed")
         )
         self.assertEqual(result.category, DiagnosisCategory.EXECUTION_FAILED)
+        self.assertEqual(result.request_id, "request-1")
         self.assertEqual(result.reason, "provider_execution_failed")
 
     def test_blocked_execution_is_classified(self):
@@ -71,6 +73,7 @@ class DiagnosisEngineTests(unittest.TestCase):
 
     def test_verified_execution_has_no_failure_category(self):
         input_value = DiagnosisInput(
+            request_id="request-1",
             mission_id="mission-1",
             project_id="project-1",
             task_id="task-1",
@@ -84,6 +87,7 @@ class DiagnosisEngineTests(unittest.TestCase):
 
     def test_failed_verification_is_classified(self):
         input_value = DiagnosisInput(
+            request_id="request-1",
             mission_id="mission-1",
             project_id="project-1",
             task_id="task-1",
@@ -105,6 +109,7 @@ class DiagnosisEngineTests(unittest.TestCase):
             ),
         )
         input_value = DiagnosisInput(
+            request_id="request-1",
             mission_id="mission-1",
             project_id="project-1",
             task_id="task-1",
@@ -126,6 +131,7 @@ class DiagnosisEngineTests(unittest.TestCase):
     def test_identity_mismatch_is_fail_closed(self):
         verification = self.verification()
         input_value = DiagnosisInput(
+            request_id="request-1",
             mission_id="mission-1",
             project_id="project-1",
             task_id="wrong-task",
@@ -140,6 +146,7 @@ class DiagnosisEngineTests(unittest.TestCase):
     def test_reason_budget_is_enforced(self):
         with self.assertRaises(ValueError):
             DiagnosisInput(
+                request_id="request-1",
                 mission_id="mission-1",
                 project_id="project-1",
                 task_id="task-1",
@@ -159,6 +166,7 @@ class DiagnosisEngineTests(unittest.TestCase):
     def test_invalid_execution_status_is_rejected(self):
         with self.assertRaises(ValueError):
             DiagnosisInput(
+                request_id="request-1",
                 mission_id="mission-1",
                 project_id="project-1",
                 task_id="task-1",

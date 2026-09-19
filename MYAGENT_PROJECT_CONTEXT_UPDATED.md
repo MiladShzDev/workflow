@@ -33,7 +33,20 @@ Phase 14 is complete and locally validated. Phase 15 is now the current implemen
 
 Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
 
-First three bounded batches are implemented and locally validated: Verification Contract + VerificationEngine Boundary, Diagnosis Contract + DiagnosisEngine Boundary, followed by Recovery Contract + RecoveryManager Boundary.
+First four bounded batches are implemented and locally validated: Verification Contract + VerificationEngine Boundary, Diagnosis Contract + DiagnosisEngine Boundary, Recovery Contract + RecoveryManager Boundary, followed by the Recovery Integration Boundary.
+
+### Phase 15 — Fourth Bounded Batch: Recovery Integration Boundary
+
+- PR #111 — `Phase 15: recovery integration boundary`.
+- Branch: `phase15-integration-boundary`.
+- Validated implementation head: `86b1a155204529a779d11f9ac53add7c7c5dae32`.
+- Explicit `request_id` propagation now closes the Phase 14 request-identity gap across Diagnosis and Recovery.
+- `RecoveryIntegrationBoundary` maps RETRY to immutable Phase 14 retry intent and REPLAN to immutable Phase 13 replan intent without selecting providers or mutating plans.
+- Focused integration + recovery + diagnosis + verification validation: **48/48 PASS**.
+- Full backend validation: **621 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ### Phase 15 — Third Bounded Batch: Recovery Contract + RecoveryManager Boundary
 
