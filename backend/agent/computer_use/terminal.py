@@ -6,28 +6,21 @@ This boundary validates Computer Use intent and delegates exactly once.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from agent.process_manager import ProcessManager, ProcessResult
 from agent.workspace import WorkspaceManager
 
 
+@dataclass(frozen=True)
 class TerminalProcessRequest:
-    """Validated input for a bounded local process operation."""
+    """Immutable input for a bounded local process operation."""
 
-    __slots__ = ("executable", "arguments", "cwd", "timeout_seconds")
-
-    def __init__(
-        self,
-        executable: str,
-        arguments: list[str] | None = None,
-        cwd: str = ".",
-        timeout_seconds: int = 120,
-    ) -> None:
-        self.executable = executable
-        self.arguments = list(arguments or [])
-        self.cwd = cwd
-        self.timeout_seconds = timeout_seconds
+    executable: object
+    arguments: object = ()
+    cwd: object = "."
+    timeout_seconds: object = 120
 
 
 class TerminalProcessBoundary:
@@ -47,7 +40,7 @@ class TerminalProcessBoundary:
     def execute(self, request: TerminalProcessRequest) -> ProcessResult:
         if not isinstance(request.executable, str) or request.executable not in self._ALLOWED_EXECUTABLES:
             return self._failure("Process executable is not allowed")
-        if not isinstance(request.arguments, list) or not all(
+        if not isinstance(request.arguments, (list, tuple)) or not all(
             isinstance(argument, str) for argument in request.arguments
         ):
             return self._failure("Process arguments must be a list of strings")
