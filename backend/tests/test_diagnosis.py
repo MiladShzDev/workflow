@@ -109,6 +109,7 @@ class DiagnosisEngineTests(unittest.TestCase):
             ),
         )
         input_value = DiagnosisInput(
+            request_id="request-1",
             mission_id="mission-1",
             project_id="project-1",
             task_id="task-1",
@@ -164,6 +165,7 @@ class DiagnosisEngineTests(unittest.TestCase):
     def test_invalid_execution_status_is_rejected(self):
         with self.assertRaises(ValueError):
             DiagnosisInput(
+                request_id="request-1",
                 mission_id="mission-1",
                 project_id="project-1",
                 task_id="task-1",
