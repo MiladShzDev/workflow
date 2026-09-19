@@ -419,6 +419,7 @@ class ProviderRoutingCoordinator:
         routing_policy: RoutingPolicy | None = None,
         now=None,
         excluded_provider_ids: frozenset[str] = frozenset(),
+        attempt_index: int = 0,
     ) -> ProviderRoutingOutcome:
         request_id = _required_identifier(request_id, "request_id")
         if not isinstance(task, Task):
@@ -452,6 +453,10 @@ class ProviderRoutingCoordinator:
             raise ValueError("routing decision selected an unknown provider")
 
         policy = orchestration_policy or ProviderOrchestrationPolicy()
+        if not isinstance(attempt_index, int) or not (
+            0 <= attempt_index < policy.max_provider_attempts
+        ):
+            raise ValueError("attempt_index is outside the provider attempt budget")
         manager = ProviderSessionManager(
             policy=policy,
             routing_evidence=ProviderRoutingEvidence(
@@ -465,7 +470,7 @@ class ProviderRoutingCoordinator:
             request_id,
             task.id,
             selected_provider_id,
-            0,
+            attempt_index,
         )
         return ProviderRoutingOutcome(
             request_id=request_id,
