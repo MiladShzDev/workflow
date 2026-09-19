@@ -15,6 +15,18 @@ Evidence:
 
 Boundary remains bounded: no automatic resume, process reattachment, scheduling, provider selection, retry/recovery loop, credential recovery, TaskGraph/ProjectPlan mutation, Workspace mutation or second execution/verification authority.
 
+## Phase 17 Batch 1 — Application / Window Discovery Boundary — Completed
+
+- Branch: `phase17-general-computer-ide`.
+- PR: #115.
+- Validated implementation head: `94f5794cdbe6261f234a8282573e53917398c50d`.
+- Focused discovery: **8/8 PASS**.
+- Computer Use regression: **20/20 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE17_BATCH1_APPLICATION_WINDOW_DISCOVERY_VALIDATION_2026-09-19.md`.
+- Boundary is typed, bounded, deterministic, provider-neutral and fail-closed; Workspace remains outside the discovery authority.
+
 ## Current Phase
 
 **Phase 17 — General Computer & IDE Agent**
