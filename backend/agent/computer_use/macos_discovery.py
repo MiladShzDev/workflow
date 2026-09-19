@@ -24,7 +24,7 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
         output = self._run(script, [request.name or "", request.bundle_id or ""], timeout_seconds)
         result = []
         for index, row in enumerate(output.splitlines()):
-            parts = row.split(", ")
+            parts = row.split("\\t")
             if len(parts) < 3:
                 continue
             name = parts[0].strip()
@@ -59,7 +59,7 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
             return ()
         rows = []
         for line in process_output.splitlines():
-            parts = line.split(", ")
+            parts = line.split("\\t")
             if len(parts) >= 2:
                 rows.append((parts[0].strip(), parts[1].strip()))
         result = []
@@ -69,7 +69,7 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
             except ValueError:
                 continue
             window_script = 'tell application "System Events" to get name of every window of application process id ' + str(pid)
-            output = self._run(window_script, timeout_seconds)
+            output = self._run(window_script, [], timeout_seconds)
             for index, title in enumerate(output.splitlines()):
                 title = title.strip()
                 if request.title and title != request.title:
