@@ -4,6 +4,34 @@
 
 Phase 15 is complete and locally validated. Phase 16 is the current implementation phase.
 
+### Batch 2 — Bounded Project Operation Execution — Completed
+
+- Implementation head: `ef8bb986b7c2d6bab6430825ea2cd56851275c0a`.
+- Added `backend/agent/project/project_lifecycle_executor.py`.
+- Added `backend/tests/test_project_lifecycle_executor.py`.
+- BUILD → `flutter build`.
+- TEST → `flutter test`.
+- LINT → `flutter analyze`.
+- FORMAT → `dart format --output=none --set-exit-if-changed .`.
+- Execution remains behind the canonical `ActionProtocol → ActionValidator → ActionExecutor → ProcessManager` boundary.
+- Process execution is bounded by the existing timeout/capacity controls, workspace-scoped through the canonical action boundary, and cancellable through `ProcessManager.cancel()`.
+- Successful operations return the lifecycle to READY; execution failures transition to FAILED.
+- VERIFY remains explicitly outside this batch.
+- No artifact persistence, scheduling, provider selection, retry/recovery loop, durable lifecycle persistence, or second execution authority was introduced.
+
+### Batch 2 Validation Evidence
+
+Local validation performed on 2026-09-19:
+
+- `python -m unittest tests.test_project_lifecycle_executor` — **7/7 PASS**
+- `python -m unittest tests.test_project_lifecycle tests.test_process_action tests.test_process_manager` — **24/24 PASS**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **664 PASS, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+The local test run generated expected mutable fixture/request data under `backend/data`; these generated working-tree changes are not Phase 16 implementation changes and must not be committed.
+
+
 ## Objective
 
 Phase 16 — Software Project Lifecycle:
