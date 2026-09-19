@@ -1,3 +1,33 @@
+## Phase 16 — Batch 2: Bounded Project Operation Execution — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`
+- Implementation head: `ef8bb986b7c2d6bab6430825ea2cd56851275c0a`
+- Scope: bounded BUILD/TEST/LINT/FORMAT operation execution over the existing Action/Process boundary with lifecycle state integration and cancellation delegation.
+
+Validated behavior:
+- BUILD maps to `flutter build`.
+- TEST maps to `flutter test`.
+- LINT maps to `flutter analyze`.
+- FORMAT maps to the bounded Dart formatting check command.
+- Successful execution returns the project lifecycle to READY.
+- Action/process failure transitions the active operation to FAILED.
+- ProcessManager request identity is bound to the lifecycle operation id for cancellation.
+- Workspace execution remains scoped through the canonical action boundary using workspace-relative cwd.
+- VERIFY remains outside the batch.
+- No artifact persistence, scheduling, provider selection, retry/recovery loop, durable lifecycle persistence or parallel execution authority was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_lifecycle_executor` — **7/7 tests passed**
+- `python -m unittest tests.test_project_lifecycle tests.test_process_action tests.test_process_manager` — **24/24 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **664 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Batch 2 implementation and full backend regression locally validated.**
+
+Note: the validation run generated mutable fixture/request data under `backend/data`; these are test-run artifacts and are not part of the Phase 16 implementation.
+
 ## Phase 15 — Bounded Autonomous Execution Lifecycle — Final Local Validation
 
 Implementation:
