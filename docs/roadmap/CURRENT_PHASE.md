@@ -1,23 +1,23 @@
-## Phase 16 — Batch 6: Bounded Project Lifecycle Composition — Completed
+## Phase 16 — Batch 7: Project Bootstrap Integration — Completed
 
 - PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
 - Branch: `phase16-project-lifecycle-contract`.
-- Composition contract: `docs/backend/PROJECT_LIFECYCLE_COMPOSITION_CONTRACT.md`.
-- Added bounded `ProjectLifecycleComposer` over the existing lifecycle, execution, persistence, artifact and verification authorities.
-- Bootstrap remains an explicit external boundary; the composer does not create or mutate Workspace.
+- Bootstrap integration contract: `docs/backend/PROJECT_BOOTSTRAP_INTEGRATION_CONTRACT.md`.
+- Added bounded `ProjectBootstrapIntegrator` over the existing lifecycle composer, WorkspaceManager and ProjectManager authorities.
+- Bootstrap now composes explicit workspace creation/configuration and project metadata initialization without moving authority into the lifecycle layer.
 - Checkpoint persistence remains explicit; automatic resume and process reattachment remain out of scope.
-- Focused composer validation: **8/8 PASS**.
-- Phase 16 lifecycle/composition regression: **47/47 PASS**.
-- Full backend: **689 PASS, 2 skipped**.
+- Focused bootstrap validation: **8/8 PASS**.
+- Phase 16 lifecycle/bootstrap regression: **55/55 PASS**.
+- Full backend: **697 PASS, 2 skipped**.
 - Compileall: **PASS**.
 - Git diff check: **PASS**.
-- Validation evidence: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`.
+- Validation evidence: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
 
 ## Current Phase
 
 **Phase 16 — Software Project Lifecycle**
 
-**Status:** Phase 16 is current. Batches 1–6 are implemented and locally validated. Batch 6 bounded lifecycle composition is complete.
+**Status:** Phase 16 is current. Batches 1–7 are implemented and locally validated. Batch 7 project bootstrap integration is complete.
 
 Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
