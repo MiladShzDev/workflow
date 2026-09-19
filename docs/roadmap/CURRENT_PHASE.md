@@ -2,7 +2,7 @@
 
 ## Phase 15 — Autonomous Execution & Recovery
 
-**Status:** Phase 15 Batch 1 (Verification) and Batch 2 (Diagnosis) are implemented and locally validated. The next batch must be selected from repository/roadmap evidence.
+**Status:** Phase 15 Batches 1–3 (Verification, Diagnosis, Recovery) are implemented and locally validated. The next batch must be selected from repository/roadmap evidence.
 
 ### Objective
 
@@ -29,6 +29,20 @@ Phase 15 must consume the existing Phase 13 TaskGraph/Task acceptance criteria a
 - **Explicit budgets** — retry, recovery and Mission-level budgets must be enforced fail-closed.
 - **Evidence boundary** — verification and recovery decisions must be deterministic/typed where possible and must preserve Task/Mission identity and ordered evidence.
 - **Phase 14 integration** — provider replacement/failover remains behind the existing TaskRouter/ProviderRuntime boundaries; RecoveryManager does not become a second provider-selection authority.
+
+### Third bounded batch — Recovery Contract + RecoveryManager — Completed
+
+- PR #110 — `Phase 15: bounded recovery contract`.
+- Branch: `phase15-recovery-contract`.
+- Implementation head before documentation sync: `099506a51c9e0ab62ec015bcc4d7a07c2b5948f7`.
+- Added `backend/agent/domain/recovery.py`, `backend/tests/test_recovery.py` and `docs/backend/RECOVERY_CONTRACT.md`.
+- Focused recovery + diagnosis + verification regression: **41/41 tests passed**.
+- Full backend regression: **614 tests passed, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- RecoveryManager is intent-only and provider-neutral; retry/replan execution remains behind existing Phase 14 / Phase 13 boundaries.
+- Explicit recovery/retry/replan/Mission budgets are bounded and fail closed.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ### Second bounded batch — Diagnosis Contract + DiagnosisEngine — Completed
 

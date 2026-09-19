@@ -33,7 +33,20 @@ Phase 14 is complete and locally validated. Phase 15 is now the current implemen
 
 Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
 
-First two bounded batches are implemented and locally validated: Verification Contract + VerificationEngine Boundary, followed by Diagnosis Contract + DiagnosisEngine Boundary.
+First three bounded batches are implemented and locally validated: Verification Contract + VerificationEngine Boundary, Diagnosis Contract + DiagnosisEngine Boundary, followed by Recovery Contract + RecoveryManager Boundary.
+
+### Phase 15 — Third Bounded Batch: Recovery Contract + RecoveryManager Boundary
+
+- PR #110 — `Phase 15: bounded recovery contract`.
+- Branch: `phase15-recovery-contract`.
+- Implementation head before documentation sync: `099506a51c9e0ab62ec015bcc4d7a07c2b5948f7`.
+- Recovery contracts and deterministic RecoveryManager are implemented under `backend/agent/domain/recovery.py`.
+- Focused recovery + diagnosis + verification tests: **41/41 PASS**.
+- Full backend: **614 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- The batch remains bounded: explicit recovery/retry/replan/Mission budgets, provider-neutral decisions, no retry loop, provider selection, TaskGraph mutation/replan, persistence, Workspace mutation, credential inspection or Action-pipeline bypass.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ### Phase 15 — Second Bounded Batch: Diagnosis Contract + DiagnosisEngine Boundary
 

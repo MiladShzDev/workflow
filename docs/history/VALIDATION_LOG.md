@@ -1,3 +1,26 @@
+## Phase 15 — Recovery Contract + RecoveryManager Boundary — Final Local Validation
+
+Implementation:
+- PR #110 — `Phase 15: bounded recovery contract`
+- Branch: `phase15-recovery-contract`
+- Implementation head before documentation sync: `099506a51c9e0ab62ec015bcc4d7a07c2b5948f7`
+- Scope: bounded, deterministic, provider-neutral recovery decision boundary over Phase 15 DiagnosisResult.
+
+Validated behavior:
+- RecoveryPolicy enforces explicit bounded recovery, retry, replan and Mission-level budgets.
+- RecoveryManager deterministically follows `RETRY → REPLAN → BLOCKED` and consumes at most one bounded budget unit per decision.
+- Execution blocked, cancelled, verification blocked and diagnosis blocked outcomes fail closed to `BLOCKED`.
+- RecoveryDecision contains no provider-selection authority and rejects any provider ID.
+- RecoveryManager performs no retry loop, TaskRouter invocation, provider selection/replacement, TaskGraph/ProjectPlan mutation, planner invocation, persistence, Workspace mutation, credential inspection or Action-pipeline bypass.
+
+Local backend validation performed by the developer:
+- `python -m unittest tests.test_recovery tests.test_diagnosis tests.test_verification` — **41/41 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **614 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — implementation and full backend regression locally validated.**
+
 ## Phase 15 — Diagnosis Contract + DiagnosisEngine Boundary — Final Local Validation
 
 Implementation:

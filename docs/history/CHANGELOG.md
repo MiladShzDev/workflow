@@ -1,3 +1,16 @@
+## 2026-09-19 — Phase 15 Recovery Contract + RecoveryManager Boundary
+
+- Implemented bounded typed RecoveryPolicy / RecoveryInput / RecoveryDecision contracts and deterministic RecoveryManager.
+- Added explicit recovery, retry, replan and Mission-level budgets with fail-closed exhaustion behavior.
+- Enforced deterministic `RETRY → REPLAN → BLOCKED` strategy order.
+- Kept RecoveryManager provider-neutral; TaskRouter remains the sole provider-selection authority.
+- Added focused recovery + diagnosis + verification regression coverage: **41/41 tests passed**.
+- Full backend validation on `phase15-recovery-contract`: **614 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — PASS.
+- `git diff --check` — PASS.
+- Implementation head before documentation sync: `099506a51c9e0ab62ec015bcc4d7a07c2b5948f7`.
+- Validation record: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-09-19 — Phase 15 Diagnosis Contract + DiagnosisEngine Boundary
 
 - Implemented the bounded typed DiagnosisInput / DiagnosisResult contract and deterministic DiagnosisEngine.
