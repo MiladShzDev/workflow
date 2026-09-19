@@ -13,6 +13,8 @@ Implementation commits:
 
 - `e3f8352a4c8bab60ac115758624d4b88de267a1c` — add bounded provider runtime coordinator
 - `00bd54b9efa8e002f0451fe1a641a37ea9dbbce1` — add provider runtime regression tests
+- `fe964944a8170b78b617430760c38bea5655a882` — fix cancellation validation and preserve active session on cancellation failure
+- `1c618af087436fd5ea67f666af6931c42b4e8c21` — cover provider cancellation lifecycle and failure preservation
 
 ## Validated behavior
 
@@ -20,7 +22,10 @@ Implementation commits:
 - Routable outcomes start and activate a provider session through the canonical session manager.
 - Successful bridge execution produces a bounded `ProviderResult` and completes the session.
 - Provider exceptions and unsuccessful/non-dictionary responses produce a failed orchestration result and fail the session closed.
-- Cancellation delegates to the execution bridge and records cancellation through the session manager.
+- Cancellation validates the outcome and reason before bridge invocation.
+- Cancellation is accepted only for an active session.
+- Successful bridge cancellation records cancellation through the session manager.
+- Failed bridge cancellation produces a failed orchestration result and preserves the session in `ACTIVE`.
 - The coordinator does not implement routing, retry policy, fan-out, TaskGraph mutation, Workspace mutation, or credential bypass.
 
 ## Local validation evidence
@@ -47,5 +52,7 @@ Observed result:
 ## Status
 
 **Validated on the implementation branch; not yet merged to `main`.**
+
+The cancellation lifecycle fix was validated by the same 16-test focused suite after the implementation and regression-test updates.
 
 The next repository action is review and pull-request preparation before any merge decision.
