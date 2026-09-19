@@ -72,7 +72,7 @@ from agent.domain.planner_specification import (
 __all__ = [
     "MAX_LIFECYCLE_REASON_LENGTH",
     "MAX_LIFECYCLE_REQUEST_ID_LENGTH",
-    "AutonomousExecutionLifecycle","AutonomousExecutionLifecycle",
+    "AutonomousExecutionLifecycle",
     "AutonomousLifecycleInput",
     "AutonomousLifecycleResult",
     "MAX_DIAGNOSIS_REASON_LENGTH",
