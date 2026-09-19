@@ -5,6 +5,7 @@ from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoun
 from agent.computer_use.macos_discovery import MacOSComputerDiscoveryAdapter
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.screen_observation import ScreenObservation, ScreenObservationAdapter, ScreenObservationEngine, ScreenObservationRequest
+from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter, MacOSPointerKeyboardAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 
@@ -27,6 +28,8 @@ __all__ = [
     "ScreenObservationAdapter",
     "ScreenObservationEngine",
     "ScreenObservationRequest",
+    "TerminalProcessBoundary",
+    "TerminalProcessRequest",
     "WindowDescriptor",
     "WindowDiscoveryRequest",
     "MacOSComputerAdapter",
