@@ -17,6 +17,34 @@
 Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
 Canonical Phase 16 closure: `docs/history/PHASE16_CLOSURE_2026-09-19.md`.
 
+## Phase 15 — Batch 5: Bounded Autonomous Execution Lifecycle — Validated
+
+PR #112 — `Phase 15: bounded autonomous execution lifecycle`
+
+- Branch: `phase15-lifecycle-orchestration`
+- Validated implementation head: `fa8d9a5af85129d92b555d4bad5df7ee067fe96d`
+- Lifecycle chain: **Execute → Verify → Diagnose → Recover → Retry/Replan intent**
+- Focused lifecycle + preceding Phase 15 boundaries: **58/58 PASS**
+- Full backend: **631 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- The batch remains a one-shot deterministic evaluation boundary and does not introduce a second provider-selection authority or autonomous loop.
+
+## Phase 16 — Batch 2: Bounded Project Operation Execution — Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Current implementation head: `ef8bb986b7c2d6bab6430825ea2cd56851275c0a` (documentation sync commits follow).
+- Bounded BUILD/TEST/LINT/FORMAT execution is implemented over the existing Action/Process boundary.
+- Focused lifecycle/execution/process validation: **31/31 PASS** across the three focused commands.
+- Full backend: **664 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- VERIFY, artifact persistence, durable lifecycle persistence and end-to-end lifecycle composition remain future Phase 16 batches.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
+
+# Current Phase
+
 ## Phase 16 — Software Project Lifecycle
 
 **Status:** Phase 16 is current. Batches 1–5 are implemented and locally validated; Batch 5 durable lifecycle/checkpoint persistence is complete.
