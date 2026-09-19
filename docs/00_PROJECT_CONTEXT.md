@@ -1,3 +1,24 @@
+## Phase 16 — Batch 5 Completion
+
+PR #114 (`phase16-project-lifecycle-contract`) Batch 5 is locally validated.
+
+Implemented boundary:
+`ProjectLifecycleCheckpoint → bounded file-backed persistence → typed restore/absence semantics`.
+
+Implementation commits:
+- `b7e0d56922267ca11e8f86b9babd04d558653191` — persistence implementation
+- `4b22db88c725f62180f782c015dd3eefbd617612` — focused persistence tests
+
+Evidence:
+- Focused persistence validation: **6/6 PASS**
+- Lifecycle/execution/verification regression: **32/32 PASS**
+- Full backend: **681 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE16_BATCH5_PROJECT_LIFECYCLE_PERSISTENCE_VALIDATION_2026-09-19.md`
+
+Boundary remains storage-only: no automatic resume, scheduling, provider selection, execution, Workspace mutation, credential recovery or retry/recovery loop.
+
 ## Phase 15 — Batch 5 Completion
 
 PR #112 (`phase15-lifecycle-orchestration`) completed the bounded autonomous execution lifecycle composition.
