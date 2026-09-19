@@ -118,6 +118,27 @@ class VerificationEngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             VerificationEvidence("artifact exists", True, "")
 
+    def test_evidence_text_budgets_are_enforced(self):
+        with self.assertRaises(ValueError):
+            VerificationEvidence("criterion", True, "x" * 129)
+        with self.assertRaises(ValueError):
+            VerificationEvidence("criterion", True, "test", "x" * 2049)
+
+    def test_evidence_order_is_deterministic_independent_of_input_order(self):
+        task = self.task()
+        evidence = tuple(reversed(self.evidence()))
+        result = VerificationEngine().verify(task, VerificationInput.from_task(task, evidence))
+        self.assertEqual(
+            tuple(item.criterion for item in result.evidence),
+            task.acceptance_criteria,
+        )
+
+    def test_result_is_immutable(self):
+        task = self.task()
+        result = VerificationEngine().verify(task, VerificationInput.from_task(task, self.evidence()))
+        with self.assertRaises(AttributeError):
+            result.status = VerificationStatus.FAILED
+
 
 if __name__ == "__main__":
     unittest.main()
