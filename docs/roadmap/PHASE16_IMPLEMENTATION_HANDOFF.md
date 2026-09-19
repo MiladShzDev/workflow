@@ -2,9 +2,9 @@
 
 ## Status
 
-Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. Batches 1–3 are complete and locally validated. Batch 4 implementation is committed and awaits local validation.
+Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–4 are complete and locally validated.**
 
-### Batch 4 — Project Verification Integration — Implemented, validation pending
+### Batch 4 — Project Verification Integration — Completed
 
 - Added `backend/agent/project/project_verification_integrator.py`.
 - Added `backend/tests/test_project_verification_integrator.py`.
@@ -14,14 +14,8 @@ Phase 15 is complete and locally validated. Phase 16 is the current implementati
 - Composes `READY → VERIFYING → COMPLETED` for `VERIFIED` results.
 - Composes `READY → VERIFYING → FAILED` for `FAILED` or `BLOCKED` results.
 - Does not execute commands, access Workspace/filesystem, mutate tasks or TaskGraph, select providers, persist data, retry, schedule, or run an autonomous loop.
-
-Required local validation:
-
-- `python -m unittest tests.test_project_verification_integrator`
-- relevant lifecycle and verification regression tests
-- `python -m unittest discover -s tests -p 'test_*.py'`
-- `python -m compileall -q agent api core main.py`
-- `git diff --check`
+- Local validation: focused integrator **4/4 passed**; focused lifecycle/execution/verification regression **39/39 passed**; full backend **675 passed, 2 skipped**; compileall **PASS**; git diff check **PASS**.
+- Validation record: `docs/history/PHASE16_BATCH4_PROJECT_VERIFICATION_INTEGRATION_VALIDATION_2026-09-19.md`.
 
 ### Batch 3 — Artifact Contract + Bounded Artifact Management — Completed
 
