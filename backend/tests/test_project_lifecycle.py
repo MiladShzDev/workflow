@@ -111,6 +111,26 @@ class ProjectLifecycleContractTests(unittest.TestCase):
         self.assertEqual(checkpoint.as_state().identity, self.identity())
         self.assertEqual(checkpoint.as_state().operation, ProjectLifecycleOperation.BUILD)
 
+    def test_checkpoint_restore_rejects_identity_mismatch(self):
+        checkpoint = ProjectLifecycleCheckpoint(
+            identity=self.identity(),
+            operation=ProjectLifecycleOperation.BUILD,
+            operation_id="build-1",
+            stage=ProjectLifecycleStage.BUILDING,
+            step_index=1,
+            total_steps=2,
+            resume_token="opaque",
+        )
+
+        restored = ProjectLifecycleState.restore_from_checkpoint(checkpoint, self.identity())
+        self.assertEqual(restored.identity, self.identity())
+
+        with self.assertRaises(ValueError):
+            ProjectLifecycleState.restore_from_checkpoint(
+                checkpoint,
+                ProjectLifecycleIdentity("other-project", "workspace-1"),
+            )
+
     def test_checkpoint_bounds_are_enforced(self):
         base = dict(
             identity=self.identity(),
