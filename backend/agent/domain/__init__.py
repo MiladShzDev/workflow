@@ -1,6 +1,6 @@
 """Pure autonomous mission domain contracts for Phase 12/13. No Workspace, Provider, or execution side effects are permitted here."""
 
-from agent.domain.autonomous_runtime import (\n    AutonomousRuntimeIntegration,\n    AutonomousRuntimeIntegrationResult,\n)\n\nfrom agent.domain.autonomous_lifecycle import (
+from agent.domain.autonomous_lifecycle import (
     MAX_LIFECYCLE_REASON_LENGTH,
     MAX_LIFECYCLE_REQUEST_ID_LENGTH,
     AutonomousExecutionLifecycle,
