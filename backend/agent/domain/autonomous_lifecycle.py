@@ -12,6 +12,7 @@ from agent.domain.models import Task
 from agent.domain.recovery import (
     RecoveryBudgetConsumption,
     RecoveryDecision,
+    RecoveryInput,
     RecoveryManager,
     RecoveryPolicy,
 )
@@ -207,7 +208,7 @@ class AutonomousExecutionLifecycle:
         )
 
         recovery = self._recovery_manager.decide(
-            recovery=__import__("agent.domain.recovery", fromlist=["RecoveryInput"]).RecoveryInput(
+            recovery=RecoveryInput(
                 diagnosis=diagnosis,
                 budget_consumption=lifecycle.recovery_budget,
             ),
