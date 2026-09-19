@@ -1,3 +1,18 @@
+## Phase 16 — Batch 5: Durable Lifecycle and Checkpoint Persistence — Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Added bounded `ProjectLifecycleCheckpointStore` for validated lifecycle checkpoints.
+- Exact `(project_id, workspace_id)` isolation, typed round-trip validation and fail-closed corruption handling are enforced.
+- Deterministic JSON serialization, bounded record/serialized size and atomic replacement are implemented.
+- Focused persistence validation: **6/6 PASS**.
+- Lifecycle/execution/verification regression: **32/32 PASS**.
+- Full backend: **681 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Automatic resume, scheduling, provider selection, execution, Workspace mutation and retry/recovery loops remain out of scope.
+- Validation evidence: `docs/history/PHASE16_BATCH5_PROJECT_LIFECYCLE_PERSISTENCE_VALIDATION_2026-09-19.md`.
+
 ## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management — Completed
 
 - PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
