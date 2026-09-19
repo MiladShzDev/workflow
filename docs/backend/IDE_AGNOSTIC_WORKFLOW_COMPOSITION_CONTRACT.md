@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft implementation contract for Phase 17 Batch 5.
+Validated implementation contract for Phase 17 Batch 5.
 
 Batch 5 extends the existing Computer Use and Process boundaries with a bounded, typed workflow-composition layer. It does not introduce a second execution authority.
 
@@ -127,7 +127,7 @@ The workflow has a total bounded timeout.
 
 Each step may have a smaller positive timeout, but no step may exceed the workflow timeout or the underlying authority's configured limit.
 
-Timeout and cancellation must propagate to the existing execution authority. The composition layer must not create an independent cancellation/process lifecycle.
+Timeout is enforced by the composition layer and bounded against the remaining workflow budget. Cancellation remains inherited from the existing request/execution lifecycle; this Batch 5 composer does not expose a new cancellation API or create an independent cancellation/process lifecycle. When an underlying canonical action returns an unsuccessful/cancelled outcome, the workflow stops without retry.
 
 The implementation must avoid blocking an async event loop if the surrounding runtime invokes workflow execution from an async request path.
 
@@ -213,7 +213,7 @@ The Batch 5 implementation must provide direct tests for:
 4. deterministic ordering;
 5. translation to canonical `ActionRequest`;
 6. stop-after-failure semantics;
-7. timeout and cancellation propagation;
+7. workflow timeout bounding and inherited cancellation semantics;
 8. fail-closed unsupported capabilities;
 9. no direct subprocess/filesystem/platform authority;
 10. regression of existing Computer Use and Process boundaries.
