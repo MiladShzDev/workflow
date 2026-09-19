@@ -1,3 +1,13 @@
+## 2026-09-19 — Phase 16 Batch 6: Bounded Project Lifecycle Composition
+
+- Added the bounded `ProjectLifecycleComposer` composition boundary over the existing lifecycle executor, checkpoint persistence, artifact manager and verification integrator.
+- Kept bootstrap explicit: the composer enters `BOOTSTRAPPING`, while external bootstrap success/failure controls the transition to `READY` or `FAILED`; no Workspace mutation was added.
+- Preserved exact `(project_id, workspace_id)` identity isolation and delegation to existing authorities.
+- Added focused composition regression coverage.
+- Local validation: focused composer **8/8 passed**; Phase 16 lifecycle/composition regression **47/47 passed**; full backend **689 passed, 2 skipped**; compileall passed; git diff --check passed.
+- Validation record: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`.
+- No scheduler, retry/recovery loop, process reattachment, provider/session restoration, credential handling, TaskGraph/ProjectPlan mutation, Workspace mutation or second execution/verification authority was introduced.
+
 ## 2026-09-19 — Phase 16 Batch 5: Durable Lifecycle and Checkpoint Persistence
 
 - Added bounded file-backed `ProjectLifecycleCheckpointStore` with typed checkpoint round-trip, exact project/workspace isolation, deterministic JSON serialization, fail-closed corruption handling, bounded storage and atomic replacement.
