@@ -1,3 +1,20 @@
+## Phase 17 — Batch 2: General Screen Observation Boundary — Completed
+
+PR #116 (`phase17-batch2-screen-observation`) Batch 2 is locally validated.
+
+Implemented boundary:
+`ScreenObservationRequest → ScreenObservationEngine → trusted MacOSScreenObservationAdapter → existing MacOSScreenObserver`.
+
+Evidence:
+- Focused screen observation validation: **6/6 PASS**
+- Existing Computer Use regression: **21/21 PASS**
+- Combined focused validation: **27/27 PASS**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE17_BATCH2_SCREEN_OBSERVATION_VALIDATION_2026-09-19.md`
+
+The existing `READ_SCREEN` action now crosses the observation boundary while the existing Computer Use execution authority remains canonical. The boundary is typed, bounded and provider-neutral; no arbitrary command execution, permission escalation, OCR, Workspace mutation or second execution authority was introduced.
+
 ## Phase 16 — Batch 7 Completion
 
 PR #114 (`phase16-project-lifecycle-contract`) Batch 7 is locally validated.
@@ -464,4 +481,3 @@ The first Phase 15 batch is contract-first: typed verification input/evidence/re
 - Git diff check: **PASS**.
 - Project verification and durable/resumable lifecycle state remain future Phase 16 batches.
 - Validation evidence: `docs/history/VALIDATION_LOG.md`.
-
