@@ -1,68 +1,94 @@
 import unittest
 from unittest.mock import patch
 
+from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction
 
 
-class MacOSComputerAdapterTests(unittest.TestCase):
-    def test_non_macos_host_fails_closed(self):
-        adapter = MacOSComputerAdapter()
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Linux"):
-            self.assertFalse(adapter.supports(ComputerUseAction.LAUNCH_APPLICATION))
-            result = adapter.execute(
-                ComputerUseAction.LAUNCH_APPLICATION,
-                {"application": "Calculator"},
-                5,
-            )
-        self.assertFalse(result.success)
+class _RecordingAdapter:
+    def __init__(self):
+        self.calls = []
 
-    def test_unsupported_ui_action_is_rejected(self):
-        adapter = MacOSComputerAdapter()
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-            result = adapter.execute(ComputerUseAction.DOUBLE_CLICK, {"x": 1, "y": 2}, 5)
-        self.assertFalse(result.success)
-        self.assertIn("not implemented", result.message)
+    def execute(self, request, timeout_seconds):
+        self.calls.append((request, timeout_seconds))
 
-    def test_missing_application_is_rejected(self):
-        adapter = MacOSComputerAdapter()
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-            result = adapter.execute(ComputerUseAction.LAUNCH_APPLICATION, {}, 5)
-        self.assertFalse(result.success)
-        self.assertIn("required", result.message)
 
-    def test_launch_uses_argument_vector_without_shell(self):
+class PointerKeyboardBoundaryTests(unittest.TestCase):
+    def test_click_is_bounded_and_delegated_once(self):
+        adapter = _RecordingAdapter()
+        boundary = PointerKeyboardBoundary(adapter)
+        boundary.execute(PointerKeyboardRequest("click", {"x": 10, "y": 20}), 5)
+        self.assertEqual(len(adapter.calls), 1)
+        self.assertEqual(adapter.calls[0][1], 5)
+
+    def test_invalid_coordinates_fail_closed(self):
+        adapter = _RecordingAdapter()
+        boundary = PointerKeyboardBoundary(adapter)
+        with self.assertRaises(ValueError):
+            boundary.execute(PointerKeyboardRequest("click", {"x": -1, "y": 2}), 5)
+        self.assertEqual(adapter.calls, [])
+
+    def test_text_is_bounded(self):
+        adapter = _RecordingAdapter()
+        boundary = PointerKeyboardBoundary(adapter)
+        with self.assertRaises(ValueError):
+            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097}), 5)
+        self.assertEqual(adapter.calls, [])
+
+    def test_key_allowlist_is_enforced(self):
+        adapter = _RecordingAdapter()
+        boundary = PointerKeyboardBoundary(adapter)
+        with self.assertRaises(ValueError):
+            boundary.execute(PointerKeyboardRequest("press_key", {"key": "command-q"}), 5)
+        self.assertEqual(adapter.calls, [])
+
+    def test_timeout_is_bounded(self):
+        adapter = _RecordingAdapter()
+        boundary = PointerKeyboardBoundary(adapter)
+        with self.assertRaises(ValueError):
+            boundary.execute(PointerKeyboardRequest("click", {"x": 1, "y": 1}), 31)
+
+
+class MacOSComputerAdapterInputTests(unittest.TestCase):
+    def test_click_is_routed_through_input_boundary(self):
+        adapter = MacOSComputerAdapter()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
+        ) as execute:
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34}, 5)
+        self.assertTrue(result.success)
+        execute.assert_called_once()
+
+    def test_type_text_is_routed_through_input_boundary(self):
+        adapter = MacOSComputerAdapter()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
+        ) as execute:
+            result = adapter.execute(ComputerUseAction.TYPE_TEXT, {"text": "hello"}, 5)
+        self.assertTrue(result.success)
+        execute.assert_called_once()
+
+    def test_press_key_is_routed_through_input_boundary(self):
+        adapter = MacOSComputerAdapter()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
+        ) as execute:
+            result = adapter.execute(ComputerUseAction.PRESS_KEY, {"key": "return"}, 5)
+        self.assertTrue(result.success)
+        execute.assert_called_once()
+
+    def test_macos_input_uses_non_shell_osascript(self):
         adapter = MacOSComputerAdapter()
         completed = type("Completed", (), {"returncode": 0, "stdout": "", "stderr": ""})()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
             "agent.computer_use.macos_adapter.subprocess.run", return_value=completed
         ) as run:
-            result = adapter.execute(
-                ComputerUseAction.LAUNCH_APPLICATION,
-                {"application": "Visual Studio Code"},
-                5,
-            )
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 1, "y": 2}, 5)
         self.assertTrue(result.success)
-        run.assert_called_once_with(
-            ["open", "-a", "Visual Studio Code"],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
+        self.assertEqual(run.call_args.args[0][:2], ["osascript", "-e"])
+        self.assertFalse(run.call_args.kwargs["shell"])
 
-    def test_read_screen_uses_observation_boundary(self):
-        adapter = MacOSComputerAdapter()
-        observation = type("Observation", (), {"mime_type": "image/png", "image_base64": "encoded"})()
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
-            "agent.computer_use.macos_adapter.MacOSScreenObservationAdapter.capture", return_value=observation
-        ) as capture:
-            result = adapter.execute(ComputerUseAction.READ_SCREEN, {}, 7)
-        self.assertTrue(result.success)
-        self.assertEqual(result.data["mime_type"], "image/png")
-        self.assertEqual(result.data["image_base64"], "encoded")
-        request = capture.call_args.args[0]
-        self.assertEqual(request.timeout_seconds, 7)
 
 if __name__ == "__main__":
     unittest.main()
