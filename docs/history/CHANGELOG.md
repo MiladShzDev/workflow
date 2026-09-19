@@ -1,3 +1,14 @@
+## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management
+
+- `df6c7a72994d263803e67815f7691b63eaac252c` — add the Phase 16 artifact contract.
+- `9a0bf01fd93724e256ae49e57eeee6fc27d35f1d` — add bounded in-memory ArtifactManager.
+- `320fc42e9e36c266dd41746d97ff680e0fb59aec` — add focused artifact contract tests.
+- `688f9646b30af49bfac5c4939666cdc4a85176dd` — export artifact domain contracts.
+- `48ce74c39876bfbeabf99d571288b7c0d1b9b00e` — add secure artifact file metadata boundary.
+- `95a9adea89399b4671529ac618faa39a83fa0480` — harden artifact file metadata type checking.
+- Local backend validation on 2026-09-19 — focused artifact **7/7 passed**; lifecycle/execution/process regression **38/38 passed**; full backend **671 passed, 2 skipped**; compileall **PASS**; git diff --check **PASS**.
+- Documentation sync records the validated batch in the canonical Phase 16 handoff, Current Phase, project context and validation log.
+
 ## Phase 16 — Batch 2: Bounded Project Operation Execution
 
 - `8591326d41389f89e645542a5a3b4079fe42ca70` — add bounded BUILD/TEST/LINT/FORMAT project lifecycle operation executor over the existing Action/Process boundary.
