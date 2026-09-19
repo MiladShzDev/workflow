@@ -149,25 +149,17 @@ class ProviderRuntimeCoordinator:
             )
         )
         routing_coordinator = ProviderRoutingCoordinator()
-        attempts = list(
-            (
-                await self.execute(
-                    outcome=outcome,
-                    prompt=prompt,
-                    bridge=bridge,
-                )
-            ).attempts
+        initial_result = await self.execute(
+            outcome=outcome,
+            prompt=prompt,
+            bridge=bridge,
         )
+        attempts = list(initial_result.attempts)
         attempted_provider_ids = {
             evidence.provider_id for evidence in attempts
         }
 
         if not attempts:
-            initial_result = await self.execute(
-                outcome=outcome,
-                prompt=prompt,
-                bridge=bridge,
-            )
             return initial_result
 
         current_status = (
