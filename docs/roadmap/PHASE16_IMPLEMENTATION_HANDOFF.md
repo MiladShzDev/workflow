@@ -2,7 +2,15 @@
 
 ## Status
 
-Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–4 are complete and locally validated.**
+Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–4 are complete and locally validated. Batch 5 design boundary is now defined; implementation and local validation are pending.**
+
+### Batch 5 — Durable Lifecycle and Checkpoint Persistence — Design Started
+
+- Added `docs/backend/PROJECT_LIFECYCLE_PERSISTENCE_CONTRACT.md`.
+- The next implementation must provide a bounded repository-style persistence adapter for validated `ProjectLifecycleCheckpoint` records.
+- Required properties: typed round-trip validation, exact `(project_id, workspace_id)` isolation, fail-closed corruption handling, bounded storage, atomic replacement, deterministic serialization and explicit absence semantics.
+- Persistence must not execute commands, resume processes, schedule work, select providers, mutate Workspace or become a second lifecycle authority.
+- Focused tests and full local backend validation are required before Batch 5 can be marked complete.
 
 ### Batch 4 — Project Verification Integration — Completed
 
