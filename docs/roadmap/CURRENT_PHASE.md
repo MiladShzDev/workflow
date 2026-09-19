@@ -2,7 +2,7 @@
 
 ## Phase 15 — Autonomous Execution & Recovery
 
-**Status:** Phase 15 first bounded batch — Verification Contract + VerificationEngine Boundary — is implemented and locally validated. The next batch must be selected from repository/roadmap evidence.
+**Status:** Phase 15 Batch 1 (Verification) and Batch 2 (Diagnosis) are implemented and locally validated. The next batch must be selected from repository/roadmap evidence.
 
 ### Objective
 
@@ -29,6 +29,19 @@ Phase 15 must consume the existing Phase 13 TaskGraph/Task acceptance criteria a
 - **Explicit budgets** — retry, recovery and Mission-level budgets must be enforced fail-closed.
 - **Evidence boundary** — verification and recovery decisions must be deterministic/typed where possible and must preserve Task/Mission identity and ordered evidence.
 - **Phase 14 integration** — provider replacement/failover remains behind the existing TaskRouter/ProviderRuntime boundaries; RecoveryManager does not become a second provider-selection authority.
+
+### Second bounded batch — Diagnosis Contract + DiagnosisEngine — Completed
+
+- PR #109 — `Phase 15: bounded diagnosis contract`.
+- Branch: `phase15-diagnosis-contract`.
+- Implementation head before documentation sync: `0fb13dc02743f3ba7c5aaa2b71aa96b433e305aa`.
+- Added `backend/agent/domain/diagnosis.py`, `backend/tests/test_diagnosis.py` and `docs/backend/DIAGNOSIS_CONTRACT.md`.
+- Focused diagnosis + verification regression: **24/24 tests passed**.
+- Full backend regression: **597 tests passed, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Diagnosis is adapter-neutral and deterministic; recovery/retry/provider-selection authority remains outside this boundary.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ### First bounded batch
 

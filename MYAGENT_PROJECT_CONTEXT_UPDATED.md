@@ -33,7 +33,20 @@ Phase 14 is complete and locally validated. Phase 15 is now the current implemen
 
 Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
 
-First bounded batch: Verification Contract + VerificationEngine Boundary. It is implemented and locally validated.
+First two bounded batches are implemented and locally validated: Verification Contract + VerificationEngine Boundary, followed by Diagnosis Contract + DiagnosisEngine Boundary.
+
+### Phase 15 — Second Bounded Batch: Diagnosis Contract + DiagnosisEngine Boundary
+
+- PR #109 — `Phase 15: bounded diagnosis contract`.
+- Branch: `phase15-diagnosis-contract`.
+- Implementation head before documentation sync: `0fb13dc02743f3ba7c5aaa2b71aa96b433e305aa`.
+- Diagnosis contracts and deterministic DiagnosisEngine are implemented under `backend/agent/domain/diagnosis.py`.
+- Focused diagnosis + verification tests: **24/24 PASS**.
+- Full backend: **597 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- The batch remains bounded: no retry/recovery loop, provider selection, persistence, TaskGraph mutation/replan, Workspace mutation, credential inspection or Action-pipeline bypass.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ### Phase 15 — First Bounded Batch: Verification Contract + VerificationEngine Boundary
 

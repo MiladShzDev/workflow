@@ -1,3 +1,16 @@
+## 2026-09-19 — Phase 15 Diagnosis Contract + DiagnosisEngine Boundary
+
+- Implemented the bounded typed DiagnosisInput / DiagnosisResult contract and deterministic DiagnosisEngine.
+- Preserved Mission/Project/Task identity across execution and verification diagnosis.
+- Added fail-closed classification for missing verification and verification identity mismatch.
+- Kept diagnosis separate from retry/recovery decisions, provider selection, TaskGraph mutation/replan, persistence, Workspace mutation, credential inspection and Action-pipeline bypass.
+- Focused diagnosis + verification regression: **24/24 tests passed**.
+- Full backend validation on `phase15-diagnosis-contract`: **597 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — PASS.
+- `git diff --check` — PASS.
+- Implementation head before documentation sync: `0fb13dc02743f3ba7c5aaa2b71aa96b433e305aa`.
+- Validation record: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-09-19 — Phase 15 Verification Contract + VerificationEngine Boundary
 
 - Implemented the bounded typed VerificationInput / VerificationEvidence / VerificationResult contract and deterministic VerificationEngine.
