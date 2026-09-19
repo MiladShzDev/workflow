@@ -3,6 +3,7 @@
 Implementation:
 - Branch: `phase14-bounded-failover-multi-attempt`
 - Final implementation head before documentation sync: `8cdbe5fee70a4048e1806b4d5bbff038ea03f5b3`
+- Final PR #107 merge commit: `140f90f0412e549f3be4e3b576b1064dfb51c64e`
 - Scope: bounded multi-attempt provider failover over the canonical TaskRouter / ProviderSession / ProviderExecutionBridge boundaries.
 
 Validated behavior:
