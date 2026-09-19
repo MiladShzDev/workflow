@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 
 
 class WorkspaceManager:
@@ -12,11 +13,17 @@ class WorkspaceManager:
         self._auto_workspace = self.DEFAULT_WORKSPACE.expanduser().resolve()
 
     @staticmethod
-    def _reject_symlink_components(path: Path) -> None:
+    def _is_trusted_platform_alias(path: Path) -> bool:
+        if sys.platform != "darwin":
+            return False
+        return path in {Path("/var"), Path("/tmp"), Path("/etc")}
+
+    @classmethod
+    def _reject_symlink_components(cls, path: Path) -> None:
         current = Path(path.anchor) if path.anchor else Path()
         for component in path.parts[1:] if path.anchor else path.parts:
             current = current / component
-            if current.is_symlink():
+            if current.is_symlink() and not cls._is_trusted_platform_alias(current):
                 raise ValueError("Workspace path cannot contain symlinks")
 
     def _validate_workspace_path(self, path: str | Path) -> Path:
