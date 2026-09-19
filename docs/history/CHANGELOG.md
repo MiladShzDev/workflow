@@ -1,3 +1,16 @@
+## 2026-09-19 — Phase 14.2.2 Provider Orchestration Runtime
+
+- Added bounded ProviderRuntimeCoordinator over canonical routing, ProviderSession lifecycle and ProviderExecutionBridge.
+- Added success, blocked, failure and cancellation result handling with strict session lifecycle semantics.
+- Preserved ACTIVE session state when provider cancellation fails.
+- Added routing integration and runtime regression coverage.
+- Local validation: focused runtime/routing/session set **16/16 passed**; compileall passed; git diff --check passed.
+- Validation record: `docs/history/PHASE14_2_2_PROVIDER_ORCHESTRATION_RUNTIME_VALIDATION_2026-09-19.md`.
+
+## 2026-09-19 — Phase 14.1 Provider Session Domain
+
+- Phase 14.1 Provider Session Domain merged to main at `8f0491babf089f096eca2fc2f65d91e7fcb98ab4`.
+
 ## 2026-09-18 — Phase 13 implementation handoff
 
 - Added `docs/roadmap/PHASE13_IMPLEMENTATION_HANDOFF.md` as the canonical new-session handoff for Phase 13.

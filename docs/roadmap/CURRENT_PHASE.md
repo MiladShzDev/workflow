@@ -1,5 +1,30 @@
 # Current Phase
 
+## Phase 14 — Provider Session and Orchestration Runtime
+
+**Status:** Phase 13 is complete through Slice 13.7. Phase 14.1 is merged and validated. Phase 14.2.1 and Phase 14.2.2 are implemented and locally validated on the current PR branch; 14.2.1 is included as the runtime prerequisite and is not yet on main.
+
+### Phase 14.1 — Provider Session Domain
+- Merge commit: `8f0491babf089f096eca2fc2f65d91e7fcb98ab4`.
+- Bounded ProviderSession lifecycle is owned by ProviderSessionManager.
+
+### Phase 14.2.1 — Provider Routing Integration
+- TaskRouter remains canonical routing authority.
+- Routing exclusions are bounded and validated.
+- Typed routing outcomes feed ProviderSession creation.
+
+### Phase 14.2.2 — Provider Orchestration Runtime
+- ProviderRuntimeCoordinator composes routing outcome, session lifecycle and ProviderExecutionBridge.
+- Success, blocked, failure and cancellation are bounded.
+- Cancellation failure preserves ACTIVE session state.
+- Local evidence: 16/16 focused tests, compileall and git diff --check passed.
+- Validation record: `docs/history/PHASE14_2_2_PROVIDER_ORCHESTRATION_RUNTIME_VALIDATION_2026-09-19.md`.
+
+### Architectural Boundary
+
+ProviderRuntimeCoordinator does not perform routing, retry/failover, fan-out, TaskGraph mutation, Workspace mutation, credential inspection or Action-pipeline bypass.
+
+## Phase 13
 ## Phase 13 — Autonomous Project Planner
 
 **Status:** Phase 12 is complete and locally validated. Phase 13 is active; Slices 13.1 through 13.7 are implemented, merged to main, and locally validated.
