@@ -1,3 +1,18 @@
+## Phase 15 — Batch 5 Completion
+
+PR #112 (`phase15-lifecycle-orchestration`) completed the bounded autonomous execution lifecycle composition.
+
+The canonical one-shot lifecycle is:
+`Execution Outcome → Verification → Diagnosis → Recovery → Retry/Replan intent`.
+
+The composition preserves request/mission/project/task identity and delegates authority to the existing Phase 14 provider-routing/orchestration boundary and Phase 13 replan boundary. It does not execute providers/actions, select providers, mutate TaskGraph/ProjectPlan/Workspace, persist state, schedule tasks, inspect credentials, or implement a retry/replan loop.
+
+Local validation:
+- Focused Phase 15 lifecycle + prior boundaries: **58/58 PASS**
+- Full backend: **631 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+
 # MYAGENT — Project Context
 
 > **Canonical entrypoint for project documentation.** وضعیت واقعی Repository بر هر مستند یا فرض قبلی اولویت دارد.
