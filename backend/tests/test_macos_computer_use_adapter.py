@@ -51,6 +51,18 @@ class MacOSComputerAdapterTests(unittest.TestCase):
             timeout=5,
         )
 
+    def test_read_screen_uses_observation_boundary(self):
+        adapter = MacOSComputerAdapter()
+        observation = type("Observation", (), {"mime_type": "image/png", "image_base64": "encoded"})()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSScreenObservationAdapter.capture", return_value=observation
+        ) as capture:
+            result = adapter.execute(ComputerUseAction.READ_SCREEN, {}, 7)
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["mime_type"], "image/png")
+        self.assertEqual(result.data["image_base64"], "encoded")
+        request = capture.call_args.args[0]
+        self.assertEqual(request.timeout_seconds, 7)
 
 if __name__ == "__main__":
     unittest.main()
