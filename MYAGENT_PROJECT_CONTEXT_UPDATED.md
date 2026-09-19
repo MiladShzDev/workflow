@@ -1,3 +1,40 @@
+## Phase 16 — Batch 3 Completion
+
+PR #114 (`phase16-project-lifecycle-contract`) Batch 3 is locally validated.
+
+Implemented boundary:
+`Project Artifact metadata → FileSystemManager secure metadata → bounded ArtifactManager registry`.
+
+Implementation head:
+`95a9adea89399b4671529ac618faa39a83fa0480`.
+
+Evidence:
+- Focused artifact validation: **7/7 PASS**
+- Lifecycle/execution/process regression: **38/38 PASS**
+- Full backend: **671 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+
+Artifact persistence, project verification, durable lifecycle persistence and final E2E composition remain later Phase 16 batches.
+
+## Phase 16 — Batch 2 Completion
+
+PR #114 (`phase16-project-lifecycle-contract`) Batch 2 is locally validated.
+
+Implemented boundary:
+`Project Lifecycle State → bounded BUILD/TEST/LINT/FORMAT Action → ProcessManager → lifecycle result`.
+
+Implementation head:
+`ef8bb986b7c2d6bab6430825ea2cd56851275c0a`.
+
+Evidence:
+- Focused lifecycle/execution/process validation: **31/31 PASS**
+- Full backend: **664 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+
+VERIFY, artifact management, durable lifecycle persistence and final E2E composition remain later Phase 16 batches.
+
 ## Phase 15 — Batch 5 Completion
 
 PR #112 (`phase15-lifecycle-orchestration`) is locally validated.
@@ -45,11 +82,11 @@ docs/
 
 در صورت اختلاف، Code و Validation Evidence بر documentation قدیمی اولویت دارند؛ هر تغییر معماری/قرارداد/وضعیت باید سپس در documentation canonical sync شود.
 
-## Phase 15 — Current Implementation State
+## Phase 16 — Current Implementation State
 
-Phase 14 is complete and locally validated. Phase 15 is now the current implementation phase.
+Phase 14 and Phase 15 are complete and locally validated. Phase 16 is now the current implementation phase.
 
-Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
+Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
 First four bounded batches are implemented and locally validated: Verification Contract + VerificationEngine Boundary, Diagnosis Contract + DiagnosisEngine Boundary, Recovery Contract + RecoveryManager Boundary, followed by the Recovery Integration Boundary.
 
@@ -380,59 +417,3 @@ Slice 12.3 — Task-level Dynamic Routing Contract — implementation و focused
 - RoutingDecision
 - TaskRouter
 - deterministic capability/reliability/latency scoring
-- Health/Quota eligibility filtering
-- deterministic provider_id tie-break
-- تمام required capabilities به‌عنوان hard requirement
-- عدم ورود execution/retry/recovery/credential/workspace mutation به Router
-
-Merge commit:
-- 60903ef0f57f8b30cc1a4068ca3c9ff766b8ef7d
-
-Validation evidence پیش از آخرین hardening:
-- python -m compileall -q agent api core main.py — PASS
-- python -m unittest tests.test_provider_routing -v — 7/7 PASS
-- python -m unittest discover -s tests -p 'test_*.py' — 478/478 PASS, 2 skipped
-- git diff --check — PASS
-
-پس از merge، یک regression test برای hard requirement بودن همه capabilityهای موردنیاز اضافه شد؛ **validation نهایی این تغییر باید روی main توسط validation worktree اجرا و ثبت شود**.
-
-Flutter/Android Studio autonomous workflow در Issue #71 همچنان acceptance scenario فازهای بعدی است و تعریف Phase 12 نیست.
-
-## Canonical Phase 11 Documentation
-
-- `docs/roadmap/CURRENT_PHASE.md`
-- `docs/roadmap/PHASE11_PROVIDER_DESKTOP_LIFECYCLE.md`
-- `docs/roadmap/PHASE11_COMPUTER_USE.md`
-- `docs/history/PHASE11_CLOSURE.md`
-- `docs/history/VALIDATION_LOG.md`
-- `docs/history/PHASE11_REAL_PRODUCT_E2E_2026-09-18.md`
-- `docs/history/PHASE11_MACOS_COMPUTER_USE_REAL_SMOKE_2026-09-18.md`
-
-## Autonomous Architecture Baseline
-
-معماری جدید در این batch در مستندات canonical ثبت شد:
-- `docs/02_SYSTEM_ARCHITECTURE.md` — Mission/Task orchestration و Dynamic Provider Intelligence.
-- `docs/03_ARCHITECTURE_DECISIONS.md` — ADR-017 تا ADR-021.
-- `docs/roadmap/CURRENT_PHASE.md` — Phase 12.
-- `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md` — roadmap رسمی Phase 12 تا 18.
-- `docs/01_PRODUCT_VISION.md` — autonomous software agent direction.
-
-Issue #72 مرجع اجرای Phase 12 است و Issue #71 صرفاً acceptance scenario برای autonomous Flutter/Android Studio workflow است.
-
-## Product UI/UX Roadmap
-
-برای رفع نیاز محصول به یک تجربه بصری حرفه‌ای و یکپارچه، **Phase 19 — Product UI/UX Design System and Visual Excellence** به roadmap رسمی اضافه شده است.
-
-این Phase یک cosmetic cleanup ساده نیست؛ یک workstream مستقل برای UX audit، information architecture، design system، reusable Flutter components، بازطراحی سطوح اصلی Desktop، lifecycle feedback، responsive/adaptive behavior، accessibility، motion و real desktop validation است.
-
-طراحی باید با research روز روی محصولات AI-agent، developer tools و productivity desktop هدایت شود و در عین استفاده از الگوهای اثبات‌شده، visual language متمایز MYAGENT را ایجاد کند.
-
-مرجع اجرایی:
-- `docs/roadmap/PHASE19_UI_UX.md`
-- Issue #75
-
-Phase 19 وضعیت فعلی را تغییر نمی‌دهد؛ **Phase 12 همچنان Current Phase** است و Phase 19 به‌عنوان workstream محصولی roadmap آینده ثبت شده است.
-
-## Phase 15 Handoff
-
-Phase 15 is governed by ADR-020/ADR-021 and the autonomous roadmap. The first batch is the typed VerificationEngine boundary over existing Task acceptance criteria and execution evidence. Start from `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md` and re-inspect the repository before implementation.

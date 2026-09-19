@@ -1,3 +1,49 @@
+## 2026-09-19 — Phase 16 Batch 7: Project Bootstrap Integration
+
+- Closed the Phase 16 bootstrap integration boundary from `ProjectBootstrapPlan` through `ProjectBootstrapIntegrator`, `WorkspaceManager`, `ProjectManager` and `ProjectLifecycleComposer`.
+- Preserved opaque `workspace_id` identity and explicit caller-supplied filesystem paths.
+- Kept workspace creation and project metadata initialization behind their existing authorities.
+- Added bounded bootstrap integration validation and documented the macOS platform-alias handling required for temporary workspace paths.
+- Local validation: focused bootstrap **8/8 passed**; Phase 16 lifecycle/bootstrap regression **55/55 passed**; full backend **697 passed, 2 skipped**; compileall passed; git diff --check passed.
+- No retry/resume loop, scheduling, provider selection, command execution, verification loop or TaskGraph mutation was introduced.
+- Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
+
+## 2026-09-19 — Phase 16 Batch 6: Bounded Project Lifecycle Composition
+
+- Added the bounded `ProjectLifecycleComposer` composition boundary over the existing lifecycle executor, checkpoint persistence, artifact manager and verification integrator.
+- Kept bootstrap explicit: the composer enters `BOOTSTRAPPING`, while external bootstrap success/failure controls the transition to `READY` or `FAILED`; no Workspace mutation was added.
+- Preserved exact `(project_id, workspace_id)` identity isolation and delegation to existing authorities.
+- Added focused composition regression coverage.
+- Local validation: focused composer **8/8 passed**; Phase 16 lifecycle/composition regression **47/47 passed**; full backend **689 passed, 2 skipped**; compileall passed; git diff --check passed.
+- Validation record: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`.
+- No scheduler, retry/recovery loop, process reattachment, provider/session restoration, credential handling, TaskGraph/ProjectPlan mutation, Workspace mutation or second execution/verification authority was introduced.
+
+## 2026-09-19 — Phase 16 Batch 5: Durable Lifecycle and Checkpoint Persistence
+
+- Added bounded file-backed `ProjectLifecycleCheckpointStore` with typed checkpoint round-trip, exact project/workspace isolation, deterministic JSON serialization, fail-closed corruption handling, bounded storage and atomic replacement.
+- Added focused persistence regression coverage for round-trip, identity isolation, replacement, deletion/absence and malformed/corrupt records.
+- Local validation: persistence **6/6 passed**; lifecycle/execution/verification regression **32/32 passed**; full backend **681 passed, 2 skipped**; compileall passed; git diff --check passed.
+- Validation record: `docs/history/PHASE16_BATCH5_PROJECT_LIFECYCLE_PERSISTENCE_VALIDATION_2026-09-19.md`.
+- Durable persistence remains a storage boundary only; automatic resume, scheduling, provider selection, execution, Workspace mutation and retry/recovery loops remain out of scope.
+
+## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management
+
+- `df6c7a72994d263803e67815f7691b63eaac252c` — add the Phase 16 artifact contract.
+- `9a0bf01fd93724e256ae49e57eeee6fc27d35f1d` — add bounded in-memory ArtifactManager.
+- `320fc42e9e36c266dd41746d97ff680e0fb59aec` — add focused artifact contract tests.
+- `688f9646b30af49bfac5c4939666cdc4a85176dd` — export artifact domain contracts.
+- `48ce74c39876bfbeabf99d571288b7c0d1b9b00e` — add secure artifact file metadata boundary.
+- `95a9adea89399b4671529ac618faa39a83fa0480` — harden artifact file metadata type checking.
+- Local backend validation on 2026-09-19 — focused artifact **7/7 passed**; lifecycle/execution/process regression **38/38 passed**; full backend **671 passed, 2 skipped**; compileall **PASS**; git diff --check **PASS**.
+- Documentation sync records the validated batch in the canonical Phase 16 handoff, Current Phase, project context and validation log.
+
+## Phase 16 — Batch 2: Bounded Project Operation Execution
+
+- `8591326d41389f89e645542a5a3b4079fe42ca70` — add bounded BUILD/TEST/LINT/FORMAT project lifecycle operation executor over the existing Action/Process boundary.
+- `ef8bb986b7c2d6bab6430825ea2cd56851275c0a` — add focused lifecycle operation executor regression coverage.
+- Local backend validation on 2026-09-19 — focused execution/lifecycle/process set **31/31 passed**; full backend **664 passed, 2 skipped**; compileall **PASS**; git diff --check **PASS**.
+- Documentation sync records the batch in `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`, `docs/00_PROJECT_CONTEXT.md` and the canonical project entrypoint.
+
 ## Phase 15 — Bounded Autonomous Execution Lifecycle
 
 - PR #112 — `Phase 15: bounded autonomous execution lifecycle`.

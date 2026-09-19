@@ -1,17 +1,36 @@
-## Phase 15 — Batch 5 Completion
+## Phase 16 — Batch 7 Completion
 
-PR #112 (`phase15-lifecycle-orchestration`) completed the bounded autonomous execution lifecycle composition.
+PR #114 (`phase16-project-lifecycle-contract`) Batch 7 is locally validated.
 
-The canonical one-shot lifecycle is:
-`Execution Outcome → Verification → Diagnosis → Recovery → Retry/Replan intent`.
+Implemented boundary:
+`ProjectBootstrapPlan → ProjectBootstrapIntegrator → WorkspaceManager + ProjectManager → ProjectLifecycleComposer → READY / FAILED`.
 
-The composition preserves request/mission/project/task identity and delegates authority to the existing Phase 14 provider-routing/orchestration boundary and Phase 13 replan boundary. It does not execute providers/actions, select providers, mutate TaskGraph/ProjectPlan/Workspace, persist state, schedule tasks, inspect credentials, or implement a retry/replan loop.
-
-Local validation:
-- Focused Phase 15 lifecycle + prior boundaries: **58/58 PASS**
-- Full backend: **631 PASS, 2 skipped**
+Evidence:
+- Focused bootstrap validation: **8/8 PASS**
+- Phase 16 lifecycle/bootstrap regression: **55/55 PASS**
+- Full backend: **697 PASS, 2 skipped**
 - Compileall: **PASS**
 - Git diff check: **PASS**
+- Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`
+
+Boundary remains bounded: no automatic resume, process reattachment, scheduling, provider selection, retry/recovery loop, credential recovery, TaskGraph/ProjectPlan mutation, Workspace mutation or second execution/verification authority.
+
+## Current Phase
+
+**Phase 17 — General Computer & IDE Agent**
+
+Phase 16 is complete and locally validated. Batches 1–7 are closed. Phase 17 is the next roadmap phase.
+
+Canonical Phase 16 closure: `docs/history/PHASE16_CLOSURE_2026-09-19.md`.
+Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
+
+## Current Phase
+
+**Phase 16 — Software Project Lifecycle**
+
+Phase 15 is complete and locally validated. **Phase 16 is the current implementation phase. Batches 1–7 are implemented and locally validated.**
+
+Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
 # MYAGENT — Project Context
 
@@ -59,7 +78,27 @@ docs/
 
 ## Current State
 
-Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are complete and locally validated. Phase 15 is now the current implementation phase.**
+Phase 13 is complete through Slice 13.7. Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are complete and locally validated. **Phase 15 is complete and Phase 16 is now the current implementation phase.**
+
+## Phase 16 — Current Implementation State
+
+Phase 15 is complete and locally validated. **Phase 16 is now the current implementation phase.**
+
+Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
+
+### Phase 16 — Batch 5 Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Bounded project operation execution is implemented through the existing Action/Process boundary.
+- BUILD/TEST/LINT/FORMAT operation mappings are deterministic and typed.
+- Lifecycle success/failure transitions are integrated; cancellation delegates to ProcessManager.
+- Focused validation: **31/31 PASS**.
+- Full backend: **664 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- No artifact persistence, provider selection, scheduling, retry/recovery loop or second execution authority was introduced.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## Current Phase
 
@@ -400,4 +439,17 @@ Continue evidence-backed Phase 10 repository inspection. The latest concrete Des
 
 Phase 15 introduces bounded Execute → Verify → Diagnose → Recover → Retry/Replan orchestration. ADR-021 is the governing architecture decision: every Task has acceptance/verification criteria, VerificationEngine determines terminal success, and RecoveryManager may retry, replace a provider or replan only within explicit budgets. Unbounded autonomous loops are prohibited.
 
-The first Phase 15 batch is contract-first: typed verification input/evidence/result plus a fail-closed VerificationEngine boundary. Retry, recovery, replan, persistence and Workspace mutation remain outside that first batch.
+The first Phase 15 batch is contract-first: typed verification input/evidence/result plus a fail-closed VerificationEngine boundary. Retry, recovery, replan, persistence and Workspace mutation remain outside that first batch.### Phase 16 — Batch 3 Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Validated implementation head before documentation sync: `95a9adea89399b4671529ac618faa39a83fa0480`.
+- Artifact contract and bounded artifact management are implemented behind `FileSystemManager`.
+- Focused artifact validation: **7/7 PASS**.
+- Lifecycle/execution/process regression: **38/38 PASS**.
+- Full backend: **671 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Project verification and durable/resumable lifecycle state remain future Phase 16 batches.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
+

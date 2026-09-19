@@ -9,9 +9,10 @@ class ProjectContext:
     def __init__(
         self,
         project_id: str = "default",
+        storage_path: str = "data/projects",
     ):
         self.project_id = project_id
-        self.store = ContextStore()
+        self.store = ContextStore(storage_path)
 
         self.data = self.store.load(
             project_id

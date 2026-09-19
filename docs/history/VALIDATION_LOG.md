@@ -1,3 +1,149 @@
+## Phase 16 — Batch 7: Project Bootstrap Integration — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`.
+- Bootstrap contract: `docs/backend/PROJECT_BOOTSTRAP_INTEGRATION_CONTRACT.md`.
+- Bootstrap integrator and workspace/project integration are implemented behind existing authorities.
+- Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- `ProjectBootstrapPlan` integrates through `ProjectBootstrapIntegrator`.
+- `WorkspaceManager` remains the workspace creation/configuration authority.
+- `ProjectManager` / `ProjectContext` remain the project metadata authority.
+- `ProjectLifecycleComposer` remains the lifecycle transition authority.
+- `workspace_id` remains an opaque identity distinct from filesystem paths.
+- Explicit caller-supplied `workspace_path` is required for bootstrap integration.
+- Existing workspace paths are not silently replaced.
+- Identity mismatches and invalid filesystem state fail closed.
+- Standard macOS platform aliases (`/var`, `/tmp`, `/etc`) are accepted while arbitrary symlink components remain rejected.
+- No retry/resume loop, scheduling, provider selection, command execution, verification loop or TaskGraph mutation was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_bootstrap_integrator` — **8/8 tests passed**
+- `python -m unittest tests.test_project_bootstrap_integrator tests.test_project_lifecycle_composer tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_project_verification_integrator tests.test_project_lifecycle_persistence tests.test_project_artifact` — **55/55 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **697 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+The test process emitted a Python `ResourceWarning` for implicit cleanup of a `TemporaryDirectory`; all validation commands completed successfully.
+
+Status: **PASS — Batch 7 implementation and full backend regression locally validated.**
+
+## Phase 16 — Batch 6: Bounded Project Lifecycle Composition — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`.
+- Composition contract: `42ee08256432ce1380cdff19efece11d939a2afd`.
+- Composer implementation: `9bd5408e7f7a560035be557c8ed594724b3311d`.
+- Focused tests: `2697b3af5a535471250dbe62b6282a3c60df64ed`.
+- Project export: `587ac68ef3f8108500647236fb67bde207789cbf`.
+- Validation record: `docs/history/PHASE16_BATCH6_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- Explicit bootstrap boundary: `PLANNED → BOOTSTRAPPING`, with caller-controlled completion to `READY` or `FAILED`.
+- Project operation execution delegates to the existing bounded lifecycle executor.
+- Checkpoint persistence remains explicit and identity-scoped; no automatic resume is introduced.
+- Artifact registration delegates to the bounded `ArtifactManager`.
+- Verification delegates to the existing `ProjectVerificationIntegrator`.
+- Exact `(project_id, workspace_id)` identity mismatches are rejected.
+- No scheduler, retry/recovery loop, process reattachment, provider/session restoration, credential handling, TaskGraph/ProjectPlan mutation, Workspace mutation, second execution authority or second verification engine was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_lifecycle_composer` — **8/8 tests passed**
+- `python -m unittest tests.test_project_lifecycle_composer tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_project_verification_integrator tests.test_project_lifecycle_persistence tests.test_project_artifact` — **47/47 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **689 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Batch 6 implementation and full backend regression locally validated.**
+
+## Phase 16 — Batch 5: Durable Lifecycle and Checkpoint Persistence — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`
+- Implementation commits: `b7e0d56922267ca11e8f86b9babd04d558653191` (persistence implementation), `4b22db88c725f62180f782c015dd3eefbd617612` (focused tests).
+- Validation record: `docs/history/PHASE16_BATCH5_PROJECT_LIFECYCLE_PERSISTENCE_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- Typed checkpoint round-trip through deterministic JSON serialization/deserialization.
+- Exact `(project_id, workspace_id)` identity isolation.
+- Replacement semantics preserve one checkpoint per exact identity.
+- Explicit delete/absence behavior.
+- Corrupt and malformed persisted records fail closed.
+- Record count and serialized-record size remain bounded.
+- Atomic replacement uses temporary-file flush/fsync followed by `os.replace`.
+- Persistence does not execute commands, resume processes, schedule work, select providers, mutate Workspace, inspect credentials or become a second lifecycle authority.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_lifecycle_persistence` — **6/6 tests passed**
+- `python -m unittest tests.test_project_lifecycle_persistence tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_project_verification_integrator` — **32/32 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **681 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+The shell output also contained `cd: no such file or directory: backend` because the developer was already inside `backend`; all requested validation commands completed successfully afterward.
+
+Status: **PASS — Batch 5 implementation and full backend regression locally validated.**
+
+## Phase 16 — Batch 3: Artifact Contract + Bounded Artifact Management — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`
+- Implementation head before documentation sync: `95a9adea89399b4671529ac618faa39a83fa0480`
+- Scope: immutable bounded artifact metadata and secure workspace-relative file metadata through the existing `FileSystemManager` boundary.
+
+Validated behavior:
+- Artifact identity preserves project/workspace identity, artifact id, operation id and relative workspace path.
+- Artifact kinds are bounded to source, binary, test-report, log and other.
+- Artifact metadata contains only identity, operation association, kind, relative path, byte size and SHA-256 digest.
+- Artifact content, credentials, tokens, cookies, raw provider output and secrets are excluded from metadata.
+- Absolute paths, parent traversal, symlinks and directories are rejected.
+- SHA-256 metadata is computed through `FileSystemManager.file_metadata()` using a bounded streaming read and secure no-follow file opening.
+- ArtifactManager is bounded to 256 in-memory artifacts and does not become a second filesystem authority.
+- Duplicate artifact IDs are idempotent only when metadata is identical.
+- No artifact persistence, verification, durable lifecycle state, scheduling, retry/recovery loop, provider selection or second execution authority was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_artifact` — **7/7 tests passed**
+- `python -m unittest tests.test_project_artifact tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_process_action tests.test_process_manager` — **38/38 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **671 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Batch 3 implementation and full backend regression locally validated.**
+
+Note: the validation run generated mutable fixture/request data under `backend/data`; these are test-run artifacts and are not part of the Phase 16 implementation.
+
+## Phase 16 — Batch 2: Bounded Project Operation Execution — Final Local Validation
+
+Implementation:
+- Branch: `phase16-project-lifecycle-contract`
+- Implementation head: `ef8bb986b7c2d6bab6430825ea2cd56851275c0a`
+- Scope: bounded BUILD/TEST/LINT/FORMAT operation execution over the existing Action/Process boundary with lifecycle state integration and cancellation delegation.
+
+Validated behavior:
+- BUILD maps to `flutter build`.
+- TEST maps to `flutter test`.
+- LINT maps to `flutter analyze`.
+- FORMAT maps to the bounded Dart formatting check command.
+- Successful execution returns the project lifecycle to READY.
+- Action/process failure transitions the active operation to FAILED.
+- ProcessManager request identity is bound to the lifecycle operation id for cancellation.
+- Workspace execution remains scoped through the canonical action boundary using workspace-relative cwd.
+- VERIFY remains outside the batch.
+- No artifact persistence, scheduling, provider selection, retry/recovery loop, durable lifecycle persistence or parallel execution authority was introduced.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_project_lifecycle_executor` — **7/7 tests passed**
+- `python -m unittest tests.test_project_lifecycle tests.test_process_action tests.test_process_manager` — **24/24 tests passed**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **664 tests passed, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Batch 2 implementation and full backend regression locally validated.**
+
+Note: the validation run generated mutable fixture/request data under `backend/data`; these are test-run artifacts and are not part of the Phase 16 implementation.
+
 ## Phase 15 — Bounded Autonomous Execution Lifecycle — Final Local Validation
 
 Implementation:

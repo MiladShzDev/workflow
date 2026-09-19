@@ -2,8 +2,10 @@ from pathlib import Path
 from agent.context.project_context import ProjectContext
 
 
-class ProjectManager:
+MAX_PROJECT_ID_LENGTH = 128
 
+
+class ProjectManager:
 
     def __init__(
         self,
@@ -15,15 +17,33 @@ class ProjectManager:
             exist_ok=True,
         )
 
+    @staticmethod
+    def _validate_project_id(project_id: str) -> str:
+        if not isinstance(project_id, str):
+            raise ValueError("project_id must be a string")
+        project_id = project_id.strip()
+        if not project_id:
+            raise ValueError("project_id must not be empty")
+        if len(project_id) > MAX_PROJECT_ID_LENGTH:
+            raise ValueError(
+                f"project_id exceeds {MAX_PROJECT_ID_LENGTH} characters"
+            )
+        if project_id in {".", ".."}:
+            raise ValueError("project_id must not be a path component")
+        if "/" in project_id or "\\" in project_id:
+            raise ValueError("project_id must not contain path separators")
+        return project_id
 
     def create_project(
         self,
         project_id: str,
         name: str,
     ):
+        project_id = self._validate_project_id(project_id)
 
         context = ProjectContext(
-            project_id
+            project_id,
+            storage_path=str(self.base_path),
         )
 
         context.update_project(
@@ -33,19 +53,37 @@ class ProjectManager:
 
         return context.get_context()
 
+    def initialize_bootstrap_metadata(
+        self,
+        project_id: str,
+        *,
+        name: str,
+        workspace_id: str,
+        mission_id: str,
+        objective: str,
+    ) -> dict:
+        project_id = self._validate_project_id(project_id)
+
+        context = ProjectContext(
+            project_id,
+            storage_path=str(self.base_path),
+        )
+        context.update_project("name", name)
+        context.update_project("workspace_id", workspace_id)
+        context.update_project("mission_id", mission_id)
+        context.update_project("objective", objective)
+        return context.get_context()
 
     def get_project(
         self,
         project_id: str,
     ):
-
+        project_id = self._validate_project_id(project_id)
         return ProjectContext(
             project_id
         ).get_context()
 
-
     def list_projects(self):
-
         projects = []
 
         for file in self.base_path.glob("*.json"):
@@ -55,11 +93,11 @@ class ProjectManager:
 
         return projects
 
-
     def delete_project(
         self,
         project_id: str,
     ):
+        project_id = self._validate_project_id(project_id)
 
         path = (
             self.base_path /
@@ -72,11 +110,11 @@ class ProjectManager:
 
         return False
 
-
     def exists(
         self,
         project_id: str,
     ):
+        project_id = self._validate_project_id(project_id)
 
         return (
             self.base_path /

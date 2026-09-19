@@ -1,4 +1,6 @@
 import os
+import hashlib
+import stat
 from pathlib import Path
 
 from agent.workspace import WorkspaceManager
@@ -162,6 +164,43 @@ class FileSystemManager:
                 os.close(descriptor)
             os.close(parent_fd)
         return {"path": str(path.relative_to(workspace)), "content": content, "size": len(content)}
+
+    def file_metadata(self, relative_path: str) -> dict:
+        """Return artifact metadata without loading file content into memory."""
+        path = self._resolve_safe_path(relative_path)
+        workspace = self._workspace_root()
+        parent_fd, name = self._open_parent_directory(path)
+        descriptor = -1
+        try:
+            descriptor = os.open(
+                name,
+                os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+                dir_fd=parent_fd,
+            )
+            stat_result = os.fstat(descriptor)
+            if not stat.S_ISREG(stat_result.st_mode):
+                raise ValueError("Artifact path must be a regular file")
+            digest = hashlib.sha256()
+            with os.fdopen(descriptor, "rb") as handle:
+                descriptor = -1
+                while True:
+                    chunk = handle.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    digest.update(chunk)
+            return {
+                "path": str(path.relative_to(workspace)),
+                "size": stat_result.st_size,
+                "sha256": digest.hexdigest(),
+            }
+        except OSError as exc:
+            if exc.errno == getattr(os, "ELOOP", 40):
+                raise ValueError("Symlink paths are not allowed") from exc
+            raise
+        finally:
+            if descriptor >= 0:
+                os.close(descriptor)
+            os.close(parent_fd)
 
     def create_file(self, relative_path: str, content: str) -> None:
         if not isinstance(content, str):
