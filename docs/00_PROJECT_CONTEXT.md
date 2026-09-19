@@ -1,3 +1,20 @@
+## Phase 17 — Batch 3: Guarded Pointer / Keyboard Interaction Boundary — Completed
+
+PR #117 (`phase17-batch3-guarded-input`) Batch 3 is locally validated.
+
+Implemented boundary:
+`PointerKeyboardRequest → PointerKeyboardBoundary → trusted MacOSPointerKeyboardAdapter`.
+
+Evidence:
+- Focused pointer/keyboard + Computer Use adapter validation: **14/14 PASS**
+- Combined Phase 17 Computer Use regression: **28/28 PASS**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validated implementation head: `7d082c7328dc350ce81b1deab8865c95562dc473`
+- Validation record: `docs/history/PHASE17_BATCH3_GUARDED_INPUT_VALIDATION_2026-09-19.md`
+
+The boundary enforces bounded coordinates, text length, key allowlisting and timeout values. Existing CLICK/TYPE_TEXT/PRESS_KEY execution crosses this boundary while ComputerUseEngine remains the canonical execution authority. No arbitrary shell passthrough, permission escalation or Workspace mutation was introduced.
+
 ## Phase 17 — Batch 2: General Screen Observation Boundary — Completed
 
 PR #116 (`phase17-batch2-screen-observation`) Batch 2 is locally validated.
@@ -55,9 +72,11 @@ Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
 
 ## Current Phase
 
-**Phase 16 — Software Project Lifecycle**
+**Phase 17 — General Computer & IDE Agent**
 
-Phase 15 is complete and locally validated. **Phase 16 is the current implementation phase. Batches 1–7 are implemented and locally validated.**
+Phase 16 is complete and locally validated. **Phase 17 is the current implementation phase; Batches 1–3 are implemented and locally validated.**
+
+Next bounded batch: **Terminal / Process Interaction Integration**.
 
 Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 
@@ -111,7 +130,7 @@ Phase 13 is complete through Slice 13.7. Phase 14.1, Phase 14.2.1, Phase 14.2.2 
 
 ## Phase 16 — Current Implementation State
 
-Phase 15 is complete and locally validated. **Phase 16 is now the current implementation phase.**
+Phase 16 is complete and locally validated. **Phase 17 is now the current implementation phase.**
 
 Canonical handoff: `docs/roadmap/PHASE16_IMPLEMENTATION_HANDOFF.md`.
 

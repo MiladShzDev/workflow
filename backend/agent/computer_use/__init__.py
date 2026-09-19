@@ -1,10 +1,11 @@
 from agent.computer_use.adapter import ComputerUseAdapter, UnsupportedPlatformAdapter
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.discovery import ApplicationDescriptor, ApplicationDiscoveryRequest, ComputerDiscoveryAdapter, ComputerDiscoveryEngine, DiscoveryLimits, WindowDescriptor, WindowDiscoveryRequest
+from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_discovery import MacOSComputerDiscoveryAdapter
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.screen_observation import ScreenObservation, ScreenObservationAdapter, ScreenObservationEngine, ScreenObservationRequest
-from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.macos_adapter import MacOSComputerAdapter, MacOSPointerKeyboardAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 
 __all__ = [
@@ -17,6 +18,10 @@ __all__ = [
     "ComputerDiscoveryEngine",
     "DiscoveryLimits",
     "MacOSComputerDiscoveryAdapter",
+    "PointerKeyboardAdapter",
+    "PointerKeyboardBoundary",
+    "PointerKeyboardRequest",
+    "MacOSPointerKeyboardAdapter",
     "MacOSScreenObservationAdapter",
     "ScreenObservation",
     "ScreenObservationAdapter",
