@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–6 are complete and locally validated. Batch 6 (bounded project lifecycle composition) is now closed with developer-provided local evidence.**
+Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–7 are complete and locally validated. Batch 7 (project bootstrap integration) is now closed with developer-provided local evidence.**
 
 ### Batch 6 — Bounded Project Lifecycle Composition — Completed
 
@@ -64,7 +64,7 @@ Phase 15 is complete and locally validated. Phase 16 is the current implementati
 - BUILD → `flutter build`; TEST → `flutter test`; LINT → `flutter analyze`; FORMAT → bounded `dart format`.
 - Execution remains behind the canonical Action/ProcessManager boundary.
 
-### Batch 7 — Project Bootstrap Integration — In Progress
+### Batch 7 — Project Bootstrap Integration — Completed
 
 Batch 7 closes the remaining bootstrap integration gap identified after Batches 1–6.
 
@@ -84,7 +84,7 @@ Architectural boundary:
 - Workspace creation requires an explicit caller-supplied filesystem path because `ProjectBootstrapPlan` does not contain one.
 - No automatic retry/resume, scheduling, provider selection, command execution, verification loop, or TaskGraph mutation is introduced.
 
-Local validation is still required before Batch 7 can be marked complete.
+Local validation is complete. Focused bootstrap validation: **8/8 passed**; Phase 16 lifecycle/bootstrap regression: **55/55 passed**; full backend: **697 passed, 2 skipped**; compileall: **PASS**; git diff check: **PASS**. Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
 
 ## Objective
 
@@ -98,3 +98,7 @@ Phase 16 — Software Project Lifecycle: project lifecycle from bootstrap throug
 - Process execution remains bounded, cancellable and workspace-scoped.
 - No unbounded retry/recovery/scheduling loop is introduced by Phase 16.
 - Project lifecycle does not become a second provider-selection or task-execution authority.
+
+### Batch 7 Closure
+
+Batch 7 closes the explicit bootstrap integration gap. Standard macOS platform aliases (`/var`, `/tmp`, `/etc`) are accepted by workspace path validation while arbitrary symlink components remain rejected. No retry/resume, scheduling, provider selection, command execution, verification loop or TaskGraph mutation was introduced.
