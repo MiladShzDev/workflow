@@ -24,7 +24,7 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
         output = self._run(script, [request.name or "", request.bundle_id or ""], timeout_seconds)
         result = []
         for index, row in enumerate(output.splitlines()):
-            parts = row.split("\\t")
+            parts = row.split("\t")
             if len(parts) < 3:
                 continue
             name = parts[0].strip()
@@ -44,10 +44,8 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
                 pid=pid,
                 running=True,
             ))
-            if len(result) >= limits.max_applications:
-                break
         result.sort(key=lambda item: (item.name.casefold(), item.application_id))
-        return tuple(result)
+        return tuple(result[:limits.max_applications])
 
     def list_windows(self, request: WindowDiscoveryRequest, limits: DiscoveryLimits, timeout_seconds: int) -> tuple[WindowDescriptor, ...]:
         self._require_macos()
@@ -61,7 +59,7 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
             return ()
         rows = []
         for line in process_output.splitlines():
-            parts = line.split("\\t")
+            parts = line.split("\t")
             if len(parts) >= 2:
                 rows.append((parts[0].strip(), parts[1].strip()))
         result = []
@@ -84,10 +82,8 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
                     title=title[:limits.max_text_length],
                     metadata={"pid": pid, "application_name": process_name[:limits.max_text_length]},
                 ))
-                if len(result) >= limits.max_windows:
-                    break
         result.sort(key=lambda item: (item.title.casefold(), item.window_id))
-        return tuple(result)
+        return tuple(result[:limits.max_windows])
 
     @staticmethod
     def _require_macos() -> None:
