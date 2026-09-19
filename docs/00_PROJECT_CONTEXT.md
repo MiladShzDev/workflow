@@ -50,9 +50,25 @@ Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.
 
 **Phase 15 — Autonomous Execution & Recovery**
 
-Phase 14 is closed and locally validated. Phase 15 Batches 1–3 (Verification, Diagnosis and Recovery) are implemented and locally validated.
+Phase 14 is closed and locally validated. Phase 15 Batches 1–4 (Verification, Diagnosis, Recovery and Recovery Integration) are implemented and locally validated.
 
 Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
+
+## Phase 15 — Fourth Bounded Batch Completed
+
+### Recovery Integration Boundary
+
+- PR #111 — `Phase 15: recovery integration boundary`.
+- Branch: `phase15-integration-boundary`.
+- Validated implementation head: `86b1a155204529a779d11f9ac53add7c7c5dae32`.
+- Added explicit `request_id` propagation through Diagnosis/Recovery and typed immutable retry/replan request translation.
+- `RecoveryIntegrationBoundary` is intent-only; Phase 14 remains provider-selection authority and Phase 13 remains replan validation/materialization authority.
+- Focused integration + recovery + diagnosis + verification validation: **48/48 tests passed**.
+- Full backend validation: **621 tests passed, 2 skipped**.
+- Compileall: **PASS**.
+- `git diff --check`: **PASS**.
+- No retry/replan loop, provider selection, TaskGraph/ProjectPlan mutation, persistence, Workspace mutation, credential inspection or Action-pipeline bypass was introduced.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## Phase 15 — Third Bounded Batch Completed
 
