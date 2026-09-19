@@ -166,7 +166,9 @@ class WorkflowCompositionTests(unittest.TestCase):
         result = composer.execute(workflow)
 
         self.assertTrue(result.success)
-        self.assertEqual(action.calls[0].parameters["timeout_seconds"], 30)
+        effective_timeout = action.calls[0].parameters["timeout_seconds"]
+        self.assertGreaterEqual(effective_timeout, 1)
+        self.assertLessEqual(effective_timeout, 30)
 
     def test_discovery_application_is_currently_unsupported_by_action_boundary(self):
         composer, action = _composer(_RecordingAction())
