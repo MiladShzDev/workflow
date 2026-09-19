@@ -44,11 +44,17 @@ docs/
 
 ## Current State
 
-Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are the current implementation chain**, with the Phase 14 runtime/failover work locally validated on the current branch.
+Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are complete and locally validated. Phase 15 is now the current implementation phase.**
 
 ## Current Phase
 
-**Phase 14 — Provider Session and Orchestration Runtime**
+**Phase 15 — Autonomous Execution & Recovery**
+
+Phase 14 is closed and locally validated. The next bounded batch is the Verification Contract + VerificationEngine Boundary; no Phase 15 implementation is claimed yet.
+
+Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
+
+## Previous Phase — Phase 14 — Provider Session and Orchestration Runtime
 
 Phase 12 Slices 12.1 through 12.5 are complete and validated. Phase 13 Slice 13.1 — Planner / Project Plan Contracts — is implemented, merged, and locally validated.
 
@@ -308,3 +314,9 @@ Validation evidence:
 
 ### Current Next Action
 Continue evidence-backed Phase 10 repository inspection. The latest concrete Desktop selection/lifecycle race and Action execution validation boundary are implemented, regression-covered, and validated. Select the next requirement from actual repository code/contracts/tests; do not invent a Slice 10.3 from assumptions.
+
+## Phase 15 Direction
+
+Phase 15 introduces bounded Execute → Verify → Diagnose → Recover → Retry/Replan orchestration. ADR-021 is the governing architecture decision: every Task has acceptance/verification criteria, VerificationEngine determines terminal success, and RecoveryManager may retry, replace a provider or replan only within explicit budgets. Unbounded autonomous loops are prohibited.
+
+The first Phase 15 batch is contract-first: typed verification input/evidence/result plus a fail-closed VerificationEngine boundary. Retry, recovery, replan, persistence and Workspace mutation remain outside that first batch.
