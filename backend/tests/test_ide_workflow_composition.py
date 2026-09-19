@@ -131,6 +131,43 @@ class WorkflowCompositionTests(unittest.TestCase):
         self.assertIn("Unsupported workflow capability", result.message)
         self.assertEqual(action.calls, [])
 
+    def test_later_unsupported_step_is_rejected_before_any_execution(self):
+        action = _RecordingAction([ActionResult(True, "must not run")])
+        composer, _ = _composer(action)
+        workflow = WorkflowRequest(
+            "workflow-1",
+            "request-1",
+            (
+                WorkflowStep("first", WorkflowCapability.CLICK, {"x": 1, "y": 2}),
+                WorkflowStep("verify", WorkflowCapability.VERIFY, {"expected": True}),
+            ),
+            2,
+            30,
+        )
+
+        result = composer.execute(workflow)
+
+        self.assertFalse(result.success)
+        self.assertIn("Unsupported workflow capability", result.message)
+        self.assertEqual(result.steps, ())
+        self.assertEqual(action.calls, [])
+
+    def test_step_timeout_is_bounded_by_remaining_workflow_budget(self):
+        action = _RecordingAction([ActionResult(True, "ok")])
+        composer, _ = _composer(action)
+        workflow = WorkflowRequest(
+            "workflow-1",
+            "request-1",
+            (WorkflowStep("step-1", WorkflowCapability.CLICK, {}, 30),),
+            1,
+            30,
+        )
+
+        result = composer.execute(workflow)
+
+        self.assertTrue(result.success)
+        self.assertEqual(action.calls[0].parameters["timeout_seconds"], 30)
+
     def test_discovery_application_is_currently_unsupported_by_action_boundary(self):
         composer, action = _composer(_RecordingAction())
         step = WorkflowStep(
