@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. **Batches 1–7 are complete and locally validated. Batch 7 (project bootstrap integration) is now closed with developer-provided local evidence.**
+Phase 15 is complete and locally validated. **Phase 16 is complete and locally validated. Batches 1–7 are closed with developer-provided local evidence.**
 
 ### Batch 6 — Bounded Project Lifecycle Composition — Completed
 
@@ -85,6 +85,12 @@ Architectural boundary:
 - No automatic retry/resume, scheduling, provider selection, command execution, verification loop, or TaskGraph mutation is introduced.
 
 Local validation is complete. Focused bootstrap validation: **8/8 passed**; Phase 16 lifecycle/bootstrap regression: **55/55 passed**; full backend: **697 passed, 2 skipped**; compileall: **PASS**; git diff check: **PASS**. Validation record: `docs/history/PHASE16_BATCH7_PROJECT_BOOTSTRAP_INTEGRATION_VALIDATION_2026-09-19.md`.
+
+## Phase 16 Closure
+
+Phase 16 closure evidence: `docs/history/PHASE16_CLOSURE_2026-09-19.md`.
+
+The next roadmap phase is Phase 17 — General Computer & IDE Agent. Start Phase 17 from fresh repository inspection and contract-first architecture work.
 
 ## Objective
 
