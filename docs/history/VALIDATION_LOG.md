@@ -1,3 +1,27 @@
+## Phase 17 — Batch 1: Application / Window Discovery Boundary — Final Local Validation
+
+Implementation:
+- Branch: `phase17-general-computer-ide`.
+- Validated implementation head: `94f5794cdbe6261f234a8282573e53917398c50d`.
+- PR #115 — `Phase 17 Batch 1: application and window discovery boundary`.
+- Validation record: `docs/history/PHASE17_BATCH1_APPLICATION_WINDOW_DISCOVERY_VALIDATION_2026-09-19.md`.
+
+Validated behavior:
+- Immutable, bounded application/window discovery records with adapter-local stable window identity.
+- Deterministic ordering with bounded result selection.
+- Provider-controlled adapter selection and arbitrary AppleScript/shell passthrough are not permitted.
+- No credential extraction, implicit focus/launch side effect or Workspace mutation was introduced.
+- Explicit permission/error semantics and timeout/cancellation-aware discovery behavior are enforced.
+- Focused malicious-selector coverage confirms selectors are passed as argv data rather than interpolated into AppleScript.
+
+Local backend validation performed by the developer on 2026-09-19:
+- `python -m unittest tests.test_computer_use_discovery -v` — **8/8 tests passed**
+- `python -m unittest tests.test_computer_use_contract tests.test_computer_use_action_integration tests.test_computer_use_semantic_contract tests.test_macos_computer_use_adapter -v` — **20/20 tests passed**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+Status: **PASS — Phase 17 Batch 1 implementation and focused Computer Use regression locally validated.**
+
 ## Phase 16 — Batch 7: Project Bootstrap Integration — Final Local Validation
 
 Implementation:
