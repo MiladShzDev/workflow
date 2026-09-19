@@ -1,3 +1,20 @@
+## Phase 17 — Batch 3: Guarded Pointer / Keyboard Interaction Boundary — Completed
+
+PR #117 (`phase17-batch3-guarded-input`) Batch 3 is locally validated.
+
+Implemented boundary:
+`PointerKeyboardRequest → PointerKeyboardBoundary → trusted MacOSPointerKeyboardAdapter`.
+
+Evidence:
+- Focused pointer/keyboard + Computer Use adapter validation: **14/14 PASS**
+- Combined Phase 17 Computer Use regression: **28/28 PASS**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validated implementation head: `7d082c7328dc350ce81b1deab8865c95562dc473`
+- Validation record: `docs/history/PHASE17_BATCH3_GUARDED_INPUT_VALIDATION_2026-09-19.md`
+
+The boundary enforces bounded coordinates, text length, key allowlisting and timeout values. Existing CLICK/TYPE_TEXT/PRESS_KEY execution crosses this boundary while ComputerUseEngine remains the canonical execution authority. No arbitrary shell passthrough, permission escalation or Workspace mutation was introduced.
+
 ## Phase 17 Batch 2 — General Screen Observation Boundary — Completed
 
 - Branch: `phase17-batch2-screen-observation`.
@@ -25,10 +42,12 @@
 
 ## Phase 17 — General Computer & IDE Agent — Started
 
-Phase 16 is complete and locally validated. Phase 17 is now the current implementation phase.
+Phase 16 is complete and locally validated. Phase 17 is now the current implementation phase; Batches 1–3 are locally validated.
 
-Implementation branch:
-`phase17-general-computer-ide`
+Next bounded batch: **Terminal / Process Interaction Integration**.
+
+Canonical handoff:
+`docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`
 
 Baseline main commit:
 `63992a080bfd4b0789309fd16b5c3572227e0c2c`
