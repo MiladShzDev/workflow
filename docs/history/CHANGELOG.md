@@ -1,3 +1,14 @@
+## 2026-09-19 — Phase 17 Batch 1 Complete
+
+- Phase 17 Batch 1 — **Application / Window Discovery Boundary** — implemented on `phase17-general-computer-ide`.
+- Validated implementation head: `94f5794cdbe6261f234a8282573e53917398c50d`.
+- Focused discovery validation: **8/8 PASS**.
+- Computer Use regression validation: **20/20 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE17_BATCH1_APPLICATION_WINDOW_DISCOVERY_VALIDATION_2026-09-19.md`.
+- Discovery remains bounded, deterministic, fail-closed and provider-neutral; no arbitrary command/AppleScript passthrough or implicit focus/launch side effect was introduced.
+
 # Phase 17 — General Computer & IDE Agent — Phase Start — 2026-09-19
 
 - Started Phase 17 from fresh main inspection at `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
