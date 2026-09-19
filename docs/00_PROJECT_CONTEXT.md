@@ -50,9 +50,26 @@ Phase 13 is complete through Slice 13.7. **Phase 14.1, Phase 14.2.1, Phase 14.2.
 
 **Phase 15 — Autonomous Execution & Recovery**
 
-Phase 14 is closed and locally validated. Phase 15 Batch 1 (Verification) and Batch 2 (Diagnosis) are implemented and locally validated.
+Phase 14 is closed and locally validated. Phase 15 Batches 1–3 (Verification, Diagnosis and Recovery) are implemented and locally validated.
 
 Canonical handoff: `docs/roadmap/PHASE15_IMPLEMENTATION_HANDOFF.md`.
+
+## Phase 15 — Third Bounded Batch Completed
+
+### Recovery Contract + RecoveryManager Boundary
+
+- PR #110 — `Phase 15: bounded recovery contract`.
+- Branch: `phase15-recovery-contract`.
+- Implementation head before documentation sync: `099506a51c9e0ab62ec015bcc4d7a07c2b5948f7`.
+- Typed immutable contracts: `RecoveryPolicy`, `RecoveryInput`, `RecoveryDecision`, `RecoveryBudgetConsumption`.
+- `RecoveryManager` is deterministic, bounded, fail-closed and provider-neutral.
+- Explicit recovery/retry/replan/Mission budgets are enforced.
+- Focused recovery + diagnosis + verification validation: **41/41 tests passed**.
+- Full backend validation: **614 tests passed, 2 skipped**.
+- Compileall: **PASS**.
+- `git diff --check`: **PASS**.
+- No retry loop, TaskRouter invocation, provider selection/replacement, TaskGraph mutation/replan, planner invocation, persistence, Workspace mutation, credential inspection or Action-pipeline bypass was introduced.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## Phase 15 — Second Bounded Batch Completed
 
