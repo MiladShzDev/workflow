@@ -2,7 +2,8 @@
 
 ## Status
 
-Phase 15 is complete and locally validated. Phase 16 is the current implementation phase.
+Phase 15 is complete and locally validated. Phase 16 is the current implementation phase. Batches 1–3 are complete and locally validated.
+
 
 ### Batch 2 — Bounded Project Operation Execution — Completed
 
@@ -91,4 +92,25 @@ These are planning directions, not completed work. Each batch requires repositor
 - Existing Action validation/execution boundary remains canonical.
 - Process execution remains bounded, cancellable and workspace-scoped.
 - No unbounded retry/recovery/scheduling loop is introduced by Phase 16.
-- Project lifecycle does not become a second provider-selection or task-execution authority.
+- Project lifecycle does not become a second provider-selection or task-execution authority.### Batch 3 — Artifact Contract + Bounded Artifact Management — Completed
+
+- Implementation head before documentation sync: `95a9adea89399b4671529ac618faa39a83fa0480`.
+- Added `docs/backend/PROJECT_ARTIFACT_CONTRACT.md`.
+- Added `backend/agent/domain/project_artifact.py` and focused `backend/tests/test_project_artifact.py`.
+- Extended `FileSystemManager` with secure, streaming file metadata and SHA-256 calculation.
+- Artifact metadata is immutable, bounded and contains no file content or secret material.
+- Artifact paths are relative to Workspace; absolute paths, parent traversal, symlinks and directories are rejected.
+- ArtifactManager is an in-memory bounded registry and does not introduce a second filesystem authority or durable persistence.
+
+### Batch 3 Validation Evidence
+
+Local validation performed on 2026-09-19:
+
+- `python -m unittest tests.test_project_artifact` — **7/7 PASS**
+- `python -m unittest tests.test_project_artifact tests.test_project_lifecycle tests.test_project_lifecycle_executor tests.test_process_action tests.test_process_manager` — **38/38 PASS**
+- `python -m unittest discover -s tests -p 'test_*.py'` — **671 PASS, 2 skipped**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+
+The local test run generated expected mutable fixture/request data under `backend/data`; these generated working-tree changes are not Phase 16 implementation changes and must not be committed.
+
