@@ -420,4 +420,17 @@ Continue evidence-backed Phase 10 repository inspection. The latest concrete Des
 
 Phase 15 introduces bounded Execute → Verify → Diagnose → Recover → Retry/Replan orchestration. ADR-021 is the governing architecture decision: every Task has acceptance/verification criteria, VerificationEngine determines terminal success, and RecoveryManager may retry, replace a provider or replan only within explicit budgets. Unbounded autonomous loops are prohibited.
 
-The first Phase 15 batch is contract-first: typed verification input/evidence/result plus a fail-closed VerificationEngine boundary. Retry, recovery, replan, persistence and Workspace mutation remain outside that first batch.
+The first Phase 15 batch is contract-first: typed verification input/evidence/result plus a fail-closed VerificationEngine boundary. Retry, recovery, replan, persistence and Workspace mutation remain outside that first batch.### Phase 16 — Batch 3 Completed
+
+- PR #114 — `Phase 16: project lifecycle and resumable checkpoint contracts`.
+- Branch: `phase16-project-lifecycle-contract`.
+- Validated implementation head before documentation sync: `95a9adea89399b4671529ac618faa39a83fa0480`.
+- Artifact contract and bounded artifact management are implemented behind `FileSystemManager`.
+- Focused artifact validation: **7/7 PASS**.
+- Lifecycle/execution/process regression: **38/38 PASS**.
+- Full backend: **671 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Project verification and durable/resumable lifecycle state remain future Phase 16 batches.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
+
