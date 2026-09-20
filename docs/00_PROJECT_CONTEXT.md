@@ -1,8 +1,9 @@
 ## Phase 18 — Batch 10 Current Validated State — 2026-09-20
 
-Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.
+Phase 18 Batch 10 is implemented, locally validated, and merged to `main` via PR #133.
 
-- Validated implementation head: `24b81cb2cb793a261b5f4ff83f02162a413198e3`.
+- Validated implementation head before documentation sync: `24b81cb2cb793a261b5f4ff83f02162a413198e3`.
+- Merge commit: `56030dfef76b7330b49b37a083bbe7edc3895e1e`.
 - Focused completion tests: **8/8 PASS**.
 - Artifact + completion regression: **13/13 PASS**.
 - Full backend: **840 PASS, 2 skipped**.
