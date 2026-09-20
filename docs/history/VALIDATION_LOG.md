@@ -1,3 +1,15 @@
+## 2026-09-20 — Phase 17 Batch 6 Adapter Hardening Closure
+
+- PR #121 merged as `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+- Validated head: `2cc468d381dc17b6d962e9cf577ccfd2720ff426`.
+- Focused Batch 6 + Computer Use regression: **38/38 PASS**.
+- Full backend: **745 PASS, 2 skipped**.
+- compileall: PASS.
+- git diff --check: PASS.
+- Unsupported Computer Use capabilities remain fail-closed; RUN_PROCESS remains behind TerminalProcessBoundary → ProcessManager.
+- No second execution authority or unsafe platform fallback introduced.
+- Validation record: `docs/history/PHASE17_BATCH6_ADAPTER_HARDENING_VALIDATION_2026-09-20.md`.
+
 ## Phase 17 — Batch 7: Bounded Computer Use Execution Orchestration — Final Local Validation
 
 Implementation:
