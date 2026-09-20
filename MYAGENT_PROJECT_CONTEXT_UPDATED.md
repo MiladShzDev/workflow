@@ -377,6 +377,14 @@ Evidence:
 
 Authority boundaries remain intact: TaskRouter/Phase 14 remains the provider-selection authority; Phase 13 remains the replan validation/materialization boundary; the new lifecycle is one-shot and intent-only.
 
+## Phase 18 — Batch 10 Merge Reconciliation — 2026-09-20
+
+Phase 18 Batch 10 is merged to `main` via PR #133.
+
+- Merge commit: `56030dfef76b7330b49b37a083bbe7edc3895e1e`.
+- Local validation evidence: 8/8 focused, 13/13 artifact+completion regression, 840 PASS/2 skipped full backend, compileall PASS, git diff-check PASS.
+- Next scope: post-Batch-10 reconciliation is complete; Batch 11 requires fresh repository/code/test inspection and must remain bounded.
+
 # MYAGENT — Project Documentation
 
 این فایل **نقطه ورود رسمی (canonical entrypoint)** مستندات پروژه است و باید به‌صورت index باقی بماند.
