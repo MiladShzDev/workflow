@@ -1,3 +1,22 @@
+## Phase 18 — Batch 13: TaskGraph E2E Composition — Completed / Merged — 2026-09-20
+
+Batch 13 is implemented, locally validated, and merged to `main`.
+
+- PR #139
+- Merge commit: `fe7afb9dff9f6f488c59c97d0f13f26507c8559c`
+- Focused validation: **7/7 PASS**
+- Full backend: **852 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Contract: `docs/backend/SOFTWARE_FACTORY_TASKGRAPH_E2E_COMPOSITION_CONTRACT.md`
+
+Implemented boundary:
+`SoftwareFactoryBootstrapResult → TaskGraph dependency admission / deterministic order → existing SoftwareFactoryE2ECompositionBoundary.run_task(task) → immutable ordered per-task results`.
+
+The batch is sequential and finite. It does not interpret `max_parallelism` as execution parallelism. It stops on terminal failure or recovery and never automatically restarts a recovered task.
+
+**Next scope:** select the next bounded Phase 18 batch only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 10: Artifact → Completion Composition — Locally Validated — 2026-09-20
 
 Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.
