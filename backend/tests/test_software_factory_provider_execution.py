@@ -22,6 +22,7 @@ from agent.providers.software_factory_execution import (
     SoftwareFactoryProviderExecutionBoundary,
 )
 from agent.providers.runtime import ProviderOrchestrationStatus
+from agent.providers.orchestration import ProviderOrchestrationPolicy
 
 
 class FakeBridge:
@@ -167,6 +168,10 @@ class SoftwareFactoryProviderExecutionBoundaryTests(unittest.IsolatedAsyncioTest
             quota=ProviderQuotaTracker(),
             prompt="Implement the feature",
             bridge=bridge,
+            orchestration_policy=ProviderOrchestrationPolicy(
+                max_provider_attempts=1,
+                max_failover_transitions=0,
+            ),
         )
 
         self.assertEqual(result.execution.status, ProviderOrchestrationStatus.FAILED)
