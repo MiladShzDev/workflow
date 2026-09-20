@@ -126,9 +126,31 @@ class SoftwareFactoryMissionE2ECompositionBoundaryTests(unittest.IsolatedAsyncio
 
     async def test_partial_or_stopped_task_graph_is_rejected_by_admission(self):
         mission, project, plan, graph_result = make_inputs()
+        completed_result = graph_result.task_results[0]
+        failed_run = SoftwareFactoryRun(
+            run_id=completed_result.run.run_id,
+            mission=completed_result.run.mission,
+            project=completed_result.run.project,
+            project_plan=completed_result.run.project_plan,
+            stages=completed_result.run.stages[:-1],
+        ).append_stage(
+            SoftwareFactoryStageResult(
+                stage=SoftwareFactoryStage.COMPLETION,
+                mission_id=mission.id,
+                project_id=project.id,
+                task_id="task-a",
+                success=False,
+                terminal_status=SoftwareFactoryTerminalStatus.FAILED,
+                reason="completion_failed",
+            )
+        )
+        stopped_result = SoftwareFactoryE2ECompositionResult(
+            run=failed_run,
+            task=completed_result.task,
+        )
         stopped = SoftwareFactoryTaskGraphE2ECompositionResult(
             bootstrap=graph_result.bootstrap,
-            task_results=(graph_result.task_results[0],),
+            task_results=(stopped_result,),
             completed_task_ids=frozenset(),
             stopped_task_id="task-a",
             stop_reason="terminal_failed",
