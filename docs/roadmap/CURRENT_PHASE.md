@@ -1,3 +1,22 @@
+## Phase 18 — Batch 8A: Recoverable Verification Admission Contract — Locally Validated — 2026-09-20
+
+Phase 18 Batch 8A is implemented and locally validated on `phase18-batch8a-recoverable-verification-contract`.
+
+- Validated implementation head: `0132e1dbccf0e1939a2c127360041e8b9974b252`.
+- Focused contract/verification validation: **20/20 PASS**.
+- Recovery-adjacent regression: **81/81 PASS**.
+- Full backend: **807 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed for implicit `TemporaryDirectory` cleanup.
+- Contract: `docs/backend/SOFTWARE_FACTORY_RECOVERABLE_VERIFICATION_CONTRACT.md`.
+
+Canonical contract change: `VERIFICATION_FAILED` caused by an acceptance-criterion failure is recoverable non-terminal evidence and admits `RECOVERY`; `VERIFICATION_BLOCKED` remains terminal `BLOCKED`; all other failed stages remain terminal.
+
+No new retry loop, scheduler, provider-selection authority, duplicate executor, persistence, Workspace mutation or TaskGraph/ProjectPlan mutation was introduced.
+
+**Status:** locally validated; ready for PR creation. Batch 8B must be selected only after fresh repository/code/contract inspection after this batch is merged.
+
 ## Phase 18 — Batch 7: Verification → Diagnosis Composition — Locally Validated — 2026-09-20
 
 Phase 18 Batch 7 is implemented and locally validated on `phase18-batch7-diagnosis-composition`.
