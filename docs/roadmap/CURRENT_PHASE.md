@@ -1,3 +1,25 @@
+## Phase 18 — Batch 18: Project Completion Admission — Implementation
+
+Batch 18 adds the bounded Project completion admission boundary after Mission E2E completion.
+
+Implemented:
+- `SoftwareFactoryProjectCompletionAdmissionBoundary`
+- immutable `SoftwareFactoryProjectCompletionAdmissionResult`
+- exact Mission / Project / ProjectPlan / TaskGraph identity validation
+- exact Mission completion admission/finalization evidence-chain validation
+- fail-closed rejection of non-completed Mission evidence and archived Projects
+- no ProjectStatus mutation
+- no Project lifecycle persistence
+- no scheduler, retry/recovery, execution, Workspace mutation or second completion authority
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_PROJECT_COMPLETION_ADMISSION_CONTRACT.md`
+
+Focused tests:
+- `backend/tests/test_software_factory_project_completion_admission.py`
+
+Status: implementation complete; local validation required before merge.
+
 ## Phase 18 — Batch 17: Mission E2E Composition — Locally Validated — 2026-09-20
 
 Batch 17 closes the remaining composition gap from finite TaskGraph E2E execution through Mission completion admission and finalization.
