@@ -1,3 +1,12 @@
+## Phase 18 — Ready to Start
+
+Phase 18 is the next implementation phase: **Autonomous Software Factory E2E**.
+
+Canonical handoff: `docs/roadmap/PHASE18_IMPLEMENTATION_HANDOFF.md`.
+Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
+
+The first Phase 18 batch must be selected after fresh repository/context/code/test inspection. The handoff defines the E2E target and guardrails but intentionally does not assume a pre-existing implementation boundary.
+
 ## Phase 17 — Closure / Acceptance — Completed
 
 Phase 17 is closed and the repository is ready for Phase 18.
