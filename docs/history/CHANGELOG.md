@@ -1,3 +1,11 @@
+## 2026-09-20 — Phase 18 Batch 8A: Recoverable Verification Admission Contract
+
+- Added explicit `recoverable` stage evidence to the Software Factory stage contract, restricted exclusively to `VERIFICATION`.
+- Changed acceptance-criterion verification failures from terminal factory failure to recoverable non-terminal evidence, allowing the canonical `RECOVERY` stage.
+- Preserved blocked verification as terminal `BLOCKED` evidence and preserved terminal semantics for all other failed stages.
+- Added contract/regression coverage and `docs/backend/SOFTWARE_FACTORY_RECOVERABLE_VERIFICATION_CONTRACT.md`.
+- Local validation: **20/20 focused**, **81/81 recovery-adjacent regression**, **807 PASS / 2 skipped full backend**, compileall PASS, git diff-check PASS.
+
 ## 2026-09-20 — Phase 18 Batch 7: Verification → Diagnosis Composition
 
 - Added `SoftwareFactoryDiagnosisBoundary` as a bounded composition boundary from `SoftwareFactoryVerificationResult` into the existing deterministic `DiagnosisEngine`.

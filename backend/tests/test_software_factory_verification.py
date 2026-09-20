@@ -232,7 +232,19 @@ class SoftwareFactoryVerificationBoundaryTests(unittest.IsolatedAsyncioTestCase)
         )
         self.assertEqual(result.verification.status, VerificationStatus.FAILED)
         self.assertFalse(result.run.stages[-1].success)
-        self.assertEqual(result.run.terminal_status, SoftwareFactoryTerminalStatus.FAILED)
+        self.assertTrue(result.run.stages[-1].recoverable)
+        self.assertIsNone(result.run.stages[-1].terminal_status)
+        self.assertIsNone(result.run.terminal_status)
+        recovery_run = result.run.append_stage(
+            SoftwareFactoryStageResult(
+                SoftwareFactoryStage.RECOVERY,
+                task.mission_id,
+                task.project_id,
+                task.id,
+                True,
+            )
+        )
+        self.assertEqual(recovery_run.stages[-1].stage, SoftwareFactoryStage.RECOVERY)
 
     async def test_incomplete_evidence_is_terminal_blocked(self):
         _, task, lifecycle = await self._fixture()
@@ -262,6 +274,23 @@ class SoftwareFactoryVerificationBoundaryTests(unittest.IsolatedAsyncioTestCase)
         self.assertEqual(result.verification.status, VerificationStatus.BLOCKED)
         self.assertFalse(result.run.stages[-1].success)
         self.assertEqual(result.run.terminal_status, SoftwareFactoryTerminalStatus.BLOCKED)
+
+    async def test_failed_verification_is_recoverable_but_blocked_verification_is_terminal(self):
+        _, task, lifecycle = await self._fixture()
+        failed = SoftwareFactoryVerificationBoundary(VerificationEngine()).verify_task(
+            lifecycle=lifecycle,
+            task=task,
+            evidence=(VerificationEvidence("tests pass", False, "test-run", "failed"),),
+        )
+        self.assertFalse(failed.run.is_terminal())
+        self.assertTrue(failed.run.stages[-1].recoverable)
+        blocked = SoftwareFactoryVerificationBoundary(VerificationEngine()).verify_task(
+            lifecycle=lifecycle,
+            task=task,
+            evidence=(),
+        )
+        self.assertTrue(blocked.run.is_terminal())
+        self.assertFalse(blocked.run.stages[-1].recoverable)
 
     async def test_failed_lifecycle_cannot_advance(self):
         _, task, lifecycle = await self._fixture(lifecycle_success=False)
