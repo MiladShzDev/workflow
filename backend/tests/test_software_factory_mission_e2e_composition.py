@@ -7,6 +7,7 @@ from agent.domain.software_factory import (
     SoftwareFactoryRun,
     SoftwareFactoryStage,
     SoftwareFactoryStageResult,
+    SoftwareFactoryTerminalStatus,
 )
 from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
 from agent.domain.software_factory_e2e_composition import SoftwareFactoryE2ECompositionResult
