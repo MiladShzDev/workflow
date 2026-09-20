@@ -1,6 +1,12 @@
 import unittest
 
-from agent.domain.diagnosis import (\n    DiagnosisCategory,\n    DiagnosisEngine,\n    DiagnosisExecutionStatus,\n    DiagnosisInput,\n    DiagnosisResult,\n)
+from agent.domain.diagnosis import (
+    DiagnosisCategory,
+    DiagnosisEngine,
+    DiagnosisExecutionStatus,
+    DiagnosisInput,
+    DiagnosisResult,
+)
 from agent.domain.software_factory import SoftwareFactoryStage
 from agent.domain.software_factory_diagnosis import (
     SoftwareFactoryDiagnosisBoundary,
