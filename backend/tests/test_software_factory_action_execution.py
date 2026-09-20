@@ -55,7 +55,7 @@ class FakeAction(Action):
 
 
 class SoftwareFactoryActionExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
-    def _factory_fixture(self, response):
+    async def _factory_fixture(self, response):
         mission = Mission(
             id="mission-1",
             project_id="project-1",
@@ -150,7 +150,7 @@ class SoftwareFactoryActionExecutionBoundaryTests(unittest.IsolatedAsyncioTestCa
             quota=ProviderQuotaTracker(),
             now=datetime(2026, 9, 20, tzinfo=timezone.utc),
         )
-        provider_execution = self._run_provider(
+        provider_execution = await self._run_provider(
             routing=routing,
             task=task,
             requirements=requirements,
@@ -193,7 +193,7 @@ class SoftwareFactoryActionExecutionBoundaryTests(unittest.IsolatedAsyncioTestCa
         return ActionExecutor(registry), actions
 
     async def test_provider_response_actions_cross_canonical_executor(self):
-        provider_execution = self._factory_fixture(
+        provider_execution = await self._factory_fixture(
             {
                 "success": True,
                 "actions": [
