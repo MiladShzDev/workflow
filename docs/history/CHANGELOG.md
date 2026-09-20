@@ -1,3 +1,15 @@
+## 2026-09-20 — Phase 18 Batch 10: Artifact → Completion Composition
+
+- Added bounded `SoftwareFactoryCompletionBoundary` and immutable `SoftwareFactoryCompletionResult`.
+- Admitted only successful artifact evidence into the existing `COMPLETION` stage.
+- Preserved `SoftwareFactoryRun.terminal_status` as the existing completion/terminal-status derivation authority.
+- Added completion precondition checks for terminality, artifact presence/identity, task identity and verification/run consistency.
+- Added focused completion tests and `docs/backend/SOFTWARE_FACTORY_COMPLETION_COMPOSITION.md`.
+- Added validation record: `docs/history/PHASE18_BATCH10_COMPLETION_COMPOSITION_VALIDATION_2026-09-20.md`.
+- Local validation: **8/8 focused; 13/13 artifact+completion regression; 840 full backend, 2 skipped; compileall PASS; git diff-check PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed during full unittest discovery.
+- No new scheduler, executor, recovery loop, verification authority, persistence, filesystem mutation or artifact-discovery authority introduced.
+
 ## 2026-09-20 — Phase 18 Batch 8B: Diagnosis → Recovery Composition
 
 - Added `SoftwareFactoryRecoveryBoundary` and immutable `SoftwareFactoryRecoveryResult`.
