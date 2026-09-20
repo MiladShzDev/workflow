@@ -1,3 +1,15 @@
+## 2026-09-20 — Phase 18 Batch 13: TaskGraph E2E Composition
+
+- Added bounded `SoftwareFactoryTaskGraphE2ECompositionBoundary` over the existing one-task E2E composition boundary.
+- Added immutable TaskGraph-level composition evidence containing one bootstrap result, ordered per-task results, completed task IDs, and bounded stop information.
+- Preserved deterministic TaskGraph dependency admission and sequential finite execution.
+- Adapted the existing one-task boundary to accept an optional canonical bootstrap result while preserving legacy callers that bootstrap internally.
+- Preserved independent `SoftwareFactoryRun` identity per task because factory stages are globally non-repeating within a run.
+- Added Batch 13 contract and focused regression coverage.
+- Local validation: **7/7 focused; 852 full backend, 2 skipped; compileall PASS; git diff-check PASS**.
+- Merged via PR #139 with merge commit `fe7afb9dff9f6f488c59c97d0f13f26507c8559c`.
+- No scheduler, parallel execution engine, retry/restart loop, automatic recovery restart, persistence, TaskGraph/ProjectPlan mutation, Workspace orchestration authority or duplicate execution authority introduced.
+
 ## 2026-09-20 — Phase 18 Batch 10: Artifact → Completion Composition
 
 - Added bounded `SoftwareFactoryCompletionBoundary` and immutable `SoftwareFactoryCompletionResult`.
