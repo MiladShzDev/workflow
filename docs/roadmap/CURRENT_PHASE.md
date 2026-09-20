@@ -1,4 +1,4 @@
-## Phase 18 — Batch 16: Mission Completion Finalization — Implementation
+## Phase 18 — Batch 16: Mission Completion Finalization — Locally Validated — 2026-09-20
 
 Batch 16 closes the bounded boundary from admitted TaskGraph completion evidence to terminal Mission state.
 
@@ -11,10 +11,19 @@ Implemented:
 - ProjectStatus remains unchanged
 - ProjectLifecyclePersistence remains outside this boundary
 
+Validation:
+- Focused finalization: **5/5 PASS**
+- Mission completion + finalization + TaskGraph/E2E regression: **19/19 PASS**
+- Full backend: **871 PASS, 2 skipped**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+- Non-fatal Python 3.14 ResourceWarning observed during TemporaryDirectory cleanup.
+
 Contract:
 - `docs/backend/SOFTWARE_FACTORY_MISSION_COMPLETION_FINALIZATION_CONTRACT.md`
+- Validation/history: `docs/history/PHASE18_BATCH16_MISSION_COMPLETION_FINALIZATION_2026-09-20.md`
 
-Status: implementation complete on `phase18-batch16-mission-completion-finalization`; local validation is pending.
+Status: Batch 16 is locally validated and ready for merge.
 
 ## Phase 18 — Batch 15: TaskGraph → Mission Completion Admission — Implementation
 
