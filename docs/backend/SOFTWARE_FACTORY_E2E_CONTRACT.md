@@ -33,7 +33,7 @@ Stage evidence is represented by `SoftwareFactoryStageResult` and follows this c
 10. Artifact
 11. Completion
 
-A failed, blocked or cancelled stage is terminal for the run. No later stage may be appended.
+A failed, blocked or cancelled stage is terminal for the run, except for a failed `VERIFICATION` stage explicitly marked `recoverable=true`. A recoverable verification failure is non-terminal evidence that may be followed only by the canonical `RECOVERY` stage. Blocked verification and all other failed stages remain terminal, and no later stage may be appended after them.
 
 Successful execution is not equivalent to completed factory status. Completion requires an explicit successful `COMPLETION` stage.
 
@@ -59,3 +59,12 @@ Batch 1 establishes the canonical identity, ordering and terminal-semantics enve
 ## Acceptance direction
 
 Later Phase 18 batches will use this envelope to prove that real runtime evidence crosses the existing boundaries without creating a second planner, scheduler, provider selector, executor, verification authority or recovery loop.
+
+## Recoverable verification contract
+
+Verification has two distinct negative outcomes at the Phase 18 composition boundary:
+
+- `VERIFICATION_FAILED` caused by an unsatisfied acceptance criterion is represented as `success=false`, `terminal_status=None`, and `recoverable=true`. This preserves the verification failure as evidence while admitting the existing diagnosis/recovery authorities.
+- `VERIFICATION_BLOCKED` remains terminal with `terminal_status=BLOCKED` and `recoverable=false`. It does not admit recovery because the verification evidence is incomplete or otherwise blocked.
+
+Only `VERIFICATION` may carry the recoverable marker. This is an explicit exception to the general terminal-stage rule; it does not introduce retry, replan, scheduling, provider selection, or a second recovery authority. Existing `DiagnosisEngine`, `RecoveryManager`, and `RecoveryIntegrationBoundary` remain responsible for diagnosis, recovery decision, and intent translation respectively.
