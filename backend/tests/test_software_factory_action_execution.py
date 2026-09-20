@@ -258,7 +258,7 @@ class SoftwareFactoryActionExecutionBoundaryTests(unittest.IsolatedAsyncioTestCa
         self.assertEqual(len(second.executions), 0)
 
     async def test_missing_actions_fails_closed(self):
-        provider_execution = self._factory_fixture(
+        provider_execution = await self._factory_fixture(
             {"success": True, "text": "No executable action payload."}
         )
         executor, _ = self._executor([])
@@ -276,7 +276,7 @@ class SoftwareFactoryActionExecutionBoundaryTests(unittest.IsolatedAsyncioTestCa
         self.assertEqual(result.actions, ())
 
     async def test_terminal_provider_execution_cannot_execute_actions(self):
-        provider_execution = self._factory_fixture(
+        provider_execution = await self._factory_fixture(
             {"success": False}
         )
         with self.assertRaises(ValueError):
