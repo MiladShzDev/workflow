@@ -29,6 +29,11 @@ from agent.providers.runtime import ProviderExecutionBridge, ProviderRuntimeCoor
 class SoftwareFactoryProviderExecutionResult:
     """Immutable composition result for one routed provider execution."""
 
+    run: SoftwareFactoryRun
+    task: Task
+    routing: SoftwareFactoryRoutingResult
+    execution: ProviderOrchestrationResult
+
     def __init__(
         self,
         *,
