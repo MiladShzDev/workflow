@@ -1,3 +1,14 @@
+## 2026-09-20 — Phase 18 Batch 8B: Diagnosis → Recovery Composition
+
+- Added `SoftwareFactoryRecoveryBoundary` and immutable `SoftwareFactoryRecoveryResult`.
+- Composed `SoftwareFactoryDiagnosisResult` into existing `RecoveryManager` and `RecoveryIntegrationBoundary`.
+- Admission requires failed, recoverable `VERIFICATION`; blocked/successful verification and terminal runs fail closed.
+- Preserved RecoveryManager as sole recovery-decision authority and RecoveryIntegrationBoundary as sole retry/replan intent translation authority.
+- Added focused tests and the backend composition contract.
+- Local validation: **20/20 focused; 82/82 recovery/composition regression; 827 full backend, 2 skipped; compileall PASS; git diff-check PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed during full unittest discovery.
+- No retry/replan execution loop, scheduler, provider selection, duplicate execution authority, persistence or Workspace mutation introduced.
+
 ## 2026-09-20 — Phase 18 Batch 8A: Recoverable Verification Admission Contract
 
 - Added explicit `recoverable` stage evidence to the Software Factory stage contract, restricted exclusively to `VERIFICATION`.
