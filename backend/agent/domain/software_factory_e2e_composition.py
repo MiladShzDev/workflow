@@ -59,7 +59,10 @@ from agent.domain.software_factory_verification import (
     SoftwareFactoryVerificationResult,
 )
 from agent.domain.software_factory import SoftwareFactoryTerminalStatus
-from agent.providers.software_factory_execution import SoftwareFactoryProviderExecutionResult
+from agent.providers.software_factory_execution import (
+    SoftwareFactoryProviderExecutionBoundary,
+    SoftwareFactoryProviderExecutionResult,
+)
 from agent.domain.verification import VerificationEvidence, VerificationEngine
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
