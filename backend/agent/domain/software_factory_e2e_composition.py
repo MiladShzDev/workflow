@@ -196,13 +196,31 @@ class SoftwareFactoryE2ECompositionBoundary:
         recovery_policy: RecoveryPolicy | None = None,
         next_attempt_index: int | None = None,
         replan_attempt: int | None = None,
+        bootstrap: SoftwareFactoryBootstrapResult | None = None,
     ) -> SoftwareFactoryE2ECompositionResult:
-        bootstrap = self._bootstrap.bootstrap(
+        bootstrap = bootstrap or self._bootstrap.bootstrap(
             run_id=run_id,
             mission=mission,
             project=project,
             project_plan=project_plan,
         )
+        if (
+            bootstrap.run.mission != mission
+            or bootstrap.run.project != project
+            or bootstrap.run.project_plan != project_plan
+        ):
+            raise ValueError("bootstrap identity must match run inputs")
+        if bootstrap.run.run_id != run_id:
+            bootstrap = SoftwareFactoryBootstrapResult(
+                run=SoftwareFactoryRun(
+                    run_id=run_id,
+                    mission=bootstrap.run.mission,
+                    project=bootstrap.run.project,
+                    project_plan=bootstrap.run.project_plan,
+                    stages=bootstrap.run.stages,
+                    artifacts=bootstrap.run.artifacts,
+                )
+            )
         graph_task = bootstrap.run.task_graph.get_task(task.id)
         if graph_task != task:
             raise ValueError("task must belong to the bootstrapped TaskGraph")
