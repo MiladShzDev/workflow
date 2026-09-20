@@ -58,6 +58,7 @@ class ComputerUseExecutionOrchestrator:
             raise TypeError("action_executor must be an ActionExecutor")
         if is_cancelled is not None and not callable(is_cancelled):
             raise TypeError("is_cancelled must be callable")
+        self._action_executor = action_executor
         self._composer = IDEWorkflowComposer(action_executor)
         self._is_cancelled = is_cancelled or (lambda: False)
 
@@ -115,7 +116,7 @@ class ComputerUseExecutionOrchestrator:
             parameters = dict(request.parameters)
             parameters["timeout_seconds"] = effective_timeout
             bounded_request = ActionRequest(name=request.name, parameters=parameters)
-            action_result = self._composer._action_executor.execute(bounded_request)
+            action_result = self._action_executor.execute(bounded_request)
 
             if not isinstance(action_result, ActionResult):
                 action_result = ActionResult(False, "Action returned an invalid result")
