@@ -2,43 +2,13 @@
 
 ## Status
 
-**Phase 17 implementation is reconciled.** Phase 16 is complete and locally validated. The planned Phase 17 implementation batches are merged to `main`; PR #120 execution orchestration is also merged. Current main is `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+**Phase 17 is closed and ready for Phase 18.**
 
-Implementation branch:
-`phase17-general-computer-ide`
-
-## Batch 6 — Cross-Platform Adapter Hardening — Completed
-
-PR #121 — `Phase 17 Batch 6: cross-platform adapter hardening`.
-
-- Merge commit: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
-- Validated head: `2cc468d381dc17b6d962e9cf577ccfd2720ff426`.
-- Focused validation: **38/38 PASS**.
-- Full backend: **745 PASS, 2 skipped**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-- Validation record: `docs/history/PHASE17_BATCH6_ADAPTER_HARDENING_VALIDATION_2026-09-20.md`.
-
-Batch 6 hardens the trusted macOS adapter boundary and keeps unsupported capabilities fail-closed. It does not introduce a Windows adapter or a second execution authority.
-
-## Phase 17 Closure Gate — Next Scope
-
-There is no Batch 8 in the current Phase 17 decomposition. The next work is **Phase 17 Closure / Real Acceptance Evidence**: reconcile the complete Computer Use capability matrix on the actual supported host, record host-level acceptance separately from mocked contract tests, verify fail-closed behavior for unsupported actions, synchronize the closure record and canonical documentation, and only then open Phase 18.
-
-## Batch 7 — Bounded Computer Use Execution Orchestration — Locally Validated
-
-PR #120 is the current Batch 7 closure boundary.
-
-- Branch: `phase17-batch7-execution-orchestration`.
-- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`.
-- Contract: `docs/backend/COMPUTER_USE_EXECUTION_ORCHESTRATION_CONTRACT.md`.
-- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`.
-- Focused validation: **37/37 PASS**.
-- Full backend: **744 PASS, 2 skipped**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-
-The batch defines bounded sequential workflow orchestration over the canonical ActionExecutor path. Complete validation/translation occurs before execution; total and remaining timeout budgets are enforced; failure/cancellation/timeout terminates the workflow; unsupported capabilities fail closed. Cancellation and adapter selection remain trusted execution concerns rather than provider-controlled inputs. No second execution authority, scheduler, retry/recovery loop, provider-selection authority, Workspace authority or direct platform/process authority was introduced.
+- Closure record: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
+- All planned implementation batches are reconciled on `main`.
+- There is no Batch 8 in the current Phase 17 decomposition.
+- Current main at closure preparation: `5c3b244cab48bfae2674e0dd9f9844083f08d7bd`.
+- Phase 18 is the next scope and must start with fresh repository inspection.
 
 ## Objective
 
