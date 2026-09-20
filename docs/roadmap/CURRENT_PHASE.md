@@ -1,3 +1,27 @@
+## Phase 18 — Batch 17: Mission E2E Composition — Locally Validated — 2026-09-20
+
+Batch 17 closes the remaining composition gap from finite TaskGraph E2E execution through Mission completion admission and finalization.
+
+Implemented:
+- `SoftwareFactoryMissionE2ECompositionBoundary`
+- immutable `SoftwareFactoryMissionE2ECompositionResult`
+- bounded composition:
+  `TaskGraph E2E → Mission Completion Admission → Mission Completion Finalization`
+- strict evidence-envelope and Mission/Project/ProjectPlan identity linkage
+
+Validation:
+- Focused Batch 17 + related Mission completion/TaskGraph E2E tests: **23/23 PASS**
+- Full backend: **879 PASS, 2 skipped**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+- Non-fatal Python 3.14 `ResourceWarning` observed during TemporaryDirectory cleanup.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_MISSION_E2E_COMPOSITION_CONTRACT.md`
+- Validation/history: `docs/history/PHASE18_BATCH17_MISSION_E2E_COMPOSITION_2026-09-20.md`
+
+Status: Batch 17 is locally validated and ready for merge.
+
 ## Phase 18 — Batch 16: Mission Completion Finalization — Locally Validated — 2026-09-20
 
 Batch 16 closes the bounded boundary from admitted TaskGraph completion evidence to terminal Mission state.
