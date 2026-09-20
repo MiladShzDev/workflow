@@ -186,7 +186,8 @@ class SoftwareFactoryE2ECompositionBoundaryTests(unittest.IsolatedAsyncioTestCas
             ),
             lifecycle_operation=ProjectLifecycleOperation.TEST,
             operation_id="operation-1",
-            evidence=(VerificationEvidence("tests pass", True, "test-run"),),
+            evidence=(),
+            operation_criteria=("tests pass",),
             artifact_id="report-1",
             artifact_kind=ProjectArtifactKind.TEST_REPORT,
             artifact_relative_path="report.xml",
@@ -212,6 +213,11 @@ class SoftwareFactoryE2ECompositionBoundaryTests(unittest.IsolatedAsyncioTestCas
             ),
         )
         self.assertIsNotNone(result.completion)
+        self.assertEqual(
+            result.verification.verification.evidence[0].source,
+            "project_lifecycle.test.result",
+        )
+        self.assertTrue(result.verification.verification.evidence[0].satisfied)
         self.assertIsNone(result.diagnosis)
         self.assertIsNone(result.recovery)
         self.assertEqual(result.run.terminal_status.value, "completed")
