@@ -1,3 +1,23 @@
+# Phase 18 — Autonomous Software Factory E2E — Batch 2 Completed
+
+**Status:** Batch 2 is locally validated and ready for PR #123 closure/merge.
+
+- Branch: `phase18-batch2-routing-composition`
+- PR: #123
+- Final validated head: `38823d436a3906ac51425f7221c1467e226475c2`
+- Focused validation: **37/37 PASS**
+- Full backend: **765 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE18_BATCH2_ROUTING_COMPOSITION_VALIDATION_2026-09-20.md`
+
+Implemented boundary:
+`SoftwareFactoryRun → Task → SoftwareFactoryRoutingBoundary → ProviderRoutingCoordinator → TaskRouter → ProviderRoutingOutcome`
+
+The batch preserves identity and records successful/blocked ROUTING evidence without introducing provider execution, scheduling, retry/failover, TaskGraph/ProjectPlan mutation, Workspace mutation or persistence.
+
+**Next bounded batch:** select from fresh repository/code/contract inspection; do not assume Batch 3 scope.
+
 # Phase 17 — General Computer & IDE Agent — Completed
 
 - Closure record: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
