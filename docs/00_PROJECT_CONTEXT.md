@@ -204,12 +204,13 @@ docs/
 
 ## Current State
 
-Phase 16 is complete and locally validated. **Phase 17 implementation is reconciled on main through Batch 6 adapter hardening, with PR #120 execution orchestration also merged.**
+Phase 16 is complete and locally validated. **Phase 17 is closed on main.**
 
-Current main: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+Phase 17 implementation is reconciled across Batches 1–7. The closure gate is recorded in `docs/history/PHASE17_CLOSURE_2026-09-20.md` and distinguishes local contract/regression evidence from real macOS OS-level evidence.
 
-The next scope is **Phase 17 Closure / Real Acceptance Evidence**, not an unplanned Batch 8.
+Current main at closure preparation: `5c3b244cab48bfae2674e0dd9f9844083f08d7bd`.
 
+The next scope is **Phase 18**, not a Phase 17 Batch 8. Unsupported Computer Use actions remain intentionally fail-closed until separately implemented and accepted.
 
 
 Phase 13 is complete through Slice 13.7. Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are complete and locally validated. **Phase 15 is complete and Phase 16 is now the current implementation phase.**
