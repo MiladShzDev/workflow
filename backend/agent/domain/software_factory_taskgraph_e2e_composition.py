@@ -48,8 +48,6 @@ class SoftwareFactoryTaskGraphE2ECompositionResult:
             if result.task.id in seen:
                 raise ValueError("task results must not repeat a task")
             seen.add(result.task.id)
-            if result.task.id not in completed:
-                raise ValueError("completed_task_ids must contain every traversed task")
         if completed != {result.task.id for result in self.task_results if result.run.terminal_status is SoftwareFactoryTerminalStatus.COMPLETED}:
             raise ValueError("completed_task_ids must contain only successfully completed tasks")
         if self.stopped_task_id is not None:
