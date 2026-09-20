@@ -81,13 +81,16 @@ class SoftwareFactoryAcceptanceEvidenceBoundary:
             )
 
         operation_criterion_set = set(operation_criteria)
-        external_criteria = {item.criterion for item in external}
-        overlap = operation_criterion_set.intersection(external_criteria)
+        external_criteria = tuple(item.criterion for item in external)
+        if len(set(external_criteria)) != len(external_criteria):
+            raise ValueError("external_evidence must not contain duplicate criteria")
+        external_criterion_set = set(external_criteria)
+        overlap = operation_criterion_set.intersection(external_criterion_set)
         if overlap:
             raise ValueError(
                 "operation and external evidence must not cover the same criterion"
             )
-        unknown_external = external_criteria.difference(task.acceptance_criteria)
+        unknown_external = external_criterion_set.difference(task.acceptance_criteria)
         if unknown_external:
             raise ValueError("external_evidence contains an unknown criterion")
 
