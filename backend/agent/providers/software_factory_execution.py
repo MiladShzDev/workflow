@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Mapping
 
@@ -24,6 +25,7 @@ from agent.providers.routing import RoutingPolicy, TaskRoutingRequirements
 from agent.providers.runtime import ProviderExecutionBridge, ProviderRuntimeCoordinator
 
 
+@dataclass(frozen=True, slots=True)
 class SoftwareFactoryProviderExecutionResult:
     """Immutable composition result for one routed provider execution."""
 
