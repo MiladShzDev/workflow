@@ -1,3 +1,12 @@
+## 2026-09-20 — Phase 18 Batch 4: Provider Response → Canonical Action Execution Composition
+
+- Added bounded `SoftwareFactoryActionExecutionBoundary` over the existing `ActionExtractor` and canonical `ActionExecutor` authorities.
+- Propagated successful provider execution responses without introducing a new provider execution or retry/failover authority.
+- Added fail-closed no-action and terminal-provider semantics plus stop-after-first-action-failure coverage.
+- Local backend validation: **4/4 focused tests passed; 773 full backend tests passed, 2 skipped; compileall passed; git diff --check passed**.
+- Validation record: `docs/history/PHASE18_BATCH4_ACTION_EXECUTION_COMPOSITION_VALIDATION_2026-09-20.md`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_ACTION_EXECUTION_COMPOSITION.md`.
+
 ## 2026-09-20 — Phase 18 Batch 3: Provider Execution Composition
 
 - Added the bounded `SoftwareFactoryProviderExecutionBoundary` over the existing `ProviderRuntimeCoordinator` / `ProviderExecutionBridge` authority.
