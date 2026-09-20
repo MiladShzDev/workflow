@@ -18,8 +18,32 @@ No downstream authority was duplicated and no new persistence, scheduler, retry,
 
 ## Validation
 
-Local validation must be recorded here before merge. GitHub Actions are not the project validation authority.
+Local validation on 2026-09-20:
+
+- Focused Batch 17 + related Mission completion/TaskGraph E2E tests: **23/23 PASS**
+- Full backend: **879 PASS, 2 skipped**
+- Compileall: **PASS**
+- `git diff --check`: **PASS**
+- Non-fatal Python 3.14 `ResourceWarning` observed during `TemporaryDirectory` cleanup.
+
+GitHub Actions are not the project validation authority.
 
 ## Status
 
-Implementation complete; awaiting local validation.
+Batch 17 is locally validated and ready for merge.
+
+## Architectural Result
+
+Canonical mission-level composition is now:
+
+`TaskGraph E2E → Mission Completion Admission → Mission Completion Finalization`.
+
+The composition remains bounded and deterministic:
+- no scheduler or parallel execution;
+- no retry/restart/recovery loop;
+- no provider-selection or execution authority;
+- no ProjectStatus transition;
+- no Mission persistence;
+- no ProjectLifecyclePersistence usage;
+- no Mission/Project/ProjectPlan/TaskGraph mutation;
+- no second completion authority.
