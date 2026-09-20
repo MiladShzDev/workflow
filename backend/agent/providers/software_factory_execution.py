@@ -55,10 +55,10 @@ class SoftwareFactoryProviderExecutionResult:
             raise ValueError("execution request_id does not match routing")
         if execution.task_id != task.id:
             raise ValueError("execution task_id does not match task")
-        self.run = run
-        self.task = task
-        self.routing = routing
-        self.execution = execution
+        object.__setattr__(self, "run", run)
+        object.__setattr__(self, "task", task)
+        object.__setattr__(self, "routing", routing)
+        object.__setattr__(self, "execution", execution)
 
 
 class SoftwareFactoryProviderExecutionBoundary:
