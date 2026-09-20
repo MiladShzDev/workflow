@@ -1,74 +1,28 @@
-## Phase 17 — Batch 7: Bounded Computer Use Execution Orchestration — Locally Validated
+## Phase 17 — Batch 6: Cross-Platform Adapter Hardening — Completed
 
-- PR #120 — `Phase 17 Batch 7: bounded execution orchestration`.
-- Branch: `phase17-batch7-execution-orchestration`.
-- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`.
-- Focused validation: **37/37 PASS**.
-- Full backend: **744 PASS, 2 skipped**.
+- PR #121 — `Phase 17 Batch 6: cross-platform adapter hardening`.
+- Merge commit: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+- Validated head: `2cc468d381dc17b6d962e9cf577ccfd2720ff426`.
+- Focused validation: **38/38 PASS**.
+- Full backend: **745 PASS, 2 skipped**.
 - Compileall: **PASS**.
 - Git diff check: **PASS**.
-- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`.
-- Batches 1–4 are merged to main; Batches 5–7 are locally validated and pending PR closure/merge.
-- Next Phase 17 batch must be selected only after fresh repository/contract evidence following Batch 7 closure.
-
-- PR #119 — `Phase 17 Batch 5: bounded IDE-agnostic workflow composition`.
-- Branch: `phase17-batch5-ide-workflow-composition`.
-- Validated implementation head before documentation sync: `d2700222fa1207d92057a7da287c47ebd5b8ca2c`.
-- Focused Batch 5 + terminal/process regression: **32/32 PASS**.
-- Full backend: **739 PASS, 2 skipped**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-- Validation record: `docs/history/PHASE17_BATCH5_IDE_WORKFLOW_COMPOSITION_VALIDATION_2026-09-19.md`.
-- Batch 5 is locally validated; PR closure/merge is the remaining repository-state step.
-- The next Phase 17 batch must be selected from fresh repository and contract evidence after Batch 5 merge.
-
-## Phase 17 — Batch 3: Guarded Pointer / Keyboard Interaction Boundary — Completed
-
-- PR #117 — `Phase 17 Batch 3: guarded pointer and keyboard interaction boundary`.
-- Branch: `phase17-batch3-guarded-input`.
-- Validated implementation head: `7d082c7328dc350ce81b1deab8865c95562dc473`.
-- Focused pointer/keyboard + Computer Use adapter validation: **14/14 PASS**.
-- Combined Phase 17 Computer Use regression: **28/28 PASS**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-- Existing `CLICK`, `TYPE_TEXT` and `PRESS_KEY` route through the bounded pointer/keyboard boundary.
-- `ComputerUseEngine` remains the canonical execution authority; unsupported input actions remain outside this batch.
-- Validation record: `docs/history/PHASE17_BATCH3_GUARDED_INPUT_VALIDATION_2026-09-19.md`.
-
-## Phase 17 — Batch 2: General Screen Observation Boundary — Completed
-
-- PR #116 — `Phase 17 Batch 2: general screen observation boundary`.
-- Branch: `phase17-batch2-screen-observation`.
-- Validated implementation head: `57e060c30927bc926554040d21ab837e03611637`.
-- Validation record: `docs/history/PHASE17_BATCH2_SCREEN_OBSERVATION_VALIDATION_2026-09-19.md`.
-- Screen observation focused validation: **6/6 PASS**.
-- Existing Computer Use regression: **21/21 PASS**.
-- Combined validation: **27/27 PASS**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-- The batch adds a bounded typed screen-observation boundary and routes existing `READ_SCREEN` through the trusted observation adapter without introducing a second execution authority.
-
-## Phase 17 — Batch 1: Application / Window Discovery Boundary — Completed
-
-- PR #115 — `Phase 17 Batch 1: application and window discovery boundary`.
-- Branch: `phase17-general-computer-ide`.
-- Validated implementation head: `94f5794cdbe6261f234a8282573e53917398c50d`.
-- Focused discovery: **8/8 PASS**.
-- Computer Use regression: **20/20 PASS**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-- Validation record: `docs/history/PHASE17_BATCH1_APPLICATION_WINDOW_DISCOVERY_VALIDATION_2026-09-19.md`.
-- Batch 1 establishes the bounded application/window discovery boundary; Batch 2 must begin only after fresh repository and contract review.
+- Validation record: `docs/history/PHASE17_BATCH6_ADAPTER_HARDENING_VALIDATION_2026-09-20.md`.
 
 # Current Phase
 
-## Phase 17 — General Computer & IDE Agent — Active
+## Phase 17 — General Computer & IDE Agent — Closure / Acceptance Gate
 
-- Phase 16 is complete and locally validated.
-- Phase 17 is active with Batches 1–3 completed and locally validated.
-- Canonical handoff: `docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`.
-- Next bounded batch: **Terminal / Process Interaction Integration**.
-- Existing Computer Use and ProcessManager boundaries remain authoritative.
+**Status:** All planned Phase 17 implementation work is reconciled on `main`. There is no Batch 8 in the current Phase 17 decomposition.
+
+PR #120 execution orchestration is already merged; PR #121 is the final planned adapter-hardening batch.
+
+### Next scope
+
+**Phase 17 Closure / Real Acceptance Evidence**: reconcile the complete Computer Use capability matrix on the actual supported host, distinguish mocked contract evidence from OS-level acceptance, verify unsupported capabilities remain fail-closed, synchronize the canonical Phase 17 closure record, and only then open Phase 18.
+
+The canonical path remains:
+`LLM Output → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted platform adapter`.
 
 ## Phase 16 — Software Project Lifecycle — Completed
 
