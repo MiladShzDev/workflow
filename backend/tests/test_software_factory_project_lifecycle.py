@@ -51,7 +51,7 @@ class SoftwareFactoryProjectLifecycleBoundaryTests(unittest.IsolatedAsyncioTestC
     async def _fixture(self):
         mission = Mission("mission-1", "project-1", "Build", "Build a project", ("tests pass",))
         project = Project("project-1", "Demo", "workspace-1")
-        task = Task("task-1", mission.id, project.id, "Implement", "Implement the feature", ("tests pass",), TaskStatus.READY)
+        task = Task(\n            "task-1", mission.id, project.id, "Implement", "Implement the feature",\n            ("tests pass",), status=TaskStatus.READY\n        )
         plan = ProjectPlan.from_tasks(plan_id="plan-1", mission=mission, project=project, tasks=(task,))
         run = SoftwareFactoryRun(
             "run-1", mission, project, plan,
