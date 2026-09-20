@@ -231,7 +231,7 @@ class SoftwareFactoryActionExecutionBoundaryTests(unittest.IsolatedAsyncioTestCa
         )
 
     async def test_failed_action_stops_remaining_actions_and_is_terminal(self):
-        provider_execution = self._factory_fixture(
+        provider_execution = await self._factory_fixture(
             {
                 "success": True,
                 "actions": [
