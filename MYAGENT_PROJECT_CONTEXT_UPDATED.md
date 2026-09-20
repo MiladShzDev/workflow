@@ -1,3 +1,22 @@
+## Phase 18 — Batch 14 Current Validated State — 2026-09-20
+
+Phase 18 Batch 14 — Integrated Acceptance Evidence — is implemented, locally validated and merged to main.
+
+- PR #141 merged at 6b90d177675ce955ed3f290e4cf802e0ce493169.
+- Focused acceptance-evidence + E2E + contract validation: 11/11 PASS.
+- Focused acceptance/verification regression: 32/32 PASS.
+- Full backend: 859 PASS, 2 skipped.
+- Compileall: PASS.
+- Git diff check: PASS.
+- Contract: docs/backend/SOFTWARE_FACTORY_ACCEPTANCE_EVIDENCE_CONTRACT.md.
+- Validation record: docs/history/PHASE18_BATCH14_ACCEPTANCE_EVIDENCE_VALIDATION_2026-09-20.md.
+
+Canonical boundary:
+ProjectLifecycleExecutor / canonical Action result → bounded acceptance-evidence adapter → existing VerificationEngine → existing ArtifactManager → existing CompletionBoundary.
+
+Batch 14 closes the explicit acceptance-evidence admission gap without adding another verification/execution authority, scheduler, persistence authority, direct filesystem inspection or automatic recovery restart.
+
+Current Phase: Phase 18 remains active. Batch 15 is not predefined; it must be selected after fresh repository/code/contract inspection.
 ## Phase 18 — Batch 8B Current Validated State — 2026-09-20
 
 Phase 18 Batch 8B is implemented and locally validated on `phase18-batch8b-diagnosis-recovery-composition`.

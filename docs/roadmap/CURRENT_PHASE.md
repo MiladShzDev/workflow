@@ -1,3 +1,23 @@
+## Phase 18 — Batch 14: Integrated Acceptance Evidence — Merged — 2026-09-20
+
+PR #141 is merged into main at 6b90d177675ce955ed3f290e4cf802e0ce493169.
+
+Implemented bounded acceptance-evidence composition:
+ProjectLifecycleExecutor / canonical Action result → acceptance-evidence adapter → existing VerificationEngine → ArtifactManager → CompletionBoundary.
+
+- SoftwareFactoryAcceptanceEvidenceBoundary admits only explicitly bound lifecycle-operation evidence or explicit external evidence.
+- VerificationEngine remains the sole verification authority.
+- No second verifier, executor, scheduler, persistence authority, direct filesystem inspection, automatic recovery restart or duplicate provider/action authority was introduced.
+- Integrated one-task E2E now composes the acceptance-evidence adapter before verification.
+- Local developer validation: focused acceptance-evidence + E2E + contract 11/11 PASS; focused verification regression 32/32 PASS; full backend 859 PASS, 2 skipped; compileall PASS; git diff --check PASS.
+- Non-fatal Python 3.14 ResourceWarning observed during full-suite TemporaryDirectory cleanup.
+
+Status: Batch 14 implementation merged and locally validated.
+
+Next step: fresh repository/code/contract inspection for the smallest remaining Phase 18 architectural E2E gap; no Batch 15 scope is assumed in advance.
+
+docs/backend/SOFTWARE_FACTORY_ACCEPTANCE_EVIDENCE_CONTRACT.md
+docs/history/PHASE18_BATCH14_ACCEPTANCE_EVIDENCE_VALIDATION_2026-09-20.md
 ## Phase 18 — Batch 10: Artifact → Completion Composition — Locally Validated — 2026-09-20
 
 Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.

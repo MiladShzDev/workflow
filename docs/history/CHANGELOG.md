@@ -1,3 +1,13 @@
+## 2026-09-20 — Phase 18 Batch 14: Integrated Acceptance Evidence
+
+- Added bounded SoftwareFactoryAcceptanceEvidenceBoundary and immutable acceptance-evidence result composition.
+- Integrated the adapter into SoftwareFactoryE2ECompositionBoundary immediately before the existing VerificationEngine boundary.
+- Derived acceptance evidence only from explicitly bound project-lifecycle operation results or explicit external evidence.
+- Preserved deterministic Task acceptance-criterion ordering and fail-closed handling of invalid evidence criteria.
+- Preserved existing VerificationEngine, ArtifactManager and CompletionBoundary authorities.
+- Local validation: 11/11 focused acceptance-evidence + E2E + contract; 32/32 acceptance/verification regression; 859 full backend, 2 skipped; compileall PASS; git diff-check PASS.
+- Merge commit: 6b90d177675ce955ed3f290e4cf802e0ce493169.
+- No new scheduler, executor, retry loop, second verifier, persistence authority, direct filesystem inspection or duplicate provider/action authority introduced.
 ## 2026-09-20 — Phase 18 Batch 10: Artifact → Completion Composition
 
 - Added bounded `SoftwareFactoryCompletionBoundary` and immutable `SoftwareFactoryCompletionResult`.

@@ -1,3 +1,25 @@
+## Phase 18 — Batch 14 Current Validated State — 2026-09-20
+
+Phase 18 Batch 14 — Integrated Acceptance Evidence — is implemented, locally validated and merged to main.
+
+- PR: #141
+- Merge commit: 6b90d177675ce955ed3f290e4cf802e0ce493169
+- Focused acceptance-evidence + E2E + contract validation: 11/11 PASS
+- Focused acceptance/verification regression: 32/32 PASS
+- Full backend: 859 PASS, 2 skipped
+- Compileall: PASS
+- Git diff check: PASS
+- Contract: docs/backend/SOFTWARE_FACTORY_ACCEPTANCE_EVIDENCE_CONTRACT.md
+- Validation record: docs/history/PHASE18_BATCH14_ACCEPTANCE_EVIDENCE_VALIDATION_2026-09-20.md
+
+Canonical composition:
+ProjectLifecycleExecutor / canonical Action result → bounded acceptance-evidence adapter → existing VerificationEngine → existing ArtifactManager → existing CompletionBoundary.
+
+The adapter derives evidence only from explicitly bound operation-result facts or explicit external evidence. Verification, artifact registration and completion remain owned by their existing authorities.
+
+No scheduler, parallel executor, autonomous retry loop, second verifier, second artifact registry, direct filesystem reads by the adapter, persistence authority, TaskGraph/ProjectPlan mutation, automatic recovery restart or duplicate provider/action execution authority was introduced.
+
+Current state: Phase 18 Batch 14 is merged. The next Phase 18 batch must be selected from fresh repository/code/contract inspection rather than assumed from batch numbering.
 ## Phase 18 — Batch 10 Current Validated State — 2026-09-20
 
 Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.
