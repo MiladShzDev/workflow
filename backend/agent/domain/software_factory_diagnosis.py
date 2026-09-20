@@ -9,7 +9,7 @@ from agent.domain.diagnosis import (
     DiagnosisResult,
 )
 from agent.domain.models import Task
-from agent.domain.software_factory import SoftwareFactoryRun
+from agent.domain.software_factory import SoftwareFactoryRun, SoftwareFactoryStage
 from agent.domain.software_factory_verification import SoftwareFactoryVerificationResult
 
 
@@ -82,7 +82,7 @@ class SoftwareFactoryDiagnosisBoundary:
             raise ValueError("verification task does not match task")
 
         run = verification.run
-        if not run.stages or run.stages[-1].stage.value != "verification":
+        if not run.stages or run.stages[-1].stage is not SoftwareFactoryStage.VERIFICATION:
             raise ValueError("diagnosis requires a VERIFICATION stage")
 
         lifecycle = verification.lifecycle
