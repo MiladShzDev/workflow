@@ -1,3 +1,25 @@
+## Phase 18 — Batch 13 Current Validated State — 2026-09-20
+
+Phase 18 Batch 13 is implemented, locally validated, and merged to `main`.
+
+- PR: #139
+- Merge commit: `fe7afb9dff9f6f488c59c97d0f13f26507c8559c`
+- Branch: `phase18-batch13-taskgraph-e2e-contract`
+- Focused TaskGraph + one-task E2E + contract validation: **7/7 PASS**.
+- Full backend: **852 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed during full unittest discovery.
+
+Canonical boundary:
+`Mission + Project + ProjectPlan/TaskGraph → SoftwareFactoryBootstrapBoundary → deterministic TaskGraph traversal → existing SoftwareFactoryE2ECompositionBoundary per task`.
+
+Batch 13 is a finite sequential composition. Each task retains an independent `SoftwareFactoryRun`; one bootstrap identity envelope is reused. Traversal stops on the first terminal failure or recovery result and does not restart recovery automatically.
+
+No scheduler, parallel execution engine, worker pool, autonomous loop, polling/daemon, retry/restart loop, persistence authority, TaskGraph/ProjectPlan mutation, Workspace orchestration authority, or duplicate execution authority was introduced.
+
+**Next step:** fresh repository/code/contract inspection for the next bounded Phase 18 architectural slice; do not assume the next batch.
+
 ## Phase 18 — Batch 10 Current Validated State — 2026-09-20
 
 Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.
