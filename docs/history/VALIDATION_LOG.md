@@ -1,3 +1,31 @@
+## Phase 18 — Batch 2: Routing Composition — Final Local Validation — 2026-09-20
+
+Implementation:
+- Branch: `phase18-batch2-routing-composition`.
+- PR #123 — `Phase 18 Batch 2: software factory routing composition`.
+- Final validated head: `38823d436a3906ac51425f7221c1467e226475c2`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_ROUTING_COMPOSITION.md`.
+- Scope: bounded `SoftwareFactoryRun → Task → ProviderRoutingCoordinator → TaskRouter → ProviderRoutingOutcome` composition.
+
+Validated behavior:
+- Preserves Mission / Project / Task / request identity across the routing boundary.
+- Rejects terminal runs and tasks outside the canonical TaskGraph.
+- Records successful ROUTING evidence in `SoftwareFactoryRun`.
+- Records no-eligible-provider as explicit terminal BLOCKED routing evidence.
+- Preserves TaskRouter / existing provider orchestration as the routing authority.
+- Does not execute providers, schedule work, retry/fail over, mutate TaskGraph/ProjectPlan, mutate Workspace, persist state or inspect credentials.
+
+Local backend validation performed by the developer on 2026-09-20:
+- `python -m unittest tests.test_software_factory_contract tests.test_software_factory_routing tests.test_provider_routing_integration tests.test_provider_runtime tests.test_provider_session_orchestration` — **37/37 tests passed**.
+- `python -m unittest discover -s tests -p 'test_*.py'` — **765 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- The full unittest run emitted a non-fatal Python `ResourceWarning` for implicit `TemporaryDirectory` cleanup; the process completed successfully.
+
+The focused routing test fixture was corrected to use the repository's actual `ProviderRegistry.add()` API rather than the nonexistent `register()` API. No production implementation change was required for that fix.
+
+Status: **PASS — Phase 18 Batch 2 is locally validated and ready for merge.**
+
 ## Phase 17 — Closure / Acceptance — 2026-09-20
 
 Closure record: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
