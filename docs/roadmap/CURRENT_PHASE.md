@@ -1,13 +1,23 @@
-## Phase 17 — Batch 6: Cross-Platform Adapter Hardening — Completed
+# Phase 17 — General Computer & IDE Agent — Completed
 
-- PR #121 — `Phase 17 Batch 6: cross-platform adapter hardening`.
-- Merge commit: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
-- Validated head: `2cc468d381dc17b6d962e9cf577ccfd2720ff426`.
-- Focused validation: **38/38 PASS**.
-- Full backend: **745 PASS, 2 skipped**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-- Validation record: `docs/history/PHASE17_BATCH6_ADAPTER_HARDENING_VALIDATION_2026-09-20.md`.
+- Closure record: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
+- All planned Phase 17 implementation batches are reconciled on `main`.
+- No Batch 8 exists in the current Phase 17 decomposition.
+- Final planned implementation merges: PR #120 (Batch 7) and PR #121 (Batch 6).
+- Current main at closure preparation: `5c3b244cab48bfae2674e0dd9f9844083f08d7bd`.
+- Phase 17 acceptance distinguishes local contract/regression evidence from real macOS OS-level evidence.
+- Unsupported capabilities remain fail-closed: FIND_WINDOW, DOUBLE_CLICK, HOTKEY, SCROLL, DRAG, WAIT_FOR.
+
+# Current Phase
+
+## Phase 18 — Ready to Start
+
+**Status:** Phase 17 is closed. Phase 18 is the next implementation phase.
+
+Phase 18 must begin with fresh repository/context inspection and contract-first scope selection from the canonical roadmap and current code/evidence. Do not assume any unsupported Phase 17 Computer Use capability is implemented.
+
+Canonical Phase 17 closure: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
+Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
 
 # Current Phase
 
