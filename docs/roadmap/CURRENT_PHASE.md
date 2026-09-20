@@ -1,3 +1,22 @@
+## Phase 18 — Batch 10: Artifact → Completion Composition — Locally Validated — 2026-09-20
+
+Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.
+
+- Validated implementation head: `24b81cb2cb793a261b5f4ff83f02162a413198e3`.
+- Focused completion tests: **8/8 PASS**.
+- Artifact + completion regression: **13/13 PASS**.
+- Full backend: **840 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_COMPLETION_COMPOSITION.md`.
+- Validation record: `docs/history/PHASE18_BATCH10_COMPLETION_COMPOSITION_VALIDATION_2026-09-20.md`.
+
+Canonical composition:
+`SoftwareFactoryArtifactResult → completion admission checks → successful COMPLETION stage → terminal SoftwareFactoryRun`.
+
+The batch does not add a new completion authority, scheduler, executor, recovery loop, persistence layer, filesystem mutation or artifact-discovery path.
+
+**Status:** locally validated; PR #133 is open and draft. Merge only after the documented validation evidence is reviewed and the merge decision is made explicitly.
 ## Phase 18 — Batch 8B: Diagnosis → Recovery Composition — Locally Validated — 2026-09-20
 
 Phase 18 Batch 8B is implemented and locally validated on `phase18-batch8b-diagnosis-recovery-composition`.
