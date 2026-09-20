@@ -1,3 +1,17 @@
+## Phase 18 — Batch 11 Current Validated State — 2026-09-20
+
+Phase 18 Batch 11 — Factory Bootstrap Composition is merged to `main` in PR #135.
+
+- Merge commit: `752bcfa1b36fb5c1448095e6a3011d106d0457cb`.
+- Production boundary: `SoftwareFactoryBootstrapBoundary`.
+- Canonical composition: `Mission + Project + ProjectPlan/TaskGraph → MISSION + PROJECT + TASK_GRAPH evidence → SoftwareFactoryRun`.
+- Local validation: **845 PASS, 2 skipped**; focused bootstrap **5/5 PASS**; bootstrap + contract **15/15 PASS**; compileall **PASS**; git diff check **PASS**.
+- The local run emitted one non-fatal Python 3.14 `ResourceWarning` during `TemporaryDirectory` cleanup.
+
+Batch 11 closes the initial Mission/Project/TaskGraph admission gap without creating a planner, scheduler, executor, persistence layer or Workspace mutation authority.
+
+Post-merge reconciliation is required before selecting Batch 12. Batch 12 must be selected from fresh repository/code/contract inspection; do not assume that the next step is a scheduler or autonomous loop.
+
 ## Phase 18 — Batch 10 Current Validated State — 2026-09-20
 
 Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.
