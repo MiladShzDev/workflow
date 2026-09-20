@@ -1,6 +1,7 @@
 import unittest
 
 from agent.domain.models import Mission, Project, Task
+from agent.domain.planner import ProjectPlan
 from agent.domain.project_lifecycle import (
     ProjectLifecycleIdentity,
     ProjectLifecycleOperation,
@@ -42,11 +43,17 @@ def lifecycle_fixture(*, success: bool = True):
         "Implement the feature",
         mission.acceptance_criteria,
     )
+    plan = ProjectPlan.from_tasks(
+        plan_id="plan-1",
+        mission=mission,
+        project=project,
+        tasks=(task,),
+    )
     run = SoftwareFactoryRun(
         "run-1",
         mission,
         project,
-        None,
+        plan,
         (
             SoftwareFactoryStageResult(
                 SoftwareFactoryStage.MISSION,
