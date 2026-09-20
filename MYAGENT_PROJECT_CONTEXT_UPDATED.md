@@ -1,3 +1,19 @@
+## Phase 18 — Batch 8A Current Validated State — 2026-09-20
+
+Phase 18 Batch 8A is implemented and locally validated on `phase18-batch8a-recoverable-verification-contract`.
+
+- Validated head: `0132e1dbccf0e1939a2c127360041e8b9974b252`.
+- Focused contract/verification validation: **20/20 PASS**.
+- Recovery-adjacent regression: **81/81 PASS**.
+- Full backend: **807 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_RECOVERABLE_VERIFICATION_CONTRACT.md`.
+
+Canonical change: `VERIFICATION_FAILED` (actionable acceptance criterion failure) → recoverable evidence → `RECOVERY` admission. `VERIFICATION_BLOCKED` → terminal `BLOCKED`. Other failed stages remain terminal.
+
+No new retry loop, scheduler, provider-selection authority, duplicate executor, persistence, Workspace mutation or TaskGraph/ProjectPlan mutation was introduced.
+
 ## Phase 18 — Batch 7 Current Validated State — 2026-09-20
 
 Phase 18 Batch 7 is implemented and locally validated on `phase18-batch7-diagnosis-composition`.
