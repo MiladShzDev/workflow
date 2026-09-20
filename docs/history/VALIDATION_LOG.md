@@ -1,3 +1,26 @@
+## Phase 18 — Batch 14: Integrated Acceptance Evidence — Final Local Validation — 2026-09-20
+
+- PR #141 — feat(phase18): implement bounded acceptance evidence adapter.
+- Merge commit: 6b90d177675ce955ed3f290e4cf802e0ce493169.
+- Contract: docs/backend/SOFTWARE_FACTORY_ACCEPTANCE_EVIDENCE_CONTRACT.md.
+- Validation record: docs/history/PHASE18_BATCH14_ACCEPTANCE_EVIDENCE_VALIDATION_2026-09-20.md.
+- Focused acceptance-evidence + E2E + contract tests: 11/11 PASS.
+- Focused acceptance/verification regression: 32/32 PASS.
+- Full backend: 859 PASS, 2 skipped.
+- python -m compileall -q agent api core main.py — PASS.
+- git diff --check — PASS.
+- Non-fatal Python 3.14 ResourceWarning observed during full-suite TemporaryDirectory cleanup.
+
+Validated behavior:
+- acceptance evidence is derived only from explicitly bound project-lifecycle operation facts or explicit external evidence;
+- deterministic Task acceptance-criterion ordering is preserved;
+- unknown, duplicate and overlapping evidence criteria are rejected;
+- existing VerificationEngine remains the sole verification authority;
+- the integrated one-task E2E path now passes the admitted evidence through the canonical verification boundary;
+- recoverable verification still terminates the bounded composition at RECOVERY without automatic restart;
+- successful verification continues to the existing artifact and completion boundaries.
+
+Status: PASS — Batch 14 locally validated and merged to main.
 ## Phase 18 — Batch 10: Artifact → Completion Composition — Final Local Validation — 2026-09-20
 
 - Branch: `phase18-batch10-completion-contract`.
