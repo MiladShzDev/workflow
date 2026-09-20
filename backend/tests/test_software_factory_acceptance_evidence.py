@@ -8,7 +8,7 @@ from agent.domain.project_lifecycle import (
     ProjectLifecycleStage,
     ProjectLifecycleState,
 )
-from agent.domain.project_lifecycle import ProjectOperationResult
+from agent.project.project_lifecycle_composer import ProjectOperationResult
 from agent.domain.software_factory import (
     SoftwareFactoryRun,
     SoftwareFactoryStage,
