@@ -1,3 +1,21 @@
+## Phase 18 — Batch 6: Project Lifecycle → Verification Composition — Current Branch Validation — 2026-09-20
+
+Phase 18 Batch 6 is implemented and locally validated on `phase18-batch6-verification-composition`; it is not yet merged to `main`.
+
+- Validated implementation head: `3eaa5f6ac19f42edde2acb3d3f48425f62c3b2ae`.
+- Focused Batch 6: **9/9 PASS**.
+- Phase 18 composition regression: **36/36 PASS**.
+- Full backend: **786 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_VERIFICATION_COMPOSITION.md`.
+- Validation record: `docs/history/PHASE18_BATCH6_VERIFICATION_COMPOSITION_VALIDATION_2026-09-20.md`.
+
+The bounded composition is:
+`SoftwareFactoryProjectLifecycleResult → VerificationInput → VerificationEngine → VerificationResult → VERIFICATION evidence`.
+
+The existing `VerificationEngine` remains the sole verification authority. Batch 6 does not execute RecoveryManager, retry/failover, ArtifactManager or Completion.
+
 ## Phase 18 — Batch 5: Project Lifecycle Composition — Current Branch Validation — 2026-09-20
 
 Phase 18 Batch 5 is implemented and locally validated on `phase18-batch5-project-lifecycle-composition`; it is not yet merged to `main`.
