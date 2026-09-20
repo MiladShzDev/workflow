@@ -58,7 +58,7 @@ class SoftwareFactoryRoutingBoundaryTests(unittest.TestCase):
                 id="provider-1", display_name="Provider One",
                 provider_type=ProviderType.WEB, enabled=True,
             )
-            registry.register(provider)
+            registry.add(provider)
             profiles[provider.id] = CapabilityProfile(
                 provider_id=provider.id, capabilities=("coding",),
                 specialization_confidence={"coding": 1.0},
