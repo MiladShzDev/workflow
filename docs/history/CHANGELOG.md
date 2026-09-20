@@ -1,3 +1,11 @@
+## 2026-09-20 — Phase 17 Closure
+
+- Closed Phase 17 General Computer & IDE Agent after reconciling Batches 1–7.
+- Added `docs/history/PHASE17_CLOSURE_2026-09-20.md` with the final capability acceptance matrix and evidence boundaries.
+- Confirmed the canonical Computer Use execution path and ProcessManager authority remain intact.
+- Recorded that unsupported capabilities remain fail-closed.
+- Prepared the roadmap/context for Phase 18.
+
 ## 2026-09-20 — Phase 17 Batch 6 merged
 
 - PR #121 — cross-platform Computer Use adapter hardening.
