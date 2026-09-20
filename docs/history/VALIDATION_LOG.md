@@ -22,6 +22,30 @@ Local backend validation performed by the developer on 2026-09-20:
 
 Status: **PASS — Phase 18 Batch 3 is locally validated and ready for PR.**
 
+## Phase 18 — Batch 3: Provider Execution Composition — Final Local Validation — 2026-09-20
+
+Implementation:
+- Branch: `phase18-batch3-provider-execution-composition`.
+- Validated head before documentation sync: `be63ba0c4ec1798cd83681463e9cffe10056b7f1`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_PROVIDER_EXECUTION_COMPOSITION.md`.
+- Scope: bounded `SoftwareFactoryRun → Task → SoftwareFactoryRoutingBoundary → ProviderRuntimeCoordinator → ProviderExecutionBridge` composition.
+
+Validated behavior:
+- Preserves Mission / Project / Task / request identity across routing and execution composition.
+- Consumes the real Batch 2 routing result and rejects blocked routing from advancing.
+- Delegates provider execution and existing bounded failover to `ProviderRuntimeCoordinator`.
+- Records `COMPLETED`, `FAILED`, `BLOCKED` and `CANCELLED` execution as explicit factory-stage outcomes.
+- Does not introduce provider selection, a second retry/failover authority, scheduling, Action execution, TaskGraph/ProjectPlan mutation, Workspace mutation, persistence or credential inspection.
+
+Local backend validation performed by the developer on 2026-09-20:
+- Focused composition/routing/runtime/session set — **41/41 tests passed**.
+- Full backend — **769 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- The full unittest run emitted a non-fatal Python `ResourceWarning` for implicit `TemporaryDirectory` cleanup; the process completed successfully.
+
+Status: **PASS — Phase 18 Batch 3 is locally validated and ready for PR.**
+
 ## Phase 18 — Batch 2: Routing Composition — Final Local Validation — 2026-09-20
 
 Implementation:
