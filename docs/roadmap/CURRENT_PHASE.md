@@ -1,3 +1,22 @@
+## Phase 18 — Batch 15: TaskGraph → Mission Completion Admission — Implementation
+
+Batch 15 adds the smallest bounded admission boundary between the validated finite TaskGraph E2E composition and mission-level completion eligibility.
+
+Implemented:
+- `SoftwareFactoryMissionCompletionAdmissionBoundary`
+- immutable `SoftwareFactoryMissionCompletionAdmissionResult`
+- strict Mission / Project / ProjectPlan / TaskGraph identity validation
+- fail-closed admission unless every TaskGraph task has its own successful terminal `COMPLETION` stage
+- explicit rejection of stopped, partial, substituted-identity and non-completed task evidence
+- no Mission/Project/TaskGraph mutation
+- no scheduler, parallel execution, retry, recovery restart, persistence or second completion authority
+
+Focused validation is defined in:
+- `backend/tests/test_software_factory_mission_completion.py`
+- `docs/backend/SOFTWARE_FACTORY_MISSION_COMPLETION_ADMISSION_CONTRACT.md`
+
+Status: implementation complete on `phase18-batch15-mission-completion-admission`; local test execution is required before merge.
+
 ## Phase 18 — Batch 14: Integrated Acceptance Evidence — Merged — 2026-09-20
 
 PR #141 is merged into main at 6b90d177675ce955ed3f290e4cf802e0ce493169.
