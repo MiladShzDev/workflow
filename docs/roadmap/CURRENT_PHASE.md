@@ -17,6 +17,7 @@
 Phase 18 must begin with fresh repository/context inspection and contract-first scope selection from the canonical roadmap and current code/evidence. Do not assume any unsupported Phase 17 Computer Use capability is implemented.
 
 Canonical Phase 17 closure: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
+Canonical Phase 18 handoff: `docs/roadmap/PHASE18_IMPLEMENTATION_HANDOFF.md`.
 Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-18.md`.
 
 # Current Phase
