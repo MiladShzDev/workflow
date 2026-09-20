@@ -1,3 +1,17 @@
+## 2026-09-20 — Phase 18 Batch 5: Project Lifecycle Composition
+
+Implemented the bounded `SoftwareFactoryProjectLifecycleBoundary` that composes successful canonical Action execution into one existing Phase 16 project lifecycle operation.
+
+- Added immutable `SoftwareFactoryProjectLifecycleResult`.
+- Preserved `ProjectLifecycleComposer` / `ProjectLifecycleExecutor` / `ActionExecutor` / `ProcessManager` as existing authorities.
+- Added identity, terminality and READY-state preconditions.
+- Added terminal failure mapping to `PROJECT_LIFECYCLE` evidence.
+- Added focused regression coverage for success, failure, non-READY rejection and failed-Action rejection.
+- Added the Batch 5 backend composition contract and validation record.
+- Local validation: **4/4 focused, 27/27 Phase 18 composition regression, 777/777 full backend; 2 skipped; compileall PASS; git diff --check PASS**.
+
+No scheduler, duplicate execution authority, provider retry/failover authority, verification/recovery loop, persistence, TaskGraph/ProjectPlan mutation or direct Workspace mutation was introduced.
+
 ## 2026-09-20 — Phase 18 Batch 4: Provider Response → Canonical Action Execution Composition
 
 - Added bounded `SoftwareFactoryActionExecutionBoundary` over the existing `ActionExtractor` and canonical `ActionExecutor` authorities.
