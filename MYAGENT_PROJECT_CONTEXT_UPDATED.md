@@ -217,6 +217,19 @@ docs/
 
 در صورت اختلاف، Code و Validation Evidence بر documentation قدیمی اولویت دارند؛ هر تغییر معماری/قرارداد/وضعیت باید سپس در documentation canonical sync شود.
 
+## Phase 17 — Current Implementation State
+
+Phase 17 implementation is reconciled on `main` through Batch 6 adapter hardening; PR #120 execution orchestration is also merged.
+
+Current main: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+
+- PR #119 Batch 5 merged: `6be61d612c2cca86c7a0a0ab80eb20087f53a47c`.
+- PR #120 execution orchestration merged: `b047345813d8d7407dab280085d0f097f42bcb31`.
+- PR #121 Batch 6 merged: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+- Batch 6 validation: **38/38 PASS**, full backend **745 PASS, 2 skipped**, compileall PASS, git diff-check PASS.
+
+**Next scope:** Phase 17 Closure / Real Acceptance Evidence. No Batch 8 is defined by the current Phase 17 decomposition.
+
 ## Phase 16 — Current Implementation State
 
 Phase 14 and Phase 15 are complete and locally validated. Phase 16 is now the current implementation phase.
