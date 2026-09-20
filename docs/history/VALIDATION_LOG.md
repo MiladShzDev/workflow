@@ -1,3 +1,31 @@
+## Phase 18 — Batch 5: Project Lifecycle Composition — Final Local Validation — 2026-09-20
+
+Implementation:
+- Branch: `phase18-batch5-project-lifecycle-composition`.
+- Validated implementation head: `79c0e46a7f601a8f9b556ab856297f1fc533cff9`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_PROJECT_LIFECYCLE_COMPOSITION.md`.
+- Validation record: `docs/history/PHASE18_BATCH5_PROJECT_LIFECYCLE_COMPOSITION_VALIDATION_2026-09-20.md`.
+- Scope: bounded Action Execution → existing Project Lifecycle composition.
+
+Validated behavior:
+- Successful Action execution advances into one existing project lifecycle operation.
+- The boundary requires non-terminal successful `ACTION_EXECUTION` evidence and validates project/workspace identity.
+- Non-`READY` lifecycle state and failed Action execution fail closed.
+- Successful lifecycle operations append `PROJECT_LIFECYCLE`; failed operations become terminal `FAILED` evidence.
+- Existing `ProjectLifecycleComposer`, `ProjectLifecycleExecutor`, `ActionExecutor` and `ProcessManager` remain the execution authorities.
+- No scheduler, second execution authority, provider retry/failover, verification/recovery loop, persistence, TaskGraph/ProjectPlan mutation or direct Workspace mutation was introduced.
+
+Local backend validation performed by the developer on 2026-09-20:
+- Focused Batch 5 — **4/4 tests passed**.
+- Phase 18 composition regression — **27/27 tests passed**.
+- Full backend — **777 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed for implicit `TemporaryDirectory` cleanup; the test process completed successfully.
+- Generated JSON fixture/request changes under `backend/data/projects/` and `backend/data/requests/` are test-run artifacts and are not part of the batch.
+
+Status: **PASS — Phase 18 Batch 5 is locally validated and ready for PR.**
+
 ## Phase 18 — Batch 4: Provider Response → Canonical Action Execution Composition — Final Local Validation — 2026-09-20
 
 Implementation:
