@@ -89,6 +89,44 @@ class SoftwareFactoryContractTests(unittest.TestCase):
         self.assertTrue(run.is_terminal())
         self.assertIs(run.terminal_status, SoftwareFactoryTerminalStatus.FAILED)
 
+    def test_recoverable_verification_failure_allows_recovery(self):
+        run = make_run().append_stage(
+            SoftwareFactoryStageResult(
+                SoftwareFactoryStage.VERIFICATION,
+                "mission-1",
+                "project-1",
+                "task-1",
+                False,
+                None,
+                "acceptance_criterion_failed",
+                True,
+            )
+        )
+        self.assertFalse(run.is_terminal())
+        recovery = run.append_stage(
+            SoftwareFactoryStageResult(
+                SoftwareFactoryStage.RECOVERY,
+                "mission-1",
+                "project-1",
+                "task-1",
+                True,
+            )
+        )
+        self.assertFalse(recovery.is_terminal())
+
+    def test_non_verification_recoverable_failure_is_rejected(self):
+        with self.assertRaises(ValueError):
+            SoftwareFactoryStageResult(
+                SoftwareFactoryStage.ROUTING,
+                "mission-1",
+                "project-1",
+                "task-1",
+                False,
+                None,
+                "routing_failed",
+                True,
+            )
+
     def test_terminal_stage_rejects_following_stage(self):
         run = make_run().append_stage(
             SoftwareFactoryStageResult(
