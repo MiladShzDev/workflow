@@ -114,12 +114,15 @@ class SoftwareFactoryVerificationBoundary:
         if verification.status is VerificationStatus.VERIFIED:
             success = True
             terminal_status = None
+            recoverable = False
         elif verification.status is VerificationStatus.FAILED:
             success = False
-            terminal_status = SoftwareFactoryTerminalStatus.FAILED
+            terminal_status = None
+            recoverable = True
         else:
             success = False
             terminal_status = SoftwareFactoryTerminalStatus.BLOCKED
+            recoverable = False
 
         stage = SoftwareFactoryStageResult(
             stage=SoftwareFactoryStage.VERIFICATION,
@@ -129,6 +132,7 @@ class SoftwareFactoryVerificationBoundary:
             success=success,
             terminal_status=terminal_status,
             reason=verification.terminal_reason,
+            recoverable=recoverable,
         )
         return SoftwareFactoryVerificationResult(
             run=run.append_stage(stage),
