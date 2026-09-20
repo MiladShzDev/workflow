@@ -210,6 +210,17 @@ class SoftwareFactoryE2ECompositionBoundary:
             or bootstrap.run.project_plan != project_plan
         ):
             raise ValueError("bootstrap identity must match run inputs")
+        if bootstrap.run.run_id != run_id:
+            bootstrap = SoftwareFactoryBootstrapResult(
+                run=SoftwareFactoryRun(
+                    run_id=run_id,
+                    mission=bootstrap.run.mission,
+                    project=bootstrap.run.project,
+                    project_plan=bootstrap.run.project_plan,
+                    stages=bootstrap.run.stages,
+                    artifacts=bootstrap.run.artifacts,
+                )
+            )
         graph_task = bootstrap.run.task_graph.get_task(task.id)
         if graph_task != task:
             raise ValueError("task must belong to the bootstrapped TaskGraph")
