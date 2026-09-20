@@ -1,3 +1,31 @@
+## Phase 17 — Batch 7: Bounded Computer Use Execution Orchestration — Locally Validated
+
+PR #120 (`phase17-batch7-execution-orchestration`) is locally validated and awaiting PR closure/merge.
+
+Evidence:
+- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`
+- Focused validation: **37/37 PASS**
+- Full backend: **744 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`
+
+Boundary:
+`WorkflowRequest → bounded sequential orchestration → ActionProtocol/ActionValidator/ActionExecutor → ComputerUseEngine → trusted platform adapter`
+
+`RUN_PROCESS` remains behind the existing `TerminalProcessBoundary → ProcessManager` authority.
+
+The complete workflow is validated/transformed before any action executes; execution is sequential and bounded by total/remaining timeout budgets; unsuccessful, cancelled and timed-out workflows terminate; unsupported capabilities fail closed. No second execution authority, scheduler, retry/recovery loop, provider-selection authority, Workspace authority or direct platform/process authority was introduced.
+
+## Current Phase
+
+**Phase 17 — General Computer & IDE Agent**
+
+Phase 16 is complete and locally validated. Phase 17 Batches 1–7 are now locally validated; Batches 1–4 are merged to main and Batches 5–7 remain pending PR closure/merge.
+
+Canonical handoff: `docs/roadmap/PHASE17_IMPLEMENTATION_HANDOFF.md`.
+Canonical current-phase record: `docs/roadmap/CURRENT_PHASE.md`.
+
 ## Phase 17 — Batch 5: IDE-Agnostic Workflow Composition — Locally Validated
 
 PR #119 (`phase17-batch5-ide-workflow-composition`) has passed the authoritative local validation.
