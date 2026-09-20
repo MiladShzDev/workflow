@@ -43,7 +43,6 @@ class SoftwareFactoryArtifactBoundaryTests(unittest.TestCase):
             SoftwareFactoryStageResult(SoftwareFactoryStage.PROVIDER_EXECUTION, mission.id, project.id, task.id, True),
             SoftwareFactoryStageResult(SoftwareFactoryStage.ACTION_EXECUTION, mission.id, project.id, task.id, True),
             SoftwareFactoryStageResult(SoftwareFactoryStage.PROJECT_LIFECYCLE, mission.id, project.id, task.id, True),
-            SoftwareFactoryStageResult(SoftwareFactoryStage.VERIFICATION, mission.id, project.id, task.id, True),
         )
         run = SoftwareFactoryRun("run-1", mission, project, plan, stages)
 
@@ -74,8 +73,18 @@ class SoftwareFactoryArtifactBoundaryTests(unittest.TestCase):
             evidence=(VerificationEvidence("tests pass", True, "test-run"),),
             terminal_reason="all_acceptance_criteria_satisfied",
         )
+        verification_stage = SoftwareFactoryStageResult(
+            stage=SoftwareFactoryStage.VERIFICATION,
+            mission_id=task.mission_id,
+            project_id=task.project_id,
+            task_id=task.id,
+            success=status is VerificationStatus.VERIFIED,
+            reason=verification.terminal_reason,
+            recoverable=status is VerificationStatus.FAILED,
+        )
+        verification_run = run.append_stage(verification_stage)
         composed = SoftwareFactoryVerificationResult(
-            run=run,
+            run=verification_run,
             task=task,
             lifecycle=lifecycle,
             verification=verification,
