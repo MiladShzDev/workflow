@@ -145,11 +145,18 @@ class SoftwareFactoryProjectLifecycleBoundaryTests(unittest.IsolatedAsyncioTestC
 
     async def test_failed_action_execution_cannot_advance(self):
         project, task, action_execution = await self._fixture()
-        failed_run = action_execution.run.append_stage(
-            SoftwareFactoryStageResult(
-                SoftwareFactoryStage.ACTION_EXECUTION, project.id, project.id, task.id,
-                False, SoftwareFactoryTerminalStatus.FAILED, "action_failed",
-            )
+        failed_run = SoftwareFactoryRun(
+            run_id=action_execution.run.run_id,
+            mission=action_execution.run.mission,
+            project=action_execution.run.project,
+            project_plan=action_execution.run.project_plan,
+            stages=action_execution.run.stages[:-1] + (
+                SoftwareFactoryStageResult(
+                    SoftwareFactoryStage.ACTION_EXECUTION, project.id, project.id, task.id,
+                    False, SoftwareFactoryTerminalStatus.FAILED, "action_failed",
+                ),
+            ),
+            artifacts=action_execution.run.artifacts,
         )
         failed = type(action_execution)(
             run=failed_run, task=task,
