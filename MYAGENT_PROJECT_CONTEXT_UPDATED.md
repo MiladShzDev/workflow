@@ -1,3 +1,34 @@
+# MYAGENT — Current Project State — Phase 18 Batch 3
+
+## Current Phase
+
+**Phase 18 — Autonomous Software Factory E2E**
+
+Phase 18 Batch 3 is implemented and locally validated.
+
+### Phase 18 Batch 3 — Provider Execution Composition
+
+- Branch: `phase18-batch3-provider-execution-composition`.
+- Validated implementation head: `be63ba0c4ec1798cd83681463e9cffe10056b7f1`.
+- Focused validation: **41/41 PASS**.
+- Full backend: **769 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_PROVIDER_EXECUTION_COMPOSITION.md`.
+- Validation record: `docs/history/PHASE18_BATCH3_PROVIDER_EXECUTION_COMPOSITION_VALIDATION_2026-09-20.md`.
+
+Canonical composition:
+`SoftwareFactoryRun → Task → SoftwareFactoryRoutingBoundary → ProviderRuntimeCoordinator → ProviderExecutionBridge`
+
+Provider selection remains owned by the existing routing authority. Provider execution and bounded failover remain owned by the existing runtime/bridge authority. Batch 3 introduces no second scheduler, provider-selection authority, retry/failover authority, Action execution authority, Workspace authority or persistence layer.
+
+**Next scope:** select Phase 18 Batch 4 only after fresh repository/code/contract inspection.
+
+Canonical detailed context: `docs/00_PROJECT_CONTEXT.md`.
+Canonical current-phase record: `docs/roadmap/CURRENT_PHASE.md`.
+
+---
+
 ## Phase 18 — Batch 2: Routing Composition — Completed
 
 PR #123 is locally validated and ready for merge.
