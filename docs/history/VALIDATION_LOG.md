@@ -1,3 +1,17 @@
+## Phase 17 — Closure / Acceptance — 2026-09-20
+
+Closure record: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
+
+Status: **PASS**.
+
+- Phase 17 Batches 1–7 are reconciled on `main`.
+- No Batch 8 is defined.
+- Batch-local validation is recorded for all implementation batches.
+- Existing real macOS Computer Use smoke evidence is acknowledged separately from mocked/contract validation.
+- Unsupported actions remain fail-closed: FIND_WINDOW, DOUBLE_CLICK, HOTKEY, SCROLL, DRAG, WAIT_FOR.
+- Current main at closure preparation: `5c3b244cab48bfae2674e0dd9f9844083f08d7bd`.
+- Phase 18 is the next implementation phase.
+
 ## 2026-09-20 — Phase 17 Batch 6 Adapter Hardening Closure
 
 - PR #121 merged as `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
