@@ -51,7 +51,10 @@ class SoftwareFactoryProjectLifecycleBoundaryTests(unittest.IsolatedAsyncioTestC
     async def _fixture(self):
         mission = Mission("mission-1", "project-1", "Build", "Build a project", ("tests pass",))
         project = Project("project-1", "Demo", "workspace-1")
-        task = Task(\n            "task-1", mission.id, project.id, "Implement", "Implement the feature",\n            ("tests pass",), status=TaskStatus.READY\n        )
+        task = Task(
+            "task-1", mission.id, project.id, "Implement", "Implement the feature",
+            ("tests pass",), status=TaskStatus.READY
+        )
         plan = ProjectPlan.from_tasks(plan_id="plan-1", mission=mission, project=project, tasks=(task,))
         run = SoftwareFactoryRun(
             "run-1", mission, project, plan,
@@ -133,8 +136,7 @@ class SoftwareFactoryProjectLifecycleBoundaryTests(unittest.IsolatedAsyncioTestC
             self._boundary(success=True).execute_operation(
                 action_execution=action_execution, task=task,
                 lifecycle_state=ProjectLifecycleState(
-                    ProjectLifecycleIdentity(project.id, project.workspace_id),
-                    ProjectLifecycleStage.BUILDING,
+                    ProjectLifecycleIdentity(project.id, project.workspace_id), ProjectLifecycleStage.BUILDING,
                     operation=ProjectLifecycleOperation.BUILD,
                     operation_id=task.id,
                 ),
