@@ -240,12 +240,19 @@ class SoftwareFactoryVerificationBoundaryTests(unittest.IsolatedAsyncioTestCase)
             task.id, task.mission_id, task.project_id, task.title, task.description,
             ("tests pass", "lint passes"), status=task.status
         )
-        with self.assertRaises(ValueError):
-            SoftwareFactoryVerificationBoundary(VerificationEngine()).verify_task(
-                lifecycle=lifecycle,
-                task=blocked_task,
-                evidence=(VerificationEvidence("tests pass", True, "test-run"),),
-            )
+        mismatch_result = SoftwareFactoryVerificationBoundary(
+            VerificationEngine()
+        ).verify_task(
+            lifecycle=lifecycle,
+            task=blocked_task,
+            evidence=(VerificationEvidence("tests pass", True, "test-run"),),
+        )
+        self.assertEqual(mismatch_result.verification.status, VerificationStatus.BLOCKED)
+        self.assertFalse(mismatch_result.run.stages[-1].success)
+        self.assertEqual(
+            mismatch_result.run.terminal_status,
+            SoftwareFactoryTerminalStatus.BLOCKED,
+        )
 
         result = SoftwareFactoryVerificationBoundary(VerificationEngine()).verify_task(
             lifecycle=lifecycle,
