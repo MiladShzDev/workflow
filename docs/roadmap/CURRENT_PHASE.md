@@ -1,3 +1,23 @@
+## Phase 18 — Batch 11: Factory Bootstrap Composition — Merged / Locally Validated — 2026-09-20
+
+PR #135 is merged to `main`.
+
+- Merge commit: `752bcfa1b36fb5c1448095e6a3011d106d0457cb`.
+- Production boundary: `backend/agent/domain/software_factory_bootstrap.py`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_BOOTSTRAP_COMPOSITION.md`.
+- Focused bootstrap tests: **5/5 PASS**.
+- Bootstrap + contract regression: **15/15 PASS**.
+- Full backend: **845 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+
+Canonical composition:
+`Mission + Project + ProjectPlan/TaskGraph → SoftwareFactoryBootstrapBoundary → MISSION + PROJECT + TASK_GRAPH evidence → SoftwareFactoryRun`.
+
+Batch 11 is bounded admission-only composition. It does not create planning/execution/scheduling/recovery/persistence authority or mutate the Workspace.
+
+**Next scope:** fresh architectural E2E gap inspection for Batch 12 after this reconciliation. Do not introduce a scheduler/executor merely because the canonical stage envelope exists.
+
 ## Phase 18 — Batch 10: Artifact → Completion Composition — Locally Validated — 2026-09-20
 
 Phase 18 Batch 10 is implemented and locally validated on `phase18-batch10-completion-contract`; PR #133 is open and remains draft pending merge decision.
