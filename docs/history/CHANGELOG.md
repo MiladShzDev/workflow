@@ -1,3 +1,12 @@
+## 2026-09-20 — Phase 18 Batch 7: Verification → Diagnosis Composition
+
+- Added `SoftwareFactoryDiagnosisBoundary` as a bounded composition boundary from `SoftwareFactoryVerificationResult` into the existing deterministic `DiagnosisEngine`.
+- Preserved the existing `DiagnosisEngine` as the sole diagnosis authority.
+- Propagated the lifecycle operation's `operation_id` as the diagnosis `request_id`.
+- Kept diagnosis as an evaluation result without introducing a new `DIAGNOSIS` stage.
+- Added focused composition tests and contract documentation.
+- Local validation: **17/17 focused**, **53/53 Phase 18 composition regression**, **803 PASS / 2 skipped full backend**, compileall PASS, git diff --check PASS.
+
 ## 2026-09-20 — Phase 18 Batch 6: Project Lifecycle → Verification Composition
 
 - Added bounded `SoftwareFactoryVerificationBoundary` and immutable verification composition result.

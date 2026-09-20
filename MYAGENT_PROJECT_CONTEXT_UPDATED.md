@@ -1,3 +1,21 @@
+## Phase 18 — Batch 7 Current Validated State — 2026-09-20
+
+Phase 18 Batch 7 is implemented and locally validated on `phase18-batch7-diagnosis-composition`.
+
+- Validated head: `5f43a8dcf043f024c2cd27219a43f67755764dcd`.
+- Focused diagnosis composition: **17/17 PASS**.
+- Phase 18 composition regression: **53/53 PASS**.
+- Full backend: **803 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_DIAGNOSIS_COMPOSITION.md`.
+- Validation record: `docs/history/PHASE18_BATCH7_DIAGNOSIS_COMPOSITION_VALIDATION_2026-09-20.md`.
+
+Canonical boundary:
+`SoftwareFactoryVerificationResult → DiagnosisInput → DiagnosisEngine → DiagnosisResult`.
+
+The existing `DiagnosisEngine` remains the sole diagnosis authority. Diagnosis is an evaluation result and does not add a new `SoftwareFactoryStage`; the canonical sequence continues from `VERIFICATION` toward `RECOVERY`.
+
 # MYAGENT — Phase 18 Batch 6 Current Branch State — 2026-09-20
 
 Phase 18 Batch 6 — Project Lifecycle → Verification Composition is implemented and locally validated.

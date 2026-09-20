@@ -1,3 +1,23 @@
+## Phase 18 — Batch 7: Verification → Diagnosis Composition — Locally Validated — 2026-09-20
+
+Phase 18 Batch 7 is implemented and locally validated on `phase18-batch7-diagnosis-composition`.
+
+- Validated implementation head: `5f43a8dcf043f024c2cd27219a43f67755764dcd`.
+- Focused Batch 7: **17/17 PASS**.
+- Phase 18 composition regression: **53/53 PASS**.
+- Full backend: **803 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_DIAGNOSIS_COMPOSITION.md`.
+- Validation record: `docs/history/PHASE18_BATCH7_DIAGNOSIS_COMPOSITION_VALIDATION_2026-09-20.md`.
+
+Canonical composition:
+`SoftwareFactoryVerificationResult → DiagnosisInput → DiagnosisEngine → DiagnosisResult`.
+
+Diagnosis remains owned exclusively by the existing `DiagnosisEngine`. No new DIAGNOSIS stage is introduced; the diagnosis result is consumed before the canonical RECOVERY stage.
+
+**Status:** locally validated; ready for PR creation. Next Phase 18 batch must be selected only after fresh repository/code/contract inspection following merge.
+
 ## Phase 18 — Batch 6: Project Lifecycle → Verification Composition — Locally Validated — 2026-09-20
 
 Phase 18 Batch 6 is implemented and locally validated on `phase18-batch6-verification-composition`; PR #127 is open and ready for merge.
