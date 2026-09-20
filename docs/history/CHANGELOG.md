@@ -1,3 +1,11 @@
+## 2026-09-20 — Phase 18 Batch 11: Factory Bootstrap Composition
+
+- Added bounded `SoftwareFactoryBootstrapBoundary` composition from existing `Mission`, `Project`, `ProjectPlan` and canonical `TaskGraph` identity into the initial `SoftwareFactoryRun` evidence stages.
+- Added immutable bootstrap result and focused contract coverage.
+- Preserved existing Mission/Project/Planner/TaskGraph authorities; no scheduler, executor, recovery loop, persistence or Workspace mutation authority was introduced.
+- PR #135 merged to `main` as `752bcfa1b36fb5c1448095e6a3011d106d0457cb`.
+- Local evidence: 5/5 focused bootstrap, 15/15 bootstrap+contract, 845 full backend, 2 skipped; compileall and git diff check passed.
+
 ## 2026-09-20 — Phase 18 Batch 10: Artifact → Completion Composition
 
 - Added bounded `SoftwareFactoryCompletionBoundary` and immutable `SoftwareFactoryCompletionResult`.
