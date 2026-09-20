@@ -65,7 +65,7 @@ class SoftwareFactoryDiagnosisBoundaryTests(unittest.IsolatedAsyncioTestCase):
             result.diagnosis.category,
             DiagnosisCategory.VERIFICATION_FAILED,
         )
-        self.assertEqual(result.diagnosis.reason, "failed")
+        self.assertEqual(result.diagnosis.reason, "acceptance_criterion_failed")
 
     async def test_blocked_verification_diagnoses_verification_blocked(self):
         task, verification = await self._verify(())
