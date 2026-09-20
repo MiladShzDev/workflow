@@ -65,7 +65,7 @@ class SoftwareFactoryProjectLifecycleBoundaryTests(unittest.IsolatedAsyncioTestC
             ),
         )
         registry = ProviderRegistry()
-        registry.add(ProviderDefinition("provider-1", "Provider One", ProviderType.API, True))
+        registry.add(ProviderDefinition("provider-1", "Provider One", ProviderType.API, enabled=True))
         profiles = {"provider-1": CapabilityProfile(
             provider_id="provider-1", capabilities=("coding",),
             specialization_confidence={"coding": 1.0}, modalities=("text",),
