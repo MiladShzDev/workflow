@@ -1,3 +1,21 @@
+## Phase 18 — Batch 10: Artifact → Completion Composition — Final Local Validation — 2026-09-20
+
+- Branch: `phase18-batch10-completion-contract`.
+- Validated implementation head: `24b81cb2cb793a261b5f4ff83f02162a413198e3`.
+- PR #133 — `feat(phase18): add bounded completion composition`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_COMPLETION_COMPOSITION.md`.
+- Validation record: `docs/history/PHASE18_BATCH10_COMPLETION_COMPOSITION_VALIDATION_2026-09-20.md`.
+- Focused completion tests: **8/8 PASS**.
+- Artifact + completion regression: **13/13 PASS**.
+- Full backend: **840 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed for implicit `TemporaryDirectory` cleanup.
+- Successful artifact evidence is admitted to the existing `COMPLETION` stage; existing `SoftwareFactoryRun.terminal_status` derives terminal `COMPLETED` from that stage.
+- No new scheduler, executor, recovery, verification, persistence, filesystem or artifact-discovery authority was introduced.
+
+Status: **PASS — Batch 10 locally validated; PR #133 remains open pending merge decision.**
+
 ## Phase 18 — Batch 8B: Diagnosis → Recovery Composition — Final Local Validation — 2026-09-20
 
 - Branch: `phase18-batch8b-diagnosis-recovery-composition`.
