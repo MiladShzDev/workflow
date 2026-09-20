@@ -103,6 +103,7 @@ def lifecycle_fixture(*, success: bool = True):
                 project.id,
                 task.id,
                 success,
+                None if success else __import__("agent.domain.software_factory", fromlist=["SoftwareFactoryTerminalStatus"]).SoftwareFactoryTerminalStatus.FAILED,
             ),
         ),
     )
