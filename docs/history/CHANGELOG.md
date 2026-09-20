@@ -1,3 +1,10 @@
+## 2026-09-20 — Phase 17 Batch 6 merged
+
+- PR #121 — cross-platform Computer Use adapter hardening.
+- Added bounded macOS adapter input validation and deterministic capability/fail-closed regression coverage.
+- Merge commit: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+- Local validation: 38/38 focused, 745 backend tests passed with 2 skipped, compileall PASS, git diff --check PASS.
+
 ## 2026-09-20 — Phase 17 Batch 7: Bounded Computer Use Execution Orchestration
 
 - Phase 17 Batch 7 — **Bounded Computer Use Execution Orchestration** — implemented on `phase17-batch7-execution-orchestration`.
