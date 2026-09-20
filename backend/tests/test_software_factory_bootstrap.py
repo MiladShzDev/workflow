@@ -23,7 +23,7 @@ class SoftwareFactoryBootstrapBoundaryTests(unittest.TestCase):
     def test_preserves_identity_chain(self):
         mission, project, plan = make_inputs()
         run = SoftwareFactoryBootstrapBoundary().bootstrap(run_id="run-1", mission=mission, project=project, project_plan=plan).run
-        self.assertEqual(run.mission.id, mission.id); self.assertEqual(run.project.id, project.id); self.assertEqual(run.project_plan.id, plan.id)
+        self.assertEqual(run.mission.id, mission.id); self.assertEqual(run.project.id, project.id); self.assertEqual(run.project_plan.plan_id, plan.plan_id)
         self.assertEqual(run.task_graph.mission_id, mission.id); self.assertEqual(run.task_graph.project_id, project.id)
 
     def test_rejects_mission_project_mismatch(self):
@@ -32,13 +32,37 @@ class SoftwareFactoryBootstrapBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SoftwareFactoryBootstrapBoundary().bootstrap(run_id="run-1", mission=mission, project=other, project_plan=plan)
 
-    def test_rejects_plan_project_mismatch(self):
+    def test_rejects_plan_identity_mismatch(self):
         mission, project, _ = make_inputs()
+        other_mission = Mission(
+            id="mission-2",
+            project_id="project-2",
+            title="Other",
+            objective="Other",
+            acceptance_criteria=("done",),
+        )
         other = Project(id="project-2", name="Other", workspace_id="workspace-2")
-        task = Task(id="task-2", mission_id=mission.id, project_id=other.id, title="Other", description="Other", acceptance_criteria=("done",))
-        plan = ProjectPlan.from_tasks(plan_id="plan-2", mission=mission, project=other, tasks=(task,))
+        task = Task(
+            id="task-2",
+            mission_id=other_mission.id,
+            project_id=other.id,
+            title="Other",
+            description="Other",
+            acceptance_criteria=("done",),
+        )
+        plan = ProjectPlan.from_tasks(
+            plan_id="plan-2",
+            mission=other_mission,
+            project=other,
+            tasks=(task,),
+        )
         with self.assertRaises(ValueError):
-            SoftwareFactoryBootstrapBoundary().bootstrap(run_id="run-1", mission=mission, project=project, project_plan=plan)
+            SoftwareFactoryBootstrapBoundary().bootstrap(
+                run_id="run-1",
+                mission=mission,
+                project=project,
+                project_plan=plan,
+            )
 
     def test_result_is_immutable_and_bounded(self):
         mission, project, plan = make_inputs()
