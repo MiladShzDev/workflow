@@ -26,6 +26,9 @@ from agent.domain.software_factory_action_execution import (
     SoftwareFactoryActionExecutionBoundary,
     SoftwareFactoryActionExecutionResult,
 )
+from agent.domain.software_factory_acceptance_evidence import (
+    SoftwareFactoryAcceptanceEvidenceBoundary,
+)
 from agent.domain.software_factory_artifact import (
     SoftwareFactoryArtifactBoundary,
     SoftwareFactoryArtifactResult,
@@ -147,6 +150,7 @@ class SoftwareFactoryE2ECompositionBoundary:
         diagnosis: SoftwareFactoryDiagnosisBoundary | None = None,
         recovery: SoftwareFactoryRecoveryBoundary | None = None,
         artifact: SoftwareFactoryArtifactBoundary,
+        acceptance_evidence: SoftwareFactoryAcceptanceEvidenceBoundary | None = None,
         completion: SoftwareFactoryCompletionBoundary | None = None,
     ) -> None:
         self._bootstrap = bootstrap or SoftwareFactoryBootstrapBoundary()
@@ -161,6 +165,7 @@ class SoftwareFactoryE2ECompositionBoundary:
             RecoveryIntegrationBoundary(),
         )
         self._artifact = artifact
+        self._acceptance_evidence = acceptance_evidence or SoftwareFactoryAcceptanceEvidenceBoundary()
         self._completion = completion or SoftwareFactoryCompletionBoundary()
 
     async def run_task(
@@ -186,6 +191,7 @@ class SoftwareFactoryE2ECompositionBoundary:
         artifact_id: str,
         artifact_kind: ProjectArtifactKind,
         artifact_relative_path: str,
+        operation_criteria: tuple[str, ...] = (),
         orchestration_policy: ProviderOrchestrationPolicy | None = None,
         routing_policy: RoutingPolicy | None = None,
         now: datetime | None = None,
@@ -299,10 +305,16 @@ class SoftwareFactoryE2ECompositionBoundary:
                 lifecycle=lifecycle,
             )
 
+        acceptance_evidence = self._acceptance_evidence.compose(
+            task=task,
+            lifecycle=lifecycle,
+            operation_criteria=operation_criteria,
+            external_evidence=evidence,
+        )
         verification = self._verification.verify_task(
             lifecycle=lifecycle,
             task=task,
-            evidence=evidence,
+            evidence=acceptance_evidence.evidence,
         )
         if verification.run.is_terminal():
             return SoftwareFactoryE2ECompositionResult(
