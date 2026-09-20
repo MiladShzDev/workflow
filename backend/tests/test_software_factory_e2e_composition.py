@@ -30,6 +30,7 @@ from agent.domain.verification import VerificationEngine, VerificationEvidence
 from agent.filesystem import FileSystemManager
 from agent.process_manager import ProcessManager
 from agent.project.project_lifecycle_composer import ProjectLifecycleComposer, ProjectOperationResult
+from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
 from agent.providers.health import ProviderHealthTracker
