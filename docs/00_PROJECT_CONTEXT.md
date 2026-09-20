@@ -1,3 +1,23 @@
+## Phase 18 — Batch 4: Provider Response → Canonical Action Execution Composition — Completed / Locally Validated
+
+Batch 4 is locally validated and ready for PR.
+
+- Branch: `phase18-batch4-action-execution-composition`.
+- Validated implementation head: `80ca1b707f840894eff9c5d52163c133ea8bbd6e`.
+- Focused validation: **4/4 PASS**.
+- Full backend: **773 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE18_BATCH4_ACTION_EXECUTION_COMPOSITION_VALIDATION_2026-09-20.md`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_ACTION_EXECUTION_COMPOSITION.md`.
+
+Boundary:
+`Provider Response → ActionExtractor → canonical ActionExecutor → Action Execution evidence`
+
+The boundary requires successful provider execution with a structured response, extracts canonical actions through the existing ActionExtractor, and executes them sequentially through the existing ActionExecutor. No second Action execution authority, scheduler, provider-selection/retry authority, Workspace bypass or persistence layer was introduced.
+
+**Next scope:** Phase 18 Batch 5 must be selected from fresh repository/code/contract evidence; do not assume the next composition boundary.
+
 ## Phase 18 — Batch 3: Provider Execution Composition — Completed / Locally Validated
 
 Batch 3 is locally validated and ready for PR.
