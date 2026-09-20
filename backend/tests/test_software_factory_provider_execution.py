@@ -38,7 +38,7 @@ class FakeBridge:
 
 
 class SoftwareFactoryProviderExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
-    def _fixture(self, *, provider_response=None):
+    def _fixture(self, *, provider_response=None, with_provider=True):
         mission = Mission(
             id="mission-1",
             project_id="project-1",
@@ -92,15 +92,16 @@ class SoftwareFactoryProviderExecutionBoundaryTests(unittest.IsolatedAsyncioTest
             ),
         )
         registry = ProviderRegistry()
-        provider = ProviderDefinition(
-            id="provider-1",
-            display_name="Provider One",
-            provider_type=ProviderType.API,
-            enabled=True,
-        )
-        registry.add(provider)
-        profiles = {
-            provider.id: CapabilityProfile(
+        profiles = {}
+        if with_provider:
+            provider = ProviderDefinition(
+                id="provider-1",
+                display_name="Provider One",
+                provider_type=ProviderType.API,
+                enabled=True,
+            )
+            registry.add(provider)
+            profiles[provider.id] = CapabilityProfile(
                 provider_id=provider.id,
                 capabilities=("coding",),
                 specialization_confidence={"coding": 1.0},
@@ -110,7 +111,6 @@ class SoftwareFactoryProviderExecutionBoundaryTests(unittest.IsolatedAsyncioTest
                 latency_p50_ms=100.0,
                 evidence_count=1,
             )
-        }
         requirements = TaskRoutingRequirements(
             task_id=task.id,
             required_capabilities=("coding",),
@@ -174,17 +174,8 @@ class SoftwareFactoryProviderExecutionBoundaryTests(unittest.IsolatedAsyncioTest
         self.assertFalse(result.run.stages[-1].success)
 
     async def test_blocked_routing_cannot_advance_to_provider_execution(self):
-        routing, task, requirements, _, profiles, _ = self._fixture()
-        blocked = SoftwareFactoryRoutingBoundary().route_task(
-            run=routing.run,
-            task=task,
-            request_id="request-2",
-            requirements=requirements,
-            registry=ProviderRegistry(),
-            profiles={},
-            health=ProviderHealthTracker(),
-            quota=ProviderQuotaTracker(),
-        )
+        routing, task, requirements, _, profiles, _ = self._fixture(with_provider=False)
+        blocked = routing
 
         with self.assertRaises(ValueError):
             await SoftwareFactoryProviderExecutionBoundary().execute_task(
