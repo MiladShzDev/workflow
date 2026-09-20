@@ -1,3 +1,22 @@
+## Phase 18 — Batch 3: Provider Execution Composition — Completed / Locally Validated
+
+Batch 3 is locally validated and ready for PR.
+
+- Branch: `phase18-batch3-provider-execution-composition`.
+- Validated implementation head: `be63ba0c4ec1798cd83681463e9cffe10056b7f1`.
+- Focused composition/routing/runtime/session validation: **41/41 PASS**.
+- Full backend: **769 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE18_BATCH3_PROVIDER_EXECUTION_COMPOSITION_VALIDATION_2026-09-20.md`.
+
+Boundary:
+`SoftwareFactoryRun → Task → SoftwareFactoryRoutingBoundary → ProviderRuntimeCoordinator → ProviderExecutionBridge`
+
+The boundary consumes the real Batch 2 routing result, delegates execution to the existing runtime/failover authority, preserves execution identity, and records terminal execution outcomes explicitly. It does not introduce a second provider-selection/retry authority, scheduling, Action execution, TaskGraph/ProjectPlan mutation, Workspace mutation or persistence.
+
+**Next scope:** Phase 18 Batch 4 must be selected from fresh repository/code/contract evidence; do not assume the next composition boundary.
+
 ## Phase 18 — Batch 2: Routing Composition — Completed / Locally Validated
 
 PR #123 (`phase18-batch2-routing-composition`) is locally validated and ready for merge.

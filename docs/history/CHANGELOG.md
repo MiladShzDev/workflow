@@ -1,3 +1,12 @@
+## 2026-09-20 — Phase 18 Batch 3: Provider Execution Composition
+
+- Added the bounded `SoftwareFactoryProviderExecutionBoundary` over the existing `ProviderRuntimeCoordinator` / `ProviderExecutionBridge` authority.
+- Preserved routing as the provider-selection boundary and existing runtime failover as the execution/failover authority.
+- Added focused provider-execution composition regression coverage.
+- Local Backend validation: **41/41 focused tests passed; 769 full backend tests passed, 2 skipped; compileall passed; git diff --check passed**.
+- Validation record: `docs/history/PHASE18_BATCH3_PROVIDER_EXECUTION_COMPOSITION_VALIDATION_2026-09-20.md`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_PROVIDER_EXECUTION_COMPOSITION.md`.
+
 ## 2026-09-20 — Phase 18 Batch 2 Routing Composition
 
 - PR #123 — `Phase 18 Batch 2: software factory routing composition`.
