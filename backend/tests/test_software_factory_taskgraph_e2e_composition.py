@@ -51,7 +51,14 @@ def make_inputs():
 
 
 def completed_result(bootstrap, task, run_id):
-    run = bootstrap.run
+    run = SoftwareFactoryRun(
+        run_id=run_id,
+        mission=bootstrap.run.mission,
+        project=bootstrap.run.project,
+        project_plan=bootstrap.run.project_plan,
+        stages=bootstrap.run.stages,
+        artifacts=bootstrap.run.artifacts,
+    )
     for stage in (
         SoftwareFactoryStage.ROUTING,
         SoftwareFactoryStage.PROVIDER_EXECUTION,
@@ -181,7 +188,7 @@ class SoftwareFactoryTaskGraphE2ECompositionBoundaryTests(unittest.IsolatedAsync
         )
 
     async def test_rejects_input_identity_substitution(self):
-        mission, project, plan, task_a, _ = make_inputs()
+        mission, project, plan, task_a, task_b = make_inputs()
         from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
 
         task_execution = Mock()
