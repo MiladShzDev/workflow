@@ -1,3 +1,14 @@
+## Phase 17 — Closure / Acceptance — Completed
+
+Phase 17 is closed and the repository is ready for Phase 18.
+
+- Closure record: `docs/history/PHASE17_CLOSURE_2026-09-20.md`.
+- Batches 1–7 are reconciled on `main`; no Batch 8 is defined.
+- Current main at closure preparation: `5c3b244cab48bfae2674e0dd9f9844083f08d7bd`.
+- Real macOS smoke evidence is distinguished from local contract/regression validation.
+- Unsupported capabilities remain fail-closed: FIND_WINDOW, DOUBLE_CLICK, HOTKEY, SCROLL, DRAG, WAIT_FOR.
+- Next phase: Phase 18.
+
 # MYAGENT — Current Project State — 2026-09-20
 
 ## Phase 17 — Batch 7 Locally Validated
