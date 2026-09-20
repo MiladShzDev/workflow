@@ -1,3 +1,21 @@
+## Phase 18 — Batch 11 Current Validated State — 2026-09-20
+
+Phase 18 Batch 11 — Factory Bootstrap Composition is merged to `main` in PR #135.
+
+- Merge commit: `752bcfa1b36fb5c1448095e6a3011d106d0457cb`.
+- Production: `backend/agent/domain/software_factory_bootstrap.py`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_BOOTSTRAP_COMPOSITION.md`.
+- Focused bootstrap: **5/5 PASS**.
+- Bootstrap + contract regression: **15/15 PASS**.
+- Full backend: **845 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+
+Canonical boundary:
+`Mission + Project + ProjectPlan/TaskGraph → SoftwareFactoryBootstrapBoundary → MISSION + PROJECT + TASK_GRAPH evidence → SoftwareFactoryRun`.
+
+This closes the initial admission gap without introducing scheduler, executor, recovery loop, persistence or Workspace mutation authority. Batch 12 must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 8B Current Validated State — 2026-09-20
 
 Phase 18 Batch 8B is implemented and locally validated on `phase18-batch8b-diagnosis-recovery-composition`.
