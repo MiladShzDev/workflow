@@ -58,6 +58,7 @@ class SoftwareFactoryStageResult:
     success: bool
     terminal_status: SoftwareFactoryTerminalStatus | None = None
     reason: str = ""
+    recoverable: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.stage, SoftwareFactoryStage):
@@ -68,14 +69,20 @@ class SoftwareFactoryStageResult:
             _text(self.task_id, "stage_result.task_id", MAX_RUN_ID_LENGTH)
         if not isinstance(self.success, bool):
             raise ValueError("stage_result.success must be a bool")
+        if not isinstance(self.recoverable, bool):
+            raise ValueError("stage_result.recoverable must be a bool")
         if self.terminal_status is not None and not isinstance(
             self.terminal_status, SoftwareFactoryTerminalStatus
         ):
             raise ValueError("stage_result.terminal_status must be a SoftwareFactoryTerminalStatus")
-        if self.success and self.terminal_status is not None:
-            raise ValueError("successful stage cannot carry terminal_status")
-        if not self.success and self.terminal_status is None:
-            raise ValueError("failed stage must carry terminal_status")
+        if self.success and (self.terminal_status is not None or self.recoverable):
+            raise ValueError("successful stage cannot be terminal or recoverable")
+        if not self.success and self.terminal_status is None and not self.recoverable:
+            raise ValueError("failed stage must carry terminal_status unless recoverable")
+        if self.recoverable and self.stage is not SoftwareFactoryStage.VERIFICATION:
+            raise ValueError("only VERIFICATION may be recoverable")
+        if self.recoverable and self.terminal_status is not None:
+            raise ValueError("recoverable stage cannot carry terminal_status")
         if self.terminal_status is SoftwareFactoryTerminalStatus.COMPLETED:
             raise ValueError("COMPLETED is not a failure terminal status")
         if self.reason:
@@ -133,7 +140,7 @@ class SoftwareFactoryRun:
     @property
     def terminal_status(self) -> SoftwareFactoryTerminalStatus | None:
         for stage in reversed(self.stages):
-            if not stage.success:
+            if not stage.success and stage.terminal_status is not None:
                 return stage.terminal_status
         if any(stage.stage is SoftwareFactoryStage.COMPLETION for stage in self.stages):
             return SoftwareFactoryTerminalStatus.COMPLETED
@@ -182,7 +189,7 @@ class SoftwareFactoryRun:
 
             if terminal_seen:
                 raise ValueError("no stage may follow a failed terminal stage")
-            if not item.success:
+            if not item.success and item.terminal_status is not None:
                 terminal_seen = True
 
     def _validate_artifacts(self, artifacts: tuple[ProjectArtifact, ...]) -> None:
