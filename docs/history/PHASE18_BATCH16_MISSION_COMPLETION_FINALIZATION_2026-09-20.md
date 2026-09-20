@@ -26,7 +26,7 @@ The batch consumes only the immutable admission envelope produced by Batch 15 an
 
 ## Validation
 
-Local developer validation is required before merge.
+Local developer validation completed before merge.
 
 Focused command:
 
@@ -40,4 +40,4 @@ Full backend and compileall should be run before merge according to project rule
 
 ## Status
 
-Implementation complete on `phase18-batch16-mission-completion-finalization`; validation pending.
+Implementation complete and locally validated on `phase18-batch16-mission-completion-finalization`.
