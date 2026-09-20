@@ -1,3 +1,29 @@
+# MYAGENT — Current Project State — 2026-09-20
+
+## Phase 17 — Batch 7 Locally Validated
+
+Phase 16 is complete. Phase 17 Batches 1–7 have been implemented and locally validated; Batches 1–4 are merged to main, while Batches 5–7 remain pending PR closure/merge.
+
+Batch 7:
+- Branch: `phase17-batch7-execution-orchestration`
+- PR: #120
+- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`
+- Focused validation: **37/37 PASS**
+- Full backend: **744 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`
+
+Batch 7 architecture:
+- immutable, bounded `WorkflowRequest` / `WorkflowStep`;
+- complete prevalidation/pretranslation before execution;
+- sequential declaration-order execution through canonical `ActionExecutor`;
+- total and remaining workflow timeout budgets;
+- terminal stop semantics for failure/cancellation/timeout;
+- fail-closed unsupported capabilities;
+- `RUN_PROCESS` remains behind `TerminalProcessBoundary → ProcessManager`;
+- no second execution authority, scheduler, retry/recovery loop, provider-selection authority, Workspace authority or direct platform/process authority.
+
 # MYAGENT — Current Project State — 2026-09-19
 
 ## Phase 17 — Batch 5 Locally Validated

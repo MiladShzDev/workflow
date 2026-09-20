@@ -1,3 +1,17 @@
+## 2026-09-20 — Phase 17 Batch 7: Bounded Computer Use Execution Orchestration
+
+- Phase 17 Batch 7 — **Bounded Computer Use Execution Orchestration** — implemented on `phase17-batch7-execution-orchestration`.
+- PR #120 — `Phase 17 Batch 7: bounded execution orchestration`.
+- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`.
+- Focused Batch 7 + Computer Use regression: **37/37 PASS**.
+- Full backend regression: **744 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Complete workflow validation/translation precedes execution; steps execute sequentially through the canonical `ActionExecutor` authority.
+- Workflow timeout budgets are bounded; execution stops on failure/cancellation/timeout; unsupported capabilities fail closed.
+- No second execution authority, scheduler, retry/recovery loop, provider-selection authority, Workspace authority, or direct platform/process authority was introduced.
+- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`.
+
 ## 2026-09-19 — Phase 17 Batch 5: IDE-Agnostic Workflow Composition
 
 - Batch 5 — **IDE-Agnostic Workflow Composition** — implemented on `phase17-batch5-ide-workflow-composition`.
