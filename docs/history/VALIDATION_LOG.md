@@ -1,3 +1,22 @@
+## Phase 18 — Batch 11: Factory Bootstrap Composition — Final Local Validation / Merge Reconciliation — 2026-09-20
+
+- PR #135 — `feat(phase18): add factory bootstrap composition`.
+- Merge commit: `752bcfa1b36fb5c1448095e6a3011d106d0457cb`.
+- Production: `backend/agent/domain/software_factory_bootstrap.py`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_BOOTSTRAP_COMPOSITION.md`.
+- Focused bootstrap tests: **5/5 PASS**.
+- Bootstrap + contract regression: **15/15 PASS**.
+- Full backend: **845 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` was observed during implicit `TemporaryDirectory` cleanup.
+
+Validation evidence was supplied from the developer's local worktree before merge. This entry records that evidence and the subsequent PR merge; it is not a new local test execution by the assistant.
+
+Status: **PASS — Batch 11 merged and reconciled.**
+
+Next: perform a fresh repository/code/contract inspection to identify the bounded Batch 12 architectural gap.
+
 ## Phase 18 — Batch 10: Artifact → Completion Composition — Final Local Validation — 2026-09-20
 
 - Branch: `phase18-batch10-completion-contract`.
