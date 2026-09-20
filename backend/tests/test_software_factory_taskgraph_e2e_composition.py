@@ -138,6 +138,10 @@ class SoftwareFactoryTaskGraphE2ECompositionBoundaryTests(unittest.IsolatedAsync
             task_execution.run_task.await_args_list[0].kwargs["bootstrap"],
             task_execution.run_task.await_args_list[1].kwargs["bootstrap"],
         )
+        self.assertEqual(
+            tuple(result.run.run_id for result in result.task_results),
+            ("graph-1:task-a", "graph-1:task-b"),
+        )
 
     async def test_terminal_task_stops_before_downstream_task(self):
         mission, project, plan, task_a, task_b = make_inputs()
