@@ -47,14 +47,14 @@ class SoftwareFactoryProviderExecutionResult:
             raise ValueError("execution must be a ProviderOrchestrationResult")
         if routing.task.id != task.id:
             raise ValueError("routing task does not match task")
-        if routing.run is not run:
-            raise ValueError("routing result must be based on the supplied run")
+        if not run.stages or run.stages[:-1] != routing.run.stages:
+            raise ValueError("execution run must extend the routing result")
+        if run.stages[-1].stage is not SoftwareFactoryStage.PROVIDER_EXECUTION:
+            raise ValueError("execution run must end with PROVIDER_EXECUTION")
         if execution.request_id != routing.request_id:
             raise ValueError("execution request_id does not match routing")
         if execution.task_id != task.id:
             raise ValueError("execution task_id does not match task")
-        if run.terminal_status is not None:
-            raise ValueError("cannot execute a terminal software factory run")
         self.run = run
         self.task = task
         self.routing = routing
