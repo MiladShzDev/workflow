@@ -1,4 +1,15 @@
-## Phase 17 — Batch 5: IDE-Agnostic Workflow Composition — Locally Validated
+## Phase 17 — Batch 7: Bounded Computer Use Execution Orchestration — Locally Validated
+
+- PR #120 — `Phase 17 Batch 7: bounded execution orchestration`.
+- Branch: `phase17-batch7-execution-orchestration`.
+- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`.
+- Focused validation: **37/37 PASS**.
+- Full backend: **744 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`.
+- Batches 1–4 are merged to main; Batches 5–7 are locally validated and pending PR closure/merge.
+- Next Phase 17 batch must be selected only after fresh repository/contract evidence following Batch 7 closure.
 
 - PR #119 — `Phase 17 Batch 5: bounded IDE-agnostic workflow composition`.
 - Branch: `phase17-batch5-ide-workflow-composition`.
