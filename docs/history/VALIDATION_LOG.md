@@ -1,3 +1,33 @@
+## Phase 17 — Batch 7: Bounded Computer Use Execution Orchestration — Final Local Validation
+
+Implementation:
+- Branch: `phase17-batch7-execution-orchestration`.
+- PR #120 — `Phase 17 Batch 7: bounded execution orchestration`.
+- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`.
+- Contract: `docs/backend/COMPUTER_USE_EXECUTION_ORCHESTRATION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`.
+
+Validated behavior:
+- Immutable, bounded `WorkflowRequest` / `WorkflowStep` contracts.
+- Complete workflow validation/translation occurs before the first action executes.
+- Steps execute sequentially in declaration order through the existing `ActionExecutor` authority.
+- Total workflow timeout and remaining per-step timeout budgets are enforced.
+- Execution stops after failed, cancelled or timed-out workflow steps.
+- Unsupported capabilities fail closed before execution.
+- Deterministic per-step results and terminal workflow status are preserved.
+- Cancellation is supplied through the trusted execution boundary; provider output cannot select adapters or cancel execution.
+- No second execution authority, scheduler, retry/recovery loop, provider-selection authority, Workspace authority, or direct platform/process authority was introduced.
+
+Local backend validation performed by the developer on 2026-09-20:
+- Focused Batch 7 + Computer Use regression: **37/37 tests passed**.
+- Full backend unittest discovery: **744 tests passed, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+
+The full unittest run emitted a non-fatal Python `ResourceWarning` for implicit temporary-directory cleanup. Generated JSON fixture/request artifacts were restored/removed after validation.
+
+Status: **PASS — Batch 7 implementation is locally validated and ready for PR closure after documentation synchronization.**
+
 ## Phase 17 — Batch 5: IDE-Agnostic Workflow Composition — Final Local Validation
 
 Implementation:
