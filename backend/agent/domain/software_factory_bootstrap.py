@@ -34,7 +34,7 @@ class SoftwareFactoryBootstrapBoundary:
         for stage, reason in (
             (SoftwareFactoryStage.MISSION, "mission_admitted"),
             (SoftwareFactoryStage.PROJECT, "project_admitted"),
-            (SoftwareFactoryStage.TASK_GRAPH, f"task_graph_admitted={project_plan.task_graph.task_ids}"),
+            (SoftwareFactoryStage.TASK_GRAPH, f"task_graph_admitted_count={len(project_plan.task_graph.task_ids)}"),
         ):
             run = run.append_stage(SoftwareFactoryStageResult(
                 stage=stage, mission_id=mission.id, project_id=project.id, task_id=None, success=True, reason=reason
