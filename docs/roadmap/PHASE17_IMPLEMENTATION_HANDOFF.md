@@ -2,10 +2,25 @@
 
 ## Status
 
-**Phase 17 is active.** Phase 16 is complete and locally validated. Batches 1–5 are locally validated; Batches 1–4 are merged to main and Batch 5 is ready for PR closure/merge. Phase 17 started from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
+**Phase 17 is active.** Phase 16 is complete and locally validated. Batches 1–7 are locally validated; Batches 1–4 are merged to main and Batches 5–7 are pending PR closure/merge. Phase 17 started from main commit `63992a080bfd4b0789309fd16b5c3572227e0c2c`.
 
 Implementation branch:
 `phase17-general-computer-ide`
+
+## Batch 7 — Bounded Computer Use Execution Orchestration — Locally Validated
+
+PR #120 is the current Batch 7 closure boundary.
+
+- Branch: `phase17-batch7-execution-orchestration`.
+- Validated implementation/documentation head: `02621c812d92ca13f94e1ddcf43d5384a1130967`.
+- Contract: `docs/backend/COMPUTER_USE_EXECUTION_ORCHESTRATION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE17_BATCH7_EXECUTION_ORCHESTRATION_VALIDATION_2026-09-20.md`.
+- Focused validation: **37/37 PASS**.
+- Full backend: **744 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+
+The batch defines bounded sequential workflow orchestration over the canonical ActionExecutor path. Complete validation/translation occurs before execution; total and remaining timeout budgets are enforced; failure/cancellation/timeout terminates the workflow; unsupported capabilities fail closed. Cancellation and adapter selection remain trusted execution concerns rather than provider-controlled inputs. No second execution authority, scheduler, retry/recovery loop, provider-selection authority, Workspace authority or direct platform/process authority was introduced.
 
 ## Objective
 
