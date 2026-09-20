@@ -1,3 +1,18 @@
+## Phase 18 — Batch 8A: Recoverable Verification Admission Contract — Final Local Validation — 2026-09-20
+
+- Branch: `phase18-batch8a-recoverable-verification-contract`.
+- Validated implementation head: `0132e1dbccf0e1939a2c127360041e8b9974b252`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_RECOVERABLE_VERIFICATION_CONTRACT.md`.
+- Focused contract/verification validation: **20/20 PASS**.
+- Recovery-adjacent regression: **81/81 PASS**.
+- Full backend: **807 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed for implicit `TemporaryDirectory` cleanup.
+- Acceptance: failed acceptance criterion is recoverable and admits canonical RECOVERY; blocked verification remains terminal; non-VERIFICATION recoverable stages are rejected; existing terminal failures remain terminal.
+
+Status: **PASS — Batch 8A locally validated and ready for PR creation.**
+
 ## Phase 18 — Batch 7: Verification → Diagnosis Composition — Final Local Validation — 2026-09-20
 
 - Branch: `phase18-batch7-diagnosis-composition`.
