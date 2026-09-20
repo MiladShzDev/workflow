@@ -204,6 +204,14 @@ docs/
 
 ## Current State
 
+Phase 16 is complete and locally validated. **Phase 17 implementation is reconciled on main through Batch 6 adapter hardening, with PR #120 execution orchestration also merged.**
+
+Current main: `24032fe992c2fc4a8f7e0ae6863c43d43c7bf3cc`.
+
+The next scope is **Phase 17 Closure / Real Acceptance Evidence**, not an unplanned Batch 8.
+
+
+
 Phase 13 is complete through Slice 13.7. Phase 14.1, Phase 14.2.1, Phase 14.2.2 and bounded multi-attempt provider failover are complete and locally validated. **Phase 15 is complete and Phase 16 is now the current implementation phase.**
 
 ## Phase 16 — Current Implementation State
