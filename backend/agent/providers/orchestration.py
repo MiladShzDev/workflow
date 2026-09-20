@@ -167,6 +167,7 @@ class ProviderOrchestrationResult:
     attempts: tuple[ProviderAttemptEvidence, ...]
     terminal_reason: str
     budget_consumption: ProviderBudgetConsumption
+    response: dict | None = None
 
 
 class ProviderSessionManagerProtocol(Protocol):

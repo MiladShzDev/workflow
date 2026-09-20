@@ -87,6 +87,7 @@ class ProviderRuntimeCoordinator:
                 attempts=(evidence,),
                 terminal_reason=evidence.terminal_reason,
                 budget_consumption=evidence.budget_consumed,
+                response=None,
             )
 
         result_id = _result_id(outcome.request_id, outcome.task_id, session.provider_id, response)
@@ -107,6 +108,7 @@ class ProviderRuntimeCoordinator:
             attempts=(evidence,),
             terminal_reason=evidence.terminal_reason,
             budget_consumption=evidence.budget_consumed,
+            response=response,
         )
 
     async def execute_with_failover(
@@ -173,6 +175,12 @@ class ProviderRuntimeCoordinator:
         )
 
         failover_transitions = 0
+        if current_status in {
+            ProviderOrchestrationStatus.COMPLETED,
+            ProviderOrchestrationStatus.CANCELLED,
+        }:
+            return initial_result
+
         while current_status is ProviderOrchestrationStatus.FAILED:
             if len(attempts) >= policy.max_provider_attempts:
                 return self._aggregate_result(
@@ -183,6 +191,7 @@ class ProviderRuntimeCoordinator:
                     attempts=attempts,
                     terminal_reason="provider_attempt_budget_exhausted",
                     failover_transitions=failover_transitions,
+                    response=None,
                 )
             if failover_transitions >= policy.max_failover_transitions:
                 return self._aggregate_result(
@@ -223,6 +232,7 @@ class ProviderRuntimeCoordinator:
                         or "no_eligible_provider"
                     ),
                     failover_transitions=failover_transitions,
+                    response=None,
                 )
 
             next_result = await self.execute(
@@ -245,6 +255,7 @@ class ProviderRuntimeCoordinator:
                     attempts=attempts,
                     terminal_reason=next_result.terminal_reason,
                     failover_transitions=failover_transitions,
+                    response=next_result.response,
                 )
             if current_status is ProviderOrchestrationStatus.CANCELLED:
                 return self._aggregate_result(
@@ -265,6 +276,7 @@ class ProviderRuntimeCoordinator:
             attempts=attempts,
             terminal_reason=attempts[-1].terminal_reason,
             failover_transitions=failover_transitions,
+            response=None,
         )
 
     @staticmethod
@@ -277,6 +289,7 @@ class ProviderRuntimeCoordinator:
         attempts: list,
         terminal_reason: str,
         failover_transitions: int,
+        response: dict | None = None,
     ) -> ProviderOrchestrationResult:
         return ProviderOrchestrationResult(
             status=status,
@@ -289,6 +302,7 @@ class ProviderRuntimeCoordinator:
                 attempts=len(attempts),
                 failover_transitions=failover_transitions,
             ),
+            response=response,
         )
 
     async def cancel(
