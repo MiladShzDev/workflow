@@ -1,3 +1,18 @@
+## Phase 18 — Batch 2: Routing Composition — Completed
+
+PR #123 is locally validated and ready for merge.
+
+- Final validated head: `38823d436a3906ac51425f7221c1467e226475c2`.
+- Focused validation: **37/37 PASS**.
+- Full backend: **765 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE18_BATCH2_ROUTING_COMPOSITION_VALIDATION_2026-09-20.md`.
+- Boundary: `SoftwareFactoryRun → Task → ProviderRoutingCoordinator → TaskRouter → ProviderRoutingOutcome`.
+- Provider execution, scheduling, retry/failover, TaskGraph/ProjectPlan mutation, Workspace mutation and persistence remain outside this batch.
+
+**Next:** select Phase 18 Batch 3 only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Ready to Start
 
 Phase 18 is the next implementation phase: **Autonomous Software Factory E2E**.

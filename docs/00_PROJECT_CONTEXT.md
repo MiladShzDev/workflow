@@ -1,3 +1,21 @@
+## Phase 18 — Batch 2: Routing Composition — Completed / Locally Validated
+
+PR #123 (`phase18-batch2-routing-composition`) is locally validated and ready for merge.
+
+- Final validated head: `38823d436a3906ac51425f7221c1467e226475c2`.
+- Focused composition/routing/runtime/session validation: **37/37 PASS**.
+- Full backend: **765 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Validation record: `docs/history/PHASE18_BATCH2_ROUTING_COMPOSITION_VALIDATION_2026-09-20.md`.
+
+Boundary:
+`SoftwareFactoryRun → Task → SoftwareFactoryRoutingBoundary → ProviderRoutingCoordinator → TaskRouter → ProviderRoutingOutcome`
+
+The boundary preserves Mission/Project/Task/request identity, records successful and blocked ROUTING evidence, and leaves provider execution, scheduling, retry/failover, TaskGraph/ProjectPlan mutation, Workspace mutation and persistence outside its authority.
+
+**Next scope:** Phase 18 Batch 3 must be selected from fresh repository/code/contract evidence; do not assume the next composition boundary.
+
 ## Phase 17 — Batch 7: Bounded Computer Use Execution Orchestration — Locally Validated
 
 PR #120 (`phase17-batch7-execution-orchestration`) is locally validated and awaiting PR closure/merge.

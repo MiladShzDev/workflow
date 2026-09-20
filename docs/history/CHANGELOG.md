@@ -1,3 +1,13 @@
+## 2026-09-20 — Phase 18 Batch 2 Routing Composition
+
+- PR #123 — `Phase 18 Batch 2: software factory routing composition`.
+- Final validated head: `38823d436a3906ac51425f7221c1467e226475c2`.
+- Added bounded `SoftwareFactoryRoutingBoundary` and immutable routing composition result over the existing ProviderRoutingCoordinator / TaskRouter authorities.
+- Preserved Mission / Project / Task / request identity and recorded explicit ROUTING evidence in `SoftwareFactoryRun`.
+- No provider execution, scheduling, retry/failover loop, TaskGraph/ProjectPlan mutation, Workspace mutation, persistence or credential inspection was introduced.
+- Local validation: focused composition/routing/runtime/session set **37/37 passed**; full backend **765 passed, 2 skipped**; compileall **PASS**; git diff --check **PASS**.
+- Validation record: `docs/history/PHASE18_BATCH2_ROUTING_COMPOSITION_VALIDATION_2026-09-20.md`.
+
 ## 2026-09-20 — Phase 17 Closure
 
 - Closed Phase 17 General Computer & IDE Agent after reconciling Batches 1–7.
