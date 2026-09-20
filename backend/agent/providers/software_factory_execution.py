@@ -104,25 +104,7 @@ class SoftwareFactoryProviderExecutionBoundary:
         if run.stages[-1].stage is not SoftwareFactoryStage.ROUTING:
             raise ValueError("provider execution requires a ROUTING stage")
         if not run.stages[-1].success:
-            execution = ProviderOrchestrationResult(
-                status=ProviderOrchestrationStatus.BLOCKED,
-                request_id=routing.request_id,
-                task_id=task.id,
-                selected_provider_id=None,
-                attempts=(),
-                terminal_reason=(
-                    routing.outcome.routing_decision.blocked_reason
-                    or "routing_blocked"
-                ),
-                budget_consumption=routing.outcome.session_manager.policy.__class__().max_provider_attempts
-                and __import__("agent.providers.orchestration", fromlist=["ProviderBudgetConsumption"]).ProviderBudgetConsumption(),
-            )
-            return SoftwareFactoryProviderExecutionResult(
-                run=run,
-                task=task,
-                routing=routing,
-                execution=execution,
-            )
+            raise ValueError("provider execution cannot follow blocked routing")
 
         execution = await self._runtime.execute_with_failover(
             outcome=routing.outcome,
