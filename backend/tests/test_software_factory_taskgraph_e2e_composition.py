@@ -193,7 +193,7 @@ class SoftwareFactoryTaskGraphE2ECompositionBoundaryTests(unittest.IsolatedAsync
                 mission=mission,
                 project=project,
                 project_plan=plan,
-                task_input_factory=lambda task: {"task": task_a},
+                task_input_factory=lambda task: {"task": task_b},
             )
 
         task_execution.run_task.assert_not_awaited()
