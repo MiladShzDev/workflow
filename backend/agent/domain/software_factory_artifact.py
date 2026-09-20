@@ -114,7 +114,7 @@ class SoftwareFactoryArtifactBoundary:
         if self._artifact_manager.identity != identity:
             raise ValueError("artifact manager identity does not match lifecycle identity")
 
-        operation_id = lifecycle.operation.operation.operation_id
+        operation_id = lifecycle.operation.operation_id
         try:
             artifact = self._artifact_manager.register(
                 artifact_id,
