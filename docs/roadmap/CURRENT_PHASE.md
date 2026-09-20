@@ -1,3 +1,23 @@
+# Phase 18 — Autonomous Software Factory E2E — Batch 3 Completed
+
+**Status:** Batch 3 is locally validated and ready for PR.
+
+- Branch: `phase18-batch3-provider-execution-composition`
+- Validated implementation head: `be63ba0c4ec1798cd83681463e9cffe10056b7f1`
+- Focused validation: **41/41 PASS**
+- Full backend: **769 PASS, 2 skipped**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Validation record: `docs/history/PHASE18_BATCH3_PROVIDER_EXECUTION_COMPOSITION_VALIDATION_2026-09-20.md`
+- Contract: `docs/backend/SOFTWARE_FACTORY_PROVIDER_EXECUTION_COMPOSITION.md`
+
+Implemented boundary:
+`SoftwareFactoryRun → Task → SoftwareFactoryRoutingBoundary → ProviderRuntimeCoordinator → ProviderExecutionBridge`
+
+The batch consumes the real routing result and composes provider execution through the existing runtime/failover authority. Terminal execution outcomes are recorded explicitly in the factory run. No second provider-selection/retry authority, scheduler, Action execution, TaskGraph/ProjectPlan mutation, Workspace mutation or persistence was introduced.
+
+**Next bounded batch:** select from fresh repository/code/contract inspection; do not assume the next composition boundary.
+
 # Phase 18 — Autonomous Software Factory E2E — Batch 2 Completed
 
 **Status:** Batch 2 is locally validated and ready for PR #123 closure/merge.
