@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Mapping
 
-from agent.actions.executor import ActionExecutor
 from agent.domain.diagnosis import DiagnosisEngine
 from agent.domain.models import Task
 from agent.domain.planner import ProjectPlan
@@ -60,6 +59,7 @@ from agent.domain.software_factory_verification import (
     SoftwareFactoryVerificationResult,
 )
 from agent.domain.software_factory import SoftwareFactoryTerminalStatus
+from agent.providers.software_factory_execution import SoftwareFactoryProviderExecutionResult
 from agent.domain.verification import VerificationEvidence, VerificationEngine
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
@@ -67,7 +67,7 @@ from agent.providers.orchestration import ProviderOrchestrationPolicy
 from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import RoutingPolicy, TaskRoutingRequirements
-from agent.providers.runtime import ProviderExecutionBridge, ProviderRuntimeCoordinator
+from agent.providers.runtime import ProviderExecutionBridge
 from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 
 
@@ -110,8 +110,10 @@ class SoftwareFactoryE2ECompositionResult:
             if result is None:
                 continue
             result_run = getattr(result, "run", None)
-            if result_run != self.run:
-                raise ValueError("all composed results must reference the final run")
+            if not isinstance(result_run, SoftwareFactoryRun):
+                raise ValueError("all composed results must carry a SoftwareFactoryRun")
+            if self.run.stages[: len(result_run.stages)] != result_run.stages:
+                raise ValueError("composed result runs must form a canonical stage prefix")
             result_task = getattr(result, "task", None)
             if result_task != self.task:
                 raise ValueError("all composed results must reference the same task")
