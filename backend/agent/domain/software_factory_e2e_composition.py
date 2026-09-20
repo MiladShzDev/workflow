@@ -5,9 +5,9 @@ from datetime import datetime
 from typing import Mapping
 
 from agent.domain.diagnosis import DiagnosisEngine
-from agent.domain.models import Task
+from agent.domain.models import Mission, Project, Task
 from agent.domain.planner import ProjectPlan
-from agent.domain.project_artifact import ArtifactManager, ProjectArtifactKind
+from agent.domain.project_artifact import ProjectArtifactKind
 from agent.domain.project_lifecycle import (
     ProjectLifecycleOperation,
     ProjectLifecycleState,
