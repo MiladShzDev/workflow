@@ -1,3 +1,28 @@
+## Phase 18 — Batch 13: TaskGraph E2E Composition — Final Local Validation — 2026-09-20
+
+- Branch: `phase18-batch13-taskgraph-e2e-contract`.
+- PR #139.
+- Merge commit: `fe7afb9dff9f6f488c59c97d0f13f26507c8559c`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_TASKGRAPH_E2E_COMPOSITION_CONTRACT.md`.
+- Focused TaskGraph + one-task E2E + contract tests: **7/7 PASS**.
+- Full backend discovery: **852 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- Non-fatal Python 3.14 `ResourceWarning` observed for implicit `TemporaryDirectory` cleanup.
+
+Validated behavior:
+- one canonical bootstrap envelope is reused across the finite sequential traversal;
+- TaskGraph ordering and dependency admission are preserved;
+- each admitted task invokes the existing one-task E2E boundary once;
+- each task retains an independent non-repeating `SoftwareFactoryRun`;
+- terminal failure stops traversal before downstream tasks;
+- recoverable verification stops at canonical RECOVERY without automatic restart;
+- task/mission/project/project-plan identity substitution is rejected.
+
+No scheduler, parallel executor, retry/restart loop, automatic recovery restart, persistence, TaskGraph mutation, ProjectPlan mutation, Workspace orchestration authority, or duplicate execution authority was introduced.
+
+Status: **PASS — Phase 18 Batch 13 merged to main.**
+
 ## Phase 18 — Batch 10: Artifact → Completion Composition — Final Local Validation — 2026-09-20
 
 - Branch: `phase18-batch10-completion-contract`.
