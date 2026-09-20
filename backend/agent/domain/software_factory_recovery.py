@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from agent.domain.models import Task
 from agent.domain.recovery import (
+    RecoveryBudgetConsumption,
     RecoveryDecision,
     RecoveryInput,
     RecoveryManager,
@@ -61,11 +62,6 @@ class SoftwareFactoryRecoveryResult:
         if run.stages[-1].stage is not SoftwareFactoryStage.RECOVERY:
             raise ValueError("recovery run must end with RECOVERY")
         if (
-            recovery.request_id != task.mission_id
-            and recovery.mission_id != task.mission_id
-        ):
-            raise ValueError("recovery mission identity does not match task")
-        if (
             recovery.mission_id != task.mission_id
             or recovery.project_id != task.project_id
             or recovery.task_id != task.id
@@ -112,8 +108,6 @@ class SoftwareFactoryRecoveryBoundary:
         next_attempt_index: int | None = None,
         replan_attempt: int | None = None,
     ) -> SoftwareFactoryRecoveryResult:
-        from agent.domain.recovery import RecoveryBudgetConsumption
-
         if not isinstance(diagnosis, SoftwareFactoryDiagnosisResult):
             raise ValueError(
                 "diagnosis must be a SoftwareFactoryDiagnosisResult"
