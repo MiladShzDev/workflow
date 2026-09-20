@@ -97,3 +97,34 @@ The first implementation slice is therefore a thin composition adapter plus focu
 - new recovery engine
 - new verification engine
 - new artifact manager
+
+
+## Implemented Boundary
+
+`SoftwareFactoryE2ECompositionBoundary` is a thin asynchronous composition adapter. It accepts one already-admitted `Task`, calls the existing boundaries in canonical order, and returns immutable evidence through `SoftwareFactoryE2ECompositionResult`.
+
+The successful path is:
+
+`Bootstrap → Routing → Provider Execution → Action Execution → Project Lifecycle → Verification → Artifact → Completion`
+
+The recoverable path is:
+
+`... → Verification(recoverable) → Diagnosis → Recovery → STOP`
+
+The adapter returns immediately after a terminal result and never invokes an earlier boundary a second time. Recovery integration may produce retry/replan intent, but this composition boundary does not execute that intent.
+
+## Wireability Evidence
+
+The implementation uses the real constructor/input contracts of the existing boundaries:
+- `SoftwareFactoryBootstrapBoundary.bootstrap`
+- `SoftwareFactoryRoutingBoundary.route_task`
+- `SoftwareFactoryProviderExecutionBoundary.execute_task`
+- `SoftwareFactoryActionExecutionBoundary.execute_task`
+- `SoftwareFactoryProjectLifecycleBoundary.execute_operation`
+- `SoftwareFactoryVerificationBoundary.verify_task`
+- `SoftwareFactoryDiagnosisBoundary.diagnose_task`
+- `SoftwareFactoryRecoveryBoundary.recover_task`
+- `SoftwareFactoryArtifactBoundary.register_artifact`
+- `SoftwareFactoryCompletionBoundary.complete`
+
+No downstream authority was reimplemented by the adapter.
