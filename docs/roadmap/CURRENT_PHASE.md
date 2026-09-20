@@ -1,3 +1,21 @@
+## Phase 18 — Batch 16: Mission Completion Finalization — Implementation
+
+Batch 16 closes the bounded boundary from admitted TaskGraph completion evidence to terminal Mission state.
+
+Implemented:
+- `SoftwareFactoryMissionCompletionFinalizationBoundary`
+- immutable `SoftwareFactoryMissionCompletionResult`
+- `ACTIVE → COMPLETED` as a new immutable Mission value
+- idempotent `COMPLETED → COMPLETED`
+- fail-closed rejection of DRAFT/BLOCKED/FAILED/CANCELLED
+- ProjectStatus remains unchanged
+- ProjectLifecyclePersistence remains outside this boundary
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_MISSION_COMPLETION_FINALIZATION_CONTRACT.md`
+
+Status: implementation complete on `phase18-batch16-mission-completion-finalization`; local validation is pending.
+
 ## Phase 18 — Batch 15: TaskGraph → Mission Completion Admission — Implementation
 
 Batch 15 adds the smallest bounded admission boundary between the validated finite TaskGraph E2E composition and mission-level completion eligibility.
