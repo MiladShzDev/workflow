@@ -1,3 +1,28 @@
+## Phase 18 — Batch 25: Software Factory Application Use-Case Construction Boundary — Final Local Validation — 2026-09-21
+
+- PR #157 — `Phase 18 Batch 25 — Application Use-Case Construction Boundary`.
+- Merge commit: `6071247da66dfcd885c8894f21edf91d4f0b866d`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_USE_CASE_CONSTRUCTION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH25_APPLICATION_USE_CASE_CONSTRUCTION_2026-09-21.md`.
+- Focused Batch 25 tests: **7/7 PASS**.
+- Phase 18 application/runtime/E2E regression: **27/27 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+
+Validated behavior:
+- application-level input is validated fail-closed before execution;
+- the canonical `SoftwareFactoryApplicationRequest` is constructed once;
+- `SoftwareFactoryApplicationCaller` is the only downstream Software Factory execution entry;
+- caller invocation occurs exactly once for valid input;
+- exact Mission / Project / ProjectPlan and TaskGraph-keyed task-input identity is preserved;
+- exact `SoftwareFactoryApplicationResult` identity is returned;
+- AgentContainer remains the composition root;
+- the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged;
+- no new orchestration authority was introduced;
+- generated `backend/data/` changes are not implementation artifacts.
+
+Status: **PASS — Batch 25 locally validated and merged to main.**
+
 ## Phase 18 — Batch 24: Software Factory Application Use-Case Caller — Final Local Validation — 2026-09-21
 
 - PR #155 — `Phase 18 Batch 24 — Application Use-Case Caller`.

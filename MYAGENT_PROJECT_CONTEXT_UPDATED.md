@@ -1,3 +1,24 @@
+## Phase 18 — Batch 25 Current Validated State — 2026-09-21
+
+Phase 18 Batch 25 — Software Factory Application Use-Case Construction Boundary — is implemented, locally validated and merged to main.
+
+- PR #157 merged as `6071247da66dfcd885c8894f21edf91d4f0b866d`.
+- Focused Batch 25 tests: **7/7 PASS**.
+- Phase 18 application/runtime/E2E regression: **27/27 PASS**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_USE_CASE_CONSTRUCTION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH25_APPLICATION_USE_CASE_CONSTRUCTION_2026-09-21.md`.
+
+Canonical path:
+`SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Batch 25 adds only the application-level construction/use-case boundary. It validates application-level input, constructs the canonical application request, delegates exactly once through the existing caller, and preserves the exact application result. AgentContainer remains the composition root. The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged.
+
+No new planner, provider, Action, scheduler, retry, verification, diagnosis, recovery, artifact, completion, persistence or Workspace authority was introduced.
+
+Current state: Phase 18 remains active. The next batch is not predefined and must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 24 Current Validated State — 2026-09-21
 
 Phase 18 Batch 24 — Software Factory Application Use-Case Caller — is implemented, locally validated and merged to main.
