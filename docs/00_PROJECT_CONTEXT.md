@@ -1,3 +1,26 @@
+## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
+
+Batch 32 adds the first integrated acceptance evidence that traverses the canonical Software Factory application submission path from admitted Mission / Project / ProjectPlan / TaskGraph through terminal completion using the existing application/runtime/domain E2E composition. The batch is test-only and introduces no new production authority.
+
+Acceptance path:
+`Mission / Project / ProjectPlan / TaskGraph → TaskInputBinding → ApplicationSubmission → Preparation / Invocation / UseCase / Caller / EntryPoint → Runtime → Project E2E → Mission E2E → TaskGraph E2E → Routing → Provider Execution → Action Execution → Project Lifecycle → Verification → Artifact → Completion`.
+
+Validation:
+- Local integrated application regression: **47/47 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #173 squash-merged at `0750f4fcb6775212effcb687505495176e612047`.
+- Validated implementation head: `11fc1bbb0f360de35281eccf0126cd32c788f54`.
+- History: `docs/history/PHASE18_BATCH32_INTEGRATED_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
+
+The acceptance verifies Mission / ProjectPlan / task identity preservation, the ordered terminal stages, and final `completed` status. External provider transport and deterministic lifecycle execution are test doubles; the application/domain composition remains real.
+
+The initial acceptance-test mismatch against `TaskRoutingRequirements` was corrected from `capabilities` to the actual `required_capabilities` field. No production code changed for the correction.
+
+No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: **Phase 18 remains active; Batch 32 is closed after implementation merge and local validation. The next batch must be selected only after fresh repository/code/contract inspection.**
+
 ## Phase 18 — Batch 31: Application TaskGraph Input Binding — Completed
 
 Batch 31 closes the application-to-runtime input binding gap by introducing one bounded Software Factory boundary that deterministically binds admitted TaskGraph tasks to canonical application runtime inputs before the existing submission path.
