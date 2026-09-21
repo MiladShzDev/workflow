@@ -35,6 +35,45 @@ class SoftwareFactoryApplicationSubmissionBoundaryTests(unittest.TestCase):
         self.assertIs(dependency.calls[0]["project"], project)
         self.assertIs(dependency.calls[0]["project_plan"], plan)
 
+    def test_submit_project_binds_taskgraph_inputs_before_submission(self):
+        mission, project, plan, task = make_plan()
+        result = object()
+
+        class FakePreparationInvocation(SoftwareFactoryApplicationPreparationInvocationBoundary):
+            def __init__(self):
+                self.calls = []
+
+            async def run(self, **kwargs):
+                self.calls.append(kwargs)
+                return result
+
+        dependency = FakePreparationInvocation()
+        boundary = SoftwareFactoryApplicationSubmissionBoundary(
+            preparation_invocation=dependency,
+        )
+
+        returned = asyncio.run(
+            boundary.submit_project(
+                run_id_prefix="submit-project",
+                mission=mission,
+                project=project,
+                project_plan=plan,
+                task_input_factory=lambda current: {
+                    "task": current,
+                    "mission": mission,
+                    "project": project,
+                    "project_plan": plan,
+                },
+            )
+        )
+
+        self.assertIs(returned, result)
+        self.assertEqual(len(dependency.calls), 1)
+        task_inputs = dependency.calls[0]["task_inputs"]
+        self.assertEqual(set(task_inputs), {task.id})
+        self.assertIs(task_inputs[task.id]["task"], task)
+        self.assertIs(task_inputs[task.id]["project_plan"], plan)
+
     def test_submit_propagates_dependency_failure(self):
         mission, project, plan, task = make_plan()
         class FailingPreparationInvocation(SoftwareFactoryApplicationPreparationInvocationBoundary):
