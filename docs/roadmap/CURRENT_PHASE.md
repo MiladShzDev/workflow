@@ -37,7 +37,7 @@ Contract:
 Focused tests:
 - `backend/tests/test_software_factory_project_completion_finalization.py`
 
-Status: merged via PR #147 at `9c87c2fc597dd260e3111c24f55b94857d0e79`.
+Status: merged via PR #147 at `9c87c2fc597dd26060e3111c24f55b94857d0e79`.
 
 ## Phase 18 — Batch 18: Project Completion Admission — Implementation
 
