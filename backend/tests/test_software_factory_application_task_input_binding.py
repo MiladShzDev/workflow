@@ -89,16 +89,18 @@ class SoftwareFactoryApplicationTaskInputBindingBoundaryTests(unittest.TestCase)
             )
 
     def test_rejects_non_mapping_factory_output(self):
-        _, _, plan, _, _ = make_plan()
+        mission, project, plan, _, _ = make_plan()
 
         with self.assertRaises(ValueError):
             self.boundary.bind(
+                mission=mission,
+                project=project,
                 project_plan=plan,
                 task_input_factory=lambda task: object(),
             )
 
     def test_requires_callable_factory(self):
-        _, _, plan, _, _ = make_plan()
+        mission, project, plan, _, _ = make_plan()
 
         with self.assertRaises(ValueError):
             self.boundary.bind(
