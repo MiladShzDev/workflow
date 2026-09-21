@@ -1,3 +1,25 @@
+## Phase 18 — Batch 29: Preparation-to-Invocation Composition Boundary — Final Local Validation — 2026-09-21
+
+- PR #166 — `Phase 18 Batch 29: preparation-invocation composition`.
+- Squash merge commit: `9ac77edf53deb01aaf5ef0103f48a232306543cb`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_PREPARATION_INVOCATION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH29_PREPARATION_INVOCATION_2026-09-21.md`.
+- Focused Batch 29 + related Phase 18 tests: **27/27 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+
+Validated behavior:
+- preparation is invoked exactly once;
+- preparation failures prevent invocation;
+- preparation output must be canonical `SoftwareFactoryApplicationUseCaseInput`;
+- the exact prepared input is passed unchanged to the invocation adapter;
+- the exact invocation result is returned unchanged;
+- AgentContainer remains the composition root;
+- the legacy `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged;
+- no new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Status: **PASS — Batch 29 locally validated and merged to main.**
+
 ## Phase 18 — Batch 28: Application Input Preparation Boundary — Final Local Validation — 2026-09-21
 
 - PR #163 — `Phase 18 Batch 28: application input preparation boundary`.
