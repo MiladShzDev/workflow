@@ -511,6 +511,14 @@ No scheduler, duplicate execution authority, provider retry/failover authority, 
 - Validation evidence: docs/history/VALIDATION_LOG.md
 - Contract documentation: docs/backend/BOUNDED_MEMORY_CONTRACTS.md
 
+## 2026-09-21 — Phase 18 Closure
+
+- Formally closed the final roadmap phase after completing Batch 32 integrated application E2E acceptance and Batch 33 negative-path application E2E acceptance.
+- Final Phase 18 evidence: Batch 32 **47/47 PASS** and Batch 33 **34/34 PASS**, with compileall and git diff --check passing for both batches.
+- Batch 33 implementation PR #175 merged at `ae23386291cab65953dfdd7b8d67cb14c491cc70`; documentation closure follows in this bounded documentation batch.
+- Added canonical closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
+- The Phase 12–18 roadmap now explicitly marks Phase 18 closed. No Batch 34 or Phase 19 is predefined.
+
 # Engineering Changelog
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
