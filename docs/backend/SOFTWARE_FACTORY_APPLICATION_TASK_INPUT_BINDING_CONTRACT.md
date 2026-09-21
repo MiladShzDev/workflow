@@ -19,6 +19,7 @@ Mission / Project / ProjectPlan / TaskGraph
 SoftwareFactoryApplicationTaskInputBindingBoundary.bind(...) must:
 
 1. Consume only an existing ProjectPlan and a caller-supplied task input factory.
+2. Validate that the supplied Mission, Project and ProjectPlan are the exact admitted identities, and that the ProjectPlan references those same Mission and Project objects.
 2. Traverse the admitted TaskGraph in deterministic topological order.
 3. Invoke the factory exactly once for each admitted task.
 4. Reject unknown or non-mapping factory output.
