@@ -1,3 +1,27 @@
+## Phase 18 — Batch 20: Project E2E Composition — Final Local Validation — 2026-09-21
+
+- PR #148 — `Phase 18 Batch 20 — Project E2E Composition`.
+- Final PR head: `093c238f3a739618df802ed7dd789b65c523f22c`.
+- Merge commit: `af3863ed8af2fa386e8d767eabb976d41914d9ba`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_PROJECT_E2E_COMPOSITION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH20_PROJECT_E2E_COMPOSITION_2026-09-21.md`.
+- Focused Batch 20 tests: **5/5 PASS**.
+- Phase 18 related regression: **45/45 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- Initial test invocation from repository root failed with `ModuleNotFoundError: No module named 'tests'`; rerunning from `backend/` exposed a test-file indentation defect, fixed in commit `093c238f3a739618df802ed7dd789b65c523f22c`.
+- Generated `backend/data/` changes are test-run artifacts and are not part of the batch.
+
+Validated behavior:
+- project-level composition delegates Mission E2E execution exclusively to the existing Mission E2E boundary;
+- Project Completion Admission consumes the exact Mission E2E result;
+- Project Completion Finalization consumes the exact Project Completion Admission result;
+- exact Mission / Project / ProjectPlan evidence linkage is preserved;
+- PLANNED/ACTIVE projects finalize to new immutable COMPLETED values; COMPLETED projects remain idempotent;
+- no new scheduler, execution, verification, recovery, persistence, provider or Workspace mutation authority was introduced.
+
+Status: **PASS — Batch 20 locally validated and merged to main.**
+
 ## Phase 18 — Batch 14: Integrated Acceptance Evidence — Final Local Validation — 2026-09-20
 
 - PR #141 — feat(phase18): implement bounded acceptance evidence adapter.
