@@ -5,18 +5,20 @@ import 'package:provider/provider.dart';
 import 'screens/workspace_explorer.dart';
 import 'screens/task_execution_viewer.dart';
 import 'screens/agent_shell_navigation.dart';
+import 'design_system/myagent_theme.dart';
+import 'design_system/myagent_tokens.dart';
 import 'services/bridge_server.dart';
 import 'services/task_service.dart';
 import 'services/workspace_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
 
-const background = Color(0xFF0D0D0F);
-const sidebar = Color(0xFF121214);
-const surface = Color(0xFF18181B);
-const surfaceLight = Color(0xFF202023);
-const border = Color(0xFF2A2A2E);
-const primary = Color(0xFFB9A0FF);
+const background = MyAgentTokens.background;
+const sidebar = MyAgentTokens.sidebar;
+const surface = MyAgentTokens.surface;
+const surfaceLight = MyAgentTokens.surfaceRaised;
+const border = MyAgentTokens.border;
+const primary = MyAgentTokens.primary;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,13 +33,7 @@ class MyAgentApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'MyAgent',
-    theme: ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: background,
-      fontFamily: 'SF Pro Display',
-      colorScheme: ColorScheme.fromSeed(seedColor: primary, brightness: Brightness.dark),
-      useMaterial3: true,
-    ),
+    theme: MyAgentTheme.dark,
     home: const ProviderRuntime(child: AgentShellNavigation(child: AgentShell())),
   );
 }
@@ -210,7 +206,7 @@ class _AgentShellState extends State<AgentShell> {
       child: Row(children: [
         if (!sidebarCollapsed)
           SizedBox(
-            width: MediaQuery.sizeOf(context).width < 900 ? 220 : 270,
+            width: MediaQuery.sizeOf(context).width < 900 ? MyAgentTokens.sidebarWidthCompact : MyAgentTokens.sidebarWidth,
             child: AgentSidebar(
               workspace: workspace,
               onNewChat: () {
@@ -411,11 +407,11 @@ class TopBar extends StatelessWidget {
   final VoidCallback onToggleSidebar;
   const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
   @override
-  Widget build(BuildContext context) => Container(height: 58, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: const BoxDecoration(color: surface, border: Border(bottom: BorderSide(color: border))), child: Row(children: [IconButton(onPressed: onToggleSidebar, icon: const Icon(Icons.menu_rounded)), const Spacer(), Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: Colors.white54, fontSize: 12)), const SizedBox(width: 8), IconButton(onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded))]));
+  Widget build(BuildContext context) => Container(height: MyAgentTokens.topBarHeight, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: const BoxDecoration(color: surface, border: Border(bottom: BorderSide(color: border))), child: Row(children: [IconButton(onPressed: onToggleSidebar, icon: const Icon(Icons.menu_rounded)), const Spacer(), Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: Colors.white54, fontSize: 12)), const SizedBox(width: 8), IconButton(onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded))]));
 }
 
 class StatusBar extends StatelessWidget {
   const StatusBar({super.key});
   @override
-  Widget build(BuildContext context) => Container(height: 30, padding: const EdgeInsets.symmetric(horizontal: 14), decoration: const BoxDecoration(color: surface, border: Border(top: BorderSide(color: border))), child: const Row(children: [Text('MyAgent', style: TextStyle(color: Colors.white38, fontSize: 10)), Spacer(), Text('Local agent', style: TextStyle(color: Colors.white38, fontSize: 10))]));
+  Widget build(BuildContext context) => Container(height: MyAgentTokens.statusBarHeight, padding: const EdgeInsets.symmetric(horizontal: 14), decoration: const BoxDecoration(color: surface, border: Border(top: BorderSide(color: border))), child: const Row(children: [Text('MyAgent', style: TextStyle(color: Colors.white38, fontSize: 10)), Spacer(), Text('Local agent', style: TextStyle(color: Colors.white38, fontSize: 10))]));
 }
