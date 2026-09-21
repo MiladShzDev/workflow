@@ -1,3 +1,15 @@
+## 2026-09-21 — Phase 18 Batch 31: Application TaskGraph Input Binding
+
+- Added `SoftwareFactoryApplicationTaskInputBindingBoundary` as the bounded application-to-runtime input binding seam over an already-admitted ProjectPlan / TaskGraph.
+- Enforced deterministic topological traversal, exactly-once per-task input-factory invocation, Mission / Project / ProjectPlan / Task identity preservation, and exact TaskGraph coverage.
+- Extended `SoftwareFactoryApplicationSubmissionBoundary` with `submit_project(...)` so the admitted TaskGraph is bound before entering the existing submission/preparation/invocation chain.
+- Composed the binding boundary in `AgentContainer` and added focused binding, submission, and composition-root regression coverage.
+- Added `docs/backend/SOFTWARE_FACTORY_APPLICATION_TASK_INPUT_BINDING_CONTRACT.md`.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **35/35 PASS; compileall PASS; git diff-check PASS**.
+- PR #170 squash-merged as `33b46435accb7861ad2a71b3fb0d8c93c3acbb79`.
+- No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 30: Application Submission Boundary
 
 - Added `SoftwareFactoryApplicationSubmissionBoundary` as the bounded application-facing consumer over the existing Batch 29 preparation-to-invocation composition.

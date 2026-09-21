@@ -1,3 +1,38 @@
+## Phase 18 — Batch 31: Application TaskGraph Input Binding — Completed
+
+Batch 31 closes the application-to-runtime input binding gap by introducing one bounded Software Factory boundary that deterministically binds admitted TaskGraph tasks to canonical application runtime inputs before the existing submission path.
+
+Implemented:
+- `SoftwareFactoryApplicationTaskInputBindingBoundary`
+- deterministic TaskGraph topological traversal
+- exactly-once invocation of the supplied per-task input factory
+- Mission / Project / ProjectPlan / Task identity preservation checks
+- exact TaskGraph task-id coverage
+- `SoftwareFactoryApplicationSubmissionBoundary.submit_project(...)`
+- AgentContainer composition-root wiring
+- focused binding, submission, and composition-root regression coverage
+
+Canonical application path:
+`Mission / Project / ProjectPlan / TaskGraph → SoftwareFactoryApplicationTaskInputBindingBoundary → SoftwareFactoryApplicationSubmissionBoundary.submit_project(...) → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → existing application invocation chain → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 31 + related Phase 18 application regression: **35/35 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS; no errors reported**
+- `git diff --check`: **PASS; no errors reported**
+- GitHub combined status for the implementation head had no registered status checks; local developer validation is the authoritative evidence.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_TASK_INPUT_BINDING_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH31_APPLICATION_TASK_INPUT_BINDING_2026-09-21.md`
+
+Status: **implementation merged via PR #170 at `33b46435accb7861ad2a71b3fb0d8c93c3acbb79`. Documentation closure follows this implementation merge.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. Batch 31 is closed. The next batch must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 30: Application Submission Boundary — Completed
 
 Batch 30 closes the remaining application-facing consumer gap by exposing the existing Batch 29 preparation-to-invocation composition through one bounded Software Factory submission boundary.
