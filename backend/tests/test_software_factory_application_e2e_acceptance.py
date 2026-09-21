@@ -298,13 +298,6 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
         plan = ProjectPlan.from_tasks(plan_id="plan-33-r", mission=mission, project=project, tasks=(task,))
         project_e2e, factory = self._build_project_e2e(mission, project, plan)
 
-        def inputs(task):
-            values = dict(factory(task))
-            values["evidence"] = (("tests pass", False, "external-test", "failed"),)
-            return values
-
-        # The canonical evidence contract expects VerificationEvidence objects;
-        # build the request through the existing helper's normal shape below.
         from agent.domain.verification import VerificationEvidence
 
         def recovery_inputs(task):
