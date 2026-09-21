@@ -302,7 +302,7 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
 
         def recovery_inputs(task):
             values = dict(factory(task))
-            values["evidence"] = (VerificationEvidence("tests pass", False, "external-test", "failed"),)
+            values["evidence"] = (VerificationEvidence("tests pass", False, "external-test", "failed"),)\n            values["operation_criteria"] = ()
             values["next_attempt_index"] = 1
             return values
 
