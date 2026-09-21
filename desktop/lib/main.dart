@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
+import 'app/agent_shell_controller.dart';
 import 'screens/workspace_explorer.dart';
 import 'screens/task_execution_viewer.dart';
 import 'screens/agent_shell_navigation.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
 import 'services/bridge_server.dart';
-import 'services/task_service.dart';
-import 'services/workspace_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
 
@@ -41,233 +39,139 @@ class MyAgentApp extends StatelessWidget {
 class AgentShell extends StatefulWidget {
   @visibleForTesting
   const AgentShell({super.key, this.initialWorkspaceEntries = const []});
-
   @visibleForTesting
   final List<Map<String, dynamic>> initialWorkspaceEntries;
-
   @override
   State<AgentShell> createState() => _AgentShellState();
 }
 
 class _AgentShellState extends State<AgentShell> {
-  bool connected = false;
-  bool sidebarCollapsed = false;
-  String workspace = 'No workspace selected';
-  String? selectedTask;
-  List<Map<String, dynamic>> workspaceEntries = [];
-  List<Map<String, dynamic>> tasks = [];
+  late final AgentShellController shell;
   final TextEditingController controller = TextEditingController();
-  String? openedFilePath;
-  String? openedFileContent;
-  Map<String, dynamic>? selectedExecution;
-  String? activeRequestId;
-  bool taskRunning = false;
-  int _selectionGeneration = 0;
-  int _tasksGeneration = 0;
-  int _fileOpenGeneration = 0;
 
   @override
   void initState() {
     super.initState();
-    workspaceEntries = List<Map<String, dynamic>>.from(widget.initialWorkspaceEntries);
-    checkBackend();
-    loadTasks();
+    shell = AgentShellController(
+      initialWorkspaceEntries: widget.initialWorkspaceEntries,
+    )..addListener(_onShellChanged);
+    shell.initialize();
+  }
+
+  void _onShellChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    shell.removeListener(_onShellChanged);
+    shell.dispose();
     controller.dispose();
     super.dispose();
   }
 
-  Future<void> loadTasks() async {
-    final generation = ++_tasksGeneration;
-    final loadedTasks = await TaskService.getTasks(limit: 10);
-    if (!mounted || generation != _tasksGeneration) return;
-    setState(() => tasks = loadedTasks.tasks);
-  }
-
-  Future<void> checkBackend() async {
-    try {
-      final response = await http.get(Uri.parse('http://127.0.0.1:8765/health')).timeout(const Duration(seconds: 2));
-      if (!mounted) return;
-      setState(() => connected = response.statusCode == 200);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => connected = false);
-    }
-  }
-
-  Future<void> openRecentTask(String requestId) async {
-    if (requestId.isEmpty) return;
-
-    final selectionGeneration = ++_selectionGeneration;
-    final detail = await TaskService.getTaskStatus(requestId);
-    if (!mounted || selectionGeneration != _selectionGeneration) return;
-
-    if (detail == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load task details')),
-      );
+  void _showMessage(String message) {
+    if (!mounted ||
+        message == 'Workspace selection cancelled' ||
+        message == 'No active task') {
       return;
     }
-
-    final returnedRequestId = detail['id'];
-    if (returnedRequestId is! String || returnedRequestId != requestId) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load task details')),
-      );
-      return;
-    }
-
-    setState(() {
-      selectedTask = detail['task']?.toString() ?? 'Untitled task';
-      selectedExecution = detail;
-    });
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> sendMessage() async {
+  Future<void> _sendMessage() async {
     final text = controller.text.trim();
-    if (text.isEmpty || taskRunning) return;
+    if (text.isEmpty || shell.taskRunning) return;
     controller.clear();
-    final queued = await TaskService.queueTask(text);
-    if (!mounted) return;
-    if (queued == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
-      return;
-    }
-    if (queued['success'] != true) {
-      final message = queued['message']?.toString();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message == null || message.isEmpty ? 'Task was rejected' : message)),
-      );
-      return;
-    }
-    final requestId = queued['id']?.toString();
-    if (requestId == null || requestId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid task request')));
-      return;
-    }
-    setState(() { activeRequestId = requestId; taskRunning = true; });
-    final result = await TaskService.waitForCompletion(requestId, initial: queued);
-    if (!mounted) return;
-    setState(() { activeRequestId = null; taskRunning = false; });
-    await loadTasks();
-    if (!mounted) return;
-    if (result['data'] != null) {
-      setState(() {
-        _selectionGeneration++;
-        selectedExecution = result['data'];
-      });
-    }
-    final status = result['status'] ?? 'unknown';
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(status == 'completed' ? 'Task completed' : 'Task finished')));
+    final message = await shell.submitTask(text);
+    if (message != null) _showMessage(message);
   }
 
-  Future<void> cancelActiveTask() async {
-    final requestId = activeRequestId;
-    if (requestId == null || !taskRunning) return;
-    final success = await TaskService.cancelTask(requestId);
-    if (!mounted) return;
-    if (!success) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
-      return;
-    }
-    setState(() { taskRunning = false; activeRequestId = null; });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation requested')));
+  Future<void> _openRecentTask(String requestId) async {
+    final message = await shell.openRecentTask(requestId);
+    if (message != null) _showMessage(message);
   }
 
-  Future<void> openWorkspace() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final path = await WorkspaceService.pickFolder();
-    if (!mounted || path == null) return;
-    final success = await WorkspaceService.sendWorkspace(path);
-    if (!mounted) return;
-    if (!success) {
-      messenger.showSnackBar(const SnackBar(content: Text('Failed to connect workspace')));
-      return;
-    }
-    final entries = await WorkspaceService.scanWorkspace();
-    if (!mounted) return;
-    setState(() { workspace = path; workspaceEntries = entries; });
-    messenger.showSnackBar(const SnackBar(content: Text('Workspace connected successfully')));
+  Future<void> _cancelActiveTask() async {
+    _showMessage(await shell.cancelActiveTask());
   }
 
-  Future<void> openWorkspaceFile(String path) async {
-    final generation = ++_fileOpenGeneration;
-    final content = await WorkspaceService.readFile(path);
-    if (!mounted || generation != _fileOpenGeneration || content == null) return;
-    setState(() { openedFilePath = path; openedFileContent = content; });
+  Future<void> _openWorkspace() async {
+    _showMessage(await shell.openWorkspace());
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Row(children: [
-        if (!sidebarCollapsed)
+        if (!shell.sidebarCollapsed)
           SizedBox(
-            width: MediaQuery.sizeOf(context).width < 900 ? MyAgentTokens.sidebarWidthCompact : MyAgentTokens.sidebarWidth,
+            width: MediaQuery.sizeOf(context).width < 900
+                ? MyAgentTokens.sidebarWidthCompact
+                : MyAgentTokens.sidebarWidth,
             child: AgentSidebar(
-              workspace: workspace,
+              workspace: shell.workspace,
               onNewChat: () {
                 controller.clear();
-                setState(() {
-                  _selectionGeneration++;
-                  selectedTask = null;
-                  selectedExecution = null;
-                });
+                shell.clearSelection();
               },
-              workspaceEntries: workspaceEntries,
-              tasks: tasks,
-              onSelectTask: openRecentTask,
-              onOpenWorkspace: openWorkspace,
-              onOpenFile: openWorkspaceFile,
+              workspaceEntries: shell.workspaceEntries,
+              tasks: shell.tasks,
+              onSelectTask: _openRecentTask,
+              onOpenWorkspace: _openWorkspace,
+              onOpenFile: shell.openWorkspaceFile,
             ),
           ),
         Expanded(child: Column(children: [
           TopBar(
-            connected: connected,
-            onRefresh: checkBackend,
-            onToggleSidebar: () => setState(() => sidebarCollapsed = !sidebarCollapsed),
+            connected: shell.connected,
+            onRefresh: shell.checkBackend,
+            onToggleSidebar: shell.toggleSidebar,
           ),
           Expanded(child: LayoutBuilder(
             builder: (context, constraints) {
-              final execution = selectedExecution;
-              final showExecutionSideBySide = execution != null && constraints.maxWidth >= 1100;
+              final execution = shell.selectedExecution;
+              final sideBySide =
+                  execution != null && constraints.maxWidth >= 1100;
               final mainPanes = Row(children: [
                 Expanded(flex: 3, child: AgentHome(
-                  connected: connected,
-                  workspace: workspace,
-                  selectedTask: selectedTask,
+                  connected: shell.connected,
+                  workspace: shell.workspace,
+                  selectedTask: shell.selectedTask,
                   controller: controller,
-                  onSend: sendMessage,
-                  onCancel: cancelActiveTask,
-                  taskRunning: taskRunning,
-                  onOpenWorkspace: openWorkspace,
+                  onSend: _sendMessage,
+                  onCancel: _cancelActiveTask,
+                  taskRunning: shell.taskRunning,
+                  onOpenWorkspace: _openWorkspace,
                 )),
                 Expanded(flex: 2, child: WorkspaceExplorer(
-                  filePath: openedFilePath,
-                  content: openedFileContent,
-                  onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
+                  filePath: shell.openedFilePath,
+                  content: shell.openedFileContent,
+                  onFileOpen: shell.setOpenedFile,
                 )),
               ]);
 
-              if (showExecutionSideBySide) {
+              if (sideBySide) {
                 return Row(children: [
                   Expanded(child: mainPanes),
-                  Expanded(flex: 2, child: TaskExecutionViewer(execution: execution)),
+                  Expanded(flex: 2,
+                      child: TaskExecutionViewer(execution: execution)),
                 ]);
               }
 
               if (execution != null) {
                 const executionHeight = 260.0;
-                final mainHeight = (constraints.maxHeight - executionHeight).clamp(0.0, double.infinity);
+                final mainHeight = (constraints.maxHeight - executionHeight)
+                    .clamp(0.0, double.infinity);
                 return Column(children: [
                   SizedBox(height: mainHeight, child: mainPanes),
-                  SizedBox(height: executionHeight, child: TaskExecutionViewer(execution: execution)),
+                  SizedBox(
+                    height: executionHeight,
+                    child: TaskExecutionViewer(execution: execution),
+                  ),
                 ]);
               }
-
               return mainPanes;
             },
           )),
@@ -287,36 +191,57 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onCancel;
   final bool taskRunning;
   final VoidCallback onOpenWorkspace;
-  const AgentHome({super.key, required this.connected, required this.workspace, required this.selectedTask, required this.controller, required this.onSend, required this.onCancel, required this.taskRunning, required this.onOpenWorkspace});
+  const AgentHome({super.key, required this.connected, required this.workspace,
+    required this.selectedTask, required this.controller, required this.onSend,
+    required this.onCancel, required this.taskRunning,
+    required this.onOpenWorkspace});
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
-    physics: const BouncingScrollPhysics(),
-    child: ConstrainedBox(
-      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-      child: Center(child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.auto_awesome_rounded, size: 50, color: primary),
-          const SizedBox(height: 20),
-          Text(selectedTask ?? 'What are we building?', textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 30),
-          Container(
-            constraints: const BoxConstraints(maxWidth: 800),
-            child: TextField(controller: controller, minLines: 3, maxLines: 7, decoration: InputDecoration(hintText: 'Describe a task...', filled: true, fillColor: surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
-          ),
-          const SizedBox(height: 15),
-          FilledButton.icon(onPressed: taskRunning ? null : onSend, icon: Icon(taskRunning ? Icons.hourglass_top_rounded : Icons.arrow_upward), label: Text(taskRunning ? 'Running...' : 'Run task')),
-          if (taskRunning) ...[
-            const SizedBox(height: 10),
-            OutlinedButton.icon(onPressed: onCancel, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Cancel task')),
-          ],
-          const SizedBox(height: 20),
-          StatusCard(icon: connected ? Icons.check_circle : Icons.link_off, title: connected ? 'Agent online' : 'Agent offline', description: workspace, action: 'Open workspace', onPressed: onOpenWorkspace),
-        ]),
-      )),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+        child: Center(child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.auto_awesome_rounded, size: 50, color: primary),
+            const SizedBox(height: 20),
+            Text(selectedTask ?? 'What are we building?',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 30),
+            Container(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: TextField(controller: controller, minLines: 3, maxLines: 7,
+                decoration: InputDecoration(hintText: 'Describe a task...',
+                  filled: true, fillColor: surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16)))),
+            ),
+            const SizedBox(height: 15),
+            FilledButton.icon(onPressed: taskRunning ? null : onSend,
+              icon: Icon(taskRunning ? Icons.hourglass_top_rounded
+                  : Icons.arrow_upward),
+              label: Text(taskRunning ? 'Running...' : 'Run task')),
+            if (taskRunning) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(onPressed: onCancel,
+                icon: const Icon(Icons.stop_circle_outlined),
+                label: const Text('Cancel task')),
+            ],
+            const SizedBox(height: 20),
+            StatusCard(
+              icon: connected ? Icons.check_circle : Icons.link_off,
+              title: connected ? 'Agent online' : 'Agent offline',
+              description: workspace, action: 'Open workspace',
+              onPressed: onOpenWorkspace),
+          ]),
+        )),
+      ),
     ),
-  ));
+  );
 }
 
 class StatusCard extends StatelessWidget {
@@ -325,83 +250,46 @@ class StatusCard extends StatelessWidget {
   final String description;
   final String? action;
   final VoidCallback onPressed;
-
-  const StatusCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.action,
-    required this.onPressed,
-  });
+  const StatusCard({super.key, required this.icon, required this.title,
+    required this.description, required this.action, required this.onPressed});
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: surface,
+    decoration: BoxDecoration(color: surface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: border),
-    ),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxWidth < 320;
-        final content = Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      border: Border.all(color: border)),
+    child: LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxWidth < 320;
+      final content = Row(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+        Icon(icon, color: Colors.white54),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: Colors.white54),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-
-        if (action == null) return content;
-
-        if (compact) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              content,
-              const SizedBox(height: 12),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: ElevatedButton(
-                  onPressed: onPressed,
-                  child: Text(action!),
-                ),
-              ),
-            ],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: content),
-            const SizedBox(width: 12),
-            ElevatedButton(
-              onPressed: onPressed,
-              child: Text(action!),
-            ),
-          ],
-        );
-      },
-    ),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(description,
+            style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        ])),
+      ]);
+      if (action == null) return content;
+      if (compact) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          content, const SizedBox(height: 12),
+          FittedBox(fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: ElevatedButton(onPressed: onPressed, child: Text(action!))),
+        ]);
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: content), const SizedBox(width: 12),
+        ElevatedButton(onPressed: onPressed, child: Text(action!)),
+      ]);
+    }),
   );
 }
+
 class AgentSidebar extends StatelessWidget {
   final String workspace;
   final VoidCallback onNewChat;
@@ -410,34 +298,87 @@ class AgentSidebar extends StatelessWidget {
   final List<Map<String, dynamic>> tasks;
   final ValueChanged<String> onSelectTask;
   final Function(String path) onOpenFile;
-  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
+  const AgentSidebar({super.key, required this.workspace, required this.onNewChat,
+    required this.onOpenWorkspace, required this.workspaceEntries,
+    required this.tasks, required this.onSelectTask, required this.onOpenFile});
+
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(color: sidebar, border: Border(right: BorderSide(color: border))),
+    decoration: const BoxDecoration(color: sidebar,
+      border: Border(right: BorderSide(color: border))),
     child: Column(children: [
       const SizedBox(height: 18),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(children: [Container(width: 36, height: 36, decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.code_rounded, color: Colors.black, size: 22)), const SizedBox(width: 11), const Expanded(child: Text('MyAgent', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))])),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Row(children: [
+        Container(width: 36, height: 36,
+          decoration: BoxDecoration(color: primary,
+            borderRadius: BorderRadius.circular(10)),
+          child: const Icon(Icons.code_rounded, color: Colors.black, size: 22)),
+        const SizedBox(width: 11),
+        const Expanded(child: Text('MyAgent',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+      ])),
       const SizedBox(height: 25),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: SizedBox(width: double.infinity, height: 44, child: FilledButton.icon(onPressed: onNewChat, style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))), icon: const Icon(Icons.add_rounded), label: const Text('New task', style: TextStyle(fontWeight: FontWeight.w700))))),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: SizedBox(width: double.infinity, height: 44,
+          child: FilledButton.icon(onPressed: onNewChat,
+            style: FilledButton.styleFrom(backgroundColor: primary,
+              foregroundColor: Colors.black,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11))),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('New task',
+              style: TextStyle(fontWeight: FontWeight.w700))))),
       const SizedBox(height: 24),
       Expanded(child: ListView(children: [
         const SidebarSectionTitle(title: 'WORKSPACE'),
-        SidebarItem(icon: Icons.folder_open_rounded, title: workspace == 'No workspace selected' ? 'Open workspace' : workspace.split('/').last, selected: workspace != 'No workspace selected', onTap: onOpenWorkspace),
-        if (workspaceEntries.isNotEmpty) ...workspaceEntries.take(50).map((entry) { final isDirectory = entry['type'] == 'directory'; return SidebarItem(icon: isDirectory ? Icons.folder_outlined : Icons.insert_drive_file_outlined, title: entry['path'] as String? ?? '', onTap: () { if (!isDirectory) onOpenFile(entry['path'] as String); }); }),
+        SidebarItem(
+          icon: Icons.folder_open_rounded,
+          title: workspace == 'No workspace selected'
+              ? 'Open workspace' : workspace.split('/').last,
+          selected: workspace != 'No workspace selected',
+          onTap: onOpenWorkspace),
+        if (workspaceEntries.isNotEmpty)
+          ...workspaceEntries.take(50).map((entry) {
+            final isDirectory = entry['type'] == 'directory';
+            return SidebarItem(
+              icon: isDirectory ? Icons.folder_outlined
+                  : Icons.insert_drive_file_outlined,
+              title: entry['path'] as String? ?? '',
+              onTap: () {
+                if (!isDirectory) onOpenFile(entry['path'] as String);
+              });
+          }),
         const SizedBox(height: 20),
         const SidebarSectionTitle(title: 'RECENT'),
-        if (tasks.isEmpty) const Padding(padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10), child: Text('No tasks yet', style: TextStyle(color: Colors.white38, fontSize: 12))),
+        if (tasks.isEmpty)
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Text('No tasks yet',
+              style: TextStyle(color: Colors.white38, fontSize: 12))),
         ...tasks.reversed.take(10).map((task) {
           final title = task['task'] as String? ?? 'Untitled task';
           final requestId = task['id']?.toString();
           return SidebarItem(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: title,
-            onTap: requestId == null || requestId.isEmpty ? () {} : () => onSelectTask(requestId),
-          );
+            icon: Icons.chat_bubble_outline_rounded, title: title,
+            onTap: requestId == null || requestId.isEmpty
+                ? () {} : () => onSelectTask(requestId));
         }),
       ])),
-      Container(margin: const EdgeInsets.all(14), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: border)), child: const Row(children: [Icon(Icons.smart_toy_outlined, size: 20, color: Colors.white70), SizedBox(width: 10), Expanded(child: Text('Agent', style: TextStyle(fontWeight: FontWeight.w600))), SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.green)))])),
+      Container(
+        margin: const EdgeInsets.all(14), padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(color: surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: border)),
+        child: const Row(children: [
+          Icon(Icons.smart_toy_outlined, size: 20, color: Colors.white70),
+          SizedBox(width: 10),
+          Expanded(child: Text('Agent',
+            style: TextStyle(fontWeight: FontWeight.w600))),
+          SizedBox(width: 8, height: 8,
+            child: DecoratedBox(decoration: BoxDecoration(
+              shape: BoxShape.circle, color: Colors.green))),
+        ]),
+      ),
     ]),
   );
 }
@@ -446,7 +387,10 @@ class SidebarSectionTitle extends StatelessWidget {
   final String title;
   const SidebarSectionTitle({super.key, required this.title});
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8), child: Text(title, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2)));
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+    child: Text(title, style: const TextStyle(color: Colors.white38,
+      fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2)));
 }
 
 class SidebarItem extends StatelessWidget {
@@ -454,16 +398,18 @@ class SidebarItem extends StatelessWidget {
   final String title;
   final bool selected;
   final VoidCallback onTap;
-  const SidebarItem({super.key, required this.icon, required this.title, this.selected = false, required this.onTap});
+  const SidebarItem({super.key, required this.icon, required this.title,
+    this.selected = false, required this.onTap});
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.transparent,
     child: ListTile(
-      leading: Icon(icon, size: 18, color: selected ? primary : Colors.white54),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: selected ? Colors.white : Colors.white70)),
-      selected: selected,
-      onTap: onTap,
-      dense: true,
+      leading: Icon(icon, size: 18,
+        color: selected ? primary : Colors.white54),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 12,
+          color: selected ? Colors.white : Colors.white70)),
+      selected: selected, onTap: onTap, dense: true,
       visualDensity: VisualDensity.compact,
     ),
   );
@@ -473,13 +419,41 @@ class TopBar extends StatelessWidget {
   final bool connected;
   final VoidCallback onRefresh;
   final VoidCallback onToggleSidebar;
-  const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
+  const TopBar({super.key, required this.connected, required this.onRefresh,
+    required this.onToggleSidebar});
   @override
-  Widget build(BuildContext context) => Container(height: MyAgentTokens.topBarHeight, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: const BoxDecoration(color: surface, border: Border(bottom: BorderSide(color: border))), child: Row(children: [IconButton(onPressed: onToggleSidebar, icon: const Icon(Icons.menu_rounded)), const Spacer(), Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: Colors.white54, fontSize: 12)), const SizedBox(width: 8), IconButton(onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded))]));
+  Widget build(BuildContext context) => Container(
+    height: MyAgentTokens.topBarHeight,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    decoration: const BoxDecoration(color: surface,
+      border: Border(bottom: BorderSide(color: border))),
+    child: Row(children: [
+      IconButton(onPressed: onToggleSidebar,
+        icon: const Icon(Icons.menu_rounded)),
+      const Spacer(),
+      Text(connected ? 'Connected' : 'Offline',
+        style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      const SizedBox(width: 8),
+      IconButton(onPressed: onRefresh,
+        icon: const Icon(Icons.refresh_rounded)),
+    ]),
+  );
 }
 
 class StatusBar extends StatelessWidget {
   const StatusBar({super.key});
   @override
-  Widget build(BuildContext context) => Container(height: MyAgentTokens.statusBarHeight, padding: const EdgeInsets.symmetric(horizontal: 14), decoration: const BoxDecoration(color: surface, border: Border(top: BorderSide(color: border))), child: const Row(children: [Text('MyAgent', style: TextStyle(color: Colors.white38, fontSize: 10)), Spacer(), Text('Local agent', style: TextStyle(color: Colors.white38, fontSize: 10))]));
+  Widget build(BuildContext context) => Container(
+    height: MyAgentTokens.statusBarHeight,
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    decoration: const BoxDecoration(color: surface,
+      border: Border(top: BorderSide(color: border))),
+    child: const Row(children: [
+      Text('MyAgent',
+        style: TextStyle(color: Colors.white38, fontSize: 10)),
+      Spacer(),
+      Text('Local agent',
+        style: TextStyle(color: Colors.white38, fontSize: 10)),
+    ]),
+  );
 }
