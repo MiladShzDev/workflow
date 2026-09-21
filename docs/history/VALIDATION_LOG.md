@@ -1,3 +1,27 @@
+## Phase 18 — Batch 24: Software Factory Application Use-Case Caller — Final Local Validation — 2026-09-21
+
+- PR #155 — `Phase 18 Batch 24 — Application Use-Case Caller`.
+- Final PR head: `8c8654a4ec6c9d38d767c75833c078d6ebd702c5`.
+- Merge commit: `9781522fe7ab5a55efd0b26a51642e39994085dd`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_USE_CASE_CALLER_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH24_APPLICATION_USE_CASE_CALLER_2026-09-21.md`.
+- Focused Batch 24 tests: **28/28 PASS**.
+- Full backend: **913 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` occurred during full unittest discovery.
+
+Validated behavior:
+- caller validates request type before delegation;
+- existing application entry point is invoked exactly once;
+- exact application result identity is preserved;
+- AgentContainer composes the caller over the existing entry point;
+- existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` remains unchanged;
+- no new planner, provider, Action, scheduler, retry/recovery, verification, diagnosis, artifact, completion, persistence or Workspace authority was introduced;
+- generated `backend/data/` changes are not implementation artifacts.
+
+Status: **PASS — Batch 24 locally validated and merged to main.**
+
 ## Phase 18 — Batch 23: Software Factory Application Composition Root Integration — Final Local Validation — 2026-09-21
 
 - PR #153 — `Phase 18 Batch 23 — Software Factory Application Composition Root Integration`.
