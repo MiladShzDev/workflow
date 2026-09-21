@@ -177,8 +177,7 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
             artifact=SoftwareFactoryArtifactBoundary(artifact_manager),
         )
         task_graph = SoftwareFactoryTaskGraphE2ECompositionBoundary(
-            task_execution=task_execution,
-        )
+            task_execution=task_execution,        )
         mission_e2e = SoftwareFactoryMissionE2ECompositionBoundary(
             task_graph_execution=task_graph,
         )
@@ -377,8 +376,7 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
                 SoftwareFactoryStage.VERIFICATION,
                 SoftwareFactoryStage.ARTIFACT,
                 SoftwareFactoryStage.COMPLETION,
-            ),
-        )
+            ),        )
         self.assertEqual(
             result.runtime.composition.mission_e2e.task_graph_result.task_results[0].run.terminal_status.value,
             "completed",
