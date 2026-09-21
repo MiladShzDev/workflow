@@ -65,6 +65,8 @@ class SoftwareFactoryApplicationTaskInputBindingBoundaryTests(unittest.TestCase)
             }
 
         result = self.boundary.bind(
+            mission=mission,
+            project=project,
             project_plan=plan,
             task_input_factory=factory,
         )
@@ -80,6 +82,8 @@ class SoftwareFactoryApplicationTaskInputBindingBoundaryTests(unittest.TestCase)
 
         with self.assertRaisesRegex(ValueError, "admitted Task"):
             self.boundary.bind(
+                mission=mission,
+                project=project,
                 project_plan=plan,
                 task_input_factory=lambda task: {"task": task_b if task is task_a else task},
             )
@@ -98,6 +102,8 @@ class SoftwareFactoryApplicationTaskInputBindingBoundaryTests(unittest.TestCase)
 
         with self.assertRaises(ValueError):
             self.boundary.bind(
+                mission=mission,
+                project=project,
                 project_plan=plan,
                 task_input_factory=None,
             )
