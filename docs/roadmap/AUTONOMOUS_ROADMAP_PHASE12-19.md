@@ -1,46 +1,47 @@
-# MYAGENT — Autonomous and Product Roadmap: Phase 12–19
+# Autonomous Roadmap — Phases 12–20
 
-این سند roadmap رسمی معماری و محصول است. هر Phase باید با implementation، focused regression evidence و documentation sync بسته شود.
+## Phase 18 — CLOSED
 
-## Phase 12 — Autonomous Mission Foundation + Dynamic Provider Intelligence
-Mission/Project/Task/TaskGraph، Mission intake، Project bootstrap، CapabilityProfile/Evidence، health/quota lifecycle، Task routing contracts و memory boundaries.
+Phase 18 is formally closed at Batch 33.
 
-## Phase 13 — Autonomous Project Planner
-تبدیل Mission به Project Plan و Task Graph؛ تعریف rules، architecture، acceptance criteria، dependency graph و bounded replanning.
+- Batch 32: Integrated Application E2E Acceptance — PR #173, merge 0750f4fcb6775212effcb687505495176e612047.
+- Batch 33: Negative-Path Application E2E Acceptance — PR #175, merge ae23386291cab65953dfdd7b8d67cb14c491cc70.
+- Closure: docs/history/PHASE18_CLOSURE_2026-09-21.md
 
-## Phase 14 — Intelligent Multi-Provider Orchestration
-Task-level routing، capability/complexity/context matching، Provider Session Manager، bounded collaboration و failover بر اساس health/quota.
+## Phase 19 — Full Application Validation & Product Acceptance — CURRENT
 
-## Phase 15 — Autonomous Execution & Recovery
-حلقه Execute → Verify → Diagnose → Recover → Retry/Replan با VerificationEngine، RecoveryManager و budgetهای صریح.
+Phase 19 proves the real application across capabilities implemented through Phase 18 and the existing Desktop/WebView product.
 
-## Phase 16 — Software Project Lifecycle
-مدیریت lifecycle پروژه از bootstrap تا build/test/lint/format، artifact management، project verification و resumable state.
+Canonical path:
 
-## Phase 17 — General Computer & IDE Agent
-گسترش Computer Use به application/window discovery، screen observation، guarded input، terminal/process و workflowهای IDE-agnostic با adapterهای platform-specific.
+Application Startup → Provider/WebView/Bridge → Task Lifecycle → Mission/Project/TaskGraph → Routing/Failover → Software Factory E2E → Computer Use/IDE E2E → Workspace/Artifact/Verification → Failure/Recovery → Full Product Acceptance
 
-## Phase 18 — Autonomous Software Factory E2E
-Acceptance نهایی: Mission → Project → TaskGraph → dynamic routing → code generation → canonical execution → build/test/run → verification → recovery/failover → verified artifact → completion.
+Validation roadmap: docs/roadmap/PHASE19_APPLICATION_VALIDATION.md
 
-## Phase 19 — Product UI/UX Design System and Visual Excellence
-بازطراحی تخصصی و محصول‌محور UI/UX دسکتاپ MYAGENT، شامل UX audit، information architecture، design system، reusable Flutter components، طراحی مجدد Home/Mission/Project/Task/Workspace/Provider/History/Settings و همه stateهای lifecycle، responsive/adaptive behavior، accessibility، motion و real desktop validation.
+Acceptance batches:
+1. Application Startup & Infrastructure
+2. Provider / WebView / Bridge
+3. Task Lifecycle
+4. Mission / Project / TaskGraph
+5. Dynamic Routing & Provider Failover
+6. Software Factory E2E
+7. Computer Use / IDE E2E
+8. Workspace / Artifact / Verification
+9. Failure / Recovery / Negative Paths
+10. Full Real Product Acceptance
 
-این Phase باید بر اساس research متمرکز روی روندهای معاصر محصولات AI-agent، developer tools و productivity desktop انجام شود؛ هدف کپی‌کردن محصول دیگر نیست، بلکه استخراج الگوهای اثبات‌شده و ساخت visual language متمایز MYAGENT است.
+Phase 19 is a validation and bounded defect-resolution workstream. It does not authorize unrelated architectural redesign.
 
-مرجع اجرایی کامل Phase 19:
-- docs/roadmap/PHASE19_UI_UX.md
-- Issue #75
+## Phase 20 — Product UI/UX Design System & Visual Excellence — NEXT
 
-## Cross-Phase Guardrails
-- Provider مستقیماً Workspace را mutate نمی‌کند.
-- Raw LLM output مستقیماً اجرا نمی‌شود.
-- همه mutationها از canonical Action pipeline عبور می‌کنند.
-- Provider specialization به vendor خاص hard-code نمی‌شود.
-- quota/rate-limit از سایر failureها جداست و cooldown/re-probe دارد.
-- retry/recovery/fan-out و TaskGraph growth bounded هستند.
-- secretها در profile/health/memory/evidence ذخیره نمی‌شوند.
-- Android Studio/Flutter فقط acceptance scenario هستند، نه scope معماری.
-- UI lifecycle state را از خودش اختراع نمی‌کند و باید با backend contracts منطبق باشد.
-- design system باید reusable و محصول‌محور باشد، نه مجموعه‌ای از page-specific styleها.
-- هر Phase فقط با evidence واقعی closure می‌شود.
+The former Phase 19 UI/UX scope is reassigned to Phase 20 without discarding completed UI work.
+
+- Former Batch 1 UX Audit + IA: PR #178, accepted.
+- Former Batch 2 Design System Foundation: PR #179, merge e8467ca91de5c2dd096ab5196cecebdc9ac701a, accepted.
+- Former Batch 3 Application Shell Presentation Boundary: PR #181, open/draft, reassigned to Phase 20 and not yet accepted.
+
+UI/UX roadmap: docs/roadmap/PHASE20_UI_UX.md
+
+## Guardrails
+
+Repository code and local validation remain the implementation truth. Provider authority, Workspace mutation, Action execution, routing, verification/recovery, persistence and backend orchestration remain outside Desktop presentation. Raw LLM output must not bypass Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor.
