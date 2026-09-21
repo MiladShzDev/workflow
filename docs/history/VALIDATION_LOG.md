@@ -1,3 +1,28 @@
+## Phase 18 — Batch 28: Application Input Preparation Boundary — Final Local Validation — 2026-09-21
+
+- PR #163 — `Phase 18 Batch 28: application input preparation boundary`.
+- Squash merge commit: `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INPUT_PREPARATION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH28_APPLICATION_INPUT_PREPARATION_2026-09-21.md`.
+- Focused Batch 28 tests: **7/7 PASS**.
+- Phase 18 application preparation/invocation regression: **23/23 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+
+Validated behavior:
+- the preparation boundary accepts the canonical Mission, Project, ProjectPlan and TaskGraph-keyed task-input evidence types;
+- Mission ↔ Project and ProjectPlan ↔ Mission / Project identity relationships are enforced;
+- TaskGraph task IDs and supplied task-input keys must match exactly;
+- `run_id_prefix` is required to be a non-empty string;
+- canonical `SoftwareFactoryApplicationUseCaseInput` is produced while preserving exact supplied evidence identities;
+- invalid types, identity mismatches and malformed task mappings fail closed;
+- the preparation boundary performs no execution, raw-task interpretation, planning, Workspace mutation, provider routing/execution or new persistence/orchestration authority;
+- AgentContainer remains the composition root;
+- the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged;
+- generated `backend/data/` runtime changes were not implementation artifacts.
+
+Status: **PASS — Batch 28 locally validated and merged to main.**
+
 ## Phase 18 — Batch 27: Application Invocation Integration — Final Local Validation — 2026-09-21
 
 - PR #161 — `Phase 18 Batch 27: application invocation integration`.
