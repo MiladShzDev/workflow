@@ -45,7 +45,7 @@ class SoftwareFactoryRuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_delegates_exact_inputs_and_wraps_result(self) -> None:
         composition = object.__new__(SoftwareFactoryProjectE2ECompositionResult)
-        project_e2e = object.__new__(type("StubProjectE2E", (), {}))
+        project_e2e = object.__new__(SoftwareFactoryProjectE2ECompositionBoundary)
         project_e2e.run_project = AsyncMock(return_value=composition)
         boundary = SoftwareFactoryRuntimeBoundary.__new__(
             SoftwareFactoryRuntimeBoundary
