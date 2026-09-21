@@ -183,7 +183,7 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
                 "request_id": f"request:{task.id}",
                 "requirements": TaskRoutingRequirements(
                     task.id,
-                    requirements.capabilities,
+                    requirements.required_capabilities,
                     requirements.modality,
                 ),
                 "registry": registry,
