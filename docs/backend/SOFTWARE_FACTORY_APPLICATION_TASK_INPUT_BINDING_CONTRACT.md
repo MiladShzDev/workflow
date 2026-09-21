@@ -20,12 +20,12 @@ SoftwareFactoryApplicationTaskInputBindingBoundary.bind(...) must:
 
 1. Consume only an existing ProjectPlan and a caller-supplied task input factory.
 2. Validate that the supplied Mission, Project and ProjectPlan are the exact admitted identities, and that the ProjectPlan references those same Mission and Project objects.
-2. Traverse the admitted TaskGraph in deterministic topological order.
-3. Invoke the factory exactly once for each admitted task.
-4. Reject unknown or non-mapping factory output.
-5. Reject identity substitution when supplied inputs reference task, mission, project, or project_plan.
-6. Return exactly one mapping entry for every admitted TaskGraph task id.
-7. Perform no provider routing, Action execution, process execution, verification, recovery, artifact registration, completion, persistence, scheduling, or Workspace mutation.
+3. Traverse the admitted TaskGraph in deterministic topological order.
+4. Invoke the factory exactly once for each admitted task.
+5. Reject unknown or non-mapping factory output.
+6. Reject identity substitution when supplied inputs reference task, mission, project, or project_plan.
+7. Return exactly one mapping entry for every admitted TaskGraph task id.
+8. Perform no provider routing, Action execution, process execution, verification, recovery, artifact registration, completion, persistence, scheduling, or Workspace mutation.
 
 SoftwareFactoryApplicationSubmissionBoundary.submit_project(...) must:
 
