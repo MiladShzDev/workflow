@@ -1,3 +1,14 @@
+## 2026-09-21 — Phase 18 Batch 32: Integrated Application E2E Acceptance
+
+- Added the first integrated acceptance slice that traverses the canonical Software Factory application submission path through terminal completion using the existing application/runtime/domain E2E composition.
+- Acceptance path: Mission / Project / ProjectPlan / TaskGraph → TaskInputBinding → ApplicationSubmission → Preparation / Invocation / UseCase / Caller / EntryPoint → Runtime → Project E2E → Mission E2E → TaskGraph E2E → Routing → Provider Execution → Action Execution → Project Lifecycle → Verification → Artifact → Completion.
+- External provider transport and deterministic lifecycle execution are test doubles; application/domain composition boundaries remain real.
+- Added backend/tests/test_software_factory_application_e2e_acceptance.py; no production authority was introduced.
+- Local validation on 2026-09-21: 47/47 PASS; compileall PASS; git diff-check PASS.
+- PR #173 squash-merged as 0750f4fcb6775212effcb687505495176e612047.
+- The Batch 32 routing-field correction changed only the acceptance test from requirements.capabilities to the actual requirements.required_capabilities contract.
+- No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 31: Application TaskGraph Input Binding
 
 - Added `SoftwareFactoryApplicationTaskInputBindingBoundary` as the bounded application-to-runtime input binding seam over an already-admitted ProjectPlan / TaskGraph.
