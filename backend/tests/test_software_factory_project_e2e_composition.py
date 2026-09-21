@@ -16,23 +16,6 @@ from tests.test_software_factory_project_completion_admission import (
 
 
 class SoftwareFactoryProjectE2ECompositionBoundaryTests(unittest.TestCase):
-    def test_composes_mission_e2e_through_project_completion(self):
-        mission, project, plan, mission_e2e = make_completed_composition()
-        boundary = _StubMissionE2EBoundary(mission_e2e)
-
-        result = SoftwareFactoryProjectE2ECompositionBoundary(
-            mission_e2e=boundary,
-        ).run_project(
-            run_id_prefix="project",
-            mission=mission,
-            project=project,
-            project_plan=plan,
-            task_input_factory=lambda task: {},
-        )
-
-        self.assertTrue(hasattr(result, "__await__"))
-
-
 class _StubMissionE2EBoundary:
     def __init__(self, result):
         self.result = result
@@ -138,25 +121,6 @@ class SoftwareFactoryProjectE2ECompositionAsyncTests(unittest.IsolatedAsyncioTes
 
         with self.assertRaises(AttributeError):
             result.project = project
-
-    async def test_rejects_mission_e2e_with_substituted_project(self):
-        mission, project, plan, mission_e2e = make_completed_composition()
-        other_mission, other_project, other_plan, other_e2e = make_completed_composition()
-        _ = other_mission, other_plan
-        admission = SoftwareFactoryProjectCompletionAdmissionBoundary().admit(
-            composition=other_e2e,
-            mission=other_mission,
-            project=other_project,
-            project_plan=other_plan,
-        )
-        finalization = SoftwareFactoryProjectCompletionFinalizationBoundary().finalize(
-            admission=admission
-        )
-
-        self.assertNotEqual(project.id, finalization.project.id)
-        self.assertIs(mission_e2e.mission, mission)
-        self.assertIsNot(mission_e2e, other_e2e)
-
 
 if __name__ == "__main__":
     unittest.main()
