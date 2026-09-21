@@ -1,12 +1,6 @@
 import unittest
 
 from agent.domain.models import ProjectStatus
-from agent.domain.software_factory_project_completion_admission import (
-    SoftwareFactoryProjectCompletionAdmissionBoundary,
-)
-from agent.domain.software_factory_project_completion_finalization import (
-    SoftwareFactoryProjectCompletionFinalizationBoundary,
-)
 from agent.domain.software_factory_project_e2e_composition import (
     SoftwareFactoryProjectE2ECompositionBoundary,
 )
