@@ -31,3 +31,19 @@ The existing prompt-oriented /api/v1/task endpoint remains unchanged. It does no
 ## Validation
 
 Focused tests, relevant Phase 18 regression, compileall, and git diff --check are required before merge.
+
+## Batch 23 application entry point
+
+SoftwareFactoryApplicationEntryPoint is the composition-root-facing caller
+adapter. It accepts SoftwareFactoryApplicationRequest and delegates exactly
+once to SoftwareFactoryApplicationIntegrationBoundary.
+
+The AgentContainer constructs:
+
+SoftwareFactoryApplicationEntryPoint
+→ SoftwareFactoryApplicationIntegrationBoundary
+→ SoftwareFactoryRuntimeBoundary
+→ request-scoped Project E2E composition
+
+The entry point owns no execution, routing, verification, recovery, artifact,
+completion, persistence or Workspace authority.
