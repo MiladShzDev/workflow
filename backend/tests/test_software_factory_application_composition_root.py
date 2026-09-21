@@ -1,0 +1,98 @@
+import unittest
+
+from agent.domain.models import Mission, MissionStatus, Project, Task
+from agent.domain.planner import ProjectPlan
+from agent.domain.software_factory_project_e2e_composition import (
+    SoftwareFactoryProjectE2ECompositionBoundary,
+)
+from agent.runtime.software_factory_application import (
+    SoftwareFactoryApplicationEntryPoint,
+    SoftwareFactoryApplicationIntegrationBoundary,
+)
+from agent.runtime.software_factory_runtime import SoftwareFactoryRuntimeBoundary
+from core.agent_container import container
+
+
+def make_plan():
+    mission = Mission(
+        id="mission-root",
+        project_id="project-root",
+        title="Composition root",
+        objective="Validate application composition root",
+        acceptance_criteria=("complete",),
+        status=MissionStatus.ACTIVE,
+    )
+    project = Project(
+        id="project-root",
+        name="Composition root project",
+        workspace_id="workspace-root",
+    )
+    task = Task(
+        id="task-root",
+        mission_id=mission.id,
+        project_id=project.id,
+        title="Composition root task",
+        description="Exercise the composed entry point",
+        acceptance_criteria=("complete",),
+    )
+    plan = ProjectPlan.from_tasks(
+        plan_id="plan-root",
+        mission=mission,
+        project=project,
+        tasks=(task,),
+    )
+    return mission, project, plan, task
+
+
+class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
+    def test_container_constructs_canonical_application_path(self):
+        self.assertIsInstance(container.software_factory_runtime, SoftwareFactoryRuntimeBoundary)
+        self.assertIsInstance(
+            container.software_factory_application,
+            SoftwareFactoryApplicationIntegrationBoundary,
+        )
+        self.assertIsInstance(
+            container.software_factory_entry_point,
+            SoftwareFactoryApplicationEntryPoint,
+        )
+
+    def test_container_factory_builds_project_e2e_from_existing_authorities(self):
+        mission, project, plan, _ = make_plan()
+        composition = container._build_software_factory_project_e2e(
+            mission=mission,
+            project=project,
+            project_plan=plan,
+        )
+        self.assertIsInstance(
+            composition,
+            SoftwareFactoryProjectE2ECompositionBoundary,
+        )
+
+    def test_entry_point_delegates_to_application_boundary(self):
+        class FakeApplication(SoftwareFactoryApplicationIntegrationBoundary):
+            def __init__(self):
+                pass
+
+            async def run(self, request):
+                return request
+
+        entry = SoftwareFactoryApplicationEntryPoint(
+            application=FakeApplication()
+        )
+        mission, project, plan, task = make_plan()
+        from agent.runtime.software_factory_application import SoftwareFactoryApplicationRequest
+
+        request = SoftwareFactoryApplicationRequest(
+            run_id_prefix="root",
+            mission=mission,
+            project=project,
+            project_plan=plan,
+            task_inputs={task.id: {"task": task}},
+        )
+        import asyncio
+        result = asyncio.run(entry.run(request))
+        self.assertIs(result, request)
+
+
+if __name__ == "__main__":
+    unittest.main()
