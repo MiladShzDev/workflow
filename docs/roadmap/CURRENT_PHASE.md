@@ -1,3 +1,33 @@
+## Phase 18 — Batch 23: Software Factory Application Composition Root Integration — Completed
+
+Batch 23 connects the already-implemented Software Factory application/runtime boundaries to the application composition root without changing the legacy Task API path.
+
+Implemented:
+- `SoftwareFactoryApplicationEntryPoint`
+- `AgentContainer.software_factory_runtime`
+- `AgentContainer.software_factory_application`
+- `AgentContainer.software_factory_entry_point`
+- request-scoped Project E2E factory built from existing lifecycle/action/artifact/verification/completion authorities
+- composition-root regression coverage
+
+Canonical path:
+`Application caller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Phase 18 tests: **25/25 PASS**
+- Full backend: **910 PASS, 2 skipped**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+
+History:
+- `docs/history/PHASE18_BATCH23_APPLICATION_COMPOSITION_ROOT_INTEGRATION_2026-09-21.md`
+
+Status: **merged via PR #153 at `d51444bd29cf705962072a58360b9d6d0dc005ef`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path is unchanged. No new planner, provider, Action, scheduler, retry, verification, diagnosis, recovery, artifact, completion, persistence or Workspace authority was introduced.
+
+Next Phase 18 scope must be selected only after fresh repository/code/contract inspection; Batch 24 is not predefined.
+
 ## Phase 18 — Batch 22: Application Integration Boundary — Completed
 
 Batch 22 exposes the already-implemented Software Factory runtime path through the smallest application-facing adapter.
