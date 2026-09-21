@@ -102,3 +102,31 @@ class SoftwareFactoryApplicationIntegrationBoundary:
             task_input_factory=request.inputs_for,
         )
         return SoftwareFactoryApplicationResult(runtime=runtime_result)
+
+
+class SoftwareFactoryApplicationEntryPoint:
+    """Small application-facing entry point over the canonical application boundary."""
+
+    def __init__(
+        self,
+        *,
+        application: SoftwareFactoryApplicationIntegrationBoundary,
+    ) -> None:
+        if not isinstance(
+            application,
+            SoftwareFactoryApplicationIntegrationBoundary,
+        ):
+            raise ValueError(
+                "application must be a SoftwareFactoryApplicationIntegrationBoundary"
+            )
+        self._application = application
+
+    async def run(
+        self,
+        request: SoftwareFactoryApplicationRequest,
+    ) -> SoftwareFactoryApplicationResult:
+        if not isinstance(request, SoftwareFactoryApplicationRequest):
+            raise ValueError(
+                "request must be a SoftwareFactoryApplicationRequest"
+            )
+        return await self._application.run(request)
