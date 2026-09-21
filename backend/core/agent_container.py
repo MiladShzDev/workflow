@@ -50,6 +50,7 @@ from agent.runtime.software_factory_application_adapter import SoftwareFactoryAp
 from agent.runtime.software_factory_application_preparation import SoftwareFactoryApplicationPreparationBoundary
 from agent.runtime.software_factory_application_preparation_invocation import SoftwareFactoryApplicationPreparationInvocationBoundary
 from agent.runtime.software_factory_application_submission import SoftwareFactoryApplicationSubmissionBoundary
+from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
@@ -244,6 +245,7 @@ class AgentContainer:
         )
         self.software_factory_application_submission = SoftwareFactoryApplicationSubmissionBoundary(
             preparation_invocation=self.software_factory_application_preparation_invocation,
+            task_input_binding=SoftwareFactoryApplicationTaskInputBindingBoundary(),
         )
 
     def _build_software_factory_project_e2e(
