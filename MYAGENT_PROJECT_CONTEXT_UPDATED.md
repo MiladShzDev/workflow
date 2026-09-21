@@ -1,3 +1,38 @@
+# Current Project State — Phase 19
+
+Phase 18 is formally closed at Batch 33. Phase 19 is now the active product/UI workstream.
+
+## Phase 19 — Product UI/UX Design System and Visual Excellence
+
+Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-19.md`
+Phase scope: `docs/roadmap/PHASE19_UI_UX.md`
+Issue: #75
+
+### Approved architectural boundary
+
+`Stable Backend/API Contracts → Desktop Presentation → Design System / App Shell / Screen Models → User Interaction`
+
+The Desktop UI consumes stable backend/API contracts and must not redefine execution semantics or acquire provider, Workspace, Action, routing, verification/recovery, persistence or orchestration authority.
+
+### Batch 1 — UX Audit + Information Architecture
+
+**Completed.**
+
+- Real Desktop structure and principal user journeys audited.
+- Mission / Project / TaskGraph / Task / Execution / Workspace / Provider / Result presentation model defined.
+- Prioritized UX and presentation gaps identified.
+- Focused contemporary agent/developer-tool/macOS UX research completed.
+- No backend execution authority or contract changed.
+
+Artifact: `docs/desktop/PHASE19_BATCH1_UX_AUDIT.md`
+History: `docs/history/PHASE19_BATCH1_UX_AUDIT_2026-09-21.md`
+
+### Next batch
+
+**Phase 19 Batch 2 — Design System Foundation**
+
+---
+
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
 Batch 33 closes the negative-path acceptance gap left after Batch 32's happy-path integrated application E2E.

@@ -1,3 +1,37 @@
+# Current Phase — Phase 19
+
+**Status:** Phase 18 is formally closed at Batch 33. Phase 19 is now the active product/UI workstream. The Phase 19 scope is defined by `docs/roadmap/PHASE19_UI_UX.md` and Issue #75.
+
+## Phase 19 — Product UI/UX Design System and Visual Excellence
+
+### Approved architectural boundary
+
+`Stable Backend/API Contracts → Desktop Presentation → Design System / App Shell / Screen Models → User Interaction`
+
+The UI does not own provider authority, Workspace mutation, Action execution, routing, verification/recovery semantics, persistence or backend orchestration.
+
+### Batch 1 — UX Audit + Information Architecture
+
+Status: **Completed.**
+
+- Desktop UX and current presentation surfaces audited.
+- Mission / Project / TaskGraph / Task / Execution / Workspace / Provider / Result information architecture defined.
+- Prioritized presentation gaps recorded.
+- Focused contemporary agent/developer-tool/macOS UX research completed.
+- No backend execution semantics or authority changed.
+
+Artifact: `docs/desktop/PHASE19_BATCH1_UX_AUDIT.md`.
+
+History: `docs/history/PHASE19_BATCH1_UX_AUDIT_2026-09-21.md`.
+
+### Next batch
+
+**Batch 2 — Design System Foundation**
+
+Design tokens, typography, spacing/grid, semantic colors, surfaces, radii/elevation, shared control/feedback states, theme foundation, reusable Flutter primitives and lifecycle presentation vocabulary mapped to existing backend states.
+
+---
+
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
 Batch 33 closes the negative-path acceptance gap after Batch 32's integrated happy path. The acceptance exercises provider failure, blocked routing and recoverable verification through the real application/runtime/domain composition and verifies that none can produce false artifact or completion success.
