@@ -59,8 +59,6 @@ class SoftwareFactoryApplicationIntegrationBoundaryTests(unittest.IsolatedAsynci
     async def test_delegates_exact_request_to_runtime(self):
         mission, project, plan, task = make_plan()
         composition = object.__new__(SoftwareFactoryProjectE2ECompositionResult)
-        object.__setattr__(composition, 'run', object())
-        object.__setattr__(composition, 'task', task)
         runtime_result = object.__new__(SoftwareFactoryRuntimeResult)
         object.__setattr__(runtime_result, 'composition', composition)
         runtime = _FakeRuntime(runtime_result)
