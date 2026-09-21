@@ -1,3 +1,35 @@
+## Phase 18 — Batch 30: Application Submission Boundary — Completed
+
+Batch 30 closes the remaining application-facing consumer gap by exposing the existing Batch 29 preparation-to-invocation composition through one bounded Software Factory submission boundary.
+
+Implemented:
+- `SoftwareFactoryApplicationSubmissionBoundary`
+- exactly-once delegation to the existing Batch 29 preparation/invocation composition
+- preservation of Mission / Project / ProjectPlan and task-input propagation
+- exact `SoftwareFactoryApplicationResult` identity preservation
+- AgentContainer composition-root wiring
+- focused submission and composition-root regression coverage
+
+Canonical application path:
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationSubmissionBoundary → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 30 + related Phase 18 regression: **30/30 PASS**
+- `python -m compileall -q agent api core main.py`: **no errors reported in supplied local validation output**
+- `git diff --check`: **no errors reported in supplied local validation output**
+- The supplied shell output included a harmless `cd backend` error because validation was already running from `backend`; the test suite then executed successfully.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_SUBMISSION_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH30_APPLICATION_SUBMISSION_2026-09-21.md`
+
+Status: **merged via PR #168 at `c87094daad76a80d1156109848e7bc07d82d5d9b`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
 ## Phase 18 — Batch 29: Preparation-to-Invocation Composition Boundary — Completed
 
 Batch 29 adds the bounded composition seam that canonically composes Batch 28 evidence preparation with the existing Batch 27 application invocation adapter.
