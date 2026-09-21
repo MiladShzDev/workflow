@@ -1,3 +1,22 @@
+## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Final Local Validation — 2026-09-21
+
+- PR #175 — Phase 18 Batch 33: negative-path application E2E acceptance.
+- Squash merge commit: `ae23386291cab65953dfdd7b8d67cb14c491cc70`.
+- Implementation head validated before merge: `6b0d0c904cd01bca2f8d65981b50d1f4ff463d63`.
+- Local validation from `backend`: **34/34 tests PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- History: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
+
+Validated behavior:
+- provider execution failure remains terminal `failed` at `PROVIDER_EXECUTION` with no artifact/completion;
+- blocked routing remains terminal `blocked` at `ROUTING` with no provider/action/lifecycle/artifact/completion;
+- recoverable verification enters bounded `RECOVERY` with diagnosis/recovery evidence and no artifact/completion;
+- stopped TaskGraph outcomes propagate through Mission/Project E2E without incorrectly invoking completion admission/finalization;
+- completed-path Mission semantics remain intact: terminal result is `COMPLETED`, while original Mission identity remains available through TaskGraph bootstrap evidence.
+
+Status: **PASS — Batch 33 implementation validated locally and merged to main; documentation closure recorded.**
+
 ## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Final Local Validation — 2026-09-21
 
 - PR #173 — Phase 18 Batch 32: integrated application E2E acceptance.
