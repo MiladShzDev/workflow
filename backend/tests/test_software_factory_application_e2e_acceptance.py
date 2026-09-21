@@ -380,7 +380,8 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
                 SoftwareFactoryStage.VERIFICATION,
                 SoftwareFactoryStage.ARTIFACT,
                 SoftwareFactoryStage.COMPLETION,
-            ),        )
+            ),
+        )
         self.assertEqual(
             result.runtime.composition.mission_e2e.task_graph_result.task_results[0].run.terminal_status.value,
             "completed",
