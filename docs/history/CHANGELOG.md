@@ -1,3 +1,14 @@
+## 2026-09-21 — Phase 18 Batch 25: Software Factory Application Use-Case Construction Boundary
+
+- Added `SoftwareFactoryApplicationUseCaseInput` and `SoftwareFactoryApplicationUseCase` above the existing application caller.
+- Validated application-level Mission / Project / ProjectPlan identity and exact TaskGraph task-input coverage.
+- Preserved exactly-once delegation through `SoftwareFactoryApplicationCaller` and exact application result identity.
+- Composed the use case in `AgentContainer`.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **7/7 focused; 27/27 Phase 18 application/runtime/E2E regression; compileall PASS; git diff-check PASS**.
+- PR #157 squash-merged as `6071247da66dfcd885c8894f21edf91d4f0b866d`.
+- No new planner, provider, Action, scheduler, retry/recovery, verification, diagnosis, artifact, completion, persistence or Workspace authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 24: Software Factory Application Use-Case Caller
 
 - Added `SoftwareFactoryApplicationCaller` above the existing Software Factory application entry point.
