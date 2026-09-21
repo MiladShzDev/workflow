@@ -69,6 +69,32 @@ class SoftwareFactoryRuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(call["project"], self.project)
         self.assertIs(call["project_plan"], self.plan)
 
+
+    async def test_supports_request_scoped_project_e2e_factory(self) -> None:
+        composition = object.__new__(SoftwareFactoryProjectE2ECompositionResult)
+        project_e2e = object.__new__(SoftwareFactoryProjectE2ECompositionBoundary)
+        project_e2e.run_project = AsyncMock(return_value=composition)
+        calls = []
+
+        def factory(**kwargs):
+            calls.append(kwargs)
+            return project_e2e
+
+        boundary = SoftwareFactoryRuntimeBoundary(project_e2e_factory=factory)
+        result = await boundary.run_project(
+            run_id_prefix="run-factory",
+            mission=self.mission,
+            project=self.project,
+            project_plan=self.plan,
+            task_input_factory=lambda task: {"task": task},
+        )
+
+        self.assertIs(result.composition, composition)
+        self.assertEqual(len(calls), 1)
+        self.assertIs(calls[0]["mission"], self.mission)
+        self.assertIs(calls[0]["project"], self.project)
+        self.assertIs(calls[0]["project_plan"], self.plan)
+
     async def test_rejects_invalid_runtime_inputs(self) -> None:
         project_e2e = object.__new__(type("StubProjectE2E", (), {}))
         boundary = SoftwareFactoryRuntimeBoundary.__new__(
