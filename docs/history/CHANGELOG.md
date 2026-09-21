@@ -1,3 +1,13 @@
+## 2026-09-21 — Phase 18 Batch 23: Software Factory Application Composition Root Integration
+
+- Integrated `SoftwareFactoryApplicationEntryPoint`, `SoftwareFactoryApplicationIntegrationBoundary` and `SoftwareFactoryRuntimeBoundary` into `AgentContainer`.
+- Added request-scoped Project E2E composition wiring over existing lifecycle, Action, artifact, verification and completion authorities.
+- Added composition-root regression coverage and runtime factory coverage.
+- Preserved the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **25/25 focused Phase 18; 910 full backend, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #153 squash-merged as `d51444bd29cf705962072a58360b9d6d0dc005ef`.
+- No new planner, provider, Action, scheduler, retry/recovery, verification, artifact, completion, persistence or Workspace authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 22: Application Integration Boundary
 
 - Added the bounded `SoftwareFactoryApplicationIntegrationBoundary` over the existing runtime boundary.
