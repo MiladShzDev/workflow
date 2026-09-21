@@ -1,3 +1,11 @@
+## 2026-09-21 — Phase 18 Batch 21
+
+- Added the Software Factory runtime integration boundary as a thin application-facing adapter over the existing Project E2E composition.
+- Added immutable runtime result evidence with exact Mission / Project / ProjectPlan linkage.
+- Added focused runtime validation and recorded the Phase 18 regression evidence.
+- Preserved existing orchestration, execution, verification, recovery, artifact, completion, persistence and Workspace authorities.
+- Merged via PR #149 at `ed45ae5d23e27789c95bec028b5942735c4f86f7`.
+
 ## 2026-09-21 — Phase 18 Batch 20: Project E2E Composition
 
 - Added bounded `SoftwareFactoryProjectE2ECompositionBoundary` and immutable `SoftwareFactoryProjectE2ECompositionResult`.

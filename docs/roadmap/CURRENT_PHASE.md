@@ -1,3 +1,29 @@
+## Phase 18 — Batch 21: Runtime Integration Boundary — Completed
+
+Batch 21 exposes the existing Project E2E composition through the smallest runtime-facing adapter.
+
+Implemented:
+- `SoftwareFactoryRuntimeBoundary`
+- immutable `SoftwareFactoryRuntimeResult`
+- exact Mission / Project / ProjectPlan delegation
+- runtime-facing application adapter without new orchestration authority
+
+Validation:
+- Focused runtime tests: **2/2 PASS**
+- Phase 18 related regression: **49/49 PASS**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_RUNTIME_INTEGRATION_BOUNDARY_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH21_RUNTIME_INTEGRATION_BOUNDARY_2026-09-21.md`
+
+Status: **merged via PR #149 at `ed45ae5d23e27789c95bec028b5942735c4f86f7`.**
+
+Next Phase 18 scope must be selected only after fresh repository/code/contract inspection; Batch 22 is not predefined.
+
 ## Phase 18 — Batch 21: Runtime Integration Boundary — Implementation
 
 Batch 21 adds the smallest runtime-facing adapter for the already-composed Project E2E path.

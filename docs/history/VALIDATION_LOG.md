@@ -1,3 +1,24 @@
+## Phase 18 — Batch 21: Runtime Integration Boundary — Final Local Validation — 2026-09-21
+
+- PR #149 — `Phase 18 Batch 21 — Runtime Integration Boundary`.
+- Final PR head: `4457fe7bb6726676e49198f3a011de21edbbafaf`.
+- Merge commit: `ed45ae5d23e27789c95bec028b5942735c4f86f7`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_RUNTIME_INTEGRATION_BOUNDARY_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH21_RUNTIME_INTEGRATION_BOUNDARY_2026-09-21.md`.
+- Focused runtime tests: **2/2 PASS**.
+- Phase 18 related regression: **49/49 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+
+Validated behavior:
+- runtime boundary delegates the complete project E2E operation to the existing Project E2E composition boundary;
+- exact Mission / Project / ProjectPlan objects are passed through unchanged;
+- immutable runtime result exposes the existing composition as its sole evidence source;
+- no new planner, provider, Action, scheduler, verification, recovery, artifact, completion, persistence or Workspace authority was introduced;
+- the boundary does not replace RequestWorker or ExecutionEngine.
+
+Status: **PASS — Batch 21 locally validated and merged to main.**
+
 ## Phase 18 — Batch 20: Project E2E Composition — Final Local Validation — 2026-09-21
 
 - PR #148 — `Phase 18 Batch 20 — Project E2E Composition`.
