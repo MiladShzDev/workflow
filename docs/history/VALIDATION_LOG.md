@@ -1,3 +1,22 @@
+## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Final Local Validation — 2026-09-21
+
+- PR #173 — Phase 18 Batch 32: integrated application E2E acceptance.
+- Squash merge commit: 0750f4fcb6775212effcb687505495176e612047.
+- Implementation head validated locally: 11fc1bbb0f360de35281eccf0126cd32c788f54.
+- Local validation command set completed from backend: 47/47 tests PASS; python -m compileall -q agent api core main.py PASS; git diff --check PASS.
+- The initial Batch 32 test failure was corrected against the repository's actual TaskRoutingRequirements contract: required_capabilities, not capabilities. The correction was test-only.
+
+Validated behavior:
+- real application submission boundary is exercised from admitted Mission / Project / ProjectPlan / TaskGraph input;
+- TaskGraph task inputs are bound through the existing Batch 31 boundary before application submission;
+- preparation, invocation, use-case, caller, entry point, integration and runtime boundaries are traversed in the real composition;
+- Project E2E, Mission E2E and TaskGraph E2E composition reaches routing, provider execution, Action execution, project lifecycle, verification, artifact and terminal completion;
+- Mission / ProjectPlan / Task identity is preserved and the terminal result is completed with the expected stage sequence;
+- external provider transport and deterministic lifecycle execution are test doubles, while application/domain composition boundaries remain real;
+- no production authority, scheduler, retry loop, persistence model, HTTP route, Workspace authority or duplicate completion/verification authority was introduced.
+
+Status: PASS — Batch 32 implementation validated locally and merged to main; documentation closure follows in the bounded documentation batch.
+
 ## Phase 18 — Batch 31: Application TaskGraph Input Binding — Final Local Validation — 2026-09-21
 
 - PR #170 — `Phase 18 Batch 31: application TaskGraph input binding`.
