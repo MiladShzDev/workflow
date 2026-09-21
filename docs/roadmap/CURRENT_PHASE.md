@@ -1,3 +1,36 @@
+## Phase 18 — Batch 24: Software Factory Application Use-Case Caller — Completed
+
+Batch 24 adds the concrete application use-case caller above the already-composed Software Factory application entry point.
+
+Implemented:
+- `SoftwareFactoryApplicationCaller`
+- AgentContainer composition of the caller
+- exact request/result identity preservation
+- fail-closed invalid request handling
+- focused caller and composition-root regression coverage
+
+Canonical path:
+`SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 24 tests: **28/28 PASS**
+- Full backend: **913 PASS, 2 skipped**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+- One non-fatal Python 3.14 `ResourceWarning` during full-suite discovery.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_USE_CASE_CALLER_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH24_APPLICATION_USE_CASE_CALLER_2026-09-21.md`
+
+Status: **merged via PR #155 at `9781522fe7ab5a55efd0b26a51642e39994085dd`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path is unchanged. No new planner, provider, Action, scheduler, retry, verification, diagnosis, recovery, artifact, completion, persistence or Workspace authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 23: Software Factory Application Composition Root Integration — Completed
 
 Batch 23 connects the already-implemented Software Factory application/runtime boundaries to the application composition root without changing the legacy Task API path.
