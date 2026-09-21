@@ -17,7 +17,15 @@ Validation:
 
 No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
 
-Current state: **Phase 18 remains active; Batch 33 is closed. The next batch must be selected only after fresh repository/code/contract inspection.**
+Current state: **Phase 18 is formally CLOSED. Batch 33 was the final defined implementation/acceptance batch.**
+
+Closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
+
+The current roadmap terminates at Phase 18. No Phase 19 or Batch 34 is predefined; any continuation requires a new roadmap/architecture definition after fresh repository inspection.
+
+## Phase 18 Closure — Completed
+
+Phase 18 is formally closed after Batch 32 happy-path and Batch 33 negative-path integrated application E2E acceptance. Final closure evidence is recorded in `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
 
 ## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
 
