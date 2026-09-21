@@ -1,3 +1,31 @@
+## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
+
+Batch 32 closes the integrated application acceptance gap by exercising the canonical Software Factory application submission path through the existing runtime/domain E2E composition to terminal completion. This is a test-only acceptance slice; no production authority was introduced.
+
+Implemented:
+- `backend/tests/test_software_factory_application_e2e_acceptance.py`
+- real application submission/preparation/invocation/use-case/caller/entry-point/runtime composition
+- real Project/Mission/TaskGraph E2E composition through routing, provider execution, Action execution, lifecycle, verification, artifact and completion
+- deterministic identity and terminal-stage assertions
+
+Validation:
+- Local focused integrated application regression: **47/47 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+
+Implementation:
+- PR #173 squash-merged at `0750f4fcb6775212effcb687505495176e612047`
+- Validated implementation head: `11fc1bbb0f360de35281eccf0126cd32c788f54`
+- History: `docs/history/PHASE18_BATCH32_INTEGRATED_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
+
+The initial acceptance-test field mismatch was corrected from `requirements.capabilities` to the repository's canonical `requirements.required_capabilities`; production code was unchanged.
+
+The acceptance uses test doubles only for external provider transport and deterministic lifecycle execution. No scheduler, retry loop, persistence model, HTTP route, Workspace authority or duplicate completion/verification authority was introduced.
+
+Status: **Batch 32 implementation and local acceptance validation completed. Documentation closure is being recorded separately.**
+
+Current state: Phase 18 remains active. Batch 32 is closed after implementation merge and local validation. The next batch must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 31: Application TaskGraph Input Binding — Completed
 
 Batch 31 closes the application-to-runtime input binding gap by introducing one bounded Software Factory boundary that deterministically binds admitted TaskGraph tasks to canonical application runtime inputs before the existing submission path.
