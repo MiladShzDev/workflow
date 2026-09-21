@@ -8,7 +8,7 @@ from pathlib import Path
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import Action, ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
-from agent.domain.models import Mission, Project, Task, TaskStatus
+from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_artifact import ArtifactManager, ProjectArtifactKind
 from agent.domain.project_lifecycle import (
@@ -20,7 +20,11 @@ from agent.domain.project_lifecycle import (
 from agent.domain.software_factory import SoftwareFactoryStage
 from agent.domain.software_factory_action_execution import SoftwareFactoryActionExecutionBoundary
 from agent.domain.software_factory_artifact import SoftwareFactoryArtifactBoundary
+from agent.domain.software_factory_diagnosis import SoftwareFactoryDiagnosisBoundary
 from agent.domain.software_factory_e2e_composition import SoftwareFactoryE2ECompositionBoundary
+from agent.domain.software_factory_mission_e2e_composition import SoftwareFactoryMissionE2ECompositionBoundary
+from agent.domain.software_factory_recovery import SoftwareFactoryRecoveryBoundary
+from agent.domain.software_factory_taskgraph_e2e_composition import SoftwareFactoryTaskGraphE2ECompositionBoundary
 from agent.domain.software_factory_project_e2e_composition import (
     SoftwareFactoryProjectE2ECompositionBoundary,
 )
@@ -157,29 +161,17 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
             ),
             project_lifecycle=SoftwareFactoryProjectLifecycleBoundary(composer),
             verification=SoftwareFactoryVerificationBoundary(VerificationEngine()),
-            diagnosis=__import__(
-                "agent.domain.software_factory_diagnosis",
-                fromlist=["SoftwareFactoryDiagnosisBoundary"],
-            ).SoftwareFactoryDiagnosisBoundary(DiagnosisEngine()),
-            recovery=__import__(
-                "agent.domain.software_factory_recovery",
-                fromlist=["SoftwareFactoryRecoveryBoundary"],
-            ).SoftwareFactoryRecoveryBoundary(
+            diagnosis=SoftwareFactoryDiagnosisBoundary(DiagnosisEngine()),
+            recovery=SoftwareFactoryRecoveryBoundary(
                 RecoveryManager(),
                 RecoveryIntegrationBoundary(),
             ),
             artifact=SoftwareFactoryArtifactBoundary(artifact_manager),
         )
-        task_graph = __import__(
-            "agent.domain.software_factory_taskgraph_e2e_composition",
-            fromlist=["SoftwareFactoryTaskGraphE2ECompositionBoundary"],
-        ).SoftwareFactoryTaskGraphE2ECompositionBoundary(
+        task_graph = SoftwareFactoryTaskGraphE2ECompositionBoundary(
             task_execution=task_execution,
         )
-        mission_e2e = __import__(
-            "agent.domain.software_factory_mission_e2e_composition",
-            fromlist=["SoftwareFactoryMissionE2ECompositionBoundary"],
-        ).SoftwareFactoryMissionE2ECompositionBoundary(
+        mission_e2e = SoftwareFactoryMissionE2ECompositionBoundary(
             task_graph_execution=task_graph,
         )
         project_e2e = SoftwareFactoryProjectE2ECompositionBoundary(
@@ -245,7 +237,7 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
             "Build",
             "Build a project",
             ("tests pass",),
-            status=__import__("agent.domain.models", fromlist=["MissionStatus"]).MissionStatus.ACTIVE,
+            status=MissionStatus.ACTIVE,
         )
         project = Project("project-32", "Batch 32", "workspace-32")
         task = Task(
