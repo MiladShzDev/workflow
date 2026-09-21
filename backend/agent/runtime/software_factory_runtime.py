@@ -57,16 +57,24 @@ class SoftwareFactoryRuntimeBoundary:
     def __init__(
         self,
         *,
-        project_e2e: SoftwareFactoryProjectE2ECompositionBoundary,
+        project_e2e: SoftwareFactoryProjectE2ECompositionBoundary | None = None,
+        project_e2e_factory: Callable[..., SoftwareFactoryProjectE2ECompositionBoundary] | None = None,
     ) -> None:
-        if not isinstance(
+        if (project_e2e is None) == (project_e2e_factory is None):
+            raise ValueError(
+                "exactly one of project_e2e or project_e2e_factory must be supplied"
+            )
+        if project_e2e is not None and not isinstance(
             project_e2e,
             SoftwareFactoryProjectE2ECompositionBoundary,
         ):
             raise ValueError(
                 "project_e2e must be a SoftwareFactoryProjectE2ECompositionBoundary"
             )
+        if project_e2e_factory is not None and not callable(project_e2e_factory):
+            raise ValueError("project_e2e_factory must be callable")
         self._project_e2e = project_e2e
+        self._project_e2e_factory = project_e2e_factory
 
     async def run_project(
         self,
@@ -88,7 +96,23 @@ class SoftwareFactoryRuntimeBoundary:
         if not callable(task_input_factory):
             raise ValueError("task_input_factory must be callable")
 
-        composition = await self._project_e2e.run_project(
+        project_e2e = (
+            self._project_e2e
+            if self._project_e2e is not None
+            else self._project_e2e_factory(
+                mission=mission,
+                project=project,
+                project_plan=project_plan,
+            )
+        )
+        if not isinstance(
+            project_e2e,
+            SoftwareFactoryProjectE2ECompositionBoundary,
+        ):
+            raise ValueError(
+                "project_e2e_factory must return a SoftwareFactoryProjectE2ECompositionBoundary"
+            )
+        composition = await project_e2e.run_project(
             run_id_prefix=run_id_prefix,
             mission=mission,
             project=project,
