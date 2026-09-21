@@ -27,9 +27,21 @@ The Desktop UI consumes stable backend/API contracts and must not redefine execu
 Artifact: `docs/desktop/PHASE19_BATCH1_UX_AUDIT.md`
 History: `docs/history/PHASE19_BATCH1_UX_AUDIT_2026-09-21.md`
 
+### Batch 2 — Design System Foundation
+
+**Completed.**
+
+- Design tokens, typography, spacing/grid, semantic colors, surfaces, radii/elevation and shared feedback/control primitives implemented.
+- Canonical dark Material 3 theme foundation and lifecycle presentation vocabulary added.
+- Native macOS minimum window size and narrow-width presentation behavior validated locally.
+- No backend execution semantics or authority changed.
+
+Merge: PR #179, squash-merged at e8467ca91de5c2dd096ab5196cecebdc9acb701a.
+History: docs/history/PHASE19_BATCH2_DESIGN_SYSTEM_2026-09-21.md.
+
 ### Next batch
 
-**Phase 19 Batch 2 — Design System Foundation**
+**Phase 19 Batch 3 — Application Shell + Core Workflow UX**
 
 ---
 
@@ -57,7 +69,7 @@ Current state: **Phase 18 is formally CLOSED. Batch 33 was the final defined imp
 
 Closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
 
-The current roadmap terminates at Phase 18. No Phase 19 or Batch 34 is predefined; any continuation requires a new roadmap/architecture definition after fresh repository inspection.
+The Phase 18 roadmap terminated at Batch 33. Phase 19 was subsequently established as the bounded product/UI workstream under docs/roadmap/PHASE19_UI_UX.md and Issue #75.
 
 ## Phase 18 Closure — Completed
 

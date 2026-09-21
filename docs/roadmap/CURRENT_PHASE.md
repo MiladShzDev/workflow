@@ -24,11 +24,24 @@ Artifact: `docs/desktop/PHASE19_BATCH1_UX_AUDIT.md`.
 
 History: `docs/history/PHASE19_BATCH1_UX_AUDIT_2026-09-21.md`.
 
+### Batch 2 — Design System Foundation
+
+Status: **Completed.**
+
+- Design tokens, typography, spacing/grid, semantic colors, surfaces, radii/elevation, shared control/feedback states and theme foundation implemented.
+- Reusable Flutter presentation primitives and lifecycle vocabulary were introduced without changing backend execution semantics.
+- Native macOS minimum window sizing and narrow-width shell behavior were validated.
+- No provider authority, Workspace mutation, Action execution, routing, verification/recovery, persistence or backend orchestration authority moved into the UI.
+
+Merge: PR #179, squash-merged at e8467ca91de5c2dd096ab5196cecebdc9acb701a.
+
+History: docs/history/PHASE19_BATCH2_DESIGN_SYSTEM_2026-09-21.md.
+
 ### Next batch
 
-**Batch 2 — Design System Foundation**
+**Batch 3 — Application Shell + Core Workflow UX**
 
-Design tokens, typography, spacing/grid, semantic colors, surfaces, radii/elevation, shared control/feedback states, theme foundation, reusable Flutter primitives and lifecycle presentation vocabulary mapped to existing backend states.
+Build the product-level application shell and core workflow presentation on top of the Batch 2 design-system foundation, while preserving the approved architectural boundary and existing backend/API contracts.
 
 ---
 
