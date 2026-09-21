@@ -1,3 +1,23 @@
+## Phase 18 — Batch 24 Current Validated State — 2026-09-21
+
+Phase 18 Batch 24 — Software Factory Application Use-Case Caller — is implemented, locally validated and merged to main.
+
+- PR #155 merged as `9781522fe7ab5a55efd0b26a51642e39994085dd`.
+- Final PR head: `8c8654a4ec6c9d38d767c75833c078d6ebd702c5`.
+- Focused Batch 24 tests: **28/28 PASS**.
+- Full backend: **913 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- `git diff --check`: **PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` occurred during full-suite discovery.
+- Validation record: `docs/history/PHASE18_BATCH24_APPLICATION_USE_CASE_CALLER_2026-09-21.md`.
+
+Canonical path:
+`SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Batch 24 adds only the concrete application use-case caller and its composition-root wiring. It validates the request type, invokes the existing entry point exactly once, and preserves the exact application result identity. The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, provider, Action, scheduler, retry, recovery, verification, diagnosis, artifact, completion, persistence or Workspace authority was introduced.
+
+Current state: Phase 18 remains active. The next batch is not predefined and must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 23 Current Validated State — 2026-09-21
 
 Phase 18 Batch 23 — Software Factory Application Composition Root Integration — is implemented, locally validated and merged to main.
