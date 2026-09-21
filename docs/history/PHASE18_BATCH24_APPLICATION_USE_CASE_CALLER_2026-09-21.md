@@ -12,7 +12,15 @@ Introduce a concrete application use-case caller above SoftwareFactoryApplicatio
 
 ## Validation
 
-Actual local validation must be recorded before merge.
+Local validation completed before merge:
+
+- Focused Batch 24 tests: **28/28 PASS**
+- Full backend: **913 PASS, 2 skipped**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+- One non-fatal Python 3.14 `ResourceWarning` occurred during full unittest discovery.
+
+PR #155 squash-merged as `9781522fe7ab5a55efd0b26a51642e39994085dd`.
 
 ## Constraints
 
