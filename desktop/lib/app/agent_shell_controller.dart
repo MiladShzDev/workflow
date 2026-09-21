@@ -9,10 +9,9 @@ import '../services/workspace_service.dart';
 class AgentShellController extends ChangeNotifier {
   AgentShellController({
     List<Map<String, dynamic>> initialWorkspaceEntries = const [],
-    http.Client? httpClient,
+    this._httpClient,
   }) : workspaceEntries =
-            List<Map<String, dynamic>>.from(initialWorkspaceEntries),
-       _httpClient = httpClient;
+            List<Map<String, dynamic>>.from(initialWorkspaceEntries);
 
   bool connected = false;
   bool sidebarCollapsed = false;
@@ -29,7 +28,7 @@ class AgentShellController extends ChangeNotifier {
   int _selectionGeneration = 0;
   int _tasksGeneration = 0;
   int _fileOpenGeneration = 0;
-  http.Client? _httpClient;
+  final http.Client? _httpClient;
 
   Future<void> initialize() async {
     await Future.wait<void>([checkBackend(), loadTasks()]);
