@@ -1,3 +1,14 @@
+## 2026-09-21 — Phase 18 Batch 26: Software Factory Application Invocation Boundary
+
+- Added `SoftwareFactoryApplicationInvocationBoundary` above the existing Software Factory application use case.
+- Enforced canonical use-case and prepared-input type boundaries.
+- Preserved exactly-once delegation and exact application result identity.
+- Composed the invocation boundary in `AgentContainer`.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **13/13 focused; compileall PASS; git diff-check PASS**.
+- PR #159 squash-merged as `06333c18fa9d8bff0576c4311c8b3f3ddf63ddde`.
+- No new planner, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 25: Software Factory Application Use-Case Construction Boundary
 
 - Added `SoftwareFactoryApplicationUseCaseInput` and `SoftwareFactoryApplicationUseCase` above the existing application caller.
