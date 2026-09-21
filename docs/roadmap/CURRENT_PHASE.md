@@ -1,3 +1,24 @@
+## Phase 18 — Batch 20: Project E2E Composition — Implementation
+
+Batch 20 composes the completed Mission-level E2E path through Project completion, without introducing a new execution authority.
+
+Implemented:
+- `SoftwareFactoryProjectE2ECompositionBoundary`
+- immutable `SoftwareFactoryProjectE2ECompositionResult`
+- bounded composition:
+  `Mission E2E Composition → Project Completion Admission → Project Completion Finalization`
+- exact Mission / Project / ProjectPlan evidence linkage
+- reuse of existing Mission E2E, Project Completion Admission and Project Completion Finalization authorities
+- no scheduler, duplicate execution, verification, recovery, persistence or Workspace mutation
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_PROJECT_E2E_COMPOSITION_CONTRACT.md`
+
+Focused tests:
+- `backend/tests/test_software_factory_project_e2e_composition.py`
+
+Status: implementation complete; local validation required before merge.
+
 ## Phase 18 — Batch 19: Project Completion Finalization — Implementation
 
 Batch 19 implements the bounded Project completion finalization boundary after Batch 18 admission.
@@ -16,7 +37,7 @@ Contract:
 Focused tests:
 - `backend/tests/test_software_factory_project_completion_finalization.py`
 
-Status: implementation complete; local validation required before merge.
+Status: merged via PR #147 at `9c87c2fc597dd26060e3111c24f55b94857d0e79`.
 
 ## Phase 18 — Batch 18: Project Completion Admission — Implementation
 
