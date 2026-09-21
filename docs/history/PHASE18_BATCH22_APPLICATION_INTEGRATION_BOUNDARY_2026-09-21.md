@@ -24,4 +24,16 @@ No new planning, provider selection, provider execution, Action execution, sched
 
 ## Validation
 
-Local validation is required before merge: focused application-boundary tests, relevant Phase 18 regression, compileall, and git diff --check.
+Local validation completed before merge:
+
+- Focused application-boundary tests: **3/3 PASS**
+- Phase 18 related regression: **21/21 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+
+Merge:
+- PR #151
+- Final PR head: `79e1370772431d81809c66a48217e0e50e6ee485`
+- Merge commit: `f065c6716d83a1a3e98a110abcc09df19a3f2f01`
+
+Status: **Completed — locally validated and merged to main.**
