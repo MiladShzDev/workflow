@@ -2,9 +2,12 @@
 
 ## Status
 
-**READY TO START.**
+**CLOSED.**
 
-Phase 17 is closed. Phase 18 is the next implementation phase.
+Phase 18 has completed its defined implementation and acceptance scope. Batch 33 was the final defined batch.
+
+Canonical Phase 18 closure:
+`docs/history/PHASE18_CLOSURE_2026-09-21.md`
 
 Canonical Phase 17 closure:
 `docs/history/PHASE17_CLOSURE_2026-09-20.md`
@@ -98,6 +101,13 @@ At minimum, the closure must establish:
 - adding unsupported Computer Use capabilities merely to satisfy an acceptance script;
 - broad UI/IDE redesign.
 
-## First deliverable
+## Closure state
 
-The first Phase 18 batch should be selected only after fresh repository inspection. The implementation handoff intentionally does not prescribe a batch number or code change in advance.
+The planned Phase 18 acceptance requirements are closed by the integrated evidence from Batch 32 and Batch 33. The implementation handoff is retained as the historical Phase 18 scope/guardrail record; it is no longer a start-work handoff.
+
+Final closure evidence:
+- `docs/history/PHASE18_BATCH32_INTEGRATED_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
+- `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
+- `docs/history/PHASE18_CLOSURE_2026-09-21.md`
+
+The current roadmap terminates at Phase 18. No Batch 34 is defined. Any future phase must be introduced through a new bounded roadmap/architecture definition after fresh repository inspection.
