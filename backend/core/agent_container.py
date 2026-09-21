@@ -16,6 +16,26 @@ from agent.actions.registry import ActionRegistry
 from agent.actions.search_files import SearchFilesAction
 from agent.actions.write_file import WriteFileAction
 from agent.command_executor import CommandExecutor
+from agent.domain.models import Project
+from agent.domain.project_artifact import ArtifactManager
+from agent.domain.project_lifecycle import ProjectLifecycleCheckpoint, ProjectLifecycleIdentity
+from agent.domain.software_factory_action_execution import SoftwareFactoryActionExecutionBoundary
+from agent.domain.software_factory_artifact import SoftwareFactoryArtifactBoundary
+from agent.domain.software_factory_project_e2e_composition import SoftwareFactoryProjectE2ECompositionBoundary
+from agent.domain.software_factory_project_lifecycle import SoftwareFactoryProjectLifecycleBoundary
+from agent.domain.software_factory_taskgraph_e2e_composition import SoftwareFactoryTaskGraphE2ECompositionBoundary
+from agent.domain.software_factory_mission_e2e_composition import SoftwareFactoryMissionE2ECompositionBoundary
+from agent.domain.software_factory_project_completion_admission import SoftwareFactoryProjectCompletionAdmissionBoundary
+from agent.domain.software_factory_project_completion_finalization import SoftwareFactoryProjectCompletionFinalizationBoundary
+from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
+from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.project.project_verification_integrator import ProjectVerificationIntegrator
+from agent.runtime.software_factory_application import (
+    SoftwareFactoryApplicationEntryPoint,
+    SoftwareFactoryApplicationIntegrationBoundary,
+)
+from agent.runtime.software_factory_runtime import SoftwareFactoryRuntimeBoundary
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
@@ -44,6 +64,28 @@ from agent.providers.perplexity_web import PerplexityWebProvider
 from agent.providers.registry import ProviderRegistry
 from agent.router.provider_registry import init_registry
 from agent.workspace import WorkspaceManager
+
+
+class _InMemoryCheckpointStore(ProjectLifecycleCheckpointStore):
+    """Non-persistent checkpoint dependency for composition-only factory wiring."""
+
+    def __init__(self) -> None:
+        self._records: dict[tuple[str, str], ProjectLifecycleCheckpoint] = {}
+
+    def save(self, checkpoint: ProjectLifecycleCheckpoint) -> None:
+        self._records[(checkpoint.identity.project_id, checkpoint.identity.workspace_id)] = checkpoint
+
+    def load(self, identity: ProjectLifecycleIdentity) -> ProjectLifecycleCheckpoint | None:
+        return self._records.get((identity.project_id, identity.workspace_id))
+
+    def delete(self, identity: ProjectLifecycleIdentity) -> bool:
+        return self._records.pop(
+            (identity.project_id, identity.workspace_id),
+            None,
+        ) is not None
+
+    def exists(self, identity: ProjectLifecycleIdentity) -> bool:
+        return (identity.project_id, identity.workspace_id) in self._records
 
 
 class _UnavailableSecretStore:
@@ -159,6 +201,61 @@ class AgentContainer:
         self.request_manager = RequestStateManager()
         self.request_manager.recover_interrupted_requests()
         self.request_worker = RequestWorker(self.execution_engine)
+
+        self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(
+            project_e2e_factory=self._build_software_factory_project_e2e,
+        )
+        self.software_factory_application = SoftwareFactoryApplicationIntegrationBoundary(
+            runtime=self.software_factory_runtime,
+        )
+        self.software_factory_entry_point = SoftwareFactoryApplicationEntryPoint(
+            application=self.software_factory_application,
+        )
+
+    def _build_software_factory_project_e2e(
+        self,
+        *,
+        mission,
+        project: Project,
+        project_plan,
+    ) -> SoftwareFactoryProjectE2ECompositionBoundary:
+        if not isinstance(project, Project):
+            raise ValueError("project must be a Project")
+
+        lifecycle_executor = ProjectLifecycleExecutor(
+            self.action_executor,
+            self.process_manager,
+        )
+        lifecycle_composer = ProjectLifecycleComposer(
+            lifecycle_executor,
+            _InMemoryCheckpointStore(),
+            ProjectVerificationIntegrator(),
+        )
+        lifecycle = SoftwareFactoryProjectLifecycleBoundary(lifecycle_composer)
+        artifact_manager = ArtifactManager(
+            ProjectLifecycleIdentity(project.id, project.workspace_id),
+            self.filesystem,
+        )
+        artifact = SoftwareFactoryArtifactBoundary(artifact_manager)
+        action = SoftwareFactoryActionExecutionBoundary(self.action_executor)
+        task_execution = SoftwareFactoryE2ECompositionBoundary(
+            action_execution=action,
+            project_lifecycle=lifecycle,
+            artifact=artifact,
+        )
+        task_graph = SoftwareFactoryTaskGraphE2ECompositionBoundary(
+            task_execution=task_execution,
+        )
+        mission_e2e = SoftwareFactoryMissionE2ECompositionBoundary(
+            task_graph_execution=task_graph,
+            completion_admission=SoftwareFactoryMissionCompletionAdmissionBoundary(),
+            completion_finalization=SoftwareFactoryMissionCompletionFinalizationBoundary(),
+        )
+        return SoftwareFactoryProjectE2ECompositionBoundary(
+            mission_e2e=mission_e2e,
+            completion_admission=SoftwareFactoryProjectCompletionAdmissionBoundary(),
+            completion_finalization=SoftwareFactoryProjectCompletionFinalizationBoundary(),
+        )
 
     def sync_provider_runtime(self) -> None:
         self.provider_manager.sync_dynamic(
