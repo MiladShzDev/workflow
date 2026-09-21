@@ -70,3 +70,20 @@ Local validation must establish:
 
 The local developer environment is the acceptance authority.
 GitHub Actions is informational only.
+
+
+## Batch 23 composition-root integration
+
+The runtime boundary also supports a request-scoped project_e2e_factory. The
+factory receives the exact Mission, Project and ProjectPlan objects and must
+return the existing SoftwareFactoryProjectE2ECompositionBoundary.
+
+This mode exists only because artifact and lifecycle collaborators are
+project-identity scoped. The factory composes those existing authorities for
+the request; it does not execute work itself and does not add a retry,
+recovery, verification, artifact, completion, persistence, Workspace or
+provider authority.
+
+The composition root constructs the runtime boundary with this factory and
+constructs the application integration boundary above it. The legacy
+TaskRunner /api/v1/task path remains unchanged.
