@@ -1,3 +1,37 @@
+## Phase 18 — Batch 29: Preparation-to-Invocation Composition Boundary — Completed
+
+Batch 29 adds the bounded composition seam that canonically composes Batch 28 evidence preparation with the existing Batch 27 application invocation adapter.
+
+Implemented:
+- `SoftwareFactoryApplicationPreparationInvocationBoundary`
+- exactly-once preparation delegation
+- fail-closed short-circuit when preparation fails
+- canonical `SoftwareFactoryApplicationUseCaseInput` type enforcement
+- exact prepared-input identity preservation into the invocation adapter
+- exact invocation-result identity preservation
+- AgentContainer composition-root wiring
+- focused composition-boundary and composition-root regression coverage
+
+Canonical path:
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Batch 29 focused + composition-root + preparation/invocation regression: **27/27 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_PREPARATION_INVOCATION_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH29_PREPARATION_INVOCATION_2026-09-21.md`
+
+Status: **merged via PR #166 at `9ac77edf53deb01aaf5ef0103f48a232306543cb`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 28: Application Input Preparation Boundary — Completed
 
 Batch 28 adds the bounded application preparation/admission boundary above the existing Batch 27 invocation chain.
