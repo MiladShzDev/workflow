@@ -1,3 +1,24 @@
+## Phase 18 — Batch 20 Current Validated State — 2026-09-21
+
+Phase 18 Batch 20 — Project E2E Composition — is implemented, locally validated and merged to main.
+
+- PR: #148
+- Final PR head: `093c238f3a739618df802ed7dd789b65c523f22c`
+- Merge commit: `af3863ed8af2fa386e8d767eabb976d41914d9ba`
+- Focused Batch 20: **5/5 PASS**
+- Phase 18 related regression: **45/45 PASS**
+- Compileall: **PASS**
+- Git diff check: **PASS**
+- Contract: `docs/backend/SOFTWARE_FACTORY_PROJECT_E2E_COMPOSITION_CONTRACT.md`
+- Validation record: `docs/history/PHASE18_BATCH20_PROJECT_E2E_COMPOSITION_2026-09-21.md`
+
+Canonical composition:
+`Mission E2E Composition → Project Completion Admission → Project Completion Finalization`.
+
+Batch 20 reuses the existing Mission E2E, Project Completion Admission and Project Completion Finalization authorities. It preserves exact Mission / Project / ProjectPlan evidence linkage and introduces no new scheduler, execution, verification, recovery, persistence, provider or Workspace mutation authority.
+
+Current state: Phase 18 remains active pending fresh repository/code/contract inspection for the next bounded scope.
+
 ## Phase 18 — Batch 14 Current Validated State — 2026-09-20
 
 Phase 18 Batch 14 — Integrated Acceptance Evidence — is implemented, locally validated and merged to main.
