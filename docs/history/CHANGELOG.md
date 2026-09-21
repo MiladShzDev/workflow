@@ -1,3 +1,13 @@
+## 2026-09-21 — Phase 18 Batch 33: Negative-Path Application E2E Acceptance
+
+- Added integrated negative-path acceptance coverage for provider execution failure, blocked routing and recoverable verification.
+- Corrected Mission/Project E2E composition so stopped TaskGraph outcomes do not incorrectly enter completion admission/finalization.
+- Preserved existing completed-path semantics and Mission identity evidence.
+- Local validation: **34/34 PASS; compileall PASS; git diff-check PASS**.
+- PR #175 squash-merged as `ae23386291cab65953dfdd7b8d67cb14c491cc70`.
+- Validation record: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
+- No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 32: Integrated Application E2E Acceptance
 
 - Added the first integrated acceptance slice that traverses the canonical Software Factory application submission path through terminal completion using the existing application/runtime/domain E2E composition.

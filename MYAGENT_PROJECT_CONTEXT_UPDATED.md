@@ -1,3 +1,25 @@
+## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
+
+Batch 33 closes the negative-path acceptance gap left after Batch 32's happy-path integrated application E2E.
+
+Acceptance coverage:
+- provider execution failure remains terminal `failed` at `PROVIDER_EXECUTION` and produces no artifact/completion;
+- blocked routing remains terminal `blocked` at `ROUTING` and does not enter provider/action/lifecycle/artifact/completion;
+- recoverable verification enters bounded `RECOVERY` with diagnosis/recovery evidence and produces no artifact/completion.
+
+Production composition was corrected only where negative TaskGraph outcomes were incorrectly forced into Mission/Project completion admission. Mission and Project E2E composition now short-circuit completion admission/finalization when the TaskGraph path is stopped, while completed-path semantics remain intact.
+
+Validation:
+- **34/34 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+- PR #175 squash-merged at `ae23386291cab65953dfdd7b8d67cb14c491cc70`
+- History: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
+
+No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: **Phase 18 remains active; Batch 33 is closed. The next batch must be selected only after fresh repository/code/contract inspection.**
+
 ## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
 
 Batch 32 closes the integrated application acceptance gap with a test-only acceptance slice that traverses the canonical Software Factory application submission path from admitted Mission / Project / ProjectPlan / TaskGraph through terminal completion.
