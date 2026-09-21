@@ -71,6 +71,8 @@ class SoftwareFactoryApplicationSubmissionBoundary:
     ) -> SoftwareFactoryApplicationResult:
         """Bind the admitted TaskGraph once, then submit through the canonical path."""
         task_inputs = self._task_input_binding.bind(
+            mission=mission,
+            project=project,
             project_plan=project_plan,
             task_input_factory=task_input_factory,
         )
