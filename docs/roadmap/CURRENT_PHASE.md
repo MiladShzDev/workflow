@@ -1,33 +1,35 @@
-## Phase 18 — Batch 27: Application Invocation Integration — Completed
+## Phase 18 — Batch 28: Application Input Preparation Boundary — Completed
 
-Batch 27 adds the bounded application-facing integration adapter above the canonical invocation boundary.
+Batch 28 adds the bounded application preparation/admission boundary above the existing Batch 27 invocation chain.
 
 Implemented:
-- `SoftwareFactoryApplicationInvocationAdapter`
-- canonical `SoftwareFactoryApplicationInvocationBoundary` dependency enforcement
-- prepared `SoftwareFactoryApplicationUseCaseInput` type enforcement
-- exactly-once delegation and exact result identity preservation
-- AgentContainer composition of the adapter
-- focused adapter and composition-root regression coverage
-- explicit guardrail that raw task text is not transformed into Mission / Project / ProjectPlan
+- `SoftwareFactoryApplicationPreparationBoundary`
+- Mission / Project / ProjectPlan type and identity validation
+- TaskGraph/task-input exact coverage validation
+- `run_id_prefix` validation
+- canonical `SoftwareFactoryApplicationUseCaseInput` construction with exact evidence identity preservation
+- AgentContainer composition of the preparation boundary
+- focused preparation and composition-root regression coverage
+- explicit non-execution and no-raw-task-interpretation guardrails
 
 Canonical path:
-`Prepared SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
 
 Validation:
-- Focused Batch 27 tests: **16/16 PASS**
+- Focused Batch 28 tests: **7/7 PASS**
+- Phase 18 application preparation/invocation regression: **23/23 PASS**
 - Compileall: **PASS**
 - git diff --check: **PASS**
 
 Contract:
-- `docs/backend/SOFTWARE_FACTORY_APPLICATION_INVOCATION_INTEGRATION_CONTRACT.md`
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_INPUT_PREPARATION_CONTRACT.md`
 
 History:
-- `docs/history/PHASE18_BATCH27_APPLICATION_INVOCATION_INTEGRATION_2026-09-21.md`
+- `docs/history/PHASE18_BATCH28_APPLICATION_INPUT_PREPARATION_2026-09-21.md`
 
-Status: **merged via PR #161 at `9714f703c5d1ef2e46c03901b7ac9d48ca1da36f`.**
+Status: **merged via PR #163 at `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.**
 
-The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, bootstrap, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
 
 Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
 
