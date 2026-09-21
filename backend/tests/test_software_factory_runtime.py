@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 from agent.domain.models import Mission, Project, Task
 from agent.domain.planner import ProjectPlan
 from agent.domain.software_factory_project_e2e_composition import (
+    SoftwareFactoryProjectE2ECompositionBoundary,
     SoftwareFactoryProjectE2ECompositionResult,
 )
 from agent.runtime.software_factory_runtime import (
