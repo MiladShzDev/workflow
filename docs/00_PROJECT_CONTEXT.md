@@ -1,3 +1,22 @@
+## Phase 18 — Batch 23 Current Validated State — 2026-09-21
+
+Phase 18 Batch 23 — Software Factory Application Composition Root Integration — is implemented, locally validated and merged to main.
+
+- PR #153 merged as `d51444bd29cf705962072a58360b9d6d0dc005ef`.
+- Final PR head: `49ecf5f4cae0dad0547b25b2d95788d800699ad6`.
+- Focused Phase 18 tests: **25/25 PASS**.
+- Full backend: **910 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Validation record: `docs/history/PHASE18_BATCH23_APPLICATION_COMPOSITION_ROOT_INTEGRATION_2026-09-21.md`.
+
+Canonical application path:
+`Application caller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Batch 23 wires the existing Software Factory application/runtime boundaries into `AgentContainer` and builds the request-scoped Project E2E composition from existing lifecycle, Action, artifact, verification, completion and recovery authorities. The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, provider, Action, scheduler, retry, recovery, verification, artifact, completion, persistence or Workspace authority was introduced.
+
+Current state: Phase 18 remains active. The next batch is not predefined and must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 22 Current Validated State — 2026-09-21
 
 Phase 18 Batch 22 — Application Integration Boundary — is implemented, locally validated and merged to main.
