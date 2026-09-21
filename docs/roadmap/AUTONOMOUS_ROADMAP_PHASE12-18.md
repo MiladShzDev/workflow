@@ -20,8 +20,15 @@ Task-level routing، capability/complexity/context matching، Provider Session M
 ## Phase 17 — General Computer & IDE Agent
 گسترش Computer Use به application/window discovery، screen observation، guarded input، terminal/process و workflowهای IDE-agnostic با adapterهای platform-specific.
 
-## Phase 18 — Autonomous Software Factory E2E
+## Phase 18 — Autonomous Software Factory E2E — **Completed / Closed**
 Acceptance نهایی: Mission → Project → TaskGraph → dynamic routing → code generation → canonical execution → build/test/run → verification → recovery/failover → verified artifact → completion.
+
+Closure evidence:
+- Batch 32 — integrated application E2E happy-path acceptance.
+- Batch 33 — negative-path application E2E acceptance and false-success prevention.
+- Closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
+
+Phase 18 is the final phase currently defined by this roadmap. No Batch 34 or Phase 19 is implied; future continuation requires a new roadmap definition after fresh repository inspection.
 
 ## Cross-Phase Guardrails
 - Provider مستقیماً Workspace را mutate نمی‌کند.
