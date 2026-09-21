@@ -1,3 +1,16 @@
+## Phase 18 — Batch 24 Current Validated State — 2026-09-21
+
+Batch 24 — Software Factory Application Use-Case Caller — is implemented, validated and merged to main.
+
+- PR #155 merged: `9781522fe7ab5a55efd0b26a51642e39994085dd`.
+- Focused tests: **28/28 PASS**.
+- Full backend: **913 PASS, 2 skipped**.
+- Compileall: **PASS**.
+- Git diff check: **PASS**.
+- Canonical path: `SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+- Existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` remains unchanged.
+- No new orchestration authority was introduced.
+
 ## Phase 18 — Batch 23 Current Validated State — 2026-09-21
 
 Phase 18 Batch 23 — Software Factory Application Composition Root Integration — is implemented, locally validated and merged to main.
