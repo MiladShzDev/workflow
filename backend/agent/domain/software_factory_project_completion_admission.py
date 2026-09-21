@@ -34,11 +34,19 @@ class SoftwareFactoryProjectCompletionAdmissionResult:
             raise ValueError("project_plan must be a ProjectPlan")
 
         task_graph_result = self.composition.task_graph_result
+        mission_admission = self.composition.admission
+        mission_finalization = self.composition.finalization
         bootstrap_run = task_graph_result.bootstrap.run
 
-        if self.composition.admission.task_graph_result is not task_graph_result:
+        if mission_admission.task_graph_result is not task_graph_result:
             raise ValueError("composition admission must consume the exact TaskGraph result")
-        if self.composition.finalization.admission is not self.composition.admission:
+        if mission_admission.mission is not self.mission:
+            raise ValueError("composition admission must use the exact Mission")
+        if mission_admission.project is not self.project:
+            raise ValueError("composition admission must use the exact Project")
+        if mission_admission.project_plan is not self.project_plan:
+            raise ValueError("composition admission must use the exact ProjectPlan")
+        if mission_finalization.admission is not mission_admission:
             raise ValueError("composition finalization must consume the exact admission")
         if bootstrap_run.mission is not self.mission:
             raise ValueError("mission must be the bootstrapped Mission")
@@ -60,14 +68,14 @@ class SoftwareFactoryProjectCompletionAdmissionResult:
         if bootstrap_run.task_graph.project_id != self.project.id:
             raise ValueError("task graph project identity does not match project")
 
-        if self.composition.finalization.mission.status is not MissionStatus.COMPLETED:
+        if mission_finalization.mission.status is not MissionStatus.COMPLETED:
             raise ValueError("Project completion admission requires a completed Mission")
-        if self.composition.finalization.mission.id != self.mission.id:
+        if mission_finalization.mission.id != self.mission.id:
             raise ValueError("finalized mission identity does not match mission")
-        if self.composition.finalization.mission.project_id != self.project.id:
+        if mission_finalization.mission.project_id != self.project.id:
             raise ValueError("finalized mission project identity does not match project")
 
-        if self.composition.task_ids != self.composition.admission.task_ids:
+        if self.composition.task_ids != mission_admission.task_ids:
             raise ValueError("Mission E2E task evidence must match mission admission")
 
         if self.project.status is ProjectStatus.ARCHIVED:
