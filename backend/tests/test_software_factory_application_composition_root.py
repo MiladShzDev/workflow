@@ -12,6 +12,7 @@ from agent.runtime.software_factory_application import (
 from agent.runtime.software_factory_application_caller import SoftwareFactoryApplicationCaller
 from agent.runtime.software_factory_application_adapter import SoftwareFactoryApplicationInvocationAdapter
 from agent.runtime.software_factory_application_preparation import SoftwareFactoryApplicationPreparationBoundary
+from agent.runtime.software_factory_application_preparation_invocation import SoftwareFactoryApplicationPreparationInvocationBoundary
 from agent.runtime.software_factory_application_use_case import SoftwareFactoryApplicationUseCase
 from agent.runtime.software_factory_runtime import SoftwareFactoryRuntimeBoundary
 from core.agent_container import container
@@ -74,6 +75,10 @@ class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
         self.assertIsInstance(
             container.software_factory_application_preparation,
             SoftwareFactoryApplicationPreparationBoundary,
+        )
+        self.assertIsInstance(
+            container.software_factory_application_preparation_invocation,
+            SoftwareFactoryApplicationPreparationInvocationBoundary,
         )
 
     def test_container_factory_builds_project_e2e_from_existing_authorities(self):
