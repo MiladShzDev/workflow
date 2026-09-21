@@ -1,49 +1,57 @@
 # Current Project State — Phase 19
 
-Phase 18 is formally closed at Batch 33. Phase 19 is now the active product/UI workstream.
+Phase 18 is formally closed at Batch 33. Phase 19 is now the active **Full Application Validation & Product Acceptance** workstream. The former Phase 19 UI/UX workstream is reassigned to Phase 20.
 
-## Phase 19 — Product UI/UX Design System and Visual Excellence
+## Phase 19 — Full Application Validation & Product Acceptance
 
-Canonical roadmap: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-19.md`
-Phase scope: `docs/roadmap/PHASE19_UI_UX.md`
-Issue: #75
+Canonical roadmap: `docs/roadmap/PHASE19_APPLICATION_VALIDATION.md`
 
-### Approved architectural boundary
+Phase 19 validates the real application across capabilities already implemented through Phase 18 and the existing Desktop/WebView product.
+
+Validation sequence:
+
+`Application Startup → Provider/WebView/Bridge → Task Lifecycle → Mission/Project/TaskGraph → Routing/Failover → Software Factory E2E → Computer Use/IDE E2E → Workspace/Artifact/Verification → Failure/Recovery → Full Product Acceptance`
+
+Validation batches:
+1. Application Startup & Infrastructure
+2. Provider / WebView / Bridge
+3. Task Lifecycle
+4. Mission / Project / TaskGraph
+5. Dynamic Routing & Provider Failover
+6. Software Factory E2E
+7. Computer Use / IDE E2E
+8. Workspace / Artifact / Verification
+9. Failure / Recovery / Negative Paths
+10. Full Real Product Acceptance
+
+Phase 19 is an evidence-driven validation and bounded defect-resolution workstream. Local validation is authoritative.
+
+## Phase 20 — Product UI/UX Design System and Visual Excellence
+
+Canonical roadmap: `docs/roadmap/PHASE20_UI_UX.md`
+
+The former Phase 19 UI/UX workstream is reassigned to Phase 20. Completed UI foundation work remains valid:
+
+- Former Batch 1 UX Audit + Information Architecture — PR #178.
+- Former Batch 2 Design System Foundation — PR #179, merge `e8467ca91de5c2dd096ab5196cecebdc9ac701a`.
+- Former Batch 3 Application Shell Presentation Boundary — PR #181 remains open/draft and is not merged.
+
+The Desktop presentation boundary remains:
 
 `Stable Backend/API Contracts → Desktop Presentation → Design System / App Shell / Screen Models → User Interaction`
 
-The Desktop UI consumes stable backend/API contracts and must not redefine execution semantics or acquire provider, Workspace, Action, routing, verification/recovery, persistence or orchestration authority.
+Phase 20 does not acquire provider, Workspace, Action, routing, verification/recovery, persistence or backend orchestration authority.
 
-### Batch 1 — UX Audit + Information Architecture
+## Current functional validation finding
 
-**Completed.**
+The first real application validation pass exposed a dynamic capability-routing gap: a connected `openai` provider with an empty declared capability set is excluded by capability-based routing for a coding task. Remediation must preserve the dynamic provider-definition contract and must not introduce a hard-coded vendor exception.
 
-- Real Desktop structure and principal user journeys audited.
-- Mission / Project / TaskGraph / Task / Execution / Workspace / Provider / Result presentation model defined.
-- Prioritized UX and presentation gaps identified.
-- Focused contemporary agent/developer-tool/macOS UX research completed.
-- No backend execution authority or contract changed.
+## Documentation
 
-Artifact: `docs/desktop/PHASE19_BATCH1_UX_AUDIT.md`
-History: `docs/history/PHASE19_BATCH1_UX_AUDIT_2026-09-21.md`
-
-### Batch 2 — Design System Foundation
-
-**Completed.**
-
-- Design tokens, typography, spacing/grid, semantic colors, surfaces, radii/elevation and shared feedback/control primitives implemented.
-- Canonical dark Material 3 theme foundation and lifecycle presentation vocabulary added.
-- Native macOS minimum window size and narrow-width presentation behavior validated locally.
-- No backend execution semantics or authority changed.
-
-Merge: PR #179, squash-merged at e8467ca91de5c2dd096ab5196cecebdc9acb701a.
-History: docs/history/PHASE19_BATCH2_DESIGN_SYSTEM_2026-09-21.md.
-
-### Next batch
-
-**Phase 19 Batch 3 — Application Shell + Core Workflow UX**
-
----
+- Phase 19 roadmap: `docs/roadmap/PHASE19_APPLICATION_VALIDATION.md`
+- Phase 20 roadmap: `docs/roadmap/PHASE20_UI_UX.md`
+- Roadmap index: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-20.md`
+- Scope realignment history: `docs/history/PHASE19_SCOPE_REALIGNMENT_2026-09-21.md`
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
