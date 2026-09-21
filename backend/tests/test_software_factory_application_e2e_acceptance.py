@@ -86,6 +86,14 @@ class _FakeBridge:
         return True
 
 
+class _FailingBridge:
+    async def execute(self, provider_name, prompt, request_id):
+        return {"success": False}
+
+    async def cancel(self, request_id):
+        return True
+
+
 class _FakeAction(Action):
     name = "factory_action"
 
@@ -229,6 +237,96 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
             preparation_invocation=preparation_invocation,
             task_input_binding=SoftwareFactoryApplicationTaskInputBindingBoundary(),
         )
+
+    async def test_failed_provider_execution_never_reaches_completion(self):
+        mission = Mission("mission-33-f", "project-33-f", "Build", "Build", ("tests pass",), status=MissionStatus.ACTIVE)
+        project = Project("project-33-f", "Batch 33 failure", "workspace-33-f")
+        task = Task("task-33-f", mission.id, project.id, "Run tests", "Run tests", ("tests pass",), status=TaskStatus.READY)
+        plan = ProjectPlan.from_tasks(plan_id="plan-33-f", mission=mission, project=project, tasks=(task,))
+        project_e2e, factory = self._build_project_e2e(mission, project, plan)
+
+        def inputs(task):
+            values = dict(factory(task))
+            values["bridge"] = _FailingBridge()
+            values["orchestration_policy"] = ProviderOrchestrationPolicy(
+                max_provider_attempts=1, max_failover_transitions=0
+            )
+            return values
+
+        result = await self._build_application(project_e2e).submit_project(
+            run_id_prefix="batch33-f",
+            mission=mission,
+            project=project,
+            project_plan=plan,
+            task_input_factory=inputs,
+        )
+        task_result = result.runtime.composition.mission_e2e.task_graph_result.task_results[0]
+        self.assertEqual(task_result.run.terminal_status.value, "failed")
+        self.assertEqual(task_result.run.stages[-1].stage, SoftwareFactoryStage.PROVIDER_EXECUTION)
+        self.assertIsNone(task_result.completion)
+        self.assertIsNone(task_result.artifact)
+
+    async def test_blocked_routing_never_reaches_completion(self):
+        mission = Mission("mission-33-b", "project-33-b", "Build", "Build", ("tests pass",), status=MissionStatus.ACTIVE)
+        project = Project("project-33-b", "Batch 33 blocked", "workspace-33-b")
+        task = Task("task-33-b", mission.id, project.id, "Run tests", "Run tests", ("tests pass",), status=TaskStatus.READY)
+        plan = ProjectPlan.from_tasks(plan_id="plan-33-b", mission=mission, project=project, tasks=(task,))
+        project_e2e, factory = self._build_project_e2e(mission, project, plan)
+
+        def inputs(task):
+            values = dict(factory(task))
+            values["registry"] = ProviderRegistry()
+            return values
+
+        result = await self._build_application(project_e2e).submit_project(
+            run_id_prefix="batch33-b",
+            mission=mission,
+            project=project,
+            project_plan=plan,
+            task_input_factory=inputs,
+        )
+        task_result = result.runtime.composition.mission_e2e.task_graph_result.task_results[0]
+        self.assertEqual(task_result.run.terminal_status.value, "blocked")
+        self.assertEqual(task_result.run.stages[-1].stage, SoftwareFactoryStage.ROUTING)
+        self.assertIsNone(task_result.completion)
+        self.assertIsNone(task_result.artifact)
+
+    async def test_recoverable_verification_does_not_false_complete(self):
+        mission = Mission("mission-33-r", "project-33-r", "Build", "Build", ("tests pass",), status=MissionStatus.ACTIVE)
+        project = Project("project-33-r", "Batch 33 recovery", "workspace-33-r")
+        task = Task("task-33-r", mission.id, project.id, "Run tests", "Run tests", ("tests pass",), status=TaskStatus.READY)
+        plan = ProjectPlan.from_tasks(plan_id="plan-33-r", mission=mission, project=project, tasks=(task,))
+        project_e2e, factory = self._build_project_e2e(mission, project, plan)
+
+        def inputs(task):
+            values = dict(factory(task))
+            values["evidence"] = (("tests pass", False, "external-test", "failed"),)
+            return values
+
+        # The canonical evidence contract expects VerificationEvidence objects;
+        # build the request through the existing helper's normal shape below.
+        from agent.domain.verification import VerificationEvidence
+
+        def recovery_inputs(task):
+            values = dict(factory(task))
+            values["evidence"] = (VerificationEvidence("tests pass", False, "external-test", "failed"),)
+            values["next_attempt_index"] = 1
+            return values
+
+        result = await self._build_application(project_e2e).submit_project(
+            run_id_prefix="batch33-r",
+            mission=mission,
+            project=project,
+            project_plan=plan,
+            task_input_factory=recovery_inputs,
+        )
+        task_result = result.runtime.composition.mission_e2e.task_graph_result.task_results[0]
+        self.assertEqual(task_result.run.stages[-1].stage, SoftwareFactoryStage.RECOVERY)
+        self.assertTrue(task_result.run.stages[-1].success)
+        self.assertIsNotNone(task_result.diagnosis)
+        self.assertIsNotNone(task_result.recovery)
+        self.assertIsNone(task_result.artifact)
+        self.assertIsNone(task_result.completion)
 
     async def test_submission_reaches_real_project_e2e_and_terminal_completion(self):
         mission = Mission(
