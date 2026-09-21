@@ -239,24 +239,29 @@ class SoftwareFactoryProjectCompletionAdmissionBoundaryTests(unittest.TestCase):
 
     def test_rejects_broken_composition_link(self):
         mission, project, plan, composition = make_completed_composition()
-        broken = object.__new__(SoftwareFactoryMissionE2ECompositionResult)
-        object.__setattr__(broken, "task_graph_result", composition.task_graph_result)
-        object.__setattr__(broken, "admission", composition.admission)
+        broken_admission = object.__new__(type(composition.admission))
+        object.__setattr__(broken_admission, "task_graph_result", composition.task_graph_result)
+        object.__setattr__(broken_admission, "mission", composition.mission)
+        object.__setattr__(broken_admission, "project", Project("project-2", "Other", "workspace-2"))
+        object.__setattr__(broken_admission, "project_plan", composition.project_plan)
+        broken_finalization = object.__new__(type(composition.finalization))
+        object.__setattr__(broken_finalization, "admission", broken_admission)
         object.__setattr__(
-            broken,
-            "finalization",
-            type(composition.finalization)(
-                admission=composition.admission,
-                mission=Mission(
-                    mission.id,
-                    mission.project_id,
-                    mission.title,
-                    mission.objective,
-                    mission.acceptance_criteria,
-                    status=MissionStatus.COMPLETED,
-                ),
+            broken_finalization,
+            "mission",
+            Mission(
+                mission.id,
+                mission.project_id,
+                mission.title,
+                mission.objective,
+                mission.acceptance_criteria,
+                status=MissionStatus.COMPLETED,
             ),
         )
+        broken = object.__new__(SoftwareFactoryMissionE2ECompositionResult)
+        object.__setattr__(broken, "task_graph_result", composition.task_graph_result)
+        object.__setattr__(broken, "admission", broken_admission)
+        object.__setattr__(broken, "finalization", broken_finalization)
 
         with self.assertRaises(ValueError):
             self.boundary.admit(
