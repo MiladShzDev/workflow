@@ -1,3 +1,21 @@
+## Phase 18 — Batch 21: Runtime Integration Boundary — Implementation
+
+Batch 21 adds the smallest runtime-facing adapter for the already-composed Project E2E path.
+
+Implemented:
+- `SoftwareFactoryRuntimeBoundary`
+- immutable `SoftwareFactoryRuntimeResult`
+- exact delegation to `SoftwareFactoryProjectE2ECompositionBoundary`
+- no new planner, provider, Action, scheduler, verification, recovery, artifact, completion or persistence authority
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_RUNTIME_INTEGRATION_BOUNDARY_CONTRACT.md`
+
+Focused tests:
+- `backend/tests/test_software_factory_runtime.py`
+
+Status: implementation complete; local validation required before merge.
+
 ## Phase 18 — Batch 20: Project E2E Composition — Completed
 
 Batch 20 composes the completed Mission-level E2E path through Project completion, without introducing a new execution authority.
