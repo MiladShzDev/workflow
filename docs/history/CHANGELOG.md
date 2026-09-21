@@ -1,3 +1,13 @@
+## 2026-09-21 — Phase 18 Batch 29: Preparation-to-Invocation Composition Boundary
+
+- Added `SoftwareFactoryApplicationPreparationInvocationBoundary` as the canonical composition seam from Batch 28 evidence preparation to the Batch 27 invocation adapter.
+- Enforced exactly-once preparation, fail-closed preparation failure propagation, canonical prepared-input typing, exact input identity preservation and exact result identity preservation.
+- Composed the new boundary in `AgentContainer`.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **27/27 PASS; compileall PASS; git diff-check PASS**.
+- PR #166 squash-merged as `9ac77edf53deb01aaf5ef0103f48a232306543cb`.
+- No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 28: Application Input Preparation Boundary
 
 - Added `SoftwareFactoryApplicationPreparationBoundary` above the canonical application invocation chain.
