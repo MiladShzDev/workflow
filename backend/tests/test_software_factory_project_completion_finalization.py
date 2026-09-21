@@ -46,7 +46,11 @@ class SoftwareFactoryProjectCompletionFinalizationBoundaryTests(unittest.TestCas
     def test_archived_project_is_rejected(self):
         _, project, _, composition = make_completed_composition()
         archived = Project(project.id, project.name, project.workspace_id, status=ProjectStatus.ARCHIVED)
-        admission = object.__new__(type(composition.admission))
+        admission_type = __import__(
+            "agent.domain.software_factory_project_completion_admission",
+            fromlist=["SoftwareFactoryProjectCompletionAdmissionResult"],
+        ).SoftwareFactoryProjectCompletionAdmissionResult
+        admission = object.__new__(admission_type)
         object.__setattr__(admission, "composition", composition)
         object.__setattr__(admission, "mission", composition.mission)
         object.__setattr__(admission, "project", archived)
