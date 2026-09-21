@@ -1,3 +1,26 @@
+## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
+
+Batch 32 closes the integrated application acceptance gap with a test-only acceptance slice that traverses the canonical Software Factory application submission path from admitted Mission / Project / ProjectPlan / TaskGraph through terminal completion.
+
+Acceptance path:
+`Mission / Project / ProjectPlan / TaskGraph → TaskInputBinding → ApplicationSubmission → Preparation / Invocation / UseCase / Caller / EntryPoint → Runtime → Project E2E → Mission E2E → TaskGraph E2E → Routing → Provider Execution → Action Execution → Project Lifecycle → Verification → Artifact → Completion`.
+
+Validation:
+- **47/47 tests PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #173 squash-merged at `0750f4fcb6775212effcb687505495176e612047`.
+- Validated implementation head: `11fc1bbb0f360de35281eccf0126cd32c788f54`.
+- History: `docs/history/PHASE18_BATCH32_INTEGRATED_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
+
+The acceptance preserves Mission / ProjectPlan / task identity, verifies the ordered terminal stage sequence, and reaches terminal `completed`. External provider transport and deterministic lifecycle execution are test doubles; application/domain composition boundaries are real.
+
+The initial test-only routing field mismatch was corrected from `capabilities` to the repository's canonical `required_capabilities`. No production code changed for the correction.
+
+No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: **Phase 18 remains active; Batch 32 is closed. The next batch must be selected only after fresh repository/code/contract inspection.**
+
 ## Phase 18 — Batch 31: Application TaskGraph Input Binding — Completed
 
 Batch 31 closes the application-to-runtime input binding gap by introducing one bounded Software Factory boundary that deterministically binds admitted TaskGraph tasks to canonical application runtime inputs before the existing submission path.
