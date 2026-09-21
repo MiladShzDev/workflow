@@ -24,12 +24,18 @@ class SoftwareFactoryProjectE2ECompositionResult:
     """Immutable evidence envelope for one bounded project-level E2E composition."""
 
     mission_e2e: SoftwareFactoryMissionE2ECompositionResult
-    admission: SoftwareFactoryProjectCompletionAdmissionResult
-    finalization: SoftwareFactoryProjectCompletionResult
+    admission: SoftwareFactoryProjectCompletionAdmissionResult | None
+    finalization: SoftwareFactoryProjectCompletionResult | None
 
     def __post_init__(self) -> None:
         if not isinstance(self.mission_e2e, SoftwareFactoryMissionE2ECompositionResult):
             raise ValueError("mission_e2e must be a SoftwareFactoryMissionE2ECompositionResult")
+        if (self.admission is None) != (self.finalization is None):
+            raise ValueError(
+                "admission and finalization must either both be present or both be absent"
+            )
+        if self.admission is None:
+            return
         if not isinstance(self.admission, SoftwareFactoryProjectCompletionAdmissionResult):
             raise ValueError(
                 "admission must be a SoftwareFactoryProjectCompletionAdmissionResult"
@@ -63,27 +69,31 @@ class SoftwareFactoryProjectE2ECompositionResult:
 
     @property
     def mission(self) -> Mission:
-        return self.admission.mission
+        return self.mission_e2e.mission
 
     @property
     def project(self) -> Project:
-        return self.finalization.project
+        if self.finalization is not None:
+            return self.finalization.project
+        return self.mission_e2e.project
 
     @property
     def admitted_project(self) -> Project:
-        return self.admission.project
+        if self.admission is not None:
+            return self.admission.project
+        return self.mission_e2e.project
 
     @property
     def project_plan(self) -> ProjectPlan:
-        return self.admission.project_plan
+        return self.mission_e2e.project_plan
 
     @property
     def task_ids(self) -> tuple[str, ...]:
-        return self.admission.task_ids
+        return self.mission_e2e.task_ids
 
 
 class SoftwareFactoryProjectE2ECompositionBoundary:
-    """Compose bounded Mission E2E evidence through Project completion."""
+    """Compose Mission E2E evidence and complete the Project only when eligible."""
 
     def __init__(
         self,
@@ -116,6 +126,12 @@ class SoftwareFactoryProjectE2ECompositionBoundary:
             project_plan=project_plan,
             task_input_factory=task_input_factory,
         )
+        if mission_e2e.admission is None:
+            return SoftwareFactoryProjectE2ECompositionResult(
+                mission_e2e=mission_e2e,
+                admission=None,
+                finalization=None,
+            )
         admission = self._completion_admission.admit(
             composition=mission_e2e,
             mission=mission,
