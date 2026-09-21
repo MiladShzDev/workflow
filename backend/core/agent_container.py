@@ -44,6 +44,7 @@ from agent.runtime.software_factory_application import (
 )
 from agent.runtime.software_factory_runtime import SoftwareFactoryRuntimeBoundary
 from agent.runtime.software_factory_application_caller import SoftwareFactoryApplicationCaller
+from agent.runtime.software_factory_application_use_case import SoftwareFactoryApplicationUseCase
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
@@ -221,6 +222,9 @@ class AgentContainer:
         )
         self.software_factory_application_caller = SoftwareFactoryApplicationCaller(
             entry_point=self.software_factory_entry_point,
+        )
+        self.software_factory_application_use_case = SoftwareFactoryApplicationUseCase(
+            caller=self.software_factory_application_caller,
         )
 
     def _build_software_factory_project_e2e(
