@@ -9,7 +9,6 @@ from tests.test_software_factory_project_completion_admission import (
 )
 
 
-class SoftwareFactoryProjectE2ECompositionBoundaryTests(unittest.TestCase):
 class _StubMissionE2EBoundary:
     def __init__(self, result):
         self.result = result
