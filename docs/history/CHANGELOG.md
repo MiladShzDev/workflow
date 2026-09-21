@@ -1,3 +1,13 @@
+## 2026-09-21 — Phase 18 Batch 20: Project E2E Composition
+
+- Added bounded `SoftwareFactoryProjectE2ECompositionBoundary` and immutable `SoftwareFactoryProjectE2ECompositionResult`.
+- Composed Mission E2E evidence through Project Completion Admission and Project Completion Finalization.
+- Preserved exact Mission / Project / ProjectPlan evidence linkage and existing authority boundaries.
+- Added focused project E2E composition tests and backend contract documentation.
+- Local validation: **5/5 focused; 45/45 Phase 18 related regression; compileall PASS; git diff-check PASS**.
+- PR #148 squash-merged as `af3863ed8af2fa386e8d767eabb976d41914d9ba`.
+- No new scheduler, execution, verification, recovery, persistence, provider or Workspace mutation authority introduced.
+
 ## 2026-09-20 — Phase 18 Batch 14: Integrated Acceptance Evidence
 
 - Added bounded SoftwareFactoryAcceptanceEvidenceBoundary and immutable acceptance-evidence result composition.
