@@ -1,3 +1,25 @@
+## Phase 18 — Batch 23: Software Factory Application Composition Root Integration — Final Local Validation — 2026-09-21
+
+- PR #153 — `Phase 18 Batch 23 — Software Factory Application Composition Root Integration`.
+- Final PR head: `49ecf5f4cae0dad0547b25b2d95788d800699ad6`.
+- Merge commit: `d51444bd29cf705962072a58360b9d6d0dc005ef`.
+- Validation record: `docs/history/PHASE18_BATCH23_APPLICATION_COMPOSITION_ROOT_INTEGRATION_2026-09-21.md`.
+- Focused Phase 18 tests: **25/25 PASS**.
+- Full backend: **910 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+- A non-fatal Python 3.14 `ResourceWarning` was observed during full unittest discovery.
+
+Validated behavior:
+- AgentContainer constructs the Software Factory runtime, application boundary and typed application entry point;
+- request-scoped Project E2E composition reuses existing lifecycle, Action, artifact, verification, mission completion and project completion authorities;
+- exact Mission / Project / ProjectPlan identity is preserved through the application/runtime boundaries;
+- the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged;
+- no new planner, provider, Action, scheduler, retry, verification, diagnosis, recovery, artifact, completion, persistence or Workspace authority was introduced;
+- generated runtime changes under `backend/data/` are not part of the implementation.
+
+Status: **PASS — Batch 23 locally validated and merged to main.**
+
 ## Phase 18 — Batch 22: Application Integration Boundary — Final Local Validation — 2026-09-21
 
 - PR #151 — `Phase 18 Batch 22 — Application Integration Boundary`.
