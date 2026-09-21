@@ -1,7 +1,7 @@
 import unittest
 
 from agent.domain.models import Mission, MissionStatus, Project, Task
-from agent.domain.planner import ProjectPlan, TaskGraph
+from agent.domain.planner import ProjectPlan
 from agent.domain.software_factory_project_e2e_composition import SoftwareFactoryProjectE2ECompositionResult
 from agent.runtime.software_factory_application import (
     SoftwareFactoryApplicationIntegrationBoundary,
@@ -30,8 +30,8 @@ def make_plan():
         title='Run application boundary', description='Run one admitted task',
         acceptance_criteria=('complete',),
     )
-    return mission, project, ProjectPlan(
-        mission=mission, project=project, task_graph=TaskGraph(tasks=(task,))
+    return mission, project, ProjectPlan.from_tasks(
+        plan_id='plan-app', mission=mission, project=project, tasks=(task,)
     ), task
 
 class SoftwareFactoryApplicationRequestTests(unittest.TestCase):
