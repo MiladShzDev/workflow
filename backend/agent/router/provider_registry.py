@@ -1,8 +1,4 @@
 from agent.provider_manager import ProviderManager
-from agent.providers.capabilities import (
-    has_capability,
-)
-
 
 class ProviderRegistry:
 
@@ -34,10 +30,7 @@ class ProviderRegistry:
         return [
             provider
             for provider in self.manager.providers.values()
-            if has_capability(
-                provider.name,
-                capability,
-            )
+            if capability in provider.capabilities()
         ]
 
 
