@@ -1,3 +1,26 @@
+## Phase 18 — Batch 27: Application Invocation Integration — Final Local Validation — 2026-09-21
+
+- PR #161 — `Phase 18 Batch 27: application invocation integration`.
+- Squash merge commit: `9714f703c5d1ef2e46c03901b7ac9d48ca1da36f`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INVOCATION_INTEGRATION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH27_APPLICATION_INVOCATION_INTEGRATION_2026-09-21.md`.
+- Focused Batch 27 tests: **16/16 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
+
+Validated behavior:
+- the adapter accepts only prepared `SoftwareFactoryApplicationUseCaseInput`;
+- canonical `SoftwareFactoryApplicationInvocationBoundary` dependency type is enforced;
+- valid invocation delegates exactly once;
+- exact `SoftwareFactoryApplicationResult` identity is preserved;
+- AgentContainer remains the composition root;
+- raw task text is not transformed into Mission / Project / ProjectPlan;
+- the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged;
+- no new planner, bootstrap, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced;
+- generated `backend/data/` runtime changes were not implementation artifacts.
+
+Status: **PASS — Batch 27 locally validated and merged to main.**
+
 ## Phase 18 — Batch 26: Software Factory Application Invocation Boundary — Final Local Validation — 2026-09-21
 
 - PR #159 — `Phase 18 Batch 26: Application Invocation Boundary`.

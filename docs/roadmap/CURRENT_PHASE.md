@@ -1,3 +1,36 @@
+## Phase 18 — Batch 27: Application Invocation Integration — Completed
+
+Batch 27 adds the bounded application-facing integration adapter above the canonical invocation boundary.
+
+Implemented:
+- `SoftwareFactoryApplicationInvocationAdapter`
+- canonical `SoftwareFactoryApplicationInvocationBoundary` dependency enforcement
+- prepared `SoftwareFactoryApplicationUseCaseInput` type enforcement
+- exactly-once delegation and exact result identity preservation
+- AgentContainer composition of the adapter
+- focused adapter and composition-root regression coverage
+- explicit guardrail that raw task text is not transformed into Mission / Project / ProjectPlan
+
+Canonical path:
+`Prepared SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 27 tests: **16/16 PASS**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_INVOCATION_INTEGRATION_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH27_APPLICATION_INVOCATION_INTEGRATION_2026-09-21.md`
+
+Status: **merged via PR #161 at `9714f703c5d1ef2e46c03901b7ac9d48ca1da36f`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, bootstrap, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 26: Software Factory Application Invocation Boundary — Completed
 
 Batch 26 adds the smallest application-facing invocation boundary above the existing Software Factory application use case.

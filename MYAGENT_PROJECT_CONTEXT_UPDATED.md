@@ -1,3 +1,25 @@
+## Phase 18 — Batch 27 Current Validated State — 2026-09-21
+
+Phase 18 Batch 27 — Application Invocation Integration — is implemented, locally validated and merged to main.
+
+- PR #161 squash-merged as `9714f703c5d1ef2e46c03901b7ac9d48ca1da36f`.
+- Focused Batch 27 tests: **16/16 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INVOCATION_INTEGRATION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH27_APPLICATION_INVOCATION_INTEGRATION_2026-09-21.md`.
+
+Canonical path:
+`Prepared SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Batch 27 adds only a bounded application-facing integration adapter. It accepts already-prepared/admitted `SoftwareFactoryApplicationUseCaseInput`, delegates exactly once to the canonical invocation boundary, and preserves the exact application result. AgentContainer remains the composition root.
+
+The adapter does not construct Mission / Project / ProjectPlan from raw task text and does not add planning, bootstrap, routing, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority. The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged.
+
+Generated `backend/data/` runtime changes were not implementation artifacts.
+
+Current state: Phase 18 remains active. The next batch is not predefined and must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 26 Current Validated State — 2026-09-21
 
 Phase 18 Batch 26 — Software Factory Application Invocation Boundary — is implemented, locally validated and merged to main.
