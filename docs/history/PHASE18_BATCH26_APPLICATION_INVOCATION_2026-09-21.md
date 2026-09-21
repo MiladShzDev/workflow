@@ -19,13 +19,20 @@ The boundary accepts only already-prepared/admitted application inputs and deleg
 
 ## Validation
 
-Implementation is prepared for local validation.
+Local validation was executed against the checked-out Batch 26 branch before merge:
 
-Required evidence:
+- `python -m unittest tests.test_software_factory_application_invocation tests.test_software_factory_application_use_case tests.test_software_factory_application_caller tests.test_software_factory_application_composition_root`
+- Result: **13/13 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS**.
+- `git diff --check` — **PASS**.
 
-- focused invocation-boundary tests;
-- Phase 18 application/runtime/E2E regression;
-- python -m compileall -q agent api core main.py;
-- git diff --check.
+The local shell was already inside `backend`; an earlier `cd backend` produced a harmless “no such file or directory” message, but the validation commands executed successfully from the correct `backend` working directory.
 
-No local validation is claimed by this record until those commands are executed against the checked-out branch.
+Generated `backend/data/` runtime changes were preserved and excluded from implementation scope.
+
+## Merge
+
+- PR #159 squash-merged to `main`.
+- Merge commit: `06333c18fa9d8bff0576c4311c8b3f3ddf63ddde`.
+
+Status: **PASS — Batch 26 locally validated and merged.**
