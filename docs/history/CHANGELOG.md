@@ -1,3 +1,15 @@
+## 2026-09-21 — Phase 18 Batch 27: Application Invocation Integration
+
+- Added `SoftwareFactoryApplicationInvocationAdapter` above the canonical application invocation boundary.
+- Enforced prepared `SoftwareFactoryApplicationUseCaseInput` and canonical invocation-boundary dependency types.
+- Preserved exactly-once delegation and exact application result identity.
+- Composed the adapter in `AgentContainer`.
+- Explicitly kept raw task → Mission / Project / ProjectPlan synthesis out of the adapter.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **16/16 focused; compileall PASS; git diff-check PASS**.
+- PR #161 squash-merged as `9714f703c5d1ef2e46c03901b7ac9d48ca1da36f`.
+- No new planner, bootstrap, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 26: Software Factory Application Invocation Boundary
 
 - Added `SoftwareFactoryApplicationInvocationBoundary` above the existing Software Factory application use case.
