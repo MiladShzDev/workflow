@@ -1,3 +1,13 @@
+## 2026-09-21 — Phase 18 Batch 30: Application Submission Boundary
+
+- Added `SoftwareFactoryApplicationSubmissionBoundary` as the bounded application-facing consumer over the existing Batch 29 preparation-to-invocation composition.
+- Preserved exactly-once delegation, Mission / Project / ProjectPlan and task-input propagation, and exact application-result identity.
+- Composed the submission boundary in `AgentContainer` and added focused submission/composition-root regression coverage.
+- Added `docs/backend/SOFTWARE_FACTORY_APPLICATION_SUBMISSION_CONTRACT.md`.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **30/30 PASS; compileall reported no errors; git diff-check reported no errors** in the supplied output.
+- PR #168 squash-merged as `c87094daad76a80d1156109848e7bc07d82d5d9b`.
+- No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
 ## 2026-09-21 — Phase 18 Batch 29: Preparation-to-Invocation Composition Boundary
 
 - Added `SoftwareFactoryApplicationPreparationInvocationBoundary` as the canonical composition seam from Batch 28 evidence preparation to the Batch 27 invocation adapter.
