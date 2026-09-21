@@ -1,18 +1,19 @@
-## Phase 18 — Batch 27 Current Validated State — 2026-09-21
+## Phase 18 — Batch 28 Current Validated State — 2026-09-21
 
-Phase 18 Batch 27 — Application Invocation Integration — is implemented, locally validated and merged to main.
+Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented, locally validated and merged to main.
 
-- PR #161 squash-merged as `9714f703c5d1ef2e46c03901b7ac9d48ca1da36f`.
-- Focused Batch 27 tests: **16/16 PASS**.
-- Compileall: **PASS**.
-- Git diff check: **PASS**.
-- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INVOCATION_INTEGRATION_CONTRACT.md`.
-- Validation record: `docs/history/PHASE18_BATCH27_APPLICATION_INVOCATION_INTEGRATION_2026-09-21.md`.
+- PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
+- Focused Batch 28 tests: **7/7 PASS**.
+- Phase 18 application preparation/invocation regression: **23/23 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INPUT_PREPARATION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH28_APPLICATION_INPUT_PREPARATION_2026-09-21.md`.
 
-Canonical application path:
-`Prepared SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+Canonical application preparation path:
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
 
-Batch 27 adds only the bounded application-facing integration adapter. It accepts already-prepared canonical application input, delegates exactly once, and preserves exact result identity. It does not synthesize Mission / Project / ProjectPlan from raw task text and does not introduce another orchestration authority.
+Batch 28 adds only the bounded preparation/admission boundary. It validates Mission, Project, ProjectPlan, their identity relationships, TaskGraph/task-input coherence and `run_id_prefix`, then constructs the canonical `SoftwareFactoryApplicationUseCaseInput` while preserving the supplied evidence identities. It performs no execution, planning, raw-task interpretation, Workspace mutation, provider routing/execution, persistence or new orchestration authority.
 
 The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. Generated `backend/data/` runtime changes are not implementation artifacts.
 

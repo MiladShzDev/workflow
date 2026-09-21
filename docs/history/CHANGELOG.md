@@ -1,3 +1,16 @@
+## 2026-09-21 — Phase 18 Batch 28: Application Input Preparation Boundary
+
+- Added `SoftwareFactoryApplicationPreparationBoundary` above the canonical application invocation chain.
+- Validated Mission / Project / ProjectPlan types and identity relationships.
+- Enforced exact TaskGraph/task-input coverage and `run_id_prefix` admission.
+- Produced canonical `SoftwareFactoryApplicationUseCaseInput` while preserving supplied evidence identity.
+- Composed the preparation boundary in `AgentContainer`.
+- Kept raw-task interpretation, execution, Workspace mutation, provider routing/execution, persistence and new orchestration authority out of the boundary.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **7/7 focused; 23/23 Phase 18 application preparation/invocation regression; compileall PASS; git diff-check PASS**.
+- PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
+- No new planner, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 27: Application Invocation Integration
 
 - Added `SoftwareFactoryApplicationInvocationAdapter` above the canonical application invocation boundary.
