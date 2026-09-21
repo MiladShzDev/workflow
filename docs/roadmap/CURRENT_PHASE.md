@@ -1,3 +1,35 @@
+## Phase 18 — Batch 26: Software Factory Application Invocation Boundary — Completed
+
+Batch 26 adds the smallest application-facing invocation boundary above the existing Software Factory application use case.
+
+Implemented:
+- `SoftwareFactoryApplicationInvocationBoundary`
+- canonical `SoftwareFactoryApplicationUseCase` dependency enforcement
+- prepared `SoftwareFactoryApplicationUseCaseInput` type enforcement
+- exactly-once delegation and exact result identity preservation
+- AgentContainer composition of the invocation boundary
+- focused invocation-boundary contract coverage
+
+Canonical path:
+`SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 26 tests: **13/13 PASS**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_INVOCATION_BOUNDARY_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH26_APPLICATION_INVOCATION_2026-09-21.md`
+
+Status: **merged via PR #159 at `06333c18fa9d8bff0576c4311c8b3f3ddf63ddde`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 25: Software Factory Application Use-Case Construction Boundary — Completed
 
 Batch 25 adds the concrete application-level Software Factory use-case construction boundary above the existing application caller.
