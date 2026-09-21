@@ -1,3 +1,14 @@
+## 2026-09-21 — Phase 18 Batch 24: Software Factory Application Use-Case Caller
+
+- Added `SoftwareFactoryApplicationCaller` above the existing Software Factory application entry point.
+- Composed the caller in `AgentContainer`.
+- Preserved exact request/result identity and fail-closed invalid request handling.
+- Kept the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path unchanged.
+- Local validation: **28/28 focused; 913 full backend, 2 skipped; compileall PASS; git diff-check PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` occurred during full unittest discovery.
+- PR #155 squash-merged as `9781522fe7ab5a55efd0b26a51642e39994085dd`.
+- No new planner, provider, Action, scheduler, retry/recovery, verification, diagnosis, artifact, completion, persistence or Workspace authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 23: Software Factory Application Composition Root Integration
 
 - Integrated `SoftwareFactoryApplicationEntryPoint`, `SoftwareFactoryApplicationIntegrationBoundary` and `SoftwareFactoryRuntimeBoundary` into `AgentContainer`.
