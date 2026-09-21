@@ -1,3 +1,25 @@
+## Phase 18 — Batch 30: Application Submission Boundary — Final Local Validation — 2026-09-21
+
+- PR #168 — `Phase 18 Batch 30: application submission boundary`.
+- Squash merge commit: `c87094daad76a80d1156109848e7bc07d82d5d9b`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_SUBMISSION_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH30_APPLICATION_SUBMISSION_2026-09-21.md`.
+- Focused Batch 30 + related Phase 18 tests: **30/30 PASS**.
+- `python -m compileall -q agent api core main.py` — **no errors reported in supplied local validation output**.
+- `git diff --check` — **no errors reported in supplied local validation output**.
+
+Validated behavior:
+- submission delegates exactly once to the existing Batch 29 preparation/invocation composition;
+- Mission / Project / ProjectPlan evidence and task inputs are propagated unchanged;
+- exact `SoftwareFactoryApplicationResult` identity is preserved;
+- AgentContainer remains the composition root;
+- the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged;
+- no new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Status: **PASS — Batch 30 locally validated and merged to main.**
+
+`cd backend` in the supplied shell output returned a harmless path error because the developer was already in `backend`; the validation suite then ran and passed 30/30.
+
 ## Phase 18 — Batch 29: Preparation-to-Invocation Composition Boundary — Final Local Validation — 2026-09-21
 
 - PR #166 — `Phase 18 Batch 29: preparation-invocation composition`.
