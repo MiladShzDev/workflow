@@ -26,31 +26,23 @@ The native window-size boundary is a Desktop presentation/usability safeguard on
 
 ## Validation
 
-Local Flutter validation is required before Batch 2 is accepted as PASS.
+Local validation was completed from the developer checkout.
 
-Required commands from the developer checkout:
+| Command / Check | Result |
+|---|---|
+| `cd desktop && flutter analyze` | PASS — No issues found |
+| `cd desktop && flutter test` | PASS — 173 tests passed |
+| `cd desktop && flutter test test/design_system/myagent_theme_test.dart` | PASS — 3 tests passed |
+| `git diff --check` | PASS — no output |
+| Real macOS Desktop rendering at representative normal size | PASS — shell and design-system surfaces rendered correctly; no visible clipping/overflow |
+| Real macOS Desktop rendering at enforced minimum size | PASS — window remained usable at 1180 × 720 logical pixels |
+| Attempt to resize below 1180 × 720 | PASS — native minimum boundary prevented undersized window |
+| Resize above minimum size | PASS — larger window sizes remained available |
 
-```bash
-cd desktop
-flutter analyze
-flutter test
-```
-
-Focused command:
-
-```bash
-cd desktop
-flutter test test/design_system/myagent_theme_test.dart
-```
-
-Source-level checks:
-
-```bash
-git diff --check
-```
-
-Real desktop rendering must be checked at both the representative normal window size and the enforced minimum window size. The manual check must confirm that resizing cannot reduce the window below 1180 × 720 and that the shell remains usable at that boundary.
+The earlier narrow-width Flutter test overflow in `StatusCard` was corrected before final validation. The final full Flutter suite passed.
 
 ## Status
 
-Implementation complete on `phase19-batch2-design-system`. **Acceptance pending local validation evidence for the minimum native window boundary.**
+**PASS — Batch 2 implementation and acceptance validated locally.**
+
+The batch is ready for merge. The native window-size boundary remains presentation-only and does not change backend, execution, provider, Workspace or lifecycle authority.
