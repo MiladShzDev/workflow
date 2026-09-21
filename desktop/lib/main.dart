@@ -325,15 +325,83 @@ class StatusCard extends StatelessWidget {
   final String description;
   final String? action;
   final VoidCallback onPressed;
-  const StatusCard({super.key, required this.icon, required this.title, required this.description, required this.action, required this.onPressed});
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: border)),
-    child: Row(children: [Icon(icon, color: Colors.white54), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w600)), const SizedBox(height: 4), Text(description, style: const TextStyle(color: Colors.white54, fontSize: 12))])), if (action != null) ElevatedButton(onPressed: onPressed, child: Text(action!))]),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: Colors.white54),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: onPressed,
+              child: Text(action!),
+            ),
+          ],
+        );
+      },
+    ),
   );
 }
-
 class AgentSidebar extends StatelessWidget {
   final String workspace;
   final VoidCallback onNewChat;
