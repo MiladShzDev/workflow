@@ -1,3 +1,13 @@
+## 2026-09-21 — Phase 18 Batch 22: Application Integration Boundary
+
+- Added the bounded `SoftwareFactoryApplicationIntegrationBoundary` over the existing runtime boundary.
+- Added immutable application request/result contracts with exact Mission / Project / ProjectPlan and TaskGraph identity validation.
+- Delegated application execution to `SoftwareFactoryRuntimeBoundary` without changing endpoint, TaskRunner, RequestWorker or ExecutionEngine behavior.
+- Added focused application integration tests and the backend contract.
+- Local validation: **3/3 focused; 21/21 Phase 18 related regression; compileall PASS; git diff-check PASS**.
+- PR #151 squash-merged as `f065c6716d83a1a3e98a110abcc09df19a3f2f01`.
+- No new planner, provider, Action, scheduler, retry, verification, diagnosis, recovery, artifact, completion, persistence or Workspace authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 21
 
 - Added the Software Factory runtime integration boundary as a thin application-facing adapter over the existing Project E2E composition.

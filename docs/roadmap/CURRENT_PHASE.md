@@ -1,3 +1,32 @@
+## Phase 18 — Batch 22: Application Integration Boundary — Completed
+
+Batch 22 exposes the already-implemented Software Factory runtime path through the smallest application-facing adapter.
+
+Implemented:
+- `SoftwareFactoryApplicationRequest`
+- `SoftwareFactoryApplicationResult`
+- `SoftwareFactoryApplicationIntegrationBoundary`
+- exact Mission / Project / ProjectPlan identity validation
+- exact TaskGraph-keyed task-input validation and delegation to `SoftwareFactoryRuntimeBoundary`
+
+Validation:
+- Focused application-boundary tests: **3/3 PASS**
+- Phase 18 related regression: **21/21 PASS**
+- Compileall: **PASS**
+- git diff --check: **PASS**
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_INTEGRATION_BOUNDARY_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH22_APPLICATION_INTEGRATION_BOUNDARY_2026-09-21.md`
+
+Status: **merged via PR #151 at `f065c6716d83a1a3e98a110abcc09df19a3f2f01`.**
+
+No endpoint, TaskRunner, RequestWorker, or ExecutionEngine was changed. No new planner, provider, Action, scheduler, retry, verification, diagnosis, recovery, artifact, completion, persistence or Workspace authority was introduced.
+
+Next Phase 18 scope must be selected only after fresh repository/code/contract inspection; Batch 23 is not predefined.
+
 ## Phase 18 — Batch 21: Runtime Integration Boundary — Completed
 
 Batch 21 exposes the existing Project E2E composition through the smallest runtime-facing adapter.

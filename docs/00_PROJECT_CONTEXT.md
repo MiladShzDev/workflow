@@ -1,3 +1,24 @@
+## Phase 18 — Batch 22 Current Validated State — 2026-09-21
+
+Phase 18 Batch 22 — Application Integration Boundary — is implemented, locally validated and merged to main.
+
+- PR #151 merged as `f065c6716d83a1a3e98a110abcc09df19a3f2f01`.
+- Final PR head: `79e1370772431d81809c66a48217e0e50e6ee485`.
+- Focused application-boundary tests: **3/3 PASS**.
+- Phase 18 related regression: **21/21 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INTEGRATION_BOUNDARY_CONTRACT.md`.
+- Implementation: `backend/agent/runtime/software_factory_application.py`.
+- Validation record: `docs/history/PHASE18_BATCH22_APPLICATION_INTEGRATION_BOUNDARY_2026-09-21.md`.
+
+Canonical boundary:
+`Application Request → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+The application boundary accepts already-admitted Mission / Project / ProjectPlan objects and complete TaskGraph-keyed task inputs, preserves exact identity, and delegates execution to the existing runtime boundary. It introduces no new planner, provider, Action, scheduler, retry, verification, diagnosis, recovery, artifact, completion, persistence or Workspace authority.
+
+Current state: Phase 18 remains active. The next batch is not predefined and must be selected only after fresh repository/code/contract inspection.
+
 ## Phase 18 — Batch 21 Current Validated State — 2026-09-21
 
 Phase 18 Batch 21 — Runtime Integration Boundary — is implemented, locally validated and merged to main.
