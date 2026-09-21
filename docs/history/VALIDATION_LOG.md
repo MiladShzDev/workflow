@@ -1,3 +1,27 @@
+## Phase 18 — Batch 31: Application TaskGraph Input Binding — Final Local Validation — 2026-09-21
+
+- PR #170 — `Phase 18 Batch 31: application TaskGraph input binding`.
+- Squash merge commit: `33b46435accb7861ad2a71b3fb0d8c93c3acbb79`.
+- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_TASK_INPUT_BINDING_CONTRACT.md`.
+- Validation record: `docs/history/PHASE18_BATCH31_APPLICATION_TASK_INPUT_BINDING_2026-09-21.md`.
+- Focused Batch 31 + related Phase 18 application tests: **35/35 PASS**.
+- `python -m compileall -q agent api core main.py` — **PASS; no errors reported**.
+- `git diff --check` — **PASS; no errors reported**.
+- GitHub combined status for the implementation head had no registered status checks; local developer validation is authoritative.
+
+Validated behavior:
+- the binding boundary consumes an already-admitted Mission / Project / ProjectPlan / TaskGraph and a callable task-input factory;
+- TaskGraph traversal follows deterministic topological order;
+- the factory is invoked exactly once per admitted task;
+- task, mission, project and project_plan identity substitutions are rejected;
+- bound inputs cover exactly the admitted TaskGraph task IDs;
+- `submit_project(...)` binds once, delegates once through the canonical submission path, and preserves the existing application result identity;
+- AgentContainer remains the composition root;
+- the existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged;
+- no new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Status: **PASS — Batch 31 implementation validated locally and merged to main; documentation closure recorded separately.**
+
 ## Phase 18 — Batch 30: Application Submission Boundary — Final Local Validation — 2026-09-21
 
 - PR #168 — `Phase 18 Batch 30: application submission boundary`.
