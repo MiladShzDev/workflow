@@ -90,6 +90,7 @@ class IntelligenceRequest:
 class IntelligenceProposal:
     """Untrusted structured proposal spanning intent through plan materialization."""
 
+    request_id: str
     mission: Mission
     project: Project
     plan_request: ProjectPlanRequest
@@ -97,6 +98,7 @@ class IntelligenceProposal:
     plan_id: str
 
     def __post_init__(self) -> None:
+        _required_text(self.request_id, "intelligence_proposal.request_id", MAX_INTELLIGENCE_REQUEST_ID_LENGTH)
         if not isinstance(self.mission, Mission):
             raise ValueError("intelligence_proposal.mission must be a Mission")
         if not isinstance(self.project, Project):
@@ -184,11 +186,14 @@ class IntelligenceBoundary:
         if not isinstance(decision, IntelligenceDecision):
             raise ValueError("intelligence must return an IntelligenceDecision")
 
-        return IntelligenceDecision(
+        validated = IntelligenceDecision(
             kind=decision.kind,
             proposal=decision.proposal,
             reason=decision.reason,
         )
+        if validated.proposal is not None and validated.proposal.request_id != request.request_id:
+            raise ValueError("intelligence proposal request_id does not match request")
+        return validated
 
     @staticmethod
     def materialize(*, decision: IntelligenceDecision) -> ProjectPlan:
