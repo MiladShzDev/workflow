@@ -83,6 +83,33 @@ class CodingTaskDecomposer:
         if "نمی‌توانم" in text and "محلی" in text:
             return None
 
+        # Provider WebView responses can contain surrounding application chrome.
+        # Keep only source-bearing content and discard known ChatGPT navigation/footer text.
+        footer_markers = (
+            "ChatGPT can make mistakes. Check important info.",
+            "ChatGPT can make mistakes",
+        )
+        for marker in footer_markers:
+            text = text.split(marker, 1)[0].rstrip()
+
+        lines = text.splitlines()
+        source_start = None
+        for index, line in enumerate(lines):
+            stripped = line.strip()
+            if (
+                stripped.startswith("import ")
+                or stripped.startswith("export ")
+                or stripped.startswith("class ")
+                or stripped.startswith("void ")
+                or stripped.startswith("const ")
+                or stripped.startswith("final ")
+            ):
+                source_start = index
+                break
+
+        if source_start is not None:
+            text = "\n".join(lines[source_start:]).strip()
+
         if "import " in text or "class " in text or "Widget" in text:
             return text
 
