@@ -33,10 +33,13 @@ The final acceptance evidence is distributed across Batch 32 and Batch 33:
 ### Batch 33
 
 - PR #175 squash-merged at `ae23386291cab65953dfdd7b8d67cb14c491cc70`.
-- Final validated implementation head: `6b0d0c904cd01bca2f8d65981b50d1f4ff463d63`.
-- Local focused application/E2E regression: **34/34 PASS**.
+- Original validated implementation head: `6b0d0c904cd01bca2f8d65981b50d1f4ff463d63`.
+- Original local focused application/E2E regression: **34/34 PASS**.
 - `python -m compileall -q agent api core main.py`: **PASS**.
 - `git diff --check`: **PASS**.
+- Post-merge composition regression was corrected separately in PR #190.
+- Final local validation after the correction: **17/17 targeted Mission/Project/application E2E; 955/955 full backend, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #190 merge commit: `87b694b9f78e75a7c42c35b4c507dfab8dd3ce73`.
 - History: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
 
 ## Closure conclusion
@@ -66,11 +69,15 @@ Phase 18 did not introduce a parallel execution architecture. Existing authorita
 - Artifact and completion boundaries own artifact/completion semantics.
 - Workspace mutation remains outside provider authority.
 
+## Post-closure correction
+
+After the original Batch 33 closure, full backend validation exposed a Mission/Project E2E composition regression. PR #190 corrected only the Phase 18 admission/identity semantics: stopped/partial TaskGraph outcomes remain outside completion admission, direct Mission completion admission remains fail-closed, admitted Mission identity is preserved by Project E2E, and finalized completion remains separately observable.
+
+PR #190 was locally validated with 17/17 targeted tests and 955/955 full backend tests (2 skipped), plus compileall and git diff-check, and merged to `main` at `87b694b9f78e75a7c42c35b4c507dfab8dd3ce73`.
+
 ## Next phase
 
-The current roadmap terminates at Phase 18. Therefore there is **no predefined next Phase or Batch** in this roadmap.
-
-Any future Phase 19 (or other continuation) must be defined through a new bounded roadmap/architecture decision after fresh repository inspection. It must not be inferred as an automatic continuation of Phase 18.
+Phase 19 — **Intelligence & Autonomous Product Orchestration** — is now the active phase. Its canonical roadmap is `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
 
 ## Canonical references
 
