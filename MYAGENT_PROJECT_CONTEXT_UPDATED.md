@@ -16,9 +16,6 @@ Phase 19 Batch 1 remains completed at PR #191 / merge `8ad1a1b80c443b24c51356ea8
 
 The Phase 19 Intent/Intelligence/runtime/materialization/assignment path remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
 
-Phase 19 Batch 1 remains completed at PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Batch 2 remains completed at PR #192 / merge `34cbc070317ce72c8b4ccc84759e48d77950eb35`. Batch 3 remains completed at PR #193 / merge `59fec06cbebdfed559d898588cbc0f0cf946edf3`. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
-
-The Phase 19 Intent/Intelligence/runtime/materialization path remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
