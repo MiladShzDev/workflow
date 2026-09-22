@@ -3,6 +3,10 @@ import unittest
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
+from agent.domain.provider_intelligence_assignment import (
+    IntelligenceAssignmentBoundary,
+    StructuredIntelligenceResultBoundary,
+)
 from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
@@ -78,6 +82,11 @@ class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
         self.assertIsInstance(
             container.mission_project_plan_materialization,
             MissionProjectPlanMaterializationBoundary,
+        )
+        self.assertIsInstance(container.intelligence_assignment_boundary, IntelligenceAssignmentBoundary)
+        self.assertIsInstance(
+            container.structured_intelligence_result_boundary,
+            StructuredIntelligenceResultBoundary,
         )
         self.assertIsInstance(container.task_scheduler, DeterministicTaskScheduler)
 
