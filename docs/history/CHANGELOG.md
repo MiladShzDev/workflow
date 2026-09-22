@@ -1,3 +1,14 @@
+## 2026-09-22 — Phase 19 Batch 4: Intelligence Runtime Provider Boundary
+
+- Added the replaceable `IntelligenceRuntime` contract and fail-closed `IntelligenceRuntimeBoundary`.
+- Added `RuntimeIntelligenceAdapter` behind the canonical `Intelligence` contract.
+- Preserved request identity and rejected malformed/untrusted runtime decisions before acceptance.
+- Exposed only the runtime boundary slot in the composition root; no concrete provider/runtime was selected.
+- Added direct negative-path and composition-root coverage plus `docs/backend/INTELLIGENCE_RUNTIME_PROVIDER_CONTRACT.md`.
+- Local validation: **45/45 focused PASS; 988/988 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #194 merged as `0012c85731e276a310c7f617dc2b335bb21ca6ef`.
+- No provider/model/local LLM, routing, credential, Workspace, scheduler, execution, persistence, or autonomous-loop authority introduced.
+
 ## 2026-09-22 — Phase 19 Batch 2: Intent Understanding & Intake
 
 - Added the replaceable `IntentUnderstanding` contract and fail-closed `IntentUnderstandingBoundary` between Mission Intake and Intelligence.
