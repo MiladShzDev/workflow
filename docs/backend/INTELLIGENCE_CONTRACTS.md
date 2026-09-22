@@ -95,3 +95,14 @@ The composition root exposes the runtime boundary only; no concrete provider/run
 Detailed contract: `docs/backend/INTELLIGENCE_RUNTIME_PROVIDER_CONTRACT.md`.
 
 Validated locally in Phase 19 Batch 4: **45/45 focused PASS; 988/988 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+
+
+## Batch 6 — Provider / Intelligence Assignment & Structured Results
+
+Batch 6 adds the explicit `IntelligenceAssignment` boundary over an already-selected `RoutingDecision` and the `StructuredIntelligenceResult` boundary for typed, non-executable provider/runtime output.
+
+Assignment never re-routes and preserves the provider selected by `TaskRouter`. Structured results validate provider/request identity, bounded success/failure shape and action mappings. Actions remain data only and must continue through the canonical Semantic → ActionProtocol → ActionValidator → ActionExecutor path.
+
+Detailed contract: `docs/backend/PROVIDER_INTELLIGENCE_ASSIGNMENT_CONTRACT.md`.
+
+Validated locally in Phase 19 Batch 6: **20/20 focused PASS; 1004/1004 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
