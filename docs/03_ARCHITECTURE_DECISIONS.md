@@ -359,3 +359,27 @@ This preserves the canonical execution trust boundary and prevents a later valid
 - `ActionProtocol` remains the canonical executable-action boundary.
 - Provider routing, credentials, scheduler, persistence, verification, diagnosis/recovery and Workspace authority are not added to the Intelligence result boundary.
 - Batch execution fails closed before the first execution when any action fails validation.
+
+
+## ADR-026 — Bounded Verification / Diagnosis / Recovery / Replan Decision Loop
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires a single deterministic boundary that can evaluate task execution against acceptance criteria, diagnose failures, apply bounded recovery policy, and emit retry/replan decisions without creating an autonomous unbounded execution loop.
+
+**Decision:**
+Introduce `VerificationDiagnosisRecoveryLoop` as a composition boundary over the existing `VerificationEngine`, `DiagnosisEngine`, `RecoveryManager`, and `RecoveryIntegrationBoundary`. Completed executions are verified before diagnosis; failed/blocked/cancelled execution outcomes bypass verification and enter diagnosis directly. Recovery budgets and policy remain authoritative. Retry and replan are emitted through the existing integration boundary and are not executed by this loop.
+
+**Rationale:**
+This composes existing Phase 15 recovery primitives without duplicating their authorities. It makes the autonomous recovery decision path explicit while preserving fail-closed terminal behavior and bounded attempts.
+
+**Consequences:**
+- Verification remains authoritative for completed task acceptance.
+- Diagnosis remains deterministic and provider-neutral.
+- Recovery remains bounded by explicit policy and budget.
+- Retry/replan integration remains downstream execution/planning authority.
+- No provider selection, credentials, Workspace, scheduler, persistence, or Action execution authority is added.
+- The loop cannot itself create an unbounded retry/replan cycle.
+
+**Implementation:**
+Phase 19 Batch 8; PR #198 merged as `c450aaeb969deca5a7727444eed52c6f8b23b546`.
