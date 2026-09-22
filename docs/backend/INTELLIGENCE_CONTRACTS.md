@@ -62,3 +62,12 @@ The existing `SemanticPlannerMaterializer` remains responsible for deterministic
 - verification/recovery loop;
 - persistence;
 - Workspace mutation.
+
+
+## Batch 2 — Intent Understanding
+
+The upstream intake boundary is now followed by the replaceable IntentUnderstanding contract. It accepts the canonical MissionIntakeRequest and returns a validated MissionIntakeClassification while preserving request identity.
+
+The bundled DeterministicIntentUnderstanding implementation is deliberately conservative: explicit mission/project/task prefixes are recognized; unmarked natural-language input remains AMBIGUOUS. Mission/project classification requires explicitly supplied acceptance criteria. No external provider/model call is performed.
+
+Detailed contract: docs/backend/INTENT_UNDERSTANDING_CONTRACT.md.
