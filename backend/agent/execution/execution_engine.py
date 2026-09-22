@@ -159,6 +159,7 @@ class ExecutionEngine:
                             "source_extracted": False,
                         },
                     },
+                    "non_executable_reason": "provider_response_not_executable",
                 }
 
         try:
@@ -261,6 +262,7 @@ class ExecutionEngine:
 
         if not actions:
             semantic = execution_result.get("semantic")
+            non_executable_reason = execution_result.get("non_executable_reason")
             explanation_only = isinstance(semantic, dict) and semantic.get("requires_execution") is False
             if explanation_only and capability != "coding":
                 execution = {"success": True, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": [], "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic)}
@@ -274,7 +276,7 @@ class ExecutionEngine:
                 await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
                 return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
 
-            execution = {"success": False, "provider": provider, "result": execution_result.get("result", ""), "actions": [], "metadata": execution_result.get("metadata", {}), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic)}
+            execution = {"success": False, "provider": provider, "result": execution_result.get("result", ""), "actions": [], "metadata": execution_result.get("metadata", {}), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic), "reason": non_executable_reason or "provider_response_not_executable"}
             context.update_task(task_index, "failed", failure_message, execution, [])
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
             return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
