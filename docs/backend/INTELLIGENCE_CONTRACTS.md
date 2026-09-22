@@ -106,3 +106,14 @@ Assignment never re-routes and preserves the provider selected by `TaskRouter`. 
 Detailed contract: `docs/backend/PROVIDER_INTELLIGENCE_ASSIGNMENT_CONTRACT.md`.
 
 Validated locally in Phase 19 Batch 6: **20/20 focused PASS; 1004/1004 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+
+
+## Batch 7 — Semantic-to-Action Autonomous Execution
+
+Batch 7 connects a successful `StructuredIntelligenceResult` to the canonical Semantic → ActionProtocol → ActionValidator → ActionExecutor path through `StructuredIntelligenceActionExecutionBoundary`.
+
+The boundary validates task/request identity, maps structured actions through the existing Semantic Layer, canonicalizes them with `ActionProtocol.normalize_many_strict()`, and validates the complete action set before the first execution. `ActionExecutor` remains the only execution authority.
+
+Detailed contract: `docs/backend/SEMANTIC_TO_ACTION_EXECUTION_CONTRACT.md`.
+
+Validated locally in Phase 19 Batch 7: **36/36 focused PASS; 1012/1012 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
