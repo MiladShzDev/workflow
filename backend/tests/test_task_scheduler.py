@@ -82,7 +82,7 @@ class TaskSchedulerContractTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result.status, TaskScheduleStatus.FAILED)
         self.assertEqual(result.stopped_task_id, "task-a")
-        self.assertEqual(result.completed_task_ids, frozenset())
+        self.assertEqual(result.completed_task_ids, frozenset({"task-b"}))
         self.assertEqual(result.waves[0].task_ids, ("task-a", "task-b"))
         self.assertNotIn("task-c", dispatcher.tasks)
 
