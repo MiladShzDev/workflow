@@ -156,17 +156,14 @@ class SoftwareFactoryMissionE2ECompositionBoundaryTests(unittest.IsolatedAsyncio
             stopped_task_id="task-a",
             stop_reason="terminal_failed",
         )
-        task_graph = Mock()
-        task_graph.run_tasks = AsyncMock(return_value=stopped)
-        boundary = SoftwareFactoryMissionE2ECompositionBoundary(task_graph_execution=task_graph)
+        admission = SoftwareFactoryMissionCompletionAdmissionBoundary()
 
         with self.assertRaises(ValueError):
-            await boundary.run_mission(
-                run_id_prefix="mission-3",
+            admission.admit(
+                task_graph_result=stopped,
                 mission=mission,
                 project=project,
                 project_plan=plan,
-                task_input_factory=lambda task: {},
             )
 
     async def test_identity_substitution_is_rejected(self):

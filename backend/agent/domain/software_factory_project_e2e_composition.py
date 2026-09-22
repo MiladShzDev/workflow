@@ -69,6 +69,8 @@ class SoftwareFactoryProjectE2ECompositionResult:
 
     @property
     def mission(self) -> Mission:
+        if self.admission is not None:
+            return self.admission.mission
         return self.mission_e2e.mission
 
     @property

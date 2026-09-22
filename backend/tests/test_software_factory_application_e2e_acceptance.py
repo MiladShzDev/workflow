@@ -363,7 +363,12 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
         )
 
         self.assertEqual(result.mission.id, mission.id)
-        self.assertEqual(result.mission.status, MissionStatus.COMPLETED)
+        self.assertIs(result.mission, mission)
+        self.assertIsNotNone(result.runtime.composition.mission_e2e.finalization)
+        self.assertEqual(
+            result.runtime.composition.mission_e2e.finalization.mission.status,
+            MissionStatus.COMPLETED,
+        )
         self.assertIs(result.runtime.composition.mission_e2e.task_graph_result.bootstrap.run.mission, mission)
         self.assertIs(result.project_plan, plan)
         self.assertEqual(result.task_ids, ("task-32",))
