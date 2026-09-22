@@ -33,6 +33,33 @@ class CodingTaskDecomposerTest(unittest.TestCase):
             "class Test01 extends StatelessWidget {}",
         )
 
+    def test_provider_webview_chrome_is_not_written_to_source(self):
+        source = self.decomposer.extract_source(
+            "Skip to content\n"
+            "ChatGPT\n\n"
+            "import 'package:flutter/material.dart';\n\n"
+            "class Test01 extends StatelessWidget {\n"
+            "  const Test01({super.key});\n\n"
+            "  @override\n"
+            "  Widget build(BuildContext context) {\n"
+            "    return const TextField();\n"
+            "  }\n"
+            "}\n\n"
+            "ChatGPT can make mistakes. Check important info.\n"
+        )
+
+        self.assertEqual(
+            source,
+            "import 'package:flutter/material.dart';\n\n"
+            "class Test01 extends StatelessWidget {\n"
+            "  const Test01({super.key});\n\n"
+            "  @override\n"
+            "  Widget build(BuildContext context) {\n"
+            "    return const TextField();\n"
+            "  }\n"
+            "}",
+        )
+
     def test_provider_refusal_is_not_treated_as_source(self):
         source = self.decomposer.extract_source(
             "I cannot create the file in your local computer."
