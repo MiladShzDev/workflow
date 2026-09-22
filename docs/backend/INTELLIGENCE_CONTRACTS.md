@@ -128,3 +128,12 @@ The runtime is deterministic and side-effect free. It does not access Workspace/
 Detailed contract: `docs/backend/LOCAL_INTELLIGENCE_RUNTIME_CONTRACT.md`.
 
 Validated locally in Phase 19 Batch 9: **42/42 focused PASS; 1031/1031 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+
+
+## Batch 10 — Autonomous Product E2E Acceptance
+
+Batch 10 composes the upstream Intelligence and materialization boundaries with the existing canonical Software Factory Mission/TaskGraph E2E composition. The `AutonomousProductE2EAcceptanceBoundary` accepts a bounded `MissionIntakeRequest`, requires a `PROPOSE` decision from the deterministic local runtime, materializes through `MissionProjectPlanMaterializationBoundary`, delegates execution to the existing Mission E2E boundary, and requires terminal mission finalization before returning acceptance evidence.
+
+The boundary owns no provider selection, Workspace mutation, Action execution, scheduling, persistence, verification, or retry/replan execution authority. Existing downstream boundaries remain authoritative.
+
+Validated locally in Phase 19 Batch 10: **19/19 focused PASS; 1033/1033 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
