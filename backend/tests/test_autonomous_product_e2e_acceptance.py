@@ -21,6 +21,7 @@ from agent.domain.software_factory_artifact import SoftwareFactoryArtifactBounda
 from agent.domain.software_factory_e2e_composition import SoftwareFactoryE2ECompositionBoundary
 from agent.domain.software_factory_project_lifecycle import SoftwareFactoryProjectLifecycleBoundary
 from agent.domain.software_factory_mission_e2e_composition import SoftwareFactoryMissionE2ECompositionBoundary
+from agent.domain.software_factory_taskgraph_e2e_composition import SoftwareFactoryTaskGraphE2ECompositionBoundary
 from agent.domain.software_factory_verification import SoftwareFactoryVerificationBoundary
 from agent.domain.software_factory_diagnosis import SoftwareFactoryDiagnosisBoundary
 from agent.domain.software_factory_recovery import SoftwareFactoryRecoveryBoundary
@@ -84,12 +85,7 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
         root = Path(tempfile.mkdtemp())
         workspace.set_workspace(str(root))
         (root / "report.xml").write_text("report", encoding="utf-8")
-        artifact_manager = ArtifactManager(
-            ProjectLifecycleIdentity("project-local-079df6b7d2ce6230", "workspace-local-079df6b7d2ce6230"),
-            FileSystemManager(workspace),
-        )
-
-        composer = ProjectLifecycleComposer(
+                composer = ProjectLifecycleComposer(
             ProjectLifecycleExecutor(ActionExecutor(ActionRegistry()), ProcessManager()),
             ProjectLifecycleCheckpointStore(Path(tempfile.mkdtemp()) / "checkpoints.json"),
             ProjectVerificationIntegrator(),
@@ -104,22 +100,27 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
             action_result=ActionResult(success=True, message="tests_passed"),
         )
 
-        task_execution = SoftwareFactoryE2ECompositionBoundary(
-            action_execution=action_execution,
-            project_lifecycle=SoftwareFactoryProjectLifecycleBoundary(composer),
-            verification=SoftwareFactoryVerificationBoundary(VerificationEngine()),
-            diagnosis=SoftwareFactoryDiagnosisBoundary(DiagnosisEngine()),
-            recovery=SoftwareFactoryRecoveryBoundary(RecoveryManager(), RecoveryIntegrationBoundary()),
-            artifact=SoftwareFactoryArtifactBoundary(artifact_manager),
-        )
-        mission_execution = SoftwareFactoryMissionE2ECompositionBoundary(
-            task_graph_execution=__import__(
-                "agent.domain.software_factory_taskgraph_e2e_composition",
-                fromlist=["SoftwareFactoryTaskGraphE2ECompositionBoundary"],
-            ).SoftwareFactoryTaskGraphE2ECompositionBoundary(task_execution=task_execution)
-        )
+        def mission_execution_factory(project):
+            artifact_manager = ArtifactManager(
+                ProjectLifecycleIdentity(project.id, project.workspace_id),
+                workspace_filesystem,
+            )
+            task_execution = SoftwareFactoryE2ECompositionBoundary(
+                action_execution=action_execution,
+                project_lifecycle=SoftwareFactoryProjectLifecycleBoundary(composer),
+                verification=SoftwareFactoryVerificationBoundary(VerificationEngine()),
+                diagnosis=SoftwareFactoryDiagnosisBoundary(DiagnosisEngine()),
+                recovery=SoftwareFactoryRecoveryBoundary(RecoveryManager(), RecoveryIntegrationBoundary()),
+                artifact=SoftwareFactoryArtifactBoundary(artifact_manager),
+            )
+            return SoftwareFactoryMissionE2ECompositionBoundary(
+                task_graph_execution=SoftwareFactoryTaskGraphE2ECompositionBoundary(task_execution=task_execution)
+            )
 
-        boundary = AutonomousProductE2EAcceptanceBoundary(mission_execution=mission_execution)
+        workspace_filesystem = FileSystemManager(workspace)
+        boundary = AutonomousProductE2EAcceptanceBoundary(
+            mission_execution_factory=mission_execution_factory
+        )
 
         def task_input(task):
             return {
