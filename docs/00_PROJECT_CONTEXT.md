@@ -2,16 +2,19 @@
 
 Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
 
-Current milestone: **Batch 1 — Intelligence Architecture & Contract Boundary — COMPLETED**.
-- PR #191 merged at `8ad1a1b80c443b24c51356ea8fece962e92d3384`.
-- Local validation: **37/37 focused PASS; 967/967 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
-- Batch 1 established replaceable Intent Intake and Intelligence boundaries with fail-closed structured decisions and deterministic materialization through the existing `SemanticPlannerMaterializer`.
-- Next milestone: **Batch 2 — Intent Understanding & Intake**.
+Current milestone: **Batch 2 — Intent Understanding & Intake — COMPLETED**.
+- PR #192 merged at `34cbc070317ce72c8b4ccc84759e48d77950eb35`.
+- Validated implementation head: `b4f558dae4e3a830b21f595b7576c5a16094098c`.
+- Local validation: **34/34 focused PASS; 977/977 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- Batch 2 established a replaceable IntentUnderstanding contract and fail-closed boundary with a conservative deterministic baseline.
+- Next milestone: **Batch 3 — Mission / Project / ProjectPlan / TaskGraph Materialization**.
 - Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
-- Contract: `docs/backend/INTELLIGENCE_CONTRACTS.md`.
-- Validation history: `docs/history/PHASE19_BATCH1_INTELLIGENCE_CONTRACT_BOUNDARY_2026-09-22.md`.
+- Contract: `docs/backend/INTENT_UNDERSTANDING_CONTRACT.md`.
+- Validation history: `docs/history/PHASE19_BATCH2_INTENT_UNDERSTANDING_INTAKE_2026-09-22.md`.
 
-The Phase 19 Intelligence boundary does not select a provider/model/local LLM and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
+Phase 19 Batch 1 remains completed at PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
+
+The Phase 19 Intent/Intelligence boundary remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
