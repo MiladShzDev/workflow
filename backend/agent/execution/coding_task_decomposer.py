@@ -45,6 +45,7 @@ class CodingTaskDecomposer:
                 "Return only the source code for the file, with no Markdown fences, explanations, "
                 "refusal text, filesystem instructions, or statements about being unable to create "
                 "a local file. The application will write the returned source code to the requested file.\n\n"
+                f"Requested artifact path: {path}\n"
                 f"Original user intent: {text}"
             )
             return CodingTaskPlan(path=path, provider_prompt=prompt, intent="flutter_textfield_file")
