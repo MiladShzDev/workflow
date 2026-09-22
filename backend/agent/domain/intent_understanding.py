@@ -77,7 +77,9 @@ def _extract_acceptance_criteria(text: str) -> tuple[str, ...]:
 
 
 def _objective(text: str) -> str:
-    objective = text.split(" acceptance:", 1)[0].strip()
+    marker = " acceptance:"
+    index = text.casefold().find(marker)
+    objective = text[:index].strip() if index >= 0 else text.strip()
     if not objective:
         raise ValueError("normalized objective must not be empty")
     if len(objective) > MAX_OBJECTIVE_CHARS:
