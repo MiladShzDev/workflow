@@ -7,6 +7,9 @@ from agent.domain.provider_intelligence_assignment import (
     IntelligenceAssignmentBoundary,
     StructuredIntelligenceResultBoundary,
 )
+from agent.semantic.intelligence_action_execution import (
+    StructuredIntelligenceActionExecutionBoundary,
+)
 from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
@@ -89,6 +92,10 @@ class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
             StructuredIntelligenceResultBoundary,
         )
         self.assertIsInstance(container.task_scheduler, DeterministicTaskScheduler)
+        self.assertIsInstance(
+            container.semantic_action_execution_boundary,
+            StructuredIntelligenceActionExecutionBoundary,
+        )
 
     def test_container_constructs_canonical_application_path(self):
         self.assertIsInstance(container.software_factory_runtime, SoftwareFactoryRuntimeBoundary)

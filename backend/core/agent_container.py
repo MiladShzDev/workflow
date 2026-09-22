@@ -6,6 +6,7 @@ from agent.actions.create_directory import CreateDirectoryAction
 from agent.actions.create_file import CreateFileAction
 from agent.actions.delete_file import DeleteFileAction
 from agent.actions.executor import ActionExecutor
+from agent.actions.validator import ActionValidator
 from agent.actions.git import GitAction
 from agent.actions.ide import IdeAction
 from agent.actions.list_files import ListFilesAction
@@ -23,6 +24,7 @@ from agent.domain.provider_intelligence_assignment import (
     StructuredIntelligenceResultBoundary,
 )
 from agent.domain.task_scheduler import DeterministicTaskScheduler
+from agent.semantic.intelligence_action_execution import StructuredIntelligenceActionExecutionBoundary
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
 from agent.domain.intent_understanding import (
@@ -78,6 +80,7 @@ from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
 from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
+from agent.semantic.action_mapper import ActionMapper
 from agent.process_manager import ProcessManager
 from agent.provider_manager import ProviderManager
 from agent.providers.chatgpt_web import ChatGPTWebProvider
@@ -222,6 +225,15 @@ class AgentContainer:
             self.action_registry,
             self.workspace_manager,
             self.command_executor,
+        )
+        self.semantic_action_execution_boundary = StructuredIntelligenceActionExecutionBoundary(
+            action_mapper=ActionMapper(),
+            action_validator=ActionValidator(
+                self.action_registry,
+                self.workspace_manager,
+                self.command_executor,
+            ),
+            action_executor=self.action_executor,
         )
         self.action_planner = ActionPlanner()
         self.orchestrator = Orchestrator(
