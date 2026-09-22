@@ -754,3 +754,10 @@ No scheduler, duplicate execution authority, provider retry/failover authority, 
 - Composed canonical Verification → Diagnosis → bounded Recovery → Retry/Replan Integration into a deterministic decision boundary.
 - Retry and replan remain emitted intents rather than locally executed operations; recovery remains budgeted and fail-closed.
 - Local validation: focused **69/69 passed**; full backend **1021/1021 passed, 2 skipped**; compileall and git diff-check passed.
+
+
+## Phase 19 — Batch 9
+- `d11fd0f51bf28ba9323bc85f5a19acdbec0a54ad` — merge Phase 19 Batch 9: Local Intelligence Runtime (PR #199).
+- Added the deterministic local implementation behind the replaceable `IntelligenceRuntime` contract.
+- Explicit mission intent with acceptance criteria produces a bounded proposal; ambiguous/project/task intent fails closed to `CLARIFY`.
+- Local validation: focused **42/42 passed**; full backend **1031/1031 passed, 2 skipped**; compileall and git diff-check passed.
