@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Mapping
 
+from agent.domain.models import Project
+
 from agent.domain.intelligence import (
     IntelligenceDecisionKind,
     IntelligenceRequest,
@@ -51,11 +53,13 @@ class AutonomousProductE2EAcceptanceBoundary:
         *,
         intelligence: DeterministicLocalIntelligenceRuntime | None = None,
         materialization: MissionProjectPlanMaterializationBoundary | None = None,
-        mission_execution: SoftwareFactoryMissionE2ECompositionBoundary,
+        mission_execution_factory: Callable[[Project], SoftwareFactoryMissionE2ECompositionBoundary],
     ) -> None:
+        if not callable(mission_execution_factory):
+            raise ValueError("mission_execution_factory must be callable")
         self._intelligence = intelligence or DeterministicLocalIntelligenceRuntime()
         self._materialization = materialization or MissionProjectPlanMaterializationBoundary()
-        self._mission_execution = mission_execution
+        self._mission_execution_factory = mission_execution_factory
 
     async def accept(
         self,
@@ -81,7 +85,10 @@ class AutonomousProductE2EAcceptanceBoundary:
             raise ValueError(f"intelligence did not propose: {decision.reason}")
 
         plan = self._materialization.materialize(proposal=decision.proposal)
-        execution = await self._mission_execution.run_mission(
+        mission_execution = self._mission_execution_factory(plan.project)
+        if not isinstance(mission_execution, SoftwareFactoryMissionE2ECompositionBoundary):
+            raise ValueError("mission_execution_factory must return a SoftwareFactoryMissionE2ECompositionBoundary")
+        execution = await mission_execution.run_mission(
             run_id_prefix=run_id_prefix,
             mission=plan.mission,
             project=plan.project,
