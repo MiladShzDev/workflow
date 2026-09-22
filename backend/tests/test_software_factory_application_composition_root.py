@@ -16,6 +16,7 @@ from agent.domain.intent_understanding import (
 )
 from agent.domain.models import Mission, MissionStatus, Project, Task
 from agent.domain.task_scheduler import DeterministicTaskScheduler
+from agent.domain.verification_diagnosis_recovery_loop import VerificationDiagnosisRecoveryLoop
 from agent.domain.planner import ProjectPlan
 from agent.domain.software_factory_project_e2e_composition import (
     SoftwareFactoryProjectE2ECompositionBoundary,
@@ -92,6 +93,10 @@ class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
             StructuredIntelligenceResultBoundary,
         )
         self.assertIsInstance(container.task_scheduler, DeterministicTaskScheduler)
+        self.assertIsInstance(
+            container.verification_diagnosis_recovery_loop,
+            VerificationDiagnosisRecoveryLoop,
+        )
         self.assertIsInstance(
             container.semantic_action_execution_boundary,
             StructuredIntelligenceActionExecutionBoundary,
