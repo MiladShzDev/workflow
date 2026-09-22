@@ -23,11 +23,20 @@ class CodingTaskDecomposer:
 
         text = " ".join(task.strip().split())
         path_match = self._FILENAME_PATTERN.search(text)
-        if path_match is None:
-            return None
-
-        path = path_match.group(1)
         normalized = text.lower()
+
+        if path_match is None:
+            if "textfield" not in normalized:
+                return None
+            bare_name = re.search(
+                r"(?<![\w/.-])([\w.-]+)(?![\w.-])",
+                text,
+            )
+            if bare_name is None:
+                return None
+            path = f"{bare_name.group(1)}.dart"
+        else:
+            path = path_match.group(1)
 
         if path.lower().endswith(".dart") and "textfield" in normalized:
             prompt = (
