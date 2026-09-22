@@ -16,6 +16,7 @@ from agent.domain.diagnosis import (
     DiagnosisResult,
 )
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
+from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
 from agent.domain.intelligence_runtime import (
     IntelligenceRuntime,
     IntelligenceRuntimeBoundary,
