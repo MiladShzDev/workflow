@@ -2,14 +2,14 @@
 
 Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
 
-Current milestone: **Batch 4 — Intelligence Runtime Provider Boundary — COMPLETED**.
-- PR #194 merged at `0012c85731e276a310c7f617dc2b335bb21ca6ef`.
-- Validated implementation head: `ee99f274f7a246a6d03494dd6777f2bceea34b8b`.
-- Local validation: **45/45 focused PASS; 988/988 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
-- Batch 4 established the replaceable `IntelligenceRuntime` contract, fail-closed runtime boundary and `RuntimeIntelligenceAdapter`, while preserving request identity and validating untrusted runtime decisions.
-- Contract: `docs/backend/INTELLIGENCE_RUNTIME_PROVIDER_CONTRACT.md`.
-- Validation history: `docs/history/PHASE19_BATCH4_INTELLIGENCE_RUNTIME_PROVIDER_BOUNDARY_2026-09-22.md`.
-- Next milestone: **Batch 5 — Autonomous Task Scheduling & Orchestration**.
+Current milestone: **Batch 5 — Autonomous Task Scheduling & Orchestration — COMPLETED**.
+- PR #195 merged at `7f542c316eeb019d27fe91c2bfd8c918176f069f`.
+- Validated implementation head: `32c7c3b964f86ffcbbca4a30a2edad91028ec162`.
+- Local validation: **16/16 focused PASS; 997/997 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- Batch 5 established the replaceable `TaskScheduler` / `TaskDispatcher` boundary, deterministic dependency-aware bounded waves, exact task identity validation, terminal stop semantics and cancellation propagation.
+- Contract: `docs/backend/TASK_SCHEDULING_CONTRACT.md`.
+- Validation history: `docs/history/PHASE19_BATCH5_AUTONOMOUS_TASK_SCHEDULING_2026-09-22.md`.
+- Next milestone: **Batch 6 — Provider / Intelligence Assignment & Structured Results**.
 - Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
 
 Phase 19 Batch 1 remains completed at PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Batch 2 remains completed at PR #192 / merge `34cbc070317ce72c8b4ccc84759e48d77950eb35`. Batch 3 remains completed at PR #193 / merge `59fec06cbebdfed559d898588cbc0f0cf946edf3`. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
