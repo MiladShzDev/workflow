@@ -141,9 +141,6 @@ class StructuredIntelligenceActionExecutionBoundary:
         executions: list[ActionExecutionResult] = []
         for action in actions:
             execution_result = self._action_executor.execute(action)
-            if not isinstance(execution_result, type(self._action_executor.execute.__annotations__.get("return"))):
-                # Runtime result shape is also enforced by ActionExecutor itself.
-                pass
             executions.append(
                 ActionExecutionResult(
                     request=action,
