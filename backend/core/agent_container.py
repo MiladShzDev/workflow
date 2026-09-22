@@ -24,6 +24,11 @@ from agent.domain.provider_intelligence_assignment import (
     StructuredIntelligenceResultBoundary,
 )
 from agent.domain.task_scheduler import DeterministicTaskScheduler
+from agent.domain.verification import VerificationEngine
+from agent.domain.diagnosis import DiagnosisEngine
+from agent.domain.recovery import RecoveryManager
+from agent.domain.recovery_integration import RecoveryIntegrationBoundary
+from agent.domain.verification_diagnosis_recovery_loop import VerificationDiagnosisRecoveryLoop
 from agent.semantic.intelligence_action_execution import StructuredIntelligenceActionExecutionBoundary
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
@@ -148,6 +153,12 @@ class AgentContainer:
         self.intelligence_assignment_boundary = IntelligenceAssignmentBoundary()
         self.structured_intelligence_result_boundary = StructuredIntelligenceResultBoundary()
         self.task_scheduler = DeterministicTaskScheduler()
+        self.verification_diagnosis_recovery_loop = VerificationDiagnosisRecoveryLoop(
+            verification_engine=VerificationEngine(),
+            diagnosis_engine=DiagnosisEngine(),
+            recovery_manager=RecoveryManager(),
+            recovery_integration=RecoveryIntegrationBoundary(),
+        )
         self.workspace_manager = WorkspaceManager()
         self.filesystem = FileSystemManager(self.workspace_manager)
         self.command_executor = CommandExecutor()
