@@ -1,20 +1,20 @@
-# Canonical Current State — 2026-09-22
+## Canonical Current State — 2026-09-22
 
 Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
 
-Batch 2 — **Intent Understanding & Intake** is completed and merged via PR #192 at `34cbc070317ce72c8b4ccc84759e48d77950eb35`. Local evidence: **34/34 focused tests PASS; 977/977 full backend tests PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+Current milestone: **Batch 3 — Mission / Project / ProjectPlan / TaskGraph Materialization — COMPLETED**.
+- PR #193 merged at `59fec06cbebdfed559d898588cbc0f0cf946edf3`.
+- Validated implementation head: `ecd538d0e3602a2c41456b1ea0153e23f6896a9c`.
+- Local validation: **38/38 focused PASS; 981/981 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- Batch 3 established `MissionProjectPlanMaterializationBoundary` after validated `IntelligenceProposal`, delegating to the existing `SemanticPlannerMaterializer` while preserving exact Mission/Project identity and canonical TaskGraph validation.
+- Contract: `docs/backend/MISSION_PROJECT_PLAN_MATERIALIZATION_CONTRACT.md`.
+- Validation history: `docs/history/PHASE19_BATCH3_MISSION_PROJECT_PLAN_MATERIALIZATION_2026-09-22.md`.
+- Next milestone: **Batch 4 — Intelligence Runtime Provider Boundary**.
+- Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
 
-Batch 2 adds the replaceable `IntentUnderstanding` contract and fail-closed boundary after Mission Intake, with a conservative deterministic baseline. Unmarked natural-language input remains `AMBIGUOUS`; mission/project classification requires explicit acceptance criteria.
+Phase 19 Batch 1 remains completed at PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Batch 2 remains completed at PR #192 / merge `34cbc070317ce72c8b4ccc84759e48d77950eb35`. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
 
-Canonical contract: `docs/backend/INTENT_UNDERSTANDING_CONTRACT.md`.
-Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
-Batch 2 validation history: `docs/history/PHASE19_BATCH2_INTENT_UNDERSTANDING_INTAKE_2026-09-22.md`.
-
-Batch 1 remains completed via PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`.
-
-**Next bounded batch:** Phase 19 Batch 3 — Mission / Project / ProjectPlan / TaskGraph Materialization.
-
-Phase 18 is formally closed at Batch 33, including the PR #190 post-merge correction.
+The Phase 19 Intent/Intelligence/materialization path remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
