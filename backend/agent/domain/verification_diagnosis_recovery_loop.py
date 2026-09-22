@@ -8,12 +8,14 @@ from enum import StrEnum
 from agent.domain.diagnosis import (
     DiagnosisEngine,
     DiagnosisExecutionStatus,
+    DiagnosisInput,
     DiagnosisResult,
 )
 from agent.domain.models import Task
 from agent.domain.recovery import (
     RecoveryBudgetConsumption,
     RecoveryDecision,
+    RecoveryInput,
     RecoveryManager,
     RecoveryPolicy,
     RecoveryStrategy,
@@ -26,6 +28,7 @@ from agent.domain.recovery_integration import (
 from agent.domain.verification import (
     VerificationEngine,
     VerificationEvidence,
+    VerificationInput,
     VerificationResult,
     VerificationStatus,
 )
@@ -125,13 +128,15 @@ class VerificationDiagnosisRecoveryLoop:
         if execution_status is DiagnosisExecutionStatus.COMPLETED:
             verification = self._verification.verify(
                 task,
-                self._verification_input(task, evidence),
+                VerificationInput.from_task(task, evidence),
             )
 
         diagnosis = self._diagnosis.diagnose(
-            self._diagnosis_input(
+            DiagnosisInput(
                 request_id=request_id,
-                task=task,
+                mission_id=task.mission_id,
+                project_id=task.project_id,
+                task_id=task.id,
                 execution_status=execution_status,
                 execution_reason=execution_reason,
                 verification=verification,
@@ -140,7 +145,7 @@ class VerificationDiagnosisRecoveryLoop:
 
         consumed = budget_consumption or RecoveryBudgetConsumption()
         recovery = self._recovery.decide(
-            recovery=self._recovery_input(diagnosis, consumed),
+            recovery=RecoveryInput(diagnosis=diagnosis, budget_consumption=consumed),
             policy=policy,
         )
 
@@ -173,44 +178,3 @@ class VerificationDiagnosisRecoveryLoop:
             integration=integration,
         )
 
-    @staticmethod
-    def _verification_input(
-        task: Task,
-        evidence: tuple[VerificationEvidence, ...],
-    ):
-        from agent.domain.verification import VerificationInput
-
-        return VerificationInput.from_task(task, evidence)
-
-    @staticmethod
-    def _diagnosis_input(
-        *,
-        request_id: str,
-        task: Task,
-        execution_status: DiagnosisExecutionStatus,
-        execution_reason: str,
-        verification: VerificationResult | None,
-    ):
-        from agent.domain.diagnosis import DiagnosisInput
-
-        return DiagnosisInput(
-            request_id=request_id,
-            mission_id=task.mission_id,
-            project_id=task.project_id,
-            task_id=task.id,
-            execution_status=execution_status,
-            execution_reason=execution_reason,
-            verification=verification,
-        )
-
-    @staticmethod
-    def _recovery_input(
-        diagnosis: DiagnosisResult,
-        budget_consumption: RecoveryBudgetConsumption,
-    ):
-        from agent.domain.recovery import RecoveryInput
-
-        return RecoveryInput(
-            diagnosis=diagnosis,
-            budget_consumption=budget_consumption,
-        )
