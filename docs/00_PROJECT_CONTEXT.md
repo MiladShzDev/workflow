@@ -1102,3 +1102,14 @@ The first Phase 15 batch is contract-first: typed verification input/evidence/re
 - Git diff check: **PASS**.
 - Project verification and durable/resumable lifecycle state remain future Phase 16 batches.
 - Validation evidence: `docs/history/VALIDATION_LOG.md`.
+
+### Phase 19 — Batch 8 Completed
+
+- PR #198 merged as `c450aaeb969deca5a7727444eed52c6f8b23b546`.
+- Validated head: `ec414073a8e1ac4af08cd6481dfb01359ec1d887`.
+- Verification → Diagnosis → bounded Recovery → Retry/Replan Integration is now composed through `VerificationDiagnosisRecoveryLoop`.
+- Local validation: **69/69 focused PASS; 1021/1021 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- Retry/replan remain bounded integration decisions and are not executed by the loop.
+- Contract: `docs/backend/VERIFICATION_DIAGNOSIS_RECOVERY_REPLAN_LOOP_CONTRACT.md`.
+- Validation history: `docs/history/PHASE19_BATCH8_VERIFICATION_DIAGNOSIS_RECOVERY_REPLAN_2026-09-22.md`.
+- **Next: Batch 9 — Local Intelligence Runtime.**
