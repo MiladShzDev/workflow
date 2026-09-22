@@ -80,6 +80,7 @@ from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
 from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
+from agent.semantic.action_mapper import ActionMapper
 from agent.process_manager import ProcessManager
 from agent.provider_manager import ProviderManager
 from agent.providers.chatgpt_web import ChatGPTWebProvider
