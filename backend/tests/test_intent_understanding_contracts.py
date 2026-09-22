@@ -70,9 +70,11 @@ class IntentUnderstandingContractTests(unittest.TestCase):
             )
 
     def test_request_identity_cannot_change(self):
+        understanding = self.understanding
+
         class WrongIdentity:
             def understand(self, *, request):
-                return self.understanding.understand(
+                return understanding.understand(
                     request=MissionIntakeRequest("other", request.text)
                 )
 
