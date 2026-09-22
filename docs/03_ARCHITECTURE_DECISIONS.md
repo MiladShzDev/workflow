@@ -409,3 +409,27 @@ A deterministic local runtime establishes a real executable seam for Phase 19 in
 
 **Implementation:**
 Phase 19 Batch 9; PR #199 merged as `d11fd0f51bf28ba9323bc85f5a19acdbec0a54ad`.
+
+
+## ADR-028 — Autonomous Product E2E Acceptance Composition
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires evidence that the Intelligence, materialization, execution, verification and completion boundaries compose into one bounded representative autonomous product path without creating a second execution authority.
+
+**Decision:**
+Introduce AutonomousProductE2EAcceptanceBoundary as a composition-only acceptance boundary. It consumes MissionIntakeRequest, obtains a proposal from the deterministic local Intelligence runtime, materializes through MissionProjectPlanMaterializationBoundary, delegates mission execution to the existing SoftwareFactoryMissionE2ECompositionBoundary, and requires terminal mission finalization before returning acceptance evidence.
+
+The deterministic local runtime emits the generated Mission with MissionStatus.ACTIVE, matching the existing completion-finalization precondition. Finalization remains responsible for producing terminal COMPLETED mission evidence.
+
+**Rationale:**
+The final Phase 19 acceptance seam demonstrates the complete architecture without duplicating provider routing, scheduling, action execution, Workspace mutation, verification, recovery, replan execution or persistence authority.
+
+**Consequences:**
+- Phase 19 has a concrete local representative end-to-end acceptance path.
+- Existing downstream boundaries remain the sole authorities for routing, execution, lifecycle, verification and completion.
+- Acceptance fails closed when Intelligence does not propose or when terminal finalization is absent.
+- The deterministic local runtime remains replaceable behind the existing Intelligence runtime contract.
+
+**Implementation:**
+Phase 19 Batch 10; PR #200 merged as 4cfa94c0a2be7051a32cfc7aeaa813e3bb95b3df.
