@@ -123,6 +123,12 @@ class SoftwareFactoryMissionE2ECompositionBoundary:
             project_plan=project_plan,
             task_input_factory=task_input_factory,
         )
+        if task_graph_result.stopped_task_id is not None:
+            return SoftwareFactoryMissionE2ECompositionResult(
+                task_graph_result=task_graph_result,
+                admission=None,
+                finalization=None,
+            )
         admission = self._completion_admission.admit(
             task_graph_result=task_graph_result,
             mission=mission,
