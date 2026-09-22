@@ -2,7 +2,7 @@
 
 ## Status
 
-**CURRENT — Batch 7 completed; Batch 8 is next**
+**CURRENT — Batch 8 completed; Batch 9 is next**
 
 Phase 19 implements the missing upstream orchestration architecture required for autonomous product execution.
 
@@ -31,7 +31,7 @@ Intelligence is a replaceable role/contract, not a mandatory vendor or model. Im
 5. Autonomous Task Scheduling & Orchestration — **COMPLETED** (PR #195, merge `7f542c316eeb019d27fe91c2bfd8c918176f069f`)
 6. Provider / Intelligence Assignment & Structured Results — **COMPLETED** (PR #196, merge `f74b97476f9527836feec9fd4eeeaa03694726e9`)
 7. Semantic-to-Action Autonomous Execution — **COMPLETED** (PR #197, merge `5d89c38a98dd9bb4408d2509c4a02285f603aa57`)
-8. Verification / Diagnosis / Recovery / Replan Loop
+8. Verification / Diagnosis / Recovery / Replan Loop — **COMPLETED** (PR #198, merge `c450aaeb969deca5a7727444eed52c6f8b23b546`)
 9. Local Intelligence Runtime
 10. Autonomous Product E2E Acceptance
 
