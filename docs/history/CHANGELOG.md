@@ -1,3 +1,15 @@
+## 2026-09-22 — Phase 19 Batch 6: Provider / Intelligence Assignment & Structured Results
+
+- Added immutable `IntelligenceAssignment` bound to an existing `RoutingDecision`; assignment never re-routes or changes provider-selection authority.
+- Added `StructuredIntelligenceResult` as a bounded, typed, non-executable result envelope with provider/request identity and failure-shape validation.
+- Kept structured actions as data only; canonical Semantic → ActionProtocol → ActionValidator → ActionExecutor execution remains deferred to Batch 7.
+- Exposed the assignment/result boundaries from the composition root and added direct contract/composition regression coverage.
+- Added `docs/backend/PROVIDER_INTELLIGENCE_ASSIGNMENT_CONTRACT.md`.
+- Local validation: **20/20 focused PASS; 1004/1004 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #196 merged as `f74b97476f9527836feec9fd4eeeaa03694726e9`.
+- Final validated PR head: `ca98bdb5f8f092879e476ee10f61fae6ba1c10b7`.
+- Validation history: `docs/history/PHASE19_BATCH6_PROVIDER_INTELLIGENCE_ASSIGNMENT_2026-09-22.md`.
+
 ## 2026-09-22 — Phase 19 Batch 5: Autonomous Task Scheduling & Orchestration
 
 - Added the replaceable `TaskScheduler` and `TaskDispatcher` contracts.
