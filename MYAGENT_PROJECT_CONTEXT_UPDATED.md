@@ -2,68 +2,19 @@
 
 Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
 
-Batch 1 — **Intelligence Architecture & Contract Boundary** is completed and merged via PR #191 at `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Local evidence: **37/37 focused tests PASS; 967/967 full backend tests PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+Batch 2 — **Intent Understanding & Intake** is completed and merged via PR #192 at `34cbc070317ce72c8b4ccc84759e48d77950eb35`. Local evidence: **34/34 focused tests PASS; 977/977 full backend tests PASS, 2 skipped; compileall PASS; git diff-check PASS**.
 
-Batch 2 — **Intent Understanding & Intake** is the next bounded batch. The Batch 1 contract boundary is now canonical:
-`User Intent → Intent Intake → Intelligence → Mission → Project → ProjectPlan → TaskGraph`.
+Batch 2 adds the replaceable `IntentUnderstanding` contract and fail-closed boundary after Mission Intake, with a conservative deterministic baseline. Unmarked natural-language input remains `AMBIGUOUS`; mission/project classification requires explicit acceptance criteria.
 
-Canonical contract: `docs/backend/INTELLIGENCE_CONTRACTS.md`.
+Canonical contract: `docs/backend/INTENT_UNDERSTANDING_CONTRACT.md`.
 Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
-Batch 1 validation history: `docs/history/PHASE19_BATCH1_INTELLIGENCE_CONTRACT_BOUNDARY_2026-09-22.md`.
+Batch 2 validation history: `docs/history/PHASE19_BATCH2_INTENT_UNDERSTANDING_INTAKE_2026-09-22.md`.
 
-Phase 18 is formally closed at Batch 33, including the post-merge correction recorded in PR #190. Phase 19 is now the active **Intelligence & Autonomous Product Orchestration** workstream. The former application-validation workstream is Phase 20 and the former UI/UX workstream is Phase 21.
+Batch 1 remains completed via PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`.
 
-## Phase 19 — Intelligence & Autonomous Product Orchestration
+**Next bounded batch:** Phase 19 Batch 3 — Mission / Project / ProjectPlan / TaskGraph Materialization.
 
-Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`
-
-Phase 19 validates the real application across capabilities already implemented through Phase 18 and the existing Desktop/WebView product.
-
-Validation sequence:
-
-`Application Startup → Provider/WebView/Bridge → Task Lifecycle → Mission/Project/TaskGraph → Routing/Failover → Software Factory E2E → Computer Use/IDE E2E → Workspace/Artifact/Verification → Failure/Recovery → Full Product Acceptance`
-
-Validation batches:
-1. Application Startup & Infrastructure
-2. Provider / WebView / Bridge
-3. Task Lifecycle
-4. Mission / Project / TaskGraph
-5. Dynamic Routing & Provider Failover
-6. Software Factory E2E
-7. Computer Use / IDE E2E
-8. Workspace / Artifact / Verification
-9. Failure / Recovery / Negative Paths
-10. Full Real Product Acceptance
-
-Phase 19 is an evidence-driven validation and bounded defect-resolution workstream. Local validation is authoritative.
-
-## Phase 20 — Product UI/UX Design System and Visual Excellence
-
-Canonical roadmap: `docs/roadmap/PHASE20_UI_UX.md`
-
-The former Phase 19 UI/UX workstream is reassigned to Phase 20. Completed UI foundation work remains valid:
-
-- Former Batch 1 UX Audit + Information Architecture — PR #178.
-- Former Batch 2 Design System Foundation — PR #179, merge `e8467ca91de5c2dd096ab5196cecebdc9ac701a`.
-- Former Batch 3 Application Shell Presentation Boundary — PR #181 remains open/draft and is not merged.
-
-The Desktop presentation boundary remains:
-
-`Stable Backend/API Contracts → Desktop Presentation → Design System / App Shell / Screen Models → User Interaction`
-
-Phase 20 does not acquire provider, Workspace, Action, routing, verification/recovery, persistence or backend orchestration authority.
-
-## Current functional validation finding
-
-Phase 19 begins with the Intelligence Architecture & Contract Boundary. The first batch is contract-first and must not install/select a local LLM. Existing Mission, Project, ProjectPlan and TaskGraph contracts remain canonical.
-
-## Documentation
-
-- Phase 19 roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`
-- Phase 20 roadmap: `docs/roadmap/PHASE20_APPLICATION_VALIDATION.md`
-- Phase 21 roadmap: `docs/roadmap/PHASE21_UI_UX.md`
-- Roadmap index: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-20.md`
-- Scope realignment history: `docs/history/PHASE19_SCOPE_REALIGNMENT_2026-09-21.md`
+Phase 18 is formally closed at Batch 33, including the PR #190 post-merge correction.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
