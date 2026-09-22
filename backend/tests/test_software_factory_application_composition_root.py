@@ -2,7 +2,7 @@ import unittest
 
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary, RuntimeIntelligenceAdapter
-from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary, RuntimeIntelligenceAdapter
+from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary
 from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
 from agent.domain.provider_intelligence_assignment import (
