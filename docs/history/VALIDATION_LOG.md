@@ -1,3 +1,14 @@
+## 2026-09-22 — Phase 18 Batch 33 Post-merge Regression Correction (PR #190)
+
+- Targeted Mission/Project/application E2E validation: **17/17 PASS**.
+- Full backend unittest discovery: **955/955 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #190 merge commit: `87b694b9f78e75a7c42c35b4c507dfab8dd3ce73`.
+- Validated PR head before merge: `231be0ce014725231bcf3a716ef3860920e6ebfa`.
+- Corrected stopped/partial TaskGraph admission semantics and preserved admitted Mission identity in Project E2E results.
+- Phase 18 remains formally CLOSED; this entry records closure validation after the post-merge regression correction.
+
 ## 2026-09-21 — Phase 19 Batch 2: Design System Foundation — Final Local Validation
 
 - PR #179 — Phase 19 Batch 2: Design System Foundation.
