@@ -71,3 +71,14 @@ The upstream intake boundary is now followed by the replaceable IntentUnderstand
 The bundled DeterministicIntentUnderstanding implementation is deliberately conservative: explicit mission/project/task prefixes are recognized; unmarked natural-language input remains AMBIGUOUS. Mission/project classification requires explicitly supplied acceptance criteria. No external provider/model call is performed.
 
 Detailed contract: docs/backend/INTENT_UNDERSTANDING_CONTRACT.md.
+
+
+## Batch 3 — Mission / Project / ProjectPlan / TaskGraph Materialization
+
+Batch 3 adds the explicit `MissionProjectPlanMaterializationBoundary` after a validated `IntelligenceProposal`.
+
+The boundary delegates to the existing `SemanticPlannerMaterializer`; it does not introduce a second planner, proposal compiler, or graph builder. The canonical `TaskGraph` remains the dependency authority, including cycle and unknown-dependency rejection.
+
+The materialization boundary preserves and verifies the exact Mission and Project identities carried by the Intelligence proposal. It has no provider/model, routing, scheduler/runtime, execution, persistence, or Workspace authority.
+
+Detailed contract: `docs/backend/MISSION_PROJECT_PLAN_MATERIALIZATION_CONTRACT.md`.

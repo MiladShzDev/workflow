@@ -1,6 +1,7 @@
 import unittest
 
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
+from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
 from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
@@ -68,6 +69,10 @@ class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
             DeterministicIntentUnderstanding,
         )
         self.assertIsInstance(container.intelligence_boundary, IntelligenceBoundary)
+        self.assertIsInstance(
+            container.mission_project_plan_materialization,
+            MissionProjectPlanMaterializationBoundary,
+        )
 
     def test_container_constructs_canonical_application_path(self):
         self.assertIsInstance(container.software_factory_runtime, SoftwareFactoryRuntimeBoundary)
