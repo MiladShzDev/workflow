@@ -291,3 +291,26 @@ This keeps provider/runtime replacement explicit while preserving the canonical 
 
 **Implementation:**
 Phase 19 Batch 4; PR #194 merged as `0012c85731e276a310c7f617dc2b335bb21ca6ef`.
+
+
+## ADR-023 — Bounded TaskGraph Scheduling Boundary
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires an explicit orchestration seam between the canonical TaskGraph and concrete task execution. Scheduling must respect dependency readiness and bounded parallelism without moving execution, provider selection or Workspace authority into the scheduler.
+
+**Decision:**
+Introduce `TaskScheduler` and `TaskDispatcher` as replaceable contracts. `DeterministicTaskScheduler` uses the canonical `TaskGraph.ready_task_ids(completed)` dependency model, selects deterministic waves up to `TaskGraph.max_parallelism`, validates exact task identity in dispatcher outcomes, and stops on terminal failed/blocked/cancelled outcomes. Concrete execution remains owned by the injected dispatcher.
+
+**Rationale:**
+A dedicated scheduler boundary makes bounded orchestration explicit while preserving TaskGraph as the sole dependency authority and keeping execution replaceable. Parallel waves are independent scheduling units; a failure in one task does not retroactively invalidate a successfully completed independent task from the same wave, but it prevents downstream dependent dispatch.
+
+**Consequences:**
+- TaskGraph remains authoritative for dependency readiness and parallelism limits.
+- Scheduler cancellation propagates through the async dispatcher boundary.
+- Scheduler has no provider/model selection, credential, Workspace, Action execution, persistence or Intelligence reasoning authority.
+- No autonomous retry/replan loop is introduced by this boundary.
+- Malformed dispatcher outputs and task-identity substitutions fail closed.
+
+**Implementation:**
+Phase 19 Batch 5; PR #195 merged as `7f542c316eeb019d27fe91c2bfd8c918176f069f`.
