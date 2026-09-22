@@ -1,3 +1,16 @@
+## 2026-09-22 — Phase 19 Batch 5: Autonomous Task Scheduling & Orchestration
+
+- Added the replaceable `TaskScheduler` and `TaskDispatcher` contracts.
+- Added deterministic dependency-aware scheduling in bounded waves using canonical `TaskGraph` readiness and `max_parallelism`.
+- Enforced exact task identity across dispatch/results and fail-closed terminal outcome validation.
+- Added downstream dispatch suppression after failed/blocked/cancelled outcomes and scheduler cancellation propagation.
+- Exposed the scheduler in the composition root without adding provider, credential, Workspace, Action, persistence or autonomous retry/replan authority.
+- Added `docs/backend/TASK_SCHEDULING_CONTRACT.md` and direct scheduler/composition/E2E coverage.
+- Local validation: **16/16 focused PASS; 997/997 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #195 merged as `7f542c316eeb019d27fe91c2bfd8c918176f069f`.
+- Final validated PR head: `32c7c3b964f86ffcbbca4a30a2edad91028ec162`.
+- Validation history: `docs/history/PHASE19_BATCH5_AUTONOMOUS_TASK_SCHEDULING_2026-09-22.md`.
+
 ## 2026-09-22 — Phase 19 Batch 4: Intelligence Runtime Provider Boundary
 
 - Added the replaceable `IntelligenceRuntime` contract and fail-closed `IntelligenceRuntimeBoundary`.
