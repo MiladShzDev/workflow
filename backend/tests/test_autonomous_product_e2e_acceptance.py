@@ -100,7 +100,7 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
             action_result=ActionResult(success=True, message="tests_passed"),
         )
 
-        def mission_execution_factory(project):
+        def mission_execution_factory(mission, project, project_plan):
             artifact_manager = ArtifactManager(
                 ProjectLifecycleIdentity(project.id, project.workspace_id),
                 workspace_filesystem,
