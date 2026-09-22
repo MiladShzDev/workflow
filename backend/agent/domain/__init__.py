@@ -89,6 +89,11 @@ from agent.domain.recovery import (
     RecoveryPolicy,
     RecoveryStrategy,
 )
+from agent.domain.verification_diagnosis_recovery_loop import (
+    VerificationDiagnosisRecoveryLoop,
+    VerificationRecoveryLoopStatus,
+    VerificationRecoveryLoopResult,
+)
 from agent.domain.verification import (
     MAX_EVIDENCE_DETAIL_LENGTH,
     MAX_EVIDENCE_SOURCE_LENGTH,
@@ -132,6 +137,7 @@ __all__ = [
     "IntakeKind", "MissionIntakeClassification", "MissionIntakeRequest", "ProjectBootstrapPlan", "ProjectBootstrapRequest",
     "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "DeterministicTaskScheduler", "TaskDispatcher", "TaskExecutionOutcome", "TaskScheduleStatus", "TaskScheduleWave", "TaskScheduler", "TaskSchedulingResult",
     "PlannedTaskSpec", "ProjectPlanBuilder", "SemanticPlannerProposal", "SemanticPlannerProposalValidator", "ReplanProposal", "BoundedReplanValidator", "MissionPlanSpecification", "MissionPlanSpecificationCompiler", "SemanticPlannerMaterializer",
+    "VerificationDiagnosisRecoveryLoop", "VerificationRecoveryLoopStatus", "VerificationRecoveryLoopResult",
     "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
     "MAX_MISSION_RECOVERY_ATTEMPTS", "MAX_RECOVERY_ATTEMPTS", "MAX_RECOVERY_REASON_LENGTH", "MAX_REPLAN_ATTEMPTS", "MAX_RETRY_ATTEMPTS", "RecoveryBudgetConsumption", "RecoveryDecision", "RecoveryInput", "RecoveryManager", "RecoveryPolicy", "RecoveryStrategy",
     "MAX_INTEGRATION_ATTEMPT_INDEX", "ProviderRetryRequest", "RecoveryIntegrationBoundary", "RecoveryIntegrationDecision", "RecoveryIntegrationStrategy", "TaskReplanRequest",
