@@ -747,3 +747,10 @@ No scheduler, duplicate execution authority, provider retry/failover authority, 
 - Added `MissionProjectPlanMaterializationBoundary` with fail-closed proposal validation, canonical SemanticPlannerMaterializer delegation, Mission/Project identity preservation, and TaskGraph authority preservation
 - Added direct materialization and composition-root regression coverage and backend contract documentation
 - Local validation — focused **38/38 passed**; full backend **981/981 passed, 2 skipped**; compileall passed; git diff-check passed
+
+
+## Phase 19 — Batch 8
+- `c450aaeb969deca5a7727444eed52c6f8b23b546` — merge Phase 19 Batch 8: Verification / Diagnosis / Recovery / Replan Loop (PR #198).
+- Composed canonical Verification → Diagnosis → bounded Recovery → Retry/Replan Integration into a deterministic decision boundary.
+- Retry and replan remain emitted intents rather than locally executed operations; recovery remains budgeted and fail-closed.
+- Local validation: focused **69/69 passed**; full backend **1021/1021 passed, 2 skipped**; compileall and git diff-check passed.
