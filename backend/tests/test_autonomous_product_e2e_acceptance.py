@@ -85,7 +85,7 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
         workspace.set_workspace(str(root))
         (root / "report.xml").write_text("report", encoding="utf-8")
         artifact_manager = ArtifactManager(
-            ProjectLifecycleIdentity("project-local", "workspace-local"),
+            ProjectLifecycleIdentity("project-local-079df6b7d2ce6230", "workspace-local-079df6b7d2ce6230"),
             FileSystemManager(workspace),
         )
 
@@ -132,7 +132,7 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
                 "prompt": task.description,
                 "bridge": FakeBridge(),
                 "lifecycle_state": ProjectLifecycleState(
-                    ProjectLifecycleIdentity(task.project_id, "workspace-local"),
+                    ProjectLifecycleIdentity(task.project_id, task.project_id.replace("project-local-", "workspace-local-")),
                     ProjectLifecycleStage.READY,
                 ),
                 "lifecycle_operation": ProjectLifecycleOperation.TEST,
@@ -162,7 +162,7 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
             run_id_prefix="acceptance",
         )
         self.assertIsNotNone(result.execution.finalization)
-        self.assertEqual(result.execution.task_ids, ("task-local-6c4c6b1d6e5f3f85",))
+        self.assertEqual(result.execution.task_ids, ("task-local-079df6b7d2ce6230",))
         self.assertEqual(
             result.execution.finalization.mission.id,
             result.execution.task_graph_result.bootstrap.run.mission.id,
