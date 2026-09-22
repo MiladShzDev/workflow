@@ -219,3 +219,27 @@ This keeps reasoning replaceable while preserving deterministic downstream plann
 - Intelligence has no Workspace mutation, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
 - Existing Mission / Project / ProjectPlan / TaskGraph contracts remain canonical.
 - Malformed identity, scope, decision, or materialization inputs are rejected before downstream use.
+
+
+## ADR-013 — Replaceable Intent Understanding Boundary
+
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires a bounded upstream path from canonical Mission Intake toward the Intelligence boundary without coupling intent understanding to a vendor, model, NLP dependency, provider-routing mechanism, or execution authority.
+
+**Decision:**
+Introduce `IntentUnderstanding` as a replaceable, provider-independent contract between Mission Intake and Intelligence. `IntentUnderstandingBoundary` is the fail-closed admission boundary: it validates the canonical input/output types and preserves request identity.
+
+**Rationale:**
+A dedicated boundary keeps deterministic intent normalization and classification replaceable while preserving the existing Mission / Project / ProjectPlan / TaskGraph contracts. The initial implementation is deliberately conservative: explicit mission/project/task markers are recognized, unmarked natural language remains `AMBIGUOUS`, and mission/project classification requires explicit acceptance criteria.
+
+**Consequences:**
+- Intent understanding can later be replaced or augmented without changing the admission boundary.
+- The deterministic baseline has no external provider/model dependency.
+- Intent understanding has no Workspace, credential, routing, scheduler/runtime, execution, or persistence authority.
+- Mission / Project / ProjectPlan / TaskGraph materialization remains a later bounded Phase 19 batch.
+- Malformed implementation output and request-identity substitution fail closed.
+
+**Implementation:**
+Phase 19 Batch 2; PR #192 merged as `34cbc070317ce72c8b4ccc84759e48d77950eb35`.
