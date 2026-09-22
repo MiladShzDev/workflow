@@ -4,7 +4,7 @@ from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionResult
 from agent.actions.validator import ActionValidator
 from agent.domain.provider_intelligence_assignment import StructuredIntelligenceResult
-from agent.domain.semantic_action_execution import (
+from agent.semantic.intelligence_action_execution import (
     StructuredIntelligenceActionExecutionBoundary,
 )
 from agent.semantic.action_mapper import ActionMapper
