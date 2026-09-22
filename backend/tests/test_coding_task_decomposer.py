@@ -19,6 +19,13 @@ class CodingTaskDecomposerTest(unittest.TestCase):
         self.assertIn("Return only the source code", plan.provider_prompt)
         self.assertIn("test01.dart", plan.provider_prompt)
 
+    def test_explicit_literal_content_request_stays_on_local_semantic_path(self):
+        plan = self.decomposer.decompose(
+            "فایل test_engine.txt را بساز content: hello"
+        )
+
+        self.assertIsNone(plan)
+
     def test_provider_source_is_extracted_from_markdown_code_fence(self):
         source = self.decomposer.extract_source(
             "Here is the file:\n\n```dart\n"
