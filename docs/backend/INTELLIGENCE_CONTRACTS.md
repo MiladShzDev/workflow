@@ -117,3 +117,14 @@ The boundary validates task/request identity, maps structured actions through th
 Detailed contract: `docs/backend/SEMANTIC_TO_ACTION_EXECUTION_CONTRACT.md`.
 
 Validated locally in Phase 19 Batch 7: **36/36 focused PASS; 1012/1012 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+
+
+## Batch 9 — Local Intelligence Runtime
+
+Batch 9 adds `DeterministicLocalIntelligenceRuntime` as the first concrete implementation behind the replaceable `IntelligenceRuntime` contract. It delegates classification to the existing conservative `DeterministicIntentUnderstanding` boundary and emits a bounded `IntelligenceProposal` only for explicit mission intent with acceptance criteria. Ambiguous, project-scoped, and task-scoped input returns `CLARIFY` rather than inventing scope.
+
+The runtime is deterministic and side-effect free. It does not access Workspace/filesystem, provider credentials or routing, scheduling, execution, persistence, verification, recovery, or replan. Generated proposal identities are deterministic from `request_id`, and the proposal remains subject to the existing Intelligence and materialization boundaries.
+
+Detailed contract: `docs/backend/LOCAL_INTELLIGENCE_RUNTIME_CONTRACT.md`.
+
+Validated locally in Phase 19 Batch 9: **42/42 focused PASS; 1031/1031 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
