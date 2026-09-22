@@ -1,32 +1,27 @@
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
-Batch 33 closes the negative-path acceptance gap after Batch 32 by exercising failure, blocked-routing and recoverable-verification outcomes through the real application/runtime/domain composition without false completion.
+Batch 33 closed the negative-path acceptance gap after Batch 32 by exercising failure, blocked-routing and recoverable-verification outcomes through the real application/runtime/domain composition without false completion.
 
-Implemented:
-- negative-path application E2E acceptance for provider failure, blocked routing and recoverable verification;
-- Mission E2E short-circuit when TaskGraph execution is stopped;
-- Project E2E short-circuit when Mission E2E completion admission is absent;
-- preservation of completed-path semantics and original Mission identity through TaskGraph bootstrap evidence.
+Post-merge correction:
+- stopped/partial TaskGraph evidence remains outside Mission completion admission;
+- direct Mission completion admission remains fail-closed;
+- admitted Mission identity is preserved by Project E2E results;
+- finalized completion remains separately observable.
 
-Validation:
-- **34/34 PASS**
+Final validation after PR #190:
+- **17/17 targeted Mission/Project/application E2E PASS**
+- **955/955 full backend PASS, 2 skipped**
 - `python -m compileall -q agent api core main.py`: **PASS**
 - `git diff --check`: **PASS**
 - PR #175 squash-merged at `ae23386291cab65953dfdd7b8d67cb14c491cc70`
+- PR #190 merged at `87b694b9f78e75a7c42c35b4c507dfab8dd3ce73`
 - Validation history: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
 
 No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
 
-Current state: **Phase 18 is formally CLOSED. Batch 33 was the final defined implementation/acceptance batch.**
+Current state: **Phase 18 is formally CLOSED. Batch 33 remains the final defined implementation/acceptance batch.**
 
 Closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
-
-The current roadmap terminates at Phase 18. No Phase 19 or Batch 34 is predefined; any continuation requires a new roadmap/architecture definition after fresh repository inspection.
-
-## Phase 18 Closure — Completed
-
-Phase 18 is formally closed after Batch 32 happy-path and Batch 33 negative-path integrated application E2E acceptance. Final closure evidence is recorded in `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
-
 ## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
 
 Batch 32 adds the first integrated acceptance evidence that traverses the canonical Software Factory application submission path from admitted Mission / Project / ProjectPlan / TaskGraph through terminal completion using the existing application/runtime/domain E2E composition. The batch is test-only and introduces no new production authority.
