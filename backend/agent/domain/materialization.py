@@ -27,8 +27,8 @@ class MissionProjectPlanMaterializationBoundary:
             plan_id=proposal.plan_id,
         )
 
-        if plan.mission != proposal.mission:
+        if plan.mission is not proposal.mission:
             raise ValueError("materialized plan mission does not match proposal")
-        if plan.project != proposal.project:
+        if plan.project is not proposal.project:
             raise ValueError("materialized plan project does not match proposal")
         return plan
