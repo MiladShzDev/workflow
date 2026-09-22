@@ -1,5 +1,6 @@
 import unittest
 
+from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.models import Mission, MissionStatus, Project, Task
 from agent.domain.planner import ProjectPlan
 from agent.domain.software_factory_project_e2e_composition import (
@@ -52,6 +53,10 @@ def make_plan():
 
 
 class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
+    def test_container_exposes_phase19_contract_boundaries(self):
+        self.assertIsInstance(container.intent_intake_boundary, IntentIntakeBoundary)
+        self.assertIsInstance(container.intelligence_boundary, IntelligenceBoundary)
+
     def test_container_constructs_canonical_application_path(self):
         self.assertIsInstance(container.software_factory_runtime, SoftwareFactoryRuntimeBoundary)
         self.assertIsInstance(
