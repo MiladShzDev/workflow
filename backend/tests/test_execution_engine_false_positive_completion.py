@@ -117,5 +117,48 @@ class ExecutionEngineFalsePositiveCompletionTests(unittest.IsolatedAsyncioTestCa
         self.assertEqual(context.tasks[0]["status"], "completed")
 
 
+    async def test_provider_execution_path_rejects_non_executable_coding_response(self):
+        engine, context = self._engine()
+        engine.router.select_provider = Mock(
+            return_value={
+                "provider": "openai",
+                "reason": "test route",
+            }
+        )
+        engine.bridge.execute = AsyncMock(
+            return_value={
+                "success": True,
+                "provider": "openai",
+                "request_id": "false-positive-003",
+                "result": "I cannot perform that action.",
+                "actions": [],
+                "metadata": {},
+                "raw": {"response": "I cannot perform that action."},
+                "semantic": {
+                    "intent": "explanation_only",
+                    "requires_execution": False,
+                },
+            }
+        )
+
+        with patch(
+            "agent.execution.execution_engine.event_manager.publish",
+            new=AsyncMock(),
+        ):
+            result = await engine.execute(
+                project_id="project",
+                capability="coding",
+                task="create test01.dart with a TextField",
+                request_id="false-positive-003",
+            )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(
+            result["execution"]["reason"],
+            "provider_response_not_executable",
+        )
+        self.assertEqual(context.tasks[0]["status"], "failed")
+
 if __name__ == "__main__":
     unittest.main()
