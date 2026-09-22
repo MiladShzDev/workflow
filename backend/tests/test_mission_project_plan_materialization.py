@@ -66,8 +66,8 @@ class MaterializationBoundaryTests(unittest.TestCase):
         )
 
         self.assertEqual(plan.plan_id, "plan-1")
-        self.assertEqual(plan.mission, self.mission)
-        self.assertEqual(plan.project, self.project)
+        self.assertIs(plan.mission, self.mission)
+        self.assertIs(plan.project, self.project)
         self.assertEqual(plan.task_graph.mission_id, self.mission.id)
         self.assertEqual(plan.task_graph.project_id, self.project.id)
         self.assertEqual(plan.task_graph.task_ids, ("task-1", "task-2"))
@@ -113,7 +113,7 @@ class MaterializationBoundaryTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             MissionProjectPlanMaterializationBoundary.materialize(
-                proposal=decision.proposal,  # type: ignore[arg-type]
+                proposal=decision.proposal,
             )
 
 
