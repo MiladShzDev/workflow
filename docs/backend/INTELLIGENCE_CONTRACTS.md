@@ -82,3 +82,16 @@ The boundary delegates to the existing `SemanticPlannerMaterializer`; it does no
 The materialization boundary preserves and verifies the exact Mission and Project identities carried by the Intelligence proposal. It has no provider/model, routing, scheduler/runtime, execution, persistence, or Workspace authority.
 
 Detailed contract: `docs/backend/MISSION_PROJECT_PLAN_MATERIALIZATION_CONTRACT.md`.
+
+
+## Batch 4 — Intelligence Runtime Provider Boundary
+
+Batch 4 adds the replaceable `IntelligenceRuntime` contract between assigned runtime implementations and the canonical `Intelligence` boundary.
+
+`IntelligenceRuntimeBoundary` validates the `IntelligenceRequest`, runtime protocol conformance, returned `IntelligenceDecision`, immutable reconstruction, and proposal request identity. `RuntimeIntelligenceAdapter` exposes an assigned runtime through the canonical `Intelligence` contract without selecting a provider or moving routing authority into Intelligence.
+
+The composition root exposes the runtime boundary only; no concrete provider/runtime is installed or selected.
+
+Detailed contract: `docs/backend/INTELLIGENCE_RUNTIME_PROVIDER_CONTRACT.md`.
+
+Validated locally in Phase 19 Batch 4: **45/45 focused PASS; 988/988 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
