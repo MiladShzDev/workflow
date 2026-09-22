@@ -1,10 +1,14 @@
-# Autonomous Roadmap — Phases 12–20
+# Autonomous Roadmap — Phases 12–21
 
-This is the canonical roadmap index for the current autonomous implementation and product-validation workstreams.
+This is the canonical index for the current autonomous implementation and product-validation sequence.
+
+- Phase 18 — CLOSED
+- Phase 19 — Intelligence & Autonomous Product Orchestration — CURRENT
+- Phase 20 — Full Application Validation & Product Acceptance — NEXT
+- Phase 21 — UI/UX & Presentation Experience — AFTER Phase 20
 
 See:
-- docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-19.md
-- docs/roadmap/PHASE19_APPLICATION_VALIDATION.md
-- docs/roadmap/PHASE20_UI_UX.md
-
-Phase 18 is closed. Phase 19 is current and dedicated to Full Application Validation & Product Acceptance. Phase 20 is the next Product UI/UX Design System and Visual Excellence workstream.
+- docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md
+- docs/roadmap/PHASE20_APPLICATION_VALIDATION.md
+- docs/roadmap/PHASE21_UI_UX.md
+- docs/roadmap/CURRENT_PHASE.md
