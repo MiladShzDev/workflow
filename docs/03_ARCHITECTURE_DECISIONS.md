@@ -243,3 +243,26 @@ A dedicated boundary keeps deterministic intent normalization and classification
 
 **Implementation:**
 Phase 19 Batch 2; PR #192 merged as `34cbc070317ce72c8b4ccc84759e48d77950eb35`.
+
+
+## ADR-014 — Explicit Mission / Project / ProjectPlan / TaskGraph Materialization Boundary
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires a bounded seam between a validated `IntelligenceProposal` and the canonical Mission / Project / ProjectPlan / TaskGraph materialization path. The existing ` SemanticPlannerMaterializer ` already owns deterministic plan construction and TaskGraph validation, so a second planner or graph builder would duplicate authority.
+
+**Decision:**
+Introduce ` MissionProjectPlanMaterializationBoundary ` as an explicit fail-closed downstream boundary. It accepts only `IntelligenceProposal`, delegates materialization to the existing ` SemanticPlannerMaterializer `, and verifies that the resulting ` ProjectPlan ` preserves the exact Mission and Project identities carried by the proposal. The canonical ` TaskGraph ` remains authoritative for dependency validation.
+
+**Rationale:**
+The explicit seam makes the Phase 19 Intent/Intelligence path composable without moving planning, graph construction, provider selection, scheduling, execution, persistence, or Workspace authority into Intelligence. It also prevents duplicate planner logic while making identity preservation testable.
+
+**Consequences:**
+- Existing ` SemanticPlannerMaterializer ` remains the sole deterministic materialization authority.
+- Mission and Project identity substitution fails closed.
+- Invalid task dependencies and graph cycles continue to be rejected by canonical TaskGraph validation.
+- The composition root exposes the boundary without selecting a concrete Intelligence provider/model.
+- Provider/runtime, scheduling, autonomous execution, verification/recovery, local Intelligence runtime and persistence remain later Phase 19 boundaries.
+
+**Implementation:**
+Phase 19 Batch 3; PR #193 merged as `59fec06cbebdfed559d898588cbc0f0cf946edf3`.
