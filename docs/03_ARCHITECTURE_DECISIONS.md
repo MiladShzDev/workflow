@@ -314,3 +314,29 @@ A dedicated scheduler boundary makes bounded orchestration explicit while preser
 
 **Implementation:**
 Phase 19 Batch 5; PR #195 merged as `7f542c316eeb019d27fe91c2bfd8c918176f069f`.
+
+
+## ADR-024 — Provider / Intelligence Assignment and Non-Executable Structured Result Boundary
+**Status:** Accepted
+
+**Context:**
+Phase 19 needs an explicit seam between task-level provider selection and the replaceable Intelligence runtime. Provider selection is already owned by `TaskRouter`; the next boundary must bind the selected provider without silently re-routing and must represent provider/runtime output without granting execution authority.
+
+**Decision:**
+Introduce `IntelligenceAssignment` as an immutable binding of task/request identity to an existing `RoutingDecision`. `IntelligenceAssignmentBoundary` accepts only a routable decision with a selected provider and preserves that selection without re-routing.
+
+Introduce `StructuredIntelligenceResult` as a bounded, typed, non-executable result envelope. `StructuredIntelligenceResultBoundary` validates provider/request identity, success/failure shape, bounded text and structured action mappings before canonicalization. Structured actions remain data and cannot directly execute.
+
+**Rationale:**
+This keeps provider selection, Intelligence runtime adaptation, semantic interpretation and Action execution as distinct trust boundaries. It also makes provider/result identity substitutions fail closed before downstream semantic/action processing.
+
+**Consequences:**
+- `TaskRouter` remains the sole provider-selection authority.
+- Assignment cannot substitute or choose a provider.
+- Structured results cannot mutate Workspace or execute Actions.
+- The canonical downstream path remains Semantic → ActionProtocol → ActionValidator → ActionExecutor.
+- Credentials, scheduling, persistence, retry/failover and autonomous recovery/replan remain outside this boundary.
+- Batch 7 may consume structured result data through the existing Semantic/Action contracts without duplicating execution authority.
+
+**Implementation:**
+Phase 19 Batch 6; PR #196 merged as `f74b97476f9527836feec9fd4eeeaa03694726e9`.
