@@ -200,3 +200,22 @@ Mission is the high-level orchestration unit and Task is the small, verifiable e
 **Status:** Accepted
 
 Every Task has acceptance/verification criteria. VerificationEngine determines terminal success. RecoveryManager may diagnose, retry, replace a provider or replan the TaskGraph only within explicit retry/recovery/Mission budgets. Unbounded autonomous loops are prohibited.
+
+
+## ADR-012 — Replaceable Intelligence Boundary and Fail-Closed Materialization
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires an upstream reasoning boundary between bounded user intent and the existing Mission / Project / ProjectPlan / TaskGraph pipeline.
+
+**Decision:**
+`IntentIntake` and `Intelligence` are replaceable contracts. Intelligence receives an immutable `IntelligenceRequest` and returns only a validated `IntelligenceDecision`. A `PROPOSE` decision carries an immutable `IntelligenceProposal`; `CLARIFY` and `REJECT` carry no proposal and require a bounded reason. Only `PROPOSE` may enter materialization, which delegates to the existing deterministic `SemanticPlannerMaterializer`.
+
+**Rationale:**
+This keeps reasoning replaceable while preserving deterministic downstream planning/materialization and fail-closed trust boundaries.
+
+**Consequences:**
+- No concrete provider/model/local LLM is selected by the Intelligence contract.
+- Intelligence has no Workspace mutation, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
+- Existing Mission / Project / ProjectPlan / TaskGraph contracts remain canonical.
+- Malformed identity, scope, decision, or materialization inputs are rejected before downstream use.
