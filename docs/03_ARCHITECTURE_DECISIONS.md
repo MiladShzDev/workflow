@@ -340,3 +340,22 @@ This keeps provider selection, Intelligence runtime adaptation, semantic interpr
 
 **Implementation:**
 Phase 19 Batch 6; PR #196 merged as `f74b97476f9527836feec9fd4eeeaa03694726e9`.
+
+
+## ADR-025 — Semantic-to-Action Autonomous Execution Boundary
+**Status:** Accepted
+
+**Context:**
+Phase 19 Batch 7 must connect the non-executable `StructuredIntelligenceResult` produced by the Intelligence/provider boundary to the existing Action execution architecture without allowing Intelligence output to bypass semantic interpretation, canonicalization, validation or the established execution authority.
+
+**Decision:**
+Introduce `StructuredIntelligenceActionExecutionBoundary` in the Semantic layer. Structured Intelligence actions are converted to `SemanticOperation`, mapped through the existing `ActionMapper`, canonicalized with `ActionProtocol.normalize_many_strict()`, and all canonical actions are validated before any action is executed. Only then are actions delegated to `ActionExecutor`.
+
+**Rationale:**
+This preserves the canonical execution trust boundary and prevents a later validation failure from causing partial execution of an earlier action. Structured Intelligence output remains data-only and cannot directly mutate the Workspace.
+
+**Consequences:**
+- `ActionExecutor` remains the sole execution authority.
+- `ActionProtocol` remains the canonical executable-action boundary.
+- Provider routing, credentials, scheduler, persistence, verification, diagnosis/recovery and Workspace authority are not added to the Intelligence result boundary.
+- Batch execution fails closed before the first execution when any action fails validation.
