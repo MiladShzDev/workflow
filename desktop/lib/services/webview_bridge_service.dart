@@ -332,11 +332,21 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
   ) async {
-    if (provider == 'chatgpt_web') return _readChatGPTResponse(controller);
+    final assistantResponse = await _readAssistantResponse(controller);
+    if (assistantResponse != null && assistantResponse.trim().isNotEmpty) {
+      return assistantResponse.trim();
+    }
+
+    // Preserve the existing generic page-text fallback for providers whose
+    // WebView does not expose an assistant-message selector. The assistant
+    // message path is always preferred so page chrome/system text cannot be
+    // mistaken for the provider's response when the DOM exposes it.
     return _readPageText(controller);
   }
 
-  static Future<String?> _readChatGPTResponse(WebViewController controller) async {
+  static Future<String?> _readAssistantResponse(
+    WebViewController controller,
+  ) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
