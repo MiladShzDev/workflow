@@ -18,6 +18,10 @@ from agent.actions.write_file import WriteFileAction
 from agent.command_executor import CommandExecutor
 from agent.domain.models import Project
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
+from agent.domain.provider_intelligence_assignment import (
+    IntelligenceAssignmentBoundary,
+    StructuredIntelligenceResultBoundary,
+)
 from agent.domain.task_scheduler import DeterministicTaskScheduler
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
@@ -138,6 +142,8 @@ class AgentContainer:
         self.intelligence_boundary = IntelligenceBoundary()
         self.intelligence_runtime_boundary = IntelligenceRuntimeBoundary()
         self.mission_project_plan_materialization = MissionProjectPlanMaterializationBoundary()
+        self.intelligence_assignment_boundary = IntelligenceAssignmentBoundary()
+        self.structured_intelligence_result_boundary = StructuredIntelligenceResultBoundary()
         self.task_scheduler = DeterministicTaskScheduler()
         self.workspace_manager = WorkspaceManager()
         self.filesystem = FileSystemManager(self.workspace_manager)
