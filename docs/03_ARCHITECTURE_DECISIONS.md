@@ -383,3 +383,29 @@ This composes existing Phase 15 recovery primitives without duplicating their au
 
 **Implementation:**
 Phase 19 Batch 8; PR #198 merged as `c450aaeb969deca5a7727444eed52c6f8b23b546`.
+
+
+## ADR-027 — Deterministic Local Intelligence Runtime
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires a concrete local implementation behind the replaceable `IntelligenceRuntime` seam while preserving the strict authority boundaries established in Batches 1–8. The first local implementation must be useful for deterministic integration validation without prematurely selecting an LLM stack, external provider, or autonomous execution mechanism.
+
+**Decision:**
+Introduce `DeterministicLocalIntelligenceRuntime` as the first concrete runtime. It delegates bounded intent interpretation to `DeterministicIntentUnderstanding`, produces a bounded `IntelligenceProposal` only for explicit mission intent with acceptance criteria, and returns `CLARIFY` for unsupported ambiguity or narrower project/task scope.
+
+The runtime is exposed through the existing `RuntimeIntelligenceAdapter` and does not replace the canonical Intelligence, materialization, scheduler, provider, action, verification, recovery, or persistence authorities.
+
+**Rationale:**
+A deterministic local runtime establishes a real executable seam for Phase 19 integration and acceptance tests without coupling the architecture to a specific model, vendor, network service, or local LLM distribution.
+
+**Consequences:**
+- Runtime behavior is deterministic for the same request identity and input.
+- Proposal identities are derived deterministically from `request_id`.
+- At most one task is proposed with `max_parallelism=1` and `max_tasks=1`.
+- Unsupported ambiguity fails closed through `CLARIFY`.
+- No Workspace, provider credentials/routing, scheduler, execution, persistence, verification, recovery, or replan authority is added.
+- A future model-backed runtime can replace this implementation behind the same contract.
+
+**Implementation:**
+Phase 19 Batch 9; PR #199 merged as `d11fd0f51bf28ba9323bc85f5a19acdbec0a54ad`.
