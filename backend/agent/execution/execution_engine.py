@@ -14,6 +14,7 @@ from agent.semantic.action_mapper import ActionMapper
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.core.decision_aggregator import DecisionAggregator
+from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 
 
 class ExecutionEngine:
@@ -31,6 +32,7 @@ class ExecutionEngine:
         self.semantic_analyzer = SemanticAnalyzer()
         self.intent_converter = IntentConverter()
         self.action_mapper = ActionMapper()
+        self.coding_task_decomposer = CodingTaskDecomposer()
         self.orchestrator = orchestrator
         self.process_manager = process_manager
         self.context = context
@@ -57,11 +59,26 @@ class ExecutionEngine:
             if local_actions:
                 return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
 
+        coding_plan = (
+            self.coding_task_decomposer.decompose(task)
+            if capability == "coding"
+            else None
+        )
+        provider_task = (
+            coding_plan.provider_prompt
+            if coding_plan is not None
+            else task
+        )
+
         if provider_name:
-            route = {"provider": provider_name, "capability": capability, "task": task}
+            route = {
+                "provider": provider_name,
+                "capability": capability,
+                "task": provider_task,
+            }
             provider = provider_name
         else:
-            route = self.router.select_provider(capability, task)
+            route = self.router.select_provider(capability, provider_task)
             if route["provider"] is None:
                 context.update_task(task_index, "failed", "no provider available", {}, [])
                 return {"success": False, "project": project_id, "task": task, "status": "no_provider_available", "route": route, "context": context.get_context()}
@@ -69,7 +86,7 @@ class ExecutionEngine:
 
         self.context_tracker.provider_used(provider, "execution_started")
         await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task})
-        bridge_result = await self.bridge.execute(provider, task, request_id)
+        bridge_result = await self.bridge.execute(provider, provider_task, request_id)
 
         if not self._is_valid_provider_result(bridge_result, provider, request_id):
             failure = {
@@ -100,8 +117,52 @@ class ExecutionEngine:
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": failure})
             return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": failure, "context": context.get_context()}
 
+        provider_actions_payload = bridge_result["actions"]
+
+        if coding_plan is not None and not provider_actions_payload:
+            source = self.coding_task_decomposer.extract_source(
+                bridge_result["result"]
+            )
+            if source is not None:
+                provider_actions_payload = [{
+                    "name": "create_file",
+                    "parameters": {
+                        "path": coding_plan.path,
+                        "content": source,
+                    },
+                }]
+                bridge_result = {
+                    **bridge_result,
+                    "semantic": {
+                        **(bridge_result.get("semantic") or {}),
+                        "intent": "coding_artifact_generation",
+                        "requires_execution": True,
+                        "metadata": {
+                            **(bridge_result.get("semantic") or {}).get("metadata", {}),
+                            "planned_path": coding_plan.path,
+                            "decomposition": coding_plan.intent,
+                            "source_extracted": True,
+                        },
+                    },
+                }
+            else:
+                bridge_result = {
+                    **bridge_result,
+                    "semantic": {
+                        **(bridge_result.get("semantic") or {}),
+                        "intent": "coding_artifact_generation",
+                        "requires_execution": True,
+                        "metadata": {
+                            **(bridge_result.get("semantic") or {}).get("metadata", {}),
+                            "planned_path": coding_plan.path,
+                            "decomposition": coding_plan.intent,
+                            "source_extracted": False,
+                        },
+                    },
+                }
+
         try:
-            provider_actions = ActionProtocol.normalize_many_strict(bridge_result["actions"])
+            provider_actions = ActionProtocol.normalize_many_strict(provider_actions_payload)
         except Exception as exc:
             failure = {
                 "success": False,
