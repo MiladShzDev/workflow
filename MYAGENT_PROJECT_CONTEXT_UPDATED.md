@@ -1,4 +1,15 @@
-# Current Project State — Phase 19
+# Canonical Current State — 2026-09-22
+
+Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
+
+Batch 1 — **Intelligence Architecture & Contract Boundary** is completed and merged via PR #191 at `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Local evidence: **37/37 focused tests PASS; 967/967 full backend tests PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+
+Batch 2 — **Intent Understanding & Intake** is the next bounded batch. The Batch 1 contract boundary is now canonical:
+`User Intent → Intent Intake → Intelligence → Mission → Project → ProjectPlan → TaskGraph`.
+
+Canonical contract: `docs/backend/INTELLIGENCE_CONTRACTS.md`.
+Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
+Batch 1 validation history: `docs/history/PHASE19_BATCH1_INTELLIGENCE_CONTRACT_BOUNDARY_2026-09-22.md`.
 
 Phase 18 is formally closed at Batch 33, including the post-merge correction recorded in PR #190. Phase 19 is now the active **Intelligence & Autonomous Product Orchestration** workstream. The former application-validation workstream is Phase 20 and the former UI/UX workstream is Phase 21.
 
