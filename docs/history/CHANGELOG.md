@@ -1,3 +1,14 @@
+## 2026-09-22 — Phase 19 Batch 1: Intelligence Architecture & Contract Boundary
+
+- Added the provider/model-independent `IntentIntake` and `Intelligence` contract boundaries.
+- Added immutable `IntelligenceRequest`, `IntelligenceProposal`, and fail-closed `IntelligenceDecision` models.
+- Preserved Mission / Project / ProjectPlan / TaskGraph as canonical downstream contracts and delegated materialization to the existing `SemanticPlannerMaterializer`.
+- Added composition-root contract slots without selecting a concrete Intelligence implementation or provider.
+- Added direct contract and negative-path coverage plus `docs/backend/INTELLIGENCE_CONTRACTS.md`.
+- Local validation: **37/37 focused PASS; 967/967 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #191 merged as `8ad1a1b80c443b24c51356ea8fece962e92d3384`.
+- No provider/model/local LLM, Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority introduced.
+
 ## 2026-09-22 — Phase 18 Batch 33 Post-merge Regression Correction (PR #190)
 
 - Corrected Mission/Project E2E composition admission semantics discovered during final Phase 18 validation.
