@@ -2,7 +2,7 @@
 
 ## Status
 
-**CURRENT — Batch 1 completed; Batch 2 is next**
+**CURRENT — Batch 2 completed; Batch 3 is next**
 
 Phase 19 implements the missing upstream orchestration architecture required for autonomous product execution.
 
@@ -25,7 +25,7 @@ Intelligence is a replaceable role/contract, not a mandatory vendor or model. Im
 ## Planned bounded batches
 
 1. Intelligence Architecture & Contract Boundary — **COMPLETED** (PR #191, merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`)
-2. Intent Understanding & Intake
+2. Intent Understanding & Intake — **COMPLETED** (PR #192, merge `34cbc070317ce72c8b4ccc84759e48d77950eb35`)
 3. Mission / Project / ProjectPlan / TaskGraph Materialization
 4. Intelligence Runtime Provider Boundary
 5. Autonomous Task Scheduling & Orchestration
