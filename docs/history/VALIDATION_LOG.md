@@ -2189,3 +2189,19 @@ Status: **validated and merged**.
 - `git diff --check`: **PASS**
 - Python 3.14 emitted a non-fatal `ResourceWarning` for implicit `TemporaryDirectory` cleanup during the full suite; no tests failed.
 - Status: **validated and merged**.
+
+
+## Phase 19 — Batch 8: Verification / Diagnosis / Recovery / Replan Loop — Final Validation
+
+- PR #198 — `Phase 19 Batch 8: Verification / Diagnosis / Recovery / Replan Loop`.
+- Validated head: `ec414073a8e1ac4af08cd6481dfb01359ec1d887`.
+- Merge commit: `c450aaeb969deca5a7727444eed52c6f8b23b546`.
+- Focused validation: **69/69 PASS**.
+- Full backend unittest discovery: **1021/1021 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` for implicit `TemporaryDirectory` cleanup occurred during the full suite.
+- Batch 8 composes Verification → Diagnosis → bounded Recovery → Retry/Replan Integration without executing retry/replan or adding provider, Workspace, scheduler, persistence, or Action execution authority.
+- Detailed history: `docs/history/PHASE19_BATCH8_VERIFICATION_DIAGNOSIS_RECOVERY_REPLAN_2026-09-22.md`.
+
+Status: **PASS — Batch 8 validated locally and merged. Batch 9 is next.**
