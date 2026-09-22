@@ -2,19 +2,19 @@
 
 Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
 
-Current milestone: **Batch 3 — Mission / Project / ProjectPlan / TaskGraph Materialization — COMPLETED**.
-- PR #193 merged at `59fec06cbebdfed559d898588cbc0f0cf946edf3`.
-- Validated implementation head: `ecd538d0e3602a2c41456b1ea0153e23f6896a9c`.
-- Local validation: **38/38 focused PASS; 981/981 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
-- Batch 3 established `MissionProjectPlanMaterializationBoundary` after validated `IntelligenceProposal`, delegating to the existing `SemanticPlannerMaterializer` while preserving exact Mission/Project identity and canonical TaskGraph validation.
-- Contract: `docs/backend/MISSION_PROJECT_PLAN_MATERIALIZATION_CONTRACT.md`.
-- Validation history: `docs/history/PHASE19_BATCH3_MISSION_PROJECT_PLAN_MATERIALIZATION_2026-09-22.md`.
-- Next milestone: **Batch 4 — Intelligence Runtime Provider Boundary**.
+Current milestone: **Batch 4 — Intelligence Runtime Provider Boundary — COMPLETED**.
+- PR #194 merged at `0012c85731e276a310c7f617dc2b335bb21ca6ef`.
+- Validated implementation head: `ee99f274f7a246a6d03494dd6777f2bceea34b8b`.
+- Local validation: **45/45 focused PASS; 988/988 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- Batch 4 established the replaceable `IntelligenceRuntime` contract, fail-closed runtime boundary and `RuntimeIntelligenceAdapter`, while preserving request identity and validating untrusted runtime decisions.
+- Contract: `docs/backend/INTELLIGENCE_RUNTIME_PROVIDER_CONTRACT.md`.
+- Validation history: `docs/history/PHASE19_BATCH4_INTELLIGENCE_RUNTIME_PROVIDER_BOUNDARY_2026-09-22.md`.
+- Next milestone: **Batch 5 — Autonomous Task Scheduling & Orchestration**.
 - Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
 
-Phase 19 Batch 1 remains completed at PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Batch 2 remains completed at PR #192 / merge `34cbc070317ce72c8b4ccc84759e48d77950eb35`. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
+Phase 19 Batch 1 remains completed at PR #191 / merge `8ad1a1b80c443b24c51356ea8fece962e92d3384`. Batch 2 remains completed at PR #192 / merge `34cbc070317ce72c8b4ccc84759e48d77950eb35`. Batch 3 remains completed at PR #193 / merge `59fec06cbebdfed559d898588cbc0f0cf946edf3`. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
 
-The Phase 19 Intent/Intelligence/materialization path remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
+The Phase 19 Intent/Intelligence/runtime/materialization path remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
