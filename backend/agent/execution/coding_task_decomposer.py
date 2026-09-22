@@ -13,7 +13,7 @@ class CodingTaskDecomposer:
     """Translate a coding request into an executable artifact plan."""
 
     _FILENAME_PATTERN = re.compile(
-        r"(?<![\\w/.-])([\\w.-]+\\.(?:dart|py|js|ts|tsx|jsx|java|kt|swift|go|rs|txt|md))(?![\\w.-])",
+        r"(?<![\w/.-])([\w.-]+\.(?:dart|py|js|ts|tsx|jsx|java|kt|swift|go|rs|txt|md))(?![\w.-])",
         re.IGNORECASE,
     )
 
@@ -59,7 +59,7 @@ class CodingTaskDecomposer:
             return None
 
         fenced = re.findall(
-            r"```(?:[A-Za-z0-9_+-]+)?\\s*\\n?(.*?)```",
+            r"```(?:[A-Za-z0-9_+-]+)?\s*\n?(.*?)```",
             text,
             flags=re.DOTALL,
         )
