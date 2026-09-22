@@ -15,6 +15,19 @@ from agent.domain.diagnosis import (
     DiagnosisInput,
     DiagnosisResult,
 )
+from agent.domain.intelligence import (
+    MAX_INTELLIGENCE_REASON_LENGTH,
+    MAX_INTELLIGENCE_REQUEST_ID_LENGTH,
+    MAX_PLAN_ID_LENGTH,
+    Intelligence,
+    IntelligenceBoundary,
+    IntelligenceDecision,
+    IntelligenceDecisionKind,
+    IntelligenceProposal,
+    IntelligenceRequest,
+    IntentIntake,
+    IntentIntakeBoundary,
+)
 from agent.domain.intake import (
     IntakeKind,
     MissionIntakeClassification,
@@ -84,6 +97,7 @@ from agent.domain.planner_specification import MissionPlanSpecification, Mission
 __all__ = [
     "MAX_LIFECYCLE_REASON_LENGTH", "MAX_LIFECYCLE_REQUEST_ID_LENGTH", "AutonomousExecutionLifecycle", "AutonomousLifecycleInput", "AutonomousLifecycleResult",
     "MAX_DIAGNOSIS_REASON_LENGTH", "DiagnosisCategory", "DiagnosisEngine", "DiagnosisExecutionStatus", "DiagnosisInput", "DiagnosisResult",
+    "MAX_INTELLIGENCE_REASON_LENGTH", "MAX_INTELLIGENCE_REQUEST_ID_LENGTH", "MAX_PLAN_ID_LENGTH", "Intelligence", "IntelligenceBoundary", "IntelligenceDecision", "IntelligenceDecisionKind", "IntelligenceProposal", "IntelligenceRequest", "IntentIntake", "IntentIntakeBoundary",
     "IntakeKind", "MissionIntakeClassification", "MissionIntakeRequest", "ProjectBootstrapPlan", "ProjectBootstrapRequest",
     "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "PlannedTaskSpec", "ProjectPlanBuilder", "SemanticPlannerProposal", "SemanticPlannerProposalValidator", "ReplanProposal", "BoundedReplanValidator", "MissionPlanSpecification", "MissionPlanSpecificationCompiler", "SemanticPlannerMaterializer",
     "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
