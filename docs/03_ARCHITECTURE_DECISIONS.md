@@ -12,7 +12,7 @@ Provider فقط reasoning/generation/planning انجام می‌دهد و مست
 ## ADR-002 — Canonical Action Pipeline
 **Status:** Accepted
 
-تمام mutationها از مسیر`Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor`عبور می‌کنند.
+تمام mutationها از مسیر `Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor` عبور می‌کنند.
 
 **Rationale:** raw model output قابل اعتماد نیست و باید canonicalize و validate شود.
 
@@ -29,12 +29,12 @@ Providerها می‌توانند parallel و bounded اجرا شوند، اما 
 ## ADR-005 — Deterministic Aggregation
 **Status:** Accepted
 
-Selection بر اساس`majority_support_then_input_order`است. Tie بر اساس input order حل می‌شود.
+Selection بر اساس `majority_support_then_input_order` است. Tie بر اساس input order حل می‌شود.
 
 ## ADR-006 — RequestWorker Lifecycle Ownership
 **Status:** Accepted
 
-RequestWorker کنترل concurrency، cancellation و timeout execution را بر عهده دارد و terminal lifecycle باید consistent باقی بماند. تعداد taskهای queued/running نیز باید bounded باشد؛ این سقف با`max_pending_requests`و تنظیم`MYAGENT_MAX_PENDING_REQUESTS`اعمال می‌شود.
+RequestWorker کنترل concurrency، cancellation و timeout execution را بر عهده دارد و terminal lifecycle باید consistent باقی بماند. تعداد taskهای queued/running نیز باید bounded باشد؛ این سقف با `max_pending_requests` و تنظیم `MYAGENT_MAX_PENDING_REQUESTS` اعمال می‌شود.
 
 **Rationale:** محدود کردن execution concurrency به‌تنهایی از رشد نامحدود backlog و مصرف منابع حافظه جلوگیری نمی‌کند.
 
@@ -51,9 +51,9 @@ Architecture، contracts، current phase، validation و history از هم تف�
 ## ADR-009 — Orchestrator Result Boundary
 **Status:** Accepted
 
-`ExecutionEngine`باید خروجی`Orchestrator.execute()`را قبل از مصرف یا انتشار event به‌عنوان یک runtime contract مستقل validate کند. خروجی باید collection معتبر از execution results باشد؛ exception، collection نامعتبر، count mismatch یا malformed result باید fail-closed شود و task را به وضعیت`failed`ببرد.
+`ExecutionEngine` باید خروجی `Orchestrator.execute()` را قبل از مصرف یا انتشار event به‌عنوان یک runtime contract مستقل validate کند. خروجی باید collection معتبر از execution results باشد؛ exception، collection نامعتبر، count mismatch یا malformed result باید fail-closed شود و task را به وضعیت `failed` ببرد.
 
-**Rationale:**`ActionExecutor`قرارداد خروجی Action را enforce می‌کند، اما`Orchestrator`یک integration boundary بالاتر است. بنابراین ExecutionEngine نباید به type hint یا رفتار فعلی Orchestrator اعتماد کند. Validation پیش از per-action event publication مانع از گزارش execution جزئی یا ناسازگار و حفظ lifecycle مبهم می‌شود.
+**Rationale:** `ActionExecutor` قرارداد خروجی Action را enforce می‌کند، اما `Orchestrator` یک integration boundary بالاتر است. بنابراین ExecutionEngine نباید به type hint یا رفتار فعلی Orchestrator اعتماد کند. Validation پیش از per-action event publication مانع از گزارش execution جزئی یا ناسازگار و حفظ lifecycle مبهم می‌شود.
 
 **Consequences:**
 - exception از Orchestrator به failure terminal تبدیل می‌شود.
@@ -63,13 +63,13 @@ Architecture، contracts، current phase، validation و history از هم تف�
 ## ADR-010 — Explicit Action Identity Across Orchestrator Boundary
 **Status:** Accepted
 
-`Orchestrator.execute()`باید identity مربوط به`ActionRequest`اجراشده را همراه با`ActionResult`برگرداند. خروجی canonical این boundary،`ActionExecutionResult(request, result)`است.
+`Orchestrator.execute()` باید identity مربوط به `ActionRequest` اجراشده را همراه با `ActionResult` برگرداند. خروجی canonical این boundary، `ActionExecutionResult(request, result)` است.
 
 **Context:**
-`ActionPlanner`برای execution ordering، Actionها را بر اساس priority مرتب می‌کند. بنابراین ترتیب خروجی Orchestrator الزاماً با ترتیب Actionهای ورودی یکسان نیست. در fail-fast نیز collection می‌تواند کوتاه‌تر از ورودی باشد.
+`ActionPlanner` برای execution ordering، Actionها را بر اساس priority مرتب می‌کند. بنابراین ترتیب خروجی Orchestrator الزاماً با ترتیب Actionهای ورودی یکسان نیست. در fail-fast نیز collection می‌تواند کوتاه‌تر از ورودی باشد.
 
 **Decision:**
-ExecutionEngine نباید با positional correlation مانند`zip(input_actions, results)`هویت Action را حدس بزند. Orchestrator باید هر نتیجه را با همان`ActionRequest`واقعی pair کند و ExecutionEngine نیز همین identity صریح را مصرف و validate کند.
+ExecutionEngine نباید با positional correlation مانند `zip(input_actions, results)` هویت Action را حدس بزند. Orchestrator باید هر نتیجه را با همان `ActionRequest` واقعی pair کند و ExecutionEngine نیز همین identity صریح را مصرف و validate کند.
 
 **Consequences:**
 - planner reordering دیگر باعث attribution اشتباه نمی‌شود.
@@ -84,13 +84,13 @@ ExecutionEngine نباید با positional correlation مانند`zip(input_acti
 Task History نیازمند قابلیت‌های کاربرمحور مانند rename، annotation، archive و حذف از نمای History است؛ در حالی که RequestState/RequestStore حاوی execution record و lifecycle evidence هستند و نباید توسط UI history management دستکاری یا حذف شوند.
 
 **Decision:**
-Execution Record در`RequestStore`و lifecycle state در`RequestStateManager`immutable نسبت به History Management باقی می‌مانند. Metadata قابل‌ویرایش در`HistoryMetadataStore`و storage مستقل نگهداری می‌شود. History API فقط metadata را تغییر می‌دهد؛ عملیات Remove از History یک deletion tombstone روی metadata ثبت می‌کند و execution evidence را حذف نمی‌کند.
+Execution Record در `RequestStore` و lifecycle state در `RequestStateManager` immutable نسبت به History Management باقی می‌مانند. Metadata قابل‌ویرایش در `HistoryMetadataStore` و storage مستقل نگهداری می‌شود. History API فقط metadata را تغییر می‌دهد؛ عملیات Remove از History یک deletion tombstone روی metadata ثبت می‌کند و execution evidence را حذف نمی‌کند.
 
 **Consequences:**
 - rename و annotation هیچ بخشی از execution evidence را تغییر نمی‌دهند.
 - archive فقط visibility در History را تغییر می‌دهد.
 - remove از History باعث حذف audit/execution record نمی‌شود.
-- Task Detail همچنان با`request_id`و execution record اصلی قابل بازیابی است.
+- Task Detail همچنان با `request_id` و execution record اصلی قابل بازیابی است.
 - metadata failure یا corruption نباید به‌عنوان execution success تفسیر شود.
 
 ## ADR-012 — Bounded Local Process Execution Boundary
@@ -100,7 +100,7 @@ Execution Record در`RequestStore`و lifecycle state در`RequestStateManager`i
 Computer Use در MYAGENT باید بتواند ابزارهای توسعه محلی مانند Flutter/Dart را اجرا کند، اما اجرای process یک trust boundary متفاوت از Actionهای filesystem است. اجرای synchronous یک process از داخل event loop نیز می‌تواند cancellation و timeout مربوط به RequestWorker را مسدود کند.
 
 **Decision:**
-Local process execution از طریق`ProcessManager`و`process`Action انجام می‌شود و مستقیماً shell آزاد در اختیار مدل قرار نمی‌گیرد. Executableها در ActionValidator و ProcessAction allowlist می‌شوند، arguments به‌صورت argv و با`shell=False`اجرا می‌شوند، working directory به Workspace محدود است و concurrency، timeout، خروجی، process-group termination و cancellation bounded هستند.`ExecutionEngine`اجرای synchronous`Orchestrator.execute()`را برای این boundary به worker thread منتقل می‌کند و cancellation را هم‌زمان به`ProcessManager`و`ProviderBridge`propagates می‌کند.
+Local process execution از طریق `ProcessManager` و `process` Action انجام می‌شود و مستقیماً shell آزاد در اختیار مدل قرار نمی‌گیرد. Executableها در ActionValidator و ProcessAction allowlist می‌شوند، arguments به‌صورت argv و با `shell=False` اجرا می‌شوند، working directory به Workspace محدود است و concurrency، timeout، خروجی، process-group termination و cancellation bounded هستند. `ExecutionEngine` اجرای synchronous `Orchestrator.execute()` را برای این boundary به worker thread منتقل می‌کند و cancellation را هم‌زمان به `ProcessManager` و `ProviderBridge` propagates می‌کند.
 
 Cancellation قبل از ثبت process نیز به‌عنوان request-level cancellation نگهداری می‌شود تا race بین cancel و process registration نتواند process ناخواسته ایجاد کند.
 
@@ -108,7 +108,7 @@ Cancellation قبل از ثبت process نیز به‌عنوان request-level c
 - event loop در زمان اجرای processهای محلی آزاد می‌ماند و RequestWorker می‌تواند cancellation/timeout را اعمال کند.
 - processهای محلی قابل‌مشاهده، bounded و قابل terminate هستند و orphan شدن process group کنترل می‌شود.
 - provider cancellation و local process cancellation یک lifecycle مشترک در ExecutionEngine دارند.
--`flutter`و`dart`در این مرحله ابزارهای مجاز هستند؛ IDE/UI automation همچنان نیازمند لایه‌های بعدی Process/IDE integration است.
+- `flutter` و `dart` در این مرحله ابزارهای مجاز هستند؛ IDE/UI automation همچنان نیازمند لایه‌های بعدی Process/IDE integration است.
 
 ## ADR-013 — Dynamic Provider Platform
 **Status:** Accepted
@@ -117,7 +117,7 @@ Cancellation قبل از ثبت process نیز به‌عنوان request-level c
 MYAGENT نباید به فهرست ثابتی از Providerها وابسته باشد. نصب اولیه می‌تواند بدون Provider باشد و کاربر باید بتواند هر تعداد Provider مجاز را از UI اضافه و مدیریت کند؛ از جمله Providerهای وب جدید مانند Google AI Studio.
 
 **Decision:**
-Providerها به‌صورت data-driven definition در یک Provider Registry مدیریت می‌شوند و از Adapterهای runtime جدا هستند. تعریف‌ها باید شناسه مستقل، نوع (`web`,`api`,`local`,`custom`)، نام نمایشی، endpoint/configuration غیرحساس، قابلیت‌ها و وضعیت فعال‌بودن داشته باشند. چند instance از یک سرویس مجاز است. Providerهای وب از login تعاملی کاربر در WebView استفاده می‌کنند؛ secretها در manifest یا log ذخیره نمی‌شوند و باید در secret store بومی سیستم‌عامل نگهداری شوند.
+Providerها به‌صورت data-driven definition در یک Provider Registry مدیریت می‌شوند و از Adapterهای runtime جدا هستند. تعریف‌ها باید شناسه مستقل، نوع (`web`, `api`, `local`, `custom`)، نام نمایشی، endpoint/configuration غیرحساس، قابلیت‌ها و وضعیت فعال‌بودن داشته باشند. چند instance از یک سرویس مجاز است. Providerهای وب از login تعاملی کاربر در WebView استفاده می‌کنند؛ secretها در manifest یا log ذخیره نمی‌شوند و باید در secret store بومی سیستم‌عامل نگهداری شوند.
 
 افزودن Provider داده‌ای نباید به معنای اجرای کد دلخواه باشد. Providerهای executable آینده فقط با manifest معتبر، مجوزهای صریح، trust verification و sandbox قابل نصب هستند.
 
@@ -134,7 +134,7 @@ Providerها به‌صورت data-driven definition در یک Provider Registry 
 Computer Use باید بتواند محیط عمومی macOS و Windows را کنترل کند؛ از IDEها و terminalها تا برنامه‌های عمومی سیستم‌عامل. راه‌حل وابسته به Android Studio یا یک ابزار خاص قابل قبول نیست.
 
 **Decision:**
-Computer Use از یک قرارداد عمومی برای مشاهده و عملیات UI، application/window control و process control استفاده می‌کند. اجرای واقعی از طریق`ComputerUseEngine`و Adapterهای مستقل`macOS`و`Windows`انجام می‌شود. تمام عملیات باید از ComputerUsePolicy، اعتبارسنجی، محدودیت منابع، cancellation و audit عبور کنند. shell دلخواه و automation بدون policy مجاز نیست.
+Computer Use از یک قرارداد عمومی برای مشاهده و عملیات UI، application/window control و process control استفاده می‌کند. اجرای واقعی از طریق `ComputerUseEngine` و Adapterهای مستقل `macOS` و `Windows` انجام می‌شود. تمام عملیات باید از ComputerUsePolicy، اعتبارسنجی، محدودیت منابع، cancellation و audit عبور کنند. shell دلخواه و automation بدون policy مجاز نیست.
 
 **Consequences:**
 - IDEها و برنامه‌های جدید بدون تغییر در Agent Core قابل پشتیبانی می‌شوند، مشروط به قابلیت‌های Adapter و policy.
@@ -149,24 +149,24 @@ Computer Use از یک قرارداد عمومی برای مشاهده و عمل
 Provider Registry باید از یک registry صرفاً in-memory به تنظیمات کاربرمحور و durable تبدیل شود، بدون اینکه credential یا execution evidence وارد این storage شود. نصب تازه نیز باید بتواند بدون Provider شروع شود.
 
 **Decision:**
-تعریف‌های غیرحساس Provider در یک`ProviderStore`نسخه‌دار JSON نگهداری می‌شوند و`ProviderRegistry`در صورت داشتن store، تغییرات add/update/remove/reorder را durable می‌کند. نبودن فایل store معادل state خالی است. نوشتن فایل atomic است و schema version به‌صورت صریح ذخیره می‌شود؛ schema ناشناخته fail-closed است. API مدیریتی جداگانه عملیات list/create/update/enable/disable/reorder/delete را ارائه می‌کند.
+تعریف‌های غیرحساس Provider در یک `ProviderStore` نسخه‌دار JSON نگهداری می‌شوند و `ProviderRegistry` در صورت داشتن store، تغییرات add/update/remove/reorder را durable می‌کند. نبودن فایل store معادل state خالی است. نوشتن فایل atomic است و schema version به‌صورت صریح ذخیره می‌شود؛ schema ناشناخته fail-closed است. API مدیریتی جداگانه عملیات list/create/update/enable/disable/reorder/delete را ارائه می‌کند.
 
 Credential و secret به این boundary تعلق ندارند و در این مرحله در store پذیرفته نمی‌شوند. حذف Provider فقط definition را حذف می‌کند و به execution records دست نمی‌زند.
 
 **Consequences:**
 - Provider configuration پس از restart قابل بازیابی است.
 - چند Provider و چند instance از یک سرویس با ID مستقل باقی می‌مانند.
-- schema migration می‌تواند در نسخه بعدی به‌صورت explicit اضافه شود؛ نسخه فعلی فقط version`1`را می‌پذیرد.
+- schema migration می‌تواند در نسخه بعدی به‌صورت explicit اضافه شود؛ نسخه فعلی فقط version `1` را می‌پذیرد.
 - runtime adapters و OS-native secret storage همچنان boundaryهای جداگانه هستند.
 
 ## ADR-016 — Explicit Web Provider Authentication State
 **Status:** Accepted
 
 **Context:**
-Dynamic Web Provider runtime تا این مرحله lifecycle اتصال (`idle/loading/ready/error/disconnected`) را نشان می‌داد، اما`ready`لزوماً به معنای احراز هویت کاربر داخل WebView نبود. MYAGENT نباید credential، password، cookie یا token کاربر را استخراج یا در metadata/log ذخیره کند.
+Dynamic Web Provider runtime تا این مرحله lifecycle اتصال (`idle/loading/ready/error/disconnected`) را نشان می‌داد، اما `ready` لزوماً به معنای احراز هویت کاربر داخل WebView نبود. MYAGENT نباید credential، password، cookie یا token کاربر را استخراج یا در metadata/log ذخیره کند.
 
 **Decision:**
-برای Web Providerها lifecycle Desktop به‌صورت`idle → loading → authRequired → ready`توسعه می‌یابد. پس از ثبت موفق runtime، وضعیت به`authRequired`می‌رود و کاربر login را مستقیماً داخل WebView انجام می‌دهد. فقط پس از تأیید صریح کاربر (`I am signed in`) وضعیت به`ready`می‌رود و ارسال request از UI تا رسیدن به`ready`مسدود است.`markAuthenticated`بدون runtime registration اجازه transition به`ready`نمی‌دهد.
+برای Web Providerها lifecycle Desktop به‌صورت `idle → loading → authRequired → ready` توسعه می‌یابد. پس از ثبت موفق runtime، وضعیت به `authRequired` می‌رود و کاربر login را مستقیماً داخل WebView انجام می‌دهد. فقط پس از تأیید صریح کاربر (`I am signed in`) وضعیت به `ready` می‌رود و ارسال request از UI تا رسیدن به `ready` مسدود است. `markAuthenticated` بدون runtime registration اجازه transition به `ready` نمی‌دهد.
 
 این قرارداد عمداً credential inspection یا provider-specific login automation ندارد. Session/cookie persistence به رفتار و قابلیت WebView/OS واگذار می‌شود و MYAGENT credential values را لمس نمی‌کند.
 
@@ -174,7 +174,7 @@ Dynamic Web Provider runtime تا این مرحله lifecycle اتصال (`idle/
 - UI تفاوت بین «WebView باز است» و «کاربر login را تأیید کرده» را صریح نشان می‌دهد.
 - Providerهای غیر Web و runtime adapterهای آینده تحت این transition قرار نمی‌گیرند مگر قرارداد مخصوص خودشان آن را تعریف کند.
 - login automation، تشخیص خودکار authentication از محتوای صفحه و credential extraction عمداً خارج از این slice باقی می‌مانند.
-- اجرای prompt از UI پیش از`ready`ممکن نیست.
+- اجرای prompt از UI پیش از `ready` ممکن نیست.
 
 ## ADR-017 — Evidence-Based Dynamic Provider Capability Intelligence
 **Status:** Accepted
@@ -209,7 +209,7 @@ Every Task has acceptance/verification criteria. VerificationEngine determines t
 Phase 19 requires an upstream reasoning boundary between bounded user intent and the existing Mission / Project / ProjectPlan / TaskGraph pipeline.
 
 **Decision:**
-`IntentIntake`and`Intelligence`are replaceable contracts. Intelligence receives an immutable`IntelligenceRequest`and returns only a validated`IntelligenceDecision`. A`PROPOSE`decision carries an immutable`IntelligenceProposal`;`CLARIFY`and`REJECT`carry no proposal and require a bounded reason. Only`PROPOSE`may enter materialization, which delegates to the existing deterministic`SemanticPlannerMaterializer`.
+`IntentIntake` and `Intelligence` are replaceable contracts. Intelligence receives an immutable `IntelligenceRequest` and returns only a validated `IntelligenceDecision`. A `PROPOSE` decision carries an immutable `IntelligenceProposal`; `CLARIFY` and `REJECT` carry no proposal and require a bounded reason. Only `PROPOSE` may enter materialization, which delegates to the existing deterministic `SemanticPlannerMaterializer`.
 
 **Rationale:**
 This keeps reasoning replaceable while preserving deterministic downstream planning/materialization and fail-closed trust boundaries.
@@ -229,10 +229,10 @@ This keeps reasoning replaceable while preserving deterministic downstream plann
 Phase 19 requires a bounded upstream path from canonical Mission Intake toward the Intelligence boundary without coupling intent understanding to a vendor, model, NLP dependency, provider-routing mechanism, or execution authority.
 
 **Decision:**
-Introduce`IntentUnderstanding`as a replaceable, provider-independent contract between Mission Intake and Intelligence.`IntentUnderstandingBoundary`is the fail-closed admission boundary: it validates the canonical input/output types and preserves request identity.
+Introduce `IntentUnderstanding` as a replaceable, provider-independent contract between Mission Intake and Intelligence. `IntentUnderstandingBoundary` is the fail-closed admission boundary: it validates the canonical input/output types and preserves request identity.
 
 **Rationale:**
-A dedicated boundary keeps deterministic intent normalization and classification replaceable while preserving the existing Mission / Project / ProjectPlan / TaskGraph contracts. The initial implementation is deliberately conservative: explicit mission/project/task markers are recognized, unmarked natural language remains`AMBIGUOUS`, and mission/project classification requires explicit acceptance criteria.
+A dedicated boundary keeps deterministic intent normalization and classification replaceable while preserving the existing Mission / Project / ProjectPlan / TaskGraph contracts. The initial implementation is deliberately conservative: explicit mission/project/task markers are recognized, unmarked natural language remains `AMBIGUOUS`, and mission/project classification requires explicit acceptance criteria.
 
 **Consequences:**
 - Intent understanding can later be replaced or augmented without changing the admission boundary.
@@ -242,27 +242,27 @@ A dedicated boundary keeps deterministic intent normalization and classification
 - Malformed implementation output and request-identity substitution fail closed.
 
 **Implementation:**
-Phase 19 Batch 2; PR #192 merged as`34cbc070317ce72c8b4ccc84759e48d77950eb35`.
+Phase 19 Batch 2; PR #192 merged as `34cbc070317ce72c8b4ccc84759e48d77950eb35`.
 
 
 ## ADR-014 — Explicit Mission / Project / ProjectPlan / TaskGraph Materialization Boundary
 **Status:** Accepted
 
 **Context:**
-Phase 19 requires a bounded seam between a validated`IntelligenceProposal`and the canonical Mission / Project / ProjectPlan / TaskGraph materialization path. The existing`SemanticPlannerMaterializer`already owns deterministic plan construction and TaskGraph validation, so a second planner or graph builder would duplicate authority.
+Phase 19 requires a bounded seam between a validated `IntelligenceProposal` and the canonical Mission / Project / ProjectPlan / TaskGraph materialization path. The existing `SemanticPlannerMaterializer` already owns deterministic plan construction and TaskGraph validation, so a second planner or graph builder would duplicate authority.
 
 **Decision:**
-Introduce`MissionProjectPlanMaterializationBoundary`as an explicit fail-closed downstream boundary. It accepts only`IntelligenceProposal`, delegates materialization to the existing`SemanticPlannerMaterializer`, and verifies that the resulting`ProjectPlan`preserves the exact Mission and Project identities carried by the proposal. The canonical`TaskGraph`remains authoritative for dependency validation.
+Introduce `MissionProjectPlanMaterializationBoundary` as an explicit fail-closed downstream boundary. It accepts only `IntelligenceProposal`, delegates materialization to the existing ` SemanticPlannerMaterializer `, and verifies that the resulting `ProjectPlan` preserves the exact Mission and Project identities carried by the proposal. The canonical `TaskGraph` remains authoritative for dependency validation.
 
 **Rationale:**
 The explicit seam makes the Phase 19 Intent/Intelligence path composable without moving planning, graph construction, provider selection, scheduling, execution, persistence, or Workspace authority into Intelligence. It also prevents duplicate planner logic while making identity preservation testable.
 
 **Consequences:**
-- Existing`SemanticPlannerMaterializer`remains the sole deterministic materialization authority.
+- Existing ` SemanticPlannerMaterializer ` remains the sole deterministic materialization authority.
 - Mission and Project identity substitution fails closed.
 - Invalid task dependencies and graph cycles continue to be rejected by canonical TaskGraph validation.
 - The composition root exposes the boundary without selecting a concrete Intelligence provider/model.
 - Provider/runtime, scheduling, autonomous execution, verification/recovery, local Intelligence runtime and persistence remain later Phase 19 boundaries.
 
 **Implementation:**
-Phase 19 Batch 3; PR #193 merged as`59fec06cbebdfed559d898588cbc0f0cf946edf3`.
+Phase 19 Batch 3; PR #193 merged as `59fec06cbebdfed559d898588cbc0f0cf946edf3`.
