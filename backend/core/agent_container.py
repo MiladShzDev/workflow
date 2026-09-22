@@ -19,6 +19,7 @@ from agent.command_executor import CommandExecutor
 from agent.domain.models import Project
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
+from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
 from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
@@ -134,6 +135,7 @@ class AgentContainer:
         self.intent_understanding_boundary = IntentUnderstandingBoundary()
         self.intent_understanding = DeterministicIntentUnderstanding()
         self.intelligence_boundary = IntelligenceBoundary()
+        self.intelligence_runtime_boundary = IntelligenceRuntimeBoundary()
         self.mission_project_plan_materialization = MissionProjectPlanMaterializationBoundary()
         self.workspace_manager = WorkspaceManager()
         self.filesystem = FileSystemManager(self.workspace_manager)
