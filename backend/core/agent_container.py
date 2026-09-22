@@ -34,6 +34,7 @@ from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
 from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
+from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary
 from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
@@ -154,6 +155,13 @@ class AgentContainer:
         self.local_intelligence_runtime = DeterministicLocalIntelligenceRuntime()
         self.local_intelligence = RuntimeIntelligenceAdapter(self.local_intelligence_runtime)
         self.mission_project_plan_materialization = MissionProjectPlanMaterializationBoundary()
+        self.autonomous_product_e2e_acceptance = AutonomousProductE2EAcceptanceBoundary(
+            mission_execution_factory=lambda mission, project, project_plan: self._build_software_factory_project_e2e(
+                mission=mission,
+                project=project,
+                project_plan=project_plan,
+            ).mission_e2e,
+        )
         self.intelligence_assignment_boundary = IntelligenceAssignmentBoundary()
         self.structured_intelligence_result_boundary = StructuredIntelligenceResultBoundary()
         self.task_scheduler = DeterministicTaskScheduler()

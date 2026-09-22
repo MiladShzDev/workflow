@@ -145,3 +145,5 @@ __all__ = [
     "MAX_ARTIFACT_ID_LENGTH", "MAX_ARTIFACT_PATH_LENGTH", "MAX_ARTIFACTS_PER_MANAGER", "ArtifactManager", "ProjectArtifact", "ProjectArtifactKind",
     "MAX_OPERATION_ID_LENGTH", "MAX_PROJECT_ID_LENGTH", "MAX_RESUME_TOKEN_LENGTH", "MAX_TOTAL_STEPS", "MAX_WORKSPACE_ID_LENGTH", "ProjectLifecycleCheckpoint", "ProjectLifecycleIdentity", "ProjectLifecycleOperation", "ProjectLifecycleStage", "ProjectLifecycleState",
 ]
+
+from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary

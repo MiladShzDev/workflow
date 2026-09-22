@@ -24,7 +24,7 @@ from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
 )
-from agent.domain.models import Mission, Project
+from agent.domain.models import Mission, MissionStatus, Project
 from agent.domain.planner import ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec
 from agent.domain.planner_proposal import SemanticPlannerProposal
@@ -74,6 +74,7 @@ class DeterministicLocalIntelligenceRuntime:
             title=classification.title,
             objective=classification.normalized_objective,
             acceptance_criteria=criteria,
+            status=MissionStatus.ACTIVE,
         )
         project = Project(
             id=project_id,
