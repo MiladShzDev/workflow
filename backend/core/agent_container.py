@@ -24,7 +24,7 @@ from agent.domain.provider_intelligence_assignment import (
     StructuredIntelligenceResultBoundary,
 )
 from agent.domain.task_scheduler import DeterministicTaskScheduler
-from agent.domain.semantic_action_execution import StructuredIntelligenceActionExecutionBoundary
+from agent.semantic.intelligence_action_execution import StructuredIntelligenceActionExecutionBoundary
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
 from agent.domain.intent_understanding import (
