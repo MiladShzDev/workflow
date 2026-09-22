@@ -82,6 +82,7 @@ class IntelligenceContractTests(unittest.TestCase):
             max_tasks=2,
         )
         self.proposal = IntelligenceProposal(
+            request_id=self.request.request_id,
             mission=self.mission,
             project=self.project,
             plan_request=self.plan_request,
@@ -165,6 +166,28 @@ class IntelligenceContractTests(unittest.TestCase):
         self.assertEqual(plan.project.id, self.project.id)
         self.assertEqual(plan.task_graph.task_ids, ("task-1",))
 
+    def test_proposal_request_identity_mismatch_fails_closed(self) -> None:
+        mismatched = IntelligenceProposal(
+            request_id="other-request",
+            mission=self.mission,
+            project=self.project,
+            plan_request=self.plan_request,
+            planner_proposal=self.proposal.planner_proposal,
+            plan_id="plan-1",
+        )
+        class MismatchedIntelligence:
+            def decide(self, *, request: IntelligenceRequest) -> IntelligenceDecision:
+                return IntelligenceDecision(
+                    kind=IntelligenceDecisionKind.PROPOSE,
+                    proposal=mismatched,
+                )
+
+        with self.assertRaises(ValueError):
+            IntelligenceBoundary.decide(
+                intelligence=MismatchedIntelligence(),
+                request=self.request,
+            )
+
     def test_proposal_scope_mismatch_fails_closed(self) -> None:
         other_project = Project(
             id="project-2",
@@ -173,6 +196,7 @@ class IntelligenceContractTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             IntelligenceProposal(
+                request_id=self.request.request_id,
                 mission=self.mission,
                 project=other_project,
                 plan_request=self.plan_request,
