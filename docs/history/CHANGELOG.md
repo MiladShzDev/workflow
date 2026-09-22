@@ -1,3 +1,14 @@
+## 2026-09-22 — Phase 19 Batch 2: Intent Understanding & Intake
+
+- Added the replaceable `IntentUnderstanding` contract and fail-closed `IntentUnderstandingBoundary` between Mission Intake and Intelligence.
+- Added the conservative deterministic `DeterministicIntentUnderstanding` baseline with explicit mission/project/task markers and conservative `AMBIGUOUS` handling for unmarked natural language.
+- Added bounded, case-insensitive `acceptance:` parsing with duplicate and size guards; mission/project requests without explicit acceptance criteria remain ambiguous.
+- Added request identity and malformed-output negative-path coverage and composition-root wiring.
+- Added `docs/backend/INTENT_UNDERSTANDING_CONTRACT.md`.
+- Local validation: **34/34 focused PASS; 977/977 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #192 merged as `34cbc070317ce72c8b4ccc84759e48d77950eb35`.
+- No provider/model/local LLM, NLP/external model, Mission/Project/ProjectPlan/TaskGraph materialization, Workspace, credential, routing, scheduler/runtime, execution, or persistence authority introduced.
+
 ## 2026-09-22 — Phase 19 Batch 1: Intelligence Architecture & Contract Boundary
 
 - Added the provider/model-independent `IntentIntake` and `Intelligence` contract boundaries.
