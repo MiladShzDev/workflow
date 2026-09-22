@@ -67,3 +67,8 @@ existing IntelligenceDecision validation before it is accepted.
 - Workspace mutation;
 - persistence;
 - verification/recovery/replan loop.
+
+
+## Batch 6 integration note
+
+Batch 6 consumes the runtime/provider decision seam established here through an immutable assignment bound to an existing `RoutingDecision`. Provider selection remains outside the runtime boundary. The resulting structured provider output is non-executable and continues downstream through the canonical Semantic/Action validation pipeline.
