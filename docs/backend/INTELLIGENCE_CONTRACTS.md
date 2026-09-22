@@ -1,0 +1,64 @@
+# Phase 19 Batch 1 — Intelligence Architecture & Contract Boundary
+
+## Scope
+
+This contract defines the upstream boundary:
+
+`User Intent → Intent Intake → Intelligence → Mission → Project → ProjectPlan → TaskGraph`
+
+The downstream scheduler/runtime, provider routing, semantic/action execution, verification and recovery boundaries remain unchanged.
+
+## Intent Intake
+
+`MissionIntakeRequest` remains the canonical bounded input model from Phase 12.5.
+
+`IntentIntake` is the replaceable acceptance contract. `IntentIntakeBoundary` validates both the input and returned contract and preserves `request_id`.
+
+No classifier, NLP, persistence, Workspace mutation or provider call is introduced.
+
+## Intelligence
+
+`Intelligence` is the replaceable application-level reasoning contract. Implementations are provider/model/runtime independent. A future implementation may use local, external, Web or hybrid reasoning, but this batch selects none of them.
+
+## Contracts
+
+### IntelligenceRequest
+
+Immutable, bounded request envelope containing `request_id` and the canonical `MissionIntakeRequest`. Request identity remains stable across the Intelligence boundary.
+
+### IntelligenceProposal
+
+Immutable, untrusted structured proposal containing `Mission`, `Project`, `ProjectPlanRequest`, `SemanticPlannerProposal`, and an explicit `plan_id`. It is the materialization seam into the existing deterministic planning pipeline and grants no Workspace or execution authority.
+
+### IntelligenceDecision
+
+Decision kinds are `PROPOSE`, `CLARIFY`, and `REJECT`. `PROPOSE` carries exactly one valid proposal. `CLARIFY` and `REJECT` carry no proposal and require a non-empty reason. Only `PROPOSE` may enter materialization.
+
+## Fail-closed rules
+
+- wrong input/output types are rejected;
+- request identity cannot change at the Intent Intake boundary;
+- Intelligence decisions are structurally validated before acceptance;
+- `PROPOSE` requires a complete proposal;
+- `CLARIFY`/`REJECT` cannot carry a proposal;
+- Mission/Project/ProjectPlan request identities must agree;
+- planner proposal Mission/Project scope must agree;
+- materialization delegates only to `SemanticPlannerMaterializer`;
+- non-proposal decisions cannot materialize.
+
+## Authority boundaries
+
+Intelligence does not receive Workspace/filesystem authority, ActionExecutor authority, provider credentials, provider-routing authority, scheduler/runtime authority, or persistence authority.
+
+The existing `SemanticPlannerMaterializer` remains responsible for deterministic proposal validation, compilation and ProjectPlan/TaskGraph materialization.
+
+## Non-goals
+
+- local LLM/Ollama/llama.cpp/MLX selection or installation;
+- provider adapter implementation;
+- NLP implementation;
+- scheduling;
+- execution;
+- verification/recovery loop;
+- persistence;
+- Workspace mutation.
