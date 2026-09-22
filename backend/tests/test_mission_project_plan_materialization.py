@@ -80,21 +80,31 @@ class MaterializationBoundaryTests(unittest.TestCase):
                 proposal=object(),
             )
 
-    def test_rejects_malformed_planner_proposal_before_graph_materialization(self) -> None:
-        malformed = IntelligenceProposal(
+    def test_rejects_unknown_task_dependency_at_canonical_graph_boundary(self) -> None:
+        malformed_proposal = IntelligenceProposal(
             request_id=self.proposal.request_id,
             mission=self.mission,
             project=self.project,
             plan_request=self.plan_request,
-            planner_proposal=self.proposal.planner_proposal,
+            planner_proposal=SemanticPlannerProposal(
+                mission_id=self.mission.id,
+                project_id=self.project.id,
+                tasks=(
+                    PlannedTaskSpec(
+                        id="task-1",
+                        title="Implement",
+                        description="Implement the demo",
+                        acceptance_criteria=("demo works",),
+                        depends_on=("missing-task",),
+                    ),
+                ),
+            ),
             plan_id=self.proposal.plan_id,
         )
-        # The immutable proposal is structurally valid; the deterministic
-        # materializer remains the authority for graph constraints.
-        plan = MissionProjectPlanMaterializationBoundary.materialize(
-            proposal=malformed,
-        )
-        self.assertEqual(plan.task_graph.task_ids, ("task-1", "task-2"))
+        with self.assertRaises(ValueError):
+            MissionProjectPlanMaterializationBoundary.materialize(
+                proposal=malformed_proposal,
+            )
 
     def test_clarification_decision_never_enters_materialization(self) -> None:
         decision = IntelligenceDecision(
