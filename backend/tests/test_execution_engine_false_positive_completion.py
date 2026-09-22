@@ -158,7 +158,7 @@ class ExecutionEngineFalsePositiveCompletionTests(unittest.IsolatedAsyncioTestCa
             result["execution"]["reason"],
             "provider_response_not_executable",
         )
-        self.assertEqual(context.tasks[0]["status"], "failed")
+        self.assertEqual(context.tasks[-1]["status"], "failed")
 
 if __name__ == "__main__":
     unittest.main()
