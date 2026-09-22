@@ -55,7 +55,7 @@ class ExecutionEngine:
         if provider_name is None:
             local_actions, semantic_intent = self._build_local_actions(task)
             if local_actions:
-                return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed")
+                return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
 
         if provider_name:
             route = {"provider": provider_name, "capability": capability, "task": task}
@@ -117,7 +117,7 @@ class ExecutionEngine:
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": failure})
             return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": failure, "context": context.get_context()}
 
-        return await self._execute_actions(project_id, task, request_id, provider, route, provider_actions, task_index, context, {"result": bridge_result["result"], "metadata": bridge_result.get("metadata", {}), "raw": bridge_result.get("raw"), "semantic": bridge_result.get("semantic")}, "response_action_executed", None, "provider execution completed", "provider action execution failed")
+        return await self._execute_actions(project_id, task, request_id, provider, route, provider_actions, task_index, context, {"result": bridge_result["result"], "metadata": bridge_result.get("metadata", {}), "raw": bridge_result.get("raw"), "semantic": bridge_result.get("semantic")}, "response_action_executed", None, "provider execution completed", "provider action execution failed", capability=capability)
 
     @staticmethod
     def _is_valid_provider_result(result, provider: str, request_id: str) -> bool:
@@ -173,7 +173,7 @@ class ExecutionEngine:
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": selected_provider, "result": failure})
             return {"success": False, "project": project_id, "task": task, "provider": selected_provider, "status": "failed", "route": route, "execution": failure, "decision": decision, "context": context.get_context()}
 
-        return await self._execute_actions(project_id, task, request_id, selected_provider, {**route, "selected_provider": selected_provider, "consensus": decision.get("consensus", False), "support": decision.get("support", 0)}, selected_actions, task_index, context, {"result": decision.get("result", ""), "metadata": decision.get("metadata", {}), "raw": decision.get("raw"), "semantic": decision.get("semantic")}, "response_action_executed", None, "multi-provider execution completed", "multi-provider action execution failed")
+        return await self._execute_actions(project_id, task, request_id, selected_provider, {**route, "selected_provider": selected_provider, "consensus": decision.get("consensus", False), "support": decision.get("support", 0)}, selected_actions, task_index, context, {"result": decision.get("result", ""), "metadata": decision.get("metadata", {}), "raw": decision.get("raw"), "semantic": decision.get("semantic")}, "response_action_executed", None, "multi-provider execution completed", "multi-provider action execution failed", capability=capability)
 
     def _build_local_actions(self, task: str):
         semantic_intent = self.semantic_analyzer.analyze(task)
@@ -194,18 +194,24 @@ class ExecutionEngine:
             and isinstance(result.result.data, dict)
         )
 
-    async def _execute_actions(self, project_id: str, task: str, request_id: str, provider: str, route: dict, actions: list, task_index: int, context, execution_result: dict, event_type: str, started_event_type: str | None, completion_message: str, failure_message: str) -> dict:
+    async def _execute_actions(self, project_id: str, task: str, request_id: str, provider: str, route: dict, actions: list, task_index: int, context, execution_result: dict, event_type: str, started_event_type: str | None, completion_message: str, failure_message: str, capability: str | None = None) -> dict:
         if started_event_type:
             await event_manager.publish({"type": started_event_type, "request_id": request_id, "task": task})
 
         if not actions:
             semantic = execution_result.get("semantic")
             explanation_only = isinstance(semantic, dict) and semantic.get("requires_execution") is False
-            if explanation_only:
+            if explanation_only and capability != "coding":
                 execution = {"success": True, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": [], "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic)}
                 context.update_task(task_index, "completed", completion_message, execution, [])
                 await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
                 return {"success": True, "project": project_id, "task": task, "provider": provider, "status": "completed", "route": route, "execution": execution, "context": context.get_context()}
+
+            if explanation_only and capability == "coding":
+                execution = {"success": False, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": [], "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic), "reason": "provider_response_not_executable"}
+                context.update_task(task_index, "failed", failure_message, execution, [])
+                await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
+                return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
 
             execution = {"success": False, "provider": provider, "result": execution_result.get("result", ""), "actions": [], "metadata": execution_result.get("metadata", {}), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic)}
             context.update_task(task_index, "failed", failure_message, execution, [])
