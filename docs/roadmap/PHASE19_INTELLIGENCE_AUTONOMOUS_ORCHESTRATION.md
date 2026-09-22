@@ -2,7 +2,7 @@
 
 ## Status
 
-**CURRENT — Batch 9 completed; Batch 10 is next**
+**COMPLETED — Batch 10 completed; Phase 19 is closed**
 
 Phase 19 implements the missing upstream orchestration architecture required for autonomous product execution.
 
@@ -33,7 +33,7 @@ Intelligence is a replaceable role/contract, not a mandatory vendor or model. Im
 7. Semantic-to-Action Autonomous Execution — **COMPLETED** (PR #197, merge `5d89c38a98dd9bb4408d2509c4a02285f603aa57`)
 8. Verification / Diagnosis / Recovery / Replan Loop — **COMPLETED** (PR #198, merge `c450aaeb969deca5a7727444eed52c6f8b23b546`)
 9. Local Intelligence Runtime — **COMPLETED** (PR #199, merge `d11fd0f51bf28ba9323bc85f5a19acdbec0a54ad`)
-10. Autonomous Product E2E Acceptance
+10. Autonomous Product E2E Acceptance — **COMPLETED** (PR #200, merge `4cfa94c0a2be7051a32cfc7aeaa813e3bb95b3df`)
 
 Batch #188 (previously proposed bounded repair orchestration) is not merged. Its downstream repair loop is retained only as implementation material to be reconsidered after the upstream Intelligence/Intent→Plan boundary exists.
 
@@ -51,4 +51,4 @@ Batch #188 (previously proposed bounded repair orchestration) is not merged. Its
 
 Phase 19 closes only when the application can accept a representative user intent, produce a validated Mission/Project/TaskGraph, execute bounded work through canonical boundaries, verify artifacts/results, diagnose failures, recover/replan where allowed, and reach terminal acceptance with evidence.
 
-Phase 20 must not start before this architecture is implemented and locally validated.
+Phase 19 is closed only after local end-to-end acceptance evidence demonstrates the representative autonomous product path reaches terminal acceptance.
