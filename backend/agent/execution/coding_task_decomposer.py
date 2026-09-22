@@ -28,13 +28,13 @@ class CodingTaskDecomposer:
         if path_match is None:
             if "textfield" not in normalized:
                 return None
-            bare_name = re.search(
-                r"(?<![\w/.-])([\w.-]+)(?![\w.-])",
+            name_match = re.search(
+                r"(?i)\b(?:اسم|name)\s+([A-Za-z][A-Za-z0-9_-]*)",
                 text,
             )
-            if bare_name is None:
+            if name_match is None:
                 return None
-            path = f"{bare_name.group(1)}.dart"
+            path = f"{name_match.group(1)}.dart"
         else:
             path = path_match.group(1)
 
