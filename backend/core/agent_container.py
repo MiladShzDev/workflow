@@ -6,6 +6,7 @@ from agent.actions.create_directory import CreateDirectoryAction
 from agent.actions.create_file import CreateFileAction
 from agent.actions.delete_file import DeleteFileAction
 from agent.actions.executor import ActionExecutor
+from agent.actions.validator import ActionValidator
 from agent.actions.git import GitAction
 from agent.actions.ide import IdeAction
 from agent.actions.list_files import ListFilesAction
@@ -225,7 +226,7 @@ class AgentContainer:
             self.command_executor,
         )
         self.semantic_action_execution_boundary = StructuredIntelligenceActionExecutionBoundary(
-            action_mapper=__import__("agent.semantic.action_mapper", fromlist=["ActionMapper"]).ActionMapper(),
+            action_mapper=ActionMapper(),
             action_validator=ActionValidator(
                 self.action_registry,
                 self.workspace_manager,
