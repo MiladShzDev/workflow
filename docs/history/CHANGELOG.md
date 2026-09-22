@@ -588,6 +588,13 @@ No scheduler, duplicate execution authority, provider retry/failover authority, 
 
 # Engineering Changelog
 
+## Phase 19 — Batch 7
+- `5d89c38a98dd9bb4408d2509c4a02285f603aa57` — merge Phase 19 Batch 7: Semantic-to-Action Autonomous Execution (PR #197).
+- Connected `StructuredIntelligenceResult` to the canonical Semantic → ActionProtocol → ActionValidator → ActionExecutor path while preserving ActionExecutor as the sole execution authority.
+- Added fail-closed task/request identity checks, strict action canonicalization, malformed-action rejection, and full pre-execution validation to prevent partial execution from later validation failures.
+- Local validation: focused **36/36 passed**; full backend **1012/1012 passed, 2 skipped**; compileall passed; git diff-check passed.
+- Validation record: `docs/history/PHASE19_BATCH7_SEMANTIC_TO_ACTION_EXECUTION_2026-09-22.md`.
+
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
 ## Phase 10 — TaskService `provider_names` Input Boundary Hardening
