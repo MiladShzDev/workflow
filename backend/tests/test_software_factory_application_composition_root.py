@@ -8,6 +8,7 @@ from agent.domain.intent_understanding import (
     IntentUnderstandingBoundary,
 )
 from agent.domain.models import Mission, MissionStatus, Project, Task
+from agent.domain.task_scheduler import DeterministicTaskScheduler
 from agent.domain.planner import ProjectPlan
 from agent.domain.software_factory_project_e2e_composition import (
     SoftwareFactoryProjectE2ECompositionBoundary,
@@ -78,6 +79,7 @@ class SoftwareFactoryApplicationCompositionRootTests(unittest.TestCase):
             container.mission_project_plan_materialization,
             MissionProjectPlanMaterializationBoundary,
         )
+        self.assertIsInstance(container.task_scheduler, DeterministicTaskScheduler)
 
     def test_container_constructs_canonical_application_path(self):
         self.assertIsInstance(container.software_factory_runtime, SoftwareFactoryRuntimeBoundary)
