@@ -1,3 +1,18 @@
+## Canonical Current State — 2026-09-22
+
+Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
+
+Current milestone: **Batch 1 — Intelligence Architecture & Contract Boundary — COMPLETED**.
+- PR #191 merged at `8ad1a1b80c443b24c51356ea8fece962e92d3384`.
+- Local validation: **37/37 focused PASS; 967/967 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
+- Batch 1 established replaceable Intent Intake and Intelligence boundaries with fail-closed structured decisions and deterministic materialization through the existing `SemanticPlannerMaterializer`.
+- Next milestone: **Batch 2 — Intent Understanding & Intake**.
+- Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
+- Contract: `docs/backend/INTELLIGENCE_CONTRACTS.md`.
+- Validation history: `docs/history/PHASE19_BATCH1_INTELLIGENCE_CONTRACT_BOUNDARY_2026-09-22.md`.
+
+The Phase 19 Intelligence boundary does not select a provider/model/local LLM and does not acquire Workspace, credential, provider-routing, scheduler/runtime, execution, or persistence authority.
+
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
 Batch 33 closed the negative-path acceptance gap after Batch 32 by exercising failure, blocked-routing and recoverable-verification outcomes through the real application/runtime/domain composition without false completion.
