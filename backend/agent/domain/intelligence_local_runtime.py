@@ -74,6 +74,7 @@ class DeterministicLocalIntelligenceRuntime:
             title=classification.title,
             objective=classification.normalized_objective,
             acceptance_criteria=criteria,
+            status=MissionStatus.ACTIVE,
         )
         project = Project(
             id=project_id,
