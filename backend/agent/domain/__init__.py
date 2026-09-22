@@ -131,7 +131,7 @@ __all__ = [
     "MAX_LIFECYCLE_REASON_LENGTH", "MAX_LIFECYCLE_REQUEST_ID_LENGTH", "AutonomousExecutionLifecycle", "AutonomousLifecycleInput", "AutonomousLifecycleResult",
     "MAX_DIAGNOSIS_REASON_LENGTH", "DiagnosisCategory", "DiagnosisEngine", "DiagnosisExecutionStatus", "DiagnosisInput", "DiagnosisResult",
     "MAX_INTELLIGENCE_REASON_LENGTH", "MAX_INTELLIGENCE_REQUEST_ID_LENGTH", "MAX_PLAN_ID_LENGTH",
-    "IntelligenceRuntime", "IntelligenceRuntimeBoundary", "RuntimeIntelligenceAdapter", "validate_runtime_intelligence_adapter",
+    "IntelligenceRuntime", "IntelligenceRuntimeBoundary", "RuntimeIntelligenceAdapter", "validate_runtime_intelligence_adapter", "DeterministicLocalIntelligenceRuntime",
     "IntelligenceAssignment", "IntelligenceAssignmentBoundary", "StructuredIntelligenceResult", "StructuredIntelligenceResultBoundary",
     "Intelligence", "IntelligenceBoundary", "IntelligenceDecision", "IntelligenceDecisionKind", "IntelligenceProposal", "IntelligenceRequest", "IntentIntake", "IntentIntakeBoundary", "MissionProjectPlanMaterializationBoundary",
     "DeterministicIntentUnderstanding", "IntentUnderstanding", "IntentUnderstandingBoundary",
