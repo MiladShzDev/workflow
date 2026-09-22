@@ -31,7 +31,9 @@ from agent.domain.recovery_integration import RecoveryIntegrationBoundary
 from agent.domain.verification_diagnosis_recovery_loop import VerificationDiagnosisRecoveryLoop
 from agent.semantic.intelligence_action_execution import StructuredIntelligenceActionExecutionBoundary
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
+from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
+from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
 from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
@@ -149,6 +151,8 @@ class AgentContainer:
         self.intent_understanding = DeterministicIntentUnderstanding()
         self.intelligence_boundary = IntelligenceBoundary()
         self.intelligence_runtime_boundary = IntelligenceRuntimeBoundary()
+        self.local_intelligence_runtime = DeterministicLocalIntelligenceRuntime()
+        self.local_intelligence = RuntimeIntelligenceAdapter(self.local_intelligence_runtime)
         self.mission_project_plan_materialization = MissionProjectPlanMaterializationBoundary()
         self.intelligence_assignment_boundary = IntelligenceAssignmentBoundary()
         self.structured_intelligence_result_boundary = StructuredIntelligenceResultBoundary()
