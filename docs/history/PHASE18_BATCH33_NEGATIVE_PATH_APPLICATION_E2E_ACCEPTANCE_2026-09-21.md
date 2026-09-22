@@ -73,6 +73,23 @@ No new planner, raw-task interpreter, provider, Action, scheduler, retry/failove
 
 The production change is limited to preventing Mission/Project completion admission from running after a stopped TaskGraph/failed application path, allowing the existing negative terminal outcome to propagate to the application-level result.
 
+## Post-merge closure correction — PR #190
+
+A post-merge full-suite validation pass isolated a Phase 18 composition regression affecting Mission completion admission for stopped/partial TaskGraph evidence, preservation of the admitted Mission object identity in Project E2E results, and the distinction between the admitted Mission and the separately finalized completion Mission.
+
+The correction remained bounded to the existing Mission/Project E2E composition and tests and introduced no new authority.
+
+Final local validation after correction:
+- targeted Mission/Project/application E2E: **17/17 PASS**;
+- full backend unittest discovery: **955/955 PASS, 2 skipped**;
+- `python -m compileall -q agent api core main.py`: **PASS**;
+- `git diff --check`: **PASS**.
+
+PR #190:
+- Title: `Fix Phase 18 E2E composition admission regressions`;
+- Merge commit: `87b694b9f78e75a7c42c35b4c507dfab8dd3ce73`;
+- validated head before merge: `231be0ce014725231bcf3a716ef3860920e6ebfa`.
+
 ## Status
 
-**PASS — Batch 33 implementation merged and documentation closure completed. Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.**
+**PASS — Batch 33 acceptance and its post-merge correction are closed. Phase 18 remains formally CLOSED. Phase 19 is the active next phase.**
