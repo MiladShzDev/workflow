@@ -266,3 +266,28 @@ The explicit seam makes the Phase 19 Intent/Intelligence path composable without
 
 **Implementation:**
 Phase 19 Batch 3; PR #193 merged as `59fec06cbebdfed559d898588cbc0f0cf946edf3`.
+
+
+## ADR-022 — Replaceable Intelligence Runtime Provider Boundary
+**Status:** Accepted
+
+**Context:**
+Phase 19 requires a replaceable runtime seam for Intelligence implementations without coupling the Intelligence contract to a provider/vendor or granting runtime implementations authority over routing, credentials, Workspace, scheduling, execution or persistence.
+
+**Decision:**
+Introduce `IntelligenceRuntime` as a runtime-checkable contract receiving the canonical `IntelligenceRequest` and returning an `IntelligenceDecision`. `IntelligenceRuntimeBoundary` validates the request, runtime implementation, returned decision, immutable reconstruction and proposal request identity before acceptance. `RuntimeIntelligenceAdapter` exposes an assigned runtime through the canonical `Intelligence` contract.
+
+The composition root exposes the runtime boundary slot only and does not select or install a concrete provider/runtime.
+
+**Rationale:**
+This keeps provider/runtime replacement explicit while preserving the canonical Intelligence decision boundary and fail-closed trust model.
+
+**Consequences:**
+- Runtime outputs are untrusted and validated before use.
+- Request identity cannot be substituted across the runtime boundary.
+- Provider/model selection and provider routing remain outside the Intelligence runtime contract.
+- Credentials, Workspace mutation, scheduler/runtime orchestration, execution and persistence remain outside this boundary.
+- A future local, external, Web or hybrid runtime can be attached without changing the canonical Intelligence contract.
+
+**Implementation:**
+Phase 19 Batch 4; PR #194 merged as `0012c85731e276a310c7f617dc2b335bb21ca6ef`.
