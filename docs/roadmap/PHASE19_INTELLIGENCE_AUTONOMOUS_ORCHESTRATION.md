@@ -1,0 +1,54 @@
+# Phase 19 — Intelligence & Autonomous Product Orchestration
+
+## Status
+
+**CURRENT — architecture definition / implementation begins next**
+
+Phase 19 implements the missing upstream orchestration architecture required for autonomous product execution.
+
+## Target architecture
+
+User Intent → Intent Intake → Intelligence Layer → Mission → Project → ProjectPlan → TaskGraph → Task Scheduler/Runtime → Local Intelligence / External Provider → Structured Result → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification → Diagnose / Recover / Replan
+
+The loop returns to the Intelligence Layer when diagnosis requires a new decision, repair or replan.
+
+## Intelligence Layer responsibility
+
+The Intelligence Layer is the application-level reasoning boundary. It may understand intent, clarify ambiguity, design the solution, decompose work, select an execution strategy, interpret structured results, diagnose failures, recover and replan.
+
+It does not receive direct Workspace mutation authority, bypass ActionProtocol, own provider credentials, or replace deterministic validation/execution boundaries.
+
+## Intelligence implementation rule
+
+Intelligence is a replaceable role/contract, not a mandatory vendor or model. Implementations may later include a local LLM/runtime, external model/API, Web provider, or hybrid local + external intelligence.
+
+## Planned bounded batches
+
+1. Intelligence Architecture & Contract Boundary
+2. Intent Understanding & Intake
+3. Mission / Project / ProjectPlan / TaskGraph Materialization
+4. Intelligence Runtime Provider Boundary
+5. Autonomous Task Scheduling & Orchestration
+6. Provider / Intelligence Assignment & Structured Results
+7. Semantic-to-Action Autonomous Execution
+8. Verification / Diagnosis / Recovery / Replan Loop
+9. Local Intelligence Runtime
+10. Autonomous Product E2E Acceptance
+
+Batch #188 (previously proposed bounded repair orchestration) is not merged. Its downstream repair loop is retained only as implementation material to be reconsidered after the upstream Intelligence/Intent→Plan boundary exists.
+
+## Architectural guardrails
+
+- Existing Mission, Project, ProjectPlan and TaskGraph contracts remain canonical.
+- Provider routing remains provider-selection authority; Intelligence decides strategy/intent, not filesystem mutation.
+- Workspace mutation remains exclusively through Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor.
+- Deterministic verification and lifecycle admission remain authoritative.
+- No unbounded autonomous loop.
+- No hard-coded provider/vendor exception as a substitute for capability contracts.
+- Local LLM installation is not the first batch; the contract comes first.
+
+## Exit criteria
+
+Phase 19 closes only when the application can accept a representative user intent, produce a validated Mission/Project/TaskGraph, execute bounded work through canonical boundaries, verify artifacts/results, diagnose failures, recover/replan where allowed, and reach terminal acceptance with evidence.
+
+Phase 20 must not start before this architecture is implemented and locally validated.
