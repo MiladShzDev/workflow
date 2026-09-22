@@ -59,7 +59,6 @@ from agent.domain.planner_proposal import SemanticPlannerProposal, SemanticPlann
 from agent.domain.planner_replan import BoundedReplanValidator, ReplanProposal
 from agent.domain.semantic_planner import SemanticPlanner, SemanticPlannerBoundary
 from agent.domain.semantic_planner_materializer import SemanticPlannerMaterializer
-from agent.domain.semantic_action_execution import StructuredIntelligenceActionExecutionBoundary
 from agent.domain.task_scheduler import (
     DeterministicTaskScheduler,
     TaskDispatcher,
@@ -127,7 +126,7 @@ __all__ = [
     "MAX_DIAGNOSIS_REASON_LENGTH", "DiagnosisCategory", "DiagnosisEngine", "DiagnosisExecutionStatus", "DiagnosisInput", "DiagnosisResult",
     "MAX_INTELLIGENCE_REASON_LENGTH", "MAX_INTELLIGENCE_REQUEST_ID_LENGTH", "MAX_PLAN_ID_LENGTH",
     "IntelligenceRuntime", "IntelligenceRuntimeBoundary", "RuntimeIntelligenceAdapter", "validate_runtime_intelligence_adapter",
-    "IntelligenceAssignment", "IntelligenceAssignmentBoundary", "StructuredIntelligenceResult", "StructuredIntelligenceResultBoundary", "StructuredIntelligenceActionExecutionBoundary",
+    "IntelligenceAssignment", "IntelligenceAssignmentBoundary", "StructuredIntelligenceResult", "StructuredIntelligenceResultBoundary",
     "Intelligence", "IntelligenceBoundary", "IntelligenceDecision", "IntelligenceDecisionKind", "IntelligenceProposal", "IntelligenceRequest", "IntentIntake", "IntentIntakeBoundary", "MissionProjectPlanMaterializationBoundary",
     "DeterministicIntentUnderstanding", "IntentUnderstanding", "IntentUnderstandingBoundary",
     "IntakeKind", "MissionIntakeClassification", "MissionIntakeRequest", "ProjectBootstrapPlan", "ProjectBootstrapRequest",
