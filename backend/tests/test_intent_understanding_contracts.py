@@ -25,6 +25,18 @@ class IntentUnderstandingContractTests(unittest.TestCase):
         self.assertEqual(result.normalized_objective, "Build the service")
         self.assertEqual(result.acceptance_criteria, ("tests pass", "endpoint works"))
 
+    def test_uppercase_acceptance_marker_is_parsed_consistently(self):
+        result = IntentUnderstandingBoundary.understand(
+            understanding=self.understanding,
+            request=MissionIntakeRequest(
+                "r1",
+                "mission: Build the service ACCEPTANCE: tests pass; endpoint works",
+            ),
+        )
+        self.assertEqual(result.kind, IntakeKind.MISSION)
+        self.assertEqual(result.normalized_objective, "Build the service")
+        self.assertEqual(result.acceptance_criteria, ("tests pass", "endpoint works"))
+
     def test_unmarked_natural_language_is_conservatively_ambiguous(self):
         result = IntentUnderstandingBoundary.understand(
             understanding=self.understanding,
