@@ -1,3 +1,12 @@
+## 2026-09-22 — Phase 18 Batch 33 Post-merge Regression Correction (PR #190)
+
+- Corrected Mission/Project E2E composition admission semantics discovered during final Phase 18 validation.
+- Kept stopped/partial TaskGraph outcomes outside completion admission while preserving fail-closed direct Mission completion admission.
+- Preserved admitted Mission identity in Project E2E results and kept finalized completion evidence separately observable.
+- Local validation: **17/17 targeted Mission/Project/application E2E; 955/955 full backend, 2 skipped; compileall PASS; git diff-check PASS**.
+- PR #190 merged as `87b694b9f78e75a7c42c35b4c507dfab8dd3ce73`.
+- No new planner, provider, Action, scheduler, verification, recovery, persistence or Workspace authority introduced.
+
 ## 2026-09-21 — Phase 18 Batch 33: Negative-Path Application E2E Acceptance
 
 - Added integrated negative-path acceptance coverage for provider execution failure, blocked routing and recoverable verification.
