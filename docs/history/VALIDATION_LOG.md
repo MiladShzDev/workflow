@@ -1,3 +1,19 @@
+## 2026-09-22 — Phase 19 Batch 6: Provider / Intelligence Assignment & Structured Results — Final Local Validation
+
+- PR #196 — Phase 19 Batch 6: Provider / Intelligence Assignment & Structured Results.
+- Final validated PR head: `ca98bdb5f8f092879e476ee10f61fae6ba1c10b7`.
+- Merge commit: `f74b97476f9527836feec9fd4eeeaa03694726e9`.
+- Focused Batch 6 + provider routing + composition-root suite: **20/20 PASS**.
+- Full backend unittest discovery: **1004/1004 PASS, 2 skipped**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Full-suite output included one non-fatal Python 3.14 `ResourceWarning` for implicit `TemporaryDirectory` cleanup; the suite still completed successfully.
+- Validated scope: immutable provider assignment bound to an existing `RoutingDecision`, fail-closed provider/request identity validation, typed non-executable structured results, composition-root exposure, and direct negative-path coverage.
+- `TaskRouter` remains the sole provider-selection authority; no provider credential, Workspace, Action execution, scheduler, persistence, retry/failover or autonomous recovery/replan authority was introduced.
+- History: `docs/history/PHASE19_BATCH6_PROVIDER_INTELLIGENCE_ASSIGNMENT_2026-09-22.md`.
+
+Status: **PASS — Batch 6 implementation validated locally and merged to main. Batch 7 is next.**
+
 ## 2026-09-22 — Phase 19 Batch 5: Autonomous Task Scheduling & Orchestration — Final Local Validation
 
 - PR #195 — Phase 19 Batch 5: Autonomous Task Scheduling & Orchestration.
