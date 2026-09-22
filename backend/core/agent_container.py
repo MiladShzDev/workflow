@@ -18,6 +18,10 @@ from agent.actions.write_file import WriteFileAction
 from agent.command_executor import CommandExecutor
 from agent.domain.models import Project
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
+from agent.domain.intent_understanding import (
+    DeterministicIntentUnderstanding,
+    IntentUnderstandingBoundary,
+)
 from agent.domain.project_artifact import ArtifactManager
 from agent.domain.project_lifecycle import ProjectLifecycleCheckpoint, ProjectLifecycleIdentity
 from agent.domain.software_factory_action_execution import SoftwareFactoryActionExecutionBoundary
@@ -126,6 +130,8 @@ class AgentContainer:
     def __init__(self):
         # Phase 19 contract slots. No concrete Intelligence/provider is selected here.
         self.intent_intake_boundary = IntentIntakeBoundary()
+        self.intent_understanding_boundary = IntentUnderstandingBoundary()
+        self.intent_understanding = DeterministicIntentUnderstanding()
         self.intelligence_boundary = IntelligenceBoundary()
         self.workspace_manager = WorkspaceManager()
         self.filesystem = FileSystemManager(self.workspace_manager)
