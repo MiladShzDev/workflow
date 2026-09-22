@@ -1,10 +1,10 @@
 # Current Project State — Phase 19
 
-Phase 18 is formally closed at Batch 33. Phase 19 is now the active **Full Application Validation & Product Acceptance** workstream. The former Phase 19 UI/UX workstream is reassigned to Phase 20.
+Phase 18 is formally closed at Batch 33, including the post-merge correction recorded in PR #190. Phase 19 is now the active **Intelligence & Autonomous Product Orchestration** workstream. The former application-validation workstream is Phase 20 and the former UI/UX workstream is Phase 21.
 
-## Phase 19 — Full Application Validation & Product Acceptance
+## Phase 19 — Intelligence & Autonomous Product Orchestration
 
-Canonical roadmap: `docs/roadmap/PHASE19_APPLICATION_VALIDATION.md`
+Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`
 
 Phase 19 validates the real application across capabilities already implemented through Phase 18 and the existing Desktop/WebView product.
 
@@ -44,12 +44,13 @@ Phase 20 does not acquire provider, Workspace, Action, routing, verification/rec
 
 ## Current functional validation finding
 
-The first real application validation pass exposed a dynamic capability-routing gap: a connected `openai` provider with an empty declared capability set is excluded by capability-based routing for a coding task. Remediation must preserve the dynamic provider-definition contract and must not introduce a hard-coded vendor exception.
+Phase 19 begins with the Intelligence Architecture & Contract Boundary. The first batch is contract-first and must not install/select a local LLM. Existing Mission, Project, ProjectPlan and TaskGraph contracts remain canonical.
 
 ## Documentation
 
-- Phase 19 roadmap: `docs/roadmap/PHASE19_APPLICATION_VALIDATION.md`
-- Phase 20 roadmap: `docs/roadmap/PHASE20_UI_UX.md`
+- Phase 19 roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`
+- Phase 20 roadmap: `docs/roadmap/PHASE20_APPLICATION_VALIDATION.md`
+- Phase 21 roadmap: `docs/roadmap/PHASE21_UI_UX.md`
 - Roadmap index: `docs/roadmap/AUTONOMOUS_ROADMAP_PHASE12-20.md`
 - Scope realignment history: `docs/history/PHASE19_SCOPE_REALIGNMENT_2026-09-21.md`
 
