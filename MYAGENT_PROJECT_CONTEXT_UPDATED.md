@@ -68,7 +68,8 @@ Current milestone: **Phase 21 CLOSED — Batch 21.10 merged via PR #218 at `cb2d
 - Batch 21.10 validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
 - Batch 21.10 local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
 - Batch 21.10 acceptance history: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
-- Next milestone after merge closure: **Phase 22 planning / next bounded architectural gap**.
+- Phase 21 merge closure: PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+- Phase 21 is now closed; next milestone: **Phase 22 planning / next bounded architectural gap**.
 - Roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
