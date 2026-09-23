@@ -141,7 +141,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                 project_execution_application=execution_boundary,
             )
 
-            async def fake_execution_loop_run(**kwargs):
+            async def fake_execution_loop_run(self_loop, **kwargs):
                 model = kwargs["model"]
                 state_store = kwargs["state_store"]
                 self.assertIsInstance(state_store, ProjectExecutionStateStore)
