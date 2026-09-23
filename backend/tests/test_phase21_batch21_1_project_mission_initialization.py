@@ -50,6 +50,20 @@ class ProjectMissionInitializationBoundaryTests(unittest.TestCase):
             self.assertIn('"workspace_id": "workspace-1"', payload)
             self.assertIn('"mission_id": "mission-1"', payload)
 
+    def test_repeated_initialization_is_metadata_idempotent(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary = self._boundary(root)
+            first = boundary.initialize(plan=make_plan())
+            second = boundary.initialize(plan=make_plan())
+            self.assertTrue(first.succeeded)
+            self.assertTrue(second.succeeded)
+            self.assertEqual(first.project_id, second.project_id)
+            self.assertEqual(first.workspace_id, second.workspace_id)
+            self.assertEqual(first.lifecycle_state.stage, ProjectLifecycleStage.READY)
+            self.assertEqual(second.lifecycle_state.stage, ProjectLifecycleStage.READY)
+            self.assertEqual(len(list((root / 'projects').glob('*.json'))), 1)
+
     def test_rejects_identity_substitution_before_persistence(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
