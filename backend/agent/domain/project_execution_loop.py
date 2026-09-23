@@ -460,6 +460,8 @@ class _ProjectTaskDispatcher:
 
         if decision.status is VerificationRecoveryLoopStatus.RETRY:
             next_consumption = decision.recovery.budget_consumption
+            # Preserve the recovery budget across a successful retry so the
+            # persisted project state records that recovery was consumed.
             self.state = self._replace_task(
                 task.id, status=TaskStatus.PENDING, attempt_count=attempt_count,
                 last_error=execution_reason, verification_status=(
