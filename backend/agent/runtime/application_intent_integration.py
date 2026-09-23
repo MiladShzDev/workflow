@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from agent.domain.intake import IntakeKind, MissionIntakeRequest
+from agent.domain.intelligence import (
+    IntelligenceBoundary,
+    IntelligenceDecision,
+    IntelligenceDecisionKind,
+    IntelligenceRequest,
+    IntentIntakeBoundary,
+)
+from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
+from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
+from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
+
+
+@dataclass(frozen=True, slots=True)
+class ApplicationIntentIntegrationResult:
+    """Bounded production-submission decision for explicit mission/project intent."""
+
+    handled: bool
+    decision: IntelligenceDecision | None = None
+    plan: object | None = None
+
+    @property
+    def kind(self) -> str | None:
+        return self.decision.kind.value if self.decision is not None else None
+
+
+class _PassthroughIntentIntake:
+    """Admission adapter for already bounded application task text."""
+
+    def intake(self, *, request: MissionIntakeRequest) -> MissionIntakeRequest:
+        if not isinstance(request, MissionIntakeRequest):
+            raise ValueError("request must be a MissionIntakeRequest")
+        return request
+
+
+class ApplicationIntentIntegrationBoundary:
+    """Connect explicit Phase 19 intent/intelligence into task submission.
+
+    This boundary deliberately handles only explicit mission/project prefixes.
+    Ordinary coding/file requests remain on their existing execution path until
+    a later bounded natural-language project-intent slice is admitted.
+    """
+
+    _EXPLICIT_PREFIXES = ("mission:", "project:")
+
+    def __init__(
+        self,
+        *,
+        intake=None,
+        intelligence=None,
+        materialization=None,
+    ) -> None:
+        self._intake = intake or _PassthroughIntentIntake()
+        self._intelligence = intelligence or RuntimeIntelligenceAdapter(
+            DeterministicLocalIntelligenceRuntime()
+        )
+        self._materialization = (
+            materialization or MissionProjectPlanMaterializationBoundary()
+        )
+
+    def evaluate(
+        self,
+        *,
+        request_id: str,
+        task: str,
+    ) -> ApplicationIntentIntegrationResult:
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("request_id must be a non-empty string")
+        if not isinstance(task, str) or not task.strip():
+            raise ValueError("task must be a non-empty string")
+
+        normalized = task.strip()
+        if not normalized.casefold().startswith(self._EXPLICIT_PREFIXES):
+            return ApplicationIntentIntegrationResult(handled=False)
+
+        request = MissionIntakeRequest(
+            request_id=request_id,
+            text=normalized,
+        )
+        admitted = IntentIntakeBoundary.intake(
+            intake=self._intake,
+            request=request,
+        )
+        decision = IntelligenceBoundary.decide(
+            intelligence=self._intelligence,
+            request=IntelligenceRequest(
+                request_id=request_id,
+                intent=admitted,
+            ),
+        )
+
+        plan = None
+        if decision.kind is IntelligenceDecisionKind.PROPOSE:
+            plan = self._materialization.materialize(proposal=decision.proposal)
+
+        return ApplicationIntentIntegrationResult(
+            handled=True,
+            decision=decision,
+            plan=plan,
+        )
+
+    @staticmethod
+    def summarize(
+        result: ApplicationIntentIntegrationResult,
+    ) -> dict[str, object]:
+        if not isinstance(result, ApplicationIntentIntegrationResult):
+            raise ValueError("result must be an ApplicationIntentIntegrationResult")
+        if not result.handled:
+            return {"handled": False}
+
+        decision = result.decision
+        if decision is None:
+            raise ValueError("handled result must contain a decision")
+
+        payload: dict[str, object] = {
+            "handled": True,
+            "decision": decision.kind.value,
+        }
+        if decision.reason:
+            payload["reason"] = decision.reason
+
+        if result.plan is not None:
+            payload["mission"] = {
+                "id": result.plan.mission.id,
+                "title": result.plan.mission.title,
+                "objective": result.plan.mission.objective,
+                "acceptance_criteria": list(
+                    result.plan.mission.acceptance_criteria
+                ),
+            }
+            payload["project"] = {
+                "id": result.plan.project.id,
+                "name": result.plan.project.name,
+                "workspace_id": result.plan.project.workspace_id,
+            }
+            payload["project_plan"] = {
+                "id": result.plan.plan_id,
+                "task_graph_id": result.plan.task_graph.graph_id,
+                "task_ids": list(result.plan.task_graph.task_ids),
+            }
+
+        return payload
