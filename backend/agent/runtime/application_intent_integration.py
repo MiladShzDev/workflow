@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from agent.domain.intake import IntakeKind, MissionIntakeRequest
+from agent.domain.intake import MissionIntakeRequest
 from agent.domain.intelligence import (
     IntelligenceBoundary,
     IntelligenceDecision,
@@ -139,7 +139,7 @@ class ApplicationIntentIntegrationBoundary:
             }
             payload["project_plan"] = {
                 "id": result.plan.plan_id,
-                "task_graph_id": result.plan.task_graph.graph_id,
+                "task_graph_id": result.plan.task_graph.id,
                 "task_ids": list(result.plan.task_graph.task_ids),
             }
 
