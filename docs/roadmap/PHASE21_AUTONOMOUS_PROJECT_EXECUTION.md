@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 through Batch 21.6 completed and merged; Batch 21.7 next**
+**ACTIVE — Batch 21.1 through Batch 21.7 completed and merged; Batch 21.8 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -183,6 +183,12 @@ Validation history: `docs/history/PHASE21_BATCH21_6_TASK_EXECUTABLE_OPERATION_BI
 ### 21.7 Capability-based Task Routing
 
 Routing must occur per Task, using task requirements plus available provider intelligence/capabilities.
+
+Status: **COMPLETED — Batch 21.7 validated locally and squash-merged via PR #215.**
+
+Implemented contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
+
+Validation history: `docs/history/PHASE21_BATCH21_7_CAPABILITY_TASK_ROUTING_2026-09-23.md`.
 
 A project must not be hard-bound to one provider.
 
