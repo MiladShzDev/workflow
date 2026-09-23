@@ -12,6 +12,9 @@ class RequestStateManager:
         "completed",
         "failed",
         "cancelled",
+        "intelligence_proposed",
+        "clarify",
+        "rejected",
     })
 
     RECOVERABLE_INTERRUPTED_STATUSES = frozenset({
@@ -20,7 +23,7 @@ class RequestStateManager:
     })
 
     ALLOWED_TRANSITIONS = {
-        "created": frozenset({"queued", "failed"}),
+        "created": frozenset({"queued", "failed", "intelligence_proposed", "clarify", "rejected"}),
         "queued": frozenset({"running", "failed", "cancelled"}),
         "running": frozenset({"completed", "failed", "cancelled"}),
         "completed": frozenset(),
@@ -120,6 +123,15 @@ class RequestStateManager:
                     target_status = "failed"
                 else:
                     target_status = "failed"
+            elif execution_status in {"intelligence_proposed", "clarify", "rejected"}:
+                if execution_status == "intelligence_proposed" and success is not True:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                elif execution_status in {"clarify", "rejected"} and success is not False:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                else:
+                    target_status = execution_status
             elif execution_status == "no_provider_available":
                 target_status = "failed"
             elif execution_status is None and isinstance(success, bool):
