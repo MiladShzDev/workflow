@@ -202,6 +202,7 @@ class WorkspaceManager:
         project_id, workspace_id = self._validate_project_identity(project_id, workspace_id)
         root = self.project_workspace_path(project_id)
         parent = root.parent
+        self._reject_symlink_components(parent)
         parent.mkdir(parents=True, exist_ok=True)
         self._reject_symlink_components(parent)
 
