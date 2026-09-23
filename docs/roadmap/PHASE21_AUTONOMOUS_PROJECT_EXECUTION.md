@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 through Batch 21.9 completed and merged; Batch 21.10 next**
+**ACTIVE — Batch 21.1 through Batch 21.9 completed and merged; Batch 21.10 locally validated and ready for merge**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -237,7 +237,7 @@ Required semantics:
 - terminal blocked/failed outcomes stop downstream scheduler work;
 - successful recovery remains a verified terminal task result.
 
-Status: **COMPLETED — Batch 21.9 validated locally on implementation head `8c42e4726165bcc55d12ae920c9274164b80b5de`; PR #217 is ready for merge.**
+Status: **COMPLETED — Batch 21.9 validated locally on implementation head `8c42e4726165bcc55d12ae920c9274164b80b5de`; PR #217 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.**
 
 Implemented contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
 
@@ -245,4 +245,22 @@ Validation history: `docs/history/PHASE21_BATCH21_9_VERIFICATION_RECOVERY_REPLAN
 
 ### 21.10 Real Product Construction Acceptance
 
-Next milestone: validate the Phase 21 composition against a real supported project-construction path, with real execution/verification evidence and no new shortcut authority.
+Status: **COMPLETED LOCALLY — validated on implementation head `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`; PR #218 pending.**
+
+Acceptance evidence:
+- real supported project-construction operation executes through canonical `ProjectExecutionLoop`;
+- canonical `WriteFileAction` + `FileSystemManager` mutate a temporary project workspace;
+- verification reads the actual workspace artifact and produces `VerificationEvidence`;
+- persisted `ProjectExecutionState` reaches `COMPLETED + VERIFIED`;
+- task/project/plan/workspace identities remain consistent;
+- provider selection is deterministic/test-controlled and provider text is never executed;
+- no new scheduler, retry, provider router, Workspace mutator, Action authority or planner was introduced.
+
+Validation history: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+
+Local validation:
+- **45/45 tests PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+
+Next milestone: **Phase 22 planning / next bounded architectural gap after Batch 21.10 merge closure.**

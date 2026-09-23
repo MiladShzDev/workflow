@@ -1,6 +1,6 @@
 ## Canonical Current State — 2026-09-23
 
-### Phase 21 — Batch 21.8 Current State
+### Phase 21 — Batch 21.10 Current State
 
 - Batch: **21.6 — Task → Executable Operation Binding — COMPLETED and merged**.
 - Validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`.
@@ -16,12 +16,17 @@
 - Batch 21.8 local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
 - Validation history: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
-- Next milestone: **Batch 21.9 — Verification / Recovery / Replan Integration**.
+- Batch 21.9 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.
+- Batch 21.10 validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Batch 21.10 local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Batch 21.10 acceptance history: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+- Current status: **Batch 21.10 locally validated; PR #218 pending merge closure**.
+- Next milestone after merge closure: **Phase 22 planning / next bounded architectural gap**.
 
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.8 — Project Execution Loop — COMPLETED and squash-merged via PR #216 at `21f535d89f799a88761ec561fe8405509c86bfc1`.**
+Current milestone: **Batch 21.10 — Real Product Construction Acceptance — LOCALLY VALIDATED; PR #218 pending.**
 - PR #209 (Batch 21.1) merged to `main` at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - PR #210 (Batch 21.2) squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - PR #211 (Batch 21.3) squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
