@@ -76,6 +76,7 @@ from agent.runtime.software_factory_application_preparation import SoftwareFacto
 from agent.runtime.software_factory_application_preparation_invocation import SoftwareFactoryApplicationPreparationInvocationBoundary
 from agent.runtime.software_factory_application_submission import SoftwareFactoryApplicationSubmissionBoundary
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
+from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
@@ -291,6 +292,11 @@ class AgentContainer:
         )
         self.project_mission_initialization = ProjectMissionInitializationBoundary(
             self.project_bootstrap_integrator,
+        )
+        self.project_execution_application = ProjectExecutionApplicationBoundary(
+            workspace_manager=self.workspace_manager,
+            action_executor=self.action_executor,
+            provider_registry=self.provider_registry,
         )
 
         self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(
