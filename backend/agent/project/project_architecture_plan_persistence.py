@@ -29,6 +29,8 @@ class ProjectArchitecturePlanPersistence:
             raise ValueError("architecture plan does not match project workspace identity")
 
         path = cls.path_for(workspace)
+        if path.is_symlink():
+            raise ValueError("architecture plan file cannot be a symlink")
         payload = {
             "schema_version": 1,
             "plan": {
@@ -57,6 +59,8 @@ class ProjectArchitecturePlanPersistence:
     def load(cls, workspace: ProjectWorkspace) -> ProjectArchitecturePlan:
         cls._validate_workspace(workspace)
         path = cls.path_for(workspace)
+        if path.is_symlink():
+            raise ValueError("architecture plan file cannot be a symlink")
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
             if payload.get("schema_version") != 1:
