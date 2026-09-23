@@ -1,6 +1,6 @@
 ## Canonical Current State — 2026-09-23
 
-### Phase 21 — Batch 21.7 Current State
+### Phase 21 — Batch 21.8 Current State
 
 - Batch: **21.6 — Task → Executable Operation Binding — COMPLETED and merged**.
 - Validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`.
@@ -12,12 +12,16 @@
 - Batch 21.7 validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
 - Batch 21.7 local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
-- Next milestone: **Batch 21.8 — Project Execution Loop**.
+- PR #216 — Batch 21.8 implementation head: `c290e41fa94d80a2cec612b1a221b5cbfb105c40`.
+- Batch 21.8 local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- Validation history: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
+- Next milestone: **Batch 21.9 — Verification / Recovery / Replan Integration**.
 
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.7 — Capability-based Task Routing — COMPLETED and merged.**
+Current milestone: **Batch 21.8 — Project Execution Loop — COMPLETED and validated locally; PR #216 ready for merge.**
 - PR #209 (Batch 21.1) merged to `main` at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - PR #210 (Batch 21.2) squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - PR #211 (Batch 21.3) squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
@@ -28,7 +32,7 @@ Current milestone: **Batch 21.7 — Capability-based Task Routing — COMPLETED 
 - Batch 21.6 local validation: **21/21 PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
 - Scope: bounded typed Task → Executable Operation binding with exact TaskGraph coverage, deterministic ordering, and project/workspace/plan identity validation; no execution authority or capability routing introduced.
-- Next milestone: **Batch 21.7 — Capability-based Task Routing**.
+- Next milestone: **Batch 21.9 — Verification / Recovery / Replan Integration**.
 - Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 Phase 20 remains a prior validation/gap-discovery phase. Phase 21 addresses the project-construction execution gap through bounded workspace, planning, task execution, state, routing and verification slices.
