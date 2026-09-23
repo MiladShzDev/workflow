@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-from typing import Callable, Mapping
-
-from agent.domain.models import Task
 from agent.runtime.software_factory_project_intent_execution import (
     ProjectIntentExecutionResult,
     SoftwareFactoryProjectIntentExecutionBoundary,
@@ -10,17 +7,16 @@ from agent.runtime.software_factory_project_intent_execution import (
 
 
 class ApplicationProjectIntentExecutionBoundary:
-    """Execute an admitted application ProjectPlan through the canonical factory.
+    """Execute an already-admitted application ProjectPlan through Software Factory.
 
-    The application supplies the already-authorized per-task runtime inputs.
-    This boundary never invents provider, routing, lifecycle, or artifact policy.
+    This boundary owns no planning, routing, provider selection, lifecycle policy,
+    Action execution, Workspace mutation, or TaskGraph mutation.
     """
 
     def __init__(
         self,
         *,
         project_execution: SoftwareFactoryProjectIntentExecutionBoundary,
-        task_input_factory: Callable[[Task], Mapping[str, object]],
     ) -> None:
         if not isinstance(
             project_execution,
@@ -29,10 +25,7 @@ class ApplicationProjectIntentExecutionBoundary:
             raise ValueError(
                 "project_execution must be a SoftwareFactoryProjectIntentExecutionBoundary"
             )
-        if not callable(task_input_factory):
-            raise ValueError("task_input_factory must be callable")
         self._project_execution = project_execution
-        self._task_input_factory = task_input_factory
 
     async def execute(
         self,
