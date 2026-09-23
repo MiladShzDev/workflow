@@ -11,6 +11,7 @@ from agent.runtime.project_execution_application import ProjectExecutionApplicat
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
 from agent.workspace import WorkspaceManager
+from agent.process_manager import ProcessManager
 
 
 class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
@@ -97,7 +98,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
         workspace_manager = WorkspaceManager()
         boundary = ProjectExecutionApplicationBoundary(
             workspace_manager=workspace_manager,
-            action_executor=ActionExecutor(ActionRegistry()),
+            process_manager=ProcessManager(),
             provider_registry=self._registry(
                 ProviderDefinition(
                     id="provider-empty",
