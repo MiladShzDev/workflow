@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 through Batch 21.5 completed; Batch 21.6 next**
+**ACTIVE — Batch 21.1 through Batch 21.5 completed and merged; Batch 21.6 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -134,7 +134,7 @@ Validation history: `docs/history/PHASE21_BATCH21_4_PROJECT_PHASE_BATCH_TASK_MOD
 
 ### 21.5 Persistent Project Execution State
 
-**COMPLETED — locally validated on implementation head `324f0e666d63a5abd62827b6befe9a7eef572ba8`; PR #213 pending merge.**
+**COMPLETED — validated locally on implementation head `324f0e666d63a5abd62827b6befe9a7eef572ba8`; PR #213 squash-merged to `main` at `d1643a4fae80bead26e535dc6df40420993772d6`.**
 
 Implemented a durable, bounded project execution state above lifecycle checkpointing.
 
@@ -198,53 +198,3 @@ Compose Scheduler + Router + executable-operation binding + execution + verifica
 1. select eligible task;
 2. resolve capability/modality;
 3. obtain required intelligence;
-4. bind to executable operation;
-5. execute through canonical authority;
-6. verify;
-7. persist outcome;
-8. release dependent tasks;
-9. recover/replan within bounded policy when required;
-10. terminate only on verified project completion or explicit terminal failure/blocked state.
-
-Cancellation, timeout, duplicate execution and orphan-task behavior must be explicit.
-
-## Non-goals
-
-Phase 21 does not:
-- replace the existing ActionProtocol / Validator / Executor;
-- move Workspace authority to providers;
-- introduce arbitrary shell execution;
-- replace TaskGraph with an unbounded workflow DSL;
-- require a specific external LLM;
-- turn Computer Use into the universal execution primitive;
-- redesign the Flutter UI as part of the runtime implementation.
-
-## Batch plan
-
-1. **Batch 21.1 — Project Mission Initialization — COMPLETED**
-2. **Batch 21.2 — Project Workspace Contract & Lifecycle — COMPLETED**
-3. **Batch 21.3 — Architecture / Technology Plan Contract — COMPLETED**
-4. **Batch 21.4 — Phase / Batch / Task execution model — COMPLETED**
-5. **Batch 21.5 — Persistent Project Execution State — NEXT**
-6. **Batch 21.6 — Task → Executable Operation Binding**
-7. **Batch 21.7 — Capability / Modality Task Routing**
-8. **Batch 21.8 — Project Execution Loop**
-9. **Batch 21.9 — Verification / Recovery / Replan Integration**
-10. **Batch 21.10 — Real Product Construction Acceptance**
-
-## Phase 21 exit criteria
-
-Phase 21 closes only when a supported project-construction request can:
-
-- create and own a dedicated project workspace;
-- materialize validated architecture/technology decisions;
-- create ordered Phase / Batch / Task execution state;
-- route tasks by capability;
-- execute supported tasks through typed executable operations;
-- use Computer Use where the task requires UI interaction;
-- verify each completed unit;
-- persist progress and recover/replan within bounded policy;
-- resume without losing project execution state;
-- reach a verified terminal project result through the real application path.
-
-Phase 22 should then be used for **Full Product Acceptance**, not presentation-only work. Presentation/UI work should follow runtime acceptance rather than precede it.
