@@ -1,3 +1,44 @@
+## 2026-09-23 — Phase 21 Batch 21.6 — Task → Executable Operation Binding — Merge Closure
+
+- Branch: `phase21-batch21-6-task-executable-operation-binding`.
+- Validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`.
+- Local validation: **21/21 tests PASS; compileall PASS; git diff-check PASS**.
+- PR #214 squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Documentation closure synchronized on `main`.
+- Local developer validation remains the acceptance authority.
+
+Status: **PASS — Batch 21.6 validated locally and merged to main.**
+
+## 2026-09-23 — Phase 21 Batch 21.6 — Task → Executable Operation Binding — Final Local Validation
+
+Branch: `phase21-batch21-6-task-executable-operation-binding`
+
+Validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`
+
+Commands:
+
+```bash
+python -m unittest \
+  tests.test_project_executable_operation \
+  tests.test_project_execution_model \
+  tests.test_project_execution_state
+
+python -m compileall -q agent api core main.py
+
+git diff --check
+```
+
+Result:
+
+- **21/21 tests PASS**
+- **compileall PASS**
+- **git diff-check PASS**
+- No test failure or compiler error observed in the final validation run.
+
+PR #214: `Phase 21.6 — Task → Executable Operation Binding`.
+
+Status: **PASS — local validation complete; documentation synchronized; merge completed.**
+
 ## 2026-09-23 — Phase 21 Batch 21.5 — Persistent Project Execution State — Merge Closure
 
 - Branch: `phase21-batch21-5-persistent-project-execution-state`.
