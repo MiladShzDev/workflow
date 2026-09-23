@@ -1,3 +1,18 @@
+## 2026-09-23 — Phase 21 Batch 21.3: Architecture / Technology Plan Contract — Final Local Validation
+
+- Branch: `phase21-batch21-3-architecture-technology-plan-contract`.
+- Validated implementation head: `8298650615279d4be0b7818f80e958ec67354cd6`.
+- Command:
+  `python -m unittest tests.test_project_architecture_plan_contract tests.test_planner_builder tests.test_planner_proposal tests.test_planner_specification tests.test_project_workspace_contract`
+- Result: **36/36 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Evidence covers deterministic architecture-plan materialization, ProjectPlan integration and identity preservation, bounded-field rejection, planning-directory persistence round-trip, persisted identity mismatch rejection, and regression coverage for the first-class project workspace contract.
+- Contract: `docs/backend/PROJECT_ARCHITECTURE_PLAN_CONTRACT.md`.
+- Local developer validation is the acceptance authority.
+
+Status: **PASS — Batch 21.3 implementation validated locally.**
+
 ## 2026-09-23 — Phase 21 Batch 21.2: Project Workspace Contract & Lifecycle — Final Local Validation
 
 - Branch: `phase21-batch21-2-project-workspace-contract-lifecycle`.
