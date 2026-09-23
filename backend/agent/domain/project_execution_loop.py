@@ -436,7 +436,7 @@ class _ProjectTaskDispatcher:
             last_error=None,
             verification_status=ProjectExecutionVerificationStatus.VERIFIED,
             verification_reason=None,
-            status_override=ProjectExecutionStatus.RUNNING,
+            status_override=ProjectExecutionStatus.PAUSED,
             active_task_id=None,
         )
         self.state_store.save(self.state)
