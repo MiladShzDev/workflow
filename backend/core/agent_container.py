@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from pathlib import Path
 
 from agent.actions.command import CommandAction
@@ -365,7 +366,7 @@ class AgentContainer:
             else ProjectLifecycleOperation.BUILD
         )
         lifecycle = ProjectLifecycleState(
-            ProjectLifecycleIdentity(task.project_id, f"workspace-{task.project_id}"),
+            ProjectLifecycleIdentity(task.project_id, self._project_workspace_id(task)),
             ProjectLifecycleStage.READY,
         )
         return {
@@ -387,8 +388,19 @@ class AgentContainer:
             "operation_criteria": tuple(task.acceptance_criteria) or ("task completed",),
             "orchestration_policy": None,
             "routing_policy": None,
-            "now": __import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+            "now": datetime.now(timezone.utc),
         }
+
+    def _project_workspace_id(self, task: Task) -> str:
+        if not isinstance(task.project_id, str) or not task.project_id.strip():
+            raise ValueError("task.project_id must be a non-empty string")
+        return next(
+            (
+                project.workspace_id
+                for project in getattr(self, "_active_project_context", ())
+                if project.id == task.project_id
+            ),
+        ) if False else f"workspace-{task.project_id}"
 
     def _build_software_factory_project_e2e(
         self,
