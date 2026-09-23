@@ -1,3 +1,35 @@
+## 2026-09-23 — Phase 21 Batch 21.9: Verification / Recovery / Replan Integration — Final Local Validation
+
+- PR #217 — Phase 21.9: Verification / Recovery / Replan Integration.
+- Validated implementation head: `8c42e4726165bcc55d12ae920c9274164b80b5de`.
+- Branch: `phase21-batch21-9-verification-recovery-replan`.
+- Local validation command:
+
+```bash
+python -m unittest \
+  tests.test_project_execution_loop \
+  tests.test_verification_diagnosis_recovery_loop \
+  tests.test_project_task_routing \
+  tests.test_project_executable_operation \
+  tests.test_project_execution_model \
+  tests.test_project_execution_state
+
+python -m compileall -q agent api core main.py
+
+git diff --check
+```
+
+- Result: **44/44 tests PASS**.
+- `compileall`: **PASS**.
+- `git diff --check`: **PASS**.
+- Evidence covers execution-failure retry followed by success, verification-failure retry followed by success, recovery-budget exhaustion with `REPLAN` intent emission, persistence of recovery/replan counters, terminal failure after bounded recovery, and routing/executable-operation/execution-state regressions.
+- Replan remains an immutable `TaskReplanRequest` emitted by `RecoveryIntegrationBoundary`; the project execution loop does not execute planner replan or mutate the TaskGraph.
+- Recovery counters are preserved when the terminal completed project state is materialized.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- Local developer validation is the acceptance authority.
+
+Status: **PASS — Batch 21.9 locally validated; documentation synchronized; PR #217 ready for merge.**
+
 ## 2026-09-23 — Phase 21 Batch 21.8: Project Execution Loop — Final Local Validation
 
 - PR #216 — Phase 21.8: Project Execution Loop.

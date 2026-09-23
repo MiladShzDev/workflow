@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 through Batch 21.8 completed and merged; Batch 21.9 next**
+**ACTIVE — Batch 21.1 through Batch 21.9 completed and merged; Batch 21.10 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -216,10 +216,33 @@ Compose Scheduler + Router + executable-operation binding + execution + verifica
 7. continue only while the deterministic scheduler has eligible work;
 8. fail closed on routing, execution or verification failure/blocking.
 
-The loop is orchestration-only: provider execution, Action execution, Workspace mutation and verification implementations remain injected behind explicit contracts. Until ProjectExecutionState supports multiple active tasks, the loop requires canonical TaskGraph `max_parallelism=1`; retry, recovery and replan remain Batch 21.9 scope.
+The loop is orchestration-only: provider execution, Action execution, Workspace mutation and verification implementations remain injected behind explicit contracts. Until ProjectExecutionState supports multiple active tasks, the loop requires canonical TaskGraph `max_parallelism=1`.
 
 Status: **COMPLETED — Batch 21.8 validated locally and squash-merged via PR #216 at `21f535d89f799a88761ec561fe8405509c86bfc1`.**
 
 Implemented contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
 
 Validation history: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
+
+### 21.9 Verification / Recovery / Replan Integration
+
+Integrate the existing Verification → Diagnosis → bounded Recovery/Replan contracts into the project execution loop.
+
+Required semantics:
+- execution failures and verification failures enter the existing recovery decision boundary;
+- retry re-enters the same Task execution boundary only while the existing RecoveryPolicy budget allows;
+- recovery/retry and replan counters persist in ProjectExecutionState;
+- recovery-budget exhaustion may emit the existing immutable `TaskReplanRequest` through `RecoveryIntegrationBoundary`;
+- this batch does not execute planner replan or mutate the TaskGraph locally;
+- terminal blocked/failed outcomes stop downstream scheduler work;
+- successful recovery remains a verified terminal task result.
+
+Status: **COMPLETED — Batch 21.9 validated locally on implementation head `8c42e4726165bcc55d12ae920c9274164b80b5de`; PR #217 is ready for merge.**
+
+Implemented contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+
+Validation history: `docs/history/PHASE21_BATCH21_9_VERIFICATION_RECOVERY_REPLAN_2026-09-23.md`.
+
+### 21.10 Real Product Construction Acceptance
+
+Next milestone: validate the Phase 21 composition against a real supported project-construction path, with real execution/verification evidence and no new shortcut authority.

@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from agent.domain.diagnosis import DiagnosisEngine, DiagnosisExecutionStatus
 from agent.domain.models import Task, TaskStatus
 from agent.domain.project_executable_operation import (
     ProjectExecutableOperation,
@@ -14,6 +15,14 @@ from agent.domain.project_execution_state import (
     ProjectExecutionStatus,
     ProjectExecutionVerificationStatus,
     ProjectTaskExecutionState,
+)
+from agent.domain.recovery import RecoveryBudgetConsumption, RecoveryManager, RecoveryPolicy
+from agent.domain.recovery_integration import RecoveryIntegrationBoundary
+from agent.domain.verification import VerificationEngine, VerificationResult, VerificationStatus
+from agent.domain.verification_diagnosis_recovery_loop import (
+    VerificationDiagnosisRecoveryLoop,
+    VerificationRecoveryLoopResult,
+    VerificationRecoveryLoopStatus,
 )
 from agent.domain.project_task_routing import (
     ProjectTaskCapabilityRoutingBoundary,
@@ -68,6 +77,7 @@ class ProjectTaskVerificationResult:
 
     status: ProjectExecutionVerificationStatus
     reason: str = ""
+    verification: VerificationResult | None = None
 
     def __post_init__(self) -> None:
         if self.status not in {
@@ -82,6 +92,16 @@ class ProjectTaskVerificationResult:
             raise ValueError("verification result reason exceeds maximum length")
         if self.status is ProjectExecutionVerificationStatus.VERIFIED and self.reason:
             raise ValueError("verified result must not carry a reason")
+        if self.verification is not None:
+            if not isinstance(self.verification, VerificationResult):
+                raise ValueError("verification must be a VerificationResult")
+            expected = {
+                ProjectExecutionVerificationStatus.VERIFIED: VerificationStatus.VERIFIED,
+                ProjectExecutionVerificationStatus.FAILED: VerificationStatus.FAILED,
+                ProjectExecutionVerificationStatus.BLOCKED: VerificationStatus.BLOCKED,
+            }[self.status]
+            if self.verification.status is not expected:
+                raise ValueError("verification status does not match task verification status")
 
 
 @runtime_checkable
@@ -112,6 +132,7 @@ class ProjectTaskVerifier(Protocol):
 class ProjectExecutionLoopResult:
     scheduling: TaskSchedulingResult
     state: ProjectExecutionState
+    recovery_events: tuple[VerificationRecoveryLoopResult, ...] = ()
 
 
 class ProjectExecutionLoop:
@@ -122,9 +143,18 @@ class ProjectExecutionLoop:
         *,
         scheduler: DeterministicTaskScheduler | None = None,
         router: ProjectTaskCapabilityRoutingBoundary | None = None,
+        recovery_loop: VerificationDiagnosisRecoveryLoop | None = None,
+        recovery_policy: RecoveryPolicy | None = None,
     ) -> None:
         self._scheduler = scheduler or DeterministicTaskScheduler()
         self._router = router or ProjectTaskCapabilityRoutingBoundary()
+        self._recovery_loop = recovery_loop or VerificationDiagnosisRecoveryLoop(
+            verification_engine=VerificationEngine(),
+            diagnosis_engine=DiagnosisEngine(),
+            recovery_manager=RecoveryManager(),
+            recovery_integration=RecoveryIntegrationBoundary(),
+        )
+        self._recovery_policy = recovery_policy or RecoveryPolicy()
 
     async def run(
         self,
@@ -143,6 +173,7 @@ class ProjectExecutionLoop:
         request_id_prefix: str,
         orchestration_policy: ProviderOrchestrationPolicy | None = None,
         routing_policy: RoutingPolicy | None = None,
+        recovery_policy: RecoveryPolicy | None = None,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -192,6 +223,8 @@ class ProjectExecutionLoop:
             request_id_prefix=request_id_prefix,
             orchestration_policy=orchestration_policy,
             routing_policy=routing_policy,
+            recovery_loop=self._recovery_loop,
+            recovery_policy=recovery_policy or self._recovery_policy,
         )
         scheduling = await self._scheduler.run(
             graph=model.task_graph,
@@ -201,7 +234,7 @@ class ProjectExecutionLoop:
         if scheduling.status is TaskScheduleStatus.COMPLETED:
             state = self._completed_state(state)
         state_store.save(state)
-        return ProjectExecutionLoopResult(scheduling=scheduling, state=state)
+        return ProjectExecutionLoopResult(scheduling=scheduling, state=state, recovery_events=dispatcher.recovery_events)
 
     @staticmethod
     def _validate_inputs(
@@ -255,6 +288,8 @@ class ProjectExecutionLoop:
             active_task_id=None,
             tasks=tasks,
             verification_status=ProjectExecutionVerificationStatus.VERIFIED,
+            recovery_attempts=state.recovery_attempts,
+            replan_attempts=state.replan_attempts,
         )
 
 
@@ -278,6 +313,8 @@ class _ProjectTaskDispatcher:
         request_id_prefix: str,
         orchestration_policy: ProviderOrchestrationPolicy | None,
         routing_policy: RoutingPolicy | None,
+        recovery_loop: VerificationDiagnosisRecoveryLoop,
+        recovery_policy: RecoveryPolicy,
     ) -> None:
         self.model = model
         self.workspace_id = workspace_id
@@ -295,169 +332,188 @@ class _ProjectTaskDispatcher:
         self.request_id_prefix = request_id_prefix.strip()
         self.orchestration_policy = orchestration_policy
         self.routing_policy = routing_policy
+        self.recovery_loop = recovery_loop
+        self.recovery_policy = recovery_policy
+        self.recovery_events: list[VerificationRecoveryLoopResult] = []
 
     async def dispatch(self, task: Task) -> TaskExecutionOutcome:
-        current = self.state.task_state(task.id)
-        attempt_count = current.attempt_count + 1
-        self.state = self._replace_task(
-            task.id,
-            status=TaskStatus.RUNNING,
-            attempt_count=attempt_count,
-            last_error=None,
-            verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
-            verification_reason=None,
-            status_override=ProjectExecutionStatus.RUNNING,
-        )
-        self.state_store.save(self.state)
+        while True:
+            current = self.state.task_state(task.id)
+            attempt_count = current.attempt_count + 1
+            consumption = RecoveryBudgetConsumption(
+                recovery_attempts=self.state.recovery_attempts,
+                retry_attempts=min(current.attempt_count, self.state.recovery_attempts),
+                replan_attempts=self.state.replan_attempts,
+            )
+            self.state = self._replace_task(
+                task.id, status=TaskStatus.RUNNING, attempt_count=attempt_count,
+                last_error=None, verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                verification_reason=None, status_override=ProjectExecutionStatus.RUNNING,
+                active_task_id=task.id, recovery_attempts=consumption.recovery_attempts,
+                replan_attempts=consumption.replan_attempts,
+            )
+            self.state_store.save(self.state)
 
-        try:
-            operation = self.operation_binding.resolve(task)
-            routing = self.router.route_task(
-                model=self.model,
-                operation_binding=self.operation_binding,
-                routing_requirements=self.routing_requirements,
-                task=task,
-                registry=self.registry,
-                profiles=self.profiles,
-                health=self.health,
-                quota=self.quota,
+            try:
+                operation = self.operation_binding.resolve(task)
+                routing = self.router.route_task(
+                    model=self.model, operation_binding=self.operation_binding,
+                    routing_requirements=self.routing_requirements, task=task,
+                    registry=self.registry, profiles=self.profiles, health=self.health,
+                    quota=self.quota, request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
+                    orchestration_policy=self.orchestration_policy, routing_policy=self.routing_policy,
+                )
+            except Exception as exc:
+                reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_routing_failed"
+                recovered = await self._recover_or_stop(
+                    task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
+                    execution_reason=reason, verification=None, consumption=consumption,
+                )
+                if recovered is not None:
+                    return recovered
+                continue
+
+            if not routing.routable:
+                reason = routing.outcome.routing_decision.blocked_reason or "task_not_routable"
+                recovered = await self._recover_or_stop(
+                    task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.BLOCKED,
+                    execution_reason=reason, verification=None, consumption=consumption,
+                )
+                if recovered is not None:
+                    return recovered
+                continue
+
+            try:
+                execution = await self.executor.execute(task=task, operation=operation, routing=routing)
+            except Exception as exc:
+                reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
+                recovered = await self._recover_or_stop(
+                    task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
+                    execution_reason=reason, verification=None, consumption=consumption,
+                )
+                if recovered is not None:
+                    return recovered
+                continue
+
+            if execution.status is not TaskStatus.COMPLETED:
+                reason = execution.reason or f"task_{execution.status.value}"
+                status = (
+                    DiagnosisExecutionStatus.BLOCKED if execution.status is TaskStatus.BLOCKED
+                    else DiagnosisExecutionStatus.CANCELLED if execution.status is TaskStatus.CANCELLED
+                    else DiagnosisExecutionStatus.FAILED
+                )
+                recovered = await self._recover_or_stop(
+                    task=task, attempt_count=attempt_count, execution_status=status,
+                    execution_reason=reason, verification=None, consumption=consumption,
+                )
+                if recovered is not None:
+                    return recovered
+                continue
+
+            try:
+                verification = await self.verifier.verify(task=task, operation=operation, execution=execution)
+            except Exception as exc:
+                reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_verification_failed"
+                verification = ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.FAILED, reason)
+
+            if verification.status is not ProjectExecutionVerificationStatus.VERIFIED:
+                reason = verification.reason or f"verification_{verification.status.value}"
+                verification_result = verification.verification or self._synthetic_verification(task, verification.status, reason)
+                recovered = await self._recover_or_stop(
+                    task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.COMPLETED,
+                    execution_reason="task_execution_completed", verification=verification_result,
+                    consumption=consumption,
+                )
+                if recovered is not None:
+                    return recovered
+                continue
+
+            success_verification = verification.verification or self._synthetic_verification(
+                task, ProjectExecutionVerificationStatus.VERIFIED, "all_acceptance_criteria_satisfied"
+            )
+            success = self.recovery_loop.evaluate(
                 request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
-                orchestration_policy=self.orchestration_policy,
-                routing_policy=self.routing_policy,
+                task=task, execution_status=DiagnosisExecutionStatus.COMPLETED,
+                execution_reason="task_execution_completed", verification_result=success_verification,
+                budget_consumption=consumption, policy=self.recovery_policy,
             )
-        except Exception as exc:
-            reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_routing_failed"
+            self.recovery_events.append(success)
             self.state = self._replace_task(
-                task.id,
-                status=TaskStatus.FAILED,
-                attempt_count=attempt_count,
-                last_error=reason,
-                verification_status=ProjectExecutionVerificationStatus.FAILED,
-                verification_reason=reason,
-                status_override=ProjectExecutionStatus.FAILED,
-                active_task_id=None,
+                task.id, status=TaskStatus.COMPLETED, attempt_count=attempt_count,
+                last_error=None, verification_status=ProjectExecutionVerificationStatus.VERIFIED,
+                verification_reason=None, status_override=ProjectExecutionStatus.PAUSED,
+                active_task_id=None, recovery_attempts=consumption.recovery_attempts,
+                replan_attempts=consumption.replan_attempts,
             )
             self.state_store.save(self.state)
-            return TaskExecutionOutcome(task.id, TaskStatus.FAILED, reason)
+            return TaskExecutionOutcome(task.id, TaskStatus.COMPLETED)
 
-        if not routing.routable:
-            reason = routing.outcome.routing_decision.blocked_reason or "task_not_routable"
+    async def _recover_or_stop(
+        self, *, task: Task, attempt_count: int, execution_status: DiagnosisExecutionStatus,
+        execution_reason: str, verification: VerificationResult | None,
+        consumption: RecoveryBudgetConsumption,
+    ) -> TaskExecutionOutcome | None:
+        decision = self.recovery_loop.evaluate(
+            request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
+            task=task, execution_status=execution_status, execution_reason=execution_reason,
+            verification_result=verification, budget_consumption=consumption, policy=self.recovery_policy,
+        )
+        self.recovery_events.append(decision)
+
+        if decision.status is VerificationRecoveryLoopStatus.RETRY:
+            next_consumption = decision.recovery.budget_consumption
+            # Preserve the recovery budget across a successful retry so the
+            # persisted project state records that recovery was consumed.
             self.state = self._replace_task(
-                task.id,
-                status=TaskStatus.BLOCKED,
-                attempt_count=attempt_count,
-                last_error=reason,
-                verification_status=ProjectExecutionVerificationStatus.BLOCKED,
-                verification_reason=reason,
-                status_override=ProjectExecutionStatus.BLOCKED,
-                active_task_id=None,
+                task.id, status=TaskStatus.PENDING, attempt_count=attempt_count,
+                last_error=execution_reason, verification_status=(
+                    ProjectExecutionVerificationStatus.FAILED
+                    if verification is None else {
+                        VerificationStatus.VERIFIED: ProjectExecutionVerificationStatus.VERIFIED,
+                        VerificationStatus.FAILED: ProjectExecutionVerificationStatus.FAILED,
+                        VerificationStatus.BLOCKED: ProjectExecutionVerificationStatus.BLOCKED,
+                    }[verification.status]
+                ), verification_reason=execution_reason, status_override=ProjectExecutionStatus.PAUSED,
+                active_task_id=None, recovery_attempts=next_consumption.recovery_attempts,
+                replan_attempts=next_consumption.replan_attempts,
             )
             self.state_store.save(self.state)
-            return TaskExecutionOutcome(task.id, TaskStatus.BLOCKED, reason)
+            return None
 
-        try:
-            execution = await self.executor.execute(
-                task=task,
-                operation=operation,
-                routing=routing,
-            )
-        except Exception as exc:
-            reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
-            self.state = self._replace_task(
-                task.id,
-                status=TaskStatus.FAILED,
-                attempt_count=attempt_count,
-                last_error=reason,
-                verification_status=ProjectExecutionVerificationStatus.FAILED,
-                verification_reason=reason,
-                status_override=ProjectExecutionStatus.FAILED,
-                active_task_id=None,
-            )
-            self.state_store.save(self.state)
-            return TaskExecutionOutcome(task.id, TaskStatus.FAILED, reason)
-
-        if execution.status is not TaskStatus.COMPLETED:
-            reason = execution.reason or f"task_{execution.status.value}"
-            verification_status = (
-                ProjectExecutionVerificationStatus.BLOCKED
-                if execution.status is TaskStatus.BLOCKED
-                else ProjectExecutionVerificationStatus.FAILED
-            )
-            project_status = (
-                ProjectExecutionStatus.BLOCKED
-                if execution.status is TaskStatus.BLOCKED
-                else ProjectExecutionStatus.FAILED
-            )
-            self.state = self._replace_task(
-                task.id,
-                status=execution.status,
-                attempt_count=attempt_count,
-                last_error=reason,
-                verification_status=verification_status,
-                verification_reason=reason,
-                status_override=project_status,
-                active_task_id=None,
-            )
-            self.state_store.save(self.state)
-            return TaskExecutionOutcome(task.id, execution.status, reason)
-
-        try:
-            verification = await self.verifier.verify(
-                task=task,
-                operation=operation,
-                execution=execution,
-            )
-        except Exception as exc:
-            reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_verification_failed"
-            self.state = self._replace_task(
-                task.id,
-                status=TaskStatus.FAILED,
-                attempt_count=attempt_count,
-                last_error=reason,
-                verification_status=ProjectExecutionVerificationStatus.FAILED,
-                verification_reason=reason,
-                status_override=ProjectExecutionStatus.FAILED,
-                active_task_id=None,
-            )
-            self.state_store.save(self.state)
-            return TaskExecutionOutcome(task.id, TaskStatus.FAILED, reason)
-
-        if verification.status is not ProjectExecutionVerificationStatus.VERIFIED:
-            reason = verification.reason or f"verification_{verification.status.value}"
-            project_status = (
-                ProjectExecutionStatus.BLOCKED
-                if verification.status is ProjectExecutionVerificationStatus.BLOCKED
-                else ProjectExecutionStatus.FAILED
-            )
-            self.state = self._replace_task(
-                task.id,
-                status=TaskStatus.BLOCKED if project_status is ProjectExecutionStatus.BLOCKED else TaskStatus.FAILED,
-                attempt_count=attempt_count,
-                last_error=reason,
-                verification_status=verification.status,
-                verification_reason=reason,
-                status_override=project_status,
-                active_task_id=None,
-            )
-            self.state_store.save(self.state)
-            return TaskExecutionOutcome(
-                task.id,
-                TaskStatus.BLOCKED if project_status is ProjectExecutionStatus.BLOCKED else TaskStatus.FAILED,
-                reason,
-            )
-
+        project_status = (
+            ProjectExecutionStatus.BLOCKED
+            if decision.status is VerificationRecoveryLoopStatus.BLOCKED
+            else ProjectExecutionStatus.FAILED
+        )
+        task_status = TaskStatus.BLOCKED if project_status is ProjectExecutionStatus.BLOCKED else TaskStatus.FAILED
+        verification_status = (
+            ProjectExecutionVerificationStatus.BLOCKED
+            if verification is not None and verification.status is VerificationStatus.BLOCKED
+            else ProjectExecutionVerificationStatus.FAILED
+        )
         self.state = self._replace_task(
-            task.id,
-            status=TaskStatus.COMPLETED,
-            attempt_count=attempt_count,
-            last_error=None,
-            verification_status=ProjectExecutionVerificationStatus.VERIFIED,
-            verification_reason=None,
-            status_override=ProjectExecutionStatus.PAUSED,
-            active_task_id=None,
+            task.id, status=task_status, attempt_count=attempt_count,
+            last_error=decision.diagnosis.reason, verification_status=verification_status,
+            verification_reason=decision.diagnosis.reason, status_override=project_status,
+            active_task_id=None, recovery_attempts=decision.recovery.budget_consumption.recovery_attempts,
+            replan_attempts=decision.recovery.budget_consumption.replan_attempts,
         )
         self.state_store.save(self.state)
-        return TaskExecutionOutcome(task.id, TaskStatus.COMPLETED)
+        return TaskExecutionOutcome(task.id, task_status, decision.diagnosis.reason)
+
+    @staticmethod
+    def _synthetic_verification(
+        task: Task, status: ProjectExecutionVerificationStatus, reason: str
+    ) -> VerificationResult:
+        return VerificationResult(
+            status={
+                ProjectExecutionVerificationStatus.VERIFIED: VerificationStatus.VERIFIED,
+                ProjectExecutionVerificationStatus.FAILED: VerificationStatus.FAILED,
+                ProjectExecutionVerificationStatus.BLOCKED: VerificationStatus.BLOCKED,
+            }[status],
+            mission_id=task.mission_id, project_id=task.project_id, task_id=task.id,
+            acceptance_criteria=task.acceptance_criteria, evidence=(), terminal_reason=reason,
+        )
 
     def _replace_task(
         self,
@@ -470,6 +526,8 @@ class _ProjectTaskDispatcher:
         verification_reason: str | None,
         status_override: ProjectExecutionStatus,
         active_task_id: str | None = None,
+        recovery_attempts: int | None = None,
+        replan_attempts: int | None = None,
     ) -> ProjectExecutionState:
         tasks = tuple(
             ProjectTaskExecutionState(
@@ -518,8 +576,8 @@ class _ProjectTaskDispatcher:
                 }
                 else None
             ),
-            recovery_attempts=self.state.recovery_attempts,
-            replan_attempts=self.state.replan_attempts,
+            recovery_attempts=self.state.recovery_attempts if recovery_attempts is None else recovery_attempts,
+            replan_attempts=self.state.replan_attempts if replan_attempts is None else replan_attempts,
         )
 
     def _task_location(self, task_id: str) -> tuple[str, str]:

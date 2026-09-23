@@ -11,6 +11,8 @@ from agent.domain.project_executable_operation import (
     ProjectExecutableOperationBinding,
     ProjectExecutableOperationKind,
 )
+from agent.domain.recovery import RecoveryPolicy
+from agent.domain.verification_diagnosis_recovery_loop import VerificationRecoveryLoopStatus
 from agent.domain.project_execution_loop import (
     ProjectExecutionLoop,
     ProjectTaskExecutionResult,
@@ -60,6 +62,28 @@ class RecordingVerifier:
             task.id,
             ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.VERIFIED),
         )
+
+
+
+
+class SequencedExecutor(RecordingExecutor):
+    def __init__(self, outcomes):
+        super().__init__()
+        self.sequence = list(outcomes)
+
+    async def execute(self, *, task, operation, routing):
+        self.calls.append((task.id, operation.kind, routing.selected_provider_id))
+        return self.sequence.pop(0)
+
+
+class SequencedVerifier(RecordingVerifier):
+    def __init__(self, outcomes):
+        super().__init__()
+        self.sequence = list(outcomes)
+
+    async def verify(self, *, task, operation, execution):
+        self.calls.append(task.id)
+        return self.sequence.pop(0)
 
 
 class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
@@ -154,7 +178,7 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
         }
         return registry, profiles, ProviderHealthTracker(), ProviderQuotaTracker()
 
-    async def _run(self, *, model, executor=None, verifier=None):
+    async def _run(self, *, model, executor=None, verifier=None, recovery_policy=None):
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(
                 project_workspaces_root=Path(directory)
@@ -178,6 +202,7 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
                 executor=executor,
                 verifier=verifier,
                 request_id_prefix="request-21-8",
+                recovery_policy=recovery_policy,
             )
             return result, executor, verifier
 
@@ -208,7 +233,57 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
-    async def test_execution_failure_stops_downstream_and_persists_failure(self):
+    async def test_execution_failure_retries_and_then_completes(self):
+        executor = SequencedExecutor([
+            ProjectTaskExecutionResult(TaskStatus.FAILED, "transient execution failure"),
+            ProjectTaskExecutionResult(TaskStatus.COMPLETED),
+            ProjectTaskExecutionResult(TaskStatus.COMPLETED),
+        ])
+        result, executor, verifier = await self._run(model=self._model(), executor=executor)
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
+        self.assertEqual(executor.calls[0][0], "task-a")
+        self.assertEqual(executor.calls[1][0], "task-a")
+        self.assertEqual(executor.calls[2][0], "task-b")
+        self.assertEqual(result.state.recovery_attempts, 1)
+        self.assertEqual(result.state.task_state("task-a").attempt_count, 2)
+        self.assertEqual(
+            [event.status for event in result.recovery_events],
+            [VerificationRecoveryLoopStatus.RETRY, VerificationRecoveryLoopStatus.COMPLETED, VerificationRecoveryLoopStatus.COMPLETED],
+        )
+
+    async def test_verification_failure_retries_and_then_completes(self):
+        verifier = SequencedVerifier([
+            ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.FAILED, "transient verification failure"),
+            ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.VERIFIED),
+            ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.VERIFIED),
+        ])
+        result, executor, verifier = await self._run(model=self._model(), verifier=verifier)
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
+        self.assertEqual(verifier.calls, ["task-a", "task-a", "task-b"])
+        self.assertEqual(result.state.recovery_attempts, 1)
+        self.assertEqual(result.state.task_state("task-a").attempt_count, 2)
+
+    async def test_recovery_budget_exhaustion_emits_replan_and_stops(self):
+        executor = SequencedExecutor([
+            ProjectTaskExecutionResult(TaskStatus.FAILED, "failure-1"),
+            ProjectTaskExecutionResult(TaskStatus.FAILED, "failure-2"),
+            ProjectTaskExecutionResult(TaskStatus.FAILED, "failure-3"),
+        ])
+        result, executor, verifier = await self._run(model=self._model(), executor=executor)
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.FAILED)
+        self.assertEqual(result.state.status, ProjectExecutionStatus.FAILED)
+        self.assertEqual(result.state.recovery_attempts, 3)
+        self.assertEqual(result.state.replan_attempts, 1)
+        self.assertEqual(result.state.task_state("task-a").attempt_count, 3)
+        self.assertEqual(result.recovery_events[-1].status, VerificationRecoveryLoopStatus.REPLAN)
+        self.assertIsNotNone(result.recovery_events[-1].integration.replan)
+        self.assertEqual(result.recovery_events[-1].integration.replan.replan_attempt, 1)
+        self.assertEqual(result.state.task_state("task-b").status, TaskStatus.PENDING)
+
+    async def test_execution_failure_exhausts_recovery_and_stops_downstream(self):
         executor = RecordingExecutor(
             {
                 "task-a": ProjectTaskExecutionResult(
@@ -226,10 +301,13 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.state.status, ProjectExecutionStatus.FAILED)
         self.assertEqual(result.state.task_state("task-a").status, TaskStatus.FAILED)
         self.assertEqual(result.state.task_state("task-b").status, TaskStatus.PENDING)
+        self.assertEqual(result.state.recovery_attempts, 3)
+        self.assertEqual(result.state.replan_attempts, 1)
         self.assertEqual(verifier.calls, [])
-        self.assertEqual(executor.calls[0][0], "task-a")
+        self.assertEqual(len(executor.calls), 3)
+        self.assertEqual(result.recovery_events[-1].status, VerificationRecoveryLoopStatus.REPLAN)
 
-    async def test_verification_failure_stops_project(self):
+    async def test_verification_failure_exhausts_recovery_and_stops_project(self):
         verifier = RecordingVerifier(
             {
                 "task-a": ProjectTaskVerificationResult(
@@ -250,6 +328,10 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             ProjectExecutionVerificationStatus.FAILED,
         )
         self.assertEqual(result.state.task_state("task-b").status, TaskStatus.PENDING)
+        self.assertEqual(result.state.recovery_attempts, 3)
+        self.assertEqual(result.state.replan_attempts, 1)
+        self.assertEqual(len(verifier.calls), 3)
+        self.assertEqual(result.recovery_events[-1].status, VerificationRecoveryLoopStatus.REPLAN)
 
     async def test_routing_block_is_fail_closed_before_execution(self):
         model = self._model()

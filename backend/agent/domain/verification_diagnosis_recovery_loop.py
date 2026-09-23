@@ -114,6 +114,7 @@ class VerificationDiagnosisRecoveryLoop:
         execution_status: DiagnosisExecutionStatus,
         execution_reason: str,
         evidence: tuple[VerificationEvidence, ...] = (),
+        verification_result: VerificationResult | None = None,
         budget_consumption: RecoveryBudgetConsumption | None = None,
         policy: RecoveryPolicy | None = None,
     ) -> VerificationRecoveryLoopResult:
@@ -125,7 +126,17 @@ class VerificationDiagnosisRecoveryLoop:
             evidence = tuple(evidence)
 
         verification: VerificationResult | None = None
-        if execution_status is DiagnosisExecutionStatus.COMPLETED:
+        if verification_result is not None:
+            if not isinstance(verification_result, VerificationResult):
+                raise ValueError("verification_result must be a VerificationResult")
+            if (
+                verification_result.mission_id != task.mission_id
+                or verification_result.project_id != task.project_id
+                or verification_result.task_id != task.id
+            ):
+                raise ValueError("verification_result identity does not match task")
+            verification = verification_result
+        elif execution_status is DiagnosisExecutionStatus.COMPLETED:
             verification = self._verification.verify(
                 task,
                 VerificationInput.from_task(task, evidence),
