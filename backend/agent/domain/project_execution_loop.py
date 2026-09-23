@@ -361,26 +361,35 @@ class _ProjectTaskDispatcher:
                 )
             except Exception as exc:
                 reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_routing_failed"
-                return await self._recover_or_stop(
+                recovered = await self._recover_or_stop(
                     task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
                     execution_reason=reason, verification=None, consumption=consumption,
                 )
+                if recovered is not None:
+                    return recovered
+                continue
 
             if not routing.routable:
                 reason = routing.outcome.routing_decision.blocked_reason or "task_not_routable"
-                return await self._recover_or_stop(
+                recovered = await self._recover_or_stop(
                     task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.BLOCKED,
                     execution_reason=reason, verification=None, consumption=consumption,
                 )
+                if recovered is not None:
+                    return recovered
+                continue
 
             try:
                 execution = await self.executor.execute(task=task, operation=operation, routing=routing)
             except Exception as exc:
                 reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
-                return await self._recover_or_stop(
+                recovered = await self._recover_or_stop(
                     task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
                     execution_reason=reason, verification=None, consumption=consumption,
                 )
+                if recovered is not None:
+                    return recovered
+                continue
 
             if execution.status is not TaskStatus.COMPLETED:
                 reason = execution.reason or f"task_{execution.status.value}"
@@ -389,10 +398,13 @@ class _ProjectTaskDispatcher:
                     else DiagnosisExecutionStatus.CANCELLED if execution.status is TaskStatus.CANCELLED
                     else DiagnosisExecutionStatus.FAILED
                 )
-                return await self._recover_or_stop(
+                recovered = await self._recover_or_stop(
                     task=task, attempt_count=attempt_count, execution_status=status,
                     execution_reason=reason, verification=None, consumption=consumption,
                 )
+                if recovered is not None:
+                    return recovered
+                continue
 
             try:
                 verification = await self.verifier.verify(task=task, operation=operation, execution=execution)
@@ -403,11 +415,14 @@ class _ProjectTaskDispatcher:
             if verification.status is not ProjectExecutionVerificationStatus.VERIFIED:
                 reason = verification.reason or f"verification_{verification.status.value}"
                 verification_result = verification.verification or self._synthetic_verification(task, verification.status, reason)
-                return await self._recover_or_stop(
+                recovered = await self._recover_or_stop(
                     task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.COMPLETED,
                     execution_reason="task_execution_completed", verification=verification_result,
                     consumption=consumption,
                 )
+                if recovered is not None:
+                    return recovered
+                continue
 
             success_verification = verification.verification or self._synthetic_verification(
                 task, ProjectExecutionVerificationStatus.VERIFIED, "all_acceptance_criteria_satisfied"
@@ -433,7 +448,7 @@ class _ProjectTaskDispatcher:
         self, *, task: Task, attempt_count: int, execution_status: DiagnosisExecutionStatus,
         execution_reason: str, verification: VerificationResult | None,
         consumption: RecoveryBudgetConsumption,
-    ) -> TaskExecutionOutcome:
+    ) -> TaskExecutionOutcome | None:
         decision = self.recovery_loop.evaluate(
             request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
             task=task, execution_status=execution_status, execution_reason=execution_reason,
@@ -457,7 +472,7 @@ class _ProjectTaskDispatcher:
                 replan_attempts=next_consumption.replan_attempts,
             )
             self.state_store.save(self.state)
-            continue
+            return None
 
         project_status = (
             ProjectExecutionStatus.BLOCKED
