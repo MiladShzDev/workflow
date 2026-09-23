@@ -11,7 +11,7 @@
 - Contract: `docs/backend/PROJECT_ARCHITECTURE_PLAN_CONTRACT.md`.
 - Local developer validation is the acceptance authority.
 
-Status: **PASS — Batch 21.3 implementation validated locally.**
+Status: **PASS — Batch 21.3 implementation validated locally and squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.**
 
 ## 2026-09-23 — Phase 21 Batch 21.2: Project Workspace Contract & Lifecycle — Final Local Validation
 
