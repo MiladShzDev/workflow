@@ -26,7 +26,6 @@ from agent.domain.project_execution_state import (
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.task_graph import TaskGraph
 from agent.domain.task_scheduler import TaskScheduleStatus
-from agent.agent import AgentContainer
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition, ProviderType
