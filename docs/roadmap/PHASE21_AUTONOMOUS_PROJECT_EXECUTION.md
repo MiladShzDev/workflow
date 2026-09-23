@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 through Batch 21.7 completed and merged; Batch 21.8 next**
+**ACTIVE — Batch 21.1 through Batch 21.8 completed and merged; Batch 21.9 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -210,3 +210,16 @@ Compose Scheduler + Router + executable-operation binding + execution + verifica
 1. select eligible task;
 2. resolve capability/modality;
 3. obtain required intelligence;
+4. execute the task through an injected execution boundary;
+5. verify the task through an injected verification boundary;
+6. persist task/project execution state after each terminal transition;
+7. continue only while the deterministic scheduler has eligible work;
+8. fail closed on routing, execution or verification failure/blocking.
+
+The loop is orchestration-only: provider execution, Action execution, Workspace mutation and verification implementations remain injected behind explicit contracts. Until ProjectExecutionState supports multiple active tasks, the loop requires canonical TaskGraph `max_parallelism=1`; retry, recovery and replan remain Batch 21.9 scope.
+
+Status: **COMPLETED — Batch 21.8 validated locally and ready for merge via PR #216.**
+
+Implemented contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+
+Validation history: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
