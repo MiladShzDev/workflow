@@ -1,22 +1,29 @@
 ## Canonical Current State — 2026-09-23
 
-Phase 20 — **Full Application Validation & Product Acceptance** is the active validation phase.
+Phase 20 — **Full Application Validation & Product Acceptance** is the active validation/gap-discovery phase.
 
-Current milestone: **Batch 1 — Production Autonomous Runtime & Real-World Execution Gap Audit — COMPLETED**.
-- PR #202 merged to main as `d9d1534d2074ba159312cd55dd10997b84caba78`.
-- Real production-path task `3ce13a2f-f38e-4391-bc12-78f8575044d6` reached terminal `completed`.
-- Terminal execution evidence: `create_file`, `success: true`, `path: test09.dart`.
-- Physical artifact verified at `/Users/milad/Documents/Develop/test/test09.dart`; source contains the requested Flutter `CounterTest` widget.
-- Desktop local validation: `flutter analyze` PASS; `flutter test` 173/173 PASS; `git diff --check` PASS.
-- Phase 19 regression validation: 7/7 PASS; backend compileall PASS.
-- Direct Bridge `127.0.0.1:9876` availability and backend `127.0.0.1:8765` /health evidence were verified during the real Desktop run.
-- History: `docs/history/PHASE20_BATCH1_PRODUCTION_RUNTIME_VALIDATION_2026-09-23.md`.
+Current state:
+- Batch 1 — Production Autonomous Runtime & Real-World Execution Gap Audit — COMPLETED.
+- Batch 2 Slice 2.1 — Intent Intake production integration — MERGED.
+- Batch 2 Slice 2.2 — supported project-workflow intent recognition — MERGED.
+- Batch 2 Slice 2.3 — project intent execution handoff — **FAILED real macOS production probe; PR #207 remains unmerged/superseded**.
 
-Batch 1 closes the production coding-intent routing defect discovered during real Desktop execution. `CodingTaskDecomposer` now precedes the generic local semantic file-operation heuristic for recognized coding artifact requests, while explicit literal `content:` / `محتوا:` requests remain on the local semantic path.
+The Slice 2.3 evidence established a specific product-construction gap: admitted Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory application boundary, but project tasks are not yet bound to deterministic executable project operations. Provider prompts cannot substitute for MYAGENT's canonical local execution authority.
 
-Runtime/generated files under `backend/data/` observed during execution are classified as local execution residue, not implementation artifacts; no Phase 19 authority was duplicated or moved.
+**Phase 21 is now established as the next implementation phase: Autonomous Project Execution & Product Construction.**
 
-**Next milestone: Phase 20 Batch 2 — Intent Intake & Intelligence Runtime.**
+Phase 21 will compose existing Mission, Project, TaskGraph, Scheduler, Router, Provider Intelligence, Project Lifecycle, ActionProtocol, ActionValidator, ActionExecutor, Workspace, Verification, Recovery and Computer Use boundaries to add:
+- project-scoped Workspace lifecycle;
+- architecture/technology planning;
+- explicit project Phase / Batch / Task execution grouping;
+- persistent project execution state;
+- Task → Executable Operation binding;
+- capability/modality routing per Task;
+- bounded project execution / verification / recovery loop.
+
+Phase 20 remains open until its validation scope and architectural handoff are fully evidenced. Phase 21 is not presentation/UI work.
+
+Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
