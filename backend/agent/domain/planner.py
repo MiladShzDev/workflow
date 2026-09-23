@@ -50,11 +50,11 @@ class ProjectPlanRequest:
     mission: Mission
     project: Project
     architecture_rules: tuple[str, ...] = field(default_factory=tuple)
-    architecture_plan: ProjectArchitecturePlan | None = None
     max_parallelism: int = 1
     max_tasks: int = DEFAULT_MAX_TASKS
     max_dependencies_per_task: int = DEFAULT_MAX_DEPENDENCIES_PER_TASK
     replan_policy: ReplanPolicy = field(default_factory=ReplanPolicy)
+    architecture_plan: ProjectArchitecturePlan | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.mission, Mission):
@@ -91,8 +91,8 @@ class ProjectPlan:
     project: Project
     task_graph: TaskGraph
     architecture_rules: tuple[str, ...] = field(default_factory=tuple)
-    architecture_plan: ProjectArchitecturePlan | None = None
     replan_policy: ReplanPolicy = field(default_factory=ReplanPolicy)
+    architecture_plan: ProjectArchitecturePlan | None = None
 
     def __post_init__(self) -> None:
         _required_text(self.plan_id, "project_plan.plan_id")
