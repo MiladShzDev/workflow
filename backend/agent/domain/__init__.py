@@ -66,7 +66,7 @@ from agent.domain.project_executable_operation import (
     ProjectExecutableOperationBinding,
     ProjectExecutableOperationKind,
 )
-from agent.domain.project_execution_state import (
+from agent.domain.project_task_routing import (\n    ProjectTaskCapabilityRoutingBoundary,\n    ProjectTaskRoutingRequirements,\n    ProjectTaskRoutingResult,\n)\nfrom agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
     ProjectExecutionVerificationStatus,
@@ -148,7 +148,7 @@ __all__ = [
     "Intelligence", "IntelligenceBoundary", "IntelligenceDecision", "IntelligenceDecisionKind", "IntelligenceProposal", "IntelligenceRequest", "IntentIntake", "IntentIntakeBoundary", "MissionProjectPlanMaterializationBoundary",
     "DeterministicIntentUnderstanding", "IntentUnderstanding", "IntentUnderstandingBoundary",
     "IntakeKind", "MissionIntakeClassification", "MissionIntakeRequest", "ProjectBootstrapPlan", "ProjectBootstrapRequest",
-    "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "ProjectPhase", "ProjectBatch", "ProjectExecutionModel", "ProjectExecutableOperation", "ProjectExecutableOperationBinding", "ProjectExecutableOperationKind", "ProjectExecutionState", "ProjectExecutionStatus", "ProjectExecutionVerificationStatus", "ProjectTaskExecutionState", "DeterministicTaskScheduler", "TaskDispatcher", "TaskExecutionOutcome", "TaskScheduleStatus", "TaskScheduleWave", "TaskScheduler", "TaskSchedulingResult",
+    "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "ProjectPhase", "ProjectTaskCapabilityRoutingBoundary", "ProjectTaskRoutingRequirements", "ProjectTaskRoutingResult", "ProjectBatch", "ProjectExecutionModel", "ProjectExecutableOperation", "ProjectExecutableOperationBinding", "ProjectExecutableOperationKind", "ProjectExecutionState", "ProjectExecutionStatus", "ProjectExecutionVerificationStatus", "ProjectTaskExecutionState", "DeterministicTaskScheduler", "TaskDispatcher", "TaskExecutionOutcome", "TaskScheduleStatus", "TaskScheduleWave", "TaskScheduler", "TaskSchedulingResult",
     "PlannedTaskSpec", "ProjectPlanBuilder", "SemanticPlannerProposal", "SemanticPlannerProposalValidator", "ReplanProposal", "BoundedReplanValidator", "MissionPlanSpecification", "MissionPlanSpecificationCompiler", "SemanticPlannerMaterializer",
     "VerificationDiagnosisRecoveryLoop", "VerificationRecoveryLoopStatus", "VerificationRecoveryLoopResult",
     "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
