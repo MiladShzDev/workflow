@@ -245,7 +245,7 @@ Validation history: `docs/history/PHASE21_BATCH21_9_VERIFICATION_RECOVERY_REPLAN
 
 ### 21.10 Real Product Construction Acceptance
 
-Status: **COMPLETED LOCALLY — validated on implementation head `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`; PR #218 pending.**
+Status: **COMPLETED — validated on implementation head `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`; PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.**
 
 Acceptance evidence:
 - real supported project-construction operation executes through canonical `ProjectExecutionLoop`;
