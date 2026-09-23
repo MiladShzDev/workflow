@@ -5,6 +5,9 @@ from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.ide import IdeAction
+from agent.actions.process import ProcessAction
+from agent.actions.registry import ActionRegistry
 from agent.domain.models import Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_executable_operation import (
@@ -24,10 +27,11 @@ from agent.domain.verification import VerificationEngine, VerificationEvidence, 
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.quota import ProviderQuotaTracker
+from agent.process_manager import ProcessManager
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
-from agent.workspace import ProjectWorkspace, WorkspaceManager
+from agent.workspace import WorkspaceManager
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,17 +207,17 @@ class ProjectExecutionApplicationBoundary:
         self,
         *,
         workspace_manager: WorkspaceManager,
-        action_executor: ActionExecutor,
+        process_manager: ProcessManager,
         provider_registry: ProviderRegistry,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise ValueError("workspace_manager must be WorkspaceManager")
-        if not isinstance(action_executor, ActionExecutor):
-            raise ValueError("action_executor must be ActionExecutor")
+        if not isinstance(process_manager, ProcessManager):
+            raise ValueError("process_manager must be ProcessManager")
         if not isinstance(provider_registry, ProviderRegistry):
             raise ValueError("provider_registry must be ProviderRegistry")
         self._workspace_manager = workspace_manager
-        self._action_executor = action_executor
+        self._process_manager = process_manager
         self._provider_registry = provider_registry
 
     async def run(self, *, plan: ProjectPlan, request_id: str) -> ProjectExecutionApplicationResult:
@@ -226,7 +230,14 @@ class ProjectExecutionApplicationBoundary:
             plan.project.id,
             plan.project.workspace_id,
         )
-        self._workspace_manager.set_workspace(str(workspace.root_path))
+        execution_workspace = WorkspaceManager(
+            project_workspaces_root=workspace.root_path.parent,
+        )
+        execution_workspace.set_workspace(str(workspace.root_path))
+        action_registry = ActionRegistry()
+        action_registry.register(ProcessAction(self._process_manager, execution_workspace))
+        action_registry.register(IdeAction(self._process_manager, execution_workspace))
+        action_executor = ActionExecutor(action_registry, workspace_manager=execution_workspace)
 
         model = self._model_from_plan(plan)
         binding = ProjectExecutableOperationBinding.from_model(
@@ -247,8 +258,8 @@ class ProjectExecutionApplicationBoundary:
             },
         )
         state_store = ProjectExecutionStateStore(workspace)
-        executor = _ProductionTaskExecutor(self._action_executor, self._workspace_manager)
-        verifier = _ProductionTaskVerifier(self._workspace_manager, executor)
+        executor = _ProductionTaskExecutor(action_executor, execution_workspace)
+        verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()
 
         execution = await ProjectExecutionLoop().run(
