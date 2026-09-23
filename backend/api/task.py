@@ -18,6 +18,7 @@ runner = TaskRunner(
     context=container.project_context,
     request_manager=container.request_manager,
     intent_integration=container.application_intent_integration,
+    project_intent_execution=container.application_project_intent_execution,
 )
 
 
