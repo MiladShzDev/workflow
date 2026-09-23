@@ -288,6 +288,8 @@ class ProjectExecutionLoop:
             active_task_id=None,
             tasks=tasks,
             verification_status=ProjectExecutionVerificationStatus.VERIFIED,
+            recovery_attempts=state.recovery_attempts,
+            replan_attempts=state.replan_attempts,
         )
 
 
