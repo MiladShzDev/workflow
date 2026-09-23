@@ -1,36 +1,40 @@
-# Current Phase — Phase 19
+# Current Phase — Phase 20
 
-**Status:** Phase 18 is formally closed. Phase 19 is now the active implementation phase: **Intelligence & Autonomous Product Orchestration**.
+**Status:** Phase 20 — Full Application Validation & Product Acceptance — CURRENT.
 
 ## Phase order
 
-- Phase 1–18: completed historical implementation roadmap; Phase 18 closed at Batch 33.
-- Phase 19: Intelligence & Autonomous Product Orchestration — CURRENT.
-- Phase 20: Full Application Validation & Product Acceptance — NEXT.
-- Phase 21: UI/UX & Presentation Experience — AFTER Phase 20.
+- Phase 1–19: completed historical implementation roadmap; Phase 19 closed after establishing Intelligence & Autonomous Product Orchestration.
+- Phase 20: Full Application Validation & Product Acceptance — CURRENT.
+- Phase 21: Autonomous Project Execution & Product Construction — NEXT implementation phase, established from Phase 20 architectural findings.
+- Phase 22: Full Product Acceptance — planned after Phase 21.
+- Presentation/UI work follows runtime acceptance and is not the next runtime phase.
 
-## Phase 18 closure
+## Phase 20 current state
 
-Phase 18 closed after Batch 32 integrated application E2E acceptance and Batch 33 negative-path application E2E acceptance. Closure record: docs/history/PHASE18_CLOSURE_2026-09-21.md.
+Batch 1 — Production Autonomous Runtime & Real-World Execution Gap Audit — COMPLETED.
 
-## Why Phase 19 comes before validation
+Batch 2:
+- Slice 2.1 — Intent Intake production integration — MERGED.
+- Slice 2.2 — Deterministic supported project-workflow intent recognition — MERGED.
+- Slice 2.3 — Project Intent → Software Factory execution handoff — **FAILED real production probe and MUST NOT be merged as the completion of Batch 2**.
 
-Phase 18 contains substantial downstream runtime/domain composition, but functional validation exposed an upstream architectural gap: raw user intent is not yet transformed by a genuine Intelligence boundary into a correct Mission / Project / ProjectPlan / TaskGraph.
+The Slice 2.3 probe demonstrated that Mission / Project / ProjectPlan / TaskGraph can reach the Software Factory application boundary, but the resulting project tasks are currently bound to provider prompts rather than deterministic executable project operations. The provider therefore cannot be relied upon to create/open/run the local project.
 
-Current deterministic components such as ActionPlanner, SemanticAnalyzer, IntentConverter and ActionMapper are not substitutes for that Intelligence layer.
+## Phase 20 purpose after this finding
 
-## Target architecture
+Phase 20 remains a validation and gap-discovery phase. Its role is to:
+- preserve the successful production coding path;
+- validate existing autonomous/runtime boundaries;
+- expose product-level integration gaps with real application evidence;
+- prevent incomplete execution seams from being accepted as product completion.
 
-User Intent → Intent Intake → Intelligence Layer → Mission → Project → ProjectPlan → TaskGraph → Scheduler/Runtime → Local Intelligence / External Provider → Structured Result → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification → Diagnose / Recover / Replan
+The broad implementation required to close the project-construction gap is moved to Phase 21 rather than being hidden inside Phase 20 validation.
 
-## Phase 19 first planning gate
+## Canonical acceptance path
 
-The first implementation batch defines and validates the Intent Intake contract, replaceable Intelligence contract, Intelligence request/decision/proposal models, fail-closed validation, Intent → Mission/Project/ProjectPlan/TaskGraph materialization seam, composition-root integration and direct contract tests.
+Application Startup → Intent Intake → Intelligence → Mission / Project / ProjectPlan / TaskGraph → Project Workspace → Architecture / Technology Plan → Phase / Batch / Task State → Scheduling → Capability Routing → Local Intelligence / External Provider → Task → Executable Operation → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification / Computer Use → State Update → Diagnosis / Recovery / Replan → Verified Project Completion
 
-Do not install or select a local LLM as the first implementation step.
+## Exit criteria
 
-## Deferred work
-
-PR #188 bounded repair loop is closed unmerged and must be reconsidered after the upstream Intelligence boundary exists.
-PR #185 WebView observation branch is closed unmerged.
-UI work is deferred to Phase 21.
+Phase 20 closes only when its validation scope is documented and the remaining product-construction gaps are explicitly handed off to Phase 21. Phase 20 does not claim full autonomous project construction until Phase 21 is implemented and Phase 22 validates it.
