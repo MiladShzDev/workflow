@@ -49,7 +49,7 @@ class ProjectBootstrapIntegrator:
     ) -> ProjectBootstrapIntegrationResult:
         """Initialize durable project metadata without selecting a workspace.
 
-        Dedicated project workspace lifecycle is intentionally deferred to Batch 21.2.
+        Project bootstrap owns dedicated project workspace creation.
         """
         if not isinstance(plan, ProjectBootstrapPlan):
             raise TypeError("plan must be a ProjectBootstrapPlan")
@@ -63,12 +63,17 @@ class ProjectBootstrapIntegrator:
 
         bootstrapping = self._lifecycle_composer.bootstrap(plan, state).lifecycle_state
         try:
+            project_workspace = self._workspace_manager.create_project_workspace(
+                plan.project.project_id,
+                plan.project.workspace_id,
+            )
             self._project_manager.initialize_bootstrap_metadata(
                 plan.project.project_id,
                 name=plan.project.name,
                 workspace_id=plan.project.workspace_id,
                 mission_id=plan.project.mission_id,
                 objective=plan.project.objective,
+                workspace_path=str(project_workspace.root_path),
             )
             lifecycle_state = self._lifecycle_composer.complete_bootstrap(
                 bootstrapping,
@@ -77,9 +82,9 @@ class ProjectBootstrapIntegrator:
             return ProjectBootstrapIntegrationResult(
                 project_id=plan.project.project_id,
                 workspace_id=plan.project.workspace_id,
-                workspace_path=None,
-                workspace_creation_requested=False,
-                workspace_created=False,
+                workspace_path=str(project_workspace.root_path),
+                workspace_creation_requested=True,
+                workspace_created=True,
                 project_initialized=True,
                 succeeded=True,
                 failure_reason=None,
