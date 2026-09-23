@@ -76,7 +76,7 @@ class ProjectIntentTaskRunnerExecutionTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertTrue(result["success"])
         self.assertEqual(result["status"], "completed")
-        self.assertEqual(result["data"]["execution"]["task_ids"], ["task-1"])
+        self.assertEqual(result["data"]["execution"]["task_ids"], ("task-1",))
         self.assertEqual(result["data"]["execution"]["completed_tasks"], 1)
 
     async def test_project_workflow_with_explicit_provider_override_is_rejected(self):
