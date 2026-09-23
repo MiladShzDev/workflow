@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 and Batch 21.2 completed; Batch 21.3 next**
+**ACTIVE — Batch 21.1, Batch 21.2 and Batch 21.3 completed; Batch 21.4 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -108,6 +108,10 @@ Minimum information:
 - verification expectations.
 
 The planner must not execute Actions or mutate Workspace.
+
+Status: **COMPLETED — Batch 21.3 validated locally and merged via PR #211.**
+
+Implemented contract: `docs/backend/PROJECT_ARCHITECTURE_PLAN_CONTRACT.md`.
 
 ### 21.4 Project Phase / Batch / Task model
 
