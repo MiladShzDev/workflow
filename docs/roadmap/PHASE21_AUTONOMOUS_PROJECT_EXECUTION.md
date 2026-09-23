@@ -109,7 +109,7 @@ Minimum information:
 
 The planner must not execute Actions or mutate Workspace.
 
-Status: **COMPLETED — Batch 21.3 validated locally and merged via PR #211.**
+Status: **COMPLETED — Batch 21.3 validated locally and squash-merged via PR #211 at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.**
 
 Implemented contract: `docs/backend/PROJECT_ARCHITECTURE_PLAN_CONTRACT.md`.
 
