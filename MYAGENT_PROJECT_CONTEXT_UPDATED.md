@@ -36,9 +36,11 @@
 
 # MYAGENT Project Context — Canonical Entry Point
 
-## Current Project State — Phase 21 Batch 21.10
+## Current Project State — Phase 22 Batch 22.1
 
-Batch 21.10 — Real Product Construction Acceptance is **validated and merged to `main`**.
+Phase 21 Batch 21.10 — Real Product Construction Acceptance is **closed and merged to `main`**.
+
+Phase 22 Batch 22.1 — Runtime Probe & Acceptance Boundary Audit is **completed on the current repository state**.
 
 - Issue #218; branch: `phase21-batch21-10-real-product-construction-acceptance`.
 - Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
@@ -60,9 +62,11 @@ Batch 21.7 — Capability-based Task Routing remains **completed and merged**.
 
 ## Canonical Current State — 2026-09-23
 
-Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
+Phase 22 — **Full Product Acceptance** is the active implementation phase.
 
-Current milestone: **Phase 21 CLOSED — Batch 21.10 merged via PR #218 at `cb2d20e9ece46d278c697199bd459385db7118c5`.**
+Current milestone: **Phase 22 Batch 22.1 COMPLETED — runtime acceptance boundary audit recorded; no production code changed.**
+
+Phase 21 — **Autonomous Project Execution & Product Construction** is CLOSED after Batch 21.10 / PR #218 merge at `cb2d20e9ece46d278c697199bd459385db7118c5`.
 
 - Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - Batch 21.2 squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
@@ -81,7 +85,8 @@ Current milestone: **Phase 21 CLOSED — Batch 21.10 merged via PR #218 at `cb2d
 - Batch 21.10 acceptance history: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
 - Phase 21 merge closure: PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
 - Phase 21 is now closed; next milestone: **Phase 22 planning / next bounded architectural gap**.
-- Roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
+- Roadmap: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
+- Phase 21 historical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
