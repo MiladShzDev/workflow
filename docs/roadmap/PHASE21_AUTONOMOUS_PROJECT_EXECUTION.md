@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 through Batch 21.5 completed and merged; Batch 21.6 next**
+**ACTIVE — Batch 21.1 through Batch 21.6 completed and merged; Batch 21.7 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -173,6 +173,12 @@ Examples include:
 The binding must be deterministic for supported task types, fail closed for unsupported types, and must not rely on provider text such as “please run this locally” as the execution primitive.
 
 All filesystem/process/IDE mutations continue through canonical ActionProtocol → ActionValidator → ActionExecutor and existing project lifecycle/computer-use boundaries.
+
+Status: **COMPLETED — Batch 21.6 validated locally and squash-merged via PR #214 at `8bea74b540737a33791d3c7a039a676bda816c44`.**
+
+Implemented contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
+
+Validation history: `docs/history/PHASE21_BATCH21_6_TASK_EXECUTABLE_OPERATION_BINDING_2026-09-23.md`.
 
 ### 21.7 Capability-based Task Routing
 
