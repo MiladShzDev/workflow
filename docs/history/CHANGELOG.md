@@ -1,3 +1,15 @@
+## 2026-09-23 — Phase 21 Batch 21.6: Task → Executable Operation Binding — Merged
+
+- Added bounded typed `ProjectExecutableOperationKind`, `ProjectExecutableOperation`, and `ProjectExecutableOperationBinding` contracts.
+- Enforced exact TaskGraph task coverage, deterministic task-ID ordering, and project/workspace/plan identity validation.
+- Unsupported, missing, unknown, or untyped operation bindings fail closed.
+- Binding remains separate from execution: no provider output, workspace mutation, scheduling, capability routing, or execution loop authority was introduced.
+- Local validation on implementation head `7b80795662cffac9f21886c61a82bee22d307349`: **21/21 PASS; compileall PASS; git diff-check PASS**.
+- PR #214 squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
+- Validation history: `docs/history/PHASE21_BATCH21_6_TASK_EXECUTABLE_OPERATION_BINDING_2026-09-23.md`.
+- Status: **PASS — Batch 21.6 validated locally and merged to main.**
+
 ## 2026-09-23 — Phase 21 Batch 21.5: Persistent Project Execution State — Merged
 
 - Batch 21.5 added bounded immutable `ProjectExecutionState` and `ProjectTaskExecutionState` contracts.
