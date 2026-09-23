@@ -193,7 +193,7 @@ class Phase21RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTest
             workspace_manager.set_workspace(str(workspace_root))
             action_registry = ActionRegistry()
             action_registry.register(WriteFileAction(FileSystemManager(workspace_manager)))
-            executor = RealProductTaskExecutor(ActionExecutor(action_registry))
+            executor = RealProductTaskExecutor(ActionExecutor(action_registry, workspace_manager=workspace_manager))
             verifier = WorkspaceBackedVerifier(workspace_root)
 
             state_store = ProjectExecutionStateStore(project_workspace)
