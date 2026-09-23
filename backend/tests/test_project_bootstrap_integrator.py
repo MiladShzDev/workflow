@@ -58,6 +58,26 @@ class ProjectBootstrapIntegratorTests(unittest.TestCase):
             FakeLifecycleComposer(),
         )
 
+    def test_initialize_project_honors_workspace_creation_flag(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            manager = self._make_integrator(
+                WorkspaceManager(project_workspaces_root=root / "workspaces"),
+                ProjectManager(base_path=str(root / "projects")),
+            )
+
+            result = manager.initialize_project(
+                make_plan(create_workspace=False),
+                make_state(),
+            )
+
+            self.assertTrue(result.succeeded)
+            self.assertFalse(result.workspace_creation_requested)
+            self.assertFalse(result.workspace_created)
+            self.assertIsNone(result.workspace_path)
+            self.assertTrue(result.project_initialized)
+            self.assertFalse((root / "workspaces").exists())
+
     def test_creates_workspace_and_initializes_project(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
