@@ -1,3 +1,19 @@
+## 2026-09-23 — Phase 21 Batch 21.4: Project Phase / Batch / Task Execution Model — Final Local Validation
+
+- Branch: `phase21-batch21-4-project-phase-batch-task-model`.
+- Validated implementation head: `b66693ba97104525d9b9fe8d9b379895903e3930`.
+- Command:
+  `python -m unittest tests.test_project_execution_model tests.test_planner_builder`
+- Result: **14/14 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Validation was rerun after the test-helper correction so one-task TaskGraphs use a valid `max_parallelism=1`.
+- Evidence covers deterministic phase/batch ordering, exact task coverage, dependency-order contradiction rejection, same-batch dependency acceptance, batch ownership validation, and ProjectPlan/TaskGraph identity preservation.
+- Contract: `docs/backend/PROJECT_EXECUTION_MODEL_CONTRACT.md`.
+- Local developer validation is the acceptance authority.
+
+Status: **PASS — Batch 21.4 validated locally, documentation synchronized and squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.**
+
 ## 2026-09-23 — Phase 21 Batch 21.3: Architecture / Technology Plan Contract — Final Local Validation
 
 - Branch: `phase21-batch21-3-architecture-technology-plan-contract`.
