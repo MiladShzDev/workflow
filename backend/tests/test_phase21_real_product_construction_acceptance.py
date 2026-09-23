@@ -228,6 +228,8 @@ class Phase21RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTest
 
             persisted = state_store.load()
             artifact = workspace_root / "product/output.txt"
+            artifact_exists = artifact.is_file()
+            artifact_content = artifact.read_text(encoding="utf-8") if artifact_exists else None
 
         self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
         self.assertEqual(
@@ -240,8 +242,8 @@ class Phase21RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTest
             persisted.verification_status,
             ProjectExecutionVerificationStatus.VERIFIED,
         )
-        self.assertTrue(artifact.is_file())
-        self.assertEqual(artifact.read_text(encoding="utf-8"), "phase21-real-product")
+        self.assertTrue(artifact_exists)
+        self.assertEqual(artifact_content, "phase21-real-product")
         self.assertEqual(
             executor.calls,
             [(task.id, ProjectExecutableOperationKind.ACTION_EXECUTION, "phase21-10-provider")],
