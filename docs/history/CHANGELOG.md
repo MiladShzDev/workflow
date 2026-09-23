@@ -1,3 +1,13 @@
+## 2026-09-23 — Phase 21.9: Verification / Recovery / Replan Integration
+
+- Integrated the existing Verification → Diagnosis → bounded Recovery/Replan contracts into the Phase 21 project execution loop.
+- Added bounded retry for execution and verification failures using the existing RecoveryPolicy and Task execution boundary.
+- Persisted recovery/replan counters through ProjectExecutionState, including terminal completed-state materialization.
+- Emitted immutable TaskReplanRequest intent through RecoveryIntegrationBoundary after recovery budget exhaustion; planner replan execution remains outside this batch.
+- Added focused recovery/retry/replan acceptance coverage.
+- Local validation: **44/44 PASS; compileall PASS; git diff-check PASS**.
+- PR #217 squash-merged to main at `f376d0108612d03b66f16044d394f964ef287d7a`.
+
 ## 2026-09-23 — Phase 21.8: Project Execution Loop
 
 - Added the bounded project execution loop composing deterministic TaskGraph scheduling, Task → Executable Operation binding, per-task capability routing, injected execution, injected verification and persistent ProjectExecutionState updates.
