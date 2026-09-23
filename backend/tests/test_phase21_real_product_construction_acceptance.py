@@ -115,7 +115,7 @@ class Phase21RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTest
     async def test_real_product_construction_uses_phase21_execution_loop_end_to_end(self):
         request = MissionIntakeRequest(
             request_id="phase21-10-request",
-            text="mission: Build a demo product and verify the product artifact",
+            text="mission: Build a demo acceptance: tests pass",
             locale="en",
         )
         decision = IntelligenceBoundary.decide(
