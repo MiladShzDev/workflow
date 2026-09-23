@@ -1,0 +1,334 @@
+from __future__ import annotations
+
+import asyncio
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.domain.models import Mission, Project, Task, TaskStatus
+from agent.domain.project_executable_operation import (
+    ProjectExecutableOperation,
+    ProjectExecutableOperationBinding,
+    ProjectExecutableOperationKind,
+)
+from agent.domain.project_execution_loop import (
+    ProjectExecutionLoop,
+    ProjectTaskExecutionResult,
+    ProjectTaskExecutor,
+    ProjectTaskVerificationResult,
+    ProjectTaskVerifier,
+)
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_execution_state import (
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+)
+from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.task_graph import TaskGraph
+from agent.domain.task_scheduler import TaskScheduleStatus
+from agent.agent import AgentContainer
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.intelligence import CapabilityProfile
+from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import TaskRoutingRequirements
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.workspace import WorkspaceManager
+
+
+class RecordingExecutor:
+    def __init__(self, outcomes=None):
+        self.calls = []
+        self.outcomes = outcomes or {}
+
+    async def execute(self, *, task, operation, routing):
+        self.calls.append((task.id, operation.kind, routing.selected_provider_id))
+        return self.outcomes.get(
+            task.id,
+            ProjectTaskExecutionResult(TaskStatus.COMPLETED),
+        )
+
+
+class RecordingVerifier:
+    def __init__(self, outcomes=None):
+        self.calls = []
+        self.outcomes = outcomes or {}
+
+    async def verify(self, *, task, operation, execution):
+        self.calls.append(task.id)
+        return self.outcomes.get(
+            task.id,
+            ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.VERIFIED),
+        )
+
+
+class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
+    def _model(self, *, max_parallelism=1):
+        project = Project("project-21-8", "Loop Project", "workspace-21-8")
+        mission = Mission(
+            "mission-21-8",
+            project.id,
+            "Build",
+            "Build a project",
+            ("project works",),
+        )
+        task_a = Task(
+            "task-a",
+            mission.id,
+            project.id,
+            "Implement",
+            "Implement the feature",
+            ("feature works",),
+        )
+        task_b = Task(
+            "task-b",
+            mission.id,
+            project.id,
+            "Verify",
+            "Verify the feature",
+            ("verification passes",),
+            depends_on=("task-a",),
+        )
+        graph = TaskGraph.from_tasks(
+            graph_id="graph-21-8",
+            mission_id=mission.id,
+            project_id=project.id,
+            tasks=(task_a, task_b),
+            max_parallelism=max_parallelism,
+        )
+        return ProjectExecutionModel(
+            plan_id="plan-21-8",
+            project_id=project.id,
+            task_graph=graph,
+            phases=(ProjectPhase("phase-1", 1, ("batch-1",)),),
+            batches=(ProjectBatch("batch-1", "phase-1", 1, ("task-a", "task-b")),),
+        )
+
+    def _binding(self, model):
+        return ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id="workspace-21-8",
+            operation_kinds={
+                "task-a": ProjectExecutableOperationKind.ACTION_EXECUTION,
+                "task-b": ProjectExecutableOperationKind.TEST_VERIFICATION,
+            },
+        )
+
+    def _requirements(self, model):
+        return ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id="workspace-21-8",
+            requirements={
+                "task-a": TaskRoutingRequirements(
+                    task_id="task-a",
+                    required_capabilities=("coding",),
+                    modality="text",
+                ),
+                "task-b": TaskRoutingRequirements(
+                    task_id="task-b",
+                    required_capabilities=("coding",),
+                    modality="text",
+                ),
+            },
+        )
+
+    def _providers(self):
+        registry = ProviderRegistry()
+        registry.add(
+            ProviderDefinition(
+                id="provider-coding",
+                display_name="Coding Provider",
+                provider_type=ProviderType.WEB,
+                enabled=True,
+            )
+        )
+        profiles = {
+            "provider-coding": CapabilityProfile(
+                provider_id="provider-coding",
+                capabilities=("coding",),
+                specialization_confidence={"coding": 0.9},
+                modalities=("text",),
+                reliability=0.9,
+                latency_p50_ms=100.0,
+            )
+        }
+        return registry, profiles, ProviderHealthTracker(), ProviderQuotaTracker()
+
+    async def _run(self, *, model, executor=None, verifier=None):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(
+                "project-21-8",
+                "workspace-21-8",
+            )
+            registry, profiles, health, quota = self._providers()
+            executor = executor or RecordingExecutor()
+            verifier = verifier or RecordingVerifier()
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-21-8",
+                operation_binding=self._binding(model),
+                routing_requirements=self._requirements(model),
+                state_store=ProjectExecutionStateStore(workspace),
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=executor,
+                verifier=verifier,
+                request_id_prefix="request-21-8",
+            )
+            return result, executor, verifier
+
+    async def test_runs_dependency_order_and_persists_verified_completion(self):
+        result, executor, verifier = await self._run(model=self._model())
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
+        self.assertEqual(result.scheduling.waves[0].task_ids, ("task-a",))
+        self.assertEqual(result.scheduling.waves[1].task_ids, ("task-b",))
+        self.assertEqual(
+            executor.calls,
+            [
+                ("task-a", ProjectExecutableOperationKind.ACTION_EXECUTION, "provider-coding"),
+                ("task-b", ProjectExecutableOperationKind.TEST_VERIFICATION, "provider-coding"),
+            ],
+        )
+        self.assertEqual(verifier.calls, ["task-a", "task-b"])
+        self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
+        self.assertEqual(
+            result.state.verification_status,
+            ProjectExecutionVerificationStatus.VERIFIED,
+        )
+        self.assertTrue(
+            all(
+                task.verification_status
+                is ProjectExecutionVerificationStatus.VERIFIED
+                for task in result.state.tasks
+            )
+        )
+
+    async def test_execution_failure_stops_downstream_and_persists_failure(self):
+        executor = RecordingExecutor(
+            {
+                "task-a": ProjectTaskExecutionResult(
+                    TaskStatus.FAILED,
+                    "action execution failed",
+                )
+            }
+        )
+        result, executor, verifier = await self._run(
+            model=self._model(),
+            executor=executor,
+        )
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.FAILED)
+        self.assertEqual(result.state.status, ProjectExecutionStatus.FAILED)
+        self.assertEqual(result.state.task_state("task-a").status, TaskStatus.FAILED)
+        self.assertEqual(result.state.task_state("task-b").status, TaskStatus.PENDING)
+        self.assertEqual(verifier.calls, [])
+        self.assertEqual(executor.calls[0][0], "task-a")
+
+    async def test_verification_failure_stops_project(self):
+        verifier = RecordingVerifier(
+            {
+                "task-a": ProjectTaskVerificationResult(
+                    ProjectExecutionVerificationStatus.FAILED,
+                    "acceptance failed",
+                )
+            }
+        )
+        result, executor, verifier = await self._run(
+            model=self._model(),
+            verifier=verifier,
+        )
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.FAILED)
+        self.assertEqual(result.state.status, ProjectExecutionStatus.FAILED)
+        self.assertEqual(
+            result.state.task_state("task-a").verification_status,
+            ProjectExecutionVerificationStatus.FAILED,
+        )
+        self.assertEqual(result.state.task_state("task-b").status, TaskStatus.PENDING)
+
+    async def test_routing_block_is_fail_closed_before_execution(self):
+        model = self._model()
+        requirements = ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id="workspace-21-8",
+            requirements={
+                "task-a": TaskRoutingRequirements(
+                    task_id="task-a",
+                    required_capabilities=("coding",),
+                    modality="image",
+                ),
+                "task-b": TaskRoutingRequirements(
+                    task_id="task-b",
+                    required_capabilities=("coding",),
+                    modality="image",
+                ),
+            },
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-21-8", "workspace-21-8")
+            registry, profiles, health, quota = self._providers()
+            executor = RecordingExecutor()
+            verifier = RecordingVerifier()
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-21-8",
+                operation_binding=self._binding(model),
+                routing_requirements=requirements,
+                state_store=ProjectExecutionStateStore(workspace),
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=executor,
+                verifier=verifier,
+                request_id_prefix="request-21-8",
+            )
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.BLOCKED)
+        self.assertEqual(result.state.status, ProjectExecutionStatus.BLOCKED)
+        self.assertEqual(executor.calls, [])
+        self.assertEqual(verifier.calls, [])
+
+    async def test_loop_rejects_parallel_state_that_cannot_represent_multiple_active_tasks(self):
+        with self.assertRaises(ValueError):
+            await self._run(model=self._model(max_parallelism=2))
+
+    async def test_loop_requires_exact_binding_and_routing_identity(self):
+        model = self._model()
+        other_model = self._model()
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-21-8", "workspace-21-8")
+            registry, profiles, health, quota = self._providers()
+            with self.assertRaises(ValueError):
+                await ProjectExecutionLoop().run(
+                    model=other_model,
+                    workspace_id="workspace-21-8",
+                    operation_binding=self._binding(model),
+                    routing_requirements=self._requirements(model),
+                    state_store=ProjectExecutionStateStore(workspace),
+                    registry=registry,
+                    profiles=profiles,
+                    health=health,
+                    quota=quota,
+                    executor=RecordingExecutor(),
+                    verifier=RecordingVerifier(),
+                    request_id_prefix="request-21-8",
+                )
+
+    def test_protocols_are_runtime_checkable(self):
+        self.assertTrue(isinstance(RecordingExecutor(), ProjectTaskExecutor))
+        self.assertTrue(isinstance(RecordingVerifier(), ProjectTaskVerifier))
+
+
+if __name__ == "__main__":
+    unittest.main()
