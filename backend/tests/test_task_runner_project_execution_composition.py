@@ -176,7 +176,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                     runner.run("Create and run a Flutter counter project.")
                 )
 
-            self.assertTrue(result["success"])
+            self.assertTrue(result["success"], result)
             self.assertEqual(result["status"], "completed")
             self.assertEqual(
                 result["data"]["execution"]["plan_id"],
