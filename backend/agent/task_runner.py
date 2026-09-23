@@ -205,9 +205,15 @@ class TaskRunner:
                         "task": task,
                         "status": response["status"],
                         "message": (
-                            "Project mission initialized; execution remains pending"
-                            if response["success"]
-                            else initialization.failure_reason or "Project mission initialization failed"
+                            "Project execution completed and verified"
+                            if response.get("status") == "completed"
+                            else (
+                                "Project mission initialized; execution remains pending"
+                                if response.get("status") == "project_initialized"
+                                else response.get("reason")
+                                or initialization.failure_reason
+                                or "Project execution failed"
+                            )
                         ),
                         "created_at": state.get(
                             "created_at",
