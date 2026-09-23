@@ -2,10 +2,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
-from agent.domain.intelligence import IntelligenceDecision, IntelligenceDecisionKind
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
-from agent.runtime.application_intent_integration import ApplicationIntentIntegrationResult
 from agent.runtime.application_project_intent_execution import ApplicationProjectIntentExecutionBoundary
 from agent.task_runner import TaskRunner
 
@@ -33,16 +31,12 @@ class ProjectIntentTaskRunnerExecutionTests(unittest.IsolatedAsyncioTestCase):
     async def test_admitted_project_is_executed_and_terminal_evidence_returned(self):
         plan = self._plan()
         integration = Mock()
-        integration.evaluate.return_value = ApplicationIntentIntegrationResult(
+        integration.evaluate.return_value = SimpleNamespace(
             handled=True,
-            decision=IntelligenceDecision(
-                request_id="request-1",
-                kind=IntelligenceDecisionKind.PROPOSE,
-                reason=None,
-                proposal=SimpleNamespace(),
-            ),
+            kind="propose",
             plan=plan,
         )
+        integration.summarize.return_value = {"handled": True, "decision": "propose"}
         completed_graph = SimpleNamespace(completed_task_ids=frozenset({"task-1"}), stopped_task_id=None, stop_reason=None)
         composition = SimpleNamespace(
             finalization=object(),
@@ -88,16 +82,12 @@ class ProjectIntentTaskRunnerExecutionTests(unittest.IsolatedAsyncioTestCase):
     async def test_project_workflow_with_explicit_provider_override_is_rejected(self):
         plan = self._plan()
         integration = Mock()
-        integration.evaluate.return_value = ApplicationIntentIntegrationResult(
+        integration.evaluate.return_value = SimpleNamespace(
             handled=True,
-            decision=IntelligenceDecision(
-                request_id="request-2",
-                kind=IntelligenceDecisionKind.PROPOSE,
-                reason=None,
-                proposal=SimpleNamespace(),
-            ),
+            kind="propose",
             plan=plan,
         )
+        integration.summarize.return_value = {"handled": True, "decision": "propose"}
         executor = Mock(spec=ApplicationProjectIntentExecutionBoundary)
         request_manager = Mock()
         request_manager.create = Mock()
