@@ -23,6 +23,17 @@
 - Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
 - History: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
 
+## 2026-09-23 — Phase 22.1 Runtime Probe & Acceptance Boundary Audit
+
+- Phase 21 is closed after Batch 21.10 / PR #218 merge.
+- Batch 22.1 audit completed without production code changes.
+- Production `POST /api/v1/task` currently reaches project mission/workspace initialization but does not invoke the canonical ProjectExecutionLoop / Software Factory application submission boundary.
+- Persistent ProjectExecutionState, production project verification/recovery and terminal product completion are therefore not yet reachable from the real application entry path.
+- The supported Flutter + Android Studio counter workflow also requires create/open/run semantics; the current concrete ProjectLifecycleExecutor implements build/test/analyze/format only.
+- Audit: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
+- History: `docs/history/PHASE22_BATCH22_1_RUNTIME_PROBE_2026-09-23.md`.
+- Next: **Batch 22.2 — Production Composition Gap Closure**.
+
 # MYAGENT Project Context — Canonical Entry Point
 
 ## Current Project State — Phase 21 Batch 21.10
