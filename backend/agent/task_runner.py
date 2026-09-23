@@ -10,6 +10,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
+from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 
 
 class TaskRunner:
@@ -24,6 +25,7 @@ class TaskRunner:
         request_manager: RequestStateManager,
         history_metadata_store: HistoryMetadataStore | None = None,
         intent_integration: ApplicationIntentIntegrationBoundary | None = None,
+        project_mission_initialization: ProjectMissionInitializationBoundary | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -33,6 +35,7 @@ class TaskRunner:
         self.request_manager = request_manager
         self.history_metadata_store = history_metadata_store or HistoryMetadataStore()
         self.intent_integration = intent_integration
+        self.project_mission_initialization = project_mission_initialization
 
     async def run(
         self,
@@ -111,6 +114,72 @@ class TaskRunner:
                         "data": state.get("response")
                         if isinstance(state.get("response"), dict)
                         else {},
+                        "actions": [],
+                    }
+
+                if self.project_mission_initialization is not None:
+                    try:
+                        initialization = self.project_mission_initialization.initialize(
+                            plan=intent_result.plan,
+                        )
+                    except (TypeError, ValueError, OSError) as exc:
+                        self.request_manager.set_response(
+                            request_id,
+                            {
+                                "success": False,
+                                "status": "failed",
+                                "reason": str(exc),
+                                "intent": summary,
+                            },
+                        )
+                        state = self.request_manager.get(request_id) or {}
+                        return {
+                            "success": False,
+                            "id": request_id,
+                            "task": task,
+                            "status": "failed",
+                            "message": str(exc),
+                            "created_at": state.get(
+                                "created_at",
+                                datetime.now().isoformat(),
+                            ),
+                            "data": state.get("response")
+                            if isinstance(state.get("response"), dict)
+                            else {},
+                            "actions": [],
+                        }
+
+                    response = {
+                        "success": initialization.succeeded,
+                        "status": "project_initialized" if initialization.succeeded else "failed",
+                        "intent": summary,
+                        "project": {
+                            "id": initialization.project_id,
+                            "workspace_id": initialization.workspace_id,
+                            "initialized": initialization.project_initialized,
+                            "lifecycle_stage": initialization.lifecycle_state.stage.value,
+                        },
+                    }
+                    if not initialization.succeeded:
+                        response["reason"] = initialization.failure_reason
+
+                    self.request_manager.set_response(request_id, response)
+                    state = self.request_manager.get(request_id) or {}
+                    return {
+                        "success": response["success"],
+                        "id": request_id,
+                        "task": task,
+                        "status": response["status"],
+                        "message": (
+                            "Project mission initialized; execution remains pending"
+                            if response["success"]
+                            else initialization.failure_reason or "Project mission initialization failed"
+                        ),
+                        "created_at": state.get(
+                            "created_at",
+                            datetime.now().isoformat(),
+                        ),
+                        "data": response,
                         "actions": [],
                     }
 
@@ -223,6 +292,8 @@ class TaskRunner:
             return "Task cancelled"
         if status == "intelligence_proposed":
             return "Intent accepted by Intelligence; execution awaits the application workflow boundary"
+        if status == "project_initialized":
+            return "Project mission initialized; execution remains pending"
         if status == "clarify":
             response = state.get("response")
             if isinstance(response, dict):

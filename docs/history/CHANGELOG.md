@@ -1,3 +1,15 @@
+## 2026-09-23 — Phase 21 Batch 21.1: Project Mission Initialization
+
+- Added `ProjectMissionInitializationBoundary` for admitted Mission / Project / ProjectPlan / TaskGraph materialization.
+- Initialized durable project bootstrap metadata through `ProjectBootstrapIntegrator` + `ProjectManager` without selecting or mutating the current Workspace.
+- Preserved Mission / Project / TaskGraph identity invariants and fail-closed initialization semantics.
+- Wired the production Task API composition so admitted project intent initializes project metadata before execution remains pending.
+- Added `docs/backend/PROJECT_MISSION_INITIALIZATION_CONTRACT.md` and focused regression coverage, including metadata-idempotent repeated initialization.
+- Local validation: **18/18 focused PASS; compileall PASS; git diff-check PASS**.
+- Final validated PR head: `86f2ab5bba947f97869e6d03a7621d0d3e372e40`.
+- PR #209 remains open pending merge.
+- Dedicated project Workspace lifecycle is deferred to Batch 21.2.
+
 ## 2026-09-22 — Phase 19 Batch 6: Provider / Intelligence Assignment & Structured Results
 
 - Added immutable `IntelligenceAssignment` bound to an existing `RoutingDecision`; assignment never re-routes or changes provider-selection authority.

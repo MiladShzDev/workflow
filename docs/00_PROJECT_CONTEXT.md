@@ -1,21 +1,19 @@
-## Canonical Current State — 2026-09-22
+## Canonical Current State — 2026-09-23
 
-Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
+Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 7 — Semantic-to-Action Autonomous Execution — COMPLETED**.
-- PR #197 merged at `5d89c38a98dd9bb4408d2509c4a02285f603aa57`.
-- Validated implementation head: `af682ac043c3fbc3b1e5c1f3a0a57f4455c5e1a8`.
-- Local validation: **36/36 focused PASS; 1012/1012 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
-- Batch 7 connects `StructuredIntelligenceResult` to the canonical Semantic → ActionProtocol → ActionValidator → ActionExecutor path and validates all actions before the first execution.
-- Contract: `docs/backend/SEMANTIC_TO_ACTION_EXECUTION_CONTRACT.md`.
-- Validation history: `docs/history/PHASE19_BATCH7_SEMANTIC_TO_ACTION_EXECUTION_2026-09-22.md`.
-- Next milestone: **Batch 8 — Verification / Diagnosis / Recovery / Replan Loop**.
-- Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
+Current milestone: **Batch 21.1 — Project Mission Initialization — COMPLETED locally; implementation PR #209 remains open pending merge.**
+- Branch: `phase21-batch21-1-project-mission-initialization`
+- Validated implementation head: `86f2ab5bba947f97869e6d03a7621d0d3e372e40`
+- Local validation: **18/18 focused PASS; compileall PASS; git diff-check PASS**.
+- Python 3.14 emitted one non-fatal `ResourceWarning` for implicit `TemporaryDirectory` cleanup; the suite completed successfully.
+- Contract: `docs/backend/PROJECT_MISSION_INITIALIZATION_CONTRACT.md`.
+- Scope: admitted Mission / Project / ProjectPlan / TaskGraph identity validation, durable project bootstrap metadata initialization, lifecycle `PLANNED → BOOTSTRAPPING → READY`, and fail-closed initialization.
+- Dedicated Workspace lifecycle remains explicitly deferred to **Batch 21.2**.
+- Next milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle**.
+- Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
-Phase 19 Batches 1–6 remain completed at PRs #191–#196. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
-
-The Phase 19 Intent/Intelligence/runtime/materialization/assignment/execution path remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, or persistence authority.
-
+Phase 20 remains a prior validation/gap-discovery phase; its discovered project-construction execution gap is the architectural handoff that established Phase 21. Phase 20 is not represented as fully closed by this Batch 21.1 validation.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 

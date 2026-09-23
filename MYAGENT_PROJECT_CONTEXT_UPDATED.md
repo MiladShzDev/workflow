@@ -1,29 +1,19 @@
 ## Canonical Current State — 2026-09-23
 
-Phase 20 — **Full Application Validation & Product Acceptance** is the active validation/gap-discovery phase.
+Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current state:
-- Batch 1 — Production Autonomous Runtime & Real-World Execution Gap Audit — COMPLETED.
-- Batch 2 Slice 2.1 — Intent Intake production integration — MERGED.
-- Batch 2 Slice 2.2 — supported project-workflow intent recognition — MERGED.
-- Batch 2 Slice 2.3 — project intent execution handoff — **FAILED real macOS production probe; PR #207 remains unmerged/superseded**.
+Current milestone: **Batch 21.1 — Project Mission Initialization — COMPLETED locally; implementation PR #209 remains open pending merge.**
+- Branch: `phase21-batch21-1-project-mission-initialization`
+- Validated implementation head: `86f2ab5bba947f97869e6d03a7621d0d3e372e40`
+- Local validation: **18/18 focused PASS; compileall PASS; git diff-check PASS**.
+- Python 3.14 emitted one non-fatal `ResourceWarning` for implicit `TemporaryDirectory` cleanup; the suite completed successfully.
+- Contract: `docs/backend/PROJECT_MISSION_INITIALIZATION_CONTRACT.md`.
+- Scope: admitted Mission / Project / ProjectPlan / TaskGraph identity validation, durable project bootstrap metadata initialization, lifecycle `PLANNED → BOOTSTRAPPING → READY`, and fail-closed initialization.
+- Dedicated Workspace lifecycle remains explicitly deferred to **Batch 21.2**.
+- Next milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle**.
+- Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
-The Slice 2.3 evidence established a specific product-construction gap: admitted Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory application boundary, but project tasks are not yet bound to deterministic executable project operations. Provider prompts cannot substitute for MYAGENT's canonical local execution authority.
-
-**Phase 21 is now established as the next implementation phase: Autonomous Project Execution & Product Construction.**
-
-Phase 21 will compose existing Mission, Project, TaskGraph, Scheduler, Router, Provider Intelligence, Project Lifecycle, ActionProtocol, ActionValidator, ActionExecutor, Workspace, Verification, Recovery and Computer Use boundaries to add:
-- project-scoped Workspace lifecycle;
-- architecture/technology planning;
-- explicit project Phase / Batch / Task execution grouping;
-- persistent project execution state;
-- Task → Executable Operation binding;
-- capability/modality routing per Task;
-- bounded project execution / verification / recovery loop.
-
-Phase 20 remains open until its validation scope and architectural handoff are fully evidenced. Phase 21 is not presentation/UI work.
-
-Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
+Phase 20 remains a prior validation/gap-discovery phase; its discovered project-construction execution gap is the architectural handoff that established Phase 21. Phase 20 is not represented as fully closed by this Batch 21.1 validation.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
