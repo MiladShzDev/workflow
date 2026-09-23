@@ -1,21 +1,22 @@
-## Canonical Current State — 2026-09-22
+## Canonical Current State — 2026-09-23
 
-Phase 19 — **Intelligence & Autonomous Product Orchestration** is the active implementation phase.
+Phase 20 — **Full Application Validation & Product Acceptance** is the active validation phase.
 
-Current milestone: **Batch 7 — Semantic-to-Action Autonomous Execution — COMPLETED**.
-- PR #197 merged at `5d89c38a98dd9bb4408d2509c4a02285f603aa57`.
-- Validated implementation head: `af682ac043c3fbc3b1e5c1f3a0a57f4455c5e1a8`.
-- Local validation: **36/36 focused PASS; 1012/1012 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
-- Batch 7 connects `StructuredIntelligenceResult` to the canonical Semantic → ActionProtocol → ActionValidator → ActionExecutor path and validates all actions before the first execution.
-- Contract: `docs/backend/SEMANTIC_TO_ACTION_EXECUTION_CONTRACT.md`.
-- Validation history: `docs/history/PHASE19_BATCH7_SEMANTIC_TO_ACTION_EXECUTION_2026-09-22.md`.
-- Next milestone: **Batch 8 — Verification / Diagnosis / Recovery / Replan Loop**.
-- Canonical roadmap: `docs/roadmap/PHASE19_INTELLIGENCE_AUTONOMOUS_ORCHESTRATION.md`.
+Current milestone: **Batch 1 — Production Autonomous Runtime & Real-World Execution Gap Audit — COMPLETED**.
+- PR #202 merged to main as `d9d1534d2074ba159312cd55dd10997b84caba78`.
+- Real production-path task `3ce13a2f-f38e-4391-bc12-78f8575044d6` reached terminal `completed`.
+- Terminal execution evidence: `create_file`, `success: true`, `path: test09.dart`.
+- Physical artifact verified at `/Users/milad/Documents/Develop/test/test09.dart`; source contains the requested Flutter `CounterTest` widget.
+- Desktop local validation: `flutter analyze` PASS; `flutter test` 173/173 PASS; `git diff --check` PASS.
+- Phase 19 regression validation: 7/7 PASS; backend compileall PASS.
+- Direct Bridge `127.0.0.1:9876` availability and backend `127.0.0.1:8765` /health evidence were verified during the real Desktop run.
+- History: `docs/history/PHASE20_BATCH1_PRODUCTION_RUNTIME_VALIDATION_2026-09-23.md`.
 
-Phase 19 Batches 1–6 remain completed at PRs #191–#196. Phase 18 is formally closed at Batch 33, including PR #190 post-merge correction.
+Batch 1 closes the production coding-intent routing defect discovered during real Desktop execution. `CodingTaskDecomposer` now precedes the generic local semantic file-operation heuristic for recognized coding artifact requests, while explicit literal `content:` / `محتوا:` requests remain on the local semantic path.
 
-The Phase 19 Intent/Intelligence/runtime/materialization/assignment/execution path remains provider/model-independent and does not acquire Workspace, credential, provider-routing, scheduler/runtime, or persistence authority.
+Runtime/generated files under `backend/data/` observed during execution are classified as local execution residue, not implementation artifacts; no Phase 19 authority was duplicated or moved.
 
+**Next milestone: Phase 20 Batch 2 — Intent Intake & Intelligence Runtime.**
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
