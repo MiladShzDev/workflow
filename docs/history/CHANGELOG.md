@@ -1,3 +1,15 @@
+## 2026-09-23 — Phase 21 Batch 21.3: Architecture / Technology Plan Contract
+
+- Added bounded immutable ProjectArchitecturePlan and TechnologySelection contracts with deterministic canonical ordering and size limits.
+- Integrated the architecture plan into ProjectPlanRequest, ProjectPlan and ProjectPlanBuilder while preserving project/workspace identity and architecture-rule consistency.
+- Added planning-only durable persistence at .myagent/planning/architecture-plan.json with schema validation and workspace/symlink boundary checks.
+- Added focused architecture-plan contract and persistence regression coverage.
+- Local validation: **36/36 PASS; compileall PASS; git diff-check PASS**.
+- Validated implementation head: `8298650615279d4be0b7818f80e958ec67354cd6`.
+- PR #211: Phase 21.3 — Architecture / Technology Plan Contract.
+- Validation history: `docs/history/PHASE21_BATCH21_3_ARCHITECTURE_TECHNOLOGY_PLAN_2026-09-23.md`.
+- Status: **PASS — Batch 21.3 validated locally.**
+
 ## 2026-09-23 — Phase 21 Batch 21.2: Project Workspace Contract & Lifecycle
 
 - Added first-class `ProjectWorkspace` and `ProjectWorkspaceLifecycle` contracts.

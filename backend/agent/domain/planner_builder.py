@@ -5,10 +5,9 @@ from dataclasses import dataclass, field
 from agent.domain.models import Task
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest
 
+
 @dataclass(frozen=True, slots=True)
 class PlannedTaskSpec:
-    """Bounded, provider-independent task materialization input."""
-
     id: str
     title: str
     description: str
@@ -26,6 +25,7 @@ class PlannedTaskSpec:
         if not isinstance(self.depends_on, tuple):
             object.__setattr__(self, "depends_on", tuple(self.depends_on))
 
+
 class ProjectPlanBuilder:
     """Pure deterministic materialization of a bounded ProjectPlan."""
 
@@ -40,6 +40,7 @@ class ProjectPlanBuilder:
             raise ValueError("tasks must not be empty")
         if len(task_specs) > request.max_tasks:
             raise ValueError("tasks exceed plan_request.max_tasks")
+
         seen_ids: set[str] = set()
         materialized: list[Task] = []
         for spec in task_specs:
@@ -48,7 +49,20 @@ class ProjectPlanBuilder:
             if spec.id in seen_ids:
                 raise ValueError("planned task ids must be unique")
             seen_ids.add(spec.id)
-            materialized.append(Task(id=spec.id, mission_id=request.mission.id, project_id=request.project.id, title=spec.title, description=spec.description, acceptance_criteria=spec.acceptance_criteria, depends_on=spec.depends_on))
+            materialized.append(Task(
+                id=spec.id, mission_id=request.mission.id, project_id=request.project.id,
+                title=spec.title, description=spec.description,
+                acceptance_criteria=spec.acceptance_criteria, depends_on=spec.depends_on,
+            ))
+
         if request.max_parallelism > len(materialized):
             raise ValueError("plan_request.max_parallelism cannot exceed materialized task count")
-        return ProjectPlan.from_tasks(plan_id=plan_id, mission=request.mission, project=request.project, tasks=tuple(materialized), architecture_rules=request.architecture_rules, max_parallelism=request.max_parallelism, max_tasks=request.max_tasks, max_dependencies_per_task=request.max_dependencies_per_task, replan_policy=request.replan_policy)
+
+        return ProjectPlan.from_tasks(
+            plan_id=plan_id, mission=request.mission, project=request.project,
+            tasks=tuple(materialized), architecture_rules=request.architecture_rules,
+            architecture_plan=request.architecture_plan,
+            max_parallelism=request.max_parallelism, max_tasks=request.max_tasks,
+            max_dependencies_per_task=request.max_dependencies_per_task,
+            replan_policy=request.replan_policy,
+        )
