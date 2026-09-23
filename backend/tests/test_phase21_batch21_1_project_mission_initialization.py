@@ -55,12 +55,8 @@ class ProjectMissionInitializationBoundaryTests(unittest.TestCase):
             root = Path(temp)
             plan = make_plan()
             bad_project = Project('project-2', 'counter', 'workspace-2')
-            bad_plan = ProjectPlan.from_tasks(
-                plan_id=plan.plan_id,
-                mission=plan.mission,
-                project=bad_project,
-                tasks=plan.task_graph.tasks,
-            )
+            bad_plan = make_plan()
+            object.__setattr__(bad_plan, 'project', bad_project)
             with self.assertRaises(ValueError): self._boundary(root).initialize(plan=bad_plan)
             self.assertFalse((root / 'projects' / 'project-2.json').exists())
 
