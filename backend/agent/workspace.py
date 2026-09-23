@@ -47,9 +47,9 @@ class WorkspaceManager:
         self._workspace: Path | None = None
         self._auto_workspace = self.DEFAULT_WORKSPACE.expanduser().resolve()
         self._project_workspaces_root = (
-            Path(project_workspaces_root).expanduser().resolve()
+            Path(project_workspaces_root).expanduser()
             if project_workspaces_root is not None
-            else self.PROJECT_WORKSPACES_ROOT.expanduser().resolve()
+            else self.PROJECT_WORKSPACES_ROOT.expanduser()
         )
 
     @staticmethod
@@ -141,7 +141,7 @@ class WorkspaceManager:
         )
         root = self._project_workspaces_root
         self._reject_symlink_components(root)
-        path = (root / project_id).resolve()
+        path = root / project_id
         try:
             path.relative_to(root)
         except ValueError as exc:
