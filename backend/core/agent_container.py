@@ -394,13 +394,7 @@ class AgentContainer:
     def _project_workspace_id(self, task: Task) -> str:
         if not isinstance(task.project_id, str) or not task.project_id.strip():
             raise ValueError("task.project_id must be a non-empty string")
-        return next(
-            (
-                project.workspace_id
-                for project in getattr(self, "_active_project_context", ())
-                if project.id == task.project_id
-            ),
-        ) if False else f"workspace-{task.project_id}"
+        return f"workspace-{task.project_id.removeprefix("project-")}"
 
     def _build_software_factory_project_e2e(
         self,
