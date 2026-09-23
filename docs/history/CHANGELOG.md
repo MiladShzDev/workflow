@@ -1,3 +1,17 @@
+## 2026-09-23 — Phase 21 Batch 21.5: Persistent Project Execution State
+
+- Added bounded immutable `ProjectExecutionState` and `ProjectTaskExecutionState` contracts.
+- Bound execution state to project/workspace/plan identity and exact TaskGraph task coverage.
+- Added current phase/batch/active-task tracking, verification state and bounded recovery/replan counters.
+- Added atomic persistent state at `.myagent/state/project-execution-state.json` with schema, corruption, identity, containment and symlink validation.
+- Kept `ProjectLifecycleCheckpointStore` separate from project execution-state persistence.
+- Local validation: **28/28 PASS; compileall PASS; git diff-check PASS**.
+- Validated implementation head: `324f0e666d63a5abd62827b6befe9a7eef572ba8`.
+- PR #213 remains open pending merge closure.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
+- Validation history: `docs/history/PHASE21_BATCH21_5_PERSISTENT_PROJECT_EXECUTION_STATE_2026-09-23.md`.
+- Status: **PASS — Batch 21.5 validated locally.**
+
 ## 2026-09-23 — Phase 21 Batch 21.4: Project Phase / Batch / Task Execution Model
 
 - Added bounded `ProjectPhase`, `ProjectBatch` and `ProjectExecutionModel` contracts above the canonical TaskGraph.
