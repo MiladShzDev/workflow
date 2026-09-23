@@ -5,8 +5,10 @@ import unittest
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import Action, ActionRequest, ActionResult
+from agent.actions.models import ActionRequest
 from agent.actions.registry import ActionRegistry
+from agent.actions.write_file import WriteFileAction
+from agent.filesystem import FileSystemManager
 from agent.domain.intelligence import IntelligenceBoundary, IntelligenceDecisionKind, IntelligenceRequest
 from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
 from agent.domain.intake import MissionIntakeRequest
@@ -42,23 +44,6 @@ from agent.project.project_execution_state_persistence import ProjectExecutionSt
 from agent.workspace import WorkspaceManager
 
 
-class ConstructProductArtifactAction(Action):
-    name = "construct_product_artifact"
-
-    def __init__(self, workspace_root: Path) -> None:
-        self._workspace_root = workspace_root
-
-    def execute(self, request: ActionRequest) -> ActionResult:
-        target = self._workspace_root / request.parameters["relative_path"]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(request.parameters["content"], encoding="utf-8")
-        return ActionResult(
-            success=True,
-            message="product_artifact_created",
-            data={"relative_path": request.parameters["relative_path"]},
-        )
-
-
 class RealProductTaskExecutor:
     def __init__(self, action_executor: ActionExecutor) -> None:
         self._action_executor = action_executor
@@ -70,7 +55,7 @@ class RealProductTaskExecutor:
             ActionRequest(
                 name="construct_product_artifact",
                 parameters={
-                    "relative_path": "product/output.txt",
+                    "path": "product/output.txt",
                     "content": "phase21-real-product",
                 },
             )
@@ -204,8 +189,10 @@ class Phase21RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTest
                 )
             }
 
+                workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace_manager.set_workspace(str(workspace_root))
             action_registry = ActionRegistry()
-            action_registry.register(ConstructProductArtifactAction(workspace_root))
+            action_registry.register(WriteFileAction(FileSystemManager(workspace_manager)))
             executor = RealProductTaskExecutor(ActionExecutor(action_registry))
             verifier = WorkspaceBackedVerifier(workspace_root)
 
