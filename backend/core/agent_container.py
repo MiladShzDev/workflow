@@ -39,8 +39,14 @@ from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
 )
-from agent.domain.project_artifact import ArtifactManager
-from agent.domain.project_lifecycle import ProjectLifecycleCheckpoint, ProjectLifecycleIdentity
+from agent.domain.project_artifact import ArtifactManager, ProjectArtifactKind
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+    ProjectLifecycleState,
+)
 from agent.domain.software_factory_action_execution import SoftwareFactoryActionExecutionBoundary
 from agent.domain.software_factory_e2e_composition import SoftwareFactoryE2ECompositionBoundary
 from agent.domain.software_factory_artifact import SoftwareFactoryArtifactBoundary
@@ -72,6 +78,8 @@ from agent.runtime.software_factory_application_adapter import SoftwareFactoryAp
 from agent.runtime.software_factory_application_preparation import SoftwareFactoryApplicationPreparationBoundary
 from agent.runtime.software_factory_application_preparation_invocation import SoftwareFactoryApplicationPreparationInvocationBoundary
 from agent.runtime.software_factory_application_submission import SoftwareFactoryApplicationSubmissionBoundary
+from agent.runtime.software_factory_project_intent_execution import SoftwareFactoryProjectIntentExecutionBoundary
+from agent.runtime.application_project_intent_execution import ApplicationProjectIntentExecutionBoundary
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.engine import ComputerUseEngine
@@ -83,7 +91,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
-from agent.execution.provider_bridge import configure_provider_runtime
+from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
 from agent.execution.request_worker import RequestWorker
 from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
@@ -100,7 +108,11 @@ from agent.providers.gemini_web import GeminiWebProvider
 from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
 from agent.providers.persistence import ProviderStore
 from agent.providers.perplexity_web import PerplexityWebProvider
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.intelligence import CapabilityProfile
+from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import TaskRoutingRequirements
 from agent.router.provider_registry import init_registry
 from agent.workspace import WorkspaceManager
 
@@ -212,6 +224,14 @@ class AgentContainer:
             self.provider_credential_resolver,
         )
 
+        self.provider_health = ProviderHealthTracker()
+        self.provider_quota = ProviderQuotaTracker()
+        self.provider_bridge = ProviderBridge(
+            self.provider_manager,
+            self.provider_registry,
+            self.provider_credential_resolver,
+        )
+
         self.computer_use_engine = ComputerUseEngine(
             MacOSComputerAdapter(),
             ComputerUsePolicy(
@@ -309,6 +329,66 @@ class AgentContainer:
             preparation_invocation=self.software_factory_application_preparation_invocation,
             task_input_binding=SoftwareFactoryApplicationTaskInputBindingBoundary(),
         )
+
+        self.software_factory_project_intent_execution = SoftwareFactoryProjectIntentExecutionBoundary(
+            submission=self.software_factory_application_submission,
+            task_input_factory=self._build_project_task_inputs,
+        )
+        self.application_project_intent_execution = ApplicationProjectIntentExecutionBoundary(
+            project_execution=self.software_factory_project_intent_execution,
+        )
+
+    def _build_project_task_inputs(self, task):
+        definitions = tuple(
+            provider
+            for provider in self.provider_registry.list()
+            if provider.enabled and "coding" in provider.capabilities
+        )
+        if not definitions:
+            raise ValueError("No enabled provider declares the coding capability")
+
+        profiles = {
+            provider.id: CapabilityProfile(
+                provider_id=provider.id,
+                capabilities=provider.capabilities,
+                specialization_confidence={
+                    capability: 1.0 for capability in provider.capabilities
+                },
+                reliability=0.0,
+                evidence_count=0,
+            )
+            for provider in definitions
+        }
+        operation = (
+            ProjectLifecycleOperation.TEST
+            if "verify" in f"{task.title} {task.description}".lower()
+            else ProjectLifecycleOperation.BUILD
+        )
+        lifecycle = ProjectLifecycleState(
+            ProjectLifecycleIdentity(task.project_id, f"workspace-{task.project_id}"),
+            ProjectLifecycleStage.READY,
+        )
+        return {
+            "request_id": task.id,
+            "requirements": TaskRoutingRequirements(task.id, ("coding",)),
+            "registry": self.provider_registry,
+            "profiles": profiles,
+            "health": self.provider_health,
+            "quota": self.provider_quota,
+            "prompt": task.description,
+            "bridge": self.provider_bridge,
+            "lifecycle_state": lifecycle,
+            "lifecycle_operation": operation,
+            "operation_id": f"intent:{task.id}:operation",
+            "evidence": (),
+            "artifact_id": f"intent:{task.id}:artifact",
+            "artifact_kind": ProjectArtifactKind.TEST_REPORT,
+            "artifact_relative_path": f"artifacts/{task.id}.txt",
+            "operation_criteria": tuple(task.acceptance_criteria) or ("task completed",),
+            "orchestration_policy": None,
+            "routing_policy": None,
+            "now": __import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+        }
 
     def _build_software_factory_project_e2e(
         self,
