@@ -121,6 +121,11 @@ class TaskRunner:
                     }
 
                 if self.project_mission_initialization is not None:
+                    if self.project_execution_application is not None:
+                        if not self.request_manager.update_status(request_id, "queued"):
+                            raise RuntimeError("Request could not transition to queued state")
+                        if not self.request_manager.update_status(request_id, "running"):
+                            raise RuntimeError("Request could not transition to running state")
                     try:
                         initialization = self.project_mission_initialization.initialize(
                             plan=intent_result.plan,
