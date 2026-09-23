@@ -2,7 +2,7 @@
 
 ## Status
 
-**PROPOSED — architectural implementation phase after Phase 20 validation findings**
+**ACTIVE — Batch 21.1 completed; Batch 21.2 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -202,7 +202,7 @@ Phase 21 does not:
 
 ## Batch plan
 
-1. **Batch 21.1 — Project Mission Initialization**
+1. **Batch 21.1 — Project Mission Initialization — COMPLETED**
 2. **Batch 21.2 — Project Workspace Contract & Lifecycle**
 3. **Batch 21.3 — Architecture / Technology Plan Contract**
 4. **Batch 21.4 — Phase / Batch / Task execution model**
