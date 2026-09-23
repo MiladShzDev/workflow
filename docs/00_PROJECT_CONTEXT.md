@@ -2,9 +2,9 @@
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle — COMPLETED.**
+Current milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle — COMPLETED and merged.**
 - PR #209 (Batch 21.1) merged to `main` at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
-- PR #210 (Batch 21.2) validated locally and ready for merge closure.
+- PR #210 (Batch 21.2) squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - Batch 21.2 validated head: `a3277b5a5c28d25016805162117c99a083b2dd46`.
 - Local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
 - One non-fatal Python 3.14 `ResourceWarning` was emitted for implicit `TemporaryDirectory` cleanup.
