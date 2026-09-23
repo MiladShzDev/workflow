@@ -56,9 +56,12 @@ from agent.domain.software_factory_mission_completion_finalization import (
 )
 from agent.domain.software_factory_project_completion_admission import SoftwareFactoryProjectCompletionAdmissionBoundary
 from agent.domain.software_factory_project_completion_finalization import SoftwareFactoryProjectCompletionFinalizationBoundary
+from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
 from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.project.project_manager import ProjectManager
+from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
 from agent.runtime.software_factory_application import (
     SoftwareFactoryApplicationEntryPoint,
@@ -118,10 +121,7 @@ class _InMemoryCheckpointStore(ProjectLifecycleCheckpointStore):
         return self._records.get((identity.project_id, identity.workspace_id))
 
     def delete(self, identity: ProjectLifecycleIdentity) -> bool:
-        return self._records.pop(
-            (identity.project_id, identity.workspace_id),
-            None,
-        ) is not None
+        return self._records.pop((identity.project_id, identity.workspace_id), None) is not None
 
     def exists(self, identity: ProjectLifecycleIdentity) -> bool:
         return (identity.project_id, identity.workspace_id) in self._records
@@ -147,7 +147,6 @@ class _UnavailableSecretStore:
 class AgentContainer:
 
     def __init__(self):
-        # Phase 19 contract slots. No concrete Intelligence/provider is selected here.
         self.intent_intake_boundary = IntentIntakeBoundary()
         self.intent_understanding_boundary = IntentUnderstandingBoundary()
         self.intent_understanding = DeterministicIntentUnderstanding()
@@ -278,6 +277,21 @@ class AgentContainer:
             materialization=self.mission_project_plan_materialization,
         )
         self.request_worker = RequestWorker(self.execution_engine)
+
+        bootstrap_lifecycle = ProjectLifecycleComposer(
+            ProjectLifecycleExecutor(self.action_executor, self.process_manager),
+            _InMemoryCheckpointStore(),
+            ProjectVerificationIntegrator(),
+        )
+        self.project_manager = ProjectManager()
+        self.project_bootstrap_integrator = ProjectBootstrapIntegrator(
+            self.workspace_manager,
+            self.project_manager,
+            bootstrap_lifecycle,
+        )
+        self.project_mission_initialization = ProjectMissionInitializationBoundary(
+            self.project_bootstrap_integrator,
+        )
 
         self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(
             project_e2e_factory=self._build_software_factory_project_e2e,
