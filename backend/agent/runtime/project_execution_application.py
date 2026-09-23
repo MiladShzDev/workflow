@@ -45,6 +45,7 @@ class _ProductionTaskExecutor:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
         self._last_results: dict[str, ActionResult] = {}
+        self._application_run_succeeded = False
 
     async def execute(self, *, task: Task, operation: ProjectExecutableOperation, routing) -> ProjectTaskExecutionResult:
         request = self._request_for(task, operation)
@@ -53,12 +54,18 @@ class _ProductionTaskExecutor:
 
         result = self._action_executor.execute(request)
         self._last_results[task.id] = result
+        if operation.kind is ProjectExecutableOperationKind.APPLICATION_RUN and result.success:
+            self._application_run_succeeded = True
         if not result.success:
             return ProjectTaskExecutionResult(TaskStatus.FAILED, result.message[:2048])
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
 
     def result_for(self, task_id: str) -> ActionResult | None:
         return self._last_results.get(task_id)
+
+    @property
+    def application_run_succeeded(self) -> bool:
+        return self._application_run_succeeded
 
     def _request_for(self, task: Task, operation: ProjectExecutableOperation) -> ActionRequest | None:
         if operation.kind is ProjectExecutableOperationKind.PROJECT_BOOTSTRAP:
@@ -159,11 +166,14 @@ class _ProductionTaskVerifier:
                 and (project_root / "pubspec.yaml").is_file()
                 and (project_root / "lib" / "main.dart").is_file()
             )
-        elif operation.kind in {
-            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
-            ProjectExecutableOperationKind.TEST_VERIFICATION,
-        }:
+        elif operation.kind is ProjectExecutableOperationKind.PROJECT_VERIFICATION:
             satisfied = action_result is not None and action_result.success
+        elif operation.kind is ProjectExecutableOperationKind.TEST_VERIFICATION:
+            satisfied = (
+                action_result is not None
+                and action_result.success
+                and self._executor.application_run_succeeded
+            )
         elif operation.kind is ProjectExecutableOperationKind.IDE_OPEN:
             satisfied = (
                 action_result is not None
