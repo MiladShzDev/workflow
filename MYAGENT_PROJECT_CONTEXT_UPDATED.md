@@ -1,19 +1,19 @@
+# MYAGENT Project Context — Canonical Entry Point
+
 ## Canonical Current State — 2026-09-23
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.1 — Project Mission Initialization — COMPLETED locally; implementation PR #209 remains open pending merge.**
-- Branch: `phase21-batch21-1-project-mission-initialization`
-- Validated implementation head: `86f2ab5bba947f97869e6d03a7621d0d3e372e40`
-- Local validation: **18/18 focused PASS; compileall PASS; git diff-check PASS**.
-- Python 3.14 emitted one non-fatal `ResourceWarning` for implicit `TemporaryDirectory` cleanup; the suite completed successfully.
-- Contract: `docs/backend/PROJECT_MISSION_INITIALIZATION_CONTRACT.md`.
-- Scope: admitted Mission / Project / ProjectPlan / TaskGraph identity validation, durable project bootstrap metadata initialization, lifecycle `PLANNED → BOOTSTRAPPING → READY`, and fail-closed initialization.
-- Dedicated Workspace lifecycle remains explicitly deferred to **Batch 21.2**.
-- Next milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle**.
-- Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
+Current milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle — COMPLETED.**
+- Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
+- Batch 21.2 validated head: `a3277b5a5c28d25016805162117c99a083b2dd46`.
+- Local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` occurred during temporary-directory cleanup.
+- Contract: `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`.
+- Next milestone: **Batch 21.3 — Architecture / Technology Plan Contract**.
+- Roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
-Phase 20 remains a prior validation/gap-discovery phase; its discovered project-construction execution gap is the architectural handoff that established Phase 21. Phase 20 is not represented as fully closed by this Batch 21.1 validation.
+Batch 21.2 introduces an explicit project-scoped `ProjectWorkspace` with deterministic layout, project/workspace identity binding, collision-safe idempotent creation, path/symlink boundary enforcement, bootstrap integration, and durable workspace-path metadata. The legacy current-workspace API remains intact.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
 
