@@ -4,7 +4,7 @@
 
 **CLOSED — Phase 21.1 through Batch 21.10 completed and merged; Phase 21 closure recorded after PR #218 merge `cb2d20e9ece46d278c697199bd459385db7118c5`.**
 
-Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
+Phase 21 is a closed historical implementation phase. It was established because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
 Phase 21 is not a rebuild of Phase 19. It composes and extends the existing Mission, Project, TaskGraph, Scheduler, Router, Provider Intelligence, Project Lifecycle, ActionProtocol, ActionValidator, ActionExecutor, Workspace, Verification, Recovery and Computer Use boundaries.
 
@@ -263,4 +263,4 @@ Local validation:
 - `python -m compileall -q agent api core main.py`: **PASS**
 - `git diff --check`: **PASS**
 
-Next milestone: **Phase 22 planning / next bounded architectural gap after Batch 21.10 merge closure.**
+Next milestone: **Phase 22 — Full Product Acceptance.**
