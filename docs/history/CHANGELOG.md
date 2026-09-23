@@ -9,7 +9,7 @@
 - Added direct workspace/security and bootstrap regression tests.
 - Local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
 - Final validated head: `a3277b5a5c28d25016805162117c99a083b2dd46`.
-- PR #210: **Batch 21.2 accepted for merge closure**.
+- PR #210 squash-merged as `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - Contract: `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`.
 
 ## 2026-09-23 — Phase 21 Batch 21.1: Project Mission Initialization
