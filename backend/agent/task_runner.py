@@ -9,6 +9,7 @@ from agent.execution.request_worker import RequestWorker
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.storage.history_metadata_store import HistoryMetadataStore
+from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 
 
 class TaskRunner:
@@ -22,6 +23,7 @@ class TaskRunner:
         context: ProjectContext,
         request_manager: RequestStateManager,
         history_metadata_store: HistoryMetadataStore | None = None,
+        intent_integration: ApplicationIntentIntegrationBoundary | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -30,6 +32,7 @@ class TaskRunner:
         self.context = context
         self.request_manager = request_manager
         self.history_metadata_store = history_metadata_store or HistoryMetadataStore()
+        self.intent_integration = intent_integration
 
     async def run(
         self,
@@ -69,6 +72,75 @@ class TaskRunner:
             else provider_name or "auto"
         )
         self.request_manager.create(request_id, request_provider, task)
+
+        if self.intent_integration is not None:
+            intent_result = self.intent_integration.evaluate(
+                request_id=request_id,
+                task=task,
+            )
+            if intent_result.handled:
+                summary = self.intent_integration.summarize(intent_result)
+                decision_kind = intent_result.kind
+                if decision_kind != "propose":
+                    self.request_manager.set_response(
+                        request_id,
+                        {
+                            "success": False,
+                            "status": decision_kind or "rejected",
+                            "reason": summary.get(
+                                "reason",
+                                "Intent decision did not authorize execution",
+                            ),
+                            "intent": summary,
+                        },
+                    )
+                    state = self.request_manager.get(request_id) or {}
+                    return {
+                        "success": False,
+                        "id": request_id,
+                        "task": task,
+                        "status": decision_kind or "rejected",
+                        "message": summary.get(
+                            "reason",
+                            "Intent decision did not authorize execution",
+                        ),
+                        "created_at": state.get(
+                            "created_at",
+                            datetime.now().isoformat(),
+                        ),
+                        "data": state.get("response")
+                        if isinstance(state.get("response"), dict)
+                        else {},
+                        "actions": [],
+                    }
+
+                self.request_manager.set_response(
+                    request_id,
+                    {
+                        "success": True,
+                        "status": "intelligence_proposed",
+                        "intent": summary,
+                    },
+                )
+                state = self.request_manager.get(request_id) or {}
+                return {
+                    "success": True,
+                    "id": request_id,
+                    "task": task,
+                    "status": "intelligence_proposed",
+                    "message": (
+                        "Intent accepted by Intelligence; execution awaits "
+                        "the application workflow boundary"
+                    ),
+                    "created_at": state.get(
+                        "created_at",
+                        datetime.now().isoformat(),
+                    ),
+                    "data": state.get("response")
+                    if isinstance(state.get("response"), dict)
+                    else {},
+                    "actions": [],
+                }
 
         submitted = await self._request_worker.submit(
             request_id=request_id,
@@ -149,6 +221,18 @@ class TaskRunner:
             return "Task completed successfully"
         if status == "cancelled":
             return "Task cancelled"
+        if status == "intelligence_proposed":
+            return "Intent accepted by Intelligence; execution awaits the application workflow boundary"
+        if status == "clarify":
+            response = state.get("response")
+            if isinstance(response, dict):
+                return str(response.get("reason") or "Clarification is required before execution")
+            return "Clarification is required before execution"
+        if status == "rejected":
+            response = state.get("response")
+            if isinstance(response, dict):
+                return str(response.get("reason") or "Intent was rejected")
+            return "Intent was rejected"
         if status == "failed":
             response = state.get("response")
             if isinstance(response, dict):

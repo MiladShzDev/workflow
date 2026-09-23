@@ -72,6 +72,7 @@ from agent.runtime.software_factory_application_adapter import SoftwareFactoryAp
 from agent.runtime.software_factory_application_preparation import SoftwareFactoryApplicationPreparationBoundary
 from agent.runtime.software_factory_application_preparation_invocation import SoftwareFactoryApplicationPreparationInvocationBoundary
 from agent.runtime.software_factory_application_submission import SoftwareFactoryApplicationSubmissionBoundary
+from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
@@ -272,6 +273,10 @@ class AgentContainer:
 
         self.request_manager = RequestStateManager()
         self.request_manager.recover_interrupted_requests()
+        self.application_intent_integration = ApplicationIntentIntegrationBoundary(
+            intelligence=self.local_intelligence,
+            materialization=self.mission_project_plan_materialization,
+        )
         self.request_worker = RequestWorker(self.execution_engine)
 
         self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(
