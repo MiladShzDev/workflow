@@ -1,3 +1,17 @@
+## 2026-09-23 — Phase 21 Batch 21.7: Capability-based Task Routing — Final Local Validation
+
+- PR #215 — Phase 21.7: Capability-based Task Routing.
+- Validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
+- Merge commit: `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
+- Focused Phase 21.7 + Phase 21.6/21.4/21.5 regression suite: **25/25 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Initial routing-test fixture mismatch was corrected from the unsupported `ProviderDefinition.name` field to the repository's canonical `display_name`; production routing semantics were unchanged.
+- Validated scope: explicit project-scoped Task capability/modality requirements, exact TaskGraph coverage, required executable-operation binding, per-Task delegation to the existing ProviderRoutingCoordinator / TaskRouter, preservation of existing routing policy, and fail-closed identity/routability behavior.
+- No provider execution, Action execution, Workspace mutation, scheduler, persistence, retry/failover, verification or replan authority was introduced.
+- Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_7_CAPABILITY_TASK_ROUTING_2026-09-23.md`.
+
 ## 2026-09-23 — Phase 21 Batch 21.6 — Task → Executable Operation Binding — Merge Closure
 
 - Branch: `phase21-batch21-6-task-executable-operation-binding`.
