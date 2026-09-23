@@ -66,7 +66,12 @@ from agent.domain.project_executable_operation import (
     ProjectExecutableOperationBinding,
     ProjectExecutableOperationKind,
 )
-from agent.domain.project_task_routing import (\n    ProjectTaskCapabilityRoutingBoundary,\n    ProjectTaskRoutingRequirements,\n    ProjectTaskRoutingResult,\n)\nfrom agent.domain.project_execution_state import (
+from agent.domain.project_task_routing import (
+    ProjectTaskCapabilityRoutingBoundary,
+    ProjectTaskRoutingRequirements,
+    ProjectTaskRoutingResult,
+)
+from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
     ProjectExecutionVerificationStatus,
