@@ -302,7 +302,13 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_loop_requires_exact_binding_and_routing_identity(self):
         model = self._model()
-        other_model = self._model()
+        other_model = ProjectExecutionModel(
+            plan_id="different-plan-21-8",
+            project_id=model.project_id,
+            task_graph=model.task_graph,
+            phases=model.phases,
+            batches=model.batches,
+        )
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(
                 project_workspaces_root=Path(directory)
