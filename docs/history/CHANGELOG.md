@@ -1,4 +1,4 @@
-## 2026-09-23 — Phase 21.10: Real Product Construction Acceptance
+## 2026-09-23 — Phase 21.10: Real Product Construction Acceptance — Merged
 
 - Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
 - Issue #218; branch: `phase21-batch21-10-real-product-construction-acceptance`.
@@ -7,7 +7,9 @@
 - Provider transport remains deterministic/test-controlled and provider text is not treated as an executable primitive.
 - No new scheduler, retry, provider router, Workspace mutator, Action authority or planner implementation was introduced.
 - History: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
-- Status: **PASS — Batch 21.10 locally validated; ready for PR/merge review.**
+- PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+- Issue #218 closed; Phase 21 is now closed.
+- Status: **PASS — Batch 21.10 locally validated and merged to main.**
 
 ## 2026-09-23 — Phase 21.9: Verification / Recovery / Replan Integration
 
