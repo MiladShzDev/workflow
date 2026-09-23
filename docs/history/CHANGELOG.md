@@ -1,3 +1,17 @@
+## 2026-09-23 — Phase 21 Batch 21.4: Project Phase / Batch / Task Execution Model
+
+- Added bounded `ProjectPhase`, `ProjectBatch` and `ProjectExecutionModel` contracts above the canonical TaskGraph.
+- Enforced exact TaskGraph task coverage, unique phase/batch ownership and deterministic ordering.
+- Rejected phase/batch ordering that contradicts canonical task dependencies while allowing same-batch dependencies to remain governed by TaskGraph.
+- Preserved `ProjectPlan` and canonical `TaskGraph` identity through `ProjectExecutionModel.from_project_plan(...)`.
+- Added focused regression coverage in `tests.test_project_execution_model`.
+- Local validation: **14/14 PASS; compileall PASS; git diff-check PASS**.
+- Validated implementation head: `b66693ba97104525d9b9fe8d9b379895903e3930`.
+- PR #212 squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.
+- Contract: `docs/backend/PROJECT_EXECUTION_MODEL_CONTRACT.md`.
+- Validation history: `docs/history/PHASE21_BATCH21_4_PROJECT_PHASE_BATCH_TASK_MODEL_2026-09-23.md`.
+- Status: **PASS — Batch 21.4 validated locally and merged to main.**
+
 ## 2026-09-23 — Phase 21 Batch 21.3: Architecture / Technology Plan Contract
 
 - Added bounded immutable ProjectArchitecturePlan and TechnologySelection contracts with deterministic canonical ordering and size limits.
