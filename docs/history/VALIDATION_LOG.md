@@ -1,3 +1,34 @@
+## 2026-09-23 — Phase 21 Batch 21.5 — Persistent Project Execution State
+
+Branch: `phase21-batch21-5-persistent-project-execution-state`
+
+Validated implementation head: `324f0e666d63a5abd62827b6befe9a7eef572ba8`
+
+Commands:
+
+```bash
+python -m unittest \
+  tests.test_project_execution_state \
+  tests.test_project_execution_model \
+  tests.test_project_lifecycle_persistence \
+  tests.test_project_workspace_contract
+
+python -m compileall -q agent api core main.py
+
+git diff --check
+```
+
+Result:
+
+- **28/28 tests PASS**
+- **compileall PASS**
+- **git diff --check PASS**
+- No test failure or compiler error observed in the final validation run.
+
+PR #213: `Phase 21.5 — Persistent Project Execution State`.
+
+Status: **PASS — local validation complete; documentation synchronized; merge pending.**
+
 ## 2026-09-23 — Phase 21 Batch 21.4: Project Phase / Batch / Task Execution Model — Final Local Validation
 
 - Branch: `phase21-batch21-4-project-phase-batch-task-model`.
