@@ -1,4 +1,4 @@
-"""Pure autonomous mission domain contracts for Phase 12/13. No Workspace, Provider, or execution side effects are permitted here."""
+"""Pure autonomous mission domain contracts for Phase 12/13. No Workspace, Provider, or execution side effects are permitted here.""
 
 from agent.domain.autonomous_lifecycle import (
     MAX_LIFECYCLE_REASON_LENGTH,
@@ -61,7 +61,13 @@ from agent.domain.planner_replan import BoundedReplanValidator, ReplanProposal
 from agent.domain.semantic_planner import SemanticPlanner, SemanticPlannerBoundary
 from agent.domain.semantic_planner_materializer import SemanticPlannerMaterializer
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
-from agent.domain.project_execution_state import (\n    ProjectExecutionState, ProjectExecutionStatus, ProjectExecutionVerificationStatus, ProjectTaskExecutionState,\n)\nfrom agent.domain.task_scheduler import (
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
+from agent.domain.task_scheduler import (
     DeterministicTaskScheduler,
     TaskDispatcher,
     TaskExecutionOutcome,
