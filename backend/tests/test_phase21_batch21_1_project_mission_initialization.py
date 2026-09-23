@@ -32,23 +32,31 @@ def make_plan() -> ProjectPlan:
 class ProjectMissionInitializationBoundaryTests(unittest.TestCase):
     def _boundary(self, root: Path):
         composer = ProjectLifecycleComposer(executor=Mock(spec=ProjectLifecycleExecutor), checkpoint_store=InMemoryCheckpointStore(), verification_integrator=ProjectVerificationIntegrator())
-        integrator = ProjectBootstrapIntegrator(WorkspaceManager(), ProjectManager(base_path=str(root / 'projects')), composer)
+        integrator = ProjectBootstrapIntegrator(WorkspaceManager(project_workspaces_root=str(root / 'workspaces')), ProjectManager(base_path=str(root / 'projects')), composer)
         return ProjectMissionInitializationBoundary(integrator)
 
-    def test_initializes_metadata_and_ready_lifecycle_without_workspace_mutation(self):
+    def test_initializes_metadata_and_ready_lifecycle_with_dedicated_workspace(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
             result = self._boundary(root).initialize(plan=make_plan())
             self.assertTrue(result.succeeded)
             self.assertTrue(result.project_initialized)
             self.assertEqual(result.lifecycle_state.stage, ProjectLifecycleStage.READY)
-            self.assertIsNone(result.workspace_path)
-            self.assertFalse(result.workspace_created)
+            self.assertTrue(result.workspace_path)
+            self.assertTrue(result.workspace_created)
+            workspace = Path(result.workspace_path)
+            self.assertEqual(workspace, root / 'workspaces' / 'project-1')
+            self.assertTrue((workspace / '.myagent' / 'project.json').exists())
+            self.assertTrue((workspace / '.myagent' / 'architecture').is_dir())
+            self.assertTrue((workspace / '.myagent' / 'planning').is_dir())
+            self.assertTrue((workspace / '.myagent' / 'rules').is_dir())
+            self.assertTrue((workspace / '.myagent' / 'state').is_dir())
             project_file = root / 'projects' / 'project-1.json'
             self.assertTrue(project_file.exists())
             payload = project_file.read_text(encoding='utf-8')
             self.assertIn('"workspace_id": "workspace-1"', payload)
             self.assertIn('"mission_id": "mission-1"', payload)
+            self.assertIn('"workspace_path": "', payload)
 
     def test_repeated_initialization_is_metadata_idempotent(self):
         with TemporaryDirectory() as temp:
@@ -63,6 +71,7 @@ class ProjectMissionInitializationBoundaryTests(unittest.TestCase):
             self.assertEqual(first.lifecycle_state.stage, ProjectLifecycleStage.READY)
             self.assertEqual(second.lifecycle_state.stage, ProjectLifecycleStage.READY)
             self.assertEqual(len(list((root / 'projects').glob('*.json'))), 1)
+            self.assertEqual(len(list((root / 'workspaces').glob('*'))), 1)
 
     def test_rejects_identity_substitution_before_persistence(self):
         with TemporaryDirectory() as temp:
