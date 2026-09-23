@@ -56,6 +56,6 @@ Retry, recovery and replan remain Batch 21.9 scope.
 
 ## Status
 
-**PASS — Batch 21.8 locally validated; PR #216 ready for merge.**
+**PASS — Batch 21.8 validated locally and squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.**
 
 Local developer validation is the acceptance authority.
