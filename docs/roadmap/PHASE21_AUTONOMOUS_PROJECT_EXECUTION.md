@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 through Batch 21.9 completed and merged; Batch 21.10 locally validated and ready for merge**
+**CLOSED — Phase 21.1 through Batch 21.10 completed and merged; Phase 21 closure recorded after PR #218 merge `cb2d20e9ece46d278c697199bd459385db7118c5`.**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
