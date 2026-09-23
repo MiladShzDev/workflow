@@ -63,6 +63,10 @@ class ProjectBootstrapIntegrator:
 
         bootstrapping = self._lifecycle_composer.bootstrap(plan, state).lifecycle_state
         try:
+            workspace_path = self._workspace_manager.project_workspace_path(
+                plan.project.project_id,
+            )
+            workspace_existed = workspace_path.exists()
             project_workspace = self._workspace_manager.create_project_workspace(
                 plan.project.project_id,
                 plan.project.workspace_id,
@@ -84,7 +88,7 @@ class ProjectBootstrapIntegrator:
                 workspace_id=plan.project.workspace_id,
                 workspace_path=str(project_workspace.root_path),
                 workspace_creation_requested=True,
-                workspace_created=True,
+                workspace_created=not workspace_existed,
                 project_initialized=True,
                 succeeded=True,
                 failure_reason=None,
