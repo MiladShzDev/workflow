@@ -1,3 +1,16 @@
+## 2026-09-23 — Phase 21.9 Verification / Recovery / Replan Integration
+
+- Batch 21.9 local validation: **44/44 PASS; compileall PASS; git diff-check PASS**.
+- PR #217 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.
+- Validated implementation head before documentation closure: `8c42e4726165bcc55d12ae920c9274164b80b5de`.
+- Scope: bounded integration of Verification → Diagnosis → Recovery/Replan into `ProjectExecutionLoop`.
+- Retry re-enters the same Task execution boundary under the existing `RecoveryPolicy`.
+- Recovery/replan counters persist in `ProjectExecutionState`, including successful terminal completion.
+- Recovery-budget exhaustion emits the existing immutable `TaskReplanRequest`; planner replan execution remains outside Batch 21.9.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_9_VERIFICATION_RECOVERY_REPLAN_2026-09-23.md`.
+- Next: **Batch 21.10 — Real Product Construction Acceptance**.
+
 ## 2026-09-23 — Phase 21.8 Project Execution Loop
 
 - Batch 21.8 local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
