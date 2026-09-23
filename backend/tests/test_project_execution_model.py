@@ -27,7 +27,7 @@ class ProjectExecutionModelTests(unittest.TestCase):
             mission_id=self.mission.id,
             project_id=self.project.id,
             tasks=tasks,
-            max_parallelism=2,
+            max_parallelism=min(2, len(tasks)),
         )
 
     def test_groups_every_task_into_ordered_phase_and_batch(self):
