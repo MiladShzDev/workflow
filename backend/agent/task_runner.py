@@ -221,6 +221,18 @@ class TaskRunner:
             return "Task completed successfully"
         if status == "cancelled":
             return "Task cancelled"
+        if status == "intelligence_proposed":
+            return "Intent accepted by Intelligence; execution awaits the application workflow boundary"
+        if status == "clarify":
+            response = state.get("response")
+            if isinstance(response, dict):
+                return str(response.get("reason") or "Clarification is required before execution")
+            return "Clarification is required before execution"
+        if status == "rejected":
+            response = state.get("response")
+            if isinstance(response, dict):
+                return str(response.get("reason") or "Intent was rejected")
+            return "Intent was rejected"
         if status == "failed":
             response = state.get("response")
             if isinstance(response, dict):
