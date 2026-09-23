@@ -21,7 +21,7 @@
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.8 — Project Execution Loop — COMPLETED and validated locally; PR #216 ready for merge.**
+Current milestone: **Batch 21.8 — Project Execution Loop — COMPLETED and squash-merged via PR #216 at `21f535d89f799a88761ec561fe8405509c86bfc1`.**
 - PR #209 (Batch 21.1) merged to `main` at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - PR #210 (Batch 21.2) squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - PR #211 (Batch 21.3) squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
