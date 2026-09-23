@@ -51,7 +51,7 @@ Batch 21.7 — Capability-based Task Routing remains **completed and merged**.
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.10 — Real Product Construction Acceptance — LOCALLY VALIDATED; PR #218 pending.**
+Current milestone: **Phase 21 CLOSED — Batch 21.10 merged via PR #218 at `cb2d20e9ece46d278c697199bd459385db7118c5`.**
 
 - Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - Batch 21.2 squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
