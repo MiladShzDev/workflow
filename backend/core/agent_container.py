@@ -295,7 +295,7 @@ class AgentContainer:
         )
         self.project_execution_application = ProjectExecutionApplicationBoundary(
             workspace_manager=self.workspace_manager,
-            action_executor=self.action_executor,
+            process_manager=self.process_manager,
             provider_registry=self.provider_registry,
         )
 
