@@ -22,8 +22,15 @@ class CodingTaskDecomposer:
             return None
 
         text = " ".join(task.strip().split())
-        path_match = self._FILENAME_PATTERN.search(text)
         normalized = text.lower()
+
+        # Explicit literal-content requests belong to the local semantic file
+        # operation path. They are not artifact-generation requests, even when
+        # the target file has a source-code extension.
+        if re.search(r"\bcontent\s*:", normalized) or re.search(r"محتوا\s*:", normalized):
+            return None
+
+        path_match = self._FILENAME_PATTERN.search(text)
 
         if path_match is None:
             if "textfield" not in normalized:

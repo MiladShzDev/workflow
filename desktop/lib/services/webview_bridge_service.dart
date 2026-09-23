@@ -275,6 +275,8 @@ class WebViewBridgeService {
         if (finalResponse == null || finalResponse.isEmpty) continue;
         if (_isInvalidResponseCandidate(finalResponse, prompt, initialSignature)) continue;
 
+        debugPrint('PROVIDER RESPONSE: $finalResponse');
+
         final event = {
           'type': 'execution_completed',
           'request_id': requestId,
@@ -332,7 +334,9 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
   ) async {
-    if (provider == 'chatgpt_web') return _readChatGPTResponse(controller);
+    if (provider == 'openai' || provider == 'chatgpt_web') {
+      return _readChatGPTResponse(controller);
+    }
     return _readPageText(controller);
   }
 
