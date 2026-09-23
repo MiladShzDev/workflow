@@ -8,7 +8,7 @@
 - Local validation: **21/21 focused PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
 - Validation history: `docs/history/PHASE21_BATCH21_6_TASK_EXECUTABLE_OPERATION_BINDING_2026-09-23.md`.
-- PR #215 squash-merged to `main` at `MERGE_SHA_PLACEHOLDER`.
+- PR #215 squash-merged to `main` at `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
 - Batch 21.7 validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
 - Batch 21.7 local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
