@@ -339,6 +339,7 @@ class _ProjectTaskDispatcher:
             attempt_count = current.attempt_count + 1
             consumption = RecoveryBudgetConsumption(
                 recovery_attempts=self.state.recovery_attempts,
+                retry_attempts=min(current.attempt_count, self.state.recovery_attempts),
                 replan_attempts=self.state.replan_attempts,
             )
             self.state = self._replace_task(
