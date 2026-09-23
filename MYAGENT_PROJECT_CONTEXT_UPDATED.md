@@ -2,6 +2,7 @@
 
 - Batch 21.8 local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
 - PR #216 implementation head: `c290e41fa94d80a2cec612b1a221b5cbfb105c40`.
+- PR #216 squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.
 - Scope: bounded composition of deterministic scheduling, executable-operation binding, capability routing, injected execution, injected verification and persistent project execution state.
 - Boundary: orchestration-only; provider/Action/Workspace/verification behavior remains injected.
 - Safety constraint: requires TaskGraph `max_parallelism=1` until ProjectExecutionState supports multiple active tasks.
