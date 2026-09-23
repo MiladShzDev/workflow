@@ -1,3 +1,17 @@
+## 2026-09-23 — Phase 21 Batch 21.2: Project Workspace Contract & Lifecycle
+
+- Added first-class `ProjectWorkspace` and `ProjectWorkspaceLifecycle` contracts.
+- Added deterministic project-scoped workspace layout with `.myagent/project.json`, architecture, planning, rules and state directories.
+- Added project/workspace identity validation, collision rejection, path traversal protection and symlink-boundary enforcement.
+- Preserved legacy `WorkspaceManager` current-workspace behavior and ensured project workspace creation does not mutate it.
+- Connected `ProjectBootstrapIntegrator.initialize_project()` to dedicated workspace creation when `create_workspace=True`, while preserving the false-flag path.
+- Persisted the dedicated workspace path in project metadata.
+- Added direct workspace/security and bootstrap regression tests.
+- Local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
+- Final validated head: `a3277b5a5c28d25016805162117c99a083b2dd46`.
+- PR #210: **Batch 21.2 accepted for merge closure**.
+- Contract: `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`.
+
 ## 2026-09-23 — Phase 21 Batch 21.1: Project Mission Initialization
 
 - Added `ProjectMissionInitializationBoundary` for admitted Mission / Project / ProjectPlan / TaskGraph materialization.

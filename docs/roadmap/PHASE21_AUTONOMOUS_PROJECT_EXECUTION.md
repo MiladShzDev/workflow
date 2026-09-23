@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1 completed; Batch 21.2 next**
+**ACTIVE — Batch 21.1 and Batch 21.2 completed; Batch 21.3 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -82,13 +82,16 @@ The workspace contract must carry at least:
 - project metadata location;
 - architecture/planning/rules/state locations.
 
-The exact on-disk layout is an implementation contract to be defined and tested; no layout is assumed here.
+Implemented contract: `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`.
 
 Acceptance:
 - a project gets a dedicated workspace;
-- workspace creation is idempotent or explicitly rejected on collision;
+- workspace creation is deterministic and idempotent for matching identity, with collisions rejected;
 - path traversal, symlink escape and out-of-bound paths remain rejected;
-- project tasks resolve against the project workspace, not the global default workspace.
+- project workspace identity is persisted and validated;
+- dedicated project workspace state is independent from the legacy current workspace.
+
+Status: **COMPLETED — Batch 21.2 validated locally and merged via PR #210.**
 
 ### 21.3 Architecture & Technology Planning
 

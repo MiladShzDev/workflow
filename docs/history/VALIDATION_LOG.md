@@ -1,3 +1,19 @@
+## 2026-09-23 — Phase 21 Batch 21.2: Project Workspace Contract & Lifecycle — Final Local Validation
+
+- Branch: `phase21-batch21-2-project-workspace-contract-lifecycle`.
+- Final validated implementation head: `a3277b5a5c28d25016805162117c99a083b2dd46`.
+- Command:
+  `python -m unittest tests.test_project_workspace_contract tests.test_phase21_batch21_1_project_mission_initialization tests.test_project_bootstrap_integrator tests.test_application_intent_integration`
+- Result: **25/25 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` was emitted for implicit `TemporaryDirectory` cleanup.
+- Evidence covers deterministic/idempotent project workspace creation, identity collision rejection, traversal rejection, symlink rejection, legacy-workspace isolation, project bootstrap integration, optional workspace-creation semantics and application-intent regression.
+- Contract: `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`.
+- Local developer validation is the acceptance authority.
+
+Status: **PASS — Batch 21.2 implementation validated locally; documentation synchronized; merge closure pending.**
+
 ## 2026-09-23 — Phase 21 Batch 21.1: Project Mission Initialization — Final Local Validation
 
 - Branch: `phase21-batch21-1-project-mission-initialization`.
