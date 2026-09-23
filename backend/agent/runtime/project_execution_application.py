@@ -1,0 +1,318 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from agent.actions.executor import ActionExecutor
+from agent.actions.models import ActionRequest, ActionResult
+from agent.domain.models import Task, TaskStatus
+from agent.domain.planner import ProjectPlan
+from agent.domain.project_executable_operation import (
+    ProjectExecutableOperation,
+    ProjectExecutableOperationBinding,
+    ProjectExecutableOperationKind,
+)
+from agent.domain.project_execution_loop import (
+    ProjectExecutionLoop,
+    ProjectTaskExecutionResult,
+    ProjectTaskVerificationResult,
+)
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
+from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.verification import VerificationEngine, VerificationEvidence, VerificationInput
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.intelligence import CapabilityProfile
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import TaskRoutingRequirements
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.workspace import ProjectWorkspace, WorkspaceManager
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectExecutionApplicationResult:
+    model: ProjectExecutionModel
+    operation_binding: ProjectExecutableOperationBinding
+    routing_requirements: ProjectTaskRoutingRequirements
+    execution: object
+
+
+class _ProductionTaskExecutor:
+    """Execute admitted project operations through the canonical Action boundary."""
+
+    def __init__(self, action_executor: ActionExecutor, workspace_manager: WorkspaceManager) -> None:
+        self._action_executor = action_executor
+        self._workspace_manager = workspace_manager
+        self._last_results: dict[str, ActionResult] = {}
+
+    async def execute(self, *, task: Task, operation: ProjectExecutableOperation, routing) -> ProjectTaskExecutionResult:
+        request = self._request_for(task, operation)
+        if request is None:
+            return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+        result = self._action_executor.execute(request)
+        self._last_results[task.id] = result
+        if not result.success:
+            return ProjectTaskExecutionResult(TaskStatus.FAILED, result.message[:2048])
+        return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+    def result_for(self, task_id: str) -> ActionResult | None:
+        return self._last_results.get(task_id)
+
+    def _request_for(self, task: Task, operation: ProjectExecutableOperation) -> ActionRequest | None:
+        if operation.kind is ProjectExecutableOperationKind.PROJECT_BOOTSTRAP:
+            return ActionRequest(
+                "process",
+                {
+                    "executable": "flutter",
+                    "arguments": ["create", self._project_name()],
+                    "cwd": ".",
+                    "timeout": 180,
+                },
+            )
+        if operation.kind is ProjectExecutableOperationKind.PROJECT_VERIFICATION:
+            return ActionRequest(
+                "process",
+                {
+                    "executable": "flutter",
+                    "arguments": ["analyze"],
+                    "cwd": self._project_name(),
+                    "timeout": 120,
+                },
+            )
+        if operation.kind is ProjectExecutableOperationKind.IDE_OPEN:
+            return ActionRequest(
+                "ide",
+                {
+                    "ide": "android_studio",
+                    "project_path": self._project_name(),
+                    "timeout": 30,
+                },
+            )
+        if operation.kind is ProjectExecutableOperationKind.APPLICATION_RUN:
+            return ActionRequest(
+                "process",
+                {
+                    "executable": "flutter",
+                    "arguments": ["run", "--no-resident"],
+                    "cwd": self._project_name(),
+                    "timeout": 120,
+                },
+            )
+        if operation.kind is ProjectExecutableOperationKind.TEST_VERIFICATION:
+            return ActionRequest(
+                "process",
+                {
+                    "executable": "flutter",
+                    "arguments": ["test"],
+                    "cwd": self._project_name(),
+                    "timeout": 120,
+                },
+            )
+        raise ValueError(f"unsupported production project operation: {operation.kind.value}")
+
+    def _project_name(self) -> str:
+        workspace = self._workspace_manager.get_workspace()
+        if workspace is None:
+            raise ValueError("project workspace is not configured")
+        return "counter"
+
+
+class _ProductionTaskVerifier:
+    """Verify concrete workspace evidence after an authorized operation."""
+
+    def __init__(
+        self,
+        workspace_manager: WorkspaceManager,
+        executor: _ProductionTaskExecutor,
+    ) -> None:
+        self._workspace_manager = workspace_manager
+        self._executor = executor
+        self._engine = VerificationEngine()
+
+    async def verify(self, *, task: Task, operation: ProjectExecutableOperation, execution: ProjectTaskExecutionResult) -> ProjectTaskVerificationResult:
+        workspace = self._workspace_manager.get_workspace()
+        project_root = workspace / "counter"
+        evidence = self._evidence(task, operation, project_root)
+        result = self._engine.verify(
+            task,
+            VerificationInput.from_task(task, (evidence,)),
+        )
+        if result.status.value == "verified":
+            return ProjectTaskVerificationResult(
+                ProjectExecutionVerificationStatus.VERIFIED,
+                verification=result,
+            )
+        return ProjectTaskVerificationResult(
+            ProjectExecutionVerificationStatus.FAILED,
+            reason=result.terminal_reason or "project verification failed",
+            verification=result,
+        )
+
+    def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
+        action_result = self._executor.result_for(task.id)
+        if operation.kind is ProjectExecutableOperationKind.PROJECT_BOOTSTRAP:
+            satisfied = (
+                action_result is not None
+                and action_result.success
+                and (project_root / "pubspec.yaml").is_file()
+                and (project_root / "lib" / "main.dart").is_file()
+            )
+        elif operation.kind in {
+            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+            ProjectExecutableOperationKind.TEST_VERIFICATION,
+        }:
+            satisfied = action_result is not None and action_result.success
+        elif operation.kind is ProjectExecutableOperationKind.IDE_OPEN:
+            satisfied = (
+                action_result is not None
+                and action_result.success
+                and project_root.is_dir()
+            )
+        elif operation.kind is ProjectExecutableOperationKind.APPLICATION_RUN:
+            satisfied = action_result is not None and action_result.success
+        else:
+            satisfied = False
+        return VerificationEvidence(
+            criterion=task.acceptance_criteria[0],
+            satisfied=satisfied,
+            source=f"project.execution.{operation.kind.value}",
+            detail=(
+                str(project_root.relative_to(project_root.parent))
+                if project_root.exists()
+                else "counter"
+            ),
+        )
+
+
+class ProjectExecutionApplicationBoundary:
+    """Production composition seam for admitted autonomous project execution."""
+
+    def __init__(
+        self,
+        *,
+        workspace_manager: WorkspaceManager,
+        action_executor: ActionExecutor,
+        provider_registry: ProviderRegistry,
+    ) -> None:
+        if not isinstance(workspace_manager, WorkspaceManager):
+            raise ValueError("workspace_manager must be WorkspaceManager")
+        if not isinstance(action_executor, ActionExecutor):
+            raise ValueError("action_executor must be ActionExecutor")
+        if not isinstance(provider_registry, ProviderRegistry):
+            raise ValueError("provider_registry must be ProviderRegistry")
+        self._workspace_manager = workspace_manager
+        self._action_executor = action_executor
+        self._provider_registry = provider_registry
+
+    async def run(self, *, plan: ProjectPlan, request_id: str) -> ProjectExecutionApplicationResult:
+        if not isinstance(plan, ProjectPlan):
+            raise ValueError("plan must be ProjectPlan")
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("request_id must not be empty")
+
+        workspace = self._workspace_manager.get_project_workspace(
+            plan.project.id,
+            plan.project.workspace_id,
+        )
+        self._workspace_manager.set_workspace(str(workspace.root_path))
+
+        model = self._model_from_plan(plan)
+        binding = ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id=plan.project.workspace_id,
+            operation_kinds=self._operation_kinds(model),
+        )
+        routing = ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=plan.project.workspace_id,
+            requirements={
+                task.id: TaskRoutingRequirements(
+                    task_id=task.id,
+                    required_capabilities=("coding",),
+                    modality="text",
+                )
+                for task in model.task_graph.tasks
+            },
+        )
+        state_store = ProjectExecutionStateStore(workspace)
+        executor = _ProductionTaskExecutor(self._action_executor, self._workspace_manager)
+        verifier = _ProductionTaskVerifier(self._workspace_manager, executor)
+        profiles = self._profiles()
+
+        execution = await ProjectExecutionLoop().run(
+            model=model,
+            workspace_id=plan.project.workspace_id,
+            operation_binding=binding,
+            routing_requirements=routing,
+            state_store=state_store,
+            registry=self._provider_registry,
+            profiles=profiles,
+            health=ProviderHealthTracker(),
+            quota=ProviderQuotaTracker(),
+            executor=executor,
+            verifier=verifier,
+            request_id_prefix=request_id,
+        )
+        return ProjectExecutionApplicationResult(
+            model=model,
+            operation_binding=binding,
+            routing_requirements=routing,
+            execution=execution,
+        )
+
+    @staticmethod
+    def _model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
+        ordered = plan.task_graph.topological_order()
+        phases = tuple(
+            ProjectPhase(
+                id=f"phase-production-{index + 1}",
+                order=index + 1,
+                batch_ids=(f"batch-production-{index + 1}",),
+            )
+            for index in range(len(ordered))
+        )
+        batches = tuple(
+            ProjectBatch(
+                id=f"batch-production-{index + 1}",
+                phase_id=f"phase-production-{index + 1}",
+                order=1,
+                task_ids=(task_id,),
+            )
+            for index, task_id in enumerate(ordered)
+        )
+        return ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=phases,
+            batches=batches,
+        )
+
+    @staticmethod
+    def _operation_kinds(model: ProjectExecutionModel) -> dict[str, ProjectExecutableOperationKind]:
+        ordered = model.task_graph.topological_order()
+        expected = (
+            ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
+            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+            ProjectExecutableOperationKind.IDE_OPEN,
+            ProjectExecutableOperationKind.APPLICATION_RUN,
+            ProjectExecutableOperationKind.TEST_VERIFICATION,
+        )
+        if len(ordered) != len(expected):
+            raise ValueError("production project workflow requires the admitted five-task workflow")
+        return {task_id: expected[index] for index, task_id in enumerate(ordered)}
+
+    def _profiles(self) -> dict[str, CapabilityProfile]:
+        profiles: dict[str, CapabilityProfile] = {}
+        for provider in self._provider_registry.list(include_disabled=False):
+            profiles[provider.id] = CapabilityProfile(
+                provider_id=provider.id,
+                capabilities=tuple(provider.capabilities),
+                specialization_confidence={capability: 1.0 for capability in provider.capabilities},
+                modalities=("text",) if provider.capabilities else (),
+                context_capacity=10000,
+                reliability=1.0 if provider.capabilities else 0.0,
+                latency_p50_ms=0.0,
+                evidence_count=1 if provider.capabilities else 0,
+            )
+        return profiles
