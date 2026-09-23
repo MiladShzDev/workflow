@@ -218,7 +218,7 @@ Compose Scheduler + Router + executable-operation binding + execution + verifica
 
 The loop is orchestration-only: provider execution, Action execution, Workspace mutation and verification implementations remain injected behind explicit contracts. Until ProjectExecutionState supports multiple active tasks, the loop requires canonical TaskGraph `max_parallelism=1`; retry, recovery and replan remain Batch 21.9 scope.
 
-Status: **COMPLETED — Batch 21.8 validated locally and ready for merge via PR #216.**
+Status: **COMPLETED — Batch 21.8 validated locally and squash-merged via PR #216 at `21f535d89f799a88761ec561fe8405509c86bfc1`.**
 
 Implemented contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
 
