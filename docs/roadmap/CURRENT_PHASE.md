@@ -1,40 +1,36 @@
-# Current Phase — Phase 20
+# Current Phase — Phase 22
 
-**Status:** Phase 20 — Full Application Validation & Product Acceptance — CURRENT.
+**Status:** Phase 22 — Full Product Acceptance — CURRENT.
 
 ## Phase order
 
-- Phase 1–19: completed historical implementation roadmap; Phase 19 closed after establishing Intelligence & Autonomous Product Orchestration.
-- Phase 20: Full Application Validation & Product Acceptance — CURRENT.
-- Phase 21: Autonomous Project Execution & Product Construction — NEXT implementation phase, established from Phase 20 architectural findings.
-- Phase 22: Full Product Acceptance — planned after Phase 21.
-- Presentation/UI work follows runtime acceptance and is not the next runtime phase.
+- Phase 1–19: completed historical implementation roadmap.
+- Phase 20: Full Application Validation & Product Acceptance — CLOSED; its project-construction gap was handed to Phase 21.
+- Phase 21: Autonomous Project Execution & Product Construction — CLOSED after Batch 21.10.
+- Phase 22: Full Product Acceptance — CURRENT.
+- Presentation/UI work follows runtime acceptance and is not the next runtime milestone.
 
-## Phase 20 current state
+## Phase 22 current state
 
-Batch 1 — Production Autonomous Runtime & Real-World Execution Gap Audit — COMPLETED.
+### Batch 22.1 — Real Product Runtime Probe & Acceptance Boundary Audit — COMPLETED
 
-Batch 2:
-- Slice 2.1 — Intent Intake production integration — MERGED.
-- Slice 2.2 — Deterministic supported project-workflow intent recognition — MERGED.
-- Slice 2.3 — Project Intent → Software Factory execution handoff — **FAILED real production probe and MUST NOT be merged as the completion of Batch 2**.
+The audit confirmed that Phase 21 execution boundaries exist and are composed in the repository, but the real `/api/v1/task` production path stops after project mission/workspace initialization. The production path does not yet invoke the ProjectExecutionLoop / Software Factory submission boundary, persistent ProjectExecutionState, project verification, recovery or terminal product completion.
 
-The Slice 2.3 probe demonstrated that Mission / Project / ProjectPlan / TaskGraph can reach the Software Factory application boundary, but the resulting project tasks are currently bound to provider prompts rather than deterministic executable project operations. The provider therefore cannot be relied upon to create/open/run the local project.
+The audit also confirmed that the current ProjectLifecycleExecutor implements Flutter build/test/analyze and Dart format operations, while the supported Flutter + Android Studio counter workflow additionally requires deterministic project creation, IDE opening and application run.
 
-## Phase 20 purpose after this finding
+History/evidence:
+- `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`
+- `docs/history/PHASE22_BATCH22_1_RUNTIME_PROBE_2026-09-23.md`
 
-Phase 20 remains a validation and gap-discovery phase. Its role is to:
-- preserve the successful production coding path;
-- validate existing autonomous/runtime boundaries;
-- expose product-level integration gaps with real application evidence;
-- prevent incomplete execution seams from being accepted as product completion.
+## Next batch
 
-The broad implementation required to close the project-construction gap is moved to Phase 21 rather than being hidden inside Phase 20 validation.
+**Batch 22.2 — Production Composition Gap Closure**
 
-## Canonical acceptance path
+Scope:
+- production TaskRunner/application handoff into the canonical project execution composition;
+- deterministic ProjectExecutionModel / executable-operation / routing materialization;
+- production execution and verification adapters using existing authorities;
+- minimum supported project bootstrap/run operations;
+- persistent terminal evidence and fail-closed behavior.
 
-Application Startup → Intent Intake → Intelligence → Mission / Project / ProjectPlan / TaskGraph → Project Workspace → Architecture / Technology Plan → Phase / Batch / Task State → Scheduling → Capability Routing → Local Intelligence / External Provider → Task → Executable Operation → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification / Computer Use → State Update → Diagnosis / Recovery / Replan → Verified Project Completion
-
-## Exit criteria
-
-Phase 20 closes only when its validation scope is documented and the remaining product-construction gaps are explicitly handed off to Phase 21. Phase 20 does not claim full autonomous project construction until Phase 21 is implemented and Phase 22 validates it.
+No implementation should duplicate existing scheduler, routing, Action, Workspace, verification or recovery authorities.
