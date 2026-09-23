@@ -5,7 +5,7 @@
 Batch 21.7 — Capability-based Task Routing is **completed and merged**.
 
 - PR #215: Phase 21.7 — Capability-based Task Routing.
-- Merge commit: `MERGE_SHA_PLACEHOLDER`.
+- Merge commit: `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
 - Validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
 - Validation: **25/25 focused tests PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
@@ -25,7 +25,7 @@ Current milestone: **Batch 21.7 — Capability-based Task Routing — COMPLETED 
 - Batch 21.4 squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.
 - Batch 21.5 squash-merged to `main` at `d1643a4fae80bead26e535dc6df40420993772d6`.
 - Batch 21.6 squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
-- Batch 21.7 squash-merged to `main` at `MERGE_SHA_PLACEHOLDER`.
+- Batch 21.7 squash-merged to `main` at `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
 - Batch 21.7 validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
 - Batch 21.7 local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
