@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1, Batch 21.2 and Batch 21.3 completed; Batch 21.4 next**
+**ACTIVE — Batch 21.1, Batch 21.2, Batch 21.3 and Batch 21.4 completed; Batch 21.5 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -126,6 +126,12 @@ Required semantics:
 
 This is project-domain terminology and must remain distinct from MYAGENT development phases and implementation batches.
 
+Status: **COMPLETED — Batch 21.4 validated locally and squash-merged via PR #212 at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.**
+
+Implemented contract: `docs/backend/PROJECT_EXECUTION_MODEL_CONTRACT.md`.
+
+Validation history: `docs/history/PHASE21_BATCH21_4_PROJECT_PHASE_BATCH_TASK_MODEL_2026-09-23.md`.
+
 ### 21.5 Persistent Project Execution State
 
 Add a durable project execution state above lifecycle checkpointing.
@@ -210,10 +216,10 @@ Phase 21 does not:
 ## Batch plan
 
 1. **Batch 21.1 — Project Mission Initialization — COMPLETED**
-2. **Batch 21.2 — Project Workspace Contract & Lifecycle**
-3. **Batch 21.3 — Architecture / Technology Plan Contract**
-4. **Batch 21.4 — Phase / Batch / Task execution model**
-5. **Batch 21.5 — Persistent Project Execution State**
+2. **Batch 21.2 — Project Workspace Contract & Lifecycle — COMPLETED**
+3. **Batch 21.3 — Architecture / Technology Plan Contract — COMPLETED**
+4. **Batch 21.4 — Phase / Batch / Task execution model — COMPLETED**
+5. **Batch 21.5 — Persistent Project Execution State — NEXT**
 6. **Batch 21.6 — Task → Executable Operation Binding**
 7. **Batch 21.7 — Capability / Modality Task Routing**
 8. **Batch 21.8 — Project Execution Loop**
