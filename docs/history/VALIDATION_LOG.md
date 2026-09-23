@@ -1,3 +1,32 @@
+## 2026-09-23 — Phase 21 Batch 21.8: Project Execution Loop — Final Local Validation
+
+- PR #216 — Phase 21.8: Project Execution Loop.
+- Validated implementation head: `c290e41fa94d80a2cec612b1a221b5cbfb105c40`.
+- Local validation command:
+
+```bash
+python -m unittest \
+  tests.test_project_execution_loop \
+  tests.test_project_task_routing \
+  tests.test_project_executable_operation \
+  tests.test_project_execution_model \
+  tests.test_project_execution_state
+
+python -m compileall -q agent api core main.py
+
+git diff --check
+```
+
+- Result: **32/32 tests PASS**.
+- `compileall`: **PASS**.
+- `git diff --check`: **PASS**.
+- Initial identity-test failure was corrected by making the negative-path fixture use a distinct `plan_id`; production execution-loop semantics were unchanged.
+- Validated scope: dependency-ordered task execution, executable-operation resolution, per-task capability routing, injected execution/verification, persistent terminal state, fail-closed routing/execution/verification failures, and rejection of unsupported multi-active state.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- Local developer validation is the acceptance authority.
+
+Status: **PASS — Batch 21.8 validated locally; PR #216 ready for merge.**
+
 ## 2026-09-23 — Phase 21 Batch 21.7: Capability-based Task Routing — Final Local Validation
 
 - PR #215 — Phase 21.7: Capability-based Task Routing.
