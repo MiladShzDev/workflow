@@ -2,16 +2,15 @@
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle — COMPLETED and merged.**
+Current milestone: **Batch 21.3 — Architecture / Technology Plan Contract — COMPLETED and merged.**
 - PR #209 (Batch 21.1) merged to `main` at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - PR #210 (Batch 21.2) squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
-- Batch 21.2 validated head: `a3277b5a5c28d25016805162117c99a083b2dd46`.
-- Local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
-- One non-fatal Python 3.14 `ResourceWarning` was emitted for implicit `TemporaryDirectory` cleanup.
-- Contract: `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`.
-- Scope: first-class `ProjectWorkspace`, deterministic project-scoped layout, identity/collision validation, symlink/path-boundary enforcement, bootstrap integration and project metadata workspace-path persistence.
-- Legacy current-workspace behavior remains backward-compatible.
-- Next milestone: **Batch 21.3 — Architecture / Technology Plan Contract**.
+- PR #211 (Batch 21.3) local validation completed at head `8298650615279d4be0b7818f80e958ec67354cd6`.
+- Batch 21.3 local validation: **36/36 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_ARCHITECTURE_PLAN_CONTRACT.md`.
+- Scope: bounded deterministic architecture/technology planning, ProjectPlan integration with strict project/workspace identity preservation, and planning-only durable persistence under `.myagent/planning/`.
+- No Phase/Batch/Task execution model, persistent execution state, executable-operation binding, capability routing, or autonomous execution loop was introduced.
+- Next milestone: **Batch 21.4 — Project Phase / Batch / Task Execution Model**.
 - Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 Phase 20 remains a prior validation/gap-discovery phase. Phase 21 addresses the project-construction execution gap through bounded workspace, planning, task execution, state, routing and verification slices.
