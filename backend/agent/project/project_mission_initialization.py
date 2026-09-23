@@ -32,7 +32,7 @@ class ProjectMissionInitializationBoundary:
                 mission_id=plan.mission.id,
                 objective=plan.mission.objective,
             ),
-            create_workspace=False,
+            create_workspace=True,
         )
         state = ProjectLifecycleState(
             identity=ProjectLifecycleIdentity(plan.project.id, plan.project.workspace_id),
