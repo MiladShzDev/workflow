@@ -25,9 +25,17 @@
 
 # MYAGENT Project Context — Canonical Entry Point
 
-## Current Project State — Phase 21 Batch 21.7
+## Current Project State — Phase 21 Batch 21.10
 
-Batch 21.7 — Capability-based Task Routing is **completed and merged**.
+Batch 21.10 — Real Product Construction Acceptance is **locally validated and ready for merge**.
+
+- Issue #218; branch: `phase21-batch21-10-real-product-construction-acceptance`.
+- Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Acceptance traverses the canonical Phase 21 execution loop through real `WriteFileAction` / `FileSystemManager` execution, temporary project workspace verification and persisted `COMPLETED + VERIFIED` project state.
+- History: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+
+Batch 21.7 — Capability-based Task Routing remains **completed and merged**.
 
 - PR #215: Phase 21.7 — Capability-based Task Routing.
 - Merge commit: `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
@@ -42,7 +50,7 @@ Batch 21.7 — Capability-based Task Routing is **completed and merged**.
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.7 — Capability-based Task Routing — COMPLETED and merged.**
+Current milestone: **Batch 21.10 — Real Product Construction Acceptance — LOCALLY VALIDATED; PR #218 pending.**
 
 - Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - Batch 21.2 squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
@@ -54,7 +62,12 @@ Current milestone: **Batch 21.7 — Capability-based Task Routing — COMPLETED 
 - Batch 21.7 validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
 - Batch 21.7 local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
 - Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
-- Next milestone: **Batch 21.8 — Project Execution Loop**.
+- Batch 21.8 squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.
+- Batch 21.9 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.
+- Batch 21.10 validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Batch 21.10 local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Batch 21.10 acceptance history: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+- Next milestone after merge closure: **Phase 22 planning / next bounded architectural gap**.
 - Roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed

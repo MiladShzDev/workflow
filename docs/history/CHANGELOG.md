@@ -1,3 +1,14 @@
+## 2026-09-23 — Phase 21.10: Real Product Construction Acceptance
+
+- Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Issue #218; branch: `phase21-batch21-10-real-product-construction-acceptance`.
+- Local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Acceptance traverses MissionIntake → Project/Plan/TaskGraph → ProjectExecutionModel → executable-operation binding → capability routing → ProjectExecutionLoop → canonical WriteFileAction/FileSystemManager execution → temporary project workspace → workspace-derived verification → persisted `COMPLETED + VERIFIED` state.
+- Provider transport remains deterministic/test-controlled and provider text is not treated as an executable primitive.
+- No new scheduler, retry, provider router, Workspace mutator, Action authority or planner implementation was introduced.
+- History: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+- Status: **PASS — Batch 21.10 locally validated; ready for PR/merge review.**
+
 ## 2026-09-23 — Phase 21.9: Verification / Recovery / Replan Integration
 
 - Integrated the existing Verification → Diagnosis → bounded Recovery/Replan contracts into the Phase 21 project execution loop.
