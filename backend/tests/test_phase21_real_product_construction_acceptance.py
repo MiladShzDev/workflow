@@ -53,7 +53,7 @@ class RealProductTaskExecutor:
         self.calls.append((task.id, operation.kind, routing.selected_provider_id))
         result = self._action_executor.execute(
             ActionRequest(
-                name="construct_product_artifact",
+                name="write_file",
                 parameters={
                     "path": "product/output.txt",
                     "content": "phase21-real-product",
@@ -189,7 +189,7 @@ class Phase21RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTest
                 )
             }
 
-                workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
             workspace_manager.set_workspace(str(workspace_root))
             action_registry = ActionRegistry()
             action_registry.register(WriteFileAction(FileSystemManager(workspace_manager)))
