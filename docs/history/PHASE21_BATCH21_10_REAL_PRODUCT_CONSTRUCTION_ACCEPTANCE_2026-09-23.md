@@ -67,4 +67,11 @@ The acceptance initially exposed two test-fixture issues: the deterministic miss
 
 The acceptance was then strengthened to use the canonical `WriteFileAction` + `FileSystemManager` path. The resulting action executor is configured with the same `WorkspaceManager` so the existing `ActionValidator` workspace boundary is enforced.
 
-Status: **PASS — Batch 21.10 locally validated; documentation synchronized on the feature branch; ready for PR/merge review.**
+Status: **PASS — Batch 21.10 locally validated and merged to `main`.**
+
+## Merge closure
+
+- PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+- Issue #218 is closed as part of the PR merge.
+- Validated implementation head remains `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- The local validation evidence remains **45/45 tests PASS; compileall PASS; git diff-check PASS**.
