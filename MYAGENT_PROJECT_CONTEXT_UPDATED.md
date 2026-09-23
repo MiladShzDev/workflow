@@ -33,6 +33,7 @@ Batch 21.10 — Real Product Construction Acceptance is **validated and merged t
 - Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
 - Local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
 - Acceptance traverses the canonical Phase 21 execution loop through real `WriteFileAction` / `FileSystemManager` execution, temporary project workspace verification and persisted `COMPLETED + VERIFIED` project state.
+- PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
 - History: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
 
 Batch 21.7 — Capability-based Task Routing remains **completed and merged**.
