@@ -334,7 +334,9 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
   ) async {
-    if (provider == 'chatgpt_web') return _readChatGPTResponse(controller);
+    if (provider == 'openai' || provider == 'chatgpt_web') {
+      return _readChatGPTResponse(controller);
+    }
     return _readPageText(controller);
   }
 
