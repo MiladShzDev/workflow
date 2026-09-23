@@ -1,3 +1,12 @@
+## 2026-09-23 — Phase 21.8: Project Execution Loop
+
+- Added the bounded project execution loop composing deterministic TaskGraph scheduling, Task → Executable Operation binding, per-task capability routing, injected execution, injected verification and persistent ProjectExecutionState updates.
+- Added fail-closed handling for routing, execution and verification failures/blocks.
+- Preserved orchestration-only authority; provider execution, Action execution, Workspace mutation and verification implementations remain injected.
+- Enforced `max_parallelism=1` until persistent state supports multiple active tasks.
+- Local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
+- PR #216: implementation head `c290e41fa94d80a2cec612b1a221b5cbfb105c40`; ready for merge.
+
 ## 2026-09-23 — Phase 21 Batch 21.7: Capability-based Task Routing — Completed
 
 - PR #215 squash-merged to `main` at `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
