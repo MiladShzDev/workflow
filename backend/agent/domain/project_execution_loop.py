@@ -18,6 +18,7 @@ from agent.domain.project_execution_state import (
 from agent.domain.project_task_routing import (
     ProjectTaskCapabilityRoutingBoundary,
     ProjectTaskRoutingRequirements,
+    ProjectTaskRoutingResult,
 )
 from agent.domain.task_scheduler import (
     DeterministicTaskScheduler,
@@ -90,7 +91,7 @@ class ProjectTaskExecutor(Protocol):
         *,
         task: Task,
         operation: ProjectExecutableOperation,
-        routing: object,
+        routing: ProjectTaskRoutingResult,
     ) -> ProjectTaskExecutionResult:
         ...
 
@@ -309,20 +310,36 @@ class _ProjectTaskDispatcher:
         )
         self.state_store.save(self.state)
 
-        operation = self.operation_binding.resolve(task)
-        routing = self.router.route_task(
-            model=self.model,
-            operation_binding=self.operation_binding,
-            routing_requirements=self.routing_requirements,
-            task=task,
-            registry=self.registry,
-            profiles=self.profiles,
-            health=self.health,
-            quota=self.quota,
-            request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
-            orchestration_policy=self.orchestration_policy,
-            routing_policy=self.routing_policy,
-        )
+        try:
+            operation = self.operation_binding.resolve(task)
+            routing = self.router.route_task(
+                model=self.model,
+                operation_binding=self.operation_binding,
+                routing_requirements=self.routing_requirements,
+                task=task,
+                registry=self.registry,
+                profiles=self.profiles,
+                health=self.health,
+                quota=self.quota,
+                request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
+                orchestration_policy=self.orchestration_policy,
+                routing_policy=self.routing_policy,
+            )
+        except Exception as exc:
+            reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_routing_failed"
+            self.state = self._replace_task(
+                task.id,
+                status=TaskStatus.FAILED,
+                attempt_count=attempt_count,
+                last_error=reason,
+                verification_status=ProjectExecutionVerificationStatus.FAILED,
+                verification_reason=reason,
+                status_override=ProjectExecutionStatus.FAILED,
+                active_task_id=None,
+            )
+            self.state_store.save(self.state)
+            return TaskExecutionOutcome(task.id, TaskStatus.FAILED, reason)
+
         if not routing.routable:
             reason = routing.outcome.routing_decision.blocked_reason or "task_not_routable"
             self.state = self._replace_task(
