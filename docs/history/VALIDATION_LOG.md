@@ -12,7 +12,7 @@
 - Contract: `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`.
 - Local developer validation is the acceptance authority.
 
-Status: **PASS — Batch 21.2 implementation validated locally; documentation synchronized; merge closure pending.**
+Status: **PASS — Batch 21.2 implementation validated locally, documentation synchronized and merged to `main`.**
 
 ## 2026-09-23 — Phase 21 Batch 21.1: Project Mission Initialization — Final Local Validation
 
