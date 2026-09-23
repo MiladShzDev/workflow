@@ -1,29 +1,30 @@
 ## Canonical Current State — 2026-09-23
 
-### Phase 21 — Batch 21.5 Current State
+### Phase 21 — Batch 21.6 Current State
 
-- Batch: **21.5 — Persistent Project Execution State — COMPLETED and merged**.
-- Validated implementation head: `324f0e666d63a5abd62827b6befe9a7eef572ba8`.
-- PR #213 squash-merged to `main` at `d1643a4fae80bead26e535dc6df40420993772d6`.
-- Local validation: **28/28 focused PASS; compileall PASS; git diff-check PASS**.
-- Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
-- Next milestone: **Batch 21.6 — Task → Executable Operation Binding**.
+- Batch: **21.6 — Task → Executable Operation Binding — COMPLETED and merged**.
+- Validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`.
+- PR #214 squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Local validation: **21/21 focused PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
+- Validation history: `docs/history/PHASE21_BATCH21_6_TASK_EXECUTABLE_OPERATION_BINDING_2026-09-23.md`.
+- Next milestone: **Batch 21.7 — Capability-based Task Routing**.
 
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.5 — Persistent Project Execution State — COMPLETED and merged.**
+Current milestone: **Batch 21.6 — Task → Executable Operation Binding — COMPLETED and merged.**
 - PR #209 (Batch 21.1) merged to `main` at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - PR #210 (Batch 21.2) squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - PR #211 (Batch 21.3) squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
 - PR #212 (Batch 21.4) squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.
 - PR #213 (Batch 21.5) squash-merged to `main` at `d1643a4fae80bead26e535dc6df40420993772d6`.
-- Batch 21.4 validated implementation head: `b66693ba97104525d9b9fe8d9b379895903e3930`.
-- Batch 21.4 local validation: **14/14 PASS; compileall PASS; git diff-check PASS**.
-- Contract: `docs/backend/PROJECT_EXECUTION_MODEL_CONTRACT.md`.
-- Scope: bounded deterministic Phase/Batch/Task grouping above the canonical TaskGraph; exact task coverage; deterministic ordering; and dependency-order consistency without introducing execution authority.
-- No persistent execution state, executable-operation binding, capability routing, provider execution, verification/recovery loop, or Workspace mutation was introduced.
-- Next milestone: **Batch 21.6 — Task → Executable Operation Binding**.
+- PR #214 (Batch 21.6) squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Batch 21.6 validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`.
+- Batch 21.6 local validation: **21/21 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
+- Scope: bounded typed Task → Executable Operation binding with exact TaskGraph coverage, deterministic ordering, and project/workspace/plan identity validation; no execution authority or capability routing introduced.
+- Next milestone: **Batch 21.7 — Capability-based Task Routing**.
 - Canonical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 Phase 20 remains a prior validation/gap-discovery phase. Phase 21 addresses the project-construction execution gap through bounded workspace, planning, task execution, state, routing and verification slices.
