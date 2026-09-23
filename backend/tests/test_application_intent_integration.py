@@ -56,10 +56,32 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
         self.assertIsNone(result.decision)
         self.assertIsNone(result.plan)
 
-    def test_unmarked_project_language_is_not_promoted_by_this_slice(self) -> None:
+    def test_supported_natural_language_flutter_project_is_decomposed(self) -> None:
         result = self.boundary.evaluate(
             request_id="request-batch2-natural-project",
             task="یک پروژه counter با flutter بساز و آن را در android studio اجرا کن",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertIsNotNone(result.plan)
+        self.assertEqual(result.plan.project.name, "counter")
+        self.assertEqual(len(result.plan.task_graph.task_ids), 5)
+        self.assertEqual(
+            result.plan.task_graph.topological_order(),
+            result.plan.task_graph.task_ids,
+        )
+        self.assertEqual(
+            result.plan.task_graph.dependencies_of(
+                result.plan.task_graph.task_ids[-1]
+            ),
+            (result.plan.task_graph.task_ids[-2],),
+        )
+
+    def test_unsupported_natural_language_project_remains_unhandled(self) -> None:
+        result = self.boundary.evaluate(
+            request_id="request-batch2-unsupported-project",
+            task="یک پروژه فروشگاهی با flutter بساز و آن را در android studio اجرا کن",
         )
 
         self.assertFalse(result.handled)
