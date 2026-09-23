@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from agent.domain.architecture_plan import ProjectArchitecturePlan
+from agent.domain.architecture_plan import ProjectArchitecturePlan, TechnologySelection
 from agent.workspace import ProjectWorkspace
 
 
@@ -18,28 +18,17 @@ class ProjectArchitecturePlanPersistence:
         return workspace.planning_path / cls.FILENAME
 
     @classmethod
-    def save(
-        cls,
-        workspace: ProjectWorkspace,
-        plan: ProjectArchitecturePlan,
-    ) -> Path:
+    def save(cls, workspace: ProjectWorkspace, plan: ProjectArchitecturePlan) -> Path:
         cls._validate_workspace(workspace)
         if not isinstance(plan, ProjectArchitecturePlan):
             raise ValueError("plan must be a ProjectArchitecturePlan")
-        if not plan.matches_project(
-            type(
-                "_ProjectIdentity",
-                (),
-                {
-                    "id": workspace.project_id,
-                    "workspace_id": workspace.workspace_id,
-                },
-            )()
+        if (
+            plan.project_id != workspace.project_id
+            or plan.workspace_id != workspace.workspace_id
         ):
             raise ValueError("architecture plan does not match project workspace identity")
 
         path = cls.path_for(workspace)
-        path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "schema_version": 1,
             "plan": {
@@ -58,15 +47,10 @@ class ProjectArchitecturePlanPersistence:
                 "architecture_rules": list(plan.architecture_rules),
                 "required_phases": list(plan.required_phases),
                 "required_capabilities": list(plan.required_capabilities),
-                "verification_expectations": list(
-                    plan.verification_expectations
-                ),
+                "verification_expectations": list(plan.verification_expectations),
             },
         }
-        path.write_text(
-            json.dumps(payload, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+        path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         return path
 
     @classmethod
@@ -75,19 +59,18 @@ class ProjectArchitecturePlanPersistence:
         path = cls.path_for(workspace)
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
+            if payload.get("schema_version") != 1:
+                raise ValueError("unsupported architecture plan schema")
             plan = payload["plan"]
             technologies = tuple(
-                __import__(
-                    "agent.domain.architecture_plan",
-                    fromlist=["TechnologySelection"],
-                ).TechnologySelection(
+                TechnologySelection(
                     category=item["category"],
                     name=item["name"],
                     version=item.get("version"),
                 )
                 for item in plan["technology_selections"]
             )
-            return ProjectArchitecturePlan(
+            result = ProjectArchitecturePlan(
                 plan_id=plan["plan_id"],
                 project_id=plan["project_id"],
                 workspace_id=plan["workspace_id"],
@@ -96,10 +79,14 @@ class ProjectArchitecturePlanPersistence:
                 architecture_rules=tuple(plan["architecture_rules"]),
                 required_phases=tuple(plan["required_phases"]),
                 required_capabilities=tuple(plan["required_capabilities"]),
-                verification_expectations=tuple(
-                    plan["verification_expectations"]
-                ),
+                verification_expectations=tuple(plan["verification_expectations"]),
             )
+            if (
+                result.project_id != workspace.project_id
+                or result.workspace_id != workspace.workspace_id
+            ):
+                raise ValueError("persisted architecture plan identity mismatch")
+            return result
         except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ValueError("architecture plan persistence is invalid") from exc
 
@@ -109,6 +96,10 @@ class ProjectArchitecturePlanPersistence:
             raise ValueError("workspace must be a ProjectWorkspace")
         if workspace.root_path.is_symlink():
             raise ValueError("project workspace cannot be a symlink")
+        try:
+            workspace.planning_path.relative_to(workspace.root_path)
+        except ValueError as exc:
+            raise ValueError("project planning path is outside workspace") from exc
         if workspace.planning_path.is_symlink():
             raise ValueError("project planning path cannot be a symlink")
         if not workspace.planning_path.exists():
