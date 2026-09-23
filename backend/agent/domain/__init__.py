@@ -61,6 +61,12 @@ from agent.domain.planner_replan import BoundedReplanValidator, ReplanProposal
 from agent.domain.semantic_planner import SemanticPlanner, SemanticPlannerBoundary
 from agent.domain.semantic_planner_materializer import SemanticPlannerMaterializer
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
 from agent.domain.task_scheduler import (
     DeterministicTaskScheduler,
     TaskDispatcher,
@@ -137,7 +143,7 @@ __all__ = [
     "Intelligence", "IntelligenceBoundary", "IntelligenceDecision", "IntelligenceDecisionKind", "IntelligenceProposal", "IntelligenceRequest", "IntentIntake", "IntentIntakeBoundary", "MissionProjectPlanMaterializationBoundary",
     "DeterministicIntentUnderstanding", "IntentUnderstanding", "IntentUnderstandingBoundary",
     "IntakeKind", "MissionIntakeClassification", "MissionIntakeRequest", "ProjectBootstrapPlan", "ProjectBootstrapRequest",
-    "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "ProjectPhase", "ProjectBatch", "ProjectExecutionModel", "DeterministicTaskScheduler", "TaskDispatcher", "TaskExecutionOutcome", "TaskScheduleStatus", "TaskScheduleWave", "TaskScheduler", "TaskSchedulingResult",
+    "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "ProjectPhase", "ProjectBatch", "ProjectExecutionModel", "ProjectExecutionState", "ProjectExecutionStatus", "ProjectExecutionVerificationStatus", "ProjectTaskExecutionState", "DeterministicTaskScheduler", "TaskDispatcher", "TaskExecutionOutcome", "TaskScheduleStatus", "TaskScheduleWave", "TaskScheduler", "TaskSchedulingResult",
     "PlannedTaskSpec", "ProjectPlanBuilder", "SemanticPlannerProposal", "SemanticPlannerProposalValidator", "ReplanProposal", "BoundedReplanValidator", "MissionPlanSpecification", "MissionPlanSpecificationCompiler", "SemanticPlannerMaterializer",
     "VerificationDiagnosisRecoveryLoop", "VerificationRecoveryLoopStatus", "VerificationRecoveryLoopResult",
     "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",

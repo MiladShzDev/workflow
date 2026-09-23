@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 21.1, Batch 21.2, Batch 21.3 and Batch 21.4 completed; Batch 21.5 next**
+**ACTIVE — Batch 21.1 through Batch 21.5 completed; Batch 21.6 next**
 
 Phase 20 remains the active validation phase. Phase 21 is established as the next implementation phase because Batch 2 Slice 2.3 exposed an architectural integration gap: the existing Mission / Project / ProjectPlan / TaskGraph reaches the Software Factory boundary, but project tasks are not yet bound to deterministic executable operations and a first-class project execution state.
 
@@ -134,20 +134,26 @@ Validation history: `docs/history/PHASE21_BATCH21_4_PROJECT_PHASE_BATCH_TASK_MOD
 
 ### 21.5 Persistent Project Execution State
 
-Add a durable project execution state above lifecycle checkpointing.
+**COMPLETED — locally validated on implementation head `324f0e666d63a5abd62827b6befe9a7eef572ba8`; PR #213 pending merge.**
 
-It must represent at least:
+Implemented a durable, bounded project execution state above lifecycle checkpointing.
+
+The state represents:
 - current phase;
 - current batch;
 - task status;
-- completed tasks;
-- failed/blocked tasks;
+- completed/failed/blocked task state;
 - active task;
 - verification result/status;
-- recovery/replan counters;
+- bounded recovery/replan counters;
 - terminal project state.
 
+Persistence is atomic under `.myagent/state/project-execution-state.json` with schema, identity, containment and symlink validation.
+
 The existing ProjectLifecycleCheckpointStore remains a lifecycle resume/checkpoint mechanism; it is not replaced or overloaded into the full project state model.
+
+Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
+Validation history: `docs/history/PHASE21_BATCH21_5_PERSISTENT_PROJECT_EXECUTION_STATE_2026-09-23.md`.
 
 ### 21.6 Task → Executable Operation Binding
 

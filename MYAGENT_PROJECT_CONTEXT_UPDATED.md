@@ -1,10 +1,31 @@
 # MYAGENT Project Context — Canonical Entry Point
 
+## Current Project State — Phase 21 Batch 21.5
+
+Batch 21.5 — Persistent Project Execution State is **locally validated** on implementation head `324f0e666d63a5abd62827b6befe9a7eef572ba8`.
+
+- PR #213: Phase 21.5 — Persistent Project Execution State.
+- Validation: **28/28 focused tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_5_PERSISTENT_PROJECT_EXECUTION_STATE_2026-09-23.md`.
+- Next: **Batch 21.6 — Task → Executable Operation Binding**.
+
+
 ## Canonical Current State — 2026-09-23
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.2 — Project Workspace Contract & Lifecycle — COMPLETED and merged.**
+Current milestone: **Batch 21.5 — Persistent Project Execution State — locally validated and pending merge.**
+
+- Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
+- Batch 21.2 squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
+- Batch 21.3 squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
+- Batch 21.4 squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.
+- Batch 21.5 validated implementation head: `324f0e666d63a5abd62827b6befe9a7eef572ba8`.
+- Batch 21.5 local validation: **28/28 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
+- Next milestone: **Batch 21.6 — Task → Executable Operation Binding**.
+- Roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 - Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - Batch 21.2 validated head: `a3277b5a5c28d25016805162117c99a083b2dd46`.
 - Batch 21.2 squash-merge commit: `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.

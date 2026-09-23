@@ -1,0 +1,148 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.domain.models import Mission, Project, Task, TaskStatus
+from agent.domain.planner import ProjectPlan
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
+from agent.project.project_execution_state_persistence import (
+    ProjectExecutionStatePersistenceError,
+    ProjectExecutionStateStore,
+)
+from agent.workspace import WorkspaceManager
+
+
+class ProjectExecutionStateTests(unittest.TestCase):
+    def setUp(self):
+        self.project = Project("project-1", "Demo", "workspace-1")
+        self.mission = Mission("mission-1", self.project.id, "Build", "Build a demo", ("works",))
+        tasks = (
+            Task("task-a", self.mission.id, self.project.id, "A", "A", ("A",)),
+            Task("task-b", self.mission.id, self.project.id, "B", "B", ("B",), ("task-a",)),
+        )
+        plan = ProjectPlan.from_tasks(plan_id="plan-1", mission=self.mission, project=self.project, tasks=tasks)
+        self.model = ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=(ProjectPhase("phase-1", 1, ("batch-1",)),),
+            batches=(ProjectBatch("batch-1", "phase-1", 1, ("task-a", "task-b")),),
+        )
+
+    def test_initial_state_binds_project_plan_workspace_and_task_coverage(self):
+        state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+        self.assertEqual(state.status, ProjectExecutionStatus.INITIALIZED)
+        self.assertEqual(state.plan_id, "plan-1")
+        self.assertEqual(state.current_phase_id, "phase-1")
+        self.assertEqual(state.current_batch_id, "batch-1")
+        self.assertTrue(state.matches_model(self.model, workspace_id="workspace-1"))
+        self.assertEqual(tuple(item.task_id for item in state.tasks), ("task-a", "task-b"))
+
+    def test_running_state_requires_exactly_one_active_running_task(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.RUNNING,
+            "phase-1", "batch-1", "task-a",
+            (
+                ProjectTaskExecutionState("task-a", TaskStatus.RUNNING),
+                ProjectTaskExecutionState("task-b", TaskStatus.READY),
+            ),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+        )
+        self.assertEqual(state.task_state("task-a").status, TaskStatus.RUNNING)
+
+    def test_rejects_unknown_active_task(self):
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(
+                "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.RUNNING,
+                "phase-1", "batch-1", "missing",
+                (ProjectTaskExecutionState("task-a", TaskStatus.RUNNING),),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+            )
+
+    def test_completed_state_requires_all_tasks_verified(self):
+        tasks = (
+            ProjectTaskExecutionState("task-a", TaskStatus.COMPLETED, verification_status=ProjectExecutionVerificationStatus.VERIFIED),
+            ProjectTaskExecutionState("task-b", TaskStatus.COMPLETED, verification_status=ProjectExecutionVerificationStatus.VERIFIED),
+        )
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.COMPLETED,
+            "phase-1", "batch-1", None, tasks,
+            ProjectExecutionVerificationStatus.VERIFIED,
+        )
+        self.assertEqual(state.status, ProjectExecutionStatus.COMPLETED)
+
+    def test_rejects_completed_state_with_unverified_task(self):
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(
+                "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.COMPLETED,
+                "phase-1", "batch-1", None,
+                (ProjectTaskExecutionState("task-a", TaskStatus.COMPLETED),),
+                ProjectExecutionVerificationStatus.VERIFIED,
+            )
+
+    def test_bounds_recovery_and_replan_attempts(self):
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(
+                "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.INITIALIZED,
+                "phase-1", "batch-1", None,
+                (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+                recovery_attempts=33,
+            )
+
+    def test_workspace_persistence_round_trip_and_atomic_replace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace("project-1", "workspace-1")
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            self.assertEqual(store.load(), state)
+            running = ProjectExecutionState(
+                "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.RUNNING,
+                "phase-1", "batch-1", "task-a",
+                (
+                    ProjectTaskExecutionState("task-a", TaskStatus.RUNNING, attempt_count=1),
+                    ProjectTaskExecutionState("task-b", TaskStatus.READY),
+                ),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+            )
+            store.save(running)
+            self.assertEqual(store.load(), running)
+
+    def test_rejects_workspace_identity_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace("project-1", "workspace-1")
+            store = ProjectExecutionStateStore(workspace)
+            bad = ProjectExecutionState.initial(self.model, workspace_id="other-workspace")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.save(bad)
+
+    def test_corrupt_and_malformed_state_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace("project-1", "workspace-1")
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            path.write_text("not-json", encoding="utf-8")
+            store = ProjectExecutionStateStore(workspace)
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+            path.write_text(json.dumps({"schema_version": 1, "state": {"bad": True}}), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
+    def test_rejects_state_artifact_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace("project-1", "workspace-1")
+            target = Path(directory) / "outside.json"
+            target.write_text("{}", encoding="utf-8")
+            (workspace.state_path / ProjectExecutionStateStore.FILE_NAME).symlink_to(target)
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                ProjectExecutionStateStore(workspace).load()
+
+
+if __name__ == "__main__":
+    unittest.main()

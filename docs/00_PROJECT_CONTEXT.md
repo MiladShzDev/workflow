@@ -1,8 +1,18 @@
 ## Canonical Current State — 2026-09-23
 
+### Phase 21 — Batch 21.5 Current State
+
+- Batch: **21.5 — Persistent Project Execution State**.
+- Validated implementation head: `324f0e666d63a5abd62827b6befe9a7eef572ba8`.
+- PR #213: `Phase 21.5 — Persistent Project Execution State`.
+- Local validation: **28/28 focused PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
+- Next milestone: **Batch 21.6 — Task → Executable Operation Binding**.
+
+
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.4 — Project Phase / Batch / Task Execution Model — COMPLETED and merged.**
+Current milestone: **Batch 21.5 — Persistent Project Execution State — COMPLETED locally and pending merge.**
 - PR #209 (Batch 21.1) merged to `main` at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - PR #210 (Batch 21.2) squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - PR #211 (Batch 21.3) squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
