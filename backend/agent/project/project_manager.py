@@ -61,6 +61,7 @@ class ProjectManager:
         workspace_id: str,
         mission_id: str,
         objective: str,
+        workspace_path: str | None = None,
     ) -> dict:
         project_id = self._validate_project_id(project_id)
 
@@ -72,6 +73,8 @@ class ProjectManager:
         context.update_project("workspace_id", workspace_id)
         context.update_project("mission_id", mission_id)
         context.update_project("objective", objective)
+        if workspace_path is not None:
+            context.update_project("workspace_path", workspace_path)
         return context.get_context()
 
     def get_project(
