@@ -173,6 +173,7 @@ class ProjectExecutionLoop:
         request_id_prefix: str,
         orchestration_policy: ProviderOrchestrationPolicy | None = None,
         routing_policy: RoutingPolicy | None = None,
+        recovery_policy: RecoveryPolicy | None = None,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -223,7 +224,7 @@ class ProjectExecutionLoop:
             orchestration_policy=orchestration_policy,
             routing_policy=routing_policy,
             recovery_loop=self._recovery_loop,
-            recovery_policy=self._recovery_policy,
+            recovery_policy=recovery_policy or self._recovery_policy,
         )
         scheduling = await self._scheduler.run(
             graph=model.task_graph,
