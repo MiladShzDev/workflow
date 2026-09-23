@@ -36,10 +36,8 @@ class ApplicationProjectIntentExecutionBoundaryTests(unittest.IsolatedAsyncioTes
         submission.execute = AsyncMock(
             return_value=ProjectIntentExecutionResult(application=expected)
         )
-        factory = Mock(return_value={"task": task})
         boundary = ApplicationProjectIntentExecutionBoundary(
             project_execution=submission,
-            task_input_factory=factory,
         )
 
         result = await boundary.execute(request_id="request-1", plan=plan)
@@ -56,7 +54,6 @@ class ApplicationProjectIntentExecutionBoundaryTests(unittest.IsolatedAsyncioTes
         submission = Mock(spec=SoftwareFactoryProjectIntentExecutionBoundary)
         boundary = ApplicationProjectIntentExecutionBoundary(
             project_execution=submission,
-            task_input_factory=lambda task: {},
         )
         with self.assertRaises(ValueError):
             await boundary.execute(request_id="request-2", plan=object())
