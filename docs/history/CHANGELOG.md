@@ -5,7 +5,7 @@
 - Preserved orchestration-only authority; provider execution, Action execution, Workspace mutation and verification implementations remain injected.
 - Enforced `max_parallelism=1` until persistent state supports multiple active tasks.
 - Local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
-- PR #216: implementation head `c290e41fa94d80a2cec612b1a221b5cbfb105c40`; ready for merge.
+- PR #216: implementation head `c290e41fa94d80a2cec612b1a221b5cbfb105c40`; squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.
 
 ## 2026-09-23 — Phase 21 Batch 21.7: Capability-based Task Routing — Completed
 
