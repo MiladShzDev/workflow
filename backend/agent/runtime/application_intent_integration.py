@@ -11,13 +11,16 @@ from agent.domain.intelligence import (
     IntentIntakeBoundary,
 )
 from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
-from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
+from agent.domain.project_workflow_intent import (
+    DeterministicProjectWorkflowIntent,
+)
+from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 
 
 @dataclass(frozen=True, slots=True)
 class ApplicationIntentIntegrationResult:
-    """Bounded production-submission decision for explicit mission/project intent."""
+    """Bounded production-submission decision for explicit/project workflow intent."""
 
     handled: bool
     decision: IntelligenceDecision | None = None
@@ -38,11 +41,11 @@ class _PassthroughIntentIntake:
 
 
 class ApplicationIntentIntegrationBoundary:
-    """Connect explicit Phase 19 intent/intelligence into task submission.
+    """Connect bounded Phase 19/20 intent and intelligence into task submission.
 
-    This boundary deliberately handles only explicit mission/project prefixes.
-    Ordinary coding/file requests remain on their existing execution path until
-    a later bounded natural-language project-intent slice is admitted.
+    Ordinary coding/file requests remain on the existing path. In addition to
+    explicit mission/project contracts, Slice 2.2 admits only the allowlisted
+    Flutter + Android Studio counter project workflow.
     """
 
     _EXPLICIT_PREFIXES = ("mission:", "project:")
@@ -53,6 +56,7 @@ class ApplicationIntentIntegrationBoundary:
         intake=None,
         intelligence=None,
         materialization=None,
+        project_workflow=None,
     ) -> None:
         self._intake = intake or _PassthroughIntentIntake()
         self._intelligence = intelligence or RuntimeIntelligenceAdapter(
@@ -60,6 +64,9 @@ class ApplicationIntentIntegrationBoundary:
         )
         self._materialization = (
             materialization or MissionProjectPlanMaterializationBoundary()
+        )
+        self._project_workflow = (
+            project_workflow or DeterministicProjectWorkflowIntent()
         )
 
     def evaluate(
@@ -74,7 +81,11 @@ class ApplicationIntentIntegrationBoundary:
             raise ValueError("task must be a non-empty string")
 
         normalized = task.strip()
-        if not normalized.casefold().startswith(self._EXPLICIT_PREFIXES):
+        is_explicit = normalized.casefold().startswith(self._EXPLICIT_PREFIXES)
+        is_supported_project_workflow = (
+            self._project_workflow.recognize(normalized) is not None
+        )
+        if not is_explicit and not is_supported_project_workflow:
             return ApplicationIntentIntegrationResult(handled=False)
 
         request = MissionIntakeRequest(
