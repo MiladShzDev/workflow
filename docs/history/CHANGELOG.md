@@ -1,3 +1,17 @@
+## 2026-09-23 — Phase 21 Batch 21.7: Capability-based Task Routing — Completed
+
+- PR #215 squash-merged to `main` at `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
+- Validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
+- Local validation: **25/25 focused tests PASS; compileall PASS; git diff-check PASS**.
+- Implemented explicit project-scoped Task capability/modality requirements with exact TaskGraph coverage.
+- Required Phase 21.6 Task → Executable Operation Binding before routing.
+- Delegated per-Task provider selection/session creation to the existing ProviderRoutingCoordinator / TaskRouter authority.
+- Preserved existing capability, modality, context, reliability, latency, health and quota routing policy.
+- Fail-closed on project/workspace/task identity mismatch and non-routable capability requirements.
+- No provider execution, Action execution, Workspace mutation, scheduling, persistence, retry/failover, verification or replan authority was introduced.
+- Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_7_CAPABILITY_TASK_ROUTING_2026-09-23.md`.
+
 ## 2026-09-23 — Phase 21 Batch 21.6: Task → Executable Operation Binding — Merged
 
 - Added bounded typed `ProjectExecutableOperationKind`, `ProjectExecutableOperation`, and `ProjectExecutableOperationBinding` contracts.
