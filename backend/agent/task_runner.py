@@ -10,6 +10,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
+from agent.runtime.application_project_intent_execution import ApplicationProjectIntentExecutionBoundary
 
 
 class TaskRunner:
@@ -24,6 +25,7 @@ class TaskRunner:
         request_manager: RequestStateManager,
         history_metadata_store: HistoryMetadataStore | None = None,
         intent_integration: ApplicationIntentIntegrationBoundary | None = None,
+        project_intent_execution: ApplicationProjectIntentExecutionBoundary | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -33,6 +35,7 @@ class TaskRunner:
         self.request_manager = request_manager
         self.history_metadata_store = history_metadata_store or HistoryMetadataStore()
         self.intent_integration = intent_integration
+        self.project_intent_execution = project_intent_execution
 
     async def run(
         self,
@@ -114,31 +117,107 @@ class TaskRunner:
                         "actions": [],
                     }
 
-                self.request_manager.set_response(
-                    request_id,
-                    {
+                if self.project_intent_execution is None:
+                    self.request_manager.set_response(
+                        request_id,
+                        {
+                            "success": True,
+                            "status": "intelligence_proposed",
+                            "intent": summary,
+                        },
+                    )
+                    state = self.request_manager.get(request_id) or {}
+                    return {
                         "success": True,
+                        "id": request_id,
+                        "task": task,
                         "status": "intelligence_proposed",
-                        "intent": summary,
+                        "message": (
+                            "Intent accepted by Intelligence; execution awaits "
+                            "the application workflow boundary"
+                        ),
+                        "created_at": state.get("created_at", datetime.now().isoformat()),
+                        "data": state.get("response") if isinstance(state.get("response"), dict) else {},
+                        "actions": [],
+                    }
+
+                if provider_name is not None or provider_names is not None:
+                    self.request_manager.set_response(
+                        request_id,
+                        {
+                            "success": False,
+                            "status": "rejected",
+                            "reason": "Explicit provider selection is not supported for admitted project workflows",
+                            "intent": summary,
+                        },
+                    )
+                    state = self.request_manager.get(request_id) or {}
+                    return {
+                        "success": False,
+                        "id": request_id,
+                        "task": task,
+                        "status": "rejected",
+                        "message": "Explicit provider selection is not supported for admitted project workflows",
+                        "created_at": state.get("created_at", datetime.now().isoformat()),
+                        "data": state.get("response") if isinstance(state.get("response"), dict) else {},
+                        "actions": [],
+                    }
+
+                plan = intent_result.plan
+                try:
+                    execution = await self.project_intent_execution.execute(
+                        request_id=request_id,
+                        plan=plan,
+                    )
+                except Exception as exc:
+                    self.request_manager.set_response(
+                        request_id,
+                        {
+                            "success": False,
+                            "status": "failed",
+                            "reason": str(exc),
+                            "intent": summary,
+                        },
+                    )
+                    state = self.request_manager.get(request_id) or {}
+                    return {
+                        "success": False,
+                        "id": request_id,
+                        "task": task,
+                        "status": "failed",
+                        "message": str(exc),
+                        "created_at": state.get("created_at", datetime.now().isoformat()),
+                        "data": state.get("response") if isinstance(state.get("response"), dict) else {},
+                        "actions": [],
+                    }
+
+                composition = execution.application.composition
+                terminal_status = "completed" if composition.finalization is not None else "failed"
+                response = {
+                    "success": terminal_status == "completed",
+                    "status": terminal_status,
+                    "intent": summary,
+                    "execution": {
+                        "task_ids": execution.task_ids,
+                        "completed_tasks": len(composition.mission_e2e.task_graph_result.completed_task_ids),
+                        "stopped_task_id": composition.mission_e2e.task_graph_result.stopped_task_id,
+                        "stop_reason": composition.mission_e2e.task_graph_result.stop_reason,
                     },
-                )
+                }
+                self.request_manager.set_response(request_id, response)
                 state = self.request_manager.get(request_id) or {}
                 return {
-                    "success": True,
+                    "success": response["success"],
                     "id": request_id,
                     "task": task,
-                    "status": "intelligence_proposed",
+                    "status": terminal_status,
                     "message": (
-                        "Intent accepted by Intelligence; execution awaits "
-                        "the application workflow boundary"
+                        "Project workflow completed successfully"
+                        if terminal_status == "completed"
+                        else "Project workflow stopped before completion"
                     ),
-                    "created_at": state.get(
-                        "created_at",
-                        datetime.now().isoformat(),
-                    ),
-                    "data": state.get("response")
-                    if isinstance(state.get("response"), dict)
-                    else {},
+                    "created_at": state.get("created_at", datetime.now().isoformat()),
+                    "data": response,
                     "actions": [],
                 }
 
