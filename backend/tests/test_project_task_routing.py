@@ -93,7 +93,7 @@ class ProjectTaskRoutingTests(unittest.TestCase):
         registry.add(
             ProviderDefinition(
                 id="provider-coding",
-                name="Coding Provider",
+                display_name="Coding Provider",
                 provider_type=ProviderType.WEB,
                 enabled=True,
             )
@@ -101,7 +101,7 @@ class ProjectTaskRoutingTests(unittest.TestCase):
         registry.add(
             ProviderDefinition(
                 id="provider-other",
-                name="Other Provider",
+                display_name="Other Provider",
                 provider_type=ProviderType.WEB,
                 enabled=True,
             )
