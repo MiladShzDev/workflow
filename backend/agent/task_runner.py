@@ -292,6 +292,8 @@ class TaskRunner:
             return "Task cancelled"
         if status == "intelligence_proposed":
             return "Intent accepted by Intelligence; execution awaits the application workflow boundary"
+        if status == "project_initialized":
+            return "Project mission initialized; execution remains pending"
         if status == "clarify":
             response = state.get("response")
             if isinstance(response, dict):
