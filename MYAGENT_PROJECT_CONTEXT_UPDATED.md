@@ -1,33 +1,34 @@
 # MYAGENT Project Context — Canonical Entry Point
 
-## Current Project State — Phase 21 Batch 21.5
+## Current Project State — Phase 21 Batch 21.6
 
-Batch 21.5 — Persistent Project Execution State is **completed and merged**.
+Batch 21.6 — Task → Executable Operation Binding is **completed and merged**.
 
-- PR #213: Phase 21.5 — Persistent Project Execution State.
-- Merge commit: `d1643a4fae80bead26e535dc6df40420993772d6`.
-- Validated implementation head: `324f0e666d63a5abd62827b6befe9a7eef572ba8`.
-- Validation: **28/28 focused tests PASS; compileall PASS; git diff-check PASS**.
-- Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
-- History: `docs/history/PHASE21_BATCH21_5_PERSISTENT_PROJECT_EXECUTION_STATE_2026-09-23.md`.
-- Next: **Batch 21.6 — Task → Executable Operation Binding**.
+- PR #214: Phase 21.6 — Task → Executable Operation Binding.
+- Merge commit: `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`.
+- Validation: **21/21 focused tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_6_TASK_EXECUTABLE_OPERATION_BINDING_2026-09-23.md`.
+- Next: **Batch 21.7 — Capability-based Task Routing**.
 
 
 ## Canonical Current State — 2026-09-23
 
 Phase 21 — **Autonomous Project Execution & Product Construction** is the active implementation phase.
 
-Current milestone: **Batch 21.5 — Persistent Project Execution State — COMPLETED and merged.**
+Current milestone: **Batch 21.6 — Task → Executable Operation Binding — COMPLETED and merged.**
 
 - Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
 - Batch 21.2 squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
 - Batch 21.3 squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
 - Batch 21.4 squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.
 - Batch 21.5 squash-merged to `main` at `d1643a4fae80bead26e535dc6df40420993772d6`.
-- Batch 21.5 validated implementation head: `324f0e666d63a5abd62827b6befe9a7eef572ba8`.
-- Batch 21.5 local validation: **28/28 PASS; compileall PASS; git diff-check PASS**.
-- Contract: `docs/backend/PROJECT_EXECUTION_STATE_CONTRACT.md`.
-- Next milestone: **Batch 21.6 — Task → Executable Operation Binding**.
+- Batch 21.6 squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Batch 21.6 validated implementation head: `7b80795662cffac9f21886c61a82bee22d307349`.
+- Batch 21.6 local validation: **21/21 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTABLE_OPERATION_BINDING_CONTRACT.md`.
+- Next milestone: **Batch 21.7 — Capability-based Task Routing**.
 - Roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
 
 ## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
