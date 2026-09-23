@@ -27,7 +27,7 @@
 
 ## Current Project State — Phase 21 Batch 21.10
 
-Batch 21.10 — Real Product Construction Acceptance is **locally validated and ready for merge**.
+Batch 21.10 — Real Product Construction Acceptance is **validated and merged to `main`**.
 
 - Issue #218; branch: `phase21-batch21-10-real-product-construction-acceptance`.
 - Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
