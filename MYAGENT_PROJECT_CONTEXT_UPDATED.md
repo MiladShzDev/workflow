@@ -1,3 +1,14 @@
+## 2026-09-23 — Phase 21.8 Project Execution Loop
+
+- Batch 21.8 local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
+- PR #216 implementation head: `c290e41fa94d80a2cec612b1a221b5cbfb105c40`.
+- Scope: bounded composition of deterministic scheduling, executable-operation binding, capability routing, injected execution, injected verification and persistent project execution state.
+- Boundary: orchestration-only; provider/Action/Workspace/verification behavior remains injected.
+- Safety constraint: requires TaskGraph `max_parallelism=1` until ProjectExecutionState supports multiple active tasks.
+- Retry, recovery and replan remain Batch 21.9 scope.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
+
 # MYAGENT Project Context — Canonical Entry Point
 
 ## Current Project State — Phase 21 Batch 21.7
