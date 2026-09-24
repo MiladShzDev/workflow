@@ -57,7 +57,40 @@ class ExecutionEngine:
         # Canonical natural-language intents must be resolved before coding
         # decomposition. A safe deterministic local intent must not be routed to
         # an untrusted provider merely because the caller supplied provider_name.
-        local_actions, semantic_intent = self._build_local_actions(task)
+        try:
+            local_actions, semantic_intent = await self._build_local_actions_async(
+                task,
+                request_id,
+            )
+        except Exception as exc:
+            if exc.__class__.__name__ == "ProviderRequiredError":
+                reason = str(exc)
+                context.update_task(task_index, "blocked", reason, {"reason": reason}, [])
+                return {
+                    "success": False,
+                    "project": project_id,
+                    "task": task,
+                    "status": "provider_required",
+                    "reason": reason,
+                    "route": {"provider": None, "reason": "provider_required"},
+                    "context": context.get_context(),
+                }
+            context.update_task(
+                task_index,
+                "failed",
+                "natural-language understanding failed",
+                {"reason": str(exc)},
+                [],
+            )
+            return {
+                "success": False,
+                "project": project_id,
+                "task": task,
+                "status": "semantic_resolution_failed",
+                "reason": str(exc),
+                "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                "context": context.get_context(),
+            }
         if local_actions and self._is_canonical_local_intent(semantic_intent):
             return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
 
@@ -238,6 +271,15 @@ class ExecutionEngine:
             return {"success": False, "project": project_id, "task": task, "provider": selected_provider, "status": "failed", "route": route, "execution": failure, "decision": decision, "context": context.get_context()}
 
         return await self._execute_actions(project_id, task, request_id, selected_provider, {**route, "selected_provider": selected_provider, "consensus": decision.get("consensus", False), "support": decision.get("support", 0)}, selected_actions, task_index, context, {"result": decision.get("result", ""), "metadata": decision.get("metadata", {}), "raw": decision.get("raw"), "semantic": decision.get("semantic")}, "response_action_executed", None, "multi-provider execution completed", "multi-provider action execution failed", capability=capability)
+
+    async def _build_local_actions_async(self, task: str, request_id: str):
+        semantic_intent = await self.semantic_analyzer.analyze_async(
+            task,
+            request_id,
+        )
+        structured_intent = self.intent_converter.convert(semantic_intent)
+        actions = self.action_mapper.map(structured_intent)
+        return actions, structured_intent
 
     def _build_local_actions(self, task: str):
         semantic_intent = self.semantic_analyzer.analyze(task)
