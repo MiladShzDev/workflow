@@ -11,6 +11,7 @@ from agent.context.context_tracker import ContextTracker
 from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 from agent.semantic.action_mapper import ActionMapper
+from agent.semantic.nlu import ProviderRequiredError
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.core.decision_aggregator import DecisionAggregator
@@ -62,19 +63,19 @@ class ExecutionEngine:
                 task,
                 request_id,
             )
+        except ProviderRequiredError as exc:
+            reason = str(exc)
+            context.update_task(task_index, "blocked", reason, {"reason": reason}, [])
+            return {
+                "success": False,
+                "project": project_id,
+                "task": task,
+                "status": "provider_required",
+                "reason": reason,
+                "route": {"provider": None, "reason": "provider_required"},
+                "context": context.get_context(),
+            }
         except Exception as exc:
-            if exc.__class__.__name__ == "ProviderRequiredError":
-                reason = str(exc)
-                context.update_task(task_index, "blocked", reason, {"reason": reason}, [])
-                return {
-                    "success": False,
-                    "project": project_id,
-                    "task": task,
-                    "status": "provider_required",
-                    "reason": reason,
-                    "route": {"provider": None, "reason": "provider_required"},
-                    "context": context.get_context(),
-                }
             context.update_task(
                 task_index,
                 "failed",
