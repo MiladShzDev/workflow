@@ -320,6 +320,7 @@ class SemanticAnalyzer:
         keywords = [
             "create_file",
             "create file",
+            "create a file",
             "write_file",
             "write file",
             "ساخت فایل",
