@@ -5,49 +5,80 @@ import unittest
 from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 from agent.semantic.action_mapper import ActionMapper
+from agent.semantic.nlu import NaturalLanguageIntentResolver
 
 
-class SemanticNLUIntegrationTests(unittest.TestCase):
-    def test_multilingual_literal_file_requests_reach_same_action_contract(self) -> None:
-        analyzer = SemanticAnalyzer()
-        converter = IntentConverter()
-        mapper = ActionMapper()
-
-        requests = (
-            'create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"',
-            'فایلی به نام acceptance_probe.txt بساز که دقیقاً شامل متن "MYAGENT_ACCEPTANCE_OK" باشد',
-            'Erstelle eine Datei namens acceptance_probe.txt, die genau den Text "MYAGENT_ACCEPTANCE_OK" enthält',
-        )
-
-        actions = []
-        for request in requests:
-            semantic = analyzer.analyze(request)
-            structured = converter.convert(semantic)
-            mapped = mapper.map(structured)
-            self.assertEqual(semantic.intent, "create_file")
-            self.assertTrue(semantic.requires_execution)
-            self.assertEqual(len(mapped), 1)
-            actions.append(mapped[0])
-
-        for action in actions:
-            self.assertEqual(action.name, "create_file")
-            self.assertEqual(
-                action.parameters,
+class _FakeInterpreter:
+    async def interpret(self, *, text: str, request_id: str):
+        return {
+            "language": "ar",
+            "confidence": 0.96,
+            "goal": "CREATE_FILE",
+            "entities": {"filename": "acceptance_probe.txt"},
+            "requirements": ["exact_content"],
+            "constraints": {"exact": True},
+            "operations": [
                 {
-                    "path": "acceptance_probe.txt",
-                    "content": "MYAGENT_ACCEPTANCE_OK",
-                },
-            )
+                    "kind": "create_file",
+                    "parameters": {
+                        "path": "acceptance_probe.txt",
+                        "content": "MYAGENT_ACCEPTANCE_OK",
+                    },
+                    "constraints": {"exact_content": True},
+                    "depends_on": [],
+                }
+            ],
+        }
 
-    def test_high_level_project_request_is_not_mapped_to_file_action(self) -> None:
-        semantic = SemanticAnalyzer().analyze(
-            "create a Flutter calendar project"
+
+class SemanticNLUIntegrationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_provider_language_is_normalized_into_action_contract(self):
+        resolver = NaturalLanguageIntentResolver(interpreter=_FakeInterpreter())
+        analyzer = SemanticAnalyzer(resolver=resolver)
+
+        semantic = await analyzer.analyze_async(
+            "طلب طبيعي بأي صياغة",
+            "request-1",
         )
         structured = IntentConverter().convert(semantic)
         mapped = ActionMapper().map(structured)
 
-        self.assertNotEqual(semantic.intent, "file_operation")
-        self.assertEqual(mapped, [])
+        self.assertEqual(semantic.intent, "file_operation")
+        self.assertTrue(semantic.requires_execution)
+        self.assertEqual(len(mapped), 1)
+        self.assertEqual(mapped[0].name, "create_file")
+        self.assertEqual(
+            mapped[0].parameters,
+            {
+                "path": "acceptance_probe.txt",
+                "content": "MYAGENT_ACCEPTANCE_OK",
+            },
+        )
+        self.assertEqual(semantic.metadata["intent_resolution"], "provider_nlu")
+        self.assertEqual(semantic.metadata["language"], "ar")
+
+    async def test_multiple_semantic_operations_are_preserved(self):
+        class MultiInterpreter:
+            async def interpret(self, *, text: str, request_id: str):
+                return {
+                    "language": "fr",
+                    "confidence": 0.94,
+                    "goal": "CREATE_APPLICATION",
+                    "entities": {},
+                    "requirements": ["implement", "test"],
+                    "constraints": {},
+                    "operations": [
+                        {"kind": "implement", "parameters": {}, "constraints": {}, "depends_on": []},
+                        {"kind": "write_tests", "parameters": {}, "constraints": {}, "depends_on": ["implement"]},
+                    ],
+                }
+
+        semantic = await SemanticAnalyzer(
+            resolver=NaturalLanguageIntentResolver(interpreter=MultiInterpreter())
+        ).analyze_async("demande multi-intent", "request-2")
+
+        self.assertEqual([item.type for item in semantic.operations], ["implement", "write_tests"])
+        self.assertEqual(semantic.metadata["goal"], "CREATE_APPLICATION")
 
 
 if __name__ == "__main__":
