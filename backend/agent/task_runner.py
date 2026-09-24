@@ -197,8 +197,20 @@ class TaskRunner:
                                     "workspace_id": state.workspace_id,
                                     "status": state.status.value,
                                     "verification_status": state.verification_status.value,
+                                    "verification_reason": state.verification_reason,
                                     "recovery_attempts": state.recovery_attempts,
                                     "replan_attempts": state.replan_attempts,
+                                    "tasks": [
+                                        {
+                                            "task_id": task_state.task_id,
+                                            "status": task_state.status.value,
+                                            "attempt_count": task_state.attempt_count,
+                                            "last_error": task_state.last_error,
+                                            "verification_status": task_state.verification_status.value,
+                                            "verification_reason": task_state.verification_reason,
+                                        }
+                                        for task_state in state.tasks
+                                    ],
                                 },
                             }
 
