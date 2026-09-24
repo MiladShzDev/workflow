@@ -433,3 +433,28 @@ The final Phase 19 acceptance seam demonstrates the complete architecture withou
 
 **Implementation:**
 Phase 19 Batch 10; PR #200 merged as 4cfa94c0a2be7051a32cfc7aeaa813e3bb95b3df.
+
+
+## ADR-024 — Canonical Multilingual Natural-Language Intent Resolution
+
+**Status:** Accepted
+
+**Context:**
+Manual Product Acceptance exposed that the Semantic Layer depended on sentence-shape-specific keyword/regex checks. Equivalent user requests could therefore enter different execution paths, and an explicitly routed coding request could skip the safe local semantic path. This is incompatible with a product boundary in which natural-language requests should resolve to the same canonical intent before execution.
+
+**Decision:**
+Introduce a bounded `NaturalLanguageIntentResolver` as the canonical language-to-intent boundary for supported actionable semantic intents. Language-specific vocabulary is isolated in this boundary; downstream planning, semantic conversion, ActionProtocol, validation and execution remain language-independent.
+
+For safe local intents, `ExecutionEngine` must not disable canonical local semantic execution merely because an explicit Provider name is present. Provider output remains untrusted and all mutation continues through the existing Action/Orchestrator boundary.
+
+The resolver is replaceable and non-executing. Missing semantic slots or unsupported/ambiguous requests fail closed rather than being guessed into an executable action.
+
+**Rationale:**
+Separating language understanding from execution prevents phrase-by-phrase routing growth, establishes semantic equivalence across languages, and preserves the existing security boundary.
+
+**Consequences:**
+- English, Persian and German can map equivalent requests to one canonical intent contract.
+- Language-specific parsing is localized to the semantic boundary instead of duplicated across Action/Execution code.
+- Existing ActionProtocol/ActionValidator/ActionExecutor remain the only mutation path.
+- High-level project intent is distinguishable from literal file operations and is not silently downgraded to a file action.
+- Future provider-backed or model-backed understanding can replace/augment the resolver without changing execution authorities, subject to the same canonical contract and validation.
