@@ -6,6 +6,7 @@ from agent.semantic.models import (
     ProviderIntent,
     Operation,
 )
+from agent.semantic.nlu import IntentKind, NaturalLanguageIntentResolver
 
 
 class SemanticAnalyzer:
@@ -23,6 +24,26 @@ class SemanticAnalyzer:
             return ProviderIntent(
                 intent="empty",
                 requires_execution=False,
+            )
+
+        resolved = NaturalLanguageIntentResolver().resolve(text)
+        if resolved is not None and resolved.kind is IntentKind.CREATE_FILE:
+            return ProviderIntent(
+                intent=IntentKind.CREATE_FILE.value,
+                requires_execution=True,
+                operations=[Operation(
+                    type="file_operation",
+                    parameters={
+                        "path": resolved.parameters["path"],
+                        "content": resolved.parameters["content"],
+                        "raw": text,
+                    },
+                )],
+                explanation=text,
+                metadata={
+                    "language": resolved.language,
+                    "intent_resolution": "natural_language",
+                },
             )
 
         computer_use = self._extract_computer_use_operation(
