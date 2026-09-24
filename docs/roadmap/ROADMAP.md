@@ -340,31 +340,28 @@ Validation record:
 Inspect the repository for the next concrete Phase 10 requirement. Review the current Desktop shell, Task History, Task Execution Detail, backend persistence/recovery boundaries, related contracts/tests, and remaining user-visible gaps before defining a new slice. Do not invent a Slice 10.3 from assumptions.
 
 ## Phase 22 — Full Product Acceptance
+**Status: CURRENT — Batch 22.1 and Batch 22.2 complete; Batch 22.3 next**
 
-**CURRENT — Batch 22.1 completed.**
+### Batch 22.1 — Real Product Runtime Probe & Acceptance Boundary Audit — Completed
+The runtime audit identified the production composition gap between project initialization and the canonical ProjectExecutionLoop.
 
-Phase 22 validates the real production product path after Phase 21 closed the autonomous project execution architecture. It does not introduce another parallel orchestration architecture.
+### Batch 22.2 — Production Composition Gap Closure — Completed
+PR #220 was squash-merged to `main` at `29913eab669af99e5b4f3c70784fa292557e802f`.
 
-### Batch 22.1 — Runtime Probe & Acceptance Boundary Audit — COMPLETED
+Validated locally:
+- focused production composition tests: **5/5 PASS**;
+- `python -m compileall -q agent api core main.py`: **PASS**;
+- `git diff --check`: **PASS**.
 
-The audit established that the repository has the Phase 21 execution boundaries, but the production `/api/v1/task` path currently stops after project mission/workspace initialization. The Software Factory application boundary, ProjectExecutionLoop, persistent ProjectExecutionState, project verification/recovery and terminal completion are not yet invoked from the production request path.
+The production TaskRunner path now reaches the canonical ProjectExecutionLoop composition, persists ProjectExecutionState, binds the admitted five-task workflow to deterministic executable operations, uses declared capability routing, and preserves fail-closed behavior.
 
-It also established a concrete supported-workflow execution gap: `ProjectLifecycleExecutor` currently implements Flutter build/test/analyze and Dart format, while the allowlisted Flutter + Android Studio counter workflow requires project creation, IDE opening and application run.
+GitHub Actions is not used as project acceptance evidence. Local developer-machine validation is authoritative.
 
-Evidence: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
-
-### Batch 22.2 — Production Composition Gap Closure — NEXT
-
-Connect the admitted production project request to the canonical Phase 21 execution composition without duplicating existing scheduler, routing, Action, Workspace, verification or recovery authorities. Add only the missing production adapters and minimum executable operations required by the supported workflow.
-
-### Batch 22.3 — Real Product Construction / Execution Acceptance — PLANNED
-
-Prove the supported project workflow from the real application entry point through deterministic construction, real runtime/build/run behavior, artifact/result inspection and persisted verified completion.
+### Batch 22.3 — Real Product Construction / Execution Acceptance — NEXT
+Prove the admitted Flutter + Android Studio counter workflow from the real application entry point through real project construction, IDE/process execution, artifact inspection, verification and persisted terminal completion.
 
 ### Batch 22.4 — Real Verification + Failure / Recovery Acceptance — PLANNED
-
 Prove real failure evidence, bounded diagnosis/recovery/replan behavior and terminal persisted outcomes through the production composition.
 
 ### Phase 22 Closure — Full Product Acceptance
-
-Close only when the supported production workflow has real positive and negative-path evidence and the documentation/context are synchronized with the actual repository state.
+Close only after the supported production workflow has real positive and negative-path evidence and the documentation/context are synchronized with the actual repository state.
