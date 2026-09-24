@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import unittest
+from unittest.mock import AsyncMock
+
+from agent.actions.models import ActionExecutionResult, ActionResult
+from agent.execution.execution_engine import ExecutionEngine
+from agent.orchestrator import Orchestrator
+
+
+class _Context:
+    def __init__(self) -> None:
+        self.data = {"tasks": [], "provider_history": [], "files_changed": []}
+
+    def add_task(self, task: str) -> None:
+        self.data["tasks"].append({"task": task})
+
+    def add_provider_event(self, provider: str, event: str) -> None:
+        self.data["provider_history"].append((provider, event))
+
+    def add_file_change(self, file: str, action: str) -> None:
+        self.data["files_changed"].append((file, action))
+
+    def add_decision(self, value: str) -> None:
+        pass
+
+    def update_task(self, task_index, status, message, result, actions) -> None:
+        self.data["tasks"][task_index].update(
+            status=status,
+            message=message,
+            result=result,
+            actions=actions,
+        )
+
+    def get_context(self):
+        return self.data
+
+
+class _Orchestrator:
+    def __init__(self) -> None:
+        self.received = []
+
+    def execute(self, actions, request_id=None):
+        self.received.extend(actions)
+        return [
+            ActionExecutionResult(
+                request=actions[0],
+                result=ActionResult(
+                    success=True,
+                    message="accepted",
+                    data={"path": actions[0].parameters["path"]},
+                ),
+                request_id=request_id,
+            )
+        ]
+
+
+class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_explicit_provider_does_not_disable_safe_local_intent_execution(self) -> None:
+        context = _Context()
+        orchestrator = _Orchestrator()
+        engine = ExecutionEngine(
+            orchestrator=orchestrator,
+            context=context,
+        )
+        engine.bridge.execute = AsyncMock(
+            side_effect=AssertionError("provider execution must not be used")
+        )
+
+        result = await engine.execute(
+            project_id="project-test",
+            capability="coding",
+            task='create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"',
+            request_id="request-nlu-routing",
+            provider_name="openai",
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(len(orchestrator.received), 1)
+        self.assertEqual(
+            orchestrator.received[0].parameters,
+            {
+                "path": "acceptance_probe.txt",
+                "content": "MYAGENT_ACCEPTANCE_OK",
+            },
+        )
+        engine.bridge.execute.assert_not_awaited()
+
+
+if __name__ == "__main__":
+    unittest.main()
