@@ -1,15 +1,97 @@
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass
-from enum import StrEnum
-from typing import Any
+from typing import Any, Protocol
 
-from agent.semantic.local_llm import LocalLLMInterpreter, OllamaLocalLLMInterpreter
+from agent.router.provider_registry import get_all_providers
 
 
-class IntentKind(StrEnum):
+class ProviderRequiredError(RuntimeError):
+    """Semantic understanding requires a configured provider."""
+
+
+class ProviderSemanticInterpreter(Protocol):
+    async def interpret(self, *, text: str, request_id: str) -> Any:
+        ...
+
+
+class ExistingProviderLanguageInterpreter:
+    """Uses the user's existing Provider system for language understanding."""
+
+    _CAPABILITY_PREFERENCE = ("reasoning", "coding", "architecture", "long_context")
+
+    def _select_provider(self):
+        providers = [
+            provider
+            for provider in get_all_providers()
+            if isinstance(provider.status(), dict)
+            and provider.status().get("available") is True
+            and provider.status().get("connected") is True
+        ]
+        if not providers:
+            raise ProviderRequiredError(
+                "ابتدا یک Provider اضافه و فعال کنید تا MYAGENT بتواند درخواست شما را درک و اجرا کند."
+            )
+
+        def rank(provider):
+            capabilities = set(provider.capabilities())
+            preference = next(
+                (
+                    index
+                    for index, capability in enumerate(self._CAPABILITY_PREFERENCE)
+                    if capability in capabilities
+                ),
+                len(self._CAPABILITY_PREFERENCE),
+            )
+            return preference, provider.name
+
+        return sorted(providers, key=rank)[0]
+
+    async def interpret(self, *, text: str, request_id: str) -> Any:
+        provider = self._select_provider()
+        return await provider.send(self._build_prompt(text), request_id)
+
+    @staticmethod
+    def _build_prompt(text: str) -> str:
+        return f"""
+You are MYAGENT's Natural Language Understanding layer.
+Translate the user's request into MYAGENT's canonical semantic graph.
+The request may be written in ANY human language, with arbitrary wording,
+sentence structure, multiple goals, requirements, constraints and dependencies.
+
+Do NOT answer the user. Do NOT execute anything. Do NOT invent hidden requirements.
+Return ONLY valid JSON with this exact top-level shape:
+{{
+  "language": "language tag or unknown",
+  "confidence": 0.0,
+  "goal": "canonical goal or empty",
+  "entities": {{}},
+  "requirements": [],
+  "constraints": {{}},
+  "operations": [
+    {{
+      "kind": "canonical operation kind",
+      "parameters": {{}},
+      "constraints": {{}},
+      "depends_on": []
+    }}
+  ]
+}}
+
+For literal file creation use:
+kind=create_file
+parameters={{"path":"relative/path","content":"exact content"}}
+
+The result is untrusted semantic data and will be validated by MYAGENT.
+USER REQUEST:
+{text}
+""".strip()
+
+
+class IntentKind:
     CREATE_FILE = "create_file"
     CREATE_PROJECT = "create_project"
     AMBIGUOUS = "ambiguous"
@@ -17,227 +99,192 @@ class IntentKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class NaturalLanguageIntent:
-    kind: IntentKind
+    kind: str
     language: str
     confidence: float
     parameters: dict[str, str]
     operations: tuple[dict[str, Any], ...] = ()
+    goal: str = ""
+    entities: dict[str, Any] | None = None
+    requirements: tuple[Any, ...] = ()
+    constraints: dict[str, Any] | None = None
 
 
 class NaturalLanguageIntentResolver:
-    """Language-adapter boundary for bounded, non-executing intent resolution.
+    """Canonical, non-executing language-to-intent boundary."""
 
-    This component resolves semantic slots into canonical intents. It never
-    executes actions, calls providers, or accesses the workspace. Language
-    support is expressed as small lexical adapters rather than one regex per
-    sentence variant.
-    """
-
-    _LANGUAGE_MARKERS = {
-        "en": ("the", "create", "make", "build", "project", "file", "containing", "exactly", "text"),
-        "fa": ("فایل", "بساز", "ایجاد", "متن", "دقیقاً"),
-        "de": ("datei", "erstelle", "erstellen", "projekt", "text", "genau", "enthält"),
+    _ALLOWED_OPERATIONS = {
+        "create_file", "write_file", "delete_file", "move_file",
+        "create_directory", "list_files", "search_files", "command",
+        "computer_use", "create_project", "implement", "write_tests",
+        "run_tests", "run_application", "analyze", "repair",
     }
 
-    _CREATE_VERBS = {
-        "en": ("create", "make", "write"),
-        "fa": ("بساز", "ایجاد", "ساخت"),
-        "de": ("erstelle", "erstellen", "erzeuge", "schreibe"),
-    }
+    def __init__(self, interpreter: ProviderSemanticInterpreter | None = None) -> None:
+        self._interpreter = interpreter
 
-    _FILE_NOUNS = {
-        "en": ("file",),
-        "fa": ("فایل",),
-        "de": ("datei",),
-    }
-
-    def __init__(self, interpreter: LocalLLMInterpreter | None = None) -> None:
-        self._interpreter = (
-            interpreter
-            if interpreter is not None
-            else OllamaLocalLLMInterpreter.from_environment()
-        )
+    async def resolve_async(self, text: str, request_id: str) -> NaturalLanguageIntent:
+        normalized = self._normalize(text)
+        if not normalized:
+            raise ValueError("intent text must not be empty")
+        interpreter = self._interpreter or ExistingProviderLanguageInterpreter()
+        payload = await interpreter.interpret(text=normalized, request_id=request_id)
+        resolved = self._canonicalize(payload)
+        if resolved is None:
+            raise ValueError("provider returned an invalid semantic intent graph")
+        return resolved
 
     def resolve(self, text: str) -> NaturalLanguageIntent | None:
-        if not isinstance(text, str):
-            raise ValueError("intent text must be a string")
-
+        """Legacy deterministic API retained for direct unit-level callers."""
         normalized = self._normalize(text)
         if not normalized:
             return None
+        return self._resolve_legacy_literal_file(normalized)
 
-        local = self._resolve_with_local_llm(normalized)
-        if local is not None:
-            return local
-
-        language = self._detect_language(normalized)
-        if language is None:
+    def _canonicalize(self, payload: Any) -> NaturalLanguageIntent | None:
+        if isinstance(payload, dict):
+            data = payload
+        elif isinstance(payload, str):
+            data = self._parse_json(payload)
+        else:
+            return None
+        if not isinstance(data, dict):
             return None
 
-        literal = self._resolve_literal_file(normalized, language)
-        if literal is not None:
-            return literal
+        language = data.get("language", "unknown")
+        confidence = data.get("confidence", 0.0)
+        goal = data.get("goal", "")
+        entities = data.get("entities", {})
+        requirements = data.get("requirements", [])
+        constraints = data.get("constraints", {})
+        raw_operations = data.get("operations", [])
 
-        return self._resolve_project(normalized, language)
-
-    def _resolve_with_local_llm(self, text: str) -> NaturalLanguageIntent | None:
-        try:
-            payload = self._interpreter.interpret(text=text)
-        except Exception:
-            return None
-
-        if not isinstance(payload, dict):
-            return None
-
-        raw_intents = payload.get("intents")
-        if not isinstance(raw_intents, list):
-            return None
-
-        language = payload.get("language")
         if not isinstance(language, str) or not language.strip():
-            language = "unknown"
-
+            return None
         try:
-            confidence = float(payload.get("confidence", 0.0))
+            confidence = float(confidence)
         except (TypeError, ValueError):
             return None
         if not 0.0 <= confidence <= 1.0:
             return None
+        if not isinstance(goal, str) or not isinstance(entities, dict):
+            return None
+        if not isinstance(requirements, list) or not isinstance(constraints, dict):
+            return None
+        if not isinstance(raw_operations, list):
+            return None
 
         operations: list[dict[str, Any]] = []
-        for item in raw_intents:
+        for item in raw_operations:
             if not isinstance(item, dict):
                 return None
             kind = item.get("kind")
             parameters = item.get("parameters", {})
-            constraints = item.get("constraints", {})
+            operation_constraints = item.get("constraints", {})
             depends_on = item.get("depends_on", [])
-            if not isinstance(kind, str) or not kind.strip():
-                return None
-            if not isinstance(parameters, dict):
-                return None
-            if not isinstance(constraints, dict):
+            if not isinstance(kind, str) or kind not in self._ALLOWED_OPERATIONS:
+                continue
+            if not isinstance(parameters, dict) or not isinstance(operation_constraints, dict):
                 return None
             if not isinstance(depends_on, list) or any(
-                not isinstance(value, str) or not value.strip()
-                for value in depends_on
+                not isinstance(value, str) or not value.strip() for value in depends_on
             ):
                 return None
 
-            canonical = dict(parameters)
-            if constraints:
-                canonical["constraints"] = dict(constraints)
+            canonical_parameters = dict(parameters)
+            if operation_constraints:
+                canonical_parameters["constraints"] = dict(operation_constraints)
             if depends_on:
-                canonical["depends_on"] = list(depends_on)
+                canonical_parameters["depends_on"] = list(depends_on)
 
-            if kind == IntentKind.CREATE_FILE.value:
-                path = canonical.get("path")
-                content = canonical.get("content")
-                if not isinstance(path, str) or not path.strip():
+            if kind in {"create_file", "write_file"}:
+                path = canonical_parameters.get("path")
+                content = canonical_parameters.get("content")
+                if not isinstance(path, str) or not path.strip() or not isinstance(content, str):
                     continue
-                if not isinstance(content, str):
-                    continue
-            operations.append({"kind": kind, "parameters": canonical})
 
-        if not operations:
+            operations.append({"kind": kind, "parameters": canonical_parameters})
+
+        if not operations and not goal.strip() and not requirements:
             return None
 
-        first = operations[0]
+        first = operations[0] if operations else {
+            "kind": IntentKind.AMBIGUOUS,
+            "parameters": {},
+        }
         first_kind = first["kind"]
-        if first_kind == IntentKind.CREATE_FILE.value:
+
+        if first_kind == IntentKind.CREATE_FILE:
             parameters = first["parameters"]
             return NaturalLanguageIntent(
                 kind=IntentKind.CREATE_FILE,
                 language=language.strip(),
                 confidence=confidence,
-                parameters={
-                    "path": str(parameters["path"]),
-                    "content": str(parameters["content"]),
-                },
+                parameters={"path": str(parameters["path"]), "content": str(parameters["content"])},
                 operations=tuple(operations),
+                goal=goal.strip(),
+                entities=dict(entities),
+                requirements=tuple(requirements),
+                constraints=dict(constraints),
             )
 
-        if first_kind == IntentKind.CREATE_PROJECT.value:
+        if first_kind == IntentKind.CREATE_PROJECT:
+            scalar_parameters = {
+                str(key): str(value)
+                for key, value in first["parameters"].items()
+                if isinstance(value, (str, int, float, bool))
+            }
             return NaturalLanguageIntent(
                 kind=IntentKind.CREATE_PROJECT,
                 language=language.strip(),
                 confidence=confidence,
-                parameters={
-                    str(key): str(value)
-                    for key, value in first["parameters"].items()
-                    if isinstance(value, (str, int, float, bool))
-                },
+                parameters=scalar_parameters,
                 operations=tuple(operations),
+                goal=goal.strip(),
+                entities=dict(entities),
+                requirements=tuple(requirements),
+                constraints=dict(constraints),
             )
 
         return NaturalLanguageIntent(
-            kind=IntentKind.AMBIGUOUS,
+            kind=first_kind,
             language=language.strip(),
             confidence=confidence,
             parameters={},
             operations=tuple(operations),
-        )
-
-    @classmethod
-    def _resolve_literal_file(
-        cls,
-        text: str,
-        language: str,
-    ) -> NaturalLanguageIntent | None:
-        if not cls._contains_any(text, cls._CREATE_VERBS[language]):
-            return None
-        if not cls._contains_any(text, cls._FILE_NOUNS[language]):
-            return None
-
-        path = cls._extract_filename(text)
-        content = cls._extract_quoted_content(text)
-        if not path or content is None:
-            return None
-
-        return NaturalLanguageIntent(
-            kind=IntentKind.CREATE_FILE,
-            language=language,
-            confidence=0.99,
-            parameters={"path": path, "content": content},
+            goal=goal.strip(),
+            entities=dict(entities),
+            requirements=tuple(requirements),
+            constraints=dict(constraints),
         )
 
     @staticmethod
-    def _resolve_project(
-        text: str,
-        language: str,
-    ) -> NaturalLanguageIntent | None:
-        project_words = {
-            "en": ("project", "application", "app"),
-            "fa": ("پروژه", "برنامه", "اپ"),
-            "de": ("projekt", "anwendung", "app"),
-        }[language]
-        frameworks = ("flutter", "react", "react native", "python")
-        if not NaturalLanguageIntentResolver._contains_any(text, project_words):
-            return None
-        if not NaturalLanguageIntentResolver._contains_any(text, frameworks):
-            return None
-        if not NaturalLanguageIntentResolver._contains_any(
-            text,
-            NaturalLanguageIntentResolver._CREATE_VERBS[language],
-        ):
+    def _parse_json(text: str) -> Any:
+        payload = text.strip()
+        try:
+            return json.loads(payload)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            match = re.search(r"\{.*\}", payload, flags=re.DOTALL)
+            if not match:
+                return None
+            try:
+                return json.loads(match.group(0))
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return None
+
+    @staticmethod
+    def _resolve_legacy_literal_file(text: str) -> NaturalLanguageIntent | None:
+        path = NaturalLanguageIntentResolver._extract_filename(text)
+        content = NaturalLanguageIntentResolver._extract_quoted_content(text)
+        if not path or content is None:
             return None
         return NaturalLanguageIntent(
-            kind=IntentKind.CREATE_PROJECT,
-            language=language,
-            confidence=0.90,
-            parameters={},
+            kind=IntentKind.CREATE_FILE,
+            language="unknown",
+            confidence=1.0,
+            parameters={"path": path, "content": content},
+            operations=({"kind": IntentKind.CREATE_FILE, "parameters": {"path": path, "content": content}},),
         )
-
-    @classmethod
-    def _detect_language(cls, text: str) -> str | None:
-        scores = {
-            language: sum(
-                1 for marker in markers if marker.casefold() in text.casefold()
-            )
-            for language, markers in cls._LANGUAGE_MARKERS.items()
-        }
-        language, score = max(scores.items(), key=lambda item: item[1])
-        return language if score >= 2 else None
 
     @staticmethod
     def _extract_filename(text: str) -> str | None:
@@ -248,17 +295,12 @@ class NaturalLanguageIntentResolver:
 
     @staticmethod
     def _extract_quoted_content(text: str) -> str | None:
-        matches = re.findall(r'["«»”“\']([^"«»”“\']+)["«»”“\']', text)
-        if not matches:
-            return None
-        return matches[-1]
-
-    @staticmethod
-    def _contains_any(text: str, values: tuple[str, ...]) -> bool:
-        lowered = text.casefold()
-        return any(value.casefold() in lowered for value in values)
+        matches = re.findall(r"""["«»”“']([^"«»”“']+)["«»”“']""", text)
+        return matches[-1] if matches else None
 
     @staticmethod
     def _normalize(text: str) -> str:
+        if not isinstance(text, str):
+            raise ValueError("intent text must be a string")
         text = unicodedata.normalize("NFKC", text)
         return " ".join(text.strip().split())
