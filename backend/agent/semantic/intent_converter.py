@@ -80,6 +80,24 @@ class IntentConverter:
             )
 
         if operation.type != "file_operation":
+            if operation.type in {
+                "create_file",
+                "write_file",
+                "delete_file",
+                "move_file",
+                "create_directory",
+                "list_files",
+                "search_files",
+                "command",
+                "computer_use",
+            }:
+                parameters = operation.parameters
+                if not isinstance(parameters, dict):
+                    return None
+                return SemanticOperation(
+                    name=operation.type,
+                    parameters=dict(parameters),
+                )
             return None
 
         parameters = self._extract_parameters(
