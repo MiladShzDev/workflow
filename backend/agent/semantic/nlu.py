@@ -28,12 +28,11 @@ class ExistingProviderLanguageInterpreter:
             provider
             for provider in get_all_providers()
             if isinstance(provider.status(), dict)
-            and provider.status().get("available") is True
             and provider.status().get("connected") is True
         ]
         if not providers:
             raise ProviderRequiredError(
-                "ابتدا یک Provider اضافه و فعال کنید تا MYAGENT بتواند درخواست شما را درک و اجرا کند."
+                "ابتدا یک Provider اضافه و فعال کنید."
             )
 
         def rank(provider):
