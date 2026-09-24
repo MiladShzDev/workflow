@@ -10,8 +10,8 @@ from __future__ import annotations
 import os
 import shutil
 import unittest
-from pathlib import Path
 
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from api.task import create_task
 from core.agent_container import container
 
@@ -53,23 +53,21 @@ class RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTestCase):
             project_id,
             workspace_id,
         )
-        project_root = workspace.root_path / "counter"
+        try:
+            project_root = workspace.root_path / "counter"
 
-        self.assertTrue((project_root / "pubspec.yaml").is_file())
-        self.assertTrue((project_root / "lib" / "main.dart").is_file())
+            self.assertTrue((project_root / "pubspec.yaml").is_file())
+            self.assertTrue((project_root / "lib" / "main.dart").is_file())
 
-        persisted = container.project_execution_state_store.load(
-            project_id=project_id,
-            workspace_id=workspace_id,
-        )
-        self.assertIsNotNone(persisted)
-        self.assertEqual(persisted.plan_id, plan_id)
-        self.assertEqual(persisted.status.value, "completed")
-        self.assertEqual(persisted.verification_status.value, "verified")
-
-        # The acceptance owns this generated project and must not leave a
-        # developer workspace behind after the real-process probe.
-        shutil.rmtree(workspace.root_path)
+            persisted = ProjectExecutionStateStore(workspace).load()
+            self.assertIsNotNone(persisted)
+            self.assertEqual(persisted.plan_id, plan_id)
+            self.assertEqual(persisted.status.value, "completed")
+            self.assertEqual(persisted.verification_status.value, "verified")
+        finally:
+            # The acceptance owns this generated project and must not leave a
+            # developer workspace behind after the real-process probe.
+            shutil.rmtree(workspace.root_path, ignore_errors=True)
 
     @staticmethod
     def _require_executable(name: str) -> None:
