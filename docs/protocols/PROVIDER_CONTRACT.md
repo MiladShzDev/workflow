@@ -19,4 +19,8 @@ Provider selection باید policy-driven باشد و fan-out ناخواسته �
 
 `ProviderService.sendPromptAndWait()` از همین queue contract استفاده می‌کند و فقط پس از دریافت queue معتبر وارد polling می‌شود. پاسخ rejected نباید باعث polling شود.
 
-`ProviderService.getRequestStatus(request_id)` نیز باید شناسه request بازگشتی را به‌صورت type-safe بررسی کند: `request.id` باید `String` باشد و دقیقاً با `request_id` درخواستی برابر باشد. پاسخ status متعلق به request دیگری نباید وارد polling lifecycle یا terminal-state handling شود.
+`ProviderService.getRequestStatus(request_id)` نیز باید شناسه request بازگشتی را به‌صورت type-safe بررسی کند: `request.request_id` باید `String` باشد و دقیقاً با `request_id` درخواستی برابر باشد. پاسخ status متعلق به request دیگری نباید وارد polling lifecycle یا terminal-state handling شود.
+
+### Request Identity Wire Shape
+
+در پاسخ `GET /api/v1/providers/request/{request_id}`، شناسه canonical داخل `request.request_id` قرار دارد. Desktop باید همین field را به‌صورت type-safe اعتبارسنجی کند و نباید `request.id` را به‌عنوان alias فرض کند.

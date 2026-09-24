@@ -204,7 +204,7 @@ void main() {
     ProviderService.setHttpClient(
       MockClient(
         (_) async => http.Response(
-          '{"success":true,"request":{"id":"request-2","status":"completed"}}',
+          '{"success":true,"request":{"request_id":"request-2","status":"completed"}}',
           200,
         ),
       ),
@@ -214,6 +214,38 @@ void main() {
       ProviderService.getRequestStatus('request-1'),
       throwsA(isA<Exception>()),
     );
+  });
+
+  test('getRequestStatus rejects the legacy request id field', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":true,"request":{"id":"request-1","status":"completed"}}',
+          200,
+        ),
+      ),
+    );
+
+    expect(
+      ProviderService.getRequestStatus('request-1'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('getRequestStatus accepts the canonical backend request_id field', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":true,"request":{"request_id":"request-1","status":"completed"}}',
+          200,
+        ),
+      ),
+    );
+
+    final result = await ProviderService.getRequestStatus('request-1');
+
+    expect(result['request_id'], 'request-1');
+    expect(result['status'], 'completed');
   });
 
   test('sendPromptAndWait rejects non-string request id', () async {
@@ -254,7 +286,7 @@ void main() {
           );
         }
         return http.Response(
-          '{"success":true,"request":{"id":"request-1","status":"completed"}}',
+          '{"success":true,"request":{"request_id":"request-1","status":"completed"}}',
           200,
         );
       }),
@@ -294,7 +326,7 @@ void main() {
     ProviderService.setHttpClient(
       MockClient(
         (_) async => http.Response(
-          '{"success":true,"request":{"id":"request-1","status":"cancelled"}}',
+          '{"success":true,"request":{"request_id":"request-1","status":"cancelled"}}',
           200,
         ),
       ),
@@ -313,7 +345,7 @@ void main() {
     ProviderService.setHttpClient(
       MockClient(
         (_) async => http.Response(
-          '{"success":true,"request":{"id":"request-1","status":"running"}}',
+          '{"success":true,"request":{"request_id":"request-1","status":"running"}}',
           200,
         ),
       ),
@@ -333,7 +365,7 @@ void main() {
     ProviderService.setHttpClient(
       MockClient(
         (_) async => http.Response(
-          '{"success":true,"request":{"id":"request-1","status":"completed","response":{"text":"done"}}}',
+          '{"success":true,"request":{"request_id":"request-1","status":"completed","response":{"text":"done"}}}',
           200,
         ),
       ),
