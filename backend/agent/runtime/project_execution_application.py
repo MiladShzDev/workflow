@@ -106,7 +106,7 @@ class _ProductionTaskExecutor:
                 "process",
                 {
                     "executable": "flutter",
-                    "arguments": ["run", "--no-resident"],
+                    "arguments": ["run", "--device-id", "macos", "--no-resident"],
                     "cwd": self._project_name(),
                     "timeout": 120,
                 },
