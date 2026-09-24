@@ -112,6 +112,11 @@ class IntentConverter:
 
         result = {}
 
+        if isinstance(parameters.get("path"), str) and parameters["path"].strip():
+            result["path"] = parameters["path"].strip()
+        if isinstance(parameters.get("content"), str):
+            result["content"] = parameters["content"]
+
         raw = parameters.get(
             "raw",
             text,
