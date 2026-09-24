@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.execution.execution_engine import ExecutionEngine
+from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 
 
 class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
@@ -98,11 +99,15 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
         engine.orchestrator = Mock()
         engine.orchestrator.execute = Mock(
             return_value=[
-                Mock(
-                    request=Mock(
+                ActionExecutionResult(
+                    request=ActionRequest(
                         name="create_file",
+                        parameters={
+                            "path": "acceptance_probe.txt",
+                            "content": "MYAGENT_ACCEPTANCE_OK",
+                        },
                     ),
-                    result=Mock(
+                    result=ActionResult(
                         success=True,
                         message="file created",
                         data={"path": "acceptance_probe.txt"},
