@@ -87,3 +87,42 @@ When the canonical semantic layer resolves a safe local action and no coding art
 - implementing unrestricted natural-language computer use;
 - selecting a permanent NLP/LLM vendor;
 - treating arbitrary Provider prose as an executable plan.
+
+
+## Local LLM semantic interpreter
+
+The canonical resolver uses a replaceable `LocalLLMInterpreter` before its deterministic legacy adapters. The current concrete adapter is local-only Ollama HTTP inference.
+
+Configuration:
+
+- `MYAGENT_LOCAL_LLM_BASE_URL` — default `http://127.0.0.1:11434`
+- `MYAGENT_LOCAL_LLM_MODEL` — default `llama3.2`
+- `MYAGENT_LOCAL_LLM_TIMEOUT_SECONDS` — bounded request timeout
+
+The model must return a JSON semantic graph containing language, confidence and zero or more intents. Each intent may carry parameters, constraints and dependencies. This graph is semantic data, not executable data.
+
+The resolver validates the shape and required slots before admitting an intent. Invalid model output or unavailable local inference falls back only to the existing narrow deterministic resolver. No arbitrary-language request is guessed into an executable action.
+
+Canonical multi-intent path:
+
+```text
+Any Human Language
+    ↓
+Local LLM Semantic Interpreter
+    ↓
+Canonical Intent Graph
+    ↓
+Semantic Validation
+    ↓
+ProviderIntent / StructuredIntent
+    ↓
+ActionProtocol
+    ↓
+ActionValidator
+    ↓
+ActionExecutor
+    ↓
+Workspace
+```
+
+The local model has no Workspace, Provider routing, credential, scheduler, persistence or execution authority.
