@@ -458,3 +458,28 @@ Separating language understanding from execution prevents phrase-by-phrase routi
 - Existing ActionProtocol/ActionValidator/ActionExecutor remain the only mutation path.
 - High-level project intent is distinguishable from literal file operations and is not silently downgraded to a file action.
 - Future provider-backed or model-backed understanding can replace/augment the resolver without changing execution authorities, subject to the same canonical contract and validation.
+
+
+## ADR-029 — Local LLM Semantic Interpretation Before Canonical Execution
+
+**Status:** Accepted
+
+**Context:**
+The previous NaturalLanguageIntentResolver used bounded lexical adapters and therefore could not satisfy the product requirement for arbitrary human language, wording, sentence structure, or multi-intent requests. The repository already has a replaceable Intelligence/IntentUnderstanding architecture, but no concrete local model-backed semantic interpreter.
+
+**Decision:**
+Introduce a `LocalLLMInterpreter` inside the Semantic layer. The default implementation uses a local Ollama HTTP endpoint and emits only a bounded JSON semantic graph. `NaturalLanguageIntentResolver` invokes the local interpreter first and retains the existing deterministic resolver as a fallback for narrow legacy cases.
+
+The local model may return multiple intents with semantic parameters, constraints, entities and dependencies. The result is untrusted data. The Semantic Analyzer converts only recognized canonical operations into the existing `ProviderIntent`/`StructuredIntent` path. ActionProtocol, ActionValidator and ActionExecutor remain the only execution authorities.
+
+No local LLM implementation may access Workspace, credentials, Provider routing, ActionExecutor, process execution, persistence or scheduler state.
+
+**Rationale:**
+A model-backed semantic interpreter is required to generalize beyond sentence-specific rules while preserving deterministic downstream safety. The local runtime also keeps user request content inside the developer machine when a local model is configured.
+
+**Consequences:**
+- Natural-language understanding becomes model-backed and language-independent at the semantic boundary.
+- Multi-intent requests can be represented as one canonical intent graph before execution.
+- Model output is never executable by itself and is validated/canonicalized before ActionProtocol.
+- If the local model is unavailable or returns invalid data, the narrow deterministic resolver may still handle legacy supported requests; unsupported arbitrary-language requests remain non-executable.
+- The local model endpoint/model are configuration concerns, not semantic/execution authority.
