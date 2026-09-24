@@ -5,10 +5,12 @@ process boundary. It uses the production intent, project initialization,
 ProjectExecutionApplication, ProjectExecutionLoop, Action/Workspace/Process
 authorities and persisted execution state.
 
-The failure is induced by a real workspace precondition violation: a
-non-empty counter directory is created before the production execution
-application runs, so the real flutter create counter operation fails.
-Recovery then exercises the real retry/replan/terminal-block path.
+The failure is induced by a deterministic real workspace precondition violation:
+`counter` is created as a file before the production execution application
+runs, so the real `flutter create counter` operation cannot use that path.
+Recovery then exercises the real retry/replan path and fails closed when the
+bounded recovery policy is exhausted; replan execution itself remains outside
+this execution-loop boundary.
 """
 
 from __future__ import annotations
@@ -53,9 +55,8 @@ class RealVerificationRecoveryAcceptanceTests(unittest.IsolatedAsyncioTestCase):
         )
         try:
             project_root = workspace.root_path / "counter"
-            project_root.mkdir()
-            (project_root / ".real-failure-probe").write_text(
-                "intentional real bootstrap conflict\n",
+            project_root.write_text(
+                "intentional deterministic bootstrap conflict\n",
                 encoding="utf-8",
             )
 
@@ -65,25 +66,23 @@ class RealVerificationRecoveryAcceptanceTests(unittest.IsolatedAsyncioTestCase):
             )
             state = execution.execution.state
 
-            self.assertEqual(state.status.value, "blocked", state)
+            self.assertEqual(state.status.value, "failed", state)
             self.assertEqual(state.verification_status.value, "failed", state)
-            self.assertGreaterEqual(state.recovery_attempts, 3, state)
-            self.assertGreaterEqual(state.replan_attempts, 1, state)
+            self.assertEqual(state.recovery_attempts, 3, state)
+            self.assertEqual(state.replan_attempts, 1, state)
 
             task = next(iter(state.tasks))
-            self.assertEqual(task.status.value, "blocked", state)
-            self.assertGreaterEqual(task.attempt_count, 4, state)
+            self.assertEqual(task.status.value, "failed", state)
+            self.assertEqual(task.attempt_count, 3, state)
             self.assertTrue(task.last_error, state)
             self.assertTrue(task.verification_reason, state)
 
             strategies = [event.status.value for event in execution.execution.recovery_events]
-            self.assertIn("retry", strategies, execution.execution.recovery_events)
-            self.assertIn("replan", strategies, execution.execution.recovery_events)
-            self.assertEqual(strategies[-1], "blocked")
+            self.assertEqual(strategies, ["retry", "retry", "replan"], execution.execution.recovery_events)
 
             persisted = ProjectExecutionStateStore(workspace).load()
             self.assertIsNotNone(persisted)
-            self.assertEqual(persisted.status.value, "blocked")
+            self.assertEqual(persisted.status.value, "failed")
             self.assertEqual(persisted.verification_status.value, "failed")
             self.assertEqual(persisted.recovery_attempts, state.recovery_attempts)
             self.assertEqual(persisted.replan_attempts, state.replan_attempts)
