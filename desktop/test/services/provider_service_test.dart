@@ -216,6 +216,22 @@ void main() {
     );
   });
 
+  test('getRequestStatus rejects the legacy request id field', () async {
+    ProviderService.setHttpClient(
+      MockClient(
+        (_) async => http.Response(
+          '{"success":true,"request":{"id":"request-1","status":"completed"}}',
+          200,
+        ),
+      ),
+    );
+
+    expect(
+      ProviderService.getRequestStatus('request-1'),
+      throwsA(isA<Exception>()),
+    );
+  });
+
   test('getRequestStatus accepts the canonical backend request_id field', () async {
     ProviderService.setHttpClient(
       MockClient(
