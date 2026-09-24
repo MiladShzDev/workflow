@@ -61,7 +61,14 @@ class _ProductionTaskExecutor:
         if operation.kind is ProjectExecutableOperationKind.APPLICATION_RUN and result.success:
             self._application_run_succeeded = True
         if not result.success:
-            return ProjectTaskExecutionResult(TaskStatus.FAILED, result.message[:2048])
+            diagnostic = result.message
+            return_code = result.data.get("return_code")
+            stderr = result.data.get("stderr")
+            if return_code is not None:
+                diagnostic = f"{diagnostic} (return_code={return_code})"
+            if isinstance(stderr, str) and stderr.strip():
+                diagnostic = f"{diagnostic}: {stderr.strip()[-2048:]}"
+            return ProjectTaskExecutionResult(TaskStatus.FAILED, diagnostic[:4096])
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
 
     def result_for(self, task_id: str) -> ActionResult | None:
