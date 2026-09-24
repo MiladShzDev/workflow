@@ -1,5 +1,20 @@
 # Current Phase — Phase 22
 
+**Active post-closure implementation batch:** Batch #228 — Natural-Language Understanding / Intent Resolution architectural correction.
+
+Status: **IN PROGRESS**. This is a bounded batch inside the Manual Product Acceptance Gate, not a new Phase.
+
+Current acceptance blocker: MPA-05 Workspace/Action simple coding request. The canonical user request must resolve semantically before execution; equivalent English/Persian/German requests must share the same canonical intent boundary.
+
+Contract: `docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md`
+ADR: `ADR-024 — Canonical Multilingual Natural-Language Intent Resolution`
+Issue: #228
+Branch: `batch/nlu-intent-resolution-multilingual`
+
+Batch completion requires local developer-machine validation, documentation evidence and an unchanged rerun of MPA-05. Until that evidence exists, MPA-05 remains FAIL and the Manual Product Acceptance Gate remains IN PROGRESS.
+
+---
+
 **Status:** Phase 22 — Full Product Acceptance — CLOSED.
 
 ## Final implementation state
