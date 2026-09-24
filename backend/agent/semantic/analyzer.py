@@ -6,9 +6,13 @@ from agent.semantic.models import (
     ProviderIntent,
     Operation,
 )
+from agent.semantic.nlu import IntentKind, NaturalLanguageIntentResolver
 
 
 class SemanticAnalyzer:
+
+    def __init__(self, resolver: NaturalLanguageIntentResolver | None = None) -> None:
+        self._resolver = resolver or NaturalLanguageIntentResolver()
 
     def analyze(
             self,
@@ -24,6 +28,41 @@ class SemanticAnalyzer:
                 intent="empty",
                 requires_execution=False,
             )
+
+        resolved = NaturalLanguageIntentResolver().resolve(text)
+        if resolved is not None and resolved.operations:
+            operations = []
+            for item in resolved.operations:
+                kind = item.get("kind")
+                parameters = item.get("parameters", {})
+                if not isinstance(kind, str) or not isinstance(parameters, dict):
+                    continue
+                operation_type = (
+                    "file_operation"
+                    if kind in {"create_file", "write_file", "delete_file", "move_file", "create_directory", "list_files", "search_files"}
+                    else kind
+                )
+                canonical_parameters = dict(parameters)
+                if operation_type == "file_operation":
+                    canonical_parameters["_canonical_action"] = kind
+                operations.append(Operation(
+                    type=operation_type,
+                    parameters=canonical_parameters,
+                ))
+
+            if operations:
+                return ProviderIntent(
+                    intent=operations[0].type,
+                    requires_execution=True,
+                    operations=operations,
+                    explanation=text,
+                    metadata={
+                        "language": resolved.language,
+                        "intent_resolution": "local_llm" if resolved.confidence < 1.0 else "natural_language",
+                        "intent_graph": resolved.operations,
+                        "confidence": resolved.confidence,
+                    },
+                )
 
         computer_use = self._extract_computer_use_operation(
             text
@@ -77,6 +116,78 @@ class SemanticAnalyzer:
             intent="explanation_only",
             requires_execution=False,
             explanation=text,
+        )
+
+    async def analyze_async(self, response: Any, request_id: str) -> ProviderIntent:
+        text = self._extract_text(response)
+        if not text:
+            return ProviderIntent(intent="empty", requires_execution=False)
+
+        resolved = await self._resolver.resolve_async(
+            text,
+            request_id,
+        )
+        operations = []
+        for item in resolved.operations:
+            kind = item.get("kind")
+            parameters = item.get("parameters", {})
+            if not isinstance(kind, str) or not isinstance(parameters, dict):
+                continue
+            operation_type = (
+                "file_operation"
+                if kind in {
+                    "create_file",
+                    "write_file",
+                    "delete_file",
+                    "move_file",
+                    "create_directory",
+                    "list_files",
+                    "search_files",
+                }
+                else kind
+            )
+            canonical_parameters = dict(parameters)
+            if operation_type == "file_operation":
+                canonical_parameters["_canonical_action"] = kind
+            operations.append(
+                Operation(
+                    type=operation_type,
+                    parameters=canonical_parameters,
+                )
+            )
+
+        if operations:
+            return ProviderIntent(
+                intent=operations[0].type,
+                requires_execution=True,
+                operations=operations,
+                explanation=text,
+                metadata={
+                    "language": resolved.language,
+                    "intent_resolution": "provider_nlu",
+                    "intent_graph": resolved.operations,
+                    "goal": resolved.goal,
+                    "entities": resolved.entities or {},
+                    "requirements": list(resolved.requirements),
+                    "constraints": resolved.constraints or {},
+                    "confidence": resolved.confidence,
+                },
+            )
+
+        return ProviderIntent(
+            intent="explanation_only",
+            requires_execution=False,
+            explanation=text,
+            metadata={
+                "language": resolved.language,
+                "intent_resolution": "provider_nlu",
+                "intent_graph": resolved.operations,
+                "goal": resolved.goal,
+                "entities": resolved.entities or {},
+                "requirements": list(resolved.requirements),
+                "constraints": resolved.constraints or {},
+                "confidence": resolved.confidence,
+            },
         )
 
     def _extract_text(

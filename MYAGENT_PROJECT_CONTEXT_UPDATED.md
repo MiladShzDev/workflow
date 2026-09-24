@@ -1,3 +1,28 @@
+## 2026-09-24 — MPA-05 PASS / Batch #228 Ready for Closure
+
+- Manual Product Acceptance MPA-05 is **PASS** on the real developer machine.
+- Real Provider-backed natural-language execution was verified for English and Persian requests.
+- Selected Workspace execution was verified with the Persian request producing `ai.txt` in the scanned Workspace `/Users/milad/Documents/Develop/test`.
+- Task `f33483bd-7f15-4b0e-a130-db70f6503a47` reached terminal `completed` with successful `create_file` action: `Created file: ai.txt`.
+- Workspace scan verified `acceptance_probe.txt`, `mxm.txt`, and `ai.txt` as real artifacts.
+- Final local validation: **12/12 PASS** for semantic NLU, resolver, execution-engine routing and Provider-required coverage.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #229 / Batch #228 is ready for merge; no further implementation changes are required for MPA-05.
+- History: `docs/history/PHASE22_BATCH228_PROVIDER_NLU_MPA05_2026-09-24.md`.
+
+## 2026-09-24 — Manual Product Acceptance MPA-05 / Batch #228 In Progress
+
+- MPA-01..04 are PASS; MPA-05 exposed a semantic-resolution gap for natural-language literal-file requests.
+- Batch #228 is a bounded architectural correction inside Phase 22 / Manual Product Acceptance; it does not create a new phase.
+- Production natural-language understanding now uses the existing user-managed Provider system; no default NLU provider and no local Ollama/model sidecar are introduced.
+- The provider-backed resolver accepts arbitrary language/wording and canonicalizes goal, entities, requirements, constraints, operations and dependencies.
+- Provider output remains untrusted semantic data and must pass SemanticAnalyzer / IntentConverter and the existing ActionProtocol / Validator / Executor boundary.
+- If no connected user-managed Provider exists, execution fails closed with an explicit Provider-required state.
+- Contract: docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md.
+- ADR: ADR-029 — Existing Provider-backed Natural-Language Understanding.
+- Local validation and unchanged MPA-05 rerun are still required before this batch can be declared PASS.
+
 ## 2026-09-24 — Manual Product Acceptance MPA-03 PASS
 
 - MPA-01 Startup: PASS from real backend health/info and Desktop launch evidence.

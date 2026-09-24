@@ -11,6 +11,7 @@ from agent.context.context_tracker import ContextTracker
 from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 from agent.semantic.action_mapper import ActionMapper
+from agent.semantic.nlu import ProviderRequiredError
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.core.decision_aggregator import DecisionAggregator
@@ -24,12 +25,13 @@ class ExecutionEngine:
         orchestrator: Orchestrator,
         context,
         process_manager: ProcessManager | None = None,
+        semantic_analyzer: SemanticAnalyzer | None = None,
     ):
         self.router = AIRouter()
         self.bridge = ProviderBridge()
         self.multi_provider_executor = MultiProviderExecutor(self.bridge)
         self.decision_aggregator = DecisionAggregator()
-        self.semantic_analyzer = SemanticAnalyzer()
+        self.semantic_analyzer = semantic_analyzer or SemanticAnalyzer()
         self.intent_converter = IntentConverter()
         self.action_mapper = ActionMapper()
         self.coding_task_decomposer = CodingTaskDecomposer()
@@ -54,19 +56,51 @@ class ExecutionEngine:
         if provider_names is not None:
             return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
 
+        # Canonical natural-language intents must be resolved before coding
+        # decomposition. A safe deterministic local intent must not be routed to
+        # an untrusted provider merely because the caller supplied provider_name.
+        try:
+            local_actions, semantic_intent = await self._build_local_actions_async(
+                task,
+                request_id,
+            )
+        except ProviderRequiredError as exc:
+            reason = str(exc)
+            context.update_task(task_index, "blocked", reason, {"reason": reason}, [])
+            return {
+                "success": False,
+                "project": project_id,
+                "task": task,
+                "status": "provider_required",
+                "reason": reason,
+                "route": {"provider": None, "reason": "provider_required"},
+                "context": context.get_context(),
+            }
+        except Exception as exc:
+            context.update_task(
+                task_index,
+                "failed",
+                "natural-language understanding failed",
+                {"reason": str(exc)},
+                [],
+            )
+            return {
+                "success": False,
+                "project": project_id,
+                "task": task,
+                "status": "semantic_resolution_failed",
+                "reason": str(exc),
+                "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                "context": context.get_context(),
+            }
+        if local_actions and self._is_canonical_local_intent(semantic_intent):
+            return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
+
         coding_plan = (
             self.coding_task_decomposer.decompose(task)
             if capability == "coding"
             else None
         )
-
-        # Coding requests must be decomposed before local semantic file heuristics.
-        # Otherwise a natural-language coding request can be misclassified as a
-        # literal file operation and the prompt itself can be written to disk.
-        if provider_name is None and coding_plan is None:
-            local_actions, semantic_intent = self._build_local_actions(task)
-            if local_actions:
-                return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
         provider_task = (
             coding_plan.provider_prompt
             if coding_plan is not None
@@ -240,11 +274,30 @@ class ExecutionEngine:
 
         return await self._execute_actions(project_id, task, request_id, selected_provider, {**route, "selected_provider": selected_provider, "consensus": decision.get("consensus", False), "support": decision.get("support", 0)}, selected_actions, task_index, context, {"result": decision.get("result", ""), "metadata": decision.get("metadata", {}), "raw": decision.get("raw"), "semantic": decision.get("semantic")}, "response_action_executed", None, "multi-provider execution completed", "multi-provider action execution failed", capability=capability)
 
+    async def _build_local_actions_async(self, task: str, request_id: str):
+        semantic_intent = await self.semantic_analyzer.analyze_async(
+            task,
+            request_id,
+        )
+        structured_intent = self.intent_converter.convert(semantic_intent)
+        actions = self.action_mapper.map(structured_intent)
+        return actions, structured_intent
+
     def _build_local_actions(self, task: str):
         semantic_intent = self.semantic_analyzer.analyze(task)
         structured_intent = self.intent_converter.convert(semantic_intent)
         actions = self.action_mapper.map(structured_intent)
         return actions, structured_intent
+
+    @staticmethod
+    def _is_canonical_local_intent(intent) -> bool:
+        metadata = getattr(intent, "metadata", {})
+        return (
+            isinstance(metadata, dict)
+            and metadata.get("intent_resolution") in {"natural_language", "local_llm", "provider_nlu"}
+            and getattr(intent, "requires_execution", False) is True
+            and bool(getattr(intent, "operations", []))
+        )
 
     @staticmethod
     def _is_valid_action_result(result, request_id: str) -> bool:
