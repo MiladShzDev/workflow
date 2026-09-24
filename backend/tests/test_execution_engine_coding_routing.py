@@ -74,6 +74,50 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
             provider_actions[0].parameters["content"],
         )
 
+    async def test_literal_file_content_uses_local_action_even_with_explicit_provider(self):
+        engine = ExecutionEngine.__new__(ExecutionEngine)
+        engine.context = Mock()
+        engine.context.get_context.return_value = {"tasks": [{}]}
+        engine.context_tracker = Mock()
+        engine.router = Mock()
+        engine.bridge = Mock()
+        engine.coding_task_decomposer = CodingTaskDecomposer()
+        engine._build_local_actions = Mock(
+            return_value=(
+                [
+                    Mock(
+                        name="create_file",
+                        parameters={
+                            "path": "acceptance_probe.txt",
+                            "content": "MYAGENT_ACCEPTANCE_OK",
+                        },
+                    )
+                ],
+                Mock(),
+            )
+        )
+        engine._execute_actions = AsyncMock(
+            return_value={"status": "completed"}
+        )
+
+        with patch(
+            "agent.execution.execution_engine.event_manager.publish",
+            new=AsyncMock(),
+        ):
+            result = await engine.execute(
+                project_id="default",
+                capability="coding",
+                task='task: create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"',
+                request_id="literal-routing-1",
+                provider_name="openai",
+            )
+
+        self.assertEqual(result["status"], "completed")
+        engine._build_local_actions.assert_called_once()
+        engine.bridge.execute.assert_not_awaited()
+        engine._execute_actions.assert_awaited_once()
+
+
 
 if __name__ == "__main__":
     unittest.main()
