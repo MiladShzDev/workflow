@@ -247,13 +247,17 @@ class ExecutionEngine:
 
     @staticmethod
     def _is_canonical_local_intent(semantic_intent) -> bool:
-        if not isinstance(semantic_intent, dict):
-            return False
-        metadata = semantic_intent.get("metadata")
+        if isinstance(semantic_intent, dict):
+            metadata = semantic_intent.get("metadata")
+            requires_execution = semantic_intent.get("requires_execution")
+        else:
+            metadata = getattr(semantic_intent, "metadata", None)
+            requires_execution = getattr(semantic_intent, "requires_execution", None)
+
         return (
             isinstance(metadata, dict)
             and metadata.get("intent_resolution") == "natural_language"
-            and semantic_intent.get("requires_execution") is True
+            and requires_execution is True
         )
 
     @staticmethod
