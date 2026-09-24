@@ -165,7 +165,7 @@ class ProviderService {
     }
 
     final normalizedRequest = Map<String, dynamic>.from(request);
-    final returnedRequestId = normalizedRequest['id'];
+    final returnedRequestId = normalizedRequest['request_id'];
     final status = normalizedRequest['status'];
     if (returnedRequestId is! String || returnedRequestId != requestId) {
       throw Exception('Provider request identity mismatch');
