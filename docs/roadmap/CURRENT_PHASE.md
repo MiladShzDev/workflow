@@ -2,25 +2,32 @@
 
 **Status:** Phase 22 — Full Product Acceptance — CLOSED.
 
-## Final state
+## Final implementation state
 
-Phase 22 is closed after the production composition gap was identified and closed, followed by real positive-path and negative-path developer-machine acceptance.
+Backend production acceptance is closed after the positive and negative real developer-machine evidence:
 
 - Batch 22.1 — Runtime Probe & Acceptance Boundary Audit: COMPLETED — PR #219, merge b9d17a83781d8e02ffebf28cf65ff632db51b6f8
 - Batch 22.2 — Production Composition Gap Closure: COMPLETED — PR #220, merge 29913eab669af99e5b4f3c70784fa292557e802f
 - Batch 22.3 — Real Product Construction / Execution Acceptance: PASS — PR #221, merge f39a9a015e09b06660995e09cfd6f275dcda78ae
 - Batch 22.4 — Real Verification + Failure / Recovery Acceptance: PASS — PR #222, merge cbea06d109f5f7633d2da91eda6b2d882af660ec
 
+## Post-closure product gate
+
+The implementation phase is closed, but a distinct **Manual Product Acceptance Gate** remains pending.
+
+This gate is the user-facing Desktop E2E smoke/acceptance on the real developer machine. It is intentionally stronger than the backend acceptance already completed and includes the critical complex-project scenario in which one user instruction must result in an actually constructed and verified software product.
+
+Plan and evidence template:
+docs/history/PHASE22_MANUAL_PRODUCT_ACCEPTANCE_GATE_2026-09-24.md
+
+The gate must cover Desktop startup, Provider WebView/Bridge, Workspace, real task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary, and especially autonomous complex-project construction.
+
+**Do not mark the Manual Product Acceptance Gate PASS until the user has executed it and supplied real local evidence.**
+
 ## Acceptance authority
 
-Local developer-machine execution is authoritative. GitHub Actions is not used as Phase 22 acceptance evidence.
-
-## Phase closure
-
-Closure record: docs/history/PHASE22_CLOSURE_2026-09-24.md.
+Local developer-machine execution is authoritative. GitHub Actions is not acceptance evidence.
 
 ## Next planning gate
 
-Phase 23 must be selected only after fresh repository, architecture, contract, implementation and validation inspection.
-
-Do not infer the next phase from historical UI or roadmap entries.
+Phase 23 must not be selected from assumption or from backend-only acceptance. First complete the Manual Product Acceptance Gate, record the actual evidence in docs/history/VALIDATION_LOG.md, classify any failure, and then perform fresh repository/architecture/contract/implementation inspection before selecting the next phase.
