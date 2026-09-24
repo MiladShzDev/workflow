@@ -294,7 +294,7 @@ class ExecutionEngine:
         metadata = getattr(intent, "metadata", {})
         return (
             isinstance(metadata, dict)
-            and metadata.get("intent_resolution") in {"natural_language", "local_llm"}
+            and metadata.get("intent_resolution") in {"natural_language", "local_llm", "provider_nlu"}
             and getattr(intent, "requires_execution", False) is True
             and bool(getattr(intent, "operations", []))
         )
