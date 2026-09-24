@@ -1,3 +1,12 @@
+## 2026-09-24 — Manual Product Acceptance Gate Added
+
+- Backend Phase 22 acceptance remains CLOSED after Batch 22.4.
+- A distinct post-closure Manual Product Acceptance Gate is now defined because Desktop/user-facing E2E has not yet been executed on the real developer machine.
+- Gate scope includes Desktop startup, Provider WebView/Bridge, Workspace, real task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary and a critical complex-project scenario.
+- The complex-project scenario must test the product goal of accepting one user instruction and autonomously producing, executing and verifying a real software product. A silent fallback to the fixed counter workflow is a FAIL, not a passing simplification.
+- Plan/evidence template: docs/history/PHASE22_MANUAL_PRODUCT_ACCEPTANCE_GATE_2026-09-24.md
+- Phase 23 selection is blocked until this manual gate has real local evidence and any failure has been classified.
+
 ## 2026-09-24 — Phase 22 Closed — Full Product Acceptance
 
 - Phase 22 is CLOSED after Batch 22.4.
