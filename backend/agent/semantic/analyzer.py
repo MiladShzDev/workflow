@@ -27,24 +27,36 @@ class SemanticAnalyzer:
             )
 
         resolved = NaturalLanguageIntentResolver().resolve(text)
-        if resolved is not None and resolved.kind is IntentKind.CREATE_FILE:
-            return ProviderIntent(
-                intent=IntentKind.CREATE_FILE.value,
-                requires_execution=True,
-                operations=[Operation(
-                    type="file_operation",
-                    parameters={
-                        "path": resolved.parameters["path"],
-                        "content": resolved.parameters["content"],
-                        "raw": text,
+        if resolved is not None and resolved.operations:
+            operations = []
+            for item in resolved.operations:
+                kind = item.get("kind")
+                parameters = item.get("parameters", {})
+                if not isinstance(kind, str) or not isinstance(parameters, dict):
+                    continue
+                operation_type = (
+                    "file_operation"
+                    if kind in {"create_file", "write_file", "delete_file", "move_file", "create_directory", "list_files", "search_files"}
+                    else kind
+                )
+                operations.append(Operation(
+                    type=operation_type,
+                    parameters=dict(parameters),
+                ))
+
+            if operations:
+                return ProviderIntent(
+                    intent=operations[0].type,
+                    requires_execution=True,
+                    operations=operations,
+                    explanation=text,
+                    metadata={
+                        "language": resolved.language,
+                        "intent_resolution": "local_llm" if resolved.confidence < 1.0 else "natural_language",
+                        "intent_graph": resolved.operations,
+                        "confidence": resolved.confidence,
                     },
-                )],
-                explanation=text,
-                metadata={
-                    "language": resolved.language,
-                    "intent_resolution": "natural_language",
-                },
-            )
+                )
 
         computer_use = self._extract_computer_use_operation(
             text
