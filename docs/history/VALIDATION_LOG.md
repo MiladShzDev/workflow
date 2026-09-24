@@ -1,3 +1,14 @@
+## 2026-09-24 — Phase 22 Manual Product Acceptance Gate — MPA-03 Provider Runtime
+
+- Initial real Desktop acceptance exposed a Provider request identity mismatch.
+- Root cause: Backend returned canonical request.request_id; Desktop read request.id.
+- PR #225 fixed the contract and squash-merged to main at 4b51f05511d6aff2ae623ab4d31a73a1faede7a7.
+- Local validation: 25/25 provider service tests PASS; flutter analyze PASS; git diff-check PASS.
+- Real Desktop OpenAI request ID af257027-47d8-49dd-86da-0cf04ffb53a2 produced a stable 532-character provider response across 3/3 samples; completion event was sent and /send returned HTTP 200.
+- MPA-03 = PASS.
+- History: docs/history/PHASE22_MPA03_PROVIDER_RUNTIME_2026-09-24.md.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+
 ## 2026-09-24 — Phase 22 Batch 22.4 — Real Verification + Failure / Recovery Acceptance
 
 - PR #222 squash-merged to main at cbea06d109f5f7633d2da91eda6b2d882af660ec.
