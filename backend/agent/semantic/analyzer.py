@@ -39,9 +39,12 @@ class SemanticAnalyzer:
                     if kind in {"create_file", "write_file", "delete_file", "move_file", "create_directory", "list_files", "search_files"}
                     else kind
                 )
+                canonical_parameters = dict(parameters)
+                if operation_type == "file_operation":
+                    canonical_parameters["_canonical_action"] = kind
                 operations.append(Operation(
                     type=operation_type,
-                    parameters=dict(parameters),
+                    parameters=canonical_parameters,
                 ))
 
             if operations:
