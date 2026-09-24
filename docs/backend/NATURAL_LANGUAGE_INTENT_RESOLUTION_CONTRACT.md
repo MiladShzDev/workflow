@@ -50,15 +50,11 @@ Equivalent language expressions must produce the same canonical intent and param
 
 ## Multilingual boundary
 
-Language-specific vocabulary is isolated inside the resolver. The execution and Action layers must not contain language-specific routing logic.
+The production language boundary is provider-backed and language-independent. The user's request is forwarded to the existing configured Provider without language-specific keyword/regex routing in the execution layer.
 
-The initial acceptance coverage includes:
+The canonical graph can represent arbitrary language input, wording, sentence structure, multiple goals, requirements, entities, constraints and dependencies. The Provider identifies the semantic structure; MYAGENT validates the resulting canonical graph.
 
-- English
-- Persian
-- German
-
-Additional languages may be added through the semantic language-adapter boundary without duplicating planning or execution logic.
+The execution and Action layers remain language-independent.
 
 ## Trust boundary
 
