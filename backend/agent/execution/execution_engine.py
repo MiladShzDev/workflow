@@ -246,6 +246,16 @@ class ExecutionEngine:
         return actions, structured_intent
 
     @staticmethod
+    def _is_canonical_local_intent(intent) -> bool:
+        metadata = getattr(intent, "metadata", {})
+        return (
+            isinstance(metadata, dict)
+            and metadata.get("intent_resolution") in {"natural_language", "local_llm"}
+            and getattr(intent, "requires_execution", False) is True
+            and bool(getattr(intent, "operations", []))
+        )
+
+    @staticmethod
     def _is_canonical_local_intent(semantic_intent) -> bool:
         if isinstance(semantic_intent, dict):
             metadata = semantic_intent.get("metadata")
