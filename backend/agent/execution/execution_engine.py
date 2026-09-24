@@ -54,19 +54,18 @@ class ExecutionEngine:
         if provider_names is not None:
             return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
 
+        # Canonical natural-language intents must be resolved before coding
+        # decomposition. A safe deterministic local intent must not be routed to
+        # an untrusted provider merely because the caller supplied provider_name.
+        local_actions, semantic_intent = self._build_local_actions(task)
+        if local_actions and self._is_canonical_local_intent(semantic_intent):
+            return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
+
         coding_plan = (
             self.coding_task_decomposer.decompose(task)
             if capability == "coding"
             else None
         )
-
-        # Coding requests must be decomposed before local semantic file heuristics.
-        # Otherwise a natural-language coding request can be misclassified as a
-        # literal file operation and the prompt itself can be written to disk.
-        if coding_plan is None:
-            local_actions, semantic_intent = self._build_local_actions(task)
-            if local_actions:
-                return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
         provider_task = (
             coding_plan.provider_prompt
             if coding_plan is not None
@@ -245,6 +244,17 @@ class ExecutionEngine:
         structured_intent = self.intent_converter.convert(semantic_intent)
         actions = self.action_mapper.map(structured_intent)
         return actions, structured_intent
+
+    @staticmethod
+    def _is_canonical_local_intent(semantic_intent) -> bool:
+        if not isinstance(semantic_intent, dict):
+            return False
+        metadata = semantic_intent.get("metadata")
+        return (
+            isinstance(metadata, dict)
+            and metadata.get("intent_resolution") == "natural_language"
+            and semantic_intent.get("requires_execution") is True
+        )
 
     @staticmethod
     def _is_valid_action_result(result, request_id: str) -> bool:
