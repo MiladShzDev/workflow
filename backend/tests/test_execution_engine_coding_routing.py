@@ -83,22 +83,33 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
         engine.bridge = Mock()
         engine.bridge.execute = AsyncMock()
         engine.coding_task_decomposer = CodingTaskDecomposer()
-        engine._build_local_actions = Mock(
-            return_value=(
-                [
-                    Mock(
+        engine.semantic_analyzer = __import__(
+            "agent.semantic.analyzer",
+            fromlist=["SemanticAnalyzer"],
+        ).SemanticAnalyzer()
+        engine.intent_converter = __import__(
+            "agent.semantic.intent_converter",
+            fromlist=["IntentConverter"],
+        ).IntentConverter()
+        engine.action_mapper = __import__(
+            "agent.semantic.action_mapper",
+            fromlist=["ActionMapper"],
+        ).ActionMapper()
+        engine.orchestrator = Mock()
+        engine.orchestrator.execute = Mock(
+            return_value=[
+                Mock(
+                    request=Mock(
                         name="create_file",
-                        parameters={
-                            "path": "acceptance_probe.txt",
-                            "content": "MYAGENT_ACCEPTANCE_OK",
-                        },
-                    )
-                ],
-                Mock(),
-            )
-        )
-        engine._execute_actions = AsyncMock(
-            return_value={"status": "completed"}
+                    ),
+                    result=Mock(
+                        success=True,
+                        message="file created",
+                        data={"path": "acceptance_probe.txt"},
+                    ),
+                    request_id="literal-routing-1",
+                )
+            ]
         )
 
         with patch(
@@ -114,9 +125,20 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["status"], "completed")
-        engine._build_local_actions.assert_called_once()
         engine.bridge.execute.assert_not_awaited()
-        engine._execute_actions.assert_awaited_once()
+        engine.orchestrator.execute.assert_called_once()
+        actions = engine.orchestrator.execute.call_args.args[0]
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0].name, "create_file")
+        self.assertEqual(
+            actions[0].parameters["path"],
+            "acceptance_probe.txt",
+        )
+        self.assertEqual(
+            actions[0].parameters["content"],
+            "MYAGENT_ACCEPTANCE_OK",
+        )
+
 
 
 if __name__ == "__main__":
