@@ -14,23 +14,37 @@
 
 ### Batch 22.1 — Real Product Runtime Probe & Acceptance Boundary Audit — COMPLETED
 
-The audit confirmed that Phase 21 execution boundaries exist and are composed in the repository, but the real `/api/v1/task` production path stops after project mission/workspace initialization. The production path does not yet invoke the ProjectExecutionLoop / Software Factory submission boundary, persistent ProjectExecutionState, project verification, recovery or terminal product completion.
+The runtime audit identified the production composition gap between project initialization and the canonical ProjectExecutionLoop.
 
-The audit also confirmed that the current ProjectLifecycleExecutor implements Flutter build/test/analyze and Dart format operations, while the supported Flutter + Android Studio counter workflow additionally requires deterministic project creation, IDE opening and application run.
+History/evidence:
+- `docs/history/PHASE22_BATCH22_1_RUNTIME_PROBE_2026-09-23.md`
+
+### Batch 22.2 — Production Composition Gap Closure — COMPLETED
+
+PR #220 was squash-merged to `main` at `29913eab669af99e5b4f3c70784fa292557e802f`.
+
+Local validation:
+- focused composition tests: **5/5 PASS**
+- compileall: **PASS**
+- git diff check: **PASS**
+
+The production `TaskRunner` now hands the admitted project plan to the canonical ProjectExecutionLoop composition. Execution state persistence, deterministic executable-operation binding, capability routing, concrete bootstrap/IDE-open/run/test operations, verification and fail-closed behavior are composed through existing authorities.
+
+GitHub Actions is not acceptance evidence for this project; local developer-machine validation is authoritative.
 
 History/evidence:
 - `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`
-- `docs/history/PHASE22_BATCH22_1_RUNTIME_PROBE_2026-09-23.md`
+- merge commit: `29913eab669af99e5b4f3c70784fa292557e802f`
 
 ## Next batch
 
-**Batch 22.2 — Production Composition Gap Closure**
+**Batch 22.3 — Real Product Construction / Execution Acceptance**
 
 Scope:
-- production TaskRunner/application handoff into the canonical project execution composition;
-- deterministic ProjectExecutionModel / executable-operation / routing materialization;
-- production execution and verification adapters using existing authorities;
-- minimum supported project bootstrap/run operations;
-- persistent terminal evidence and fail-closed behavior.
+- execute the admitted Flutter + Android Studio counter workflow through the real application entry point;
+- validate actual workspace/project artifacts;
+- validate real Flutter/Android Studio process behavior;
+- validate real verification and persisted `COMPLETED + VERIFIED` project execution state;
+- preserve the production composition and canonical Action/Workspace/Process/Verification authorities.
 
-No implementation should duplicate existing scheduler, routing, Action, Workspace, verification or recovery authorities.
+Batch 22.3 is the first batch in Phase 22 that can claim real developer-machine product-construction acceptance.
