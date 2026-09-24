@@ -1,12 +1,13 @@
 ## 2026-09-24 — Manual Product Acceptance MPA-05 / Batch #228 In Progress
 
-- MPA-01..04 are PASS; MPA-05 remains FAIL because the natural-language literal-file request was routed to Provider execution instead of the canonical local semantic/action path.
-- A bounded architectural correction was opened as Issue #228 and implemented on branch `batch/nlu-intent-resolution-multilingual`.
-- The correction introduces a canonical multilingual `NaturalLanguageIntentResolver` boundary, preserves the existing ActionProtocol/Validator/Executor security boundary, and allows safe canonical local actions to execute even when an explicit Provider route is present.
-- Initial semantic equivalence coverage targets English, Persian and German and distinguishes high-level project intent from literal file operations.
-- Contract: `docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md`.
-- ADR: `ADR-024 — Canonical Multilingual Natural-Language Intent Resolution`.
-- This is a bounded batch inside the current Manual Product Acceptance Gate, not a new Phase.
+- MPA-01..04 are PASS; MPA-05 exposed a semantic-resolution gap for natural-language literal-file requests.
+- Batch #228 is a bounded architectural correction inside Phase 22 / Manual Product Acceptance; it does not create a new phase.
+- Production natural-language understanding now uses the existing user-managed Provider system; no default NLU provider and no local Ollama/model sidecar are introduced.
+- The provider-backed resolver accepts arbitrary language/wording and canonicalizes goal, entities, requirements, constraints, operations and dependencies.
+- Provider output remains untrusted semantic data and must pass SemanticAnalyzer / IntentConverter and the existing ActionProtocol / Validator / Executor boundary.
+- If no connected user-managed Provider exists, execution fails closed with an explicit Provider-required state.
+- Contract: docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md.
+- ADR: ADR-029 — Existing Provider-backed Natural-Language Understanding.
 - Local validation and unchanged MPA-05 rerun are still required before this batch can be declared PASS.
 
 ## 2026-09-24 — Manual Product Acceptance MPA-03 PASS
