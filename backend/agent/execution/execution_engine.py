@@ -25,12 +25,13 @@ class ExecutionEngine:
         orchestrator: Orchestrator,
         context,
         process_manager: ProcessManager | None = None,
+        semantic_analyzer: SemanticAnalyzer | None = None,
     ):
         self.router = AIRouter()
         self.bridge = ProviderBridge()
         self.multi_provider_executor = MultiProviderExecutor(self.bridge)
         self.decision_aggregator = DecisionAggregator()
-        self.semantic_analyzer = SemanticAnalyzer()
+        self.semantic_analyzer = semantic_analyzer or SemanticAnalyzer()
         self.intent_converter = IntentConverter()
         self.action_mapper = ActionMapper()
         self.coding_task_decomposer = CodingTaskDecomposer()
