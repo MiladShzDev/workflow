@@ -460,26 +460,30 @@ Separating language understanding from execution prevents phrase-by-phrase routi
 - Future provider-backed or model-backed understanding can replace/augment the resolver without changing execution authorities, subject to the same canonical contract and validation.
 
 
-## ADR-029 — Local LLM Semantic Interpretation Before Canonical Execution
+## ADR-029 — Existing Provider-backed Natural-Language Understanding
 
 **Status:** Accepted
 
 **Context:**
-The previous NaturalLanguageIntentResolver used bounded lexical adapters and therefore could not satisfy the product requirement for arbitrary human language, wording, sentence structure, or multi-intent requests. The repository already has a replaceable Intelligence/IntentUnderstanding architecture, but no concrete local model-backed semantic interpreter.
+The NaturalLanguageIntentResolver must support arbitrary human language, wording, sentence structure and multi-intent requests. A deterministic keyword/regex resolver cannot provide that semantic coverage. MYAGENT already has a user-managed Provider system with install/remove/configure and runtime routing.
 
 **Decision:**
-Introduce a `LocalLLMInterpreter` inside the Semantic layer. The default implementation uses a local Ollama HTTP endpoint and emits only a bounded JSON semantic graph. `NaturalLanguageIntentResolver` invokes the local interpreter first and retains the existing deterministic resolver as a fallback for narrow legacy cases.
+Use the existing configured Provider system as the Natural Language Understanding runtime. No default NLU provider and no local LLM/Ollama runtime are introduced.
 
-The local model may return multiple intents with semantic parameters, constraints, entities and dependencies. The result is untrusted data. The Semantic Analyzer converts only recognized canonical operations into the existing `ProviderIntent`/`StructuredIntent` path. ActionProtocol, ActionValidator and ActionExecutor remain the only execution authorities.
+A bounded provider-backed semantic adapter asks a selected connected Provider to translate the user request into MYAGENT's canonical intent graph containing language, confidence, goal, entities, requirements, constraints, operations and dependencies. The graph is untrusted semantic data and is validated before downstream conversion.
 
-No local LLM implementation may access Workspace, credentials, Provider routing, ActionExecutor, process execution, persistence or scheduler state.
+If no connected user-managed Provider exists, the request fails closed with an explicit configuration-required result instructing the user to add and activate a Provider.
+
+Provider selection does not grant execution authority. Workspace mutation, ActionProtocol, ActionValidator, ActionExecutor, TaskGraph and ProjectExecutionLoop remain downstream authorities.
 
 **Rationale:**
-A model-backed semantic interpreter is required to generalize beyond sentence-specific rules while preserving deterministic downstream safety. The local runtime also keeps user request content inside the developer machine when a local model is configured.
+The existing Provider management architecture already represents the product's supported external intelligence boundary. Reusing it avoids a second provider system, avoids embedding a multi-gigabyte local model, preserves user control over providers, and keeps NLU replaceable without changing execution authority.
 
 **Consequences:**
-- Natural-language understanding becomes model-backed and language-independent at the semantic boundary.
-- Multi-intent requests can be represented as one canonical intent graph before execution.
-- Model output is never executable by itself and is validated/canonicalized before ActionProtocol.
-- If the local model is unavailable or returns invalid data, the narrow deterministic resolver may still handle legacy supported requests; unsupported arbitrary-language requests remain non-executable.
-- The local model endpoint/model are configuration concerns, not semantic/execution authority.
+- Any human language can be submitted to the configured Provider without language-specific regex growth in MYAGENT.
+- Multiple goals, requirements, constraints and dependencies can be represented in one canonical semantic graph.
+- No provider is silently installed or selected as a permanent default.
+- No provider output is executed directly.
+- Invalid provider semantic output fails closed.
+- Without a configured Provider, natural-language execution reports a clear Provider-required state.
+- The existing Provider registry/manager remains the source of provider availability and lifecycle.
