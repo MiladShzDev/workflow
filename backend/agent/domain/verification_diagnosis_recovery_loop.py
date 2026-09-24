@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from agent.domain.diagnosis import (
+    MAX_DIAGNOSIS_REASON_LENGTH,
     DiagnosisEngine,
     DiagnosisExecutionStatus,
     DiagnosisInput,
@@ -113,7 +114,6 @@ class VerificationDiagnosisRecoveryLoop:
         normalized = reason.strip()
         if not normalized:
             raise ValueError("execution_reason must not be empty")
-        from agent.domain.diagnosis import MAX_DIAGNOSIS_REASON_LENGTH
         return normalized[:MAX_DIAGNOSIS_REASON_LENGTH]
 
     def evaluate(
