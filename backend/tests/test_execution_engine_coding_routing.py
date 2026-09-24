@@ -4,6 +4,9 @@ from unittest.mock import AsyncMock, Mock, patch
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.execution.execution_engine import ExecutionEngine
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
+from agent.semantic.analyzer import SemanticAnalyzer
+from agent.semantic.intent_converter import IntentConverter
+from agent.semantic.action_mapper import ActionMapper
 
 
 class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
@@ -84,18 +87,9 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
         engine.bridge = Mock()
         engine.bridge.execute = AsyncMock()
         engine.coding_task_decomposer = CodingTaskDecomposer()
-        engine.semantic_analyzer = __import__(
-            "agent.semantic.analyzer",
-            fromlist=["SemanticAnalyzer"],
-        ).SemanticAnalyzer()
-        engine.intent_converter = __import__(
-            "agent.semantic.intent_converter",
-            fromlist=["IntentConverter"],
-        ).IntentConverter()
-        engine.action_mapper = __import__(
-            "agent.semantic.action_mapper",
-            fromlist=["ActionMapper"],
-        ).ActionMapper()
+        engine.semantic_analyzer = SemanticAnalyzer()
+        engine.intent_converter = IntentConverter()
+        engine.action_mapper = ActionMapper()
         engine.orchestrator = Mock()
         engine.orchestrator.execute = Mock(
             return_value=[
