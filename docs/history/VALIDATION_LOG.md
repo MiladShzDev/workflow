@@ -1,3 +1,23 @@
+## 2026-09-24 — Phase 22 Batch 22.4 — Real Verification + Failure / Recovery Acceptance
+
+- PR #222 squash-merged to main at cbea06d109f5f7633d2da91eda6b2d882af660ec.
+- Validated implementation head: c6e4b7bf8cdbbf23f6fe05deb04704db5e0795a7.
+- Local command: python -m unittest tests.test_real_verification_recovery_acceptance with MYAGENT_REAL_PRODUCT_ACCEPTANCE=1.
+- Result: 1/1 PASS in 1.238s.
+- Evidence: deterministic real filesystem conflict, real Flutter process failure, bounded retry/retry/replan recovery, terminal failed/failed state, persisted diagnostics/counters and cleanup.
+- Scheduler timing diagnostic was informational only.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-09-24 — Phase 22 Batch 22.3 — Real Product Construction / Execution Acceptance
+
+- PR #221 squash-merged to main at f39a9a015e09b06660995e09cfd6f275dcda78ae.
+- Validated implementation head: c960933052fdbe76d19b361ff1f923bc9a112554.
+- Local command: python -m unittest tests.test_real_product_construction_acceptance with MYAGENT_REAL_PRODUCT_ACCEPTANCE=1.
+- Result: 1/1 PASS in 41.673s.
+- Evidence: canonical production task route, real Flutter/Android Studio execution, artifact verification and persisted COMPLETED + VERIFIED state.
+- An earlier external pub.dev authorization failure was resolved by local environment verification; the unchanged acceptance then passed.
+- GitHub Actions is not acceptance evidence.
+
 # Phase 21 Batch 21.10 — Real Product Construction Acceptance — 2026-09-23
 
 ## Scope

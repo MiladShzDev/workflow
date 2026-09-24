@@ -1,3 +1,13 @@
+## 2026-09-24 — Phase 22 Closed — Full Product Acceptance
+
+- Phase 22 is CLOSED after Batch 22.4.
+- Batch 22.3 real product construction acceptance: 1/1 PASS; PR #221 merge f39a9a015e09b06660995e09cfd6f275dcda78ae.
+- Batch 22.4 real verification/failure-recovery acceptance: 1/1 PASS; PR #222 merge cbea06d109f5f7633d2da91eda6b2d882af660ec.
+- The supported production path now has real positive and deterministic negative acceptance evidence through the canonical task entry boundary.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Closure record: docs/history/PHASE22_CLOSURE_2026-09-24.md.
+- Next: fresh repository/code/contract inspection before defining Phase 23.
+
 ## Canonical Current State — 2026-09-23
 
 ### Phase 21 — Batch 21.10 Current State
