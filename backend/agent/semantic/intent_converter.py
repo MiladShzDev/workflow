@@ -157,6 +157,7 @@ class IntentConverter:
             r"(?:محتوا(?:ی)?(?:\s+آن)?\s*[:：]\s*)(.+)$",
             r"(?:متن(?:\s+آن)?\s*[:：]\s*)(.+)$",
             r"(?:write|put)\s+(?:the\s+)?(?:text|content)?\s*[\"']?(.+?)[\"']?\s+(?:in|into)\s+(?:the\s+)?file",
+            r"(?:containing|with)\s+(?:exactly\s+)?(?:the\s+)?(?:text|content)\s*[\"“”']?(.+?)[\"“”']?(?:\s|$)",
         )
 
         for pattern in patterns:
