@@ -13,16 +13,21 @@ Backend production acceptance is closed after the positive and negative real dev
 
 ## Post-closure product gate
 
-The implementation phase is closed, but a distinct **Manual Product Acceptance Gate** remains pending.
+The implementation phase is closed, and the **Manual Product Acceptance Gate** is now in progress on the real developer machine.
 
-This gate is the user-facing Desktop E2E smoke/acceptance on the real developer machine. It is intentionally stronger than the backend acceptance already completed and includes the critical complex-project scenario in which one user instruction must result in an actually constructed and verified software product.
+Completed gate items:
+- MPA-01 — Startup: PASS
+- MPA-02 — Agent Shell: PASS
+- MPA-03 — Provider Runtime: PASS after fixing and locally validating the real Desktop ↔ Backend request identity contract.
+
+Remaining gate items continue through Provider Bridge, Workspace, task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary and the critical complex-project scenario.
 
 Plan and evidence template:
 docs/history/PHASE22_MANUAL_PRODUCT_ACCEPTANCE_GATE_2026-09-24.md
 
 The gate must cover Desktop startup, Provider WebView/Bridge, Workspace, real task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary, and especially autonomous complex-project construction.
 
-**Do not mark the Manual Product Acceptance Gate PASS until the user has executed it and supplied real local evidence.**
+**Do not mark the Manual Product Acceptance Gate PASS until all 22 gate items have real local evidence.**
 
 ## Acceptance authority
 
