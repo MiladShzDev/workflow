@@ -4,6 +4,9 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
+
+from agent.semantic.local_llm import LocalLLMInterpreter, OllamaLocalLLMInterpreter
 
 
 class IntentKind(StrEnum):
@@ -18,6 +21,7 @@ class NaturalLanguageIntent:
     language: str
     confidence: float
     parameters: dict[str, str]
+    operations: tuple[dict[str, Any], ...] = ()
 
 
 class NaturalLanguageIntentResolver:
@@ -47,6 +51,13 @@ class NaturalLanguageIntentResolver:
         "de": ("datei",),
     }
 
+    def __init__(self, interpreter: LocalLLMInterpreter | None = None) -> None:
+        self._interpreter = (
+            interpreter
+            if interpreter is not None
+            else OllamaLocalLLMInterpreter.from_environment()
+        )
+
     def resolve(self, text: str) -> NaturalLanguageIntent | None:
         if not isinstance(text, str):
             raise ValueError("intent text must be a string")
@@ -54,6 +65,10 @@ class NaturalLanguageIntentResolver:
         normalized = self._normalize(text)
         if not normalized:
             return None
+
+        local = self._resolve_with_local_llm(normalized)
+        if local is not None:
+            return local
 
         language = self._detect_language(normalized)
         if language is None:
@@ -64,6 +79,104 @@ class NaturalLanguageIntentResolver:
             return literal
 
         return self._resolve_project(normalized, language)
+
+    def _resolve_with_local_llm(self, text: str) -> NaturalLanguageIntent | None:
+        try:
+            payload = self._interpreter.interpret(text=text)
+        except Exception:
+            return None
+
+        if not isinstance(payload, dict):
+            return None
+
+        raw_intents = payload.get("intents")
+        if not isinstance(raw_intents, list):
+            return None
+
+        language = payload.get("language")
+        if not isinstance(language, str) or not language.strip():
+            language = "unknown"
+
+        try:
+            confidence = float(payload.get("confidence", 0.0))
+        except (TypeError, ValueError):
+            return None
+        if not 0.0 <= confidence <= 1.0:
+            return None
+
+        operations: list[dict[str, Any]] = []
+        for item in raw_intents:
+            if not isinstance(item, dict):
+                return None
+            kind = item.get("kind")
+            parameters = item.get("parameters", {})
+            constraints = item.get("constraints", {})
+            depends_on = item.get("depends_on", [])
+            if not isinstance(kind, str) or not kind.strip():
+                return None
+            if not isinstance(parameters, dict):
+                return None
+            if not isinstance(constraints, dict):
+                return None
+            if not isinstance(depends_on, list) or any(
+                not isinstance(value, str) or not value.strip()
+                for value in depends_on
+            ):
+                return None
+
+            canonical = dict(parameters)
+            if constraints:
+                canonical["constraints"] = dict(constraints)
+            if depends_on:
+                canonical["depends_on"] = list(depends_on)
+
+            if kind == IntentKind.CREATE_FILE.value:
+                path = canonical.get("path")
+                content = canonical.get("content")
+                if not isinstance(path, str) or not path.strip():
+                    continue
+                if not isinstance(content, str):
+                    continue
+            operations.append({"kind": kind, "parameters": canonical})
+
+        if not operations:
+            return None
+
+        first = operations[0]
+        first_kind = first["kind"]
+        if first_kind == IntentKind.CREATE_FILE.value:
+            parameters = first["parameters"]
+            return NaturalLanguageIntent(
+                kind=IntentKind.CREATE_FILE,
+                language=language.strip(),
+                confidence=confidence,
+                parameters={
+                    "path": str(parameters["path"]),
+                    "content": str(parameters["content"]),
+                },
+                operations=tuple(operations),
+            )
+
+        if first_kind == IntentKind.CREATE_PROJECT.value:
+            return NaturalLanguageIntent(
+                kind=IntentKind.CREATE_PROJECT,
+                language=language.strip(),
+                confidence=confidence,
+                parameters={
+                    str(key): str(value)
+                    for key, value in first["parameters"].items()
+                    if isinstance(value, (str, int, float, bool))
+                },
+                operations=tuple(operations),
+            )
+
+        return NaturalLanguageIntent(
+            kind=IntentKind.AMBIGUOUS,
+            language=language.strip(),
+            confidence=confidence,
+            parameters={},
+            operations=tuple(operations),
+        )
 
     @classmethod
     def _resolve_literal_file(
