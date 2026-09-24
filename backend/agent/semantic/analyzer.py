@@ -11,6 +11,9 @@ from agent.semantic.nlu import IntentKind, NaturalLanguageIntentResolver
 
 class SemanticAnalyzer:
 
+    def __init__(self, resolver: NaturalLanguageIntentResolver | None = None) -> None:
+        self._resolver = resolver or NaturalLanguageIntentResolver()
+
     def analyze(
             self,
             response: Any,
@@ -120,7 +123,7 @@ class SemanticAnalyzer:
         if not text:
             return ProviderIntent(intent="empty", requires_execution=False)
 
-        resolved = await NaturalLanguageIntentResolver().resolve_async(
+        resolved = await self._resolver.resolve_async(
             text,
             request_id,
         )
