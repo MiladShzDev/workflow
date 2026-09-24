@@ -171,4 +171,14 @@ __all__ = [
     "MAX_OPERATION_ID_LENGTH", "MAX_PROJECT_ID_LENGTH", "MAX_RESUME_TOKEN_LENGTH", "MAX_TOTAL_STEPS", "MAX_WORKSPACE_ID_LENGTH", "ProjectLifecycleCheckpoint", "ProjectLifecycleIdentity", "ProjectLifecycleOperation", "ProjectLifecycleStage", "ProjectLifecycleState",
 ]
 
-from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary
+
+# Keep the legacy package-level export lazy. The autonomous E2E acceptance
+# composition imports software-factory boundaries that depend on project
+# lifecycle composition; eagerly importing it here creates a package cycle.
+def __getattr__(name: str):
+    if name == "AutonomousProductE2EAcceptanceBoundary":
+        from agent.domain.autonomous_product_e2e_acceptance import (
+            AutonomousProductE2EAcceptanceBoundary,
+        )
+        return AutonomousProductE2EAcceptanceBoundary
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
