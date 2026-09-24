@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
+
+from agent.semantic import nlu
 
 from agent.semantic.nlu import (
     IntentKind,
@@ -67,6 +70,47 @@ class NaturalLanguageIntentResolverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.goal, "CREATE_APPLICATION")
         self.assertEqual(result.entities, {"framework": "flutter"})
         self.assertEqual(fake.calls, [("任意の自然な日本語の依頼", "request-1")])
+
+
+    async def test_connected_provider_is_selected_without_noncanonical_available_flag(self):
+        class _Provider:
+            name = "openai"
+
+            def status(self):
+                return {"provider": "openai", "connected": True, "login_time": "now"}
+
+            def capabilities(self):
+                return ["coding"]
+
+            async def send(self, message, request_id):
+                return {
+                    "language": "en",
+                    "confidence": 1.0,
+                    "goal": "CREATE_FILE",
+                    "entities": {},
+                    "requirements": [],
+                    "constraints": {},
+                    "operations": [
+                        {
+                            "kind": "create_file",
+                            "parameters": {
+                                "path": "acceptance_probe.txt",
+                                "content": "MYAGENT_ACCEPTANCE_OK",
+                            },
+                            "constraints": {},
+                            "depends_on": [],
+                        }
+                    ],
+                }
+
+        with patch.object(nlu, "get_all_providers", return_value=[_Provider()]):
+            result = await NaturalLanguageIntentResolver().resolve_async(
+                "create the acceptance probe",
+                "request-provider-selection",
+            )
+
+        self.assertEqual(result.kind, IntentKind.CREATE_FILE)
+        self.assertEqual(result.parameters["path"], "acceptance_probe.txt")
 
     async def test_invalid_provider_output_fails_closed(self):
         fake = _FakeInterpreter({"language": "en", "confidence": 0.99, "operations": "invalid"})
