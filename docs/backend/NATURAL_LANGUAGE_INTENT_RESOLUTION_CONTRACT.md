@@ -89,26 +89,38 @@ When the canonical semantic layer resolves a safe local action and no coding art
 - treating arbitrary Provider prose as an executable plan.
 
 
-## Local LLM semantic interpreter
+## Provider-backed semantic interpreter
 
-The canonical resolver uses a replaceable `LocalLLMInterpreter` before its deterministic legacy adapters. The current concrete adapter is local-only Ollama HTTP inference.
+The production resolver uses the existing user-managed Provider system. MYAGENT does not install or embed a default NLU model.
 
-Configuration:
+The selected connected Provider receives a strict semantic translation prompt and must return a JSON intent graph containing:
 
-- `MYAGENT_LOCAL_LLM_BASE_URL` — default `http://127.0.0.1:11434`
-- `MYAGENT_LOCAL_LLM_MODEL` — default `llama3.2`
-- `MYAGENT_LOCAL_LLM_TIMEOUT_SECONDS` — bounded request timeout
+- language
+- confidence
+- goal
+- entities
+- requirements
+- constraints
+- operations
+- dependencies
 
-The model must return a JSON semantic graph containing language, confidence and zero or more intents. Each intent may carry parameters, constraints and dependencies. This graph is semantic data, not executable data.
+The Provider response is untrusted semantic data. The resolver validates the response shape, supported operation kinds and required semantic slots before the result can enter the SemanticAnalyzer / IntentConverter path.
 
-The resolver validates the shape and required slots before admitting an intent. Invalid model output or unavailable local inference falls back only to the existing narrow deterministic resolver. No arbitrary-language request is guessed into an executable action.
+Provider selection uses the existing Provider registry and availability state. No separate NLU provider registry is created.
 
-Canonical multi-intent path:
+If no connected user-managed Provider exists, production resolution fails closed with:
 
-```text
+ابتدا یک Provider اضافه و فعال کنید تا MYAGENT بتواند درخواست شما را درک و اجرا کند.
+
+No Provider has Workspace, ActionExecutor, filesystem or command-execution authority through this boundary.
+
+Canonical path:
+
 Any Human Language
     ↓
-Local LLM Semantic Interpreter
+Existing Provider System
+    ↓
+NaturalLanguageIntentResolver
     ↓
 Canonical Intent Graph
     ↓
@@ -123,6 +135,3 @@ ActionValidator
 ActionExecutor
     ↓
 Workspace
-```
-
-The local model has no Workspace, Provider routing, credential, scheduler, persistence or execution authority.
