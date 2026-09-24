@@ -63,7 +63,7 @@ class ExecutionEngine:
         # Coding requests must be decomposed before local semantic file heuristics.
         # Otherwise a natural-language coding request can be misclassified as a
         # literal file operation and the prompt itself can be written to disk.
-        if provider_name is None and coding_plan is None:
+        if coding_plan is None:
             local_actions, semantic_intent = self._build_local_actions(task)
             if local_actions:
                 return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
