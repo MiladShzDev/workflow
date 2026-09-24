@@ -1,7 +1,16 @@
 from __future__ import annotations
 
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock
+
+from agent.actions.create_file import CreateFileAction
+from agent.actions.executor import ActionExecutor
+from agent.actions.registry import ActionRegistry
+from agent.filesystem import FileSystemManager
+from agent.planner.planner import ActionPlanner
+from agent.workspace import WorkspaceManager
 
 from agent.actions.models import ActionExecutionResult, ActionResult
 from agent.execution.execution_engine import ExecutionEngine
@@ -113,6 +122,43 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
                 "content": "MYAGENT_ACCEPTANCE_OK",
             },
         )
+        engine.bridge.execute.assert_not_awaited()
+
+    async def test_provider_nlu_create_file_reaches_real_workspace_executor(self) -> None:
+        context = _Context()
+        workspace_root = Path(tempfile.mkdtemp())
+        workspace_manager = WorkspaceManager()
+        workspace_manager.set_workspace(str(workspace_root))
+        filesystem = FileSystemManager(workspace_manager)
+
+        registry = ActionRegistry()
+        registry.register(CreateFileAction(filesystem))
+        action_executor = ActionExecutor(registry, workspace_manager)
+        orchestrator = Orchestrator(action_executor, ActionPlanner())
+        engine = ExecutionEngine(
+            orchestrator=orchestrator,
+            context=context,
+            semantic_analyzer=SemanticAnalyzer(
+                resolver=NaturalLanguageIntentResolver(interpreter=_FakeInterpreter())
+            ),
+        )
+        engine.bridge.execute = AsyncMock(
+            side_effect=AssertionError("provider execution must not be used after NLU resolution")
+        )
+
+        result = await engine.execute(
+            project_id="project-test",
+            capability="coding",
+            task='create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"',
+            request_id="request-real-workspace",
+            provider_name="openai",
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "completed")
+        target = workspace_root / "acceptance_probe.txt"
+        self.assertTrue(target.is_file())
+        self.assertEqual(target.read_text(encoding="utf-8"), "MYAGENT_ACCEPTANCE_OK")
         engine.bridge.execute.assert_not_awaited()
 
 
