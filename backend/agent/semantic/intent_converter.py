@@ -108,14 +108,15 @@ class IntentConverter:
         if not parameters.get("path"):
             return None
 
-        action = "create_file"
-
-        if (
-            "write" in explanation.lower()
-            or "داخل فایل" in explanation
-            or "قرار بده" in explanation
-        ):
-            action = "write_file"
+        action = parameters.pop("_canonical_action", None)
+        if action not in {"create_file", "write_file", "delete_file", "move_file", "create_directory", "list_files", "search_files"}:
+            action = "create_file"
+            if (
+                "write" in explanation.lower()
+                or "داخل فایل" in explanation
+                or "قرار بده" in explanation
+            ):
+                action = "write_file"
 
         return SemanticOperation(
             name=action,
