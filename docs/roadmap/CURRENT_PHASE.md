@@ -4,10 +4,10 @@
 
 Status: **IN PROGRESS**. This is a bounded batch inside the Manual Product Acceptance Gate, not a new Phase.
 
-Current acceptance blocker: MPA-05 Workspace/Action simple coding request. The canonical user request must resolve semantically before execution; equivalent English/Persian/German requests must share the same canonical intent boundary.
+Current acceptance blocker: MPA-05 Workspace/Action simple coding request. The canonical user request must resolve semantically before execution; arbitrary human-language requests and equivalent phrasings must resolve through one language-independent canonical intent boundary.
 
 Contract: `docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md`
-ADR: `ADR-024 — Canonical Multilingual Natural-Language Intent Resolution`
+ADR: `ADR-029 — Existing Provider-backed Natural-Language Understanding`
 Issue: #228
 Branch: `batch/nlu-intent-resolution-multilingual`
 
