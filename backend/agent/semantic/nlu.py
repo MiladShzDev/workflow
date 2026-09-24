@@ -141,12 +141,7 @@ class NaturalLanguageIntentResolver:
         return self._resolve_legacy_literal_file(normalized)
 
     def _canonicalize(self, payload: Any) -> NaturalLanguageIntent | None:
-        if isinstance(payload, dict):
-            data = payload
-        elif isinstance(payload, str):
-            data = self._parse_json(payload)
-        else:
-            return None
+        data = self._unwrap_provider_payload(payload)
         if not isinstance(data, dict):
             return None
 
@@ -256,6 +251,25 @@ class NaturalLanguageIntentResolver:
             requirements=tuple(requirements),
             constraints=dict(constraints),
         )
+
+    @staticmethod
+    def _unwrap_provider_payload(payload: Any) -> Any:
+        """Extract the semantic graph from the existing Provider response envelope."""
+        if isinstance(payload, dict) and "response" in payload:
+            if payload.get("success") is not True:
+                return None
+            returned_request_id = payload.get("request_id")
+            if returned_request_id is not None and not isinstance(returned_request_id, str):
+                return None
+            response = payload.get("response")
+            if isinstance(response, (dict, str)):
+                return NaturalLanguageIntentResolver._parse_json(response) if isinstance(response, str) else response
+            return None
+        if isinstance(payload, str):
+            return NaturalLanguageIntentResolver._parse_json(payload)
+        if isinstance(payload, dict):
+            return payload
+        return None
 
     @staticmethod
     def _parse_json(text: str) -> Any:
