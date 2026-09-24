@@ -27,7 +27,7 @@ class CodingTaskDecomposer:
         # Explicit literal-content requests belong to the local semantic file
         # operation path. They are not artifact-generation requests, even when
         # the target file has a source-code extension.
-        if re.search(r"\bcontent\s*:", normalized) or re.search(r"محتوا\s*:", normalized):
+        if self._is_literal_content_request(normalized):
             return None
 
         path_match = self._FILENAME_PATTERN.search(text)
@@ -65,6 +65,22 @@ class CodingTaskDecomposer:
             f"Original user intent: {text}"
         )
         return CodingTaskPlan(path=path, provider_prompt=prompt, intent="coding_file_generation")
+
+    @staticmethod
+    def _is_literal_content_request(text: str) -> bool:
+        return bool(
+            re.search(
+                r"\b(?:content|text)\s*:",
+                text,
+                flags=re.IGNORECASE,
+            )
+            or re.search(r"محتوا\s*:", text)
+            or re.search(
+                r"\b(?:containing|with)\s+(?:exactly\s+)?(?:the\s+)?(?:text|content)\b",
+                text,
+                flags=re.IGNORECASE,
+            )
+        )
 
     @staticmethod
     def extract_source(response: str) -> str | None:
