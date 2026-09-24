@@ -81,6 +81,7 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
         engine.context_tracker = Mock()
         engine.router = Mock()
         engine.bridge = Mock()
+        engine.bridge.execute = AsyncMock()
         engine.coding_task_decomposer = CodingTaskDecomposer()
         engine._build_local_actions = Mock(
             return_value=(
@@ -116,7 +117,6 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
         engine._build_local_actions.assert_called_once()
         engine.bridge.execute.assert_not_awaited()
         engine._execute_actions.assert_awaited_once()
-
 
 
 if __name__ == "__main__":
