@@ -84,7 +84,9 @@ class SemanticNLUIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(semantic.intent, "file_operation")
         self.assertTrue(semantic.requires_execution)
         self.assertEqual(semantic.metadata["intent_resolution"], "provider_nlu")
-        self.assertEqual(semantic.operations[0].type, "create_file")
+        self.assertEqual(semantic.operations[0].type, "file_operation")
+        self.assertEqual(semantic.operations[0].parameters["path"], "acceptance_probe.txt")
+        self.assertEqual(semantic.operations[0].parameters["content"], "MYAGENT_ACCEPTANCE_OK")
 
     async def test_multiple_semantic_operations_are_preserved(self):
         class MultiInterpreter:
