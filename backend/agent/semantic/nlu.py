@@ -30,9 +30,9 @@ class NaturalLanguageIntentResolver:
     """
 
     _LANGUAGE_MARKERS = {
-        "en": ("the", "create", "file", "containing", "exactly", "text"),
+        "en": ("the", "create", "make", "build", "project", "file", "containing", "exactly", "text"),
         "fa": ("فایل", "بساز", "ایجاد", "متن", "دقیقاً"),
-        "de": ("datei", "erstelle", "erstellen", "text", "genau", "enthält"),
+        "de": ("datei", "erstelle", "erstellen", "projekt", "text", "genau", "enthält"),
     }
 
     _CREATE_VERBS = {
