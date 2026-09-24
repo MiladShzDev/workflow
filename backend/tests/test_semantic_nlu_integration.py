@@ -57,6 +57,35 @@ class SemanticNLUIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(semantic.metadata["intent_resolution"], "provider_nlu")
         self.assertEqual(semantic.metadata["language"], "ar")
 
+    async def test_provider_response_envelope_is_unwrapped(self):
+        class EnvelopeInterpreter:
+            async def interpret(self, *, text: str, request_id: str):
+                return {
+                    "success": True,
+                    "provider": "openai",
+                    "request_id": request_id,
+                    "response": (
+                        '{"language":"en","confidence":0.99,'
+                        '"goal":"CREATE_FILE","entities":{},'
+                        '"requirements":["exact_content"],"constraints":{},'
+                        '"operations":[{"kind":"create_file",'
+                        '"parameters":{"path":"acceptance_probe.txt",'
+                        '"content":"MYAGENT_ACCEPTANCE_OK"},'
+                        '"constraints":{},"depends_on":[]}]}' 
+                    ),
+                }
+
+        resolver = NaturalLanguageIntentResolver(interpreter=EnvelopeInterpreter())
+        semantic = await SemanticAnalyzer(resolver=resolver).analyze_async(
+            "create the acceptance probe file",
+            "request-envelope",
+        )
+
+        self.assertEqual(semantic.intent, "file_operation")
+        self.assertTrue(semantic.requires_execution)
+        self.assertEqual(semantic.metadata["intent_resolution"], "provider_nlu")
+        self.assertEqual(semantic.operations[0].type, "create_file")
+
     async def test_multiple_semantic_operations_are_preserved(self):
         class MultiInterpreter:
             async def interpret(self, *, text: str, request_id: str):
