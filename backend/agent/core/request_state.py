@@ -132,7 +132,7 @@ class RequestStateManager:
                     target_status = "failed"
                 else:
                     target_status = execution_status
-            elif execution_status == "no_provider_available":
+            elif execution_status in {"no_provider_available", "provider_required"}:
                 target_status = "failed"
             elif execution_status is None and isinstance(success, bool):
                 target_status = "completed" if success else "failed"
