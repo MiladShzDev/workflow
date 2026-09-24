@@ -5,51 +5,94 @@ import unittest
 from agent.semantic.nlu import (
     IntentKind,
     NaturalLanguageIntentResolver,
+    ProviderRequiredError,
 )
 
 
-class NaturalLanguageIntentResolverTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.resolver = NaturalLanguageIntentResolver()
+class _FakeInterpreter:
+    def __init__(self, payload=None, error=None):
+        self.payload = payload
+        self.error = error
+        self.calls = []
 
-    def test_semantically_equivalent_literal_file_requests_share_canonical_intent(self) -> None:
-        requests = (
-            'create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"',
-            'فایلی به نام acceptance_probe.txt بساز که دقیقاً شامل متن "MYAGENT_ACCEPTANCE_OK" باشد',
-            'Erstelle eine Datei namens acceptance_probe.txt, die genau den Text "MYAGENT_ACCEPTANCE_OK" enthält',
+    async def interpret(self, *, text: str, request_id: str):
+        self.calls.append((text, request_id))
+        if self.error is not None:
+            raise self.error
+        return self.payload
+
+
+class NaturalLanguageIntentResolverTests(unittest.IsolatedAsyncioTestCase):
+    async def test_arbitrary_language_and_multi_intent_share_canonical_graph(self):
+        fake = _FakeInterpreter(
+            {
+                "language": "ja",
+                "confidence": 0.97,
+                "goal": "CREATE_APPLICATION",
+                "entities": {"framework": "flutter"},
+                "requirements": ["add_task", "delete_task"],
+                "constraints": {"simple_ui": True},
+                "operations": [
+                    {
+                        "kind": "create_file",
+                        "parameters": {
+                            "path": "acceptance_probe.txt",
+                            "content": "MYAGENT_ACCEPTANCE_OK",
+                        },
+                        "constraints": {"exact_content": True},
+                        "depends_on": [],
+                    },
+                    {
+                        "kind": "write_tests",
+                        "parameters": {"scope": "acceptance"},
+                        "constraints": {},
+                        "depends_on": ["create_file"],
+                    },
+                ],
+            }
+        )
+        resolver = NaturalLanguageIntentResolver(interpreter=fake)
+
+        result = await resolver.resolve_async(
+            "任意の自然な日本語の依頼",
+            "request-1",
         )
 
-        resolved = [self.resolver.resolve(request) for request in requests]
+        self.assertEqual(result.language, "ja")
+        self.assertEqual(result.confidence, 0.97)
+        self.assertEqual(result.kind, IntentKind.CREATE_FILE)
+        self.assertEqual(result.parameters["path"], "acceptance_probe.txt")
+        self.assertEqual(result.parameters["content"], "MYAGENT_ACCEPTANCE_OK")
+        self.assertEqual(len(result.operations), 2)
+        self.assertEqual(result.goal, "CREATE_APPLICATION")
+        self.assertEqual(result.entities, {"framework": "flutter"})
+        self.assertEqual(fake.calls, [("任意の自然な日本語の依頼", "request-1")])
 
-        self.assertTrue(all(item is not None for item in resolved))
-        self.assertEqual(
-            [item.kind for item in resolved if item is not None],
-            [IntentKind.CREATE_FILE] * 3,
-        )
-        self.assertEqual(
-            [item.parameters for item in resolved if item is not None],
-            [
-                {"path": "acceptance_probe.txt", "content": "MYAGENT_ACCEPTANCE_OK"},
-            ] * 3,
-        )
-        self.assertEqual(
-            [item.language for item in resolved if item is not None],
-            ["en", "fa", "de"],
-        )
+    async def test_invalid_provider_output_fails_closed(self):
+        fake = _FakeInterpreter({"language": "en", "confidence": 0.99, "operations": "invalid"})
+        resolver = NaturalLanguageIntentResolver(interpreter=fake)
 
-    def test_project_language_is_not_downgraded_to_literal_file_operation(self) -> None:
-        result = self.resolver.resolve("create a Flutter calendar project")
+        with self.assertRaises(ValueError):
+            await resolver.resolve_async("create something", "request-2")
 
+    async def test_missing_provider_is_explicit_configuration_failure(self):
+        fake = _FakeInterpreter(error=ProviderRequiredError("provider required"))
+        resolver = NaturalLanguageIntentResolver(interpreter=fake)
+
+        with self.assertRaises(ProviderRequiredError):
+            await resolver.resolve_async("create something", "request-3")
+
+    def test_legacy_literal_parser_is_not_the_production_nlu_path(self):
+        result = NaturalLanguageIntentResolver().resolve(
+            'create a file named acceptance_probe.txt containing "OK"'
+        )
         self.assertIsNotNone(result)
-        self.assertEqual(result.kind, IntentKind.CREATE_PROJECT)
+        self.assertEqual(result.kind, IntentKind.CREATE_FILE)
 
-    def test_ambiguous_text_fails_closed(self) -> None:
-        self.assertIsNone(self.resolver.resolve("make something useful"))
-
-    def test_provider_output_is_not_part_of_the_resolver_contract(self) -> None:
-        self.assertFalse(hasattr(self.resolver, "provider"))
-        self.assertFalse(hasattr(self.resolver, "workspace"))
-        self.assertFalse(hasattr(self.resolver, "executor"))
+    def test_resolver_has_no_execution_authority(self):
+        resolver = NaturalLanguageIntentResolver(interpreter=_FakeInterpreter({}))
+        self.assertFalse(hasattr(resolver, "workspace"))
+        self.assertFalse(hasattr(resolver, "executor"))
 
 
 if __name__ == "__main__":
