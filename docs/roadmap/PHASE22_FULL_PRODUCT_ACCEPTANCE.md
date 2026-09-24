@@ -1,10 +1,18 @@
-# Phase 22 — Batch 22.1 Runtime Probe & Acceptance Boundary Audit
+# Phase 22 — Full Product Acceptance
 
 ## Status
 
-**COMPLETED — repository/runtime audit performed against `main` after Phase 21.10 closure.**
+**CURRENT — Batch 22.1 and Batch 22.2 are completed; Batch 22.3 is the next acceptance batch.**
 
-This batch is audit-only. No production code was changed.
+Batch 22.1 established the production acceptance gap. Batch 22.2 closed the production composition seam and was squash-merged to `main` via PR #220 at `29913eab669af99e5b4f3c70784fa292557e802f`. Local validation is authoritative for this project; GitHub Actions is not used as acceptance evidence.
+
+Batch 22.2 local evidence:
+- `python -m unittest tests.test_project_execution_application tests.test_task_runner_project_execution_composition` — **5/5 PASS**
+- `python -m compileall -q agent api core main.py` — **PASS**
+- `git diff --check` — **PASS**
+- Full local backend discovery was also run; it reported 2 pre-existing/unrelated RequestWorker process timing/status failures outside Batch 22.2 scope.
+
+The production composition now reaches the canonical ProjectExecutionLoop boundary from TaskRunner, persists ProjectExecutionState, uses canonical Action/Workspace/Process/IDE authorities, and fails closed for unsupported task graphs or missing required provider capability.
 
 ## Audit objective
 
@@ -105,3 +113,50 @@ Only after 22.2 is complete should Batch 22.3 attempt real product construction/
 ## Validation
 
 Repository inspection completed against the current `main` state. No local test command was claimed or substituted for this audit; local runtime validation remains a developer-machine responsibility for implementation batches.
+
+
+## Batch 22.2 — Production Composition Gap Closure — COMPLETED
+
+### Implementation boundary
+
+Batch 22.2 connected the admitted production project request to the canonical project execution composition without introducing a parallel execution authority.
+
+Implemented:
+- production `TaskRunner` → `ProjectExecutionApplicationBoundary` handoff;
+- deterministic materialization of the admitted five-task `ProjectExecutionModel`;
+- deterministic Task → executable-operation binding;
+- explicit routing requirements using declared provider capabilities;
+- production execution/verifier adapters around existing `ProjectExecutionLoop`, `ActionExecutor`, `WorkspaceManager`, `ProcessAction`, `IdeAction`, and `ProjectExecutionStateStore`;
+- concrete project bootstrap, verification, IDE-open, application-run and test-verification operations;
+- persistent execution state and terminal verification evidence;
+- fail-closed rejection of unsupported task graphs and missing routing capability;
+- request lifecycle transition to `queued` → `running` before terminal project completion is persisted.
+
+### Validation
+
+Local developer-machine validation is the acceptance authority:
+- focused Batch 22.2 composition suite: **5/5 PASS**;
+- compileall: **PASS**;
+- git diff check: **PASS**.
+
+The full local backend suite was also executed. Its remaining failures are outside Batch 22.2:
+- real process failure response shape expects a `status` field not supplied by the unchanged generic RequestWorker exception path;
+- real process cancellation test did not observe process start within its fixed three-second window.
+
+These failures were not modified as part of Batch 22.2 because they are unrelated to the production-composition boundary.
+
+### Merge
+
+- PR #220 — **squash-merged**
+- merge commit: `29913eab669af99e5b4f3c70784fa292557e802f`
+- implementation head: `e862f2109ac31d6f07f900f063f947596c55b047`
+
+### Acceptance boundary
+
+Batch 22.2 proves the production composition seam. It does **not** claim real Flutter/Android Studio product construction on the developer machine.
+
+That real runtime/product acceptance is the explicit scope of **Batch 22.3 — Real Product Construction / Execution Acceptance**.
+
+## Next batch — Batch 22.3
+
+Batch 22.3 will execute the admitted Flutter + Android Studio counter workflow from the real application entry point and capture concrete workspace, process, artifact, verification and persistent completion evidence. It must use the production composition introduced by Batch 22.2 and must not replace it with a test-only composition.
