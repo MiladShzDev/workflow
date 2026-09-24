@@ -1,3 +1,14 @@
+## 2026-09-24 — Manual Product Acceptance MPA-03 PASS
+
+- MPA-01 Startup: PASS from real backend health/info and Desktop launch evidence.
+- MPA-02 Agent Shell: PASS; all eight operator checks passed.
+- MPA-03 Provider Runtime initially exposed a real request identity contract defect: Backend used request.request_id while Desktop read request.id.
+- PR #225 fixed the contract and squash-merged to main at 4b51f05511d6aff2ae623ab4d31a73a1faede7a7.
+- Local validation: 25/25 provider service tests PASS; flutter analyze PASS; git diff-check PASS.
+- Real OpenAI request returned a stable 532-character response across 3/3 samples; completion event sent; /send returned HTTP 200.
+- MPA-03 is PASS. Manual Product Acceptance remains in progress; MPA-04 and subsequent gates are still required.
+- History: docs/history/PHASE22_MPA03_PROVIDER_RUNTIME_2026-09-24.md.
+
 ## 2026-09-24 — Manual Product Acceptance Gate Added
 
 - Backend Phase 22 acceptance remains CLOSED after Batch 22.4.
