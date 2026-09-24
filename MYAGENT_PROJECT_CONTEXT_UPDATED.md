@@ -1,3 +1,14 @@
+## 2026-09-24 — Manual Product Acceptance MPA-05 / Batch #228 In Progress
+
+- MPA-01..04 are PASS; MPA-05 remains FAIL because the natural-language literal-file request was routed to Provider execution instead of the canonical local semantic/action path.
+- A bounded architectural correction was opened as Issue #228 and implemented on branch `batch/nlu-intent-resolution-multilingual`.
+- The correction introduces a canonical multilingual `NaturalLanguageIntentResolver` boundary, preserves the existing ActionProtocol/Validator/Executor security boundary, and allows safe canonical local actions to execute even when an explicit Provider route is present.
+- Initial semantic equivalence coverage targets English, Persian and German and distinguishes high-level project intent from literal file operations.
+- Contract: `docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md`.
+- ADR: `ADR-024 — Canonical Multilingual Natural-Language Intent Resolution`.
+- This is a bounded batch inside the current Manual Product Acceptance Gate, not a new Phase.
+- Local validation and unchanged MPA-05 rerun are still required before this batch can be declared PASS.
+
 ## 2026-09-24 — Manual Product Acceptance MPA-03 PASS
 
 - MPA-01 Startup: PASS from real backend health/info and Desktop launch evidence.
