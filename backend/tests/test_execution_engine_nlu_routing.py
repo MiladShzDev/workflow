@@ -6,6 +6,31 @@ from unittest.mock import AsyncMock
 from agent.actions.models import ActionExecutionResult, ActionResult
 from agent.execution.execution_engine import ExecutionEngine
 from agent.orchestrator import Orchestrator
+from agent.semantic.analyzer import SemanticAnalyzer
+from agent.semantic.nlu import NaturalLanguageIntentResolver
+
+
+class _FakeInterpreter:
+    async def interpret(self, *, text: str, request_id: str):
+        return {
+            "language": "en",
+            "confidence": 0.99,
+            "goal": "CREATE_FILE",
+            "entities": {},
+            "requirements": [],
+            "constraints": {},
+            "operations": [
+                {
+                    "kind": "create_file",
+                    "parameters": {
+                        "path": "acceptance_probe.txt",
+                        "content": "MYAGENT_ACCEPTANCE_OK",
+                    },
+                    "constraints": {},
+                    "depends_on": [],
+                }
+            ],
+        }
 
 
 class _Context:
@@ -62,6 +87,9 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
         engine = ExecutionEngine(
             orchestrator=orchestrator,
             context=context,
+            semantic_analyzer=SemanticAnalyzer(
+                resolver=NaturalLanguageIntentResolver(interpreter=_FakeInterpreter())
+            ),
         )
         engine.bridge.execute = AsyncMock(
             side_effect=AssertionError("provider execution must not be used")
