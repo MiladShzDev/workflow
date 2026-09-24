@@ -11,6 +11,7 @@ from agent.core.request_state import RequestStateManager
 from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
+from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 
 
 class TaskRunner:
@@ -26,6 +27,7 @@ class TaskRunner:
         history_metadata_store: HistoryMetadataStore | None = None,
         intent_integration: ApplicationIntentIntegrationBoundary | None = None,
         project_mission_initialization: ProjectMissionInitializationBoundary | None = None,
+        project_execution_application: ProjectExecutionApplicationBoundary | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -36,6 +38,7 @@ class TaskRunner:
         self.history_metadata_store = history_metadata_store or HistoryMetadataStore()
         self.intent_integration = intent_integration
         self.project_mission_initialization = project_mission_initialization
+        self.project_execution_application = project_execution_application
 
     async def run(
         self,
@@ -118,6 +121,11 @@ class TaskRunner:
                     }
 
                 if self.project_mission_initialization is not None:
+                    if self.project_execution_application is not None:
+                        if not self.request_manager.update_status(request_id, "queued"):
+                            raise RuntimeError("Request could not transition to queued state")
+                        if not self.request_manager.update_status(request_id, "running"):
+                            raise RuntimeError("Request could not transition to running state")
                     try:
                         initialization = self.project_mission_initialization.initialize(
                             plan=intent_result.plan,
@@ -162,6 +170,37 @@ class TaskRunner:
                     }
                     if not initialization.succeeded:
                         response["reason"] = initialization.failure_reason
+                    elif self.project_execution_application is not None:
+                        try:
+                            execution = await self.project_execution_application.run(
+                                plan=intent_result.plan,
+                                request_id=request_id,
+                            )
+                        except (TypeError, ValueError, OSError, RuntimeError) as exc:
+                            response = {
+                                "success": False,
+                                "status": "failed",
+                                "intent": summary,
+                                "project": response.get("project", {}),
+                                "reason": str(exc),
+                            }
+                        else:
+                            state = execution.execution.state
+                            response = {
+                                "success": state.status.value == "completed",
+                                "status": state.status.value,
+                                "intent": summary,
+                                "project": response.get("project", {}),
+                                "execution": {
+                                    "plan_id": state.plan_id,
+                                    "project_id": state.project_id,
+                                    "workspace_id": state.workspace_id,
+                                    "status": state.status.value,
+                                    "verification_status": state.verification_status.value,
+                                    "recovery_attempts": state.recovery_attempts,
+                                    "replan_attempts": state.replan_attempts,
+                                },
+                            }
 
                     self.request_manager.set_response(request_id, response)
                     state = self.request_manager.get(request_id) or {}
@@ -171,9 +210,15 @@ class TaskRunner:
                         "task": task,
                         "status": response["status"],
                         "message": (
-                            "Project mission initialized; execution remains pending"
-                            if response["success"]
-                            else initialization.failure_reason or "Project mission initialization failed"
+                            "Project execution completed and verified"
+                            if response.get("status") == "completed"
+                            else (
+                                "Project mission initialized; execution remains pending"
+                                if response.get("status") == "project_initialized"
+                                else response.get("reason")
+                                or initialization.failure_reason
+                                or "Project execution failed"
+                            )
                         ),
                         "created_at": state.get(
                             "created_at",
