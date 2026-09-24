@@ -1,22 +1,19 @@
 """Real production-path acceptance for the admitted Flutter/Android Studio workflow.
 
-This suite intentionally does not mock ProjectExecutionLoop, ActionExecutor,
-ProcessAction, IdeAction, or ProjectExecutionStateStore. It is an acceptance
-harness for a developer machine with the required Flutter/Android Studio
-toolchain and provider capability configured.
-
-The test is opt-in because it launches real local processes.
+This suite is intentionally opt-in because it launches real local processes.
+It enters through the canonical task API and does not replace the production
+execution loop, action boundary, provider routing, or state persistence.
 """
 
 from __future__ import annotations
 
 import os
+import shutil
 import unittest
 from pathlib import Path
 
-from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
-from agent.runtime.project_execution_state import ProjectExecutionStateStatus, ProjectVerificationStatus
-from core.agent_container import AgentContainer
+from api.task import create_task
+from core.agent_container import container
 
 
 @unittest.skipUnless(
@@ -24,33 +21,80 @@ from core.agent_container import AgentContainer
     "set MYAGENT_REAL_PRODUCT_ACCEPTANCE=1 to launch the real product workflow",
 )
 class RealProductConstructionAcceptanceTests(unittest.IsolatedAsyncioTestCase):
-    async def test_admitted_flutter_android_studio_workflow_completes_verified(self):
-        container = AgentContainer()
-        application = ProjectExecutionApplicationBoundary(
-            workspace_manager=container.workspace_manager,
-            process_manager=container.process_manager,
-            provider_registry=container.provider_registry,
+    async def test_real_task_api_constructs_runs_and_verifies_counter_project(self):
+        self._require_executable("flutter")
+        self._require_android_studio_launcher()
+        self._require_coding_provider()
+
+        response = await create_task(
+            {
+                "task": (
+                    "Create and run a Flutter counter project in Android Studio "
+                    "and launch the application."
+                )
+            }
         )
 
-        result = await application.run(
-            plan=self._admitted_plan(),
-            request_id="real-product-acceptance",
+        self.assertTrue(response.get("success"), response)
+        self.assertEqual(response.get("status"), "completed", response)
+
+        execution = response.get("data", {}).get("execution", {})
+        self.assertEqual(execution.get("status"), "completed", response)
+        self.assertEqual(execution.get("verification_status"), "verified", response)
+
+        project_id = execution.get("project_id")
+        workspace_id = execution.get("workspace_id")
+        plan_id = execution.get("plan_id")
+        self.assertTrue(project_id, response)
+        self.assertTrue(workspace_id, response)
+        self.assertTrue(plan_id, response)
+
+        workspace = container.workspace_manager.get_project_workspace(
+            project_id,
+            workspace_id,
         )
+        project_root = workspace.root_path / "counter"
 
-        self.assertEqual(result.status, ProjectExecutionStateStatus.COMPLETED)
-        self.assertEqual(result.verification_status, ProjectVerificationStatus.VERIFIED)
-
-        project_root = Path(result.workspace_path) / "counter"
         self.assertTrue((project_root / "pubspec.yaml").is_file())
         self.assertTrue((project_root / "lib" / "main.dart").is_file())
-        self.assertTrue(result.project_id)
-        self.assertTrue(result.plan_id)
+
+        persisted = container.project_execution_state_store.load(
+            project_id=project_id,
+            workspace_id=workspace_id,
+        )
+        self.assertIsNotNone(persisted)
+        self.assertEqual(persisted.plan_id, plan_id)
+        self.assertEqual(persisted.status.value, "completed")
+        self.assertEqual(persisted.verification_status.value, "verified")
+
+        # The acceptance owns this generated project and must not leave a
+        # developer workspace behind after the real-process probe.
+        shutil.rmtree(workspace.root_path)
 
     @staticmethod
-    def _admitted_plan():
-        # Reuse the production application's admitted plan shape rather than
-        # inventing a parallel acceptance-only task graph.
-        from agent.runtime.project_execution_application import (
-            ProjectExecutionApplicationBoundary as Boundary,
-        )
-        return Boundary.admitted_counter_plan()
+    def _require_executable(name: str) -> None:
+        if shutil.which(name) is None:
+            raise AssertionError(
+                f"real product acceptance requires executable: {name}"
+            )
+
+    @staticmethod
+    def _require_android_studio_launcher() -> None:
+        if shutil.which("android_studio") is None and shutil.which("studio") is None:
+            raise AssertionError(
+                "real product acceptance requires Android Studio launcher "
+                "(android_studio or studio) on PATH"
+            )
+
+    @staticmethod
+    def _require_coding_provider() -> None:
+        providers = container.provider_registry.list(include_disabled=False)
+        if not any("coding" in provider.capabilities for provider in providers):
+            raise AssertionError(
+                "real product acceptance requires an enabled provider declaring "
+                "the coding capability"
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
