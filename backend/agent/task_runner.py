@@ -12,6 +12,8 @@ from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.autonomous_project_intent_integration import AutonomousProjectIntentIntegrationBoundary
+from agent.runtime.generic_project_execution_application import GenericProjectExecutionApplicationBoundary
 
 
 class TaskRunner:
@@ -28,6 +30,8 @@ class TaskRunner:
         intent_integration: ApplicationIntentIntegrationBoundary | None = None,
         project_mission_initialization: ProjectMissionInitializationBoundary | None = None,
         project_execution_application: ProjectExecutionApplicationBoundary | None = None,
+        autonomous_project_intent_integration: AutonomousProjectIntentIntegrationBoundary | None = None,
+        generic_project_execution_application: GenericProjectExecutionApplicationBoundary | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -39,6 +43,8 @@ class TaskRunner:
         self.intent_integration = intent_integration
         self.project_mission_initialization = project_mission_initialization
         self.project_execution_application = project_execution_application
+        self.autonomous_project_intent_integration = autonomous_project_intent_integration
+        self.generic_project_execution_application = generic_project_execution_application
 
     async def run(
         self,
@@ -78,6 +84,124 @@ class TaskRunner:
             else provider_name or "auto"
         )
         self.request_manager.create(request_id, request_provider, task)
+
+        if (
+            self.autonomous_project_intent_integration is not None
+            and self.generic_project_execution_application is not None
+        ):
+            autonomous = await self.autonomous_project_intent_integration.evaluate(
+                request_id=request_id,
+                task=task,
+            )
+            if autonomous.handled:
+                if autonomous.error is not None or autonomous.proposal is None or autonomous.bootstrap is None:
+                    reason = autonomous.error or "autonomous project planning failed"
+                    self.request_manager.set_response(
+                        request_id,
+                        {"success": False, "status": "failed", "reason": reason},
+                    )
+                    state = self.request_manager.get(request_id) or {}
+                    return {
+                        "success": False,
+                        "id": request_id,
+                        "task": task,
+                        "status": "failed",
+                        "message": reason,
+                        "created_at": state.get("created_at", datetime.now().isoformat()),
+                        "data": state.get("response") if isinstance(state.get("response"), dict) else {},
+                        "actions": [],
+                    }
+
+                try:
+                    execution = await self.generic_project_execution_application.run(
+                        plan=autonomous.proposal.project_plan,
+                        model=autonomous.proposal.execution_model,
+                        request_id=request_id,
+                    )
+                except Exception as exc:
+                    reason = str(exc)
+                    self.request_manager.set_response(
+                        request_id,
+                        {"success": False, "status": "failed", "reason": reason},
+                    )
+                    state = self.request_manager.get(request_id) or {}
+                    return {
+                        "success": False,
+                        "id": request_id,
+                        "task": task,
+                        "status": "failed",
+                        "message": reason,
+                        "created_at": state.get("created_at", datetime.now().isoformat()),
+                        "data": state.get("response") if isinstance(state.get("response"), dict) else {},
+                        "actions": [],
+                    }
+
+                state = execution.execution.state
+                response = {
+                    "success": state.status.value == "completed",
+                    "status": state.status.value,
+                    "intent": {
+                        "handled": True,
+                        "decision": "propose",
+                    },
+                    "mission": {
+                        "id": autonomous.proposal.mission.id,
+                        "title": autonomous.proposal.mission.title,
+                        "objective": autonomous.proposal.mission.objective,
+                        "acceptance_criteria": list(autonomous.proposal.mission.acceptance_criteria),
+                    },
+                    "project": {
+                        "id": autonomous.proposal.project.id,
+                        "name": autonomous.proposal.project.name,
+                        "workspace_id": autonomous.proposal.project.workspace_id,
+                    },
+                    "project_plan": {
+                        "id": autonomous.proposal.project_plan.plan_id,
+                        "task_graph_id": autonomous.proposal.project_plan.task_graph.id,
+                        "task_ids": list(autonomous.proposal.project_plan.task_graph.task_ids),
+                    },
+                    "execution_model": {
+                        "phase_ids": [phase.id for phase in autonomous.proposal.execution_model.phases],
+                        "batch_ids": [batch.id for batch in autonomous.proposal.execution_model.batches],
+                    },
+                    "execution": {
+                        "plan_id": state.plan_id,
+                        "project_id": state.project_id,
+                        "workspace_id": state.workspace_id,
+                        "status": state.status.value,
+                        "verification_status": state.verification_status.value,
+                        "verification_reason": state.verification_reason,
+                        "recovery_attempts": state.recovery_attempts,
+                        "replan_attempts": state.replan_attempts,
+                        "tasks": [
+                            {
+                                "task_id": item.task_id,
+                                "status": item.status.value,
+                                "attempt_count": item.attempt_count,
+                                "last_error": item.last_error,
+                                "verification_status": item.verification_status.value,
+                                "verification_reason": item.verification_reason,
+                            }
+                            for item in state.tasks
+                        ],
+                    },
+                }
+                self.request_manager.set_response(request_id, response)
+                persisted = self.request_manager.get(request_id) or {}
+                return {
+                    "success": response["success"],
+                    "id": request_id,
+                    "task": task,
+                    "status": response["status"],
+                    "message": (
+                        "Autonomous project execution completed and verified"
+                        if response["success"]
+                        else "Autonomous project execution failed"
+                    ),
+                    "created_at": persisted.get("created_at", datetime.now().isoformat()),
+                    "data": response,
+                    "actions": [],
+                }
 
         if self.intent_integration is not None:
             intent_result = self.intent_integration.evaluate(
