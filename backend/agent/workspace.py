@@ -255,6 +255,60 @@ class WorkspaceManager:
             raise ValueError("Project/workspace identity mismatch")
         return self._build_project_workspace(project_id, workspace_id, root)
 
+    def has_selected_workspace(self) -> bool:
+        return self._workspace is not None
+
+    def create_project_workspace_at(
+        self,
+        root_path: str | Path,
+        project_id: str,
+        workspace_id: str,
+    ) -> ProjectWorkspace:
+        project_id, workspace_id = self._validate_project_identity(project_id, workspace_id)
+        root = Path(root_path).expanduser()
+        if root.is_symlink() or not root.exists() or not root.is_dir():
+            raise ValueError("selected project workspace must be an existing safe directory")
+        self._reject_symlink_components(root)
+        layout = self._workspace_layout(root)
+        internal = root / ".myagent"
+        if internal.exists():
+            identity = self._read_workspace_identity(layout["metadata"])
+            if identity not in (None, (project_id, workspace_id)):
+                raise ValueError("selected workspace already belongs to another project")
+        internal.mkdir(exist_ok=True)
+        for directory in (
+            layout["architecture"],
+            layout["planning"],
+            layout["rules"],
+            layout["state"],
+        ):
+            directory.mkdir(exist_ok=True)
+        layout["metadata"].write_text(
+            json.dumps({
+                "schema_version": 1,
+                "project": {"id": project_id, "workspace_id": workspace_id},
+            }, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        self.set_workspace(str(root))
+        return self._build_project_workspace(project_id, workspace_id, root)
+
+    def get_project_workspace_at(
+        self,
+        root_path: str | Path,
+        project_id: str,
+        workspace_id: str,
+    ) -> ProjectWorkspace:
+        project_id, workspace_id = self._validate_project_identity(project_id, workspace_id)
+        root = Path(root_path).expanduser()
+        if root.is_symlink() or not root.exists() or not root.is_dir():
+            raise FileNotFoundError("project workspace does not exist")
+        self._reject_symlink_components(root)
+        identity = self._read_workspace_identity(root / ".myagent" / "project.json")
+        if identity != (project_id, workspace_id):
+            raise ValueError("Project/workspace identity mismatch")
+        return self._build_project_workspace(project_id, workspace_id, root)
+
     def list_entries(self) -> list[dict]:
         workspace = self.get_workspace()
         entries = []
