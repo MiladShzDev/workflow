@@ -83,10 +83,8 @@ class ProjectArchitecturePlanRequest:
             raise ValueError("architecture_plan.project must be a Project")
 
         technologies = tuple(self.technology_selections)
-        if not technologies:
-            raise ValueError(
-                "architecture_plan.technology_selections must not be empty"
-            )
+        # Non-software projects may have no technology selection; structure,
+        # tools, capabilities and verification expectations remain the plan.
         if len(technologies) > MAX_TECHNOLOGY_SELECTIONS:
             raise ValueError(
                 "architecture_plan.technology_selections exceeds its maximum size"
