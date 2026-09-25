@@ -79,7 +79,7 @@ async def create_task(
             "message": "provider_name and provider_names cannot be used together",
         }
 
-    return await runner.run(
+    return await runner.queue(
         task,
         provider_name=provider_name,
         provider_names=provider_names,
