@@ -63,6 +63,7 @@ from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpoi
 from agent.project.project_manager import ProjectManager
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
+from agent.project.provider_project_intent_classifier import ProviderBackedProjectIntentClassifier
 from agent.project.provider_project_planner import ProviderBackedProjectPlanner
 from agent.runtime.software_factory_application import (
     SoftwareFactoryApplicationEntryPoint,
@@ -301,11 +302,13 @@ class AgentContainer:
             process_manager=self.process_manager,
             provider_registry=self.provider_registry,
         )
+        self.provider_project_intent_classifier = ProviderBackedProjectIntentClassifier()
         self.provider_project_planner = ProviderBackedProjectPlanner()
         self.autonomous_project_intent_integration = AutonomousProjectIntentIntegrationBoundary(
             workspace_manager=self.workspace_manager,
             planner=self.provider_project_planner,
             mission_initialization=self.project_mission_initialization,
+            classifier=self.provider_project_intent_classifier,
         )
         self.generic_project_execution_application = GenericProjectExecutionApplicationBoundary(
             workspace_manager=self.workspace_manager,
