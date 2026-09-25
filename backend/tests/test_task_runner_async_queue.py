@@ -82,7 +82,8 @@ class TaskRunnerAsyncQueueTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertFalse(result["success"])
         runner.run.assert_not_awaited()
-        self.assertEqual(manager.requests, {})
+        self.assertIsNone(result["id"])
+
 
 
 if __name__ == "__main__":
