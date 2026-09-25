@@ -2,6 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from agent.project.provider_project_intent_classifier import (
+    ProjectIntentClassification,
+    ProviderBackedProjectIntentClassifier,
+)
 from agent.project.provider_project_planner import (
     AutonomousProjectProposal,
     ProviderBackedProjectPlanner,
@@ -20,9 +24,10 @@ class AutonomousProjectIntentResult:
 
 
 class AutonomousProjectIntentIntegrationBoundary:
-    """Connect provider semantic planning to project bootstrap and execution."""
+    """Connect generic provider intent classification to project orchestration."""
 
     _EXPLICIT_PREFIXES = ("mission:", "project:")
+    _MIN_PROJECT_CONFIDENCE = 0.75
 
     def __init__(
         self,
@@ -30,10 +35,12 @@ class AutonomousProjectIntentIntegrationBoundary:
         workspace_manager: WorkspaceManager,
         planner: ProviderBackedProjectPlanner,
         mission_initialization: ProjectMissionInitializationBoundary,
+        classifier: ProviderBackedProjectIntentClassifier | None = None,
     ) -> None:
         self._workspace_manager = workspace_manager
         self._planner = planner
         self._mission_initialization = mission_initialization
+        self._classifier = classifier or ProviderBackedProjectIntentClassifier()
 
     async def evaluate(
         self,
@@ -42,8 +49,27 @@ class AutonomousProjectIntentIntegrationBoundary:
         task: str,
     ) -> AutonomousProjectIntentResult:
         normalized = task.strip()
-        if not normalized.casefold().startswith(self._EXPLICIT_PREFIXES):
-            return AutonomousProjectIntentResult(handled=False)
+        if not normalized:
+            raise ValueError("task must be a non-empty string")
+
+        is_explicit = normalized.casefold().startswith(self._EXPLICIT_PREFIXES)
+        if not is_explicit:
+            try:
+                classification = await self._classifier.classify(
+                    text=normalized,
+                    request_id=request_id,
+                )
+            except Exception as exc:
+                return AutonomousProjectIntentResult(
+                    handled=True,
+                    error=f"project intent classification failed: {exc}",
+                )
+
+            if (
+                classification.kind != "PROJECT"
+                or classification.confidence < self._MIN_PROJECT_CONFIDENCE
+            ):
+                return AutonomousProjectIntentResult(handled=False)
 
         workspace_path = (
             str(self._workspace_manager.get_workspace())
