@@ -12,9 +12,6 @@ from agent.domain.intelligence import (
 )
 from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
-from agent.domain.project_workflow_intent import (
-    DeterministicProjectWorkflowIntent,
-)
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 
 
@@ -65,9 +62,7 @@ class ApplicationIntentIntegrationBoundary:
         self._materialization = (
             materialization or MissionProjectPlanMaterializationBoundary()
         )
-        self._project_workflow = (
-            project_workflow or DeterministicProjectWorkflowIntent()
-        )
+        self._project_workflow = project_workflow
 
     def evaluate(
         self,
@@ -82,10 +77,7 @@ class ApplicationIntentIntegrationBoundary:
 
         normalized = task.strip()
         is_explicit = normalized.casefold().startswith(self._EXPLICIT_PREFIXES)
-        is_supported_project_workflow = (
-            self._project_workflow.recognize(normalized) is not None
-        )
-        if not is_explicit and not is_supported_project_workflow:
+        if not is_explicit:
             return ApplicationIntentIntegrationResult(handled=False)
 
         request = MissionIntakeRequest(
