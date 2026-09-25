@@ -66,7 +66,7 @@ class GenericProjectExecutionResultShapeTests(unittest.TestCase):
 
         class FakeGenericExecutionApplication:
             async def run(self, *, plan, model, request_id):
-                return SimpleNamespace(state=state)
+                return SimpleNamespace(execution=SimpleNamespace(state=state))
 
         request_manager = RequestStateManager()
         runner = TaskRunner(
