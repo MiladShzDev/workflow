@@ -176,7 +176,7 @@ USER REQUEST:
         payload: dict[str, Any],
         *,
         request_id: str,
-        project_id: str,
+        project_id: str | None,
         workspace_id: str,
     ) -> AutonomousProjectProposal:
         project_data = payload.get("project")
@@ -196,7 +196,8 @@ USER REQUEST:
         objective = cls._text(project_data.get("objective"), "project.objective")
         if project_id is None:
             slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", name).strip("-_").lower() or "project"
-            project_id = f"{slug[:80]}-{hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:12]}"
+            suffix_id = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:12]
+            project_id = f"{slug[:80]}-{suffix_id}"
         criteria = cls._texts(project_data.get("acceptance_criteria"), "project.acceptance_criteria", required=True)
 
         mission = Mission(
