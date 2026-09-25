@@ -26,7 +26,6 @@ from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.workspace import WorkspaceManager
 from agent.execution.execution_engine import ExecutionEngine
-from agent.actions.protocol import ActionProtocol
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,10 +49,7 @@ class _GenericProjectTaskExecutor:
         if not provider_id:
             return ProjectTaskExecutionResult(TaskStatus.BLOCKED, "provider routing did not produce a session")
 
-        capability = "coding"
-        requirements = getattr(routing, "requirements", None)
-        if requirements is not None and requirements.capabilities:
-            capability = requirements.capabilities[0]
+        capability = task.required_capabilities[0]
 
         result = await self._execution_engine.execute(
             project_id=task.project_id,
@@ -132,7 +128,7 @@ class GenericProjectExecutionApplicationBoundary:
         if model.plan_id != plan.plan_id or model.project_id != plan.project.id:
             raise ValueError("execution model does not match project plan")
 
-        workspace = self._workspace()
+        workspace = self._workspace(plan)
         if workspace.project_id != plan.project.id or workspace.workspace_id != plan.project.workspace_id:
             raise ValueError("project execution workspace identity mismatch")
 
@@ -195,21 +191,14 @@ class GenericProjectExecutionApplicationBoundary:
             execution=execution,
         )
 
-    def _workspace(self):
+    def _workspace(self, plan: ProjectPlan):
         if self._workspace_manager.has_selected_workspace():
             return self._workspace_manager.get_project_workspace_at(
                 self._workspace_manager.get_workspace(),
-                self._project_id_from_selected_workspace(),
-                self._workspace_id_from_selected_workspace(),
+                plan.project.id,
+                plan.project.workspace_id,
             )
-        raise FileNotFoundError("generic project execution requires an initialized project workspace")
-
-    def _project_id_from_selected_workspace(self) -> str:
-        metadata = self._workspace_manager.get_workspace() / ".myagent" / "project.json"
-        import json
-        return json.loads(metadata.read_text(encoding="utf-8"))["project"]["id"]
-
-    def _workspace_id_from_selected_workspace(self) -> str:
-        metadata = self._workspace_manager.get_workspace() / ".myagent" / "project.json"
-        import json
-        return json.loads(metadata.read_text(encoding="utf-8"))["project"]["workspace_id"]
+        return self._workspace_manager.get_project_workspace(
+            plan.project.id,
+            plan.project.workspace_id,
+        )
