@@ -1,3 +1,7 @@
+## 2026-09-25 — Batch 229.1 Validation
+
+Batch 229.1 Gap #1 is locally validated: 24/24 tests PASS; compileall PASS; git diff-check PASS. PR #230 head e29d162e7a274d0702ca74a9a2c037711bec618c. Real Desktop E2E for an unprefixed project request remains required before Batch 229 closure.
+
 ## 2026-09-24 — MPA-05 PASS / Batch #228 Ready for Closure
 
 - Manual Product Acceptance MPA-05 is **PASS** on the real developer machine.
