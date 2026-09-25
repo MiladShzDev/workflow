@@ -13,6 +13,8 @@ class PlannedTaskSpec:
     description: str
     acceptance_criteria: tuple[str, ...]
     depends_on: tuple[str, ...] = field(default_factory=tuple)
+    required_capabilities: tuple[str, ...] = field(default_factory=lambda: ("coding",))
+    modality: str = "text"
 
     def __post_init__(self) -> None:
         for field_name, value in (("id", self.id), ("title", self.title), ("description", self.description)):
@@ -24,6 +26,12 @@ class PlannedTaskSpec:
             raise ValueError("planned_task.acceptance_criteria must not be empty")
         if not isinstance(self.depends_on, tuple):
             object.__setattr__(self, "depends_on", tuple(self.depends_on))
+        if not isinstance(self.required_capabilities, tuple):
+            object.__setattr__(self, "required_capabilities", tuple(self.required_capabilities))
+        if not self.required_capabilities:
+            raise ValueError("planned_task.required_capabilities must not be empty")
+        if not isinstance(self.modality, str) or not self.modality.strip():
+            raise ValueError("planned_task.modality must not be empty")
 
 
 class ProjectPlanBuilder:
@@ -53,6 +61,7 @@ class ProjectPlanBuilder:
                 id=spec.id, mission_id=request.mission.id, project_id=request.project.id,
                 title=spec.title, description=spec.description,
                 acceptance_criteria=spec.acceptance_criteria, depends_on=spec.depends_on,
+                required_capabilities=spec.required_capabilities, modality=spec.modality,
             ))
 
         if request.max_parallelism > len(materialized):
