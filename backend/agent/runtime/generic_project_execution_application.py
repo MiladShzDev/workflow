@@ -188,7 +188,7 @@ class GenericProjectExecutionApplicationBoundary:
         )
         ProjectControlPlanePersistence.update_execution_state(
             workspace,
-            execution.execution.state,
+            execution.state,
         )
         return GenericProjectExecutionResult(
             model=model,
