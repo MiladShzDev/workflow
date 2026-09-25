@@ -20,6 +20,8 @@ runner = TaskRunner(
     intent_integration=container.application_intent_integration,
     project_mission_initialization=container.project_mission_initialization,
     project_execution_application=container.project_execution_application,
+    autonomous_project_intent_integration=container.autonomous_project_intent_integration,
+    generic_project_execution_application=container.generic_project_execution_application,
 )
 
 
