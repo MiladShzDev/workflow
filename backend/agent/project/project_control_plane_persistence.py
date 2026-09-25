@@ -15,6 +15,37 @@ class ProjectControlPlanePersistence:
     SCHEMA_VERSION = 1
 
     @classmethod
+    def update_execution_state(cls, workspace: ProjectWorkspace, execution_state) -> Path:
+        if not isinstance(workspace, ProjectWorkspace):
+            raise ValueError("workspace must be a ProjectWorkspace")
+        state_path = workspace.state_path / "project-state.json"
+        state_path.write_text(json.dumps({
+            "schema_version": cls.SCHEMA_VERSION,
+            "plan_id": execution_state.plan_id,
+            "project": {
+                "id": execution_state.project_id,
+                "workspace_id": execution_state.workspace_id,
+            },
+            "status": execution_state.status.value,
+            "verification_status": execution_state.verification_status.value,
+            "verification_reason": execution_state.verification_reason,
+            "recovery_attempts": execution_state.recovery_attempts,
+            "replan_attempts": execution_state.replan_attempts,
+            "tasks": [
+                {
+                    "task_id": task.task_id,
+                    "status": task.status.value,
+                    "attempt_count": task.attempt_count,
+                    "last_error": task.last_error,
+                    "verification_status": task.verification_status.value,
+                    "verification_reason": task.verification_reason,
+                }
+                for task in execution_state.tasks
+            ],
+        }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return state_path
+
+    @classmethod
     def save(
         cls,
         workspace: ProjectWorkspace,
