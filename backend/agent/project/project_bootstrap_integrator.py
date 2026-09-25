@@ -66,14 +66,23 @@ class ProjectBootstrapIntegrator:
             project_workspace = None
             workspace_existed = False
             if plan.create_workspace:
-                workspace_path = self._workspace_manager.project_workspace_path(
-                    plan.project.project_id,
-                )
-                workspace_existed = workspace_path.exists()
-                project_workspace = self._workspace_manager.create_project_workspace(
-                    plan.project.project_id,
-                    plan.project.workspace_id,
-                )
+                if self._workspace_manager.has_selected_workspace():
+                    selected_root = self._workspace_manager.get_workspace()
+                    project_workspace = self._workspace_manager.create_project_workspace_at(
+                        selected_root,
+                        plan.project.project_id,
+                        plan.project.workspace_id,
+                    )
+                    workspace_existed = True
+                else:
+                    workspace_path = self._workspace_manager.project_workspace_path(
+                        plan.project.project_id,
+                    )
+                    workspace_existed = workspace_path.exists()
+                    project_workspace = self._workspace_manager.create_project_workspace(
+                        plan.project.project_id,
+                        plan.project.workspace_id,
+                    )
 
             self._project_manager.initialize_bootstrap_metadata(
                 plan.project.project_id,
