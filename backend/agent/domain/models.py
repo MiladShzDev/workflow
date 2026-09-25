@@ -97,9 +97,9 @@ class Task:
     description: str
     acceptance_criteria: tuple[str, ...]
     depends_on: tuple[str, ...] = field(default_factory=tuple)
+    status: TaskStatus = TaskStatus.PENDING
     required_capabilities: tuple[str, ...] = field(default_factory=lambda: ("coding",))
     modality: str = "text"
-    status: TaskStatus = TaskStatus.PENDING
 
     def __post_init__(self) -> None:
         _required_text(self.id, "task.id")
@@ -143,7 +143,7 @@ class Task:
             description=self.description,
             acceptance_criteria=self.acceptance_criteria,
             depends_on=self.depends_on,
+            status=status,
             required_capabilities=self.required_capabilities,
             modality=self.modality,
-            status=status,
         )
