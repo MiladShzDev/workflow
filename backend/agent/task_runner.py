@@ -230,7 +230,7 @@ class TaskRunner:
                         "actions": [],
                     }
 
-                state = execution.execution.state
+                state = execution.state
                 response = {
                     "success": state.status.value == "completed",
                     "status": state.status.value,
@@ -403,7 +403,7 @@ class TaskRunner:
                                 "reason": str(exc),
                             }
                         else:
-                            state = execution.execution.state
+                            state = execution.state
                             response = {
                                 "success": state.status.value == "completed",
                                 "status": state.status.value,
