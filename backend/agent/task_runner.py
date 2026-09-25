@@ -403,7 +403,7 @@ class TaskRunner:
                                 "reason": str(exc),
                             }
                         else:
-                            state = execution.state
+                            state = execution.execution.state
                             response = {
                                 "success": state.status.value == "completed",
                                 "status": state.status.value,
