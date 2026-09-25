@@ -48,7 +48,7 @@ class ProviderBackedProjectPlanner:
         *,
         text: str,
         request_id: str,
-        project_id: str,
+        project_id: str | None,
         workspace_id: str,
         workspace_path: str | None = None,
     ) -> AutonomousProjectProposal:
@@ -194,6 +194,9 @@ USER REQUEST:
         suffix = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:16]
         name = cls._text(project_data.get("name"), "project.name")
         objective = cls._text(project_data.get("objective"), "project.objective")
+        if project_id is None:
+            slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", name).strip("-_").lower() or "project"
+            project_id = f"{slug[:80]}-{hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:12]}"
         criteria = cls._texts(project_data.get("acceptance_criteria"), "project.acceptance_criteria", required=True)
 
         mission = Mission(
