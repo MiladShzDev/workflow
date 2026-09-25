@@ -1,3 +1,18 @@
+## 2026-09-25 — Phase 22 Batch 229.1 — Generic Project Intent Classification — Final Local Validation
+
+- PR #230 — Batch 229: Generic Autonomous Project Orchestration.
+- Validated implementation head: `e29d162e7a274d0702ca74a9a2c037711bec618c`.
+- Local developer-machine validation: **24/24 tests PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Validation covers Provider-backed unprefixed PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS classification without vendor/framework/IDE/domain allowlists, project admission, non-project fail-closed behavior, low-confidence fail-closed behavior, and relevant semantic NLU / execution / TaskRunner regressions.
+- PR #230 remains open/Draft/unmerged.
+- Real Desktop E2E for an unprefixed project request is still required before Batch 229 is accepted/closed.
+- History: `docs/history/PHASE22_BATCH229_1_GENERIC_PROJECT_INTENT_2026-09-25.md`.
+- Local developer-machine validation is the acceptance authority; GitHub Actions is not acceptance evidence.
+
+Status: **PASS — Batch 229.1 locally validated; Batch 229 remains open pending real Desktop E2E acceptance.**
+
 ## 2026-09-24 — Phase 22 Manual Product Acceptance Gate — MPA-03 Provider Runtime
 
 - Initial real Desktop acceptance exposed a Provider request identity mismatch.
