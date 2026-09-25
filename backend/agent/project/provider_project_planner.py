@@ -107,7 +107,7 @@ Return exactly:
     "acceptance_criteria": ["..."]
   }},
   "architecture": {{
-    "technology_selections": [{{"category":"...","name":"...","version":"optional"}}],
+    "technology_selections": [{{"category":"tool|technology|resource","name":"...","version":"optional"}}],
     "structure_constraints": ["..."],
     "architecture_rules": ["..."],
     "required_phases": ["..."],
@@ -219,8 +219,6 @@ USER REQUEST:
             for item in architecture.get("technology_selections", [])
             if isinstance(item, dict)
         )
-        if not technologies:
-            raise ValueError("Provider project plan must contain technology selections")
 
         architecture_plan = ProjectArchitecturePlanBuilder.build(
             plan_id=f"architecture-{suffix}",
