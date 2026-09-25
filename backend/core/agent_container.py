@@ -63,6 +63,7 @@ from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpoi
 from agent.project.project_manager import ProjectManager
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
+from agent.project.provider_project_planner import ProviderBackedProjectPlanner
 from agent.runtime.software_factory_application import (
     SoftwareFactoryApplicationEntryPoint,
     SoftwareFactoryApplicationIntegrationBoundary,
@@ -77,6 +78,8 @@ from agent.runtime.software_factory_application_preparation_invocation import So
 from agent.runtime.software_factory_application_submission import SoftwareFactoryApplicationSubmissionBoundary
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.autonomous_project_intent_integration import AutonomousProjectIntentIntegrationBoundary
+from agent.runtime.generic_project_execution_application import GenericProjectExecutionApplicationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
@@ -296,6 +299,17 @@ class AgentContainer:
         self.project_execution_application = ProjectExecutionApplicationBoundary(
             workspace_manager=self.workspace_manager,
             process_manager=self.process_manager,
+            provider_registry=self.provider_registry,
+        )
+        self.provider_project_planner = ProviderBackedProjectPlanner()
+        self.autonomous_project_intent_integration = AutonomousProjectIntentIntegrationBoundary(
+            workspace_manager=self.workspace_manager,
+            planner=self.provider_project_planner,
+            mission_initialization=self.project_mission_initialization,
+        )
+        self.generic_project_execution_application = GenericProjectExecutionApplicationBoundary(
+            workspace_manager=self.workspace_manager,
+            execution_engine=self.execution_engine,
             provider_registry=self.provider_registry,
         )
 
