@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import datetime
 from typing import Any
@@ -46,12 +47,13 @@ class TaskRunner:
         self.autonomous_project_intent_integration = autonomous_project_intent_integration
         self.generic_project_execution_application = generic_project_execution_application
 
-    async def run(
+    async def queue(
         self,
         task: str,
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
     ) -> dict[str, Any]:
+        """Persist a request and start execution without blocking the HTTP request."""
         task = task.strip()
         if not task:
             return {
@@ -84,6 +86,73 @@ class TaskRunner:
             else provider_name or "auto"
         )
         self.request_manager.create(request_id, request_provider, task)
+        if not self.request_manager.update_status(request_id, "queued"):
+            raise RuntimeError("Request could not transition to queued state")
+
+        asyncio.create_task(
+            self.run(
+                task,
+                provider_name=provider_name,
+                provider_names=provider_names,
+                request_id=request_id,
+            )
+        )
+
+        state = self.request_manager.get(request_id) or {}
+        return {
+            "success": True,
+            "id": request_id,
+            "task": task,
+            "status": state.get("status", "queued"),
+            "message": "Task queued successfully",
+            "created_at": state.get("created_at", datetime.now().isoformat()),
+            "data": {},
+            "actions": [],
+        }
+
+    async def run(
+        self,
+        task: str,
+        provider_name: str | None = None,
+        provider_names: list[str] | None = None,
+        *,
+        request_id: str | None = None,
+    ) -> dict[str, Any]:
+        task = task.strip()
+        if not task:
+            return {
+                "success": False,
+                "id": None,
+                "task": "",
+                "status": "failed",
+                "message": "Task cannot be empty",
+                "created_at": datetime.now().isoformat(),
+                "data": {},
+                "actions": [],
+            }
+
+        if provider_names is not None and provider_name is not None:
+            return {
+                "success": False,
+                "id": None,
+                "task": task,
+                "status": "failed",
+                "message": "provider_name and provider_names cannot be used together",
+                "created_at": datetime.now().isoformat(),
+                "data": {},
+                "actions": [],
+            }
+
+        if request_id is None:
+            request_id = str(uuid.uuid4())
+            request_provider = (
+                ",".join(provider_names)
+                if provider_names is not None
+                else provider_name or "auto"
+            )
+            self.request_manager.create(request_id, request_provider, task)
+        elif self.request_manager.get(request_id) is None:
+            raise RuntimeError("Queued request does not exist")
 
         if (
             self.autonomous_project_intent_integration is not None
