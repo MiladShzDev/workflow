@@ -26,10 +26,6 @@ from agent.domain.models import Mission, MissionStatus, Project
 from agent.domain.planner import ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec
 from agent.domain.planner_proposal import SemanticPlannerProposal
-from agent.domain.project_workflow_intent import (
-    DeterministicProjectWorkflowIntent,
-    ProjectWorkflowIntent,
-)
 
 
 class DeterministicLocalIntelligenceRuntime:
@@ -37,18 +33,10 @@ class DeterministicLocalIntelligenceRuntime:
 
     def __init__(self) -> None:
         self._understanding = DeterministicIntentUnderstanding()
-        self._project_workflow = DeterministicProjectWorkflowIntent()
 
     def decide(self, *, request: IntelligenceRequest) -> IntelligenceDecision:
         if not isinstance(request, IntelligenceRequest):
             raise ValueError("request must be an IntelligenceRequest")
-
-        project_intent = self._project_workflow.recognize(request.intent.text)
-        if project_intent is not None:
-            return self._propose_project_workflow(
-                request=request,
-                intent=project_intent,
-            )
 
         classification = IntentUnderstandingBoundary.understand(
             understanding=self._understanding,
@@ -111,123 +99,6 @@ class DeterministicLocalIntelligenceRuntime:
             plan_request=plan_request,
             planner_proposal=planner_proposal,
             plan_id=f"plan-local-{suffix}",
-        )
-
-    def _propose_project_workflow(
-        self,
-        *,
-        request: IntelligenceRequest,
-        intent: ProjectWorkflowIntent,
-    ) -> IntelligenceDecision:
-        suffix = self._suffix(request.request_id)
-        mission_id = f"mission-project-{suffix}"
-        project_id = f"project-project-{suffix}"
-        workspace_id = f"workspace-project-{suffix}"
-
-        criteria = (
-            "Flutter project named counter is created in the admitted workspace.",
-            "The Flutter project structure is verified before IDE launch.",
-            "Android Studio opens the created Flutter project.",
-            "The Flutter application is launched from the requested IDE workflow.",
-            "The application reaches the requested running state.",
-        )
-        mission = Mission(
-            id=mission_id,
-            project_id=project_id,
-            title="Flutter counter project",
-            objective=(
-                "Create a Flutter counter project, open it in Android Studio, "
-                "and run the Flutter application."
-            ),
-            acceptance_criteria=criteria,
-            status=MissionStatus.ACTIVE,
-        )
-        project = Project(
-            id=project_id,
-            name=intent.project_name,
-            workspace_id=workspace_id,
-        )
-
-        tasks = (
-            PlannedTaskSpec(
-                id=f"task-create-{suffix}",
-                title="Create Flutter project",
-                description=(
-                    "Create the Flutter project named counter using the "
-                    "validated Flutter project bootstrap boundary."
-                ),
-                acceptance_criteria=(
-                    "A Flutter project named counter exists in the admitted workspace.",
-                ),
-            ),
-            PlannedTaskSpec(
-                id=f"task-verify-{suffix}",
-                title="Verify Flutter project",
-                description=(
-                    "Verify the created Flutter project structure and Flutter "
-                    "toolchain readiness before opening the IDE."
-                ),
-                acceptance_criteria=(
-                    "The Flutter project structure is present and valid.",
-                ),
-                depends_on=(f"task-create-{suffix}",),
-            ),
-            PlannedTaskSpec(
-                id=f"task-open-ide-{suffix}",
-                title="Open Android Studio",
-                description=(
-                    "Open the created Flutter project in Android Studio using "
-                    "the validated IDE action boundary."
-                ),
-                acceptance_criteria=(
-                    "Android Studio opens the created Flutter project.",
-                ),
-                depends_on=(f"task-verify-{suffix}",),
-            ),
-            PlannedTaskSpec(
-                id=f"task-run-{suffix}",
-                title="Run Flutter application",
-                description=(
-                    "Launch the Flutter application from the requested Android "
-                    "Studio workflow."
-                ),
-                acceptance_criteria=(
-                    "The Flutter application is launched successfully.",
-                ),
-                depends_on=(f"task-open-ide-{suffix}",),
-            ),
-            PlannedTaskSpec(
-                id=f"task-verify-run-{suffix}",
-                title="Verify application run",
-                description=(
-                    "Verify that the Flutter application reaches the requested "
-                    "running state after launch."
-                ),
-                acceptance_criteria=(
-                    "The Flutter application reaches the running state.",
-                ),
-                depends_on=(f"task-run-{suffix}",),
-            ),
-        )
-
-        plan_request = ProjectPlanRequest(
-            mission=mission,
-            project=project,
-            max_parallelism=1,
-            max_tasks=len(tasks),
-        )
-        planner_proposal = SemanticPlannerProposal(
-            mission_id=mission.id,
-            project_id=project.id,
-            tasks=tasks,
-        )
-        return self._proposal(
-            request=request,
-            mission=mission,
-            project=project,
-            plan_request=plan_request,
-            planner_proposal=planner_proposal,
-            plan_id=f"plan-project-{suffix}",
         )
 
     @staticmethod
