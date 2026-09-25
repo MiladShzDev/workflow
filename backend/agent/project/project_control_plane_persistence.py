@@ -42,6 +42,7 @@ class ProjectControlPlanePersistence:
             path.mkdir(parents=True, exist_ok=True)
 
         mission_path = planning / "mission.json"
+        overview_path = planning / "PROJECT_PLAN.md"
         task_graph_path = planning / "task-graph.json"
         execution_model_path = planning / "execution-model.json"
         rules_path = rules / "project-rules.json"
@@ -58,6 +59,24 @@ class ProjectControlPlanePersistence:
                 "status": plan.mission.status.value,
             },
         }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+        overview_path.write_text(
+            "# Project Plan\\n\\n"
+            f"## Mission\\n\\n**{plan.mission.title}**\\n\\n{plan.mission.objective}\\n\\n"
+            "## Architecture\\n\\n"
+            + "\\n".join(f"- {rule}" for rule in plan.architecture_rules)
+            + "\\n\\n## Phases\\n\\n"
+            + "\\n".join(f"- Phase {phase.order}: {phase.id}" for phase in execution_model.phases)
+            + "\\n\\n## Batches\\n\\n"
+            + "\\n".join(f"- {batch.id} → {', '.join(batch.task_ids)}" for batch in execution_model.batches)
+            + "\\n\\n## Tasks\\n\\n"
+            + "\\n".join(
+                f"- {task.id}: {task.title} — capabilities={', '.join(task.required_capabilities)}"
+                for task in plan.task_graph.tasks
+            )
+            + "\\n",
+            encoding="utf-8",
+        )
 
         task_graph_path.write_text(json.dumps({
             "schema_version": cls.SCHEMA_VERSION,
@@ -122,4 +141,4 @@ class ProjectControlPlanePersistence:
             "status": "planned",
         }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-        return mission_path, task_graph_path, execution_model_path, rules_path, state_path
+        return overview_path, mission_path, task_graph_path, execution_model_path, rules_path, state_path
