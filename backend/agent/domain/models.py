@@ -97,6 +97,8 @@ class Task:
     description: str
     acceptance_criteria: tuple[str, ...]
     depends_on: tuple[str, ...] = field(default_factory=tuple)
+    required_capabilities: tuple[str, ...] = field(default_factory=lambda: ("coding",))
+    modality: str = "text"
     status: TaskStatus = TaskStatus.PENDING
 
     def __post_init__(self) -> None:
@@ -122,6 +124,11 @@ class Task:
             raise ValueError("task.depends_on must not contain the task itself")
         object.__setattr__(self, "depends_on", dependencies)
 
+        capabilities = _unique_texts(tuple(self.required_capabilities), "task.required_capabilities")
+        if not capabilities:
+            raise ValueError("task.required_capabilities must not be empty")
+        object.__setattr__(self, "required_capabilities", capabilities)
+        _required_text(self.modality, "task.modality")
         if not isinstance(self.status, TaskStatus):
             raise ValueError("task.status must be a TaskStatus")
 
@@ -136,5 +143,7 @@ class Task:
             description=self.description,
             acceptance_criteria=self.acceptance_criteria,
             depends_on=self.depends_on,
+            required_capabilities=self.required_capabilities,
+            modality=self.modality,
             status=status,
         )
