@@ -24,6 +24,7 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.project_control_plane_persistence import ProjectControlPlanePersistence
 from agent.workspace import WorkspaceManager
 from agent.execution.execution_engine import ExecutionEngine
 
@@ -170,12 +171,13 @@ class GenericProjectExecutionApplicationBoundary:
 
         executor = _GenericProjectTaskExecutor(self._execution_engine)
         verifier = _GenericProjectTaskVerifier(executor)
+        state_store = ProjectExecutionStateStore(workspace)
         execution = await ProjectExecutionLoop().run(
             model=model,
             workspace_id=plan.project.workspace_id,
             operation_binding=binding,
             routing_requirements=requirements,
-            state_store=ProjectExecutionStateStore(workspace),
+            state_store=state_store,
             registry=self._provider_registry,
             profiles=profiles,
             health=ProviderHealthTracker(),
@@ -183,6 +185,10 @@ class GenericProjectExecutionApplicationBoundary:
             executor=executor,
             verifier=verifier,
             request_id_prefix=request_id,
+        )
+        ProjectControlPlanePersistence.update_execution_state(
+            workspace,
+            execution.execution.state,
         )
         return GenericProjectExecutionResult(
             model=model,
