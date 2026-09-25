@@ -90,7 +90,7 @@ class TaskRunner:
             raise RuntimeError("Request could not transition to queued state")
 
         asyncio.create_task(
-            self.run(
+            self._run_queued(
                 task,
                 provider_name=provider_name,
                 provider_names=provider_names,
@@ -109,6 +109,31 @@ class TaskRunner:
             "data": {},
             "actions": [],
         }
+
+    async def _run_queued(
+        self,
+        task: str,
+        provider_name: str | None = None,
+        provider_names: list[str] | None = None,
+        *,
+        request_id: str,
+    ) -> None:
+        try:
+            await self.run(
+                task,
+                provider_name=provider_name,
+                provider_names=provider_names,
+                request_id=request_id,
+            )
+        except Exception as exc:
+            self.request_manager.set_response(
+                request_id,
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": str(exc),
+                },
+            )
 
     async def run(
         self,
