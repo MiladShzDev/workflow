@@ -30,6 +30,7 @@ class TaskRunnerAsyncQueueTests(unittest.IsolatedAsyncioTestCase):
         ):
             started.set()
             await release.wait()
+            manager.update_status(request_id, "running")
             manager.set_response(
                 request_id,
                 {"success": True, "status": "completed"},
