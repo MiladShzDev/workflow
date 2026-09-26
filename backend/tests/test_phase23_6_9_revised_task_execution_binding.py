@@ -14,7 +14,10 @@ from agent.domain.project_replan_composition import ExistingOperationBindingComp
 from agent.domain.project_revised_execution_activation import (
     ProjectRevisedExecutionModelComposer,
 )
-from agent.runtime.project_execution_application import _ProductionTaskExecutor
+from agent.runtime.project_execution_application import (
+    _ProductionTaskExecutor,
+    _ProductionTaskVerifier,
+)
 from agent.workspace import WorkspaceManager
 
 
@@ -188,6 +191,64 @@ class ProjectRevisedTaskExecutionBindingTests(unittest.IsolatedAsyncioTestCase):
         operation = binding.resolve(added_task)
         self.assertEqual(operation.kind, ProjectExecutableOperationKind.ACTION_EXECUTION)
         self.assertEqual(operation.action_request, request)
+
+    async def test_explicit_action_execution_result_flows_into_existing_verification(self):
+        project, _ = self._model()
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace.set_workspace(directory)
+            action_executor = _FakeActionExecutor(ActionResult(True, "ok"))
+            request = ActionRequest(
+                "process",
+                {
+                    "executable": "flutter",
+                    "arguments": ["--version"],
+                    "cwd": ".",
+                    "timeout": 30,
+                },
+            )
+            executor = _ProductionTaskExecutor(
+                action_executor,
+                workspace,
+            )
+            task = Task(
+                "task-a",
+                "mission-23-6-9",
+                project.id,
+                "A",
+                "A",
+                ("a works",),
+            )
+            from agent.domain.project_executable_operation import ProjectExecutableOperation
+
+            operation = ProjectExecutableOperation(
+                task_id=task.id,
+                project_id=project.id,
+                workspace_id=project.workspace_id,
+                kind=ProjectExecutableOperationKind.ACTION_EXECUTION,
+                action_request=request,
+            )
+            execution = await executor.execute(
+                task=task,
+                operation=operation,
+                routing=None,
+            )
+            verifier = _ProductionTaskVerifier(workspace, executor)
+            verification = await verifier.verify(
+                task=task,
+                operation=operation,
+                execution=execution,
+            )
+
+        self.assertEqual(execution.status.value, "completed")
+        self.assertEqual(
+            verification.status,
+            __import__(
+                "agent.domain.project_execution_state",
+                fromlist=["ProjectExecutionVerificationStatus"],
+            ).ProjectExecutionVerificationStatus.VERIFIED,
+        )
+
 
     async def test_explicit_action_binding_reaches_existing_action_executor(self):
         project, _ = self._model()
