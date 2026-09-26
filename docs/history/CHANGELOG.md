@@ -1,3 +1,16 @@
+## 2026-09-26 — Phase 23.3 — Durable Project Execution Restart & Resume Composition — Merged
+
+- Added the durable restart/resume composition boundary between ProjectExecutionStateStore and ProjectLifecycleCheckpointStore.
+- Added immutable recovery context with exact project/workspace, plan/task coverage, paused checkpoint, operation ID and resume-token validation.
+- Recovery fails closed on missing, corrupt, malformed or mismatched durable state and does not reconstruct task progress.
+- Actual resume remains owned by ProjectLifecycleExecutor and the existing ActionExecutor → ProcessAction → ProcessManager path.
+- Local validation: **73/73 PASS; compileall PASS; git diff-check PASS**.
+- PR #234 squash-merged to main at 7b8c4c22146a4a03e2489e5da04d8bcfe03136fb.
+- Contract: docs/backend/PROJECT_EXECUTION_RESTART_RESUME_CONTRACT.md.
+- ADR: ADR-032 — Durable Project Execution Restart & Resume Composition.
+- History: docs/history/PHASE23_BATCH23_3_DURABLE_PROJECT_EXECUTION_RESTART_RESUME_2026-09-26.md.
+- Status: **PASS — Batch 23.3 closed. Phase 23 remains active.**
+
 ## 2026-09-26 — Phase 23.2: Resumable Project Lifecycle Operation Execution — Merge Closure
 
 - PR #233 squash-merged to `main` at `926972147da3d0804771dc89beb12bf07d835301`.
