@@ -186,6 +186,23 @@ class ProjectExecutionStateTests(unittest.TestCase):
             with self.assertRaises(ProjectExecutionStatePersistenceError):
                 store.load()
 
+    def test_rejects_revised_persisted_state_with_null_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["state"]["replan_attempts"] = 1
+            document["state"]["plan_revision_id"] = None
+            document["state"]["execution_lineage_id"] = None
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
     def test_legacy_initial_persisted_state_without_revision_identity_remains_loadable(self):
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
