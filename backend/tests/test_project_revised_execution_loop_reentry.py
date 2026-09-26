@@ -9,6 +9,7 @@ from agent.domain.project_executable_operation import (
     ProjectExecutableOperationBinding,
     ProjectExecutableOperationKind,
 )
+from agent.domain.recovery import RecoveryBudgetConsumption
 from agent.domain.recovery_integration import TaskReplanRequest
 from agent.domain.verification_diagnosis_recovery_loop import VerificationRecoveryLoopStatus
 from agent.domain.project_revised_execution_context_activation import ProjectRevisedExecutionActivation
@@ -347,6 +348,16 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
                         {
                             "status": VerificationRecoveryLoopStatus.REPLAN,
                             "integration": type("Integration", (), {"replan": self.request})(),
+                            "recovery": type(
+                                "Recovery",
+                                (),
+                                {
+                                    "budget_consumption": RecoveryBudgetConsumption(
+                                        recovery_attempts=1,
+                                        replan_attempts=1,
+                                    )
+                                },
+                            )(),
                         },
                     )()
                 return type(
