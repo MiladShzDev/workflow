@@ -1,13 +1,27 @@
-## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — DEFINED
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
 
-The post-23.6.5 audit identified a persistence/schema gap: revised persisted state can currently be reconstructed with synthetic revision/lineage identity when those fields are absent from legacy-shaped JSON.
+Batch 23.6.6 hardens the persistence boundary so revised execution state cannot be reconstructed with synthetic revision/lineage identity.
 
-Scope:
-- require explicit plan_revision_id and execution_lineage_id for revised persisted state;
-- fail closed before execution when revised durable identity is missing or malformed;
-- preserve backward compatibility for initial/legacy state with replan_attempts == 0;
-- prove exact revision/lineage round-trip persistence;
-- retain existing atomic, workspace-boundary, corruption, schema-version and size-limit protections;
+Implemented:
+- revised persisted state requires explicit non-empty `plan_revision_id` and `execution_lineage_id`;
+- malformed/null revised identity fails closed before execution;
+- `replan_attempts` is schema-validated as an integer;
+- genuine legacy initial state with `replan_attempts == 0` remains backward-compatible.
+
+Validation:
+- **32/32 focused tests PASS**
+- **47/47 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean after final validation
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+ze-limit protections;
 - perform only bounded documentation/code hygiene for the duplicate 23.6.5 contract section and duplicate decorator.
 
 Definition: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_DEFINITION_2026-09-26.md`.
