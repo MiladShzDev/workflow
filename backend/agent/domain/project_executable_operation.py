@@ -45,10 +45,11 @@ class ProjectExecutableOperation:
         if not isinstance(self.kind, ProjectExecutableOperationKind):
             raise ValueError("kind must be a ProjectExecutableOperationKind")
         if self.action_request is not None:
+            if self.kind is not ProjectExecutableOperationKind.ACTION_EXECUTION:
+                raise ValueError("action_request is only valid for ACTION_EXECUTION")
             normalized = ActionProtocol.normalize(self.action_request)
             if normalized is None or normalized != self.action_request:
                 raise ValueError("action_request must be a canonical ActionRequest")
-        if self.kind is ProjectExecutableOperationKind.ACTION_EXECUTION and self.action_request is not None:
             allowed = ActionProtocol._ALLOWED_PARAMETERS.get(self.action_request.name)
             if allowed is None:
                 raise ValueError("action_request uses an unsupported Action")
