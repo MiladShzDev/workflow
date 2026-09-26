@@ -1,3 +1,14 @@
+## 2026-09-26 — Phase 23.6.9 — Production Revised-Task Execution Binding — Closed
+
+- Added explicit canonical `ActionRequest` binding to revised `ACTION_EXECUTION` operations.
+- Wired revised-task Action resolution through the existing operation-binding composer and production application boundary.
+- Fail-closed behavior prevents missing or invalid revised Action bindings from becoming successful task completion.
+- Preserved the existing ActionExecutor/ActionValidator/registered Action authority and existing verification path.
+- Added production acceptance for added revised-task execution, negative-path failure atomicity, verification continuity and restart/resume binding reconstruction.
+- Local validation: **50/50 focused PASS; 68/68 regression PASS; compileall PASS; git diff-check PASS; clean working tree**.
+- History: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.6.9 locally validated and documentation closed.**
+
 ## 2026-09-26 — Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — Closed
 
 - Closed the production replan composition boundary over the existing planner, revision admission, TaskGraph reconciliation, revised-state materialization/context activation and canonical ProjectExecutionLoop.
