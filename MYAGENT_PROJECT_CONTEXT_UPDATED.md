@@ -397,3 +397,4 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
 - Focused Batch 28 tests: **7/7 PASS**.
 - Phase 18 application preparation/invocation regression: **23/23 PASS**.
+
