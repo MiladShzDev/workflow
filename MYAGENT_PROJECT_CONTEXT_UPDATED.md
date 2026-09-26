@@ -1,3 +1,24 @@
+## Phase 23.6.9 — Production Revised-Task Execution Binding — DEFINED
+
+Fresh post-23.6.8 repository/code audit identified the next bounded production gap: genuinely added revised tasks are assigned the existing `ACTION_EXECUTION` operation kind, but the production executor currently has no concrete Action request mapping for that operation.
+
+Target:
+`Revised TaskGraph → existing executable-operation binding → existing ActionExecutor/Action boundary → ProjectExecutionLoop → existing verification/recovery`
+
+Scope:
+- explicit deterministic binding for ADDED and invalidated revised tasks;
+- reuse of existing ActionExecutor/ActionValidator/registered Action authorities;
+- preserved/invalidated evidence semantics from existing reconciliation;
+- fail-closed unsupported-task behavior;
+- real production-path acceptance;
+- no new planner, scheduler, executor, verifier, recovery engine, provider router or execution loop.
+
+Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+---
+
 ## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — CLOSED
 
 Phase 23.6.8 is implemented and locally validated. The production replan composition now wires the canonical `TaskReplanRequest` through the existing planner, admission, reconciliation, revised-state materialization/context activation and canonical `ProjectExecutionLoop` without introducing a second execution authority.
