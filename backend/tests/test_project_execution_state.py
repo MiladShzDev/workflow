@@ -130,6 +130,80 @@ class ProjectExecutionStateTests(unittest.TestCase):
             store.save(running)
             self.assertEqual(store.load(), running)
 
+    def test_revised_state_round_trip_preserves_explicit_revision_and_lineage(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-revised", ProjectExecutionStatus.INITIALIZED,
+            "phase-1", "batch-1", None,
+            (
+                ProjectTaskExecutionState("task-a", TaskStatus.PENDING),
+                ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+            ),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+            plan_revision_id="revision-1",
+            execution_lineage_id="lineage-1",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            store.save(state)
+            loaded = store.load()
+            self.assertEqual(loaded, state)
+            self.assertEqual(loaded.plan_revision_id, "revision-1")
+            self.assertEqual(loaded.execution_lineage_id, "lineage-1")
+
+    def test_rejects_revised_persisted_state_missing_plan_revision_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["state"]["replan_attempts"] = 1
+            del document["state"]["plan_revision_id"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
+    def test_rejects_revised_persisted_state_missing_execution_lineage_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["state"]["replan_attempts"] = 1
+            del document["state"]["execution_lineage_id"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
+    def test_legacy_initial_persisted_state_without_revision_identity_remains_loadable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            del document["state"]["plan_revision_id"]
+            del document["state"]["execution_lineage_id"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            loaded = store.load()
+            self.assertEqual(loaded.replan_attempts, 0)
+            self.assertEqual(loaded.project_id, state.project_id)
+            self.assertEqual(loaded.plan_id, state.plan_id)
+
     def test_rejects_workspace_identity_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace("project-1", "workspace-1")
