@@ -418,3 +418,12 @@ Local acceptance evidence: **37/37 focused tests PASS; 52/52 regression tests PA
 History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
 
 No second planner, scheduler, executor, verifier, recovery engine, persistence protocol or restart/resume authority was introduced.
+
+
+## Batch 23.6.10 — Production Revised Execution Rehydration Closure
+
+Batch 23.6.10 establishes the production restart/resume continuation required by this contract. When a revised execution is active, the durable execution-state artifact is authoritative for the active revision and revised executable context. Production rehydration must restore the persisted revised model and operation binding, including explicit ActionRequest data for ACTION_EXECUTION operations, and must not silently substitute the original parent five-task model.
+
+Fresh initial execution remains backward-compatible with the existing five-task production operation mapping. Revised execution continues through the existing ProjectExecutionLoop and Action execution authorities; no second orchestration or execution authority is introduced.
+
+Local acceptance for Batch 23.6.10: 8/8 focused tests, 38/38 restart/replan regression tests, 41/41 production/routing/Action regression tests, compileall PASS, diff-check PASS and clean working tree.
