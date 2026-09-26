@@ -80,9 +80,7 @@ class ProjectManager:
         project_id = self._validate_project_id(project_id)
         context = self._context(project_id)
         if snapshot is None:
-            path = self.base_path / f"{project_id}.json"
-            if path.exists():
-                path.unlink()
+            context.store.delete(project_id)
             return
         context.store.save(project_id, snapshot)
 
