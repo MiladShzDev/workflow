@@ -1,3 +1,25 @@
+## Phase 23.6.10 Implementation Closure — Production Revised Execution Rehydration & Resume
+
+Batch 23.6.10 closes the production restart gap after 23.6.9.
+
+The production application boundary now restores the durable revised execution model and executable operation binding after process recreation instead of rebuilding the original five-task parent workflow. Explicit persisted ACTION_EXECUTION bindings retain their canonical ActionRequest data, stale parent revision/model substitution fails closed, and fresh initial execution keeps the existing five-task mapping.
+
+Local acceptance:
+- 8/8 focused tests PASS
+- 38/38 restart/replan regression tests PASS
+- 41/41 production/routing/Action regression tests PASS
+- compileall PASS
+- diff-check PASS
+- clean working tree
+
+Implementation: docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_IMPLEMENTATION_2026-09-26.md.
+
+Status: PASS — Batch 23.6.10 closed. Phase 23.6 remains active.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
 
 Fresh post-23.6.9 audit identified a production-boundary gap: durable revised state can be persisted and the domain loop can resume it, but `ProjectExecutionApplicationBoundary` still rebuilds from the original five-task production plan and does not rehydrate the active revised TaskGraph/model after process recreation.
