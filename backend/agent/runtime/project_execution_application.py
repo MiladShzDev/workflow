@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,9 +52,15 @@ class ProjectExecutionApplicationResult:
 class _ProductionTaskExecutor:
     """Execute admitted project operations through the canonical Action boundary."""
 
-    def __init__(self, action_executor: ActionExecutor, workspace_manager: WorkspaceManager) -> None:
+    def __init__(
+        self,
+        action_executor: ActionExecutor,
+        workspace_manager: WorkspaceManager,
+        action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
+    ) -> None:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
+        self._action_request_resolver = action_request_resolver
         self._last_results: dict[str, ActionResult] = {}
         self._application_run_succeeded = False
 
@@ -124,6 +131,13 @@ class _ProductionTaskExecutor:
                     "timeout": 120,
                 },
             )
+        if operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
+            if self._action_request_resolver is None:
+                return None
+            request = self._action_request_resolver(task)
+            if request is None:
+                return None
+            return request
         if operation.kind is ProjectExecutableOperationKind.TEST_VERIFICATION:
             return ActionRequest(
                 "process",
@@ -223,6 +237,7 @@ class ProjectExecutionApplicationBoundary:
         process_manager: ProcessManager,
         provider_registry: ProviderRegistry,
         replan_planner: SemanticPlanner | None = None,
+        revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise ValueError("workspace_manager must be WorkspaceManager")
@@ -236,6 +251,7 @@ class ProjectExecutionApplicationBoundary:
         if replan_planner is not None and not isinstance(replan_planner, SemanticPlanner):
             raise ValueError("replan_planner must implement SemanticPlanner")
         self._replan_planner = replan_planner
+        self._revised_action_request_resolver = revised_action_request_resolver
 
     async def run(self, *, plan: ProjectPlan, request_id: str) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
@@ -275,7 +291,11 @@ class ProjectExecutionApplicationBoundary:
             },
         )
         state_store = ProjectExecutionStateStore(workspace)
-        executor = _ProductionTaskExecutor(action_executor, execution_workspace)
+        executor = _ProductionTaskExecutor(
+            action_executor,
+            execution_workspace,
+            action_request_resolver=self._revised_action_request_resolver,
+        )
         verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()
 
@@ -284,7 +304,10 @@ class ProjectExecutionApplicationBoundary:
             replan_handler = ProjectProductionReplanComposition(
                 planner=self._replan_planner,
                 state_store=state_store,
-                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                operation_binding_composer=ExistingOperationBindingComposer(
+                    binding,
+                    action_request_resolver=self._revised_action_request_resolver,
+                ),
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
             )
