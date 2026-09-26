@@ -37,7 +37,7 @@ class _ProductionProcessManager(ProcessManager):
             return ProcessResult(True, "created", "", "", 0)
         if executable == "flutter" and arguments[:1] == ["analyze"]:
             self.analyze_calls += 1
-            if self.analyze_calls <= 2:
+            if self.analyze_calls <= 3:
                 return ProcessResult(False, "analysis failed", "", "synthetic failure", 1)
             return ProcessResult(True, "analysis ok", "", "", 0)
         return ProcessResult(True, "synthetic success", "", "", 0)
