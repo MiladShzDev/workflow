@@ -95,14 +95,19 @@ class ProjectExecutionState:
         _text(self.project_id, "execution_state.project_id")
         _text(self.workspace_id, "execution_state.workspace_id")
         _text(self.plan_id, "execution_state.plan_id")
-        if self.execution_lineage_id is None:
-            object.__setattr__(self, "execution_lineage_id", _execution_lineage_id(self.project_id, self.workspace_id))
-        else:
-            _text(self.execution_lineage_id, "execution_state.execution_lineage_id")
-        if self.plan_revision_id is None:
-            object.__setattr__(self, "plan_revision_id", "legacy-plan-revision:" + sha256(f"{self.project_id}|{self.plan_id}".encode("utf-8")).hexdigest())
-        else:
+        if self.replan_attempts > 0:
             _text(self.plan_revision_id, "execution_state.plan_revision_id")
+            _text(self.execution_lineage_id, "execution_state.execution_lineage_id")
+        else:
+            if self.execution_lineage_id is None:
+                object.__setattr__(self, "execution_lineage_id", _execution_lineage_id(self.project_id, self.workspace_id))
+            else:
+                _text(self.execution_lineage_id, "execution_state.execution_lineage_id")
+            if self.plan_revision_id is None:
+                object.__setattr__(self, "plan_revision_id", "legacy-plan-revision:" + sha256(f"{self.project_id}|{self.plan_id}".encode("utf-8")).hexdigest())
+            else:
+                _text(self.plan_revision_id, "execution_state.plan_revision_id")
+
         if not isinstance(self.status, ProjectExecutionStatus):
             raise ValueError("execution_state.status must be a ProjectExecutionStatus")
         if not isinstance(self.verification_status, ProjectExecutionVerificationStatus):
@@ -213,12 +218,17 @@ class ProjectExecutionState:
     ) -> bool:
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
+        if self.replan_attempts > 0 and plan_revision_id is None:
+            return False
+        requested_revision = (
+            None if plan_revision_id is None else _text(plan_revision_id, "plan_revision_id")
+        )
         return (
             self.project_id == model.project_id
             and self.plan_id == model.plan_id
             and self.workspace_id == _text(workspace_id, "workspace_id")
             and {task.task_id for task in self.tasks} == set(model.task_graph.task_ids)
-            and (plan_revision_id is None or self.plan_revision_id == _text(plan_revision_id, "plan_revision_id"))
+            and (requested_revision is None or self.plan_revision_id == requested_revision)
         )
 
     def task_state(self, task_id: str) -> ProjectTaskExecutionState:
