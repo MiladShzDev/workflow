@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 
+from agent.domain.models import TaskStatus
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest
+from agent.domain.planner_builder import ProjectPlanBuilder
 from agent.domain.planner_replan import BoundedReplanValidator, ReplanProposal
 from agent.domain.planner_specification import MissionPlanSpecification
 from agent.domain.project_execution_state import ProjectExecutionState
@@ -113,6 +115,16 @@ class ProjectReplanAdmissionBoundary:
             raise ValueError("plan request mission does not match current plan")
         if plan_request.project != current_plan.project:
             raise ValueError("plan request project does not match current plan")
+        if plan_request.architecture_rules != current_plan.architecture_rules:
+            raise ValueError("plan request architecture rules do not match current plan")
+        if plan_request.replan_policy != current_plan.replan_policy:
+            raise ValueError("plan request replan policy does not match current plan")
+        if plan_request.max_parallelism != current_plan.task_graph.max_parallelism:
+            raise ValueError("plan request max_parallelism does not match current plan")
+        if plan_request.max_tasks != current_plan.task_graph.max_tasks:
+            raise ValueError("plan request max_tasks does not match current plan")
+        if plan_request.max_dependencies_per_task != current_plan.task_graph.max_dependencies_per_task:
+            raise ValueError("plan request dependency bound does not match current plan")
         if execution_state.project_id != current_plan.project.id:
             raise ValueError("execution state project does not match current plan")
         if execution_state.workspace_id != current_plan.project.workspace_id:
@@ -127,10 +139,10 @@ class ProjectReplanAdmissionBoundary:
         triggering_task = current_plan.task_graph.get_task(request.task_id)
         if triggering_task is None:
             raise ValueError("replan request task does not exist in current plan")
-        if execution_state.task_state(request.task_id).status.value not in {
-            "running",
-            "failed",
-            "blocked",
+        if execution_state.task_state(request.task_id).status not in {
+            TaskStatus.RUNNING,
+            TaskStatus.FAILED,
+            TaskStatus.BLOCKED,
         }:
             raise ValueError("replan request task is not in an admissible recovery state")
 
@@ -159,8 +171,6 @@ class ProjectReplanAdmissionBoundary:
         )
         if candidate_plan_id == current_plan.plan_id:
             raise ValueError("candidate plan id must differ from current plan")
-
-        from agent.domain.planner_builder import ProjectPlanBuilder
 
         candidate_plan = ProjectPlanBuilder.build(
             plan_id=candidate_plan_id,
