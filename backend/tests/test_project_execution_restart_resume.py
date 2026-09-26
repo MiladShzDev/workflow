@@ -5,7 +5,12 @@ from pathlib import Path
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
-from agent.domain.project_execution_state import ProjectExecutionState, ProjectTaskExecutionState
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
 from agent.domain.project_lifecycle import (
     ProjectLifecycleCheckpoint,
     ProjectLifecycleIdentity,
@@ -218,20 +223,126 @@ class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
             with self.assertRaises(ProjectExecutionRestartResumeError):
                 composer.recover(self.identity, self.model, "op-1")
 
-    def test_resume_delegates_validated_recovery_to_existing_executor(self):
+    def _paused_state(self):
+        return ProjectExecutionState(
+            "project-1",
+            "workspace-1",
+            "plan-1",
+            ProjectExecutionStatus.PAUSED,
+            "phase-1",
+            "batch-1",
+            None,
+            (
+                ProjectTaskExecutionState("task-a", TaskStatus.READY, attempt_count=1),
+                ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+            ),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+        )
+
+    def test_resume_requires_explicit_task_binding_and_persists_running_before_execution(self):
         with tempfile.TemporaryDirectory() as directory:
             composer, execution_store, checkpoint_store = self._save_valid_records(directory)
+            execution_store.save(self._paused_state())
+
+            class ObservingExecutor(ProjectLifecycleExecutor):
+                def __init__(self, action_executor, process_manager, checkpoint_store, store):
+                    super().__init__(action_executor, process_manager, checkpoint_store)
+                    self.store = store
+                    self.observed_status = None
+
+                def resume(self, state, operation_id, *, timeout=120):
+                    self.observed_status = self.store.load()
+                    return super().resume(state, operation_id, timeout=timeout)
+
             action_executor = FakeActionExecutor()
-            executor = ProjectLifecycleExecutor(
-                action_executor,
-                ProcessManager(),
-                checkpoint_store,
-            )
-            result = composer.resume(self.identity, self.model, "op-1", executor)
+            executor = ObservingExecutor(action_executor, ProcessManager(), checkpoint_store, execution_store)
+            result = composer.resume(self.identity, self.model, "op-1", "task-a", executor)
             self.assertEqual(result.state.stage, ProjectLifecycleStage.READY)
             self.assertEqual(action_executor.calls, 1)
+            self.assertEqual(executor.observed_status.status, ProjectExecutionStatus.RUNNING)
+            self.assertEqual(executor.observed_status.active_task_id, "task-a")
+            self.assertEqual(execution_store.load().status, ProjectExecutionStatus.READY)
+            self.assertEqual(execution_store.load().task_state("task-a").status, TaskStatus.READY)
             self.assertFalse(checkpoint_store.exists(self.identity))
-            self.assertEqual(execution_store.load().plan_id, "plan-1")
+
+    def test_resume_rejects_missing_or_invalid_task_binding_before_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            composer, execution_store, checkpoint_store = self._save_valid_records(directory)
+            execution_store.save(self._paused_state())
+            action_executor = FakeActionExecutor()
+            executor = ProjectLifecycleExecutor(action_executor, ProcessManager(), checkpoint_store)
+            with self.assertRaises(ProjectExecutionRestartResumeError):
+                composer.resume(self.identity, self.model, "op-1", "missing", executor)
+            self.assertEqual(action_executor.calls, 0)
+
+            execution_store.save(ProjectExecutionState(
+                "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.PAUSED,
+                "phase-1", "batch-1", None,
+                (
+                    ProjectTaskExecutionState("task-a", TaskStatus.COMPLETED, verification_status=ProjectExecutionVerificationStatus.VERIFIED),
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+            ))
+            with self.assertRaises(ProjectExecutionRestartResumeError):
+                composer.resume(self.identity, self.model, "op-1", "task-a", executor)
+            self.assertEqual(action_executor.calls, 0)
+
+    def test_resume_cancellation_persists_paused_state_and_keeps_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            composer, execution_store, checkpoint_store = self._save_valid_records(directory)
+            execution_store.save(self._paused_state())
+
+            class CancelExecutor(ActionExecutor):
+                def __init__(self):
+                    self.calls = 0
+                def execute(self, request):
+                    self.calls += 1
+                    return ActionResult(False, "cancelled", {"cancelled": True})
+
+            executor = ProjectLifecycleExecutor(CancelExecutor(), ProcessManager(), checkpoint_store)
+            result = composer.resume(self.identity, self.model, "op-1", "task-a", executor)
+            self.assertEqual(result.state.stage, ProjectLifecycleStage.PAUSED)
+            persisted = execution_store.load()
+            self.assertEqual(persisted.status, ProjectExecutionStatus.PAUSED)
+            self.assertIsNone(persisted.active_task_id)
+            self.assertEqual(persisted.task_state("task-a").status, TaskStatus.READY)
+            self.assertTrue(checkpoint_store.exists(self.identity))
+
+    def test_resume_terminal_failure_persists_failed_state_without_stale_running(self):
+        with tempfile.TemporaryDirectory() as directory:
+            composer, execution_store, checkpoint_store = self._save_valid_records(directory)
+            execution_store.save(self._paused_state())
+
+            class FailExecutor(ActionExecutor):
+                def execute(self, request):
+                    return ActionResult(False, "failed", {"return_code": 1})
+
+            executor = ProjectLifecycleExecutor(FailExecutor(), ProcessManager(), checkpoint_store)
+            result = composer.resume(self.identity, self.model, "op-1", "task-a", executor)
+            self.assertEqual(result.state.stage, ProjectLifecycleStage.FAILED)
+            persisted = execution_store.load()
+            self.assertEqual(persisted.status, ProjectExecutionStatus.FAILED)
+            self.assertIsNone(persisted.active_task_id)
+            self.assertEqual(persisted.task_state("task-a").status, TaskStatus.FAILED)
+            self.assertFalse(checkpoint_store.exists(self.identity))
+
+    def test_resume_persistence_failure_prevents_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            composer, execution_store, checkpoint_store = self._save_valid_records(directory)
+            execution_store.save(self._paused_state())
+
+            class FailingStore(ProjectExecutionStateStore):
+                def save(self, state):
+                    raise RuntimeError("disk unavailable")
+
+            failing_store = FailingStore(execution_store._workspace)
+            failing_composer = ProjectExecutionRestartResumeComposer(failing_store, checkpoint_store)
+            action_executor = FakeActionExecutor()
+            executor = ProjectLifecycleExecutor(action_executor, ProcessManager(), checkpoint_store)
+            with self.assertRaises(ProjectExecutionRestartResumeError):
+                failing_composer.resume(self.identity, self.model, "op-1", "task-a", executor)
+            self.assertEqual(action_executor.calls, 0)
 
     def test_recovery_does_not_mutate_persisted_records(self):
         with tempfile.TemporaryDirectory() as directory:
