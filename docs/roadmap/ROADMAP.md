@@ -1,3 +1,17 @@
+## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening
+**Status: DEFINED — implementation pending**
+
+Target:
+`Durable Revised ExecutionState → Revision-aware Restart/Resume Admission → Existing ProjectExecutionLoop`
+
+Fresh audit after 23.6.4 found that restart/resume against the durably activated revised state needs explicit acceptance coverage and exact revision identity protection. The batch must prove process recreation, persisted-state reload, stale/missing revision rejection, revised paused-state resume, old-plan rejection and no duplicate execution of preserved evidence.
+
+Definition: `docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_DEFINITION_2026-09-26.md`
+
+Non-goals: second planner/scheduler/executor/verifier/recovery authority, concurrent replanning, filesystem rollback, provider failover, Desktop/API changes, distributed transactions and step-level checkpointing.
+
+---
+
 ## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration
 **Status: CLOSED — locally validated and documentation-closed**
 
