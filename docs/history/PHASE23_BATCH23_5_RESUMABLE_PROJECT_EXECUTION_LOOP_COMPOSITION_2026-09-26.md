@@ -2,7 +2,7 @@
 
 ## Status
 
-**PASS — Batch 23.5 locally validated; implementation and documentation closure complete; ready for squash merge.**
+**PASS — Batch 23.5 locally validated, squash-merged, and documentation closed.**
 
 - PR: #236
 - Branch: `phase23-batch23-5-resumable-project-execution-loop`
@@ -80,4 +80,11 @@ This batch does not introduce step-level process checkpointing, stdout/raw-outpu
 
 The implementation, Contract, ADR-034, validation evidence and history are synchronized.
 
-**Phase 23 remains active. Batch 23.5 is closed and ready for squash merge.**
+**Phase 23 remains active. Batch 23.5 is closed.**
+
+
+## Merge Closure
+
+- PR #236 squash-merged to `main` at `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
+- The final PR head before merge was `ef16d8054ecb54f4300491a2ff479f07128b3d8a`.
+- Documentation closure was synchronized with the merged implementation.
