@@ -317,3 +317,17 @@ Local acceptance evidence: **58/58 directly reported tests PASS; compileall PASS
 History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
 
 No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
+## Batch 23.6.6 Implementation Closure — Durable Revised Execution-State Schema & Legacy Identity Hardening
+
+Batch 23.6.6 closes the persistence/schema gap identified by the post-23.6.5 audit.
+
+Revised persisted execution state now requires explicit non-empty `plan_revision_id` and `execution_lineage_id` whenever `replan_attempts > 0`. Missing, null or malformed revised identity fails closed before `ProjectExecutionState` construction can synthesize identity. Legacy initial payloads with `replan_attempts == 0` remain backward-compatible.
+
+The implementation also rejects boolean `replan_attempts`, preserves existing persistence protections, and removes the bounded duplicate decorator/documentation hygiene issues.
+
+Local acceptance evidence: **32/32 focused tests PASS; 47/47 regression tests PASS; compileall PASS; diff-check PASS; final working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
+
