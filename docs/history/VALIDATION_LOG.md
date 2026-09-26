@@ -1,3 +1,14 @@
+## 2026-09-26 — Phase 23.5 — Resumable Project Execution Loop Composition — Final Local Validation
+
+- PR #236; branch: `phase23-batch23-5-resumable-project-execution-loop`.
+- Validated implementation head: `8ca686622c4a66148b62ea92d0863e519b85a5a9`.
+- Local developer-machine validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Validation command covered the new resumable execution-loop composition plus ProjectExecutionLoop, restart/resume, execution-state, lifecycle executor/composer/persistence/lifecycle, workspace and Phase 23.1 preparation regressions.
+- Final audit correction explicitly binds lifecycle operation and resume token to the durable checkpoint before resumed process execution.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+- Status: **PASS — Batch 23.5 locally validated and documentation closed; merge pending.**
+
 ## 2026-09-26 — Phase 23.4 — Durable Execution-State Resume Integration — Final Local Validation
 
 - PR #235; branch: `phase23-batch23-4-durable-execution-state-resume`.
