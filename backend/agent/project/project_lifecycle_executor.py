@@ -171,6 +171,8 @@ class ProjectLifecycleExecutor:
             raise ValueError("resume requires PAUSED lifecycle state")
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise ValueError("operation_id must be a non-empty string")
+        if state.operation_id != operation_id:
+            raise ValueError("resume operation_id does not match lifecycle state")
         checkpoint = self._checkpoint_store.load(state.identity)
         if checkpoint is None:
             raise ValueError("resume checkpoint is missing")
@@ -178,6 +180,8 @@ class ProjectLifecycleExecutor:
             raise ValueError("resume checkpoint is not paused")
         if checkpoint.operation_id != operation_id:
             raise ValueError("resume operation_id does not match checkpoint")
+        if state.operation is not None and checkpoint.operation is not state.operation:
+            raise ValueError("resume operation does not match lifecycle state")
         if checkpoint.resume_token != f"operation:{operation_id}":
             raise ValueError("resume checkpoint token does not match operation")
         restored_state = ProjectLifecycleState.restore_from_checkpoint(checkpoint, state.identity)
