@@ -1,3 +1,24 @@
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
+
+Fresh post-23.6.9 audit identified a production-boundary gap: durable revised state can be persisted and the domain loop can resume it, but `ProjectExecutionApplicationBoundary` still rebuilds from the original five-task production plan and does not rehydrate the active revised TaskGraph/model after process recreation.
+
+Target:
+`persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop`
+
+Scope:
+- production rehydration of the active revised execution context;
+- exact revision-aware restart/resume identity;
+- revised executable binding continuity, including `ACTION_EXECUTION` requests;
+- parent-plan/stale-context rejection;
+- failure-atomic rehydration;
+- no new planner, scheduler, executor, verifier, recovery engine or execution loop.
+
+Definition: `docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+---
+
 ## Phase 23.6.9 — Production Revised-Task Execution Binding — CLOSED
 
 Batch 23.6.9 closes the production execution-binding gap for genuinely added or invalidated revised tasks.
