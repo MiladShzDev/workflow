@@ -716,4 +716,4 @@ Phase 23.1–23.5 established durable preparation, operation checkpoints, restar
 - Additional negative-path and restart/resume coverage is required.
 
 ### Status
-**Accepted for Phase 23.6 definition; implementation pending local validation of the definition and subsequent bounded implementation batch.**
+**Accepted for Phase 23.6; Batch 23.6.1 (durable revision identity/lineage) is implemented and locally validated. Batch 23.6.2 covers deterministic TaskGraph reconciliation and remains implementation-pending.**
