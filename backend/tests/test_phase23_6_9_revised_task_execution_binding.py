@@ -129,6 +129,66 @@ class ProjectRevisedTaskExecutionBindingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status.value, "failed")
         self.assertEqual(action_executor.requests, [])
 
+    def test_added_task_materializes_explicit_action_binding(self):
+        project, model = self._model()
+        added_task = Task(
+            "task-b",
+            "mission-23-6-9",
+            project.id,
+            "B",
+            "B",
+            ("b works",),
+        )
+        plan = ProjectPlan.from_tasks(
+            plan_id="plan-23-6-9-revised",
+            mission=Mission(
+                "mission-23-6-9",
+                project.id,
+                "Build",
+                "Build a revised project",
+                ("project works",),
+            ),
+            project=project,
+            tasks=(model.task_graph.get_task("task-a"), added_task),
+            max_parallelism=1,
+            replan_policy=ReplanPolicy(max_attempts=1, max_task_additions=1),
+        )
+        revised_model = ProjectRevisedExecutionModelComposer.compose(
+            plan=plan,
+            project_id=project.id,
+        )
+        from agent.domain.project_executable_operation import (
+            ProjectExecutableOperationBinding,
+        )
+
+        initial_binding = ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id=project.workspace_id,
+            operation_kinds={
+                "task-a": ProjectExecutableOperationKind.ACTION_EXECUTION,
+            },
+        )
+        request = ActionRequest(
+            "process",
+            {
+                "executable": "flutter",
+                "arguments": ["--version"],
+                "cwd": ".",
+                "timeout": 30,
+            },
+        )
+        binding = ExistingOperationBindingComposer(
+            initial_binding,
+            action_request_resolver=lambda task: request,
+        ).compose(
+            model=revised_model,
+            workspace_id=project.workspace_id,
+        )
+
+        operation = binding.resolve(added_task)
+        self.assertEqual(operation.kind, ProjectExecutableOperationKind.ACTION_EXECUTION)
+        self.assertEqual(operation.action_request, request)
+
     async def test_explicit_action_binding_reaches_existing_action_executor(self):
         project, _ = self._model()
         with tempfile.TemporaryDirectory() as directory:
@@ -164,6 +224,7 @@ class ProjectRevisedTaskExecutionBindingTests(unittest.IsolatedAsyncioTestCase):
                 project_id=project.id,
                 workspace_id=project.workspace_id,
                 kind=ProjectExecutableOperationKind.ACTION_EXECUTION,
+                action_request=request,
             )
             result = await executor.execute(
                 task=task,
