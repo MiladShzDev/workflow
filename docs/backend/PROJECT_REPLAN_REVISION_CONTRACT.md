@@ -1,3 +1,17 @@
+## Batch 23.6.8 Definition — Production Replan Composition & Canonical Loop Wiring
+
+The fresh audit after Batch 23.6.7 identifies the next bounded architectural gap as production composition of the existing replan authorities.
+
+The concrete production composition must consume the canonical `TaskReplanRequest`, delegate exactly once to the existing planner and revision-admission/reconciliation authorities, durably activate the revised execution state through the existing materializer/context boundary, and return control to the existing `ProjectExecutionLoop`.
+
+No new planner, scheduler, executor, verifier, recovery engine or execution loop may be introduced.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation not yet closed**.
+
+---
+
 # Phase 23.6 — Durable Replan & Revisable Project Execution Contract
 
 ## Scope
