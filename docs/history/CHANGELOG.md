@@ -1,4 +1,4 @@
-## 2026-09-26 — Phase 23.1: Project Preparation Transaction — Locally Validated
+## 2026-09-26 — Phase 23.1: Project Preparation Transaction — Merge Closure
 
 - PR #231; branch: `phase23-batch23-1-project-preparation-transaction`.
 - Validated implementation head: `9d406ef4867ac509987d35238a7f0d5dfd30297c`.
@@ -8,7 +8,8 @@
 - ADR: **ADR-030 — Atomic Project Preparation Transaction**.
 - History: `docs/history/PHASE23_BATCH23_1_PROJECT_PREPARATION_TRANSACTION_2026-09-26.md`.
 - Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
-- Status: **PASS — Batch 23.1 locally validated; merge closure remains pending.**
+- PR #231 squash-merged to `main` at `11438574c2635b87ab34813812f78101957aed65`.
+- Status: **PASS — Batch 23.1 locally validated and merged to `main`; documentation closure recorded.**
 ## 2026-09-24 — Phase 22 Closed
 
 - Closed Phase 22 Full Product Acceptance after real positive and negative developer-machine acceptance.
