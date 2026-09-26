@@ -155,6 +155,9 @@ class ProjectRevisedExecutionStateMaterializer:
             project_id=current_model.project_id,
         )
 
+        if revision.replan_attempt > current_state.recovery_attempts:
+            raise ValueError("replan attempt exceeds durable recovery budget")
+
         old_tasks = {task.task_id: task for task in current_state.tasks}
         classifications = {
             item.task_id: item.classification for item in reconciliation.reconciliations
@@ -165,9 +168,25 @@ class ProjectRevisedExecutionStateMaterializer:
 
         for task in candidate.task_graph.tasks:
             classification = classifications.get(task.id)
+            if classification is None:
+                raise ValueError("candidate task is missing reconciliation lineage")
+
             old_state = old_tasks.get(task.id)
-            if classification is None or old_state is None:
-                raise ValueError("candidate task is missing reconciliation/state lineage")
+            if classification.value == "added" and old_state is None:
+                task_states.append(
+                    ProjectTaskExecutionState(
+                        task_id=task.id,
+                        status=TaskStatus.PENDING,
+                        attempt_count=0,
+                        last_error=None,
+                        verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                        verification_reason=None,
+                    )
+                )
+                continue
+
+            if old_state is None:
+                raise ValueError("candidate task is missing durable execution state")
 
             if (
                 classification.value == "unchanged"
