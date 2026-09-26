@@ -1,4 +1,16 @@
-## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — DEFINED
+## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
+
+Batch 23.6.4 is implemented, locally validated and documentation-closed.
+
+Validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit for the next Phase 23.6 batch. No new planner, scheduler, executor, verifier or recovery authority is permitted.
+
+---
+
+## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
 
 The fresh architectural audit after Phase 23.6.3 identified the remaining bounded gap: the admitted immutable plan revision and deterministic reconciliation result are not yet materialized into durable active execution state and re-entered through the canonical ProjectExecutionLoop.
 
@@ -19,7 +31,7 @@ Scope:
 
 No new planner, scheduler, executor, verifier or recovery authority is permitted.
 
-Status: **DEFINED — implementation pending.**
+Status: **CLOSED — locally validated and documentation-closed.**
 
 ---
 
