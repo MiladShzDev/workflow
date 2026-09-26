@@ -335,19 +335,16 @@ class ProjectExecutionApplicationBoundary:
                 operation_kinds=self._operation_kinds(model),
             )    @staticmethod
     def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
-        phases = (
-            ProjectPhase("phase-1", 1, ("batch-1",)),
-            ProjectPhase("phase-2", 2, ("batch-2",)),
-            ProjectPhase("phase-3", 3, ("batch-3",)),
-            ProjectPhase("phase-4", 4, ("batch-4",)),
-            ProjectPhase("phase-5", 5, ("batch-5",)),
+        task_ids = plan.task_graph.task_ids
+        if len(task_ids) != 5:
+            raise ValueError("production execution model requires the canonical five-task parent plan")
+        phases = tuple(
+            ProjectPhase(f"phase-{index}", index, (f"batch-{index}",))
+            for index in range(1, 6)
         )
-        batches = (
-            ProjectBatch("batch-1", "phase-1", 1, (plan.task_graph.task_ids[0],)),
-            ProjectBatch("batch-2", "phase-2", 1, (plan.task_graph.task_ids[1],)),
-            ProjectBatch("batch-3", "phase-3", 1, (plan.task_graph.task_ids[2],)),
-            ProjectBatch("batch-4", "phase-4", 1, (plan.task_graph.task_ids[3],)),
-            ProjectBatch("batch-5", "phase-5", 1, (plan.task_graph.task_ids[4],)),
+        batches = tuple(
+            ProjectBatch(f"batch-{index}", f"phase-{index}", 1, (task_id,))
+            for index, task_id in enumerate(task_ids, 1)
         )
         return ProjectExecutionModel.from_project_plan(plan=plan, phases=phases, batches=batches)
 
