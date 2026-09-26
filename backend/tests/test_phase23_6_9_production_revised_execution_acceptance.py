@@ -246,6 +246,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 active_task_id=None,
                 tasks=task_states,
                 verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                recovery_attempts=1,
                 replan_attempts=1,
                 plan_revision_id=revision.revision_id,
                 execution_lineage_id=revision.execution_lineage_id,
