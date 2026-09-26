@@ -300,9 +300,9 @@ class ProjectExecutionApplicationBoundary:
                 active_revision = persisted_state.active_revision
                 if active_revision is None:
                     raise ValueError("revised execution state is missing active revision")
-                if active_revision.parent_plan_id != plan.id:
+                if active_revision.parent_plan_id != plan.plan_id:
                     raise ValueError("requested parent plan does not match persisted revised execution lineage")
-            elif persisted_state.plan_id != plan.id:
+            elif persisted_state.plan_id != plan.plan_id:
                 raise ValueError("persisted execution plan does not match requested plan")
 
         workspace = self._workspace_manager.get_project_workspace(
@@ -390,6 +390,19 @@ class ProjectExecutionApplicationBoundary:
             routing_requirements=routing,
             execution=execution,
         )
+
+    @staticmethod
+    def _operation_kinds(model: ProjectExecutionModel) -> dict[str, ProjectExecutableOperationKind]:
+        kinds = (
+            ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
+            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+            ProjectExecutableOperationKind.IDE_OPEN,
+            ProjectExecutableOperationKind.APPLICATION_RUN,
+            ProjectExecutableOperationKind.TEST_VERIFICATION,
+        )
+        if len(model.task_graph.task_ids) != len(kinds):
+            raise ValueError("production execution model requires the canonical five-task parent plan")
+        return dict(zip(model.task_graph.task_ids, kinds))
 
     @staticmethod
     def _model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
