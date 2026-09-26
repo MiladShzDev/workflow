@@ -1,3 +1,90 @@
+## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — DEFINED
+
+### Context
+
+A fresh post-23.6.10 repository/code/contract audit confirmed that production can now rehydrate an already-active revised execution after process recreation, including its revised execution model and executable operation binding. However, the production application boundary suppresses production replan composition when resuming a revised execution, so a later REPLAN cannot admit the next revision after restart. The current production replan composition also assumes its source plan is the original parent plan rather than the durably active revised plan.
+
+This leaves one lifecycle gap:
+
+Revision N → process restart → rehydrate Revision N → REPLAN → Revision N+1 → durable activation → canonical ProjectExecutionLoop
+
+### Target
+
+Make the durably active revised generation the authoritative source for subsequent production replanning, including after process recreation, while preserving the existing planner, admission, reconciliation, activation, ProjectExecutionLoop and Action execution authorities.
+
+### Architectural boundary
+
+durable active Revision N → production rehydration → canonical ProjectExecutionLoop → REPLAN → existing planner → revision admission/reconciliation → durable Revision N+1 activation → canonical ProjectExecutionLoop
+
+The batch owns only the composition and state-source correction required to continue production replanning across generations. It does not introduce a planner, scheduler, executor, verifier, recovery engine or second execution loop.
+
+### Required invariants
+
+1. After restart, the active durable revision is the source of truth for the next replan; the original parent plan is not silently substituted.
+2. A production REPLAN emitted from active Revision N can be admitted as Revision N+1 without requiring a fresh initial execution.
+3. parent_revision_id / revision lineage remains exact across generations.
+4. execution_lineage_id remains unchanged for the lifetime of the execution lineage.
+5. plan_revision_id, plan_id, execution model and executable operation binding remain mutually consistent after each activation.
+6. Replan budget is consumed exactly once per admitted generation and never bypassed by process recreation.
+7. Already COMPLETED + VERIFIED unaffected tasks remain admitted and are not re-executed.
+8. Modified/dependency-changed evidence is invalidated only according to the existing deterministic reconciliation contract; added tasks enter normal canonical execution.
+9. A failed N+1 admission/activation cannot corrupt or falsely activate Revision N.
+10. Stale parent-plan or stale-revision resume/replan requests fail closed.
+11. The canonical ProjectExecutionLoop remains the sole orchestration authority.
+12. Existing ActionProtocol/ActionValidator/ActionExecutor remain the only mutation/execution boundary.
+
+### Acceptance path
+
+The acceptance evidence must demonstrate the real production lifecycle, not manually seeded revised state:
+
+real Revision N admission → durable activation → process recreation → Revision N rehydration → canonical execution → REPLAN → real Revision N+1 admission → durable activation → canonical execution of newly admitted work → verification/terminal handling
+
+At minimum, one test must prove that the second generation is created after the process-recreation boundary and that the second generation's source plan is the active Revision N rather than the original parent plan.
+
+### Failure semantics
+
+Fail closed for:
+
+- missing or ambiguous active revision during resumed replan;
+- mismatch between active revision, plan, execution model or operation binding;
+- stale parent plan or revision identity;
+- invalid lineage transition;
+- exhausted or inconsistently consumed replan budget;
+- invalid candidate/reconciliation output;
+- persistence or activation failure for N+1;
+- any attempt to mutate N after N+1 activation failure.
+
+### Non-goals
+
+- new planner;
+- new scheduler;
+- new executor;
+- new verifier;
+- new recovery engine;
+- provider failover;
+- concurrent replanning;
+- concurrent multi-task resume;
+- step-level checkpointing;
+- filesystem/artifact rollback;
+- distributed cross-store transaction semantics;
+- Desktop/API changes unless a concrete existing production composition requires them;
+- GitHub Actions as acceptance evidence.
+
+### Expected validation
+
+Local developer-machine validation only:
+
+- focused Phase 23.6.11 tests;
+- real production multi-generation restart/replan acceptance;
+- Phase 23.6 regression suite covering prior revision/restart/replan behavior;
+- python -m compileall agent tests;
+- git diff main...HEAD --check;
+- clean working tree before closure.
+
+GitHub Actions is not acceptance evidence.
+
+Status: **DEFINED — implementation pending local validation.**
+
 ## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
 
 Batch 23.6.10 closes the production process-recreation gap after 23.6.9. The application boundary now rehydrates durable revised execution context, including the active revised model and executable operation binding, and returns control to the existing ProjectExecutionLoop without rebuilding the parent five-task graph.
