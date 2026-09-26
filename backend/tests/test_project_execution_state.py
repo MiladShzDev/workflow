@@ -6,6 +6,7 @@ from pathlib import Path
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -32,6 +33,20 @@ class ProjectExecutionStateTests(unittest.TestCase):
             plan=plan,
             phases=(ProjectPhase("phase-1", 1, ("batch-1",)),),
             batches=(ProjectBatch("batch-1", "phase-1", 1, ("task-a", "task-b")),),
+        )
+        self.parent_revision = ProjectPlanRevision.initial(
+            project_id=self.project.id,
+            mission_id=self.mission.id,
+            workspace_id=self.project.workspace_id,
+            execution_lineage_id="lineage-1",
+            plan_id="plan-parent",
+        )
+        self.revised_revision = ProjectPlanRevision.replan(
+            parent=self.parent_revision,
+            plan_id="plan-1",
+            triggering_task_id="task-a",
+            triggering_request_id="request-1",
+            replan_attempt=1,
         )
 
     def test_initial_state_binds_project_plan_workspace_and_task_coverage(self):
@@ -149,7 +164,7 @@ class ProjectExecutionStateTests(unittest.TestCase):
                 (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
                 ProjectExecutionVerificationStatus.NOT_STARTED,
                 replan_attempts=1,
-                plan_revision_id="revision-1",
+                plan_revision_id=self.revised_revision.revision_id,
             )
 
     def test_revised_state_rejects_empty_or_malformed_identity(self):
@@ -179,8 +194,9 @@ class ProjectExecutionStateTests(unittest.TestCase):
             replan_attempts=1,
             plan_revision_id="revision-1",
             execution_lineage_id="lineage-1",
+            active_revision=self.revised_revision,
         )
-        self.assertEqual(state.plan_revision_id, "revision-1")
+        self.assertEqual(state.plan_revision_id, self.revised_revision.revision_id)
         self.assertEqual(state.execution_lineage_id, "lineage-1")
 
     def test_revised_matches_model_requires_exact_requested_revision(self):
@@ -195,6 +211,7 @@ class ProjectExecutionStateTests(unittest.TestCase):
             replan_attempts=1,
             plan_revision_id="revision-1",
             execution_lineage_id="lineage-1",
+            active_revision=self.revised_revision,
         )
         self.assertFalse(state.matches_model(self.model, workspace_id="workspace-1"))
         self.assertFalse(state.matches_model(self.model, workspace_id="workspace-1", plan_revision_id="stale-revision"))
@@ -212,6 +229,7 @@ class ProjectExecutionStateTests(unittest.TestCase):
             replan_attempts=1,
             plan_revision_id="revision-1",
             execution_lineage_id="lineage-1",
+            active_revision=self.revised_revision,
         )
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
