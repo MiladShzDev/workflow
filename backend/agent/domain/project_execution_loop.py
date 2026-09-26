@@ -107,7 +107,6 @@ class ProjectTaskVerificationResult:
 
 
 @runtime_checkable
-@runtime_checkable
 class ProjectExecutionReplanHandler(Protocol):
     async def replan(
         self,
