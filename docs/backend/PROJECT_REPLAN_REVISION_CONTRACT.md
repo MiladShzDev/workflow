@@ -88,6 +88,32 @@ Rules:
 - dependency changes must be revalidated against the complete new TaskGraph;
 - the resulting task coverage must be persisted before execution continues.
 
+## Repository-Grounded Task Reconciliation Key
+
+For the current repository contract, a task's semantic identity is its immutable `Task.id` together with the project/mission scope. The fields that define the task meaning for deterministic reconciliation are:
+
+- `id`
+- `mission_id`
+- `project_id`
+- `title`
+- `description`
+- `acceptance_criteria`
+- `depends_on`
+
+The current `Task.status` is execution state and is therefore **not** part of the semantic task fingerprint.
+
+For reconciliation:
+
+- **UNCHANGED**: same task id and identical semantic fingerprint, including dependencies.
+- **MODIFIED**: same task id but at least one non-dependency semantic field changed.
+- **DEPENDENCY_CHANGED**: same task id and all non-dependency semantic fields unchanged, but `depends_on` changed.
+- **REMOVED**: old task id absent from the candidate graph.
+- **ADDED**: candidate task id absent from the old graph.
+
+Classification must be mutually exclusive and deterministic. A dependency change must not also be reported as MODIFIED.
+
+The current `TaskGraph` contract independently validates mission/project scope, unique task IDs, dependency references, dependency limits and acyclicity. Reconciliation must rely on that canonical validation rather than duplicating graph-validity rules.
+
 ## Durable State Ordering
 
 The required order is:
