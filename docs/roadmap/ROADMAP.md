@@ -1,7 +1,25 @@
 ## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
 
 ### Phase 23.6 — Durable Replan & Revisable Project Execution
+**Status: ACTIVE — Batch 23.6.1 closed; Batch 23.6.2 next**
+
+#### Batch 23.6.1 — Durable Plan Revision Identity & Lineage
+**Status: CLOSED — locally validated and documentation-closed**
+
+- Immutable `ProjectPlanRevision` with deterministic revision identity.
+- Complete mission/project/workspace/execution lineage.
+- Explicit parent revision, previous plan, triggering task/request, revision number and replan attempt.
+- Durable `ProjectExecutionState.plan_revision_id` and `execution_lineage_id`.
+- Persistence and focused regression coverage.
+- Local validation: **17/17 PASS; compileall PASS; diff-check PASS**.
+- Implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+
+#### Batch 23.6.2 — Durable TaskGraph Revision Reconciliation
 **Status: DEFINED — implementation pending**
+
+Target:
+`Old TaskGraph + Candidate New TaskGraph → Deterministic Reconciliation → Evidence Preservation/Invalidation → Revised Canonical TaskGraph`
 
 Repository audit after Batch 23.5 found:
 - `TaskReplanRequest` is an intent-only boundary.
