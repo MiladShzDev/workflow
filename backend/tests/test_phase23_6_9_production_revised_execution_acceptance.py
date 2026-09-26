@@ -80,6 +80,20 @@ class _ReplanPlanner:
         )
 
 
+class _SecondGenerationProcessManager(_ProductionProcessManager):
+    def __init__(self) -> None:
+        super().__init__()
+        self.dart_calls = 0
+
+    def run(self, executable: str, arguments: list[str], cwd: Path, timeout: int) -> ProcessResult:
+        if executable == "dart":
+            self.dart_calls += 1
+            if self.dart_calls == 1:
+                self.calls.append((executable, tuple(arguments)))
+                return ProcessResult(False, "synthetic second-generation failure", "", "replan", 1)
+        return super().run(executable, arguments, cwd, timeout)
+
+
 class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsyncioTestCase):
     def make_plan(self) -> ProjectPlan:
         mission = Mission(
@@ -420,7 +434,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             planner = _ReplanPlanner()
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
-                process_manager=_ProductionProcessManager(),
+                process_manager=_SecondGenerationProcessManager(),
                 provider_registry=self.registry(),
                 replan_planner=planner,
                 revised_action_request_resolver=self.revised_action_request,
