@@ -1,3 +1,17 @@
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
+
+Fresh audit after Phase 23.6.7 identified the next bounded gap: the repository contains the validated replan/revision/activation primitives and the canonical ProjectExecutionLoop handler contract, but production composition still needs one explicit boundary wiring the canonical TaskReplanRequest through those existing authorities.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+Scope: concrete production ProjectExecutionReplanHandler composition, durable activation ordering, exactly-once planner/admission/activation composition, real canonical-loop integration and production-path acceptance coverage.
+
+No new planner, scheduler, executor, verifier, recovery engine or execution loop is permitted.
+
+Status: **DEFINED — implementation not yet closed**.
+
+---
+
 ## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
 
 Phase 23.6.7 is implemented and locally validated. The domain execution-state model now requires explicit non-empty revision and execution-lineage identity whenever replan_attempts > 0, and revised matches_model() requires an explicit exact revision. Genuine legacy initial state remains backward-compatible.
