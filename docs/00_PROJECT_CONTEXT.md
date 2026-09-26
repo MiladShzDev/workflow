@@ -1,3 +1,53 @@
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. Phase 23.6 — **Durable Replan & Revisable Project Execution** is the active architectural phase.
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
+
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- Scope: explicit replan-request admission, existing-planner delegation, bounded candidate validation, immutable revision lineage and deterministic TaskGraph reconciliation.
+- Local regression: **37/37 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- No durable revised execution-state mutation or ProjectExecutionLoop revised-plan execution integration is included in this batch.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED.
+- 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED.
+- 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next 23.6 batch. The audit must establish the bounded design for durable revised execution-state activation and canonical ProjectExecutionLoop re-entry against the admitted revision.
+
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. The current architectural work is Phase 23.6 — **Durable Replan & Revisable Project Execution**.
+
+- Phase 23.6.1 — Durable Plan Revision Identity & Lineage is closed and locally validated.
+- Phase 23.6.2 — Durable TaskGraph Revision Reconciliation is closed and locally validated.
+- Phase 23.6.2 validation: **7/7 PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition is the next defined batch.
+- Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+- ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. The current architectural work is Phase 23.6 — **Durable Replan & Revisable Project Execution**.
+
+The repository currently has a bounded replan intent but no durable revision-admission boundary. Phase 23.6 is defined to close that gap through explicit plan-revision lineage, deterministic TaskGraph reconciliation, durable execution-state revision and re-entry into the existing ProjectExecutionLoop.
+
+- Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+- ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+- Phase 23.6.1 — Durable Plan Revision Identity & Lineage is implemented, locally validated and documentation-closed.
+- Validated implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Local validation: **17/17 PASS; compileall PASS; git diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+- Next: Phase 23.6.2 — Durable TaskGraph Revision Reconciliation.
+
 ## 2026-09-26 — Phase 23.1 Current State — Project Preparation Transaction
 
 - Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active phase.
@@ -223,8 +273,7 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INPUT_PREPARATION_CONTRACT.md`.
 - Validation record: `docs/history/PHASE18_BATCH28_APPLICATION_INPUT_PREPARATION_2026-09-21.md`.
 
-Canonical application preparation path:
-`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+Canonical application preparation path:`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
 
 Batch 28 adds only the bounded preparation/admission boundary. It validates Mission, Project, ProjectPlan, their identity relationships, TaskGraph/task-input coherence and `run_id_prefix`, then constructs the canonical `SoftwareFactoryApplicationUseCaseInput` while preserving the supplied evidence identities. It performs no execution, planning, raw-task interpretation, Workspace mutation, provider routing/execution, persistence or new orchestration authority.
 

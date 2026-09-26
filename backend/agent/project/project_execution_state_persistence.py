@@ -125,6 +125,8 @@ class ProjectExecutionStateStore:
             "verification_reason": state.verification_reason,
             "recovery_attempts": state.recovery_attempts,
             "replan_attempts": state.replan_attempts,
+            "plan_revision_id": state.plan_revision_id,
+            "execution_lineage_id": state.execution_lineage_id,
         }
 
     @staticmethod
@@ -155,7 +157,16 @@ class ProjectExecutionStateStore:
             "tasks", "verification_status", "verification_reason",
             "recovery_attempts", "replan_attempts",
         }
-        if set(payload) != required:
+        if set(payload) == required:
+            plan_revision_id = None
+            execution_lineage_id = None
+        elif set(payload) == required | {"plan_revision_id"}:
+            plan_revision_id = payload["plan_revision_id"]
+            execution_lineage_id = None
+        elif set(payload) == required | {"plan_revision_id", "execution_lineage_id"}:
+            plan_revision_id = payload["plan_revision_id"]
+            execution_lineage_id = payload["execution_lineage_id"]
+        else:
             raise ValueError("execution state is malformed")
         return ProjectExecutionState(
             project_id=payload["project_id"],
@@ -170,6 +181,8 @@ class ProjectExecutionStateStore:
             verification_reason=payload["verification_reason"],
             recovery_attempts=payload["recovery_attempts"],
             replan_attempts=payload["replan_attempts"],
+            plan_revision_id=plan_revision_id,
+            execution_lineage_id=execution_lineage_id,
         )
 
     def _atomic_replace(self, encoded: bytes) -> None:

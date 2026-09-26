@@ -1,3 +1,90 @@
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. Phase 23.6 — **Durable Replan & Revisable Project Execution** is the active architectural phase.
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
+
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- Scope: explicit replan-request admission, existing-planner delegation, bounded candidate validation, immutable revision lineage and deterministic TaskGraph reconciliation.
+- Local regression: **37/37 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- No durable revised execution-state mutation or ProjectExecutionLoop revised-plan execution integration is included in this batch.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED.
+- 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED.
+- 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next 23.6 batch. The audit must establish the bounded design for durable revised execution-state activation and canonical ProjectExecutionLoop re-entry against the admitted revision.
+
+# MYAGENT Project Context — Canonical Entry Point
+
+## Current Project State — Phase 23.6
+
+Phase 23.6.1 — **Durable Plan Revision Identity & Lineage** is closed and locally validated.
+
+Phase 23.6.2 — **Durable TaskGraph Revision Reconciliation** is closed and locally validated.
+
+- Local validation: **7/7 PASS; compileall PASS; git diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`.
+- Next: **Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-09-26 — Phase 23.6 Definition — Durable Replan & Revisable Project Execution
+
+Phase 23.6 is now **defined**, following a fresh repository/code/contract inspection after the successful closure of Phase 23.5.
+
+### Confirmed gap
+
+The repository has:
+- bounded `TaskReplanRequest` emission;
+- `REPLAN` recovery decisions;
+- bounded replan counters/policy;
+- immutable ProjectPlan / ProjectExecutionModel / TaskGraph;
+- durable ProjectExecutionState;
+- canonical resumable ProjectExecutionLoop.
+
+But it does not yet have:
+- durable plan-revision identity/lineage;
+- deterministic old/new TaskGraph reconciliation;
+- durable admission of a revised plan;
+- canonical continuation of execution against the revised plan.
+
+### Phase 23.6 target
+
+`Diagnosis/Recovery → TaskReplanRequest → Revision Admission → Durable Reconciliation → ProjectExecutionLoop`
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+**Status: ACTIVE — Batch 23.6.1 closed; Batch 23.6.2 next.**
+
+### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
+
+The first implementation slice is complete and locally validated.
+
+- Immutable `ProjectPlanRevision` with deterministic identity and explicit lineage.
+- Mission/project/workspace/execution lineage preserved across revisions.
+- Previous plan, parent revision, triggering task/request, revision number and replan attempt are explicit.
+- `ProjectExecutionState` durably records `plan_revision_id` and `execution_lineage_id`.
+- Persistence and focused regression coverage are in place.
+- Final implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Local validation: **17/17 PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+
+### Next Batch — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation
+
+Before implementation, inspect the actual TaskGraph/task identity/dependency/evidence contracts and existing reconciliation-adjacent tests. The target is deterministic classification of unchanged, modified, removed, added and dependency-changed tasks, followed by explicit evidence preservation/invalidation semantics.
+
+---
+
 ## 2026-09-26 — Phase 23.5 — Merge Closure
 
 Phase 23.5 — **Resumable Project Execution Loop Composition** is **closed and merged to `main`**.
@@ -186,8 +273,7 @@ Completed:
 ## 2026-09-23 — Phase 22.1 Runtime Probe & Acceptance Boundary Audit
 
 - Phase 21 is closed after Batch 21.10 / PR #218 merge.
-- Batch 22.1 audit completed without production code changes.
-- Production `POST /api/v1/task` currently reaches project mission/workspace initialization but does not invoke the canonical ProjectExecutionLoop / Software Factory application submission boundary.
+- Batch 22.1 audit completed without production code changes.- Production `POST /api/v1/task` currently reaches project mission/workspace initialization but does not invoke the canonical ProjectExecutionLoop / Software Factory application submission boundary.
 - Persistent ProjectExecutionState, production project verification/recovery and terminal product completion are therefore not yet reachable from the real application entry path.
 - The supported Flutter + Android Studio counter workflow also requires create/open/run semantics; the current concrete ProjectLifecycleExecutor implements build/test/analyze/format only.
 - Audit: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
@@ -409,4 +495,3 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
 - Focused Batch 28 tests: **7/7 PASS**.
 - Phase 18 application preparation/invocation regression: **23/23 PASS**.
-

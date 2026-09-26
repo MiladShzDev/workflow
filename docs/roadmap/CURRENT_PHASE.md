@@ -1,3 +1,118 @@
+# Current Phase — Phase 23.6
+
+**Active architectural phase:** Phase 23.6 — Durable Replan & Revisable Project Execution.
+
+Phase 23.6.1, 23.6.2 and 23.6.3 are now implemented, locally validated and documentation-closed. Phase 23.6.3 closes the planner-candidate revision admission gap; it does not yet materialize durable revised execution state or integrate revised-plan execution into `ProjectExecutionLoop`.
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
+
+Implemented:
+- explicit `TaskReplanRequest` admission;
+- active mission/project/workspace/execution-lineage and plan-revision validation;
+- single delegation to the existing planner authority;
+- bounded candidate-plan validation;
+- deterministic candidate plan identity;
+- immutable `ProjectPlanRevision` lineage;
+- deterministic TaskGraph reconciliation through the existing 23.6.2 boundary;
+- fail-closed admission without durable revised-state mutation or task execution.
+
+Validation:
+- **37/37 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`
+
+### Next architectural gate
+
+Before defining or implementing the next Phase 23.6 batch, perform a fresh repository/code/contract audit focused on durable revised `ProjectExecutionState` materialization, replan-budget persistence and lineage activation, stale old-plan resume rejection, canonical `ProjectExecutionLoop` integration against the revised plan, evidence preservation/invalidation under revision, and restart/resume semantics after revision.
+
+No new planner, scheduler, executor, verifier or recovery authority may be introduced.
+
+# Current Phase — Phase 23.6
+
+**Active architectural definition:** Phase 23.6 — Durable Replan & Revisable Project Execution.
+
+Phase 23.5 is closed and merged to main. Fresh repository/code/contract inspection identified the remaining Phase 23 gap: the repository can emit a bounded REPLAN intent but cannot yet durably admit a new plan revision, reconcile it with existing execution evidence, and resume canonical execution against the revised plan.
+
+### Phase 23.6 Scope
+
+- Consume explicit TaskReplanRequest; do not infer replan intent.
+- Delegate plan generation to the existing planner authority.
+- Admit an immutable plan revision with explicit lineage.
+- Deterministically reconcile unchanged, modified, removed, added and dependency-changed tasks.
+- Preserve valid COMPLETED + VERIFIED evidence unless an explicit revision-impact rule invalidates it.
+- Persist revised execution state and replan budget before execution resumes.
+- Return control to the existing ProjectExecutionLoop.
+- Fail closed on stale plan identity, ambiguous reconciliation, malformed plan output and persistence failure.
+- Do not introduce a second planner, scheduler, executor, verifier or recovery authority.
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+**Definition status:** Phase 23.6.1 CLOSED — locally validated and documentation-closed. Phase 23.6.2 CLOSED — locally validated and documentation-closed. Phase 23.6.3 is the next defined implementation batch.
+
+### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
+
+Implemented and locally validated:
+- immutable `ProjectPlanRevision` with deterministic revision identity;
+- durable mission/project/workspace/execution-lineage binding;
+- parent revision and previous-plan identity;
+- triggering task/request identity;
+- bounded revision number and replan attempt;
+- `ProjectExecutionState.plan_revision_id` and `execution_lineage_id`;
+- durable persistence and legacy-payload compatibility.
+
+Validation evidence:
+- **17/17 tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- working tree clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`
+
+### Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED
+
+Implemented and locally validated:
+- deterministic old/new TaskGraph reconciliation;
+- mutually exclusive UNCHANGED, MODIFIED, REMOVED, ADDED and DEPENDENCY_CHANGED classification;
+- execution-status exclusion from semantic fingerprinting;
+- explicit evidence preservation/invalidation semantics;
+- canonical PENDING admission for added tasks;
+- mission/project identity preservation and fail-closed validation.
+
+Validation evidence:
+- **7/7 tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — IMPLEMENTED / LOCAL VALIDATION PENDING
+
+Implemented:
+- explicit `TaskReplanRequest` admission;
+- active execution/project/mission/workspace/revision lineage validation;
+- single delegation to the existing `SemanticPlanner` authority;
+- bounded candidate validation through the existing `BoundedReplanValidator`;
+- deterministic candidate plan identity;
+- immutable `ProjectPlanRevision` lineage;
+- composition with the existing TaskGraph reconciliation boundary;
+- no durable state mutation or task execution.
+
+Local developer-machine validation remains the acceptance gate.
+
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_DEFINITION_2026-09-26.md`
+
+Production ProjectExecutionLoop integration and durable revised execution-state materialization remain later Phase 23.6 scope.
+
+---
+
 # Current Phase — Phase 22
 
 **Active post-closure implementation batch:** Batch #228 — Natural-Language Understanding / Intent Resolution architectural correction.

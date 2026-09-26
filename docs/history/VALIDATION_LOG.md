@@ -1,3 +1,45 @@
+## 2026-09-26 — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — Final Local Validation
+
+- Branch: `phase23-batch23-6-durable-replan-revision-definition`.
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- Scope: explicit `TaskReplanRequest` admission, active execution/revision lineage validation, single delegation to the existing planner authority, bounded candidate validation, deterministic candidate plan identity, immutable `ProjectPlanRevision` creation, and deterministic TaskGraph reconciliation.
+- Focused implementation validation: `python -m unittest tests.test_project_replan_admission` — **8/8 PASS**.
+- Regression validation: `python -m unittest tests.test_project_replan_admission tests.test_project_plan_revision tests.test_task_graph_revision_reconciliation tests.test_verification_diagnosis_recovery_loop tests.test_recovery_integration` — **37/37 PASS**.
+- `python -m compileall agent tests` — **PASS**.
+- `git diff main...HEAD --check` — **PASS**.
+- `git status --short` — **clean**.
+- The initial regression command referenced the non-existent module `tests.test_recovery_integration_boundary`; the canonical repository module is `tests.test_recovery_integration`. This was a test-command naming issue, not a production implementation failure.
+- Corrective commits: `3d9b144a47b69179a60faf1a7ae97dfc3260f3dc` and `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- No GitHub Actions result is used as acceptance evidence.
+- Status: **PASS — Batch 23.6.3 locally validated and documentation closed; merge pending.**
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+
+## 2026-09-26 — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — Final Local Validation
+
+- Branch: `phase23-batch23-6-durable-replan-revision-definition`.
+- Local developer-machine validation:
+  - `python -m unittest tests.test_task_graph_revision_reconciliation` — **7/7 PASS**
+  - `python -m compileall agent tests` — **PASS**
+  - `git diff main...HEAD --check` — **PASS**
+  - `git status --short` — **clean**
+- Focused fixture-only corrections aligned the test assertions with the contract's mutually exclusive classification semantics.
+- No GitHub Actions result is used as acceptance evidence.
+- Status: **PASS — Batch 23.6.2 validated and documentation closed.**
+
+## 2026-09-26 — Phase 23.6.1 — Durable Plan Revision Identity & Lineage — Final Local Validation
+
+- Branch: `phase23-batch23-6-durable-replan-revision-definition`.
+- Final validated implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Scope: immutable `ProjectPlanRevision`, complete durable revision lineage, execution-lineage binding, `ProjectExecutionState` revision identity, persistence and focused regression coverage.
+- Local developer-machine validation:
+  - `python -m unittest tests.test_project_plan_revision tests.test_project_execution_state` — **17/17 PASS**
+  - `python -m compileall agent tests` — **PASS**
+  - `git diff main...HEAD --check` — **PASS**
+  - `git status --short` — **clean**
+- A validation defect in the first corrective implementation (missing persistence of `triggering_request_id` in the `ProjectPlanRevision.replan()` constructor) was caught by local validation and corrected in commit `8099e707a4314124618d2f82647cecbfcfd30285`.
+- No GitHub Actions result is used as acceptance evidence.
+- Status: **PASS — Batch 23.6.1 validated and documentation closed.**
+
 ## 2026-09-26 — Phase 23.5 — Merge Closure
 
 - PR #236 squash-merged to `main` at `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
@@ -222,7 +264,6 @@ python -m compileall -q agent api core main.py
 
 git diff --check
 ```
-
 - Result: **32/32 tests PASS**.
 - `compileall`: **PASS**.
 - `git diff --check`: **PASS**.
@@ -471,8 +512,7 @@ Status: **PASS — Batch 5 implementation validated locally and merged to main. 
 - Merge commit: `0012c85731e276a310c7f617dc2b335bb21ca6ef`.
 - Focused runtime/Intelligence/composition suite: **45/45 PASS**.
 - Full backend unittest discovery: **988/988 PASS, 2 skipped**.
-- `python -m compileall -q agent api core main.py`: **PASS**.
-- `git diff --check`: **PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.- `git diff --check`: **PASS**.
 - The supplied shell emitted `cd: no such file or directory: backend` because the developer was already in `backend`; the validation commands then ran successfully from the correct directory.
 - Full-suite output included one non-fatal Python 3.14 `ResourceWarning` for implicit TemporaryDirectory cleanup; the suite still completed successfully.
 - Validated scope: replaceable IntelligenceRuntime contract, fail-closed runtime boundary, RuntimeIntelligenceAdapter, request identity preservation, malformed runtime-output rejection, proposal identity validation, and composition-root exposure.

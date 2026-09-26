@@ -38,6 +38,8 @@ class ProjectExecutionStateTests(unittest.TestCase):
         state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
         self.assertEqual(state.status, ProjectExecutionStatus.INITIALIZED)
         self.assertEqual(state.plan_id, "plan-1")
+        self.assertTrue(state.execution_lineage_id.startswith("execution-lineage-"))
+        self.assertEqual(len(state.plan_revision_id), len("plan-revision-") + 64)
         self.assertEqual(state.current_phase_id, "phase-1")
         self.assertEqual(state.current_batch_id, "batch-1")
         self.assertTrue(state.matches_model(self.model, workspace_id="workspace-1"))
@@ -115,6 +117,7 @@ class ProjectExecutionStateTests(unittest.TestCase):
             state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
             store.save(state)
             self.assertEqual(store.load(), state)
+            self.assertEqual(store.load().execution_lineage_id, state.execution_lineage_id)
             running = ProjectExecutionState(
                 "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.RUNNING,
                 "phase-1", "batch-1", "task-a",

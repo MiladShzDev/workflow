@@ -1,3 +1,82 @@
+## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
+
+### Phase 23.6 — Durable Replan & Revisable Project Execution
+**Status: ACTIVE — Batch 23.6.1, 23.6.2 and 23.6.3 closed; next batch requires fresh architectural audit**
+
+#### Batch 23.6.3 — Planner Candidate Revision Admission & Replan Composition
+**Status: CLOSED — locally validated and documentation-closed**
+
+Target:
+`TaskReplanRequest → Existing Planner → Candidate ProjectPlan → Revision Admission → TaskGraph Reconciliation`
+
+Implemented:
+- explicit `TaskReplanRequest` admission and active execution-context binding;
+- exactly-once delegation to the existing planner authority;
+- candidate lineage and bounded-plan validation;
+- deterministic candidate plan identity;
+- immutable `ProjectPlanRevision` creation with triggering request/task lineage;
+- deterministic reconciliation through the existing 23.6.2 boundary;
+- fail-closed behavior before durable revised-state activation.
+
+Validation:
+- **37/37 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- working tree clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`
+
+#### Next Phase 23.6 boundary
+
+The next batch is **not yet defined**. A fresh repository/code/contract audit must first determine the exact bounded slice for durable revised execution-state materialization and canonical `ProjectExecutionLoop` integration.
+
+Non-goals remain: second planner/scheduler/executor/verifier/recovery authority, concurrent replan, filesystem rollback, provider failover, step-level process checkpointing, and Desktop/API changes.
+
+## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
+
+### Phase 23.6 — Durable Replan & Revisable Project Execution
+**Status: ACTIVE — Batch 23.6.1 and 23.6.2 closed; Batch 23.6.3 next**
+
+#### Batch 23.6.1 — Durable Plan Revision Identity & Lineage
+**Status: CLOSED — locally validated and documentation-closed**
+
+- Immutable `ProjectPlanRevision` with deterministic revision identity.
+- Complete mission/project/workspace/execution lineage.
+- Explicit parent revision, previous plan, triggering task/request, revision number and replan attempt.
+- Durable `ProjectExecutionState.plan_revision_id` and `execution_lineage_id`.
+- Persistence and focused regression coverage.
+- Local validation: **17/17 PASS; compileall PASS; diff-check PASS**.
+- Implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+
+#### Batch 23.6.2 — Durable TaskGraph Revision Reconciliation
+**Status: CLOSED — locally validated and documentation-closed**
+
+Target:
+`Old TaskGraph + Candidate New TaskGraph → Deterministic Reconciliation → Evidence Preservation/Invalidation → Revised Canonical TaskGraph`
+
+Repository audit after Batch 23.5 found:
+- `TaskReplanRequest` is an intent-only boundary.
+- `VerificationDiagnosisRecoveryLoop` can emit REPLAN but does not execute it.
+- `ProjectExecutionLoop` currently treats non-RETRY recovery outcomes as terminal failure/blocking.
+- `ProjectPlan` / `TaskGraph` are immutable and execution state has no durable plan-revision lineage.
+- `ReplanPolicy` exists but production replan composition is absent.
+
+Target boundary:
+`Diagnosis/Recovery → TaskReplanRequest → Revision Admission → Durable Reconciliation → ProjectExecutionLoop`
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+Validation: **7/7 PASS; compileall PASS; diff-check PASS; clean working tree**. History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`.
+
+Next: **Batch 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
+
+Non-goals include a new planner, scheduler, executor, verifier, recovery engine, concurrent replan, step-level process checkpointing, filesystem rollback and Desktop/API changes.
+
+---
+
 # Roadmap
 
 ## Phase 1 — Workspace & Action Foundation
@@ -203,7 +282,6 @@ Implemented:
 
 Implementation commit:
 - `66ffb17a215d42fe8974c9a90075c4f6f4ae1a1e`
-
 Test commit:
 - `60c48a66d8d31908f63d4c714f7dfae8394ade9f`
 

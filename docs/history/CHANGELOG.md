@@ -1,3 +1,42 @@
+## 2026-09-26 — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — Closed
+
+- Implemented the bounded revision-admission boundary between explicit `TaskReplanRequest` intent, the existing planner authority, immutable `ProjectPlanRevision`, and deterministic TaskGraph reconciliation.
+- Preserved single-authority architecture: no second planner, scheduler, executor, verifier or recovery engine.
+- Local validation: **37/37 regression tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — documentation closed; merge pending.**
+
+## 2026-09-26 — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — Closed
+
+- Closed the deterministic TaskGraph reconciliation boundary after local developer-machine validation.
+- Final local validation: **7/7 PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Evidence semantics preserve only unchanged-task verification evidence; modified and dependency-changed tasks invalidate evidence eligibility.
+- Added tasks are admitted only in canonical PENDING state.
+- No planner, durable revised execution-state, or ProjectExecutionLoop integration is claimed in this batch.
+- Next: **Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
+
+## 2026-09-26 — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — Implementation
+
+- Added the pure `TaskGraphRevisionReconciliationBoundary` and immutable reconciliation result contracts.
+- Added deterministic `UNCHANGED`, `MODIFIED`, `DEPENDENCY_CHANGED`, `REMOVED` and `ADDED` classification.
+- Excluded `Task.status` from semantic fingerprinting because it is execution state.
+- Added explicit evidence preservation for unchanged tasks and invalidation eligibility for modified/dependency-changed tasks.
+- Added focused regression coverage for classification, determinism, identity rejection and evidence semantics.
+- Local validation is **pending**; this entry does not claim batch closure.
+
+## 2026-09-26 — Phase 23.6.1 — Durable Plan Revision Identity & Lineage
+
+- Added immutable `ProjectPlanRevision` with deterministic revision identity and explicit parent lineage.
+- Bound revisions to mission, project, workspace and execution lineage.
+- Added triggering task/request identity, previous plan identity, revision number and bounded replan attempt.
+- Added durable `plan_revision_id` and `execution_lineage_id` to `ProjectExecutionState`.
+- Extended execution-state persistence for revision identity while preserving legacy payload compatibility.
+- Added focused regression coverage for revision lineage and execution-state binding.
+- Final local validation: **17/17 PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Status: **PASS — Batch 23.6.1 closed.**
+
 ## 2026-09-26 — Phase 23.5 — Merge Closure
 
 - PR #236 squash-merged to `main` at `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
@@ -217,8 +256,7 @@
 - Added `docs/backend/PROVIDER_INTELLIGENCE_ASSIGNMENT_CONTRACT.md`.
 - Local validation: **20/20 focused PASS; 1004/1004 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
 - PR #196 merged as `f74b97476f9527836feec9fd4eeeaa03694726e9`.
-- Final validated PR head: `ca98bdb5f8f092879e476ee10f61fae6ba1c10b7`.
-- Validation history: `docs/history/PHASE19_BATCH6_PROVIDER_INTELLIGENCE_ASSIGNMENT_2026-09-22.md`.
+- Final validated PR head: `ca98bdb5f8f092879e476ee10f61fae6ba1c10b7`.- Validation history: `docs/history/PHASE19_BATCH6_PROVIDER_INTELLIGENCE_ASSIGNMENT_2026-09-22.md`.
 
 ## 2026-09-22 — Phase 19 Batch 5: Autonomous Task Scheduling & Orchestration
 
