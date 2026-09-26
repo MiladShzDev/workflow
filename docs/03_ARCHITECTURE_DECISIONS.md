@@ -569,3 +569,88 @@ Restart recovery needs a deterministic association between durable task progress
 **Implementation:**
 Phase 23.3 — Durable Project Execution Restart & Resume Composition.
 
+
+
+## ADR-033 — Durable Project Execution-State Resume Integration
+
+**Status:** Proposed
+
+**Context:**
+Phase 23.3 established a durable restart/resume composition between
+`ProjectExecutionStateStore` and `ProjectLifecycleCheckpointStore`, but the
+validated recovery context is not yet connected to durable
+`ProjectExecutionState` transitions around the actual resumed lifecycle
+operation.
+
+This leaves a consistency gap: a resumed operation can execute through the
+canonical `ProjectLifecycleExecutor`, while the project-level execution record
+does not necessarily persist the corresponding RUNNING, PAUSED, FAILED, or
+terminally admitted state.
+
+The gap is especially important because `ProjectExecutionState` deliberately
+does not keep an active task while PAUSED. Therefore resume must not guess a
+task from checkpoint step information or arbitrary task ordering.
+
+**Decision:**
+Introduce a narrow execution-state resume integration boundary that:
+
+- reuses the Phase 23.3 validated durable recovery context;
+- requires an explicit, canonically validated task binding for the resumed
+  operation;
+- persists `ProjectExecutionState = RUNNING` with that task as
+  `active_task_id` before process execution begins;
+- delegates actual execution only to the existing
+  `ProjectLifecycleExecutor.resume()`;
+- persists PAUSED state on cancellation/interruption without falsely completing
+  the task;
+- persists a non-stale terminal project execution state after lifecycle
+  termination;
+- uses the existing `ProjectExecutionStatus.READY` as the durable non-terminal
+  idle state after a successful bounded operation when verification has not yet
+  admitted task/project completion;
+- admits project `COMPLETED` only through the existing
+  `ProjectExecutionState` and verification invariants;
+- uses the existing atomic `ProjectExecutionStateStore.save()` boundary and
+  does not claim a cross-store transaction;
+- preserves the existing lifecycle checkpoint ownership and cleanup semantics.
+
+Task identity is never reconstructed from checkpoint ordering, step index,
+operation ID, or arbitrary READY/PENDING task selection. If the canonical task
+binding cannot be validated, resume fails closed before process execution.
+
+No second executor, scheduler, retry/recovery engine, provider router, planner,
+or verification authority is introduced.
+
+**Rationale:**
+Durable restart/resume is incomplete if the process can be resumed but the
+project execution record can remain stale or claim an active execution that no
+longer exists. Integrating the existing execution-state persistence boundary
+around the already-authoritative lifecycle executor closes this consistency gap
+without moving execution authority into persistence or duplicating the lifecycle
+checkpoint.
+
+Requiring an explicit task binding is necessary because the current PAUSED
+execution-state invariant intentionally clears `active_task_id`. Inferring a
+task would make restart behavior nondeterministic and could resume an operation
+against the wrong task.
+
+**Consequences:**
+- Restart/resume can preserve task progress while making the resumed execution
+  durably observable.
+- Process execution cannot start until the corresponding RUNNING state is
+  durably persisted.
+- Cancellation leaves a durable PAUSED project state and a resumable lifecycle
+  checkpoint.
+- Terminal lifecycle failure cannot leave a stale RUNNING project state.
+- A successful bounded process operation is not treated as project completion
+  without the existing verification/completion invariants.
+- `ProjectExecutionStatus.READY` records successful bounded execution without
+  falsely claiming task or project verification/completion.
+- The two persistence stores remain independent authorities; no cross-file
+  atomic transaction is claimed.
+- Step-level process checkpointing and artifact reconciliation remain future
+  concerns.
+- Existing Action/Process/Workspace/verification authorities remain unchanged.
+
+**Implementation:**
+Phase 23.4 — Durable Execution-State Resume Integration.

@@ -43,6 +43,19 @@ class ProjectExecutionStateTests(unittest.TestCase):
         self.assertTrue(state.matches_model(self.model, workspace_id="workspace-1"))
         self.assertEqual(tuple(item.task_id for item in state.tasks), ("task-a", "task-b"))
 
+    def test_ready_state_is_nonterminal_and_has_no_active_task(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.READY,
+            "phase-1", "batch-1", None,
+            (
+                ProjectTaskExecutionState("task-a", TaskStatus.READY),
+                ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+            ),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+        )
+        self.assertEqual(state.status, ProjectExecutionStatus.READY)
+        self.assertIsNone(state.active_task_id)
+
     def test_running_state_requires_exactly_one_active_running_task(self):
         state = ProjectExecutionState(
             "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.RUNNING,

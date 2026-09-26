@@ -2,8 +2,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from agent.domain.models import TaskStatus
 from agent.domain.project_execution_model import ProjectExecutionModel
-from agent.domain.project_execution_state import ProjectExecutionState
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectTaskExecutionState,
+)
 from agent.domain.project_lifecycle import (
     ProjectLifecycleCheckpoint,
     ProjectLifecycleIdentity,
@@ -103,17 +108,152 @@ class ProjectExecutionRestartResumeComposer:
         expected_identity: ProjectLifecycleIdentity,
         model: ProjectExecutionModel,
         operation_id: str,
+        task_id: str,
         executor: ProjectLifecycleExecutor,
         *,
         timeout: int = 120,
     ) -> ProjectOperationResult:
         if not isinstance(executor, ProjectLifecycleExecutor):
             raise TypeError("executor must be ProjectLifecycleExecutor")
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ProjectExecutionRestartResumeError("task_id must not be empty")
+
         recovery = self.recover(expected_identity, model, operation_id)
-        return executor.resume(
-            recovery.lifecycle_state,
-            operation_id,
-            timeout=timeout,
+        execution_state = recovery.execution_state
+
+        if execution_state.status is not ProjectExecutionStatus.PAUSED:
+            raise ProjectExecutionRestartResumeError(
+                "durable execution state must be paused before resume"
+            )
+        if task_id.strip() not in {task.task_id for task in execution_state.tasks}:
+            raise ProjectExecutionRestartResumeError(
+                "resume task_id does not belong to the durable execution state"
+            )
+
+        selected = execution_state.task_state(task_id)
+        if selected.status in {TaskStatus.COMPLETED, TaskStatus.BLOCKED, TaskStatus.CANCELLED}:
+            raise ProjectExecutionRestartResumeError(
+                "resume task is not resumable"
+            )
+        if selected.status is TaskStatus.RUNNING:
+            raise ProjectExecutionRestartResumeError(
+                "paused execution cannot bind an already-running task"
+            )
+
+        running_state = ProjectExecutionState(
+            project_id=execution_state.project_id,
+            workspace_id=execution_state.workspace_id,
+            plan_id=execution_state.plan_id,
+            status=ProjectExecutionStatus.RUNNING,
+            current_phase_id=execution_state.current_phase_id,
+            current_batch_id=execution_state.current_batch_id,
+            active_task_id=selected.task_id,
+            tasks=tuple(
+                ProjectTaskExecutionState(
+                    task_id=task.task_id,
+                    status=TaskStatus.RUNNING if task.task_id == selected.task_id else task.status,
+                    attempt_count=task.attempt_count,
+                    last_error=task.last_error,
+                    verification_status=task.verification_status,
+                    verification_reason=task.verification_reason,
+                )
+                for task in execution_state.tasks
+            ),
+            verification_status=execution_state.verification_status,
+            verification_reason=execution_state.verification_reason,
+            recovery_attempts=execution_state.recovery_attempts,
+            replan_attempts=execution_state.replan_attempts,
+        )
+        try:
+            self._execution_state_store.save(running_state)
+        except Exception as exc:
+            raise ProjectExecutionRestartResumeError(
+                "durable RUNNING execution state could not be persisted"
+            ) from exc
+
+        try:
+            result = executor.resume(
+                recovery.lifecycle_state,
+                operation_id,
+                timeout=timeout,
+            )
+        except Exception as exc:
+            paused_state = self._state_after_resume(
+                running_state,
+                status=ProjectExecutionStatus.PAUSED,
+                task_status=TaskStatus.READY,
+            )
+            try:
+                self._execution_state_store.save(paused_state)
+            except Exception as persist_exc:
+                raise ProjectExecutionRestartResumeError(
+                    "durable PAUSED execution state could not be persisted after interruption"
+                ) from persist_exc
+            raise
+
+        if result.state.stage is ProjectLifecycleStage.PAUSED:
+            final_state = self._state_after_resume(
+                running_state,
+                status=ProjectExecutionStatus.PAUSED,
+                task_status=TaskStatus.READY,
+            )
+        elif result.state.stage is ProjectLifecycleStage.FAILED:
+            final_state = self._state_after_resume(
+                running_state,
+                status=ProjectExecutionStatus.FAILED,
+                task_status=TaskStatus.FAILED,
+                last_error=result.action_result.message,
+            )
+        elif result.state.stage is ProjectLifecycleStage.READY:
+            final_state = self._state_after_resume(
+                running_state,
+                status=ProjectExecutionStatus.READY,
+                task_status=TaskStatus.READY,
+            )
+        else:
+            raise ProjectExecutionRestartResumeError(
+                "lifecycle resume returned an unsupported terminal stage"
+            )
+
+        try:
+            self._execution_state_store.save(final_state)
+        except Exception as exc:
+            raise ProjectExecutionRestartResumeError(
+                "durable terminal execution state could not be persisted"
+            ) from exc
+        return result
+
+    @staticmethod
+    def _state_after_resume(
+        state: ProjectExecutionState,
+        *,
+        status: ProjectExecutionStatus,
+        task_status: TaskStatus,
+        last_error: str | None = None,
+    ) -> ProjectExecutionState:
+        return ProjectExecutionState(
+            project_id=state.project_id,
+            workspace_id=state.workspace_id,
+            plan_id=state.plan_id,
+            status=status,
+            current_phase_id=state.current_phase_id,
+            current_batch_id=state.current_batch_id,
+            active_task_id=None,
+            tasks=tuple(
+                ProjectTaskExecutionState(
+                    task_id=task.task_id,
+                    status=task_status if task.task_id == state.active_task_id else task.status,
+                    attempt_count=task.attempt_count,
+                    last_error=last_error if task.task_id == state.active_task_id else task.last_error,
+                    verification_status=task.verification_status,
+                    verification_reason=task.verification_reason,
+                )
+                for task in state.tasks
+            ),
+            verification_status=state.verification_status,
+            verification_reason=state.verification_reason,
+            recovery_attempts=state.recovery_attempts,
+            replan_attempts=state.replan_attempts,
         )
 
     @staticmethod

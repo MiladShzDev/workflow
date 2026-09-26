@@ -28,6 +28,7 @@ def _text(value: str, field_name: str, max_length: int = 128) -> str:
 
 class ProjectExecutionStatus(StrEnum):
     INITIALIZED = "initialized"
+    READY = "ready"
     RUNNING = "running"
     PAUSED = "paused"
     COMPLETED = "completed"
@@ -137,6 +138,8 @@ class ProjectExecutionState:
                 task.status not in {TaskStatus.PENDING, TaskStatus.READY} for task in self.tasks
             ):
                 raise ValueError("initialized execution contains an invalid active or task state")
+        if self.status is ProjectExecutionStatus.READY and self.active_task_id is not None:
+            raise ValueError("ready execution cannot have an active task")
         if self.status is ProjectExecutionStatus.RUNNING and self.active_task_id is None:
             raise ValueError("running execution requires an active task")
         if self.status is ProjectExecutionStatus.PAUSED and self.active_task_id is not None:
