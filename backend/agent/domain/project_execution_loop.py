@@ -431,6 +431,7 @@ class ProjectExecutionLoop:
             replan_attempts=state.replan_attempts,
             plan_revision_id=state.plan_revision_id,
             execution_lineage_id=state.execution_lineage_id,
+            active_revision=state.active_revision,
         )
 
 
