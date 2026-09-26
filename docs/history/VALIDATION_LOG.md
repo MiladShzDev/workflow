@@ -13,20 +13,7 @@
 - History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
 - Implementation commits: 965c0bf15ac4e6d9cdbfdfd25678545039767b21, 648543c5eb65990ce4cac5cebfc8ad684527bc96.
 
-## 2026-09-26 — Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — Final Local Validation
 
-- Branch: phase23-batch23-6-4-durable-revised-execution-state.
-- Focused Phase 23.6.5 / revised execution restart-resume suite: **16/16 PASS**.
-- Relevant Phase 23.6.1–23.6.4 regression suite: **42/42 PASS**.
-- Directly reported total: **58/58 PASS**.
-- python -m compileall agent tests: **PASS**.
-- git diff main...HEAD --check: **PASS**.
-- git status --short: clean in the supplied final validation output.
-- Coverage includes process-recreation continuation from persisted revised state, stale revision rejection, missing revision rejection, exact revision requirement for revised PAUSED resume, old-plan rejection, and non-duplication of preserved verified work.
-- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
-- Status: **PASS — Batch 23.6.5 locally validated and documentation closed.**
-- History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
-- Implementation commits: 965c0bf15ac4e6d9cdbfdfd25678545039767b21, 648543c5eb65990ce4cac5cebfc8ad684527bc96.
 
 ## 2026-09-26 — Phase 23.6.4 — Final Local Validation
 
