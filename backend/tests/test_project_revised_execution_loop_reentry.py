@@ -401,6 +401,7 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
                 project_workspaces_root=Path(directory)
             ).create_project_workspace(project.id, project.workspace_id)
             store = ProjectExecutionStateStore(workspace)
+            store.save(current_state)
 
             result = await ProjectExecutionLoop(
                 recovery_loop=recovery,
