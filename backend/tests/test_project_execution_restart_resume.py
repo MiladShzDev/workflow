@@ -19,6 +19,10 @@ from agent.project.project_execution_restart_resume import (
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.actions.executor import ActionExecutor
+from agent.actions.models import ActionResult
+from agent.process_manager import ProcessManager
+from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.workspace import WorkspaceManager
 
 
@@ -204,6 +208,21 @@ class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
             )
             with self.assertRaises(ProjectExecutionRestartResumeError):
                 composer.recover(self.identity, self.model, "op-1")
+
+    def test_resume_delegates_validated_recovery_to_existing_executor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            composer, execution_store, checkpoint_store = self._save_valid_records(directory)
+            action_executor = FakeActionExecutor()
+            executor = ProjectLifecycleExecutor(
+                action_executor,
+                ProcessManager(),
+                checkpoint_store,
+            )
+            result = composer.resume(self.identity, self.model, "op-1", executor)
+            self.assertEqual(result.state.stage, ProjectLifecycleStage.READY)
+            self.assertEqual(action_executor.calls, 1)
+            self.assertFalse(checkpoint_store.exists(self.identity))
+            self.assertEqual(execution_store.load().plan_id, "plan-1")
 
     def test_recovery_does_not_mutate_persisted_records(self):
         with tempfile.TemporaryDirectory() as directory:
