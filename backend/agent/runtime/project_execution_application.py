@@ -336,6 +336,19 @@ class ProjectExecutionApplicationBoundary:
             )
 
     @staticmethod
+    def _operation_kinds(model: ProjectExecutionModel) -> dict[str, ProjectExecutableOperationKind]:
+        kinds = (
+            ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
+            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+            ProjectExecutableOperationKind.IDE_OPEN,
+            ProjectExecutableOperationKind.APPLICATION_RUN,
+            ProjectExecutableOperationKind.TEST_VERIFICATION,
+        )
+        if len(model.task_graph.task_ids) != len(kinds):
+            raise ValueError("production execution model requires the canonical five-task parent plan")
+        return dict(zip(model.task_graph.task_ids, kinds))
+
+    @staticmethod
     def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
         task_ids = plan.task_graph.task_ids
         if len(task_ids) != 5:
