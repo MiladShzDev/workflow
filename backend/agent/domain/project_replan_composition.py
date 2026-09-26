@@ -41,7 +41,6 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         operation_binding_composer: RevisedOperationBindingComposer,
         routing_requirements_composer: RevisedRoutingRequirementsComposer,
         current_plan: ProjectPlan,
-        action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
     ) -> None:
         if not isinstance(planner, SemanticPlanner):
             raise ValueError("planner must implement SemanticPlanner")
@@ -66,7 +65,6 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         self._operation_binding_composer = operation_binding_composer
         self._routing_requirements_composer = routing_requirements_composer
         self._current_plan = current_plan
-        self._action_request_resolver = action_request_resolver
 
     async def replan(
         self,
