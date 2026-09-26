@@ -9,7 +9,8 @@
 - Evidence covers atomic preparation success, metadata rollback, newly-created workspace rollback, fail-closed rollback failure, bootstrap integration, workspace identity/safety contracts, lifecycle transitions and checkpoint invariants.
 - Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
 - History: `docs/history/PHASE23_BATCH23_1_PROJECT_PREPARATION_TRANSACTION_2026-09-26.md`.
-- Status: **PASS — Batch 23.1 locally validated; merge closure remains pending.**
+- PR #231 squash-merged to `main` at `11438574c2635b87ab34813812f78101957aed65`.
+- Status: **PASS — Batch 23.1 locally validated and merged; documentation closure recorded.**
 ## 2026-09-24 — Phase 22 Manual Product Acceptance Gate — MPA-03 Provider Runtime
 
 - Initial real Desktop acceptance exposed a Provider request identity mismatch.
