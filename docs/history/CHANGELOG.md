@@ -1,3 +1,15 @@
+## 2026-09-26 — Phase 23.6.1 — Durable Plan Revision Identity & Lineage
+
+- Added immutable `ProjectPlanRevision` with deterministic revision identity and explicit parent lineage.
+- Bound revisions to mission, project, workspace and execution lineage.
+- Added triggering task/request identity, previous plan identity, revision number and bounded replan attempt.
+- Added durable `plan_revision_id` and `execution_lineage_id` to `ProjectExecutionState`.
+- Extended execution-state persistence for revision identity while preserving legacy payload compatibility.
+- Added focused regression coverage for revision lineage and execution-state binding.
+- Final local validation: **17/17 PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Status: **PASS — Batch 23.6.1 closed.**
+
 ## 2026-09-26 — Phase 23.5 — Merge Closure
 
 - PR #236 squash-merged to `main` at `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
