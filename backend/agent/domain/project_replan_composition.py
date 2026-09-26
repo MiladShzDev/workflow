@@ -1,0 +1,173 @@
+"""Production composition of canonical replan intent into the existing execution loop."""
+
+from __future__ import annotations
+
+from agent.domain.planner import ProjectPlan, ProjectPlanRequest
+from agent.domain.project_execution_loop import ProjectExecutionReplanHandler
+from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_execution_state import ProjectExecutionState
+from agent.domain.project_executable_operation import (
+    ProjectExecutableOperationBinding,
+    ProjectExecutableOperationKind,
+)
+from agent.domain.project_replan_admission import ProjectReplanAdmissionBoundary
+from agent.domain.project_revised_execution_context_activation import (
+    ProjectRevisedExecutionContext,
+    ProjectRevisedExecutionContextActivationBoundary,
+    RevisedOperationBindingComposer,
+    RevisedRoutingRequirementsComposer,
+)
+from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.recovery_integration import TaskReplanRequest
+from agent.domain.semantic_planner import SemanticPlanner
+from agent.domain.project_plan_revision import ProjectPlanRevision
+from agent.providers.routing import TaskRoutingRequirements
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+
+
+class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
+    """Compose existing replan authorities for the canonical ProjectExecutionLoop."""
+
+    def __init__(
+        self,
+        *,
+        planner: SemanticPlanner,
+        state_store: ProjectExecutionStateStore,
+        operation_binding_composer: RevisedOperationBindingComposer,
+        routing_requirements_composer: RevisedRoutingRequirementsComposer,
+        current_plan: ProjectPlan,
+    ) -> None:
+        if not isinstance(planner, SemanticPlanner):
+            raise ValueError("planner must implement SemanticPlanner")
+        if not isinstance(state_store, ProjectExecutionStateStore):
+            raise ValueError("state_store must be ProjectExecutionStateStore")
+        if not isinstance(operation_binding_composer, RevisedOperationBindingComposer):
+            raise ValueError(
+                "operation_binding_composer must implement RevisedOperationBindingComposer"
+            )
+        if not isinstance(
+            routing_requirements_composer,
+            RevisedRoutingRequirementsComposer,
+        ):
+            raise ValueError(
+                "routing_requirements_composer must implement "
+                "RevisedRoutingRequirementsComposer"
+            )
+        if not isinstance(current_plan, ProjectPlan):
+            raise ValueError("current_plan must be ProjectPlan")
+        self._planner = planner
+        self._state_store = state_store
+        self._operation_binding_composer = operation_binding_composer
+        self._routing_requirements_composer = routing_requirements_composer
+        self._current_plan = current_plan
+
+    async def replan(
+        self,
+        *,
+        request: TaskReplanRequest,
+        model: ProjectExecutionModel,
+        state: ProjectExecutionState,
+    ) -> ProjectRevisedExecutionContext:
+        if not isinstance(request, TaskReplanRequest):
+            raise ValueError("request must be a TaskReplanRequest")
+        if not isinstance(model, ProjectExecutionModel):
+            raise ValueError("model must be a ProjectExecutionModel")
+        if not isinstance(state, ProjectExecutionState):
+            raise ValueError("state must be a ProjectExecutionState")
+
+        current_plan = self._current_plan
+        if current_plan.plan_id != model.plan_id:
+            raise ValueError("production replan composition plan does not match execution model")
+        if current_plan.project.id != model.project_id:
+            raise ValueError("production replan composition project does not match execution model")
+        if state.plan_id != current_plan.plan_id:
+            raise ValueError("production replan composition state does not match current plan")
+        if state.active_revision is None:
+            raise ValueError("production replan composition requires durable active revision lineage")
+
+        plan_request = ProjectPlanRequest(
+            mission=current_plan.mission,
+            project=current_plan.project,
+            architecture_rules=current_plan.architecture_rules,
+            max_parallelism=current_plan.task_graph.max_parallelism,
+            max_tasks=current_plan.task_graph.max_tasks,
+            max_dependencies_per_task=current_plan.task_graph.max_dependencies_per_task,
+            replan_policy=current_plan.replan_policy,
+            architecture_plan=current_plan.architecture_plan,
+        )
+        admission = ProjectReplanAdmissionBoundary.admit(
+            request=request,
+            plan_request=plan_request,
+            current_plan=current_plan,
+            execution_state=state,
+            parent_revision=state.active_revision,
+            planner=self._planner,
+        )
+        context = ProjectRevisedExecutionContextActivationBoundary.activate(
+            current_model=model,
+            current_state=state,
+            admission=admission,
+            state_store=self._state_store,
+            operation_binding_composer=self._operation_binding_composer,
+            routing_requirements_composer=self._routing_requirements_composer,
+        )
+        self._current_plan = admission.candidate_plan
+        return context
+
+
+class ExistingOperationBindingComposer:
+    """Reuse current operation kinds and use ACTION_EXECUTION for genuinely added tasks."""
+
+    def __init__(self, binding: ProjectExecutableOperationBinding) -> None:
+        if not isinstance(binding, ProjectExecutableOperationBinding):
+            raise ValueError("binding must be ProjectExecutableOperationBinding")
+        self._binding = binding
+
+    def compose(
+        self,
+        *,
+        model: ProjectExecutionModel,
+        workspace_id: str,
+    ) -> ProjectExecutableOperationBinding:
+        kinds: dict[str, ProjectExecutableOperationKind] = {}
+        for task in model.task_graph.tasks:
+            try:
+                kinds[task.id] = self._binding.resolve(task).kind
+            except ValueError:
+                kinds[task.id] = ProjectExecutableOperationKind.ACTION_EXECUTION
+        return ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id=workspace_id,
+            operation_kinds=kinds,
+        )
+
+
+class ExistingRoutingRequirementsComposer:
+    """Reuse current task capabilities and give added tasks the existing coding/text contract."""
+
+    def __init__(self, requirements: ProjectTaskRoutingRequirements) -> None:
+        if not isinstance(requirements, ProjectTaskRoutingRequirements):
+            raise ValueError("requirements must be ProjectTaskRoutingRequirements")
+        self._requirements = requirements
+
+    def compose(
+        self,
+        *,
+        model: ProjectExecutionModel,
+        workspace_id: str,
+    ) -> ProjectTaskRoutingRequirements:
+        requirements: dict[str, TaskRoutingRequirements] = {}
+        for task in model.task_graph.tasks:
+            try:
+                requirements[task.id] = self._requirements.for_task(task)
+            except ValueError:
+                requirements[task.id] = TaskRoutingRequirements(
+                    task_id=task.id,
+                    required_capabilities=("coding",),
+                    modality="text",
+                )
+        return ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=workspace_id,
+            requirements=requirements,
+        )
