@@ -1,3 +1,12 @@
+## 2026-09-26 — Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — Closed
+
+- Added durable revised execution-state materialization and activation for an admitted immutable plan revision.
+- Preserved execution lineage, activated new plan/revision identity, consumed one bounded replan attempt and preserved valid unchanged COMPLETED + VERIFIED evidence.
+- Added revised execution-model/context composition and canonical ProjectExecutionLoop re-entry.
+- Local validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.6.4 closed. Phase 23.6 remains active.**
+
 ## 2026-09-26 — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — Closed
 
 - Implemented the bounded revision-admission boundary between explicit `TaskReplanRequest` intent, the existing planner authority, immutable `ProjectPlanRevision`, and deterministic TaskGraph reconciliation.
