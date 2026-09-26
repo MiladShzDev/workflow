@@ -113,6 +113,19 @@ class ProjectLifecycleExecutor:
         token = self._process_manager.set_request_id(operation_id)
         try:
             action_result = self._action_executor.execute(request)
+        except Exception:
+            self._checkpoint_store.save(
+                ProjectLifecycleCheckpoint(
+                    identity=active_state.identity,
+                    operation=operation,
+                    operation_id=operation_id,
+                    stage=ProjectLifecycleStage.PAUSED,
+                    step_index=0,
+                    total_steps=1,
+                    resume_token=f"operation:{operation_id}",
+                )
+            )
+            raise
         finally:
             self._process_manager.reset_request_id(token)
 
@@ -165,6 +178,8 @@ class ProjectLifecycleExecutor:
             raise ValueError("resume checkpoint is not paused")
         if checkpoint.operation_id != operation_id:
             raise ValueError("resume operation_id does not match checkpoint")
+        if checkpoint.resume_token != f"operation:{operation_id}":
+            raise ValueError("resume checkpoint token does not match operation")
         restored_state = ProjectLifecycleState.restore_from_checkpoint(checkpoint, state.identity)
         return self.execute(
             restored_state,
