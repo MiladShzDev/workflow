@@ -19,7 +19,7 @@ Phase 23.5 is closed and merged to main. Fresh repository/code/contract inspecti
 Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
 ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
 
-**Definition status:** Phase 23.6.1 CLOSED — locally validated and documentation-closed. Phase 23.6.2 implementation is present on the active branch; local validation is pending.
+**Definition status:** Phase 23.6.1 CLOSED — locally validated and documentation-closed. Phase 23.6.2 CLOSED — locally validated and documentation-closed. Phase 23.6.3 is the next defined implementation batch.
 
 ### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
 
