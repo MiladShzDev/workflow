@@ -252,7 +252,7 @@ class ProjectExecutionLoop:
                 execution_lineage_id=state.execution_lineage_id,
                 active_revision=migrated_revision,
             )
-            state_store.save(current_state, model=current_model, operation_binding=current_binding)
+            state_store.save(state, model=model, operation_binding=operation_binding)
 
         self._validate_restart_revision_identity(
             state=state,
