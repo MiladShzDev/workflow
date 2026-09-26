@@ -469,5 +469,237 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(verifier.calls, [])
 
 
+    async def test_recreated_loop_consumes_only_persisted_revised_state(self):
+        project, model, state = self._context()
+        binding, routing = self._bindings(model, project.workspace_id)
+        registry, profiles, health, quota = self._providers()
+        executor = RecordingExecutor()
+        verifier = RecordingVerifier()
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            store.save(state)
+
+            recreated_loop = ProjectExecutionLoop()
+            result = await recreated_loop.run(
+                model=model,
+                workspace_id=project.workspace_id,
+                operation_binding=binding,
+                routing_requirements=routing,
+                state_store=store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=executor,
+                verifier=verifier,
+                request_id_prefix="request-recreated",
+                plan_revision_id=state.plan_revision_id,
+            )
+
+            reloaded = store.load()
+
+        self.assertEqual(executor.calls, ["task-b"])
+        self.assertEqual(verifier.calls, ["task-b"])
+        self.assertEqual(reloaded, result.state)
+        self.assertEqual(reloaded.plan_revision_id, state.plan_revision_id)
+        self.assertEqual(reloaded.execution_lineage_id, state.execution_lineage_id)
+
+    async def test_recreated_loop_rejects_stale_revision_before_execution(self):
+        project, model, state = self._context()
+        binding, routing = self._bindings(model, project.workspace_id)
+        registry, profiles, health, quota = self._providers()
+        executor = RecordingExecutor()
+        verifier = RecordingVerifier()
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            store.save(state)
+
+            with self.assertRaises(ValueError):
+                await ProjectExecutionLoop().run(
+                    model=model,
+                    workspace_id=project.workspace_id,
+                    operation_binding=binding,
+                    routing_requirements=routing,
+                    state_store=store,
+                    registry=registry,
+                    profiles=profiles,
+                    health=health,
+                    quota=quota,
+                    executor=executor,
+                    verifier=verifier,
+                    request_id_prefix="request-stale-revision",
+                    plan_revision_id="stale-revision",
+                )
+
+            reloaded = store.load()
+
+        self.assertEqual(executor.calls, [])
+        self.assertEqual(verifier.calls, [])
+        self.assertEqual(reloaded, state)
+
+    async def test_recreated_loop_rejects_missing_revision_for_revised_state(self):
+        project, model, state = self._context()
+        binding, routing = self._bindings(model, project.workspace_id)
+        registry, profiles, health, quota = self._providers()
+        executor = RecordingExecutor()
+        verifier = RecordingVerifier()
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            store.save(state)
+
+            with self.assertRaises(ValueError):
+                await ProjectExecutionLoop().run(
+                    model=model,
+                    workspace_id=project.workspace_id,
+                    operation_binding=binding,
+                    routing_requirements=routing,
+                    state_store=store,
+                    registry=registry,
+                    profiles=profiles,
+                    health=health,
+                    quota=quota,
+                    executor=executor,
+                    verifier=verifier,
+                    request_id_prefix="request-missing-revision",
+                )
+
+            reloaded = store.load()
+
+        self.assertEqual(executor.calls, [])
+        self.assertEqual(verifier.calls, [])
+        self.assertEqual(reloaded, state)
+
+    async def test_recreated_loop_requires_exact_revision_for_paused_resume(self):
+        project, model, state = self._context()
+        paused = ProjectExecutionState(
+            project_id=state.project_id,
+            workspace_id=state.workspace_id,
+            plan_id=state.plan_id,
+            status=ProjectExecutionStatus.PAUSED,
+            current_phase_id=state.current_phase_id,
+            current_batch_id=state.current_batch_id,
+            active_task_id=None,
+            tasks=(
+                ProjectTaskExecutionState(
+                    "task-a",
+                    TaskStatus.COMPLETED,
+                    attempt_count=2,
+                    verification_status=ProjectExecutionVerificationStatus.VERIFIED,
+                ),
+                ProjectTaskExecutionState("task-b", TaskStatus.READY),
+            ),
+            verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+            recovery_attempts=state.recovery_attempts,
+            replan_attempts=state.replan_attempts,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
+        )
+        binding, routing = self._bindings(model, project.workspace_id)
+        registry, profiles, health, quota = self._providers()
+        executor = RecordingExecutor()
+        verifier = RecordingVerifier()
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            store.save(paused)
+
+            with self.assertRaises(ValueError):
+                await ProjectExecutionLoop().run(
+                    model=model,
+                    workspace_id=project.workspace_id,
+                    operation_binding=binding,
+                    routing_requirements=routing,
+                    state_store=store,
+                    registry=registry,
+                    profiles=profiles,
+                    health=health,
+                    quota=quota,
+                    executor=executor,
+                    verifier=verifier,
+                    request_id_prefix="request-paused-missing-revision",
+                    resume_task_id="task-b",
+                )
+
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id=project.workspace_id,
+                operation_binding=binding,
+                routing_requirements=routing,
+                state_store=store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=executor,
+                verifier=verifier,
+                request_id_prefix="request-paused-resume",
+                resume_task_id="task-b",
+                plan_revision_id=state.plan_revision_id,
+            )
+
+        self.assertEqual(executor.calls, ["task-b"])
+        self.assertEqual(verifier.calls, ["task-b"])
+        self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
+
+    async def test_recreated_loop_rejects_old_plan_before_execution(self):
+        project, model, state = self._context()
+        old_model = ProjectExecutionModel(
+            plan_id="plan-old-revised-loop",
+            project_id=model.project_id,
+            task_graph=model.task_graph,
+            phases=model.phases,
+            batches=model.batches,
+        )
+        binding, routing = self._bindings(old_model, project.workspace_id)
+        registry, profiles, health, quota = self._providers()
+        executor = RecordingExecutor()
+        verifier = RecordingVerifier()
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            store.save(state)
+
+            with self.assertRaises(ValueError):
+                await ProjectExecutionLoop().run(
+                    model=old_model,
+                    workspace_id=project.workspace_id,
+                    operation_binding=binding,
+                    routing_requirements=routing,
+                    state_store=store,
+                    registry=registry,
+                    profiles=profiles,
+                    health=health,
+                    quota=quota,
+                    executor=executor,
+                    verifier=verifier,
+                    request_id_prefix="request-old-plan",
+                    plan_revision_id=state.plan_revision_id,
+                )
+
+            reloaded = store.load()
+
+        self.assertEqual(executor.calls, [])
+        self.assertEqual(verifier.calls, [])
+        self.assertEqual(reloaded, state)
+
+
 if __name__ == "__main__":
     unittest.main()
