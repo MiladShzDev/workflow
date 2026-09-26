@@ -1,3 +1,15 @@
+## 2026-09-26 — Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
+
+- Batch 23.6.10 closes the production process-recreation gap identified after 23.6.9.
+- The production application boundary now restores the durable revised execution model and executable operation binding after process recreation.
+- Revised ACTION_EXECUTION operations retain explicit canonical ActionRequest data and continue through the existing Action boundary.
+- Stale parent revision/model substitution fails closed; fresh initial execution keeps the existing five-task mapping.
+- Local acceptance: 8/8 focused; 38/38 restart/replan regression; 41/41 production/routing/Action regression; compileall PASS; diff-check PASS; clean working tree.
+- Implementation: docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_IMPLEMENTATION_2026-09-26.md.
+- Status: PASS — Batch 23.6.10 closed. Phase 23.6 remains active.
+
+---
+
 ## 2026-09-26 — Phase 23.6.9 — Production Revised-Task Execution Binding — Closed
 
 - Added explicit canonical `ActionRequest` binding to revised `ACTION_EXECUTION` operations.
