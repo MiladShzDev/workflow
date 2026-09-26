@@ -1,3 +1,12 @@
+## 2026-09-26 — Phase 23.6.6
+
+- Closed durable revised execution-state schema hardening.
+- Revised persisted state now requires explicit non-empty revision and execution-lineage identity.
+- Malformed/null revised identity fails closed before execution; genuine legacy initial state remains compatible.
+- Removed duplicate replan-handler decorator and duplicate Phase 23.6.5 contract closure.
+- Validation: 32/32 focused PASS, 47/47 regression PASS, compileall PASS, diff-check PASS, final working tree clean.
+- History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
 ## 2026-09-26 — Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — Closed
 
 - Hardened canonical revised restart/resume admission to require the exact active plan_revision_id.
