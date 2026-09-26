@@ -1,6 +1,41 @@
 ## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
 
 ### Phase 23.6 — Durable Replan & Revisable Project Execution
+**Status: ACTIVE — Batch 23.6.1, 23.6.2 and 23.6.3 closed; next batch requires fresh architectural audit**
+
+#### Batch 23.6.3 — Planner Candidate Revision Admission & Replan Composition
+**Status: CLOSED — locally validated and documentation-closed**
+
+Target:
+`TaskReplanRequest → Existing Planner → Candidate ProjectPlan → Revision Admission → TaskGraph Reconciliation`
+
+Implemented:
+- explicit `TaskReplanRequest` admission and active execution-context binding;
+- exactly-once delegation to the existing planner authority;
+- candidate lineage and bounded-plan validation;
+- deterministic candidate plan identity;
+- immutable `ProjectPlanRevision` creation with triggering request/task lineage;
+- deterministic reconciliation through the existing 23.6.2 boundary;
+- fail-closed behavior before durable revised-state activation.
+
+Validation:
+- **37/37 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- working tree clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`
+
+#### Next Phase 23.6 boundary
+
+The next batch is **not yet defined**. A fresh repository/code/contract audit must first determine the exact bounded slice for durable revised execution-state materialization and canonical `ProjectExecutionLoop` integration.
+
+Non-goals remain: second planner/scheduler/executor/verifier/recovery authority, concurrent replan, filesystem rollback, provider failover, step-level process checkpointing, and Desktop/API changes.
+
+## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
+
+### Phase 23.6 — Durable Replan & Revisable Project Execution
 **Status: ACTIVE — Batch 23.6.1 and 23.6.2 closed; Batch 23.6.3 next**
 
 #### Batch 23.6.1 — Durable Plan Revision Identity & Lineage
@@ -247,7 +282,6 @@ Implemented:
 
 Implementation commit:
 - `66ffb17a215d42fe8974c9a90075c4f6f4ae1a1e`
-
 Test commit:
 - `60c48a66d8d31908f63d4c714f7dfae8394ade9f`
 
