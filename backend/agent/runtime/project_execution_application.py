@@ -20,6 +20,12 @@ from agent.domain.project_execution_loop import (
     ProjectTaskExecutionResult,
     ProjectTaskVerificationResult,
 )
+from agent.domain.project_replan_composition import (
+    ExistingOperationBindingComposer,
+    ExistingRoutingRequirementsComposer,
+    ProjectProductionReplanComposition,
+)
+from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
@@ -216,6 +222,7 @@ class ProjectExecutionApplicationBoundary:
         workspace_manager: WorkspaceManager,
         process_manager: ProcessManager,
         provider_registry: ProviderRegistry,
+        replan_planner: SemanticPlanner | None = None,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise ValueError("workspace_manager must be WorkspaceManager")
@@ -226,6 +233,9 @@ class ProjectExecutionApplicationBoundary:
         self._workspace_manager = workspace_manager
         self._process_manager = process_manager
         self._provider_registry = provider_registry
+        if replan_planner is not None and not isinstance(replan_planner, SemanticPlanner):
+            raise ValueError("replan_planner must implement SemanticPlanner")
+        self._replan_planner = replan_planner
 
     async def run(self, *, plan: ProjectPlan, request_id: str) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
@@ -269,6 +279,16 @@ class ProjectExecutionApplicationBoundary:
         verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()
 
+        replan_handler = None
+        if self._replan_planner is not None:
+            replan_handler = ProjectProductionReplanComposition(
+                planner=self._replan_planner,
+                state_store=state_store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+            )
+
         execution = await ProjectExecutionLoop().run(
             model=model,
             workspace_id=plan.project.workspace_id,
@@ -282,6 +302,7 @@ class ProjectExecutionApplicationBoundary:
             executor=executor,
             verifier=verifier,
             request_id_prefix=request_id,
+            replan_handler=replan_handler,
         )
         return ProjectExecutionApplicationResult(
             model=model,
