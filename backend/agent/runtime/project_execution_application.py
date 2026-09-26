@@ -6,6 +6,7 @@ from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.protocol import ActionProtocol
 from agent.actions.ide import IdeAction
 from agent.actions.process import ProcessAction
 from agent.actions.registry import ActionRegistry
@@ -138,9 +139,10 @@ class _ProductionTaskExecutor:
             if self._action_request_resolver is None:
                 return None
             request = self._action_request_resolver(task)
-            if request is None:
+            normalized = ActionProtocol.normalize(request)
+            if normalized is None:
                 return None
-            return request
+            return normalized
         if operation.kind is ProjectExecutableOperationKind.TEST_VERIFICATION:
             return ActionRequest(
                 "process",
