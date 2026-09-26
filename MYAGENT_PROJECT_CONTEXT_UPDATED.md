@@ -23,7 +23,7 @@ Scope: concrete production ProjectExecutionReplanHandler composition, durable ac
 
 No new planner, scheduler, executor, verifier, recovery engine or execution loop is permitted.
 
-Status: **DEFINED — implementation not yet closed**.
+Status: **CLOSED — implementation and local acceptance validated**.
 
 ---
 
