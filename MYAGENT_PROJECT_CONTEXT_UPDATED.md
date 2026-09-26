@@ -7,9 +7,10 @@
 - Contract: `docs/backend/PROJECT_LIFECYCLE_CONTRACT.md`.
 - ADR: **ADR-031 — Resumable Project Lifecycle Operation Execution**.
 - History: `docs/history/PHASE23_BATCH23_2_RESUMABLE_PROJECT_LIFECYCLE_OPERATION_2026-09-26.md`.
-- PR #233 is ready for merge after local validation and documentation closure; GitHub Actions is not acceptance evidence.
+- PR #233 was squash-merged to `main` at `926972147da3d0804771dc89beb12bf07d835301`.
+- Batch 23.2 is closed; Phase 23 remains active.
 - Batch 23.2 does not claim full restart acceptance across higher-level ProjectExecutionState.
-- Next step after merge: fresh repository/code/contract inspection and bounded definition of Batch 23.3.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.3.
 
 ## 2026-09-26 — Phase 23.1 Current State — Project Preparation Transaction
 
