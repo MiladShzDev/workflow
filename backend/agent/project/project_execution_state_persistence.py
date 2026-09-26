@@ -10,6 +10,8 @@ from agent.workspace import ProjectWorkspace
 from agent.domain.models import Task, TaskStatus
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.task_graph import TaskGraph
+from agent.domain.project_executable_operation import ProjectExecutableOperation, ProjectExecutableOperationBinding, ProjectExecutableOperationKind
+from agent.actions.models import ActionRequest
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -42,7 +44,7 @@ class ProjectExecutionStateStore:
         self._path = workspace.state_path / filename
         self._validate_workspace_boundary()
 
-    def save(self, state: ProjectExecutionState, *, model: ProjectExecutionModel | None = None) -> None:
+    def save(self, state: ProjectExecutionState, *, model: ProjectExecutionModel | None = None, operation_binding: ProjectExecutableOperationBinding | None = None) -> None:
         if not isinstance(state, ProjectExecutionState):
             raise TypeError("state must be ProjectExecutionState")
         if state.project_id != self._workspace.project_id or state.workspace_id != self._workspace.workspace_id:
@@ -52,17 +54,29 @@ class ProjectExecutionStateStore:
                 raise TypeError("model must be ProjectExecutionModel")
             if model.project_id != state.project_id or model.plan_id != state.plan_id:
                 raise ProjectExecutionStatePersistenceError("execution model identity does not match state")
+        if operation_binding is not None:
+            if not isinstance(operation_binding, ProjectExecutableOperationBinding):
+                raise TypeError("operation_binding must be ProjectExecutableOperationBinding")
+            if model is None or not operation_binding.matches_model(model, state.workspace_id):
+                raise ProjectExecutionStatePersistenceError("operation binding does not match execution model")
         self._validate_workspace_boundary()
         active_plan_snapshot = None if model is None else self._encode_model(model)
-        if model is None and self._path.exists():
+        active_operation_binding = None if operation_binding is None else self._encode_operation_binding(operation_binding)
+        if self._path.exists():
             try:
                 existing = json.loads(self._path.read_text(encoding="utf-8"))
-                if isinstance(existing, dict) and set(existing) == {"schema_version", "state", "active_plan_snapshot"}:
-                    active_plan_snapshot = existing["active_plan_snapshot"]
+                if isinstance(existing, dict):
+                    if model is None and set(existing) in (
+                        {"schema_version", "state", "active_plan_snapshot"},
+                        {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+                    ):
+                        active_plan_snapshot = existing["active_plan_snapshot"]
+                    if operation_binding is None and set(existing) == {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}:
+                        active_operation_binding = existing["active_operation_binding"]
             except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                 raise ProjectExecutionStatePersistenceError("existing execution state artifact is unreadable") from exc
         encoded = json.dumps(
-            {"schema_version": _SCHEMA_VERSION, "state": self._encode_state(state), "active_plan_snapshot": active_plan_snapshot},
+            {"schema_version": _SCHEMA_VERSION, "state": self._encode_state(state), "active_plan_snapshot": active_plan_snapshot, "active_operation_binding": active_operation_binding},
             ensure_ascii=True,
             sort_keys=True,
             separators=(",", ":"),
@@ -86,7 +100,11 @@ class ProjectExecutionStateStore:
             raise
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
-        if not isinstance(document, dict) or set(document) not in ({"schema_version", "state"}, {"schema_version", "state", "active_plan_snapshot"}):
+        if not isinstance(document, dict) or set(document) not in (
+            {"schema_version", "state"},
+            {"schema_version", "state", "active_plan_snapshot"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+        ):
             raise ProjectExecutionStatePersistenceError("execution state document is malformed")
         if document["schema_version"] != _SCHEMA_VERSION:
             raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
@@ -121,6 +139,26 @@ class ProjectExecutionStateStore:
             return self._decode_model(snapshot)
         except (TypeError, ValueError, KeyError) as exc:
             raise ProjectExecutionStatePersistenceError("active plan snapshot failed validation") from exc
+
+    def load_active_operation_binding(self) -> ProjectExecutableOperationBinding | None:
+        self._validate_workspace_boundary()
+        if not self._path.exists():
+            return None
+        try:
+            document = json.loads(self._path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
+        if not isinstance(document, dict) or set(document) != {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}:
+            return None
+        if document["schema_version"] != _SCHEMA_VERSION:
+            raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
+        payload = document["active_operation_binding"]
+        if payload is None:
+            return None
+        try:
+            return self._decode_operation_binding(payload)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ProjectExecutionStatePersistenceError("active operation binding failed validation") from exc
 
     def exists(self) -> bool:
         self._validate_workspace_boundary()
@@ -241,6 +279,59 @@ class ProjectExecutionStateStore:
         return ProjectExecutionModel(
             plan_id=payload["plan_id"], project_id=payload["project_id"],
             task_graph=graph, phases=phases, batches=batches,
+        )
+
+    @staticmethod
+    def _encode_operation_binding(binding: ProjectExecutableOperationBinding) -> dict[str, Any]:
+        return {
+            "plan_id": binding.plan_id,
+            "project_id": binding.project_id,
+            "workspace_id": binding.workspace_id,
+            "operations": [
+                {
+                    "task_id": operation.task_id,
+                    "project_id": operation.project_id,
+                    "workspace_id": operation.workspace_id,
+                    "kind": operation.kind.value,
+                    "action_request": (
+                        None
+                        if operation.action_request is None
+                        else {
+                            "name": operation.action_request.name,
+                            "parameters": dict(operation.action_request.parameters),
+                        }
+                    ),
+                }
+                for operation in binding.operations
+            ],
+        }
+
+    @staticmethod
+    def _decode_operation_binding(payload: Any) -> ProjectExecutableOperationBinding:
+        if not isinstance(payload, dict) or set(payload) != {"plan_id", "project_id", "workspace_id", "operations"}:
+            raise ValueError("active operation binding is malformed")
+        operations = []
+        for item in payload["operations"]:
+            if not isinstance(item, dict) or set(item) != {"task_id", "project_id", "workspace_id", "kind", "action_request"}:
+                raise ValueError("active operation is malformed")
+            request_payload = item["action_request"]
+            request = None
+            if request_payload is not None:
+                if not isinstance(request_payload, dict) or set(request_payload) != {"name", "parameters"}:
+                    raise ValueError("active operation action request is malformed")
+                request = ActionRequest(name=request_payload["name"], parameters=request_payload["parameters"])
+            operations.append(ProjectExecutableOperation(
+                task_id=item["task_id"],
+                project_id=item["project_id"],
+                workspace_id=item["workspace_id"],
+                kind=ProjectExecutableOperationKind(item["kind"]),
+                action_request=request,
+            ))
+        return ProjectExecutableOperationBinding(
+            plan_id=payload["plan_id"],
+            project_id=payload["project_id"],
+            workspace_id=payload["workspace_id"],
+            operations=tuple(operations),
         )
 
     @staticmethod
