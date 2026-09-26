@@ -149,5 +149,5 @@ class ProjectRevisedExecutionContextActivationBoundary:
             routing_requirements=routing_requirements,
         )
 
-        state_store.save(context.state, model=context.model)
+        state_store.save(context.state, model=context.model, operation_binding=context.operation_binding)
         return context
