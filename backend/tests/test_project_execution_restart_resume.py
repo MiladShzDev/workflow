@@ -315,7 +315,11 @@ class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
             execution_store.save(self._paused_state())
 
             class FailExecutor(ActionExecutor):
+                def __init__(self):
+                    self.calls = 0
+
                 def execute(self, request):
+                    self.calls += 1
                     return ActionResult(False, "failed", {"return_code": 1})
 
             executor = ProjectLifecycleExecutor(FailExecutor(), ProcessManager(), checkpoint_store)
