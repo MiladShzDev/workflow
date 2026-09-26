@@ -1,7 +1,7 @@
 # Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — DEFINITION
 
 Date: 2026-09-26
-Status: DEFINED
+Status: CLOSED
 
 ## Audit Basis
 
@@ -145,3 +145,22 @@ Phase 23.6.7 strengthens the existing state model; it does not create a new life
 ## Closure Rule
 
 This document records the bounded batch definition only. It must not be marked CLOSED until implementation and real local validation evidence satisfy the acceptance gate.
+
+
+## Closure Evidence
+
+Implementation commits:
+- a01d2cdc83dab48a16bcda8bb9ea6c053347f076 — enforce revised execution identity in domain state.
+- 261410a1edc4a57d0cb97f2e731f3c6552183121 — enforce domain revised identity regression coverage.
+- 8fece7258a82b0e3e936aef577e8325e9043c0c4 — normalize replan contract EOF.
+
+Local acceptance:
+- Focused revised-state/restart-resume suite: 37/37 PASS.
+- Relevant Phase 23.6.1–23.6.6 regression suite: 52/52 PASS.
+- compileall: PASS.
+- diff-check: PASS after EOF normalization.
+- working tree: clean.
+
+History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+Status: CLOSED — implementation and real developer-machine validation complete. Next: fresh repository/code/contract audit.
