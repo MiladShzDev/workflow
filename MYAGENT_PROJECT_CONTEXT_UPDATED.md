@@ -25,8 +25,24 @@ But it does not yet have:
 Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
 ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
 
-**Status: DEFINED — implementation pending local documentation validation.**
-**No implementation code has been changed for Phase 23.6.**
+**Status: ACTIVE — Batch 23.6.1 closed; Batch 23.6.2 next.**
+
+### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
+
+The first implementation slice is complete and locally validated.
+
+- Immutable `ProjectPlanRevision` with deterministic identity and explicit lineage.
+- Mission/project/workspace/execution lineage preserved across revisions.
+- Previous plan, parent revision, triggering task/request, revision number and replan attempt are explicit.
+- `ProjectExecutionState` durably records `plan_revision_id` and `execution_lineage_id`.
+- Persistence and focused regression coverage are in place.
+- Final implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Local validation: **17/17 PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+
+### Next Batch — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation
+
+Before implementation, inspect the actual TaskGraph/task identity/dependency/evidence contracts and existing reconciliation-adjacent tests. The target is deterministic classification of unchanged, modified, removed, added and dependency-changed tasks, followed by explicit evidence preservation/invalidation semantics.
 
 ---
 
