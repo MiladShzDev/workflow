@@ -19,7 +19,7 @@ Phase 23.5 is closed and merged to main. Fresh repository/code/contract inspecti
 Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
 ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
 
-**Definition status:** Phase 23.6.1 CLOSED — locally validated and documentation-closed. Phase 23.6.2 is the next implementation batch.
+**Definition status:** Phase 23.6.1 CLOSED — locally validated and documentation-closed. Phase 23.6.2 implementation is present on the active branch; local validation is pending.
 
 ### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
 
@@ -50,7 +50,7 @@ Scope:
 - revised canonical TaskGraph admission;
 - fail-closed ambiguity handling.
 
-No 23.6.2 implementation is admitted before repository/code/contract inspection.
+Repository/code/contract inspection completed. The deterministic reconciliation boundary and focused regression tests are implemented; local developer-machine validation is the remaining acceptance gate.
 
 ---
 
