@@ -270,7 +270,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                     "task-5": ProjectExecutableOperationKind.ACTION_EXECUTION,
                 },
                 action_requests={
-                    "task-5": self.revised_action_request(model.task_graph.task("task-5")),
+                    "task-5": self.revised_action_request(model.task_graph.get_task("task-5")),
                 },
             )
             store = ProjectExecutionStateStore(workspace_manager.get_project_workspace(
@@ -292,8 +292,8 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 )
 
             self.assertEqual(result.model.plan_id, model.plan_id)
-            self.assertEqual(result.operation_binding.resolve(model.task_graph.task("task-5")).kind, ProjectExecutableOperationKind.ACTION_EXECUTION)
-            self.assertEqual(result.operation_binding.resolve(model.task_graph.task("task-5")).action_request, binding.resolve(model.task_graph.task("task-5")).action_request)
+            self.assertEqual(result.operation_binding.resolve(model.task_graph.get_task("task-5")).kind, ProjectExecutableOperationKind.ACTION_EXECUTION)
+            self.assertEqual(result.operation_binding.resolve(model.task_graph.get_task("task-5")).action_request, binding.resolve(model.task_graph.task("task-5")).action_request)
             self.assertEqual(result.execution.scheduling.status.value, "completed")
 
     async def test_production_revised_binding_failure_does_not_silently_complete(self):
