@@ -318,20 +318,4 @@ History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESU
 
 No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
 
-## Batch 23.6.5 Implementation Closure — Restart/Resume & Revision Identity Hardening
 
-Batch 23.6.5 closes the restart/resume acceptance boundary for durably activated revised execution state.
-
-The canonical ProjectExecutionLoop now requires the exact active plan_revision_id when replan_attempts > 0. Revised restart/resume therefore fails closed for missing revision identity, stale or incorrect revision identity, and an old plan bound against the persisted revised state.
-
-Fresh initial execution remains backward-compatible when no replan has occurred.
-
-Revised PAUSED resume also requires the exact active revision identity together with the existing canonical resume_task_id binding.
-
-Process-recreation regression coverage proves that restart/resume consumes the persisted revised state, preserves execution lineage, does not re-execute preserved COMPLETED + VERIFIED work, and rejects stale/missing revision identity before executor/verifier invocation.
-
-Local acceptance evidence: **58/58 directly reported tests PASS; compileall PASS; diff-check PASS; clean working tree in the supplied validation output**.
-
-History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
-
-No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
