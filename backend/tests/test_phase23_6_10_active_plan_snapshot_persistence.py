@@ -1,4 +1,6 @@
 import tempfile
+from agent.actions.models import ActionRequest
+from agent.domain.project_executable_operation import ProjectExecutableOperation, ProjectExecutableOperationBinding, ProjectExecutableOperationKind
 import unittest
 from pathlib import Path
 
@@ -106,6 +108,26 @@ class ActivePlanSnapshotPersistenceTests(unittest.TestCase):
                 store.save(state, model=other_model)
 
             self.assertEqual(store.load_active_plan_model(), self.model)
+
+    def test_active_operation_binding_round_trips_explicit_action_request(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = self._store(directory)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            binding = ProjectExecutableOperationBinding.from_model(
+                model=self.model,
+                workspace_id="workspace-1",
+                operation_kinds={task.id: ProjectExecutableOperationKind.ACTION_EXECUTION for task in self.tasks},
+                action_requests={
+                    "task-b": ActionRequest(
+                        "process",
+                        {"executable": "dart", "arguments": ["--version"], "cwd": ".", "timeout": 30},
+                    )
+                },
+            )
+            store.save(state, model=self.model, operation_binding=binding)
+            restored = store.load_active_operation_binding()
+            self.assertEqual(restored, binding)
+            self.assertEqual(restored.resolve(self.tasks[1]).action_request, binding.resolve(self.tasks[1]).action_request)
 
     def test_malformed_active_plan_snapshot_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
