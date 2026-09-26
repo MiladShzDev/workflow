@@ -5,14 +5,11 @@ import unittest
 from pathlib import Path
 
 from agent.actions.models import ActionRequest
-from agent.domain.models import Mission, MissionStatus, Project, TaskStatus
+from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.planner_proposal import SemanticPlannerProposal
 from agent.domain.planner_builder import PlannedTaskSpec
-from agent.domain.recovery import RecoveryPolicy
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
-from agent.domain.recovery_integration import TaskReplanRequest
-from agent.domain.semantic_planner import SemanticPlanner
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
@@ -45,10 +42,7 @@ class _ProductionProcessManager(ProcessManager):
         return ProcessResult(True, "synthetic success", "", "", 0)
 
 
-class _ReplanPlanner(SemanticPlanner):
-    def __init__(self) -> None:
-        self.calls: list[TaskReplanRequest] = []
-
+class _ReplanPlanner:
     def plan(self, *, request):
         tasks = tuple(
             PlannedTaskSpec(
@@ -101,7 +95,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
         tasks = []
         previous = None
         for index, title in enumerate(titles):
-            task = __import__("agent.domain.models", fromlist=["Task"]).Task(
+            task = Task(
                 id=f"task-{index}",
                 mission_id=mission.id,
                 project_id=project.id,
@@ -180,7 +174,6 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 task5.verification_status,
                 ProjectExecutionVerificationStatus.VERIFIED,
             )
-            self.assertEqual(len(planner.calls), 0)
 
     async def test_production_revised_binding_failure_does_not_silently_complete(self):
         with tempfile.TemporaryDirectory() as tmp:
