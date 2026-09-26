@@ -157,17 +157,27 @@ class ProjectExecutionStateStore:
             "tasks", "verification_status", "verification_reason",
             "recovery_attempts", "replan_attempts",
         }
-        if set(payload) == required:
+        payload_keys = set(payload)
+        identity_keys = {"plan_revision_id", "execution_lineage_id"}
+        if payload_keys == required:
             plan_revision_id = None
             execution_lineage_id = None
-        elif set(payload) == required | {"plan_revision_id"}:
+        elif payload_keys == required | {"plan_revision_id"}:
             plan_revision_id = payload["plan_revision_id"]
             execution_lineage_id = None
-        elif set(payload) == required | {"plan_revision_id", "execution_lineage_id"}:
+        elif payload_keys == required | identity_keys:
             plan_revision_id = payload["plan_revision_id"]
             execution_lineage_id = payload["execution_lineage_id"]
         else:
             raise ValueError("execution state is malformed")
+
+        replan_attempts = payload["replan_attempts"]
+        if not isinstance(replan_attempts, int) or isinstance(replan_attempts, bool):
+            raise ValueError("execution_state.replan_attempts must be an integer")
+        if replan_attempts > 0 and payload_keys != required | identity_keys:
+            raise ValueError(
+                "revised execution state requires explicit revision and lineage identity"
+            )
         return ProjectExecutionState(
             project_id=payload["project_id"],
             workspace_id=payload["workspace_id"],
