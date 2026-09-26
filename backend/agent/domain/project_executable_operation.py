@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
+from agent.actions.models import ActionRequest
+from agent.actions.protocol import ActionProtocol
 from agent.domain.models import Task
 from agent.domain.project_execution_model import ProjectExecutionModel
 
@@ -28,6 +30,7 @@ class ProjectExecutableOperation:
     project_id: str
     workspace_id: str
     kind: ProjectExecutableOperationKind
+    action_request: ActionRequest | None = None
 
     def __post_init__(self) -> None:
         for value, field_name in (
@@ -41,6 +44,18 @@ class ProjectExecutableOperation:
                 raise ValueError(f"{field_name} exceeds maximum length")
         if not isinstance(self.kind, ProjectExecutableOperationKind):
             raise ValueError("kind must be a ProjectExecutableOperationKind")
+        if self.action_request is not None:
+            if self.kind is not ProjectExecutableOperationKind.ACTION_EXECUTION:
+                raise ValueError("action_request is only valid for ACTION_EXECUTION")
+            normalized = ActionProtocol.normalize(self.action_request)
+            if normalized is None or normalized != self.action_request:
+                raise ValueError("action_request must be a canonical ActionRequest")
+            allowed = ActionProtocol._ALLOWED_PARAMETERS.get(self.action_request.name)
+            if allowed is None:
+                raise ValueError("action_request uses an unsupported Action")
+            unexpected = set(self.action_request.parameters) - allowed
+            if unexpected:
+                raise ValueError("action_request contains unsupported parameters")
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +111,7 @@ class ProjectExecutableOperationBinding:
         model: ProjectExecutionModel,
         workspace_id: str,
         operation_kinds: dict[str, ProjectExecutableOperationKind],
+        action_requests: dict[str, ActionRequest] | None = None,
     ) -> "ProjectExecutableOperationBinding":
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
@@ -105,6 +121,18 @@ class ProjectExecutableOperationBinding:
             raise ValueError("workspace_id exceeds maximum length")
         if not isinstance(operation_kinds, dict):
             raise ValueError("operation_kinds must be a dict")
+        if action_requests is None:
+            action_requests = {}
+        if not isinstance(action_requests, dict):
+            raise ValueError("action_requests must be a dict")
+        if set(action_requests) - set(model.task_graph.task_ids):
+            raise ValueError("action_requests contains unknown task ids")
+        normalized_actions: dict[str, ActionRequest] = {}
+        for task_id, request in action_requests.items():
+            normalized = ActionProtocol.normalize(request)
+            if normalized is None or normalized != request:
+                raise ValueError(f"action_requests contains a non-canonical request for task: {task_id}")
+            normalized_actions[task_id] = normalized
 
         task_ids = set(model.task_graph.task_ids)
         provided_ids = set(operation_kinds)
@@ -127,6 +155,7 @@ class ProjectExecutableOperationBinding:
                 project_id=model.project_id,
                 workspace_id=workspace_id,
                 kind=operation_kinds[task.id],
+                action_request=normalized_actions.get(task.id),
             )
             for task in sorted(model.task_graph.tasks, key=lambda item: item.id)
         )

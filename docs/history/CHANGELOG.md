@@ -1,3 +1,72 @@
+## 2026-09-26 — Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
+
+- Batch 23.6.10 closes the production process-recreation gap identified after 23.6.9.
+- The production application boundary now restores the durable revised execution model and executable operation binding after process recreation.
+- Revised ACTION_EXECUTION operations retain explicit canonical ActionRequest data and continue through the existing Action boundary.
+- Stale parent revision/model substitution fails closed; fresh initial execution keeps the existing five-task mapping.
+- Local acceptance: 8/8 focused; 38/38 restart/replan regression; 41/41 production/routing/Action regression; compileall PASS; diff-check PASS; clean working tree.
+- Implementation: docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_IMPLEMENTATION_2026-09-26.md.
+- Status: PASS — Batch 23.6.10 closed. Phase 23.6 remains active.
+
+---
+
+## 2026-09-26 — Phase 23.6.9 — Production Revised-Task Execution Binding — Closed
+
+- Added explicit canonical `ActionRequest` binding to revised `ACTION_EXECUTION` operations.
+- Wired revised-task Action resolution through the existing operation-binding composer and production application boundary.
+- Fail-closed behavior prevents missing or invalid revised Action bindings from becoming successful task completion.
+- Preserved the existing ActionExecutor/ActionValidator/registered Action authority and existing verification path.
+- Added production acceptance for added revised-task execution, negative-path failure atomicity, verification continuity and restart/resume binding reconstruction.
+- Local validation: **50/50 focused PASS; 68/68 regression PASS; compileall PASS; git diff-check PASS; clean working tree**.
+- History: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.6.9 locally validated and documentation closed.**
+
+## 2026-09-26 — Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — Closed
+
+- Closed the production replan composition boundary over the existing planner, revision admission, TaskGraph reconciliation, revised-state materialization/context activation and canonical ProjectExecutionLoop.
+- Extended the existing durable execution-state persistence boundary to round-trip the complete active-revision lineage required for restart-safe admission while preserving genuine legacy initial payload compatibility.
+- Preserved failure atomicity: the parent replan-attempt count is not advanced until revised activation succeeds.
+- No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
+- Local validation: **40/40 focused PASS; 55/55 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.6.8 closed. Phase 23.6 remains active.**
+
+## 2026-09-26 — Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — Closed
+
+- Hardened ProjectExecutionState so revised state requires explicit non-empty plan_revision_id and execution_lineage_id.
+- Removed synthetic revised identity at the domain boundary while preserving genuine legacy initial-state compatibility.
+- Hardened matches_model() so revised state requires an explicit exact requested revision.
+- Local validation: **37/37 focused PASS; 52/52 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+- Status: **PASS — Batch 23.6.7 closed. Phase 23.6 remains active.**
+
+## 2026-09-26 — Phase 23.6.6
+
+- Closed durable revised execution-state schema hardening.
+- Revised persisted state now requires explicit non-empty revision and execution-lineage identity.
+- Malformed/null revised identity fails closed before execution; genuine legacy initial state remains compatible.
+- Removed duplicate replan-handler decorator and duplicate Phase 23.6.5 contract closure.
+- Validation: 32/32 focused PASS, 47/47 regression PASS, compileall PASS, diff-check PASS, final working tree clean.
+- History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+## 2026-09-26 — Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — Closed
+
+- Hardened canonical revised restart/resume admission to require the exact active plan_revision_id.
+- Stale and missing revision identity now fail closed before task execution; fresh initial execution remains backward-compatible.
+- Added process-recreation, stale/missing revision, revised PAUSED resume, old-plan rejection and non-duplication regression coverage.
+- Local validation: **58/58 directly reported tests PASS; compileall PASS; diff-check PASS; clean working tree in supplied validation output**.
+- History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
+- Status: **PASS — Batch 23.6.5 closed. Phase 23.6 remains active.**
+
+## 2026-09-26 — Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — Closed
+
+- Added durable revised execution-state materialization and activation for an admitted immutable plan revision.
+- Preserved execution lineage, activated new plan/revision identity, consumed one bounded replan attempt and preserved valid unchanged COMPLETED + VERIFIED evidence.
+- Added revised execution-model/context composition and canonical ProjectExecutionLoop re-entry.
+- Local validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.6.4 closed. Phase 23.6 remains active.**
+
 ## 2026-09-26 — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — Closed
 
 - Implemented the bounded revision-admission boundary between explicit `TaskReplanRequest` intent, the existing planner authority, immutable `ProjectPlanRevision`, and deterministic TaskGraph reconciliation.

@@ -1,3 +1,97 @@
+## Batch 23.6.10 Validation — Production Revised Execution Rehydration & Resume — PASS
+
+Date: 2026-09-26
+
+Validation evidence: 8/8 focused tests PASS; 38/38 restart/replan regression tests PASS; 41/41 production/routing/Action regression tests PASS; compileall PASS; git diff main...HEAD --check PASS; git status --short clean.
+
+Commands executed locally are recorded in the Phase 23.6.10 implementation closure document.
+
+Status: PASS.
+
+---
+
+## 2026-09-26 — Phase 23.6.9 — Production Revised-Task Execution Binding — Final Local Validation
+
+- Branch: `phase23-batch23-6-4-durable-revised-execution-state`.
+- Focused production/revised-task execution-binding suite: **50/50 PASS**.
+- Regression suite covering plan revision, reconciliation, admission, execution state, canonical loop, replan composition, revised-task binding, production acceptance and revised context activation: **68/68 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean** in the supplied final validation output.
+- Production acceptance proves an added revised task reaches an explicit existing Action binding, traverses the existing ActionExecutor/registered Action boundary, derives verification from the execution result, and reaches `COMPLETED + VERIFIED` on successful execution.
+- Negative-path acceptance proves missing revised Action binding fails closed before revised-context activation and preserves the parent durable state.
+- Restart/resume acceptance proves persisted revised state reconstructs the same executable binding after process recreation.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.6.9 locally validated and documentation closed.**
+- History: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+
+## 2026-09-26 — Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — Final Local Validation
+
+- Branch: `phase23-batch23-6-4-durable-revised-execution-state`.
+- Focused production/revised-execution suite: **40/40 PASS**.
+- Relevant revision/admission/canonical-loop regression suite: **55/55 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean** in the supplied final validation output.
+- Validation was run after pulling `a32567b3c60b15cd6fd78361f9b19fff37331e41`.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.6.8 locally validated and documentation closed.**
+- History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+## 2026-09-26 — Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — Final Local Validation
+
+- Branch: phase23-batch23-6-4-durable-revised-execution-state.
+- Focused suite: **37/37 PASS**.
+- Relevant Phase 23.6.1–23.6.6 regression suite: **52/52 PASS**.
+- python -m compileall agent tests: **PASS**.
+- git diff main...HEAD --check: **PASS** after correcting the contract EOF blank line.
+- git status --short: **clean**.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.6.7 locally validated and documentation closed.**
+- History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+## 2026-09-26 — Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — Final Local Validation
+
+- Branch: `phase23-batch23-6-4-durable-revised-execution-state`.
+- Focused persistence/revised execution suite: **32/32 PASS**.
+- Relevant Phase 23.6.1–23.6.5 regression suite: **47/47 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS** after correcting one extra EOF blank line.
+- `git status --short`: **clean** in the supplied final validation output.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.6.6 locally validated and documentation closed.**
+- History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+## 2026-09-26 — Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — Final Local Validation
+
+- Branch: phase23-batch23-6-4-durable-revised-execution-state.
+- Focused Phase 23.6.5 / revised execution restart-resume suite: **16/16 PASS**.
+- Relevant Phase 23.6.1–23.6.4 regression suite: **42/42 PASS**.
+- Directly reported total: **58/58 PASS**.
+- python -m compileall agent tests: **PASS**.
+- git diff main...HEAD --check: **PASS**.
+- git status --short: clean in the supplied final validation output.
+- Coverage includes process-recreation continuation from persisted revised state, stale revision rejection, missing revision rejection, exact revision requirement for revised PAUSED resume, old-plan rejection, and non-duplication of preserved verified work.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.6.5 locally validated and documentation closed.**
+- History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
+- Implementation commits: 965c0bf15ac4e6d9cdbfdfd25678545039767b21, 648543c5eb65990ce4cac5cebfc8ad684527bc96.
+
+
+
+## 2026-09-26 — Phase 23.6.4 — Final Local Validation
+
+- Branch: `phase23-batch23-6-4-durable-revised-execution-state`.
+- Focused revised execution suite: **11/11 PASS**.
+- Relevant 23.6.1–23.6.3 regression suite: **42/42 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean** in the supplied final validation output.
+- Directly reported total: **53/53 PASS**.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.6.4 locally validated and documentation closed.**
+- History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+
 ## 2026-09-26 — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — Final Local Validation
 
 - Branch: `phase23-batch23-6-durable-replan-revision-definition`.
