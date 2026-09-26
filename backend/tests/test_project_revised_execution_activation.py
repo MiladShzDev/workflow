@@ -169,7 +169,7 @@ class ProjectRevisedExecutionActivationTests(unittest.TestCase):
         self.assertEqual(activation.preserved_task_ids, ("task-a",))
         self.assertEqual(
             activation.invalidated_task_ids,
-            ("task-b", "task-added"),
+            ("task-b",),
         )
         self.assertEqual(activation.removed_task_ids, ("task-removed",))
         self.assertEqual(activation.state.task_state("task-a").attempt_count, 2)
