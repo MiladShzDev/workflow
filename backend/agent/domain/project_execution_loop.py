@@ -175,6 +175,7 @@ class ProjectExecutionLoop:
         routing_policy: RoutingPolicy | None = None,
         recovery_policy: RecoveryPolicy | None = None,
         resume_task_id: str | None = None,
+        plan_revision_id: str | None = None,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -186,6 +187,8 @@ class ProjectExecutionLoop:
             verifier=verifier,
             request_id_prefix=request_id_prefix,
         )
+        if plan_revision_id is not None and (not isinstance(plan_revision_id, str) or not plan_revision_id.strip()):
+            raise ValueError("plan_revision_id must be a non-empty string when provided")
         if model.task_graph.max_parallelism != 1:
             raise ValueError(
                 "project execution loop requires max_parallelism=1 until "
@@ -200,8 +203,10 @@ class ProjectExecutionLoop:
         state = state_store.load()
         if state is None:
             state = ProjectExecutionState.initial(model, workspace_id=workspace_id)
+            if plan_revision_id is not None and state.plan_revision_id != plan_revision_id:
+                raise ValueError("initial execution state revision does not match requested revision")
             state_store.save(state)
-        elif not state.matches_model(model, workspace_id=workspace_id):
+        elif not state.matches_model(model, workspace_id=workspace_id, plan_revision_id=plan_revision_id):
             raise ValueError("persisted execution state does not match project model")
 
         if state.status is ProjectExecutionStatus.INITIALIZED:
@@ -329,6 +334,8 @@ class ProjectExecutionLoop:
             verification_status=ProjectExecutionVerificationStatus.VERIFIED,
             recovery_attempts=state.recovery_attempts,
             replan_attempts=state.replan_attempts,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
         )
 
 
