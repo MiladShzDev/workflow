@@ -130,6 +130,76 @@ class ProjectExecutionStateTests(unittest.TestCase):
             store.save(running)
             self.assertEqual(store.load(), running)
 
+    def test_revised_state_requires_explicit_plan_revision_id(self):
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(
+                "project-1", "workspace-1", "plan-revised", ProjectExecutionStatus.INITIALIZED,
+                "phase-1", "batch-1", None,
+                (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+                replan_attempts=1,
+                execution_lineage_id="lineage-1",
+            )
+
+    def test_revised_state_requires_explicit_execution_lineage_id(self):
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(
+                "project-1", "workspace-1", "plan-revised", ProjectExecutionStatus.INITIALIZED,
+                "phase-1", "batch-1", None,
+                (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+                replan_attempts=1,
+                plan_revision_id="revision-1",
+            )
+
+    def test_revised_state_rejects_empty_or_malformed_identity(self):
+        base = dict(
+            project_id="project-1", workspace_id="workspace-1", plan_id="plan-revised",
+            status=ProjectExecutionStatus.INITIALIZED, current_phase_id="phase-1",
+            current_batch_id="batch-1", active_task_id=None,
+            tasks=(ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+            verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+        )
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id="", execution_lineage_id="lineage-1")
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id="revision-1", execution_lineage_id="")
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id=123, execution_lineage_id="lineage-1")
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id="revision-1", execution_lineage_id=123)
+
+    def test_revised_state_with_explicit_identity_remains_valid(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-revised", ProjectExecutionStatus.INITIALIZED,
+            "phase-1", "batch-1", None,
+            (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+            plan_revision_id="revision-1",
+            execution_lineage_id="lineage-1",
+        )
+        self.assertEqual(state.plan_revision_id, "revision-1")
+        self.assertEqual(state.execution_lineage_id, "lineage-1")
+
+    def test_revised_matches_model_requires_exact_requested_revision(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.INITIALIZED,
+            "phase-1", "batch-1", None,
+            (
+                ProjectTaskExecutionState("task-a", TaskStatus.PENDING),
+                ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+            ),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+            plan_revision_id="revision-1",
+            execution_lineage_id="lineage-1",
+        )
+        self.assertFalse(state.matches_model(self.model, workspace_id="workspace-1"))
+        self.assertFalse(state.matches_model(self.model, workspace_id="workspace-1", plan_revision_id="stale-revision"))
+        self.assertTrue(state.matches_model(self.model, workspace_id="workspace-1", plan_revision_id="revision-1"))
+
     def test_revised_state_round_trip_preserves_explicit_revision_and_lineage(self):
         state = ProjectExecutionState(
             "project-1", "workspace-1", "plan-revised", ProjectExecutionStatus.INITIALIZED,
