@@ -2,10 +2,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.domain.models import Mission, Project, Task
+from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
-from agent.domain.project_execution_state import ProjectExecutionState
+from agent.domain.project_execution_state import ProjectExecutionState, ProjectTaskExecutionState
 from agent.domain.project_lifecycle import (
     ProjectLifecycleCheckpoint,
     ProjectLifecycleIdentity,
@@ -87,7 +87,23 @@ class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             composer, execution_store, checkpoint_store = self._save_valid_records(directory)
             original = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
-            progressed = original.with_task_status("task-a", "completed")
+            progressed = ProjectExecutionState(
+                original.project_id,
+                original.workspace_id,
+                original.plan_id,
+                original.status,
+                original.current_phase_id,
+                original.current_batch_id,
+                original.active_task_id,
+                (
+                    ProjectTaskExecutionState("task-a", TaskStatus.COMPLETED),
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                original.verification_status,
+                original.verification_reason,
+                original.recovery_attempts,
+                original.replan_attempts,
+            )
             execution_store.save(progressed)
             checkpoint = checkpoint_store.load(self.identity)
             self.assertIsNotNone(checkpoint)
