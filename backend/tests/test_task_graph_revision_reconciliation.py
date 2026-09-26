@@ -44,7 +44,7 @@ class TaskGraphRevisionReconciliationTests(unittest.TestCase):
             "old",
             self.task("unchanged"),
             self.task("modified", title="old"),
-            self.task("dependency", depends_on=("dependency-source",)),
+            self.task("dependency", depends_on=("unchanged",)),
             self.task("removed"),
             self.task("dependency-source"),
         )
@@ -52,7 +52,7 @@ class TaskGraphRevisionReconciliationTests(unittest.TestCase):
             "new",
             self.task("unchanged"),
             self.task("modified", title="new"),
-            self.task("dependency", depends_on=("unchanged",)),
+            self.task("dependency", depends_on=("modified",)),
             self.task("added"),
         )
 
