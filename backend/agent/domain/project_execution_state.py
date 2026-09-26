@@ -90,6 +90,7 @@ class ProjectExecutionState:
     replan_attempts: int = 0
     plan_revision_id: str | None = None
     execution_lineage_id: str | None = None
+    active_revision: ProjectPlanRevision | None = None
 
     def __post_init__(self) -> None:
         _text(self.project_id, "execution_state.project_id")
@@ -98,6 +99,24 @@ class ProjectExecutionState:
         if self.replan_attempts > 0:
             _text(self.plan_revision_id, "execution_state.plan_revision_id")
             _text(self.execution_lineage_id, "execution_state.execution_lineage_id")
+            if not isinstance(self.active_revision, ProjectPlanRevision):
+                raise ValueError("revised execution state requires active revision lineage")
+            if self.active_revision.revision_id != self.plan_revision_id:
+                raise ValueError("active revision id does not match execution state")
+            if self.active_revision.plan_id != self.plan_id:
+                raise ValueError("active revision plan does not match execution state")
+            if self.active_revision.execution_lineage_id != self.execution_lineage_id:
+                raise ValueError("active revision lineage does not match execution state")
+            if self.active_revision.replan_attempt != self.replan_attempts:
+                raise ValueError("active revision replan attempt does not match execution state")
+        else:
+            if self.active_revision is not None:
+                if not isinstance(self.active_revision, ProjectPlanRevision):
+                    raise ValueError("execution_state.active_revision must be a ProjectPlanRevision")
+                if self.active_revision.plan_id != self.plan_id:
+                    raise ValueError("initial active revision plan does not match execution state")
+                if self.active_revision.replan_attempt != 0:
+                    raise ValueError("initial active revision cannot carry replan lineage")
         else:
             if self.execution_lineage_id is None:
                 object.__setattr__(self, "execution_lineage_id", _execution_lineage_id(self.project_id, self.workspace_id))
@@ -207,6 +226,13 @@ class ProjectExecutionState:
                 plan_id=model.plan_id,
             ).revision_id,
             execution_lineage_id=_execution_lineage_id(model.project_id, _text(workspace_id, "execution_state.workspace_id")),
+            active_revision=ProjectPlanRevision.initial(
+                project_id=model.project_id,
+                mission_id=model.task_graph.mission_id,
+                workspace_id=_text(workspace_id, "execution_state.workspace_id"),
+                execution_lineage_id=_execution_lineage_id(model.project_id, _text(workspace_id, "execution_state.workspace_id")),
+                plan_id=model.plan_id,
+            ),
         )
 
     def matches_model(
