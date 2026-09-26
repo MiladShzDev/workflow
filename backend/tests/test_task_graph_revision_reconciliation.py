@@ -109,6 +109,27 @@ class TaskGraphRevisionReconciliationTests(unittest.TestCase):
         self.assertEqual(result.added_task_ids, ("added",))
         self.assertEqual(result.removed_task_ids, ("removed",))
 
+    def test_added_task_must_start_pending(self):
+        from agent.domain.models import TaskStatus
+
+        old = self.graph("old", self.task("existing"))
+        new = self.graph(
+            "new",
+            self.task("existing"),
+            Task(
+                "added",
+                self.mission.id,
+                self.project.id,
+                "added",
+                "added",
+                ("accepts",),
+                status=TaskStatus.COMPLETED,
+            ),
+        )
+
+        with self.assertRaises(ValueError):
+            self.boundary.reconcile(old, new)
+
     def test_reconciliation_rejects_mission_change(self):
         old = self.graph("old", self.task("task"))
         other_mission = Mission(
