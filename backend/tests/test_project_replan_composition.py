@@ -1,0 +1,314 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.domain.models import Mission, Project, Task, TaskStatus
+from agent.domain.planner import ProjectPlan, ReplanPolicy
+from agent.domain.planner_builder import PlannedTaskSpec
+from agent.domain.planner_proposal import SemanticPlannerProposal
+from agent.domain.project_executable_operation import (
+    ProjectExecutableOperationBinding,
+    ProjectExecutableOperationKind,
+)
+from agent.domain.project_execution_loop import (
+    ProjectExecutionLoop,
+    ProjectTaskExecutionResult,
+    ProjectTaskVerificationResult,
+)
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
+from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_replan_composition import (
+    ExistingOperationBindingComposer,
+    ExistingRoutingRequirementsComposer,
+    ProjectProductionReplanComposition,
+)
+from agent.domain.project_revised_execution_activation import ProjectRevisedExecutionModelComposer
+from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.recovery import RecoveryBudgetConsumption
+from agent.domain.recovery_integration import TaskReplanRequest
+from agent.domain.semantic_planner import SemanticPlanner
+from agent.domain.verification_diagnosis_recovery_loop import (
+    VerificationRecoveryLoopStatus,
+)
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.providers.registry import ProviderRegistry
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.intelligence import CapabilityProfile
+from agent.workspace import WorkspaceManager
+from agent.providers.routing import TaskRoutingRequirements
+
+
+class _Planner(SemanticPlanner):
+    def __init__(self, mission_id: str, project_id: str) -> None:
+        self.calls = 0
+        self.mission_id = mission_id
+        self.project_id = project_id
+
+    def plan(self, *, request):
+        self.calls += 1
+        return SemanticPlannerProposal(
+            mission_id=self.mission_id,
+            project_id=self.project_id,
+            tasks=(
+                PlannedTaskSpec(
+                    id="task-a",
+                    title="A",
+                    description="A",
+                    acceptance_criteria=("a works",),
+                ),
+                PlannedTaskSpec(
+                    id="task-b",
+                    title="B",
+                    description="B",
+                    acceptance_criteria=("b works",),
+                    depends_on=("task-a",),
+                ),
+            ),
+        )
+
+
+class _Routable:
+    routable = True
+
+
+class _Router:
+    def route_task(self, **kwargs):
+        return _Routable()
+
+
+class _Executor:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def execute(self, **kwargs):
+        self.calls += 1
+        if self.calls == 1:
+            return ProjectTaskExecutionResult(TaskStatus.FAILED, "forced failure")
+        return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+
+class _Verifier:
+    async def verify(self, **kwargs):
+        return ProjectTaskVerificationResult(
+            ProjectExecutionVerificationStatus.VERIFIED
+        )
+
+
+class _Recovery:
+    def __init__(self, request: TaskReplanRequest) -> None:
+        self.request = request
+        self.calls = 0
+
+    def evaluate(self, **kwargs):
+        self.calls += 1
+        if self.calls == 1:
+            return type(
+                "RecoveryResult",
+                (),
+                {
+                    "status": VerificationRecoveryLoopStatus.REPLAN,
+                    "integration": type("Integration", (), {"replan": self.request})(),
+                    "recovery": type(
+                        "Recovery",
+                        (),
+                        {
+                            "budget_consumption": RecoveryBudgetConsumption(
+                                recovery_attempts=1,
+                                replan_attempts=1,
+                            )
+                        },
+                    )(),
+                },
+            )()
+        return type(
+            "RecoveryResult",
+            (),
+            {
+                "status": VerificationRecoveryLoopStatus.COMPLETED,
+                "integration": type("Integration", (), {"replan": None})(),
+            },
+        )()
+
+
+class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
+    def _fixture(self):
+        project = Project("project-23-6-8", "Replan Project", "workspace-23-6-8")
+        mission = Mission(
+            "mission-23-6-8",
+            project.id,
+            "Build",
+            "Build a revised project",
+            ("project works",),
+        )
+        policy = ReplanPolicy(max_attempts=2, max_task_additions=1)
+        plan = ProjectPlan.from_tasks(
+            plan_id="plan-23-6-8",
+            mission=mission,
+            project=project,
+            tasks=(
+                Task("task-a", mission.id, project.id, "A", "A", ("a works",)),
+                Task(
+                    "task-b",
+                    mission.id,
+                    project.id,
+                    "B",
+                    "B",
+                    ("b works",),
+                    depends_on=("task-a",),
+                ),
+            ),
+            max_parallelism=1,
+            replan_policy=policy,
+        )
+        model = ProjectRevisedExecutionModelComposer.compose(
+            plan=plan,
+            project_id=project.id,
+        )
+        return project, mission, plan, model
+
+    def _bindings(self, model, workspace_id):
+        binding = ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id=workspace_id,
+            operation_kinds={
+                task.id: ProjectExecutableOperationKind.ACTION_EXECUTION
+                for task in model.task_graph.tasks
+            },
+        )
+        routing = ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=workspace_id,
+            requirements={
+                task.id: TaskRoutingRequirements(
+                    task_id=task.id,
+                    required_capabilities=("coding",),
+                    modality="text",
+                )
+                for task in model.task_graph.tasks
+            },
+        )
+        return binding, routing
+
+    async def test_production_handler_admits_once_persists_and_rejects_stale_request(self):
+        project, mission, plan, model = self._fixture()
+        binding, routing = self._bindings(model, project.workspace_id)
+        request = TaskReplanRequest(
+            request_id="replan-23-6-8",
+            mission_id=mission.id,
+            project_id=project.id,
+            task_id="task-a",
+            replan_attempt=1,
+            reason="verification_failure",
+        )
+        planner = _Planner(mission.id, project.id)
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            state = ProjectExecutionState(
+                **{
+                    **state.__dict__,
+                    "status": ProjectExecutionStatus.PAUSED,
+                    "tasks": (
+                        ProjectTaskExecutionState(
+                            "task-a",
+                            TaskStatus.FAILED,
+                            attempt_count=1,
+                            verification_status=ProjectExecutionVerificationStatus.FAILED,
+                            verification_reason="verification_failure",
+                        ),
+                        ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                    ),
+                }
+            )
+            store.save(state)
+            handler = ProjectProductionReplanComposition(
+                planner=planner,
+                state_store=store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+            )
+
+            context = await handler.replan(request=request, model=model, state=state)
+
+            self.assertEqual(planner.calls, 1)
+            self.assertEqual(context.state.replan_attempts, 1)
+            self.assertEqual(context.state.active_revision, context.activation.revision)
+            self.assertEqual(store.load(), context.state)
+            self.assertEqual(context.state.execution_lineage_id, state.execution_lineage_id)
+
+            with self.assertRaises(ValueError):
+                await handler.replan(
+                    request=request,
+                    model=context.model,
+                    state=context.state,
+                )
+            self.assertEqual(planner.calls, 1)
+
+    async def test_canonical_execution_loop_uses_production_replan_handler(self):
+        project, mission, plan, model = self._fixture()
+        binding, routing = self._bindings(model, project.workspace_id)
+        request = TaskReplanRequest(
+            request_id="replan-loop-23-6-8",
+            mission_id=mission.id,
+            project_id=project.id,
+            task_id="task-a",
+            replan_attempt=1,
+            reason="execution_failure",
+        )
+        planner = _Planner(mission.id, project.id)
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            handler = ProjectProductionReplanComposition(
+                planner=planner,
+                state_store=store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+            )
+            executor = _Executor()
+            result = await ProjectExecutionLoop(
+                router=_Router(),
+                recovery_loop=_Recovery(request),
+            ).run(
+                model=model,
+                workspace_id=project.workspace_id,
+                operation_binding=binding,
+                routing_requirements=routing,
+                state_store=store,
+                registry=ProviderRegistry(),
+                profiles={},
+                health=ProviderHealthTracker(),
+                quota=ProviderQuotaTracker(),
+                executor=executor,
+                verifier=_Verifier(),
+                request_id_prefix="production-replan",
+                replan_handler=handler,
+            )
+
+            self.assertEqual(planner.calls, 1)
+            self.assertGreaterEqual(executor.calls, 2)
+            self.assertEqual(result.state.replan_attempts, 1)
+            self.assertEqual(result.state.execution_lineage_id, store.load().execution_lineage_id)
+            self.assertEqual(result.state.plan_revision_id, store.load().plan_revision_id)
+            self.assertEqual(result.scheduling.status.value, "completed")
+
+
+if __name__ == "__main__":
+    unittest.main()
