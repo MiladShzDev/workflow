@@ -127,6 +127,24 @@ class ProjectExecutionStateStore:
             "replan_attempts": state.replan_attempts,
             "plan_revision_id": state.plan_revision_id,
             "execution_lineage_id": state.execution_lineage_id,
+            "active_revision": (
+                None
+                if state.active_revision is None
+                else {
+                    "revision_id": state.active_revision.revision_id,
+                    "project_id": state.active_revision.project_id,
+                    "mission_id": state.active_revision.mission_id,
+                    "workspace_id": state.active_revision.workspace_id,
+                    "execution_lineage_id": state.active_revision.execution_lineage_id,
+                    "parent_revision_id": state.active_revision.parent_revision_id,
+                    "parent_plan_id": state.active_revision.parent_plan_id,
+                    "plan_id": state.active_revision.plan_id,
+                    "revision_number": state.active_revision.revision_number,
+                    "triggering_task_id": state.active_revision.triggering_task_id,
+                    "triggering_request_id": state.active_revision.triggering_request_id,
+                    "replan_attempt": state.active_revision.replan_attempt,
+                }
+            ),
         }
 
     @staticmethod
@@ -159,6 +177,7 @@ class ProjectExecutionStateStore:
         }
         payload_keys = set(payload)
         identity_keys = {"plan_revision_id", "execution_lineage_id"}
+        revision_key = "active_revision"
         if payload_keys == required:
             plan_revision_id = None
             execution_lineage_id = None
@@ -168,21 +187,51 @@ class ProjectExecutionStateStore:
         elif payload_keys == required | identity_keys:
             plan_revision_id = payload["plan_revision_id"]
             execution_lineage_id = payload["execution_lineage_id"]
+        elif payload_keys == required | identity_keys | {revision_key}:
+            plan_revision_id = payload["plan_revision_id"]
+            execution_lineage_id = payload["execution_lineage_id"]
         else:
             raise ValueError("execution state is malformed")
 
         replan_attempts = payload["replan_attempts"]
         if not isinstance(replan_attempts, int) or isinstance(replan_attempts, bool):
             raise ValueError("execution_state.replan_attempts must be an integer")
+        active_revision = None
         if replan_attempts > 0:
-            if payload_keys != required | identity_keys:
+            if payload_keys != required | identity_keys | {revision_key}:
                 raise ValueError(
-                    "revised execution state requires explicit revision and lineage identity"
+                    "revised execution state requires explicit revision and active lineage metadata"
                 )
             if not isinstance(plan_revision_id, str) or not plan_revision_id.strip():
                 raise ValueError("revised execution state has invalid plan revision identity")
             if not isinstance(execution_lineage_id, str) or not execution_lineage_id.strip():
                 raise ValueError("revised execution state has invalid execution lineage identity")
+            revision_payload = payload[revision_key]
+            if not isinstance(revision_payload, dict):
+                raise ValueError("revised execution state active revision must be an object")
+            revision_keys = {
+                "revision_id", "project_id", "mission_id", "workspace_id",
+                "execution_lineage_id", "parent_revision_id", "parent_plan_id",
+                "plan_id", "revision_number", "triggering_task_id",
+                "triggering_request_id", "replan_attempt",
+            }
+            if set(revision_payload) != revision_keys:
+                raise ValueError("revised execution state active revision is malformed")
+            from agent.domain.project_plan_revision import ProjectPlanRevision
+            active_revision = ProjectPlanRevision(
+                revision_id=revision_payload["revision_id"],
+                project_id=revision_payload["project_id"],
+                mission_id=revision_payload["mission_id"],
+                workspace_id=revision_payload["workspace_id"],
+                execution_lineage_id=revision_payload["execution_lineage_id"],
+                parent_revision_id=revision_payload["parent_revision_id"],
+                parent_plan_id=revision_payload["parent_plan_id"],
+                plan_id=revision_payload["plan_id"],
+                revision_number=revision_payload["revision_number"],
+                triggering_task_id=revision_payload["triggering_task_id"],
+                triggering_request_id=revision_payload["triggering_request_id"],
+                replan_attempt=revision_payload["replan_attempt"],
+            )
         return ProjectExecutionState(
             project_id=payload["project_id"],
             workspace_id=payload["workspace_id"],
@@ -198,6 +247,7 @@ class ProjectExecutionStateStore:
             replan_attempts=payload["replan_attempts"],
             plan_revision_id=plan_revision_id,
             execution_lineage_id=execution_lineage_id,
+            active_revision=active_revision,
         )
 
     def _atomic_replace(self, encoded: bytes) -> None:
