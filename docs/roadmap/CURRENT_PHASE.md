@@ -60,15 +60,21 @@ Validation evidence:
 
 History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`
 
-### Next — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — IMPLEMENTED / LOCAL VALIDATION PENDING
 
-Scope:
-- consume explicit `TaskReplanRequest`;
-- delegate candidate-plan generation to the existing planner authority;
-- validate candidate plan identity and project/mission lineage;
-- compose the already-implemented deterministic TaskGraph reconciliation;
-- keep revision admission separate from planning and execution;
-- fail closed before durable state mutation on malformed candidate output or lineage mismatch.
+Implemented:
+- explicit `TaskReplanRequest` admission;
+- active execution/project/mission/workspace/revision lineage validation;
+- single delegation to the existing `SemanticPlanner` authority;
+- bounded candidate validation through the existing `BoundedReplanValidator`;
+- deterministic candidate plan identity;
+- immutable `ProjectPlanRevision` lineage;
+- composition with the existing TaskGraph reconciliation boundary;
+- no durable state mutation or task execution.
+
+Local developer-machine validation remains the acceptance gate.
+
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_DEFINITION_2026-09-26.md`
 
 Production ProjectExecutionLoop integration and durable revised execution-state materialization remain later Phase 23.6 scope.
 
