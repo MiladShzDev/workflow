@@ -7,7 +7,7 @@ from pathlib import Path
 
 from agent.actions.models import ActionRequest
 from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatus
-from agent.domain.planner import ProjectPlan
+from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.planner_proposal import SemanticPlannerProposal
 from agent.domain.planner_builder import PlannedTaskSpec
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
@@ -113,6 +113,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             project=project,
             tasks=tuple(tasks),
             max_tasks=8,
+            replan_policy=ReplanPolicy(max_attempts=1, max_task_additions=1),
         )
 
     @staticmethod
