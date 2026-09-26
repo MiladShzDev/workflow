@@ -33,7 +33,7 @@ Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANO
 Target:
 `TaskReplanRequest → Production Replan Composition → existing Planner/Admission/Reconciliation/Activation → durable revised state → ProjectExecutionLoop`
 
-Status: **DEFINED — not implemented/closed**.
+Status: **CLOSED — implementation and local acceptance validated**.
 
 Next: implement the bounded production composition and validate the real canonical-loop replan path locally.
 
