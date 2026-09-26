@@ -1,3 +1,27 @@
+## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
+
+Batch 23.6.7 closes the remaining bounded domain-state identity gap after persistence schema hardening.
+
+Implemented:
+- revised ProjectExecutionState requires explicit non-empty plan_revision_id and execution_lineage_id;
+- missing/null/empty/malformed revised identity fails closed;
+- revised matches_model() requires an explicit exact requested revision;
+- initial/legacy state with replan_attempts == 0 remains backward-compatible;
+- no new lifecycle authority was introduced.
+
+Validation:
+- **37/37 focused tests PASS**
+- **52/52 regression tests PASS**
+- compileall — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean
+
+History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
 
 Batch 23.6.6 hardens the persistence boundary so revised execution state cannot be reconstructed with synthetic revision/lineage identity.
