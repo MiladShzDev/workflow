@@ -48,7 +48,8 @@ class ProjectLifecycleComposerTests(unittest.TestCase):
     def _composer(self, checkpoint_path):
         process_manager = ProcessManager()
         action_executor = FakeActionExecutor()
-        executor = ProjectLifecycleExecutor(action_executor, process_manager)
+        checkpoint_store = ProjectLifecycleCheckpointStore(checkpoint_path)
+        executor = ProjectLifecycleExecutor(action_executor, process_manager, checkpoint_store)
         verifier = FakeVerificationIntegrator()
         composer = ProjectLifecycleComposer(
             executor,
@@ -90,6 +91,34 @@ class ProjectLifecycleComposerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             composer, action_executor, _ = self._composer(Path(directory) / "checkpoints.json")
             result = composer.execute(self._ready_state(), ProjectLifecycleOperation.TEST, "op-1")
+            self.assertEqual(result.state.stage, ProjectLifecycleStage.READY)
+            self.assertEqual(action_executor.requests[0].parameters["arguments"], ["test"])
+
+
+    def test_resume_delegates_to_existing_executor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint_path = Path(directory) / "checkpoints.json"
+            composer, action_executor, _ = self._composer(checkpoint_path)
+            identity = self._identity()
+            composer.save_checkpoint(
+                ProjectLifecycleCheckpoint(
+                    identity=identity,
+                    operation=ProjectLifecycleOperation.TEST,
+                    operation_id="op-resume",
+                    stage=ProjectLifecycleStage.PAUSED,
+                    step_index=0,
+                    total_steps=1,
+                    resume_token="operation:op-resume",
+                ),
+                identity,
+            )
+            state = ProjectLifecycleState(
+                identity,
+                ProjectLifecycleStage.PAUSED,
+                ProjectLifecycleOperation.TEST,
+                "op-resume",
+            )
+            result = composer.resume(state, "op-resume")
             self.assertEqual(result.state.stage, ProjectLifecycleStage.READY)
             self.assertEqual(action_executor.requests[0].parameters["arguments"], ["test"])
 
