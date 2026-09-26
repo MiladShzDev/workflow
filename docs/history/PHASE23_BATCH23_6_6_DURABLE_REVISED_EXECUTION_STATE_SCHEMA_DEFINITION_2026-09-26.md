@@ -1,7 +1,7 @@
 # Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — Definition
 
 Date: 2026-09-26
-Status: DEFINED
+Status: CLOSED — implemented, locally validated and documentation-closed
 
 ## Objective
 
