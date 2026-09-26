@@ -383,7 +383,15 @@ class ProjectExecutionApplicationBoundary:
             verifier=verifier,
             request_id_prefix=request_id,
             resume_task_id=(
-                persisted_state.active_task_id
+                next(
+                    (
+                        task.task_id
+                        for task in persisted_state.tasks
+                        if task.status is TaskStatus.READY
+                        and task.verification_status is ProjectExecutionVerificationStatus.NOT_STARTED
+                    ),
+                    None,
+                )
                 if is_revised_resume and persisted_state is not None
                 else None
             ),
