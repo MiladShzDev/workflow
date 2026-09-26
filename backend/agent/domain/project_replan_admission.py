@@ -186,7 +186,7 @@ class ProjectReplanAdmissionBoundary:
             replan_attempt=request.replan_attempt,
         )
 
-        reconciliation = TaskGraphRevisionReconciliationBoundary.reconcile(
+        reconciliation = TaskGraphRevisionReconciliationBoundary().reconcile(
             current_plan.task_graph,
             candidate_plan.task_graph,
         )
