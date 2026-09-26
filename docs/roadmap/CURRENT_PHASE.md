@@ -1,3 +1,28 @@
+# Current Phase — Phase 23.6
+
+**Active architectural definition:** Phase 23.6 — Durable Replan & Revisable Project Execution.
+
+Phase 23.5 is closed and merged to main. Fresh repository/code/contract inspection identified the remaining Phase 23 gap: the repository can emit a bounded REPLAN intent but cannot yet durably admit a new plan revision, reconcile it with existing execution evidence, and resume canonical execution against the revised plan.
+
+### Phase 23.6 Scope
+
+- Consume explicit TaskReplanRequest; do not infer replan intent.
+- Delegate plan generation to the existing planner authority.
+- Admit an immutable plan revision with explicit lineage.
+- Deterministically reconcile unchanged, modified, removed, added and dependency-changed tasks.
+- Preserve valid COMPLETED + VERIFIED evidence unless an explicit revision-impact rule invalidates it.
+- Persist revised execution state and replan budget before execution resumes.
+- Return control to the existing ProjectExecutionLoop.
+- Fail closed on stale plan identity, ambiguous reconciliation, malformed plan output and persistence failure.
+- Do not introduce a second planner, scheduler, executor, verifier or recovery authority.
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+**Definition status:** READY FOR LOCAL DOCUMENTATION VALIDATION. No implementation changes have been made in Phase 23.6.
+
+---
+
 # Current Phase — Phase 22
 
 **Active post-closure implementation batch:** Batch #228 — Natural-Language Understanding / Intent Resolution architectural correction.
