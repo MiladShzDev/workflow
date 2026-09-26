@@ -404,6 +404,23 @@ class ProjectExecutionApplicationBoundary:
             raise ValueError("production execution model requires the canonical five-task parent plan")
         return dict(zip(model.task_graph.task_ids, kinds))
 
+    def _profiles(self) -> dict[str, CapabilityProfile]:
+        profiles: dict[str, CapabilityProfile] = {}
+        for provider in self._provider_registry.list(include_disabled=False):
+            profiles[provider.id] = CapabilityProfile(
+                provider_id=provider.id,
+                capabilities=tuple(provider.capabilities),
+                specialization_confidence={
+                    capability: 1.0 for capability in provider.capabilities
+                },
+                modalities=("text",) if provider.capabilities else (),
+                context_capacity=10000,
+                reliability=1.0 if provider.capabilities else 0.0,
+                latency_p50_ms=0.0,
+                evidence_count=1 if provider.capabilities else 0,
+            )
+        return profiles
+
     @staticmethod
     def _model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
         ordered = plan.task_graph.topological_order()
