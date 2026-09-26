@@ -212,6 +212,9 @@ class ProjectExecutionLoop:
         if state.status is ProjectExecutionStatus.INITIALIZED:
             if resume_task_id is not None:
                 raise ValueError("resume_task_id is only valid for a paused execution")
+        elif state.status is ProjectExecutionStatus.READY:
+            if resume_task_id is not None:
+                raise ValueError("resume_task_id is only valid for a paused execution")
         elif state.status is ProjectExecutionStatus.PAUSED:
             self._validate_resume_state(
                 model=model,
