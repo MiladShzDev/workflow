@@ -205,6 +205,8 @@ class ProjectExecutionLoop:
         )
         if plan_revision_id is not None and (not isinstance(plan_revision_id, str) or not plan_revision_id.strip()):
             raise ValueError("plan_revision_id must be a non-empty string when provided")
+        if replan_handler is not None and not isinstance(replan_handler, ProjectExecutionReplanHandler):
+            raise ValueError("replan_handler must implement ProjectExecutionReplanHandler")
         if model.task_graph.max_parallelism != 1:
             raise ValueError(
                 "project execution loop requires max_parallelism=1 until "
@@ -302,6 +304,8 @@ class ProjectExecutionLoop:
                     raise ValueError("revised context execution lineage must be preserved")
                 if revised.state.plan_revision_id == current_state.plan_revision_id:
                     raise ValueError("replan must activate a new plan revision")
+                if revised.state.plan_id == current_state.plan_id:
+                    raise ValueError("replan must activate a new plan")
                 if revised.state.plan_id != revised.model.plan_id:
                     raise ValueError("revised state/model plan identity mismatch")
                 if not revised.operation_binding.matches_model(revised.model, workspace_id):
