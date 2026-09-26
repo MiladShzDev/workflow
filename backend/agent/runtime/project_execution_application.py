@@ -300,8 +300,10 @@ class ProjectExecutionApplicationBoundary:
                 active_revision = persisted_state.active_revision
                 if active_revision is None:
                     raise ValueError("revised execution state is missing active revision")
-                if active_revision.parent_plan_id != plan.plan_id:
-                    raise ValueError("requested parent plan does not match persisted revised execution lineage")
+                if active_revision.project_id != plan.project.id:
+                    raise ValueError("requested project does not match persisted revised execution lineage")
+                if active_revision.workspace_id != plan.project.workspace_id:
+                    raise ValueError("requested workspace does not match persisted revised execution lineage")
             elif persisted_state.plan_id != plan.plan_id:
                 raise ValueError("persisted execution plan does not match requested plan")
 
@@ -328,6 +330,10 @@ class ProjectExecutionApplicationBoundary:
                 raise ValueError("durable revised model plan does not match persisted execution state")
             if not binding.matches_model(model, plan.project.workspace_id):
                 raise ValueError("durable revised operation binding does not match persisted model")
+            current_plan = self._plan_from_active_model(
+                requested_plan=plan,
+                active_model=model,
+            )
         else:
             model = self._execution_model_from_plan(plan)
             binding = ProjectExecutableOperationBinding.from_model(
@@ -335,6 +341,7 @@ class ProjectExecutionApplicationBoundary:
                 workspace_id=plan.project.workspace_id,
                 operation_kinds=self._operation_kinds(model),
             )
+            current_plan = plan
 
         routing = ProjectTaskRoutingRequirements.from_model(
             model=model,
@@ -357,7 +364,7 @@ class ProjectExecutionApplicationBoundary:
         profiles = self._profiles()
 
         replan_handler = None
-        if self._replan_planner is not None and not is_revised_resume:
+        if self._replan_planner is not None:
             replan_handler = ProjectProductionReplanComposition(
                 planner=self._replan_planner,
                 state_store=state_store,
@@ -366,7 +373,7 @@ class ProjectExecutionApplicationBoundary:
                     action_request_resolver=self._revised_action_request_resolver,
                 ),
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
-                current_plan=plan,
+                current_plan=current_plan,
             )
 
         execution = await ProjectExecutionLoop().run(
@@ -407,6 +414,28 @@ class ProjectExecutionApplicationBoundary:
             operation_binding=binding,
             routing_requirements=routing,
             execution=execution,
+        )
+
+    @staticmethod
+    def _plan_from_active_model(
+        *,
+        requested_plan: ProjectPlan,
+        active_model: ProjectExecutionModel,
+    ) -> ProjectPlan:
+        if not isinstance(requested_plan, ProjectPlan):
+            raise ValueError("requested_plan must be a ProjectPlan")
+        if not isinstance(active_model, ProjectExecutionModel):
+            raise ValueError("active_model must be a ProjectExecutionModel")
+        if active_model.project_id != requested_plan.project.id:
+            raise ValueError("active model project does not match requested project")
+        return ProjectPlan(
+            plan_id=active_model.plan_id,
+            mission=requested_plan.mission,
+            project=requested_plan.project,
+            task_graph=active_model.task_graph,
+            architecture_rules=requested_plan.architecture_rules,
+            replan_policy=requested_plan.replan_policy,
+            architecture_plan=requested_plan.architecture_plan,
         )
 
     @staticmethod
