@@ -1,3 +1,17 @@
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
+
+Post-23.6.9 fresh audit found a production restart gap: durable revised state and revision-aware canonical loop support exist, but the production application boundary still reconstructs from the original five-task plan and does not rehydrate a durably activated revised TaskGraph/model after process recreation.
+
+Target: `persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop`.
+
+Definition: `docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+Phase 23.6.9 remains CLOSED; 23.6.10 is the active bounded slice.
+
+---
+
 ## Phase 23.6.9 — Production Revised-Task Execution Binding — CLOSED
 
 Batch 23.6.9 closes the production execution-binding gap for genuinely added or invalidated revised tasks.
