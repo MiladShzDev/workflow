@@ -1,3 +1,18 @@
+## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening
+**Status: DEFINED — implementation pending**
+
+Fresh audit after Phase 23.6.4 identified the remaining bounded acceptance gap: restart/resume must be proven against the durably persisted revised state, with exact revision identity and fail-closed stale/missing revision protection.
+
+Definition: `docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_DEFINITION_2026-09-26.md`
+
+Scope: process-recreation restart/resume after revised activation, exact `plan_revision_id` admission for revised states, stale/missing revision rejection, revised paused-state resume, old-plan rejection, and non-duplication of preserved evidence.
+
+No new planner, scheduler, executor, verifier or recovery authority is permitted.
+
+Next: implement and locally validate Batch 23.6.5.
+
+---
+
 ## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
 
 Batch 23.6.4 is implemented, locally validated and documentation-closed.
