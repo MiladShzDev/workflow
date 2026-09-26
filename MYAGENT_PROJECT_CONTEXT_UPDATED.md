@@ -1,3 +1,29 @@
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. Phase 23.6 — **Durable Replan & Revisable Project Execution** is the active architectural phase.
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
+
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- Scope: explicit replan-request admission, existing-planner delegation, bounded candidate validation, immutable revision lineage and deterministic TaskGraph reconciliation.
+- Local regression: **37/37 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- No durable revised execution-state mutation or ProjectExecutionLoop revised-plan execution integration is included in this batch.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED.
+- 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED.
+- 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next 23.6 batch. The audit must establish the bounded design for durable revised execution-state activation and canonical ProjectExecutionLoop re-entry against the admitted revision.
+
 # MYAGENT Project Context — Canonical Entry Point
 
 ## Current Project State — Phase 23.6
@@ -247,8 +273,7 @@ Completed:
 ## 2026-09-23 — Phase 22.1 Runtime Probe & Acceptance Boundary Audit
 
 - Phase 21 is closed after Batch 21.10 / PR #218 merge.
-- Batch 22.1 audit completed without production code changes.
-- Production `POST /api/v1/task` currently reaches project mission/workspace initialization but does not invoke the canonical ProjectExecutionLoop / Software Factory application submission boundary.
+- Batch 22.1 audit completed without production code changes.- Production `POST /api/v1/task` currently reaches project mission/workspace initialization but does not invoke the canonical ProjectExecutionLoop / Software Factory application submission boundary.
 - Persistent ProjectExecutionState, production project verification/recovery and terminal product completion are therefore not yet reachable from the real application entry path.
 - The supported Flutter + Android Studio counter workflow also requires create/open/run semantics; the current concrete ProjectLifecycleExecutor implements build/test/analyze/format only.
 - Audit: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
@@ -470,4 +495,3 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
 - Focused Batch 28 tests: **7/7 PASS**.
 - Phase 18 application preparation/invocation regression: **23/23 PASS**.
-
