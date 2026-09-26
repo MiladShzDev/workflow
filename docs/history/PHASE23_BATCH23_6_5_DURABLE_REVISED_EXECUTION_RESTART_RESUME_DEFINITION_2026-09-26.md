@@ -2,7 +2,11 @@
 
 ## Status
 
-DEFINED — implementation pending.
+CLOSED — locally validated and documentation-closed.
+
+Implementation history: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
+
+Validated implementation commits: 965c0bf15ac4e6d9cdbfdfd25678545039767b21, 648543c5eb65990ce4cac5cebfc8ad684527bc96.
 
 ## Fresh Audit Result — 2026-09-26
 
