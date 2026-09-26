@@ -1,21 +1,22 @@
-## Phase 23.6.9 — Production Revised-Task Execution Binding — DEFINED
+## Phase 23.6.9 — Production Revised-Task Execution Binding — CLOSED
 
-Fresh post-23.6.8 repository/code audit identified the next bounded production gap: genuinely added revised tasks are assigned the existing `ACTION_EXECUTION` operation kind, but the production executor currently has no concrete Action request mapping for that operation.
+Batch 23.6.9 closes the production execution-binding gap for genuinely added or invalidated revised tasks. Revised `ACTION_EXECUTION` operations now carry an explicit canonical `ActionRequest` through the existing operation binding and production ActionExecutor boundary, with fail-closed behavior when no valid binding exists.
 
-Target:
-`Revised TaskGraph → existing executable-operation binding → existing ActionExecutor/Action boundary → ProjectExecutionLoop → existing verification/recovery`
+Validation:
+- **50/50 focused tests PASS**
+- **68/68 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
 
-Scope:
-- explicit deterministic binding for ADDED and invalidated revised tasks;
-- reuse of existing ActionExecutor/ActionValidator/registered Action authorities;
-- preserved/invalidated evidence semantics from existing reconciliation;
-- fail-closed unsupported-task behavior;
-- real production-path acceptance;
-- no new planner, scheduler, executor, verifier, recovery engine, provider router or execution loop.
+Production acceptance proves added revised-task execution, Action-bound verification continuity, failure atomicity and restart/resume binding reconstruction.
 
 Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
+Implementation: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
 
-Status: **DEFINED — implementation pending local validation**.
+Status: **CLOSED — implementation and local acceptance validated**.
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
 
 ---
 
