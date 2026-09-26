@@ -113,6 +113,7 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
                 ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
             ),
             verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+            recovery_attempts=1,
             replan_attempts=1,
             plan_revision_id=revision.revision_id,
             execution_lineage_id=revision.execution_lineage_id,
