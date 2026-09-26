@@ -227,6 +227,11 @@ class ProjectExecutionLoop:
         elif not state.matches_model(model, workspace_id=workspace_id, plan_revision_id=plan_revision_id):
             raise ValueError("persisted execution state does not match project model")
 
+        self._validate_restart_revision_identity(
+            state=state,
+            plan_revision_id=plan_revision_id,
+        )
+
         if state.status is ProjectExecutionStatus.INITIALIZED:
             if resume_task_id is not None:
                 raise ValueError("resume_task_id is only valid for a paused execution")
@@ -327,6 +332,21 @@ class ProjectExecutionLoop:
                 state=current_state,
                 recovery_events=tuple(all_recovery_events),
             )
+
+    @staticmethod
+    def _validate_restart_revision_identity(
+        *,
+        state: ProjectExecutionState,
+        plan_revision_id: str | None,
+    ) -> None:
+        if state.replan_attempts <= 0:
+            return
+        if plan_revision_id is None:
+            raise ValueError(
+                "plan_revision_id is required when resuming revised execution state"
+            )
+        if state.plan_revision_id != plan_revision_id:
+            raise ValueError("persisted revised execution state revision does not match requested revision")
 
     @staticmethod
     def _validate_resume_state(
