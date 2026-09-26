@@ -265,6 +265,7 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
             replan_attempts=0,
             plan_revision_id=parent_revision.revision_id,
             execution_lineage_id=parent_revision.execution_lineage_id,
+            active_revision=parent_revision,
         )
 
         revised_plan = ProjectPlan.from_tasks(
@@ -311,6 +312,7 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
             replan_attempts=1,
             plan_revision_id=revision.revision_id,
             execution_lineage_id=parent_revision.execution_lineage_id,
+            active_revision=revision,
         )
         binding, routing = self._bindings(revised_model, project.workspace_id)
         activation = ProjectRevisedExecutionActivation(
