@@ -1,3 +1,18 @@
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
+
+Fresh audit after Phase 23.6.7 found that the existing replan admission, reconciliation, durable activation, context validation and canonical loop are individually present, but the production composition that wires them through the existing `ProjectExecutionReplanHandler` contract is not yet established as a verified real execution path.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+Target:
+`TaskReplanRequest → Production Replan Composition → existing Planner/Admission/Reconciliation/Activation → durable revised state → ProjectExecutionLoop`
+
+Status: **DEFINED — not implemented/closed**.
+
+Next: implement the bounded production composition and validate the real canonical-loop replan path locally.
+
+---
+
 ## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
 
 Batch 23.6.7 closes the remaining bounded domain-state identity gap after persistence schema hardening.
