@@ -223,6 +223,8 @@ class _ProductionTaskVerifier:
             )
         elif operation.kind is ProjectExecutableOperationKind.APPLICATION_RUN:
             satisfied = action_result is not None and action_result.success
+        elif operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
+            satisfied = action_result is not None and action_result.success
         else:
             satisfied = False
         return VerificationEvidence(
