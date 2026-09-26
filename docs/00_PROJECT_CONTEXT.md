@@ -1,3 +1,17 @@
+## 2026-09-26 — Phase 23.6.11 Definition — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation
+
+Phase 23.6.10 is closed. A fresh repository/code/contract audit identified the remaining production lifecycle gap: after process recreation of an already-active revised execution, a later REPLAN cannot currently continue from the active revised generation into the next revision because production replan composition is suppressed on revised resume and the composition source is still tied to the original parent plan.
+
+### Phase 23.6.11 target
+
+Revision N → process restart → rehydrate Revision N → REPLAN → Revision N+1 → durable activation → canonical ProjectExecutionLoop
+
+The batch is defined as a bounded composition/state-source correction only. The active durable revision becomes the source for subsequent replanning after restart; existing planner, admission, reconciliation, activation, ProjectExecutionLoop and Action execution authorities remain unchanged.
+
+Definition: docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_DEFINITION_2026-09-26.md.
+
+Status: **DEFINED — implementation pending local validation.**
+
 ## Current Phase — Phase 23.6
 
 Phase 23.5 is closed and merged. Phase 23.6 — **Durable Replan & Revisable Project Execution** is the active architectural phase.
