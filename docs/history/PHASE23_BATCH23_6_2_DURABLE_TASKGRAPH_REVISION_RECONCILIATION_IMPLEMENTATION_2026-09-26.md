@@ -2,7 +2,7 @@
 
 ## Status
 
-**IMPLEMENTED — local developer-machine validation pending.**
+**CLOSED — locally validated and documentation-closed.**
 
 ## Scope
 
@@ -55,22 +55,23 @@ The new tests cover all five classifications, deterministic repeated reconciliat
 
 ## Validation
 
-Local validation has not yet been performed by the developer machine for this implementation.
+Local developer-machine validation completed:
 
-Required commands:
+- `python -m unittest tests.test_task_graph_revision_reconciliation` — **7/7 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
 
-```bash
-python -m unittest tests.test_task_graph_revision_reconciliation
-
-python -m compileall agent tests
-
-git diff main...HEAD --check
-
-git status --short
-```
+The two fixture corrections made during local validation were test-only and aligned the assertions with the repository-defined mutually exclusive classification semantics. No production reconciliation logic was changed as a result of those failures.
 
 GitHub Actions is not acceptance evidence.
 
+## Closure audit
+
+Batch 23.6.2 satisfies its scoped boundary: deterministic pure reconciliation, all five classifications, execution-status exclusion, evidence preservation/invalidation semantics, canonical PENDING admission for added tasks, and mission/project identity preservation with fail-closed validation.
+
+It does not claim planner invocation, durable revised execution-state materialization, or ProjectExecutionLoop integration; those remain later Phase 23.6 scope.
+
 ## Next step
 
-Run the focused test, compileall and diff-check locally. If they pass, record the exact evidence, then audit whether the implementation satisfies the remaining 23.6.2 boundary requirements before closing the batch.
+Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition.
