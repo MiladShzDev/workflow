@@ -1,3 +1,12 @@
+## 2026-09-26 — Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — Closed
+
+- Hardened canonical revised restart/resume admission to require the exact active plan_revision_id.
+- Stale and missing revision identity now fail closed before task execution; fresh initial execution remains backward-compatible.
+- Added process-recreation, stale/missing revision, revised PAUSED resume, old-plan rejection and non-duplication regression coverage.
+- Local validation: **58/58 directly reported tests PASS; compileall PASS; diff-check PASS; clean working tree in supplied validation output**.
+- History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
+- Status: **PASS — Batch 23.6.5 closed. Phase 23.6 remains active.**
+
 ## 2026-09-26 — Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — Closed
 
 - Added durable revised execution-state materialization and activation for an admitted immutable plan revision.
