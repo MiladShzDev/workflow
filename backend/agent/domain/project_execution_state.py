@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import sha256
 from enum import StrEnum
 
 from agent.domain.models import TaskStatus
 from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_plan_revision import ProjectPlanRevision
 
 
 MAX_TASK_EXECUTION_RECORDS = 256
@@ -82,11 +84,16 @@ class ProjectExecutionState:
     verification_reason: str | None = None
     recovery_attempts: int = 0
     replan_attempts: int = 0
+    plan_revision_id: str | None = None
 
     def __post_init__(self) -> None:
         _text(self.project_id, "execution_state.project_id")
         _text(self.workspace_id, "execution_state.workspace_id")
         _text(self.plan_id, "execution_state.plan_id")
+        if self.plan_revision_id is None:
+            object.__setattr__(self, "plan_revision_id", "legacy-plan-revision:" + sha256(f"{self.project_id}|{self.plan_id}".encode("utf-8")).hexdigest())
+        else:
+            _text(self.plan_revision_id, "execution_state.plan_revision_id")
         if not isinstance(self.status, ProjectExecutionStatus):
             raise ValueError("execution_state.status must be a ProjectExecutionStatus")
         if not isinstance(self.verification_status, ProjectExecutionVerificationStatus):
@@ -178,6 +185,7 @@ class ProjectExecutionState:
             active_task_id=None,
             tasks=tuple(ProjectTaskExecutionState(task_id=task.id, status=TaskStatus.PENDING) for task in model.task_graph.tasks),
             verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+            plan_revision_id=ProjectPlanRevision.initial(project_id=model.project_id, mission_id=model.task_graph.mission_id, plan_id=model.plan_id).revision_id,
         )
 
     def matches_model(self, model: ProjectExecutionModel, *, workspace_id: str) -> bool:
