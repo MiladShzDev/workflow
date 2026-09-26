@@ -206,9 +206,10 @@ class ProjectExecutionStateStore:
                 raise ValueError("revised execution state has invalid plan revision identity")
             if not isinstance(execution_lineage_id, str) or not execution_lineage_id.strip():
                 raise ValueError("revised execution state has invalid execution lineage identity")
+        if revision_key in payload:
             revision_payload = payload[revision_key]
             if not isinstance(revision_payload, dict):
-                raise ValueError("revised execution state active revision must be an object")
+                raise ValueError("execution state active revision must be an object")
             revision_keys = {
                 "revision_id", "project_id", "mission_id", "workspace_id",
                 "execution_lineage_id", "parent_revision_id", "parent_plan_id",
@@ -216,7 +217,7 @@ class ProjectExecutionStateStore:
                 "triggering_request_id", "replan_attempt",
             }
             if set(revision_payload) != revision_keys:
-                raise ValueError("revised execution state active revision is malformed")
+                raise ValueError("execution state active revision is malformed")
             from agent.domain.project_plan_revision import ProjectPlanRevision
             active_revision = ProjectPlanRevision(
                 revision_id=revision_payload["revision_id"],
