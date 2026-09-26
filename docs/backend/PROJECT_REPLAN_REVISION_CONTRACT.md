@@ -25,29 +25,29 @@ Status: **PASS — Batch 23.6.8 closed. Phase 23.6 remains active.**
 
 ---
 
-## Batch 23.6.9 Definition — Production Revised-Task Execution Binding
+## Batch 23.6.9 Implementation Closure — Production Revised-Task Execution Binding
 
-The post-23.6.8 audit identifies the next bounded gap as production execution binding for tasks introduced or invalidated by a durable revision.
+Batch 23.6.9 closes the production execution-binding gap for tasks introduced or invalidated by a durable revision.
 
-The current revised-operation composer assigns genuinely added tasks the existing `ACTION_EXECUTION` operation kind, but the production executor currently maps only the fixed five-task production workflow operation kinds to concrete Action requests. Therefore a revised task can be admitted into the canonical loop without having a concrete production Action binding.
+The existing `ProjectExecutableOperationBinding` now carries an explicit canonical `ActionRequest` for `ACTION_EXECUTION` operations. `ExistingOperationBindingComposer` and the production application boundary resolve and normalize revised-task Action requests through the existing Action protocol. Missing or invalid bindings fail closed before a revised task can be reported as completed.
 
-Batch 23.6.9 must establish one explicit, deterministic binding from revised task identity to an existing executable operation and existing `ActionExecutor` boundary. An unsupported task must fail closed; it must never be reported as successful merely because an operation binding exists.
+The production verifier derives `ACTION_EXECUTION` evidence from the actual `ActionResult.success` result. Failure-atomic acceptance proves that an unsupported revised binding does not corrupt the parent durable state, and restart/resume acceptance reconstructs the same executable binding from persisted revised execution state.
 
-Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
-
-Scope:
-- explicit ADDED/invalidated revised-task executable binding;
-- reuse of existing ActionExecutor/ActionValidator/registered Action authorities;
-- preservation of reconciliation evidence semantics;
-- real production-path acceptance for revised-task execution;
-- fail-closed behavior for unsupported or malformed Action mappings;
-- no new planner, scheduler, executor, verifier, recovery engine, provider router or execution loop.
-
-Required path:
+Required path remains:
 
 `Revised TaskGraph → ProjectExecutableOperationBinding → existing ActionExecutor → registered Action → existing verification/recovery → ProjectExecutionLoop`
 
-Status: **DEFINED — implementation pending local validation**.
+Local acceptance:
+- **50/50 focused PASS**
+- **68/68 regression PASS**
+- compileall PASS
+- diff-check PASS
+- clean working tree
+
+Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
+Implementation: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **PASS — Batch 23.6.9 closed. Phase 23.6 remains active.**
 
 
 # Phase 23.6 — Durable Replan & Revisable Project Execution Contract
