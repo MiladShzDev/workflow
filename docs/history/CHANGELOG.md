@@ -1,3 +1,18 @@
+## 2026-09-26 — Phase 23.2: Resumable Project Lifecycle Operation Execution — Ready for Merge
+
+- PR #233; branch: `phase23-batch23-2-resumable-project-lifecycle-operation`.
+- Validated implementation head: `1e6fe400166d2be47da143004ccf13fd528bbd5a`.
+- Added checkpoint-aware bounded lifecycle operation execution through the existing `ProjectLifecycleExecutor`.
+- Cancellation/interruption persists `PAUSED` checkpoint state; success and terminal failure delete stale checkpoints.
+- Resume validates project/workspace identity, operation identity, operation ID and bounded resume token before restoring the checkpoint and re-entering the same executor.
+- Existing `ActionExecutor → ProcessAction → ProcessManager` execution authority remains unchanged.
+- Local validation: **51/51 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_LIFECYCLE_CONTRACT.md`.
+- ADR: **ADR-031 — Resumable Project Lifecycle Operation Execution**.
+- History: `docs/history/PHASE23_BATCH23_2_RESUMABLE_PROJECT_LIFECYCLE_OPERATION_2026-09-26.md`.
+- Batch 23.2 intentionally does not claim full restart acceptance across higher-level `ProjectExecutionState`.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+
 ## 2026-09-26 — Phase 23.1: Project Preparation Transaction — Merge Closure
 
 - PR #231; branch: `phase23-batch23-1-project-preparation-transaction`.
