@@ -174,10 +174,15 @@ class ProjectExecutionStateStore:
         replan_attempts = payload["replan_attempts"]
         if not isinstance(replan_attempts, int) or isinstance(replan_attempts, bool):
             raise ValueError("execution_state.replan_attempts must be an integer")
-        if replan_attempts > 0 and payload_keys != required | identity_keys:
-            raise ValueError(
-                "revised execution state requires explicit revision and lineage identity"
-            )
+        if replan_attempts > 0:
+            if payload_keys != required | identity_keys:
+                raise ValueError(
+                    "revised execution state requires explicit revision and lineage identity"
+                )
+            if not isinstance(plan_revision_id, str) or not plan_revision_id.strip():
+                raise ValueError("revised execution state has invalid plan revision identity")
+            if not isinstance(execution_lineage_id, str) or not execution_lineage_id.strip():
+                raise ValueError("revised execution state has invalid execution lineage identity")
         return ProjectExecutionState(
             project_id=payload["project_id"],
             workspace_id=payload["workspace_id"],
