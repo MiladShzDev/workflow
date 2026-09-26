@@ -7,7 +7,6 @@ from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
-    ProjectExecutionVerificationStatus,
     ProjectTaskExecutionState,
 )
 from agent.domain.project_lifecycle import (
@@ -190,7 +189,7 @@ class ProjectExecutionRestartResumeComposer:
                 raise ProjectExecutionRestartResumeError(
                     "durable PAUSED execution state could not be persisted after interruption"
                 ) from persist_exc
-            raise exc
+            raise
 
         if result.state.stage is ProjectLifecycleStage.PAUSED:
             final_state = self._state_after_resume(
