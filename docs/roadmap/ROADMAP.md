@@ -1,15 +1,27 @@
 ## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening
-**Status: DEFINED — implementation pending**
+**Status: CLOSED — locally validated and documentation-closed**
 
 Target:
-`Durable Revised ExecutionState → Revision-aware Restart/Resume Admission → Existing ProjectExecutionLoop`
+Durable Revised ExecutionState → Revision-aware Restart/Resume Admission → Existing ProjectExecutionLoop
 
-Fresh audit after 23.6.4 found that restart/resume against the durably activated revised state needs explicit acceptance coverage and exact revision identity protection. The batch must prove process recreation, persisted-state reload, stale/missing revision rejection, revised paused-state resume, old-plan rejection and no duplicate execution of preserved evidence.
+Implemented:
+- exact active plan_revision_id admission for revised restart/resume;
+- stale and missing revision rejection before execution;
+- revised PAUSED resume identity hardening;
+- old-plan rejection;
+- process-recreation continuation from durable revised state;
+- preservation/non-duplication of verified evidence.
 
-Definition: `docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_DEFINITION_2026-09-26.md`
+Validation:
+- **58/58 directly reported tests PASS**
+- python -m compileall agent tests — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean in supplied validation output
+- local developer-machine validation is authoritative.
 
-Non-goals: second planner/scheduler/executor/verifier/recovery authority, concurrent replanning, filesystem rollback, provider failover, Desktop/API changes, distributed transactions and step-level checkpointing.
+History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md
 
+Next: fresh repository/code/contract audit before defining the next Phase 23.6 batch.
 ---
 
 ## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration
