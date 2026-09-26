@@ -337,12 +337,21 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
 
             def evaluate(self, **kwargs):
                 self.calls += 1
+                if self.calls == 1:
+                    return type(
+                        "RecoveryResult",
+                        (),
+                        {
+                            "status": VerificationRecoveryLoopStatus.REPLAN,
+                            "integration": type("Integration", (), {"replan": self.request})(),
+                        },
+                    )()
                 return type(
                     "RecoveryResult",
                     (),
                     {
-                        "status": VerificationRecoveryLoopStatus.REPLAN,
-                        "integration": type("Integration", (), {"replan": self.request})(),
+                        "status": VerificationRecoveryLoopStatus.COMPLETED,
+                        "integration": type("Integration", (), {"replan": None})(),
                     },
                 )()
 
@@ -388,7 +397,7 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(handler.calls, 1)
-        self.assertEqual(handler.requests[0], handler.requests[0])
+        self.assertEqual(handler.requests[0].request_id, "replan-request")
         self.assertEqual(executor.calls, ["task-b"])
         self.assertEqual(verifier.calls, ["task-b"])
         self.assertEqual(recovery.calls, 2)
