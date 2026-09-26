@@ -9,7 +9,8 @@
 - `git diff --check`: **PASS**.
 - Evidence covers checkpoint deletion after success, paused checkpoint persistence after cancellation/interruption, identity-safe resume, missing/mismatched checkpoint fail-closed behavior, composer delegation, lifecycle resume transition invariants, workspace contract regressions and Phase 23.1 preparation transaction regressions.
 - Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
-- Status: **PASS — Batch 23.2 locally validated and ready for merge.**
+- PR #233 squash-merged to `main` at `926972147da3d0804771dc89beb12bf07d835301`.
+- Status: **PASS — Batch 23.2 locally validated, merged, and documentation closed.**
 
 ## 2026-09-26 — Phase 23.1 — Project Preparation Transaction — Final Local Validation
 
