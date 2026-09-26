@@ -48,7 +48,21 @@ class _ProductionProcessManager(ProcessManager):
 
 
 class _ReplanPlanner:
+    def __init__(self) -> None:
+        self.calls = 0
+
     def plan(self, *, request):
+        self.calls += 1
+        titles = [
+            "Create Flutter project",
+            "Verify Flutter project",
+            "Open Android Studio",
+            "Run Flutter application",
+            "Verify application run",
+            "Execute revised action",
+        ]
+        if self.calls >= 2:
+            titles.append("Execute second-generation revised action")
         tasks = tuple(
             PlannedTaskSpec(
                 id=f"task-{index}",
@@ -57,16 +71,7 @@ class _ReplanPlanner:
                 acceptance_criteria=("complete",),
                 depends_on=() if index == 0 else (f"task-{index - 1}",),
             )
-            for index, title in enumerate(
-                (
-                    "Create Flutter project",
-                    "Verify Flutter project",
-                    "Open Android Studio",
-                    "Run Flutter application",
-                    "Verify application run",
-                    "Execute revised action",
-                )
-            )
+            for index, title in enumerate(titles)
         )
         return SemanticPlannerProposal(
             mission_id=request.mission.id,
@@ -135,7 +140,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
 
     @staticmethod
     def revised_action_request(task) -> ActionRequest | None:
-        if task.id != "task-5":
+        if task.id not in {"task-5", "task-6"}:
             return None
         return ActionRequest(
             "process",
@@ -297,6 +302,161 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             self.assertEqual(result.operation_binding.resolve(model.task_graph.get_task("task-5")).kind, ProjectExecutableOperationKind.ACTION_EXECUTION)
             self.assertEqual(result.operation_binding.resolve(model.task_graph.get_task("task-5")).action_request, binding.resolve(model.task_graph.get_task("task-5")).action_request)
             self.assertEqual(result.execution.scheduling.status.value, "completed")
+
+    async def test_process_recreation_can_replan_from_second_generation_active_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workspace_manager = WorkspaceManager(project_workspaces_root=root / "workspaces")
+            workspace_manager.create_project_workspace(
+                "project-production-replan",
+                "workspace-production-replan",
+            )
+            parent_plan = ProjectPlan.from_tasks(
+                plan_id="plan-production-replan-parent",
+                mission=self.make_plan().mission,
+                project=self.make_plan().project,
+                tasks=self.make_plan().task_graph.tasks,
+                max_tasks=8,
+                replan_policy=ReplanPolicy(max_attempts=2, max_task_additions=2),
+            )
+            model_parent = ProjectExecutionApplicationBoundary._model_from_plan(parent_plan)
+            initial_state = __import__(
+                "agent.domain.project_execution_state",
+                fromlist=["ProjectExecutionState"],
+            ).ProjectExecutionState.initial(
+                model_parent,
+                workspace_id=parent_plan.project.workspace_id,
+            )
+
+            revised_tasks = tuple(parent_plan.task_graph.tasks) + (
+                Task(
+                    id="task-5",
+                    mission_id=parent_plan.mission.id,
+                    project_id=parent_plan.project.id,
+                    title="Execute revised action",
+                    description="Execute revised action",
+                    acceptance_criteria=("complete",),
+                    depends_on=("task-4",),
+                ),
+            )
+            revised_plan = ProjectPlan.from_tasks(
+                plan_id="plan-production-revision-1",
+                mission=parent_plan.mission,
+                project=parent_plan.project,
+                tasks=revised_tasks,
+                max_tasks=8,
+                replan_policy=ReplanPolicy(max_attempts=2, max_task_additions=2),
+            )
+            model = ProjectExecutionApplicationBoundary._model_from_plan(revised_plan)
+            revision = ProjectPlanRevision.replan(
+                parent=initial_state.active_revision,
+                plan_id=model.plan_id,
+                triggering_task_id="task-1",
+                triggering_request_id="revision-1",
+                replan_attempt=1,
+            )
+            task_states = tuple(
+                ProjectTaskExecutionState(
+                    task_id=task.id,
+                    status=TaskStatus.COMPLETED if task.id != "task-5" else TaskStatus.READY,
+                    verification_status=(
+                        ProjectExecutionVerificationStatus.VERIFIED
+                        if task.id != "task-5"
+                        else ProjectExecutionVerificationStatus.NOT_STARTED
+                    ),
+                )
+                for task in model.task_graph.tasks
+            )
+            paused = __import__(
+                "agent.domain.project_execution_state",
+                fromlist=["ProjectExecutionState"],
+            ).ProjectExecutionState(
+                project_id=parent_plan.project.id,
+                workspace_id=parent_plan.project.workspace_id,
+                plan_id=model.plan_id,
+                status=ProjectExecutionStatus.PAUSED,
+                current_phase_id=model.phases[-1].id,
+                current_batch_id=model.batches[-1].id,
+                active_task_id=None,
+                tasks=task_states,
+                verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                recovery_attempts=1,
+                replan_attempts=1,
+                plan_revision_id=revision.revision_id,
+                execution_lineage_id=revision.execution_lineage_id,
+                active_revision=revision,
+            )
+            binding = ProjectExecutableOperationBinding.from_model(
+                model=model,
+                workspace_id=parent_plan.project.workspace_id,
+                operation_kinds={
+                    **{
+                        task.id: kind
+                        for task, kind in zip(
+                            model.task_graph.tasks[:5],
+                            (
+                                ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
+                                ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+                                ProjectExecutableOperationKind.IDE_OPEN,
+                                ProjectExecutableOperationKind.APPLICATION_RUN,
+                                ProjectExecutableOperationKind.TEST_VERIFICATION,
+                            ),
+                        )
+                    },
+                    "task-5": ProjectExecutableOperationKind.ACTION_EXECUTION,
+                },
+                action_requests={
+                    "task-5": self.revised_action_request(model.task_graph.get_task("task-5")),
+                },
+            )
+            store = ProjectExecutionStateStore(
+                workspace_manager.get_project_workspace(
+                    parent_plan.project.id,
+                    parent_plan.project.workspace_id,
+                )
+            )
+            store.save(paused, model=model, operation_binding=binding)
+
+            planner = _ReplanPlanner()
+            boundary = ProjectExecutionApplicationBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=_ProductionProcessManager(),
+                provider_registry=self.registry(),
+                replan_planner=planner,
+                revised_action_request_resolver=self.revised_action_request,
+            )
+
+            with patch("agent.actions.ide.platform.system", return_value="Darwin"):
+                result = await boundary.run(
+                    plan=parent_plan,
+                    request_id="production-second-generation-restart",
+                    resume_plan_revision_id=revision.revision_id,
+                )
+
+            self.assertEqual(planner.calls, 1)
+            self.assertEqual(result.execution.state.replan_attempts, 2)
+            self.assertEqual(result.execution.state.active_revision.revision_number, 2)
+            self.assertEqual(
+                result.execution.state.active_revision.parent_revision_id,
+                revision.revision_id,
+            )
+            self.assertEqual(
+                result.execution.state.active_revision.parent_plan_id,
+                model.plan_id,
+            )
+            self.assertEqual(
+                result.execution.state.execution_lineage_id,
+                revision.execution_lineage_id,
+            )
+            self.assertIn("task-6", result.model.task_graph.task_ids)
+            self.assertEqual(
+                result.operation_binding.resolve(result.model.task_graph.get_task("task-6")).kind,
+                ProjectExecutableOperationKind.ACTION_EXECUTION,
+            )
+            self.assertEqual(
+                result.execution.state.task_state("task-6").verification_status,
+                ProjectExecutionVerificationStatus.VERIFIED,
+            )
 
     async def test_production_revised_binding_failure_does_not_silently_complete(self):
         with tempfile.TemporaryDirectory() as tmp:
