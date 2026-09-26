@@ -67,7 +67,10 @@ class _ProductionTaskExecutor:
     async def execute(self, *, task: Task, operation: ProjectExecutableOperation, routing) -> ProjectTaskExecutionResult:
         request = self._request_for(task, operation)
         if request is None:
-            return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+            return ProjectTaskExecutionResult(
+                TaskStatus.FAILED,
+                "no executable Action binding is configured for revised task",
+            )
 
         result = self._action_executor.execute(request)
         self._last_results[task.id] = result
