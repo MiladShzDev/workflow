@@ -19,7 +19,38 @@ Phase 23.5 is closed and merged to main. Fresh repository/code/contract inspecti
 Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
 ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
 
-**Definition status:** READY FOR LOCAL DOCUMENTATION VALIDATION. No implementation changes have been made in Phase 23.6.
+**Definition status:** Phase 23.6.1 CLOSED — locally validated and documentation-closed. Phase 23.6.2 is the next implementation batch.
+
+### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
+
+Implemented and locally validated:
+- immutable `ProjectPlanRevision` with deterministic revision identity;
+- durable mission/project/workspace/execution-lineage binding;
+- parent revision and previous-plan identity;
+- triggering task/request identity;
+- bounded revision number and replan attempt;
+- `ProjectExecutionState.plan_revision_id` and `execution_lineage_id`;
+- durable persistence and legacy-payload compatibility.
+
+Validation evidence:
+- **17/17 tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- working tree clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`
+
+### Next — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation
+
+Scope:
+- deterministic old/new TaskGraph reconciliation;
+- classification of unchanged, modified, removed, added and dependency-changed tasks;
+- evidence preservation/invalidation semantics;
+- revised canonical TaskGraph admission;
+- fail-closed ambiguity handling.
+
+No 23.6.2 implementation is admitted before repository/code/contract inspection.
 
 ---
 
