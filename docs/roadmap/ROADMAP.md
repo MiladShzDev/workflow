@@ -1,3 +1,16 @@
+## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration
+**Status: CLOSED — locally validated and documentation-closed**
+
+Implemented durable revised execution-state activation, revised execution-context validation and canonical ProjectExecutionLoop re-entry after explicit replan handling.
+
+Validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`
+
+Next: fresh repository/code/contract audit for the next Phase 23.6 batch.
+
+---
+
 ## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
 
 ### Phase 23.6 — Durable Replan & Revisable Project Execution
