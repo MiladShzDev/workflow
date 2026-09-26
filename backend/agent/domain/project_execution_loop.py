@@ -10,6 +10,7 @@ from agent.domain.project_executable_operation import (
     ProjectExecutableOperationBinding,
 )
 from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -225,6 +226,33 @@ class ProjectExecutionLoop:
             state_store.save(state)
         elif not state.matches_model(model, workspace_id=workspace_id, plan_revision_id=plan_revision_id):
             raise ValueError("persisted execution state does not match project model")
+
+        if state.replan_attempts == 0 and state.active_revision is None:
+            migrated_revision = ProjectPlanRevision.initial(
+                project_id=model.project_id,
+                mission_id=model.task_graph.mission_id,
+                workspace_id=workspace_id,
+                execution_lineage_id=state.execution_lineage_id,
+                plan_id=model.plan_id,
+            )
+            state = ProjectExecutionState(
+                project_id=state.project_id,
+                workspace_id=state.workspace_id,
+                plan_id=state.plan_id,
+                status=state.status,
+                current_phase_id=state.current_phase_id,
+                current_batch_id=state.current_batch_id,
+                active_task_id=state.active_task_id,
+                tasks=state.tasks,
+                verification_status=state.verification_status,
+                verification_reason=state.verification_reason,
+                recovery_attempts=state.recovery_attempts,
+                replan_attempts=state.replan_attempts,
+                plan_revision_id=migrated_revision.revision_id,
+                execution_lineage_id=state.execution_lineage_id,
+                active_revision=migrated_revision,
+            )
+            state_store.save(state)
 
         self._validate_restart_revision_identity(
             state=state,
