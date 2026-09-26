@@ -605,6 +605,9 @@ Introduce a narrow execution-state resume integration boundary that:
   the task;
 - persists a non-stale terminal project execution state after lifecycle
   termination;
+- uses the existing `ProjectExecutionStatus.READY` as the durable non-terminal
+  idle state after a successful bounded operation when verification has not yet
+  admitted task/project completion;
 - admits project `COMPLETED` only through the existing
   `ProjectExecutionState` and verification invariants;
 - uses the existing atomic `ProjectExecutionStateStore.save()` boundary and
@@ -641,6 +644,8 @@ against the wrong task.
 - Terminal lifecycle failure cannot leave a stale RUNNING project state.
 - A successful bounded process operation is not treated as project completion
   without the existing verification/completion invariants.
+- `ProjectExecutionStatus.READY` records successful bounded execution without
+  falsely claiming task or project verification/completion.
 - The two persistence stores remain independent authorities; no cross-file
   atomic transaction is claimed.
 - Step-level process checkpointing and artifact reconciliation remain future
