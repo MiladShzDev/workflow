@@ -228,6 +228,7 @@ class ProjectRevisedExecutionStateMaterializer:
             replan_attempts=revision.replan_attempt,
             plan_revision_id=revision.revision_id,
             execution_lineage_id=revision.execution_lineage_id,
+            active_revision=revision,
         )
 
         if state.plan_id != model.plan_id:
