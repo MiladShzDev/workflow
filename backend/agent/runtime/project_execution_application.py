@@ -333,7 +333,9 @@ class ProjectExecutionApplicationBoundary:
                 model=model,
                 workspace_id=plan.project.workspace_id,
                 operation_kinds=self._operation_kinds(model),
-            )    @staticmethod
+            )
+
+    @staticmethod
     def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
         task_ids = plan.task_graph.task_ids
         if len(task_ids) != 5:
