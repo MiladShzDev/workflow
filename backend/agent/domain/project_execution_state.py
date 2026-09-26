@@ -117,7 +117,7 @@ class ProjectExecutionState:
                     raise ValueError("initial active revision plan does not match execution state")
                 if self.active_revision.replan_attempt != 0:
                     raise ValueError("initial active revision cannot carry replan lineage")
-        else:
+            if self.execution_lineage_id is None:
             if self.execution_lineage_id is None:
                 object.__setattr__(self, "execution_lineage_id", _execution_lineage_id(self.project_id, self.workspace_id))
             else:
