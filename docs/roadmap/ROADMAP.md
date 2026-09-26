@@ -19,7 +19,7 @@ Fresh audit established that the remaining bounded gap is production composition
 
 Scope includes concrete `ProjectExecutionReplanHandler` composition, durable activation ordering, exactly-once composition semantics, canonical loop wiring and production-path acceptance tests.
 
-Status: **DEFINED — not implemented/closed**.
+Status: **CLOSED — implementation and local acceptance validated**.
 
 Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
 
