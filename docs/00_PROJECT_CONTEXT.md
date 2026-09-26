@@ -6,7 +6,11 @@ The repository currently has a bounded replan intent but no durable revision-adm
 
 - Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
 - ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
-- No Phase 23.6 implementation has been made yet.
+- Phase 23.6.1 — Durable Plan Revision Identity & Lineage is implemented, locally validated and documentation-closed.
+- Validated implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Local validation: **17/17 PASS; compileall PASS; git diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+- Next: Phase 23.6.2 — Durable TaskGraph Revision Reconciliation.
 
 ## 2026-09-26 — Phase 23.1 Current State — Project Preparation Transaction
 
