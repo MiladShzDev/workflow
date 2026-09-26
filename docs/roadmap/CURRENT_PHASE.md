@@ -1,3 +1,28 @@
+## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — DEFINED
+
+The fresh architectural audit after Phase 23.6.3 identified the remaining bounded gap: the admitted immutable plan revision and deterministic reconciliation result are not yet materialized into durable active execution state and re-entered through the canonical ProjectExecutionLoop.
+
+Definition:
+- `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_DEFINITION_2026-09-26.md`
+
+Scope:
+- materialize revised durable ProjectExecutionState;
+- preserve execution lineage and activate new plan/revision identity;
+- consume exactly one bounded replan attempt;
+- preserve valid unchanged COMPLETED + VERIFIED evidence;
+- invalidate MODIFIED / DEPENDENCY_CHANGED verification admission;
+- admit ADDED tasks as canonical nonterminal work;
+- prevent REMOVED tasks from dispatch;
+- construct the revised execution model;
+- return control to the existing ProjectExecutionLoop;
+- fail closed on stale identity, invalid transitions, persistence failure or stale old-plan resume.
+
+No new planner, scheduler, executor, verifier or recovery authority is permitted.
+
+Status: **DEFINED — implementation pending.**
+
+---
+
 # Current Phase — Phase 23.6
 
 **Active architectural phase:** Phase 23.6 — Durable Replan & Revisable Project Execution.
