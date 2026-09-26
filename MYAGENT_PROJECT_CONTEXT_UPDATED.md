@@ -1,3 +1,35 @@
+## 2026-09-26 — Phase 23.6 Definition — Durable Replan & Revisable Project Execution
+
+Phase 23.6 is now **defined**, following a fresh repository/code/contract inspection after the successful closure of Phase 23.5.
+
+### Confirmed gap
+
+The repository has:
+- bounded `TaskReplanRequest` emission;
+- `REPLAN` recovery decisions;
+- bounded replan counters/policy;
+- immutable ProjectPlan / ProjectExecutionModel / TaskGraph;
+- durable ProjectExecutionState;
+- canonical resumable ProjectExecutionLoop.
+
+But it does not yet have:
+- durable plan-revision identity/lineage;
+- deterministic old/new TaskGraph reconciliation;
+- durable admission of a revised plan;
+- canonical continuation of execution against the revised plan.
+
+### Phase 23.6 target
+
+`Diagnosis/Recovery → TaskReplanRequest → Revision Admission → Durable Reconciliation → ProjectExecutionLoop`
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+**Status: DEFINED — implementation pending local documentation validation.**
+**No implementation code has been changed for Phase 23.6.**
+
+---
+
 ## 2026-09-26 — Phase 23.5 — Merge Closure
 
 Phase 23.5 — **Resumable Project Execution Loop Composition** is **closed and merged to `main`**.
