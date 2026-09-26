@@ -1,3 +1,8 @@
+## 2026-09-26 — Phase 23.5 — Merge Closure
+
+- PR #236 squash-merged to `main` at `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
+- Phase 23.5 implementation, Contract, ADR-034, validation evidence and history are now synchronized on `main`.
+
 ## 2026-09-26 — Phase 23.5 — Resumable Project Execution Loop Composition
 
 - Composed durable paused execution resume into the canonical `ProjectExecutionLoop` through an explicit `resume_task_id` binding.
