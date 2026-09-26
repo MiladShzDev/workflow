@@ -331,3 +331,17 @@ Local acceptance evidence: **32/32 focused tests PASS; 47/47 regression tests PA
 History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
 
 No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
+
+## Batch 23.6.7 Implementation Closure — Domain Revised-Execution Identity Invariant Hardening
+
+Batch 23.6.7 closes the remaining domain-model consistency gap identified after the persistence/schema hardening of Batch 23.6.6.
+
+When replan_attempts > 0, ProjectExecutionState now requires explicit non-empty plan_revision_id and execution_lineage_id and never synthesizes revised identity. Legacy initial state with replan_attempts == 0 remains backward-compatible.
+
+ProjectExecutionState.matches_model() now requires an explicit requested revision for revised state and rejects omitted or stale revision identity while preserving initial-state compatibility.
+
+Local acceptance evidence: **37/37 focused tests PASS; 52/52 regression tests PASS; compileall PASS; diff-check PASS; final working tree clean**.
+
+History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+No second planner, scheduler, executor, verifier, recovery engine, persistence protocol or restart/resume authority was introduced.
