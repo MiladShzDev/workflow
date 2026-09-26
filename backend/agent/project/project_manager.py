@@ -1,4 +1,6 @@
 from pathlib import Path
+from typing import Any
+
 from agent.context.project_context import ProjectContext
 
 
@@ -34,23 +36,16 @@ class ProjectManager:
             raise ValueError("project_id must not contain path separators")
         return project_id
 
-    def create_project(
-        self,
-        project_id: str,
-        name: str,
-    ):
-        project_id = self._validate_project_id(project_id)
-
-        context = ProjectContext(
+    def _context(self, project_id: str) -> ProjectContext:
+        return ProjectContext(
             project_id,
             storage_path=str(self.base_path),
         )
 
-        context.update_project(
-            "name",
-            name,
-        )
-
+    def create_project(self, project_id: str, name: str):
+        project_id = self._validate_project_id(project_id)
+        context = self._context(project_id)
+        context.update_project("name", name)
         return context.get_context()
 
     def initialize_bootstrap_metadata(
@@ -64,11 +59,7 @@ class ProjectManager:
         workspace_path: str | None = None,
     ) -> dict:
         project_id = self._validate_project_id(project_id)
-
-        context = ProjectContext(
-            project_id,
-            storage_path=str(self.base_path),
-        )
+        context = self._context(project_id)
         context.update_project("name", name)
         context.update_project("workspace_id", workspace_id)
         context.update_project("mission_id", mission_id)
@@ -77,49 +68,38 @@ class ProjectManager:
             context.update_project("workspace_path", workspace_path)
         return context.get_context()
 
-    def get_project(
-        self,
-        project_id: str,
-    ):
+    def snapshot_project(self, project_id: str) -> dict[str, Any] | None:
         project_id = self._validate_project_id(project_id)
-        return ProjectContext(
-            project_id
-        ).get_context()
+        context = self._context(project_id)
+        if not context.store.exists(project_id):
+            return None
+        return dict(context.get_context())
+
+    def restore_project(self, project_id: str, snapshot: dict[str, Any] | None) -> None:
+        project_id = self._validate_project_id(project_id)
+        context = self._context(project_id)
+        if snapshot is None:
+            path = self.base_path / f"{project_id}.json"
+            if path.exists():
+                path.unlink()
+            return
+        context.store.save(project_id, snapshot)
+
+    def get_project(self, project_id: str):
+        project_id = self._validate_project_id(project_id)
+        return self._context(project_id).get_context()
 
     def list_projects(self):
-        projects = []
+        return [file.stem for file in self.base_path.glob("*.json")]
 
-        for file in self.base_path.glob("*.json"):
-            projects.append(
-                file.stem
-            )
-
-        return projects
-
-    def delete_project(
-        self,
-        project_id: str,
-    ):
+    def delete_project(self, project_id: str):
         project_id = self._validate_project_id(project_id)
-
-        path = (
-            self.base_path /
-            f"{project_id}.json"
-        )
-
+        path = self.base_path / f"{project_id}.json"
         if path.exists():
             path.unlink()
             return True
-
         return False
 
-    def exists(
-        self,
-        project_id: str,
-    ):
+    def exists(self, project_id: str):
         project_id = self._validate_project_id(project_id)
-
-        return (
-            self.base_path /
-            f"{project_id}.json"
-        ).exists()
+        return (self.base_path / f"{project_id}.json").exists()
