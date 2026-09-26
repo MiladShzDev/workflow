@@ -1,3 +1,12 @@
+## 2026-09-26 — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — Implementation
+
+- Added the pure `TaskGraphRevisionReconciliationBoundary` and immutable reconciliation result contracts.
+- Added deterministic `UNCHANGED`, `MODIFIED`, `DEPENDENCY_CHANGED`, `REMOVED` and `ADDED` classification.
+- Excluded `Task.status` from semantic fingerprinting because it is execution state.
+- Added explicit evidence preservation for unchanged tasks and invalidation eligibility for modified/dependency-changed tasks.
+- Added focused regression coverage for classification, determinism, identity rejection and evidence semantics.
+- Local validation is **pending**; this entry does not claim batch closure.
+
 ## 2026-09-26 — Phase 23.6.1 — Durable Plan Revision Identity & Lineage
 
 - Added immutable `ProjectPlanRevision` with deterministic revision identity and explicit parent lineage.
