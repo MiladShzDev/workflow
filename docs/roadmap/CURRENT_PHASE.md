@@ -1,3 +1,29 @@
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — CLOSED
+
+Batch 23.6.8 closes the production composition gap identified after Phase 23.6.7.
+
+Implemented:
+- concrete production `ProjectExecutionReplanHandler` composition through `ProjectProductionReplanComposition`;
+- canonical `TaskReplanRequest` binding to the existing planner/admission/reconciliation/activation authorities;
+- durable revised-state persistence before revised-context continuation;
+- restart-safe active-revision lineage reconstruction through the existing execution-state store;
+- failure-atomic parent replan-attempt handling;
+- production-path acceptance coverage through the existing `ProjectExecutionLoop`;
+- no second planner, scheduler, executor, verifier, recovery engine or execution loop.
+
+Validation:
+- **40/40 focused tests PASS**
+- **55/55 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+
+History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
 
 Fresh audit after Phase 23.6.7 found that the existing replan admission, reconciliation, durable activation, context validation and canonical loop are individually present, but the production composition that wires them through the existing `ProjectExecutionReplanHandler` contract is not yet established as a verified real execution path.
