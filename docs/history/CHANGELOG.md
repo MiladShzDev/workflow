@@ -1,3 +1,12 @@
+## 2026-09-26 — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — Closed
+
+- Closed the deterministic TaskGraph reconciliation boundary after local developer-machine validation.
+- Final local validation: **7/7 PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Evidence semantics preserve only unchanged-task verification evidence; modified and dependency-changed tasks invalidate evidence eligibility.
+- Added tasks are admitted only in canonical PENDING state.
+- No planner, durable revised execution-state, or ProjectExecutionLoop integration is claimed in this batch.
+- Next: **Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
+
 ## 2026-09-26 — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — Implementation
 
 - Added the pure `TaskGraphRevisionReconciliationBoundary` and immutable reconciliation result contracts.
