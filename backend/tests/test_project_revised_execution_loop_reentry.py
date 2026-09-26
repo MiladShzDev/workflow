@@ -48,11 +48,14 @@ class RecordingExecutor:
 
 
 class RecordingVerifier:
-    def __init__(self):
+    def __init__(self, outcomes=None):
         self.calls = []
+        self.outcomes = list(outcomes or ())
 
     async def verify(self, *, task, operation, execution):
         self.calls.append(task.id)
+        if self.outcomes:
+            return self.outcomes.pop(0)
         return ProjectTaskVerificationResult(
             ProjectExecutionVerificationStatus.VERIFIED
         )
@@ -175,7 +178,17 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
         binding, routing = self._bindings(model, project.workspace_id)
         registry, profiles, health, quota = self._providers()
         executor = RecordingExecutor()
-        verifier = RecordingVerifier()
+        verifier = RecordingVerifier(
+            [
+                ProjectTaskVerificationResult(
+                    ProjectExecutionVerificationStatus.FAILED,
+                    "verification failure triggers replan",
+                ),
+                ProjectTaskVerificationResult(
+                    ProjectExecutionVerificationStatus.VERIFIED,
+                ),
+            ]
+        )
 
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(
