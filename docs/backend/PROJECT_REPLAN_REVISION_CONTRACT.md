@@ -1,3 +1,24 @@
+## Batch 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
+
+The post-23.6.9 production audit identifies a bounded restart gap: the durable revised execution state and canonical loop are revision-aware, but the production application boundary still reconstructs its execution model from the original five-task caller plan. It therefore does not yet provide a production process-recreation seam that rehydrates the active revised TaskGraph/model and executable binding from durable revised state.
+
+Required path:
+`persisted revised execution state + active revision → production rehydration → revised executable binding → existing ProjectExecutionLoop`
+
+Required invariants:
+- durable revised state remains the source of truth;
+- exact active `plan_revision_id` is required for revised restart/resume;
+- stale parent plan/model cannot replace the active revised graph;
+- preserved verified work is not re-executed;
+- revised `ACTION_EXECUTION` binding remains on the existing Action boundary;
+- rehydration failure is fail-closed and does not mutate durable revision identity.
+
+Definition: `docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+---
+
 ## Batch 23.6.8 Definition — Production Replan Composition & Canonical Loop Wiring
 
 The fresh audit after Batch 23.6.7 identifies the next bounded architectural gap as production composition of the existing replan authorities.
