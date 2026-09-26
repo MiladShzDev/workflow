@@ -1,3 +1,15 @@
+## 2026-09-26 — Phase 23.5 — Merge Closure
+
+Phase 23.5 — **Resumable Project Execution Loop Composition** is **closed and merged to `main`**.
+
+- PR #236 squash merge: `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
+- Local validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_RESUME_CONTRACT.md`.
+- ADR: **ADR-034 — Resumable Project Execution Loop Composition**.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+
+**Phase 23 remains active. Batch 23.5 is closed. The next step is a fresh repository/code/contract inspection before defining Phase 23.6.**
+
 # Phase 23.5 — Current Validated State — 2026-09-26
 
 Phase 23.5 — **Resumable Project Execution Loop Composition** is locally validated and documentation-closed; PR #236 is ready for squash merge.
