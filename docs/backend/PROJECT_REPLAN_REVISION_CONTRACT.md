@@ -1,0 +1,230 @@
+# Phase 23.6 — Durable Replan & Revisable Project Execution Contract
+
+## Scope
+
+Batch 23.6 closes the remaining architectural gap between the existing bounded **replan intent** and an actual durable, resumable, revisable project execution lifecycle.
+
+Phase 23.1–23.5 established durable preparation, lifecycle checkpoints, restart/resume composition, durable execution-state integration and canonical paused-loop resume. The repository still does not have a bounded authority that can consume a `TaskReplanRequest`, produce a validated new project-plan revision, reconcile that revision with durable execution state, and continue execution without corrupting completed evidence or creating a second planner/execution authority.
+
+## Repository Evidence
+
+Current repository truth establishes:
+
+- `RecoveryIntegrationBoundary` emits `TaskReplanRequest` as a bounded **intent** and explicitly does not execute it.
+- `VerificationDiagnosisRecoveryLoop` can return `REPLAN`, but it remains a decision boundary.
+- `ProjectExecutionLoop._recover_or_stop()` currently treats non-`RETRY` recovery outcomes as terminal failure/blocking; a `REPLAN` decision is therefore not yet executed by the canonical loop.
+- `ProjectPlan` and `ProjectExecutionModel` are immutable plan/model contracts.
+- `ProjectExecutionState` persists a fixed `plan_id` and exact task coverage but has no plan-revision identity or durable revision lineage.
+- `TaskGraph` is immutable and validates identity, dependencies, acyclicity and bounded task count.
+- `ReplanPolicy` exists, but its default is `max_attempts=0` and `max_task_additions=0`; no production replan executor is currently composed.
+- Existing Phase 23 resume semantics require exact project/workspace/plan/task identity and fail closed on mismatches.
+
+These facts define the gap; this batch must not reinterpret an emitted replan request as if it were already an implemented replan engine.
+
+## Problem
+
+The lifecycle can currently:
+
+`execute → verify → diagnose → emit REPLAN intent → terminal failure`
+
+but cannot yet:
+
+`diagnose → durable replan request → validated new plan revision → reconcile durable execution state → resume canonical execution`
+
+Without this boundary, the **Revisable** half of Phase 23 remains incomplete.
+
+## Decision
+
+Introduce one bounded **Project Execution Revision / Replan Composition Boundary** that:
+
+1. consumes only an explicit canonical `TaskReplanRequest`;
+2. delegates plan generation to the existing planner/intelligence authority rather than creating a second planner;
+3. creates an immutable, identity-bound plan revision;
+4. validates the new TaskGraph before admission;
+5. reconciles old and new task coverage explicitly;
+6. preserves completed and verified evidence unless an explicit revision invalidation rule says that evidence is no longer applicable;
+7. invalidates only the affected unfinished/invalidated task state;
+8. durably records revision lineage and replan budget consumption;
+9. returns the project to the existing canonical `ProjectExecutionLoop` for routing, execution, verification and recovery;
+10. remains bounded by the existing replan policy and never performs provider/process/Action execution itself.
+
+## Required Revision Identity
+
+Every admitted revision must preserve:
+
+- mission_id;
+- project_id;
+- workspace_id;
+- execution lineage;
+- previous plan identity;
+- new plan identity;
+- replan attempt;
+- triggering task_id;
+- triggering request_id.
+
+A revision must be immutable after admission. The prior plan remains historical evidence; it must not be overwritten in place.
+
+## Task Reconciliation Contract
+
+Reconciliation must be deterministic and fail closed.
+
+The implementation must classify every old/new task relation explicitly, including:
+
+- unchanged task;
+- modified task;
+- removed task;
+- newly added task;
+- dependency-changed task.
+
+No task may silently change identity or meaning.
+
+Rules:
+
+- completed + verified tasks remain admitted when their identity and acceptance semantics remain valid;
+- a completed task may be invalidated only by an explicit, deterministic revision-impact rule;
+- invalidated completed evidence must never remain marked VERIFIED;
+- new tasks start from the canonical nonterminal state;
+- removed tasks must not remain executable or active;
+- dependency changes must be revalidated against the complete new TaskGraph;
+- the resulting task coverage must be persisted before execution continues.
+
+## Durable State Ordering
+
+The required order is:
+
+`existing durable execution state`
+→ `validated replan intent`
+→ `validated new immutable plan revision`
+→ `deterministic task reconciliation`
+→ `durable revised execution state`
+→ `canonical ProjectExecutionLoop`
+→ `existing routing/execution/verification/recovery`
+
+A revision persistence failure must prevent resumed execution against the uncommitted revision.
+
+This batch does **not** claim a cross-file transaction between all existing stores. It must instead fail closed at each required persistence boundary.
+
+## Plan / Model Authority
+
+The revision boundary may adapt the existing planning contract, but it must not introduce:
+
+- a second planner;
+- a second TaskGraph authority;
+- a second scheduler;
+- a second execution loop;
+- a second verification engine;
+- a second recovery engine;
+- provider selection;
+- Action execution;
+- Workspace mutation.
+
+The canonical planner remains responsible for plan generation. The revision boundary is responsible only for admission, validation, reconciliation and durable lineage.
+
+## Resume Interaction
+
+A revision is not itself execution.
+
+After a revision is durably admitted, the canonical ProjectExecutionLoop remains the sole orchestration authority. The next runnable task must be derived from the **new canonical TaskGraph plus reconciled durable state**, never from checkpoint step indexes or stale task ordering.
+
+Existing Phase 23 resume invariants remain in force:
+
+- explicit task identity;
+- exact project/workspace/plan identity;
+- no inference from checkpoint metadata;
+- bounded execution through existing authorities;
+- cancellation remains PAUSED;
+- successful execution returns through existing verification/recovery/terminal admission.
+
+## Replan Budget
+
+The existing `ReplanPolicy` and durable replan counters remain the budget authority.
+
+No revision may be admitted when the configured replan budget is exhausted.
+
+A successful revision must consume exactly one bounded replan attempt and persist that consumption before resumed execution.
+
+## Failure Semantics
+
+The boundary must fail closed for:
+
+- invalid or missing replan intent;
+- mission/project/workspace identity mismatch;
+- unknown triggering task;
+- stale plan identity;
+- malformed planner output;
+- duplicate or mutated task identities;
+- dependency cycles;
+- task-count or dependency-limit violations;
+- invalid revision lineage;
+- ambiguous old/new task reconciliation;
+- persistence failure.
+
+A failed replan must never claim the new plan was admitted and must never leave an execution state that falsely claims the revised plan is active.
+
+## Acceptance Path
+
+The minimum architectural acceptance path is:
+
+`RUNNING task`
+→ `verification failure`
+→ `Diagnosis`
+→ `REPLAN decision`
+→ explicit `TaskReplanRequest`
+→ existing planner produces candidate revision
+→ revision validation
+→ deterministic old/new TaskGraph reconciliation
+→ durable revision + execution-state update
+→ canonical next-task admission
+→ existing routing
+→ existing bounded execution
+→ existing verification
+→ existing recovery/terminal admission.
+
+Acceptance must also prove:
+
+- unchanged completed+verified tasks are not re-executed;
+- invalidated evidence is removed from verified admission;
+- new tasks are executable through the existing loop;
+- removed tasks are never dispatched;
+- dependency changes are validated;
+- replan budget is durable and bounded;
+- restart/resume after revision uses the revised plan;
+- stale old-plan resume fails closed;
+- no second execution/planner authority is introduced.
+
+## Explicit Non-Goals
+
+- step-level process checkpointing;
+- byte/offset process continuation;
+- stdout/stderr reconstruction;
+- automatic filesystem rollback;
+- artifact reconciliation beyond the existing verification contracts;
+- provider failover;
+- concurrent replanning;
+- multi-task concurrent resume;
+- replacing the existing planner;
+- introducing a new verification engine;
+- introducing a new scheduler;
+- introducing a new recovery engine;
+- Desktop UI;
+- `/api/v1/task` changes unless a later bounded composition requires them;
+- cross-file distributed transactions;
+- GitHub Actions as acceptance evidence.
+
+## Authority Boundary
+
+`Recovery/Diagnosis → TaskReplanRequest → Revision Admission → ProjectExecutionLoop`
+
+The revision boundary owns **revision admission and durable reconciliation only**.
+
+The planner owns plan generation.
+
+`ProjectExecutionLoop` owns orchestration.
+
+Existing routing owns provider/task routing.
+
+Existing lifecycle/Action/Process authorities own bounded execution.
+
+Existing verification/recovery authorities remain responsible for verification and subsequent recovery decisions.
+
+No second authority may be introduced.
