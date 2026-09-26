@@ -12,6 +12,7 @@ from agent.domain.project_lifecycle import (
     ProjectLifecycleStage,
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor, ProjectOperationResult
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 
 
@@ -95,6 +96,24 @@ class ProjectExecutionRestartResumeComposer:
             execution_state=execution_state,
             checkpoint=checkpoint,
             lifecycle_state=lifecycle_state,
+        )
+
+    def resume(
+        self,
+        expected_identity: ProjectLifecycleIdentity,
+        model: ProjectExecutionModel,
+        operation_id: str,
+        executor: ProjectLifecycleExecutor,
+        *,
+        timeout: int = 120,
+    ) -> ProjectOperationResult:
+        if not isinstance(executor, ProjectLifecycleExecutor):
+            raise TypeError("executor must be ProjectLifecycleExecutor")
+        recovery = self.recover(expected_identity, model, operation_id)
+        return executor.resume(
+            recovery.lifecycle_state,
+            operation_id,
+            timeout=timeout,
         )
 
     @staticmethod
