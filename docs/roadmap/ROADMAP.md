@@ -1,7 +1,7 @@
 ## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
 
 ### Phase 23.6 — Durable Replan & Revisable Project Execution
-**Status: ACTIVE — Batch 23.6.1 closed; Batch 23.6.2 next**
+**Status: ACTIVE — Batch 23.6.1 and 23.6.2 closed; Batch 23.6.3 next**
 
 #### Batch 23.6.1 — Durable Plan Revision Identity & Lineage
 **Status: CLOSED — locally validated and documentation-closed**
@@ -16,7 +16,7 @@
 - History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
 
 #### Batch 23.6.2 — Durable TaskGraph Revision Reconciliation
-**Status: IMPLEMENTED — local validation pending**
+**Status: CLOSED — locally validated and documentation-closed**
 
 Target:
 `Old TaskGraph + Candidate New TaskGraph → Deterministic Reconciliation → Evidence Preservation/Invalidation → Revised Canonical TaskGraph`
@@ -33,6 +33,10 @@ Target boundary:
 
 Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
 ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+Validation: **7/7 PASS; compileall PASS; diff-check PASS; clean working tree**. History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`.
+
+Next: **Batch 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
 
 Non-goals include a new planner, scheduler, executor, verifier, recovery engine, concurrent replan, step-level process checkpointing, filesystem rollback and Desktop/API changes.
 
