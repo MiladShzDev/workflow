@@ -2,7 +2,7 @@
 
 ## Status
 
-**DEFINED — implementation pending.**
+**IMPLEMENTED — local developer-machine validation pending.**
 
 ## Boundary
 
@@ -59,3 +59,34 @@ The batch is complete when focused local tests prove:
 ## Next architectural boundary
 
 After 23.6.3, a fresh repository/code/contract audit must determine the exact next slice for durable revised execution-state materialization and canonical ProjectExecutionLoop integration.
+
+
+## Implementation Record
+
+Implemented on the active branch:
+
+- `backend/agent/domain/project_replan_admission.py`
+- `backend/tests/test_project_replan_admission.py`
+
+The boundary consumes `TaskReplanRequest`, validates current execution/revision lineage and plan constraints, calls the existing `SemanticPlanner` exactly once, validates bounded replan output, materializes the candidate with `ProjectPlanBuilder`, creates immutable `ProjectPlanRevision` lineage, and reconciles the candidate graph with the existing 23.6.2 boundary.
+
+No durable revised-state mutation or ProjectExecutionLoop execution integration is included.
+
+## Validation
+
+Local developer-machine validation has not yet been performed.
+
+Required commands:
+
+```bash
+python -m unittest \
+  tests.test_project_replan_admission
+
+python -m compileall agent tests
+
+git diff main...HEAD --check
+
+git status --short
+```
+
+GitHub Actions is not acceptance evidence.
