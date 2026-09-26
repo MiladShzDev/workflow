@@ -650,7 +650,10 @@ class _ProjectTaskDispatcher:
                 status_override=ProjectExecutionStatus.PAUSED,
                 active_task_id=None,
                 recovery_attempts=consumption.recovery_attempts,
-                replan_attempts=consumption.replan_attempts,
+                # Replan attempt is consumed only when the revised state is
+                # durably activated; the parent revision remains active during
+                # the handoff and admission window.
+                replan_attempts=self.state.replan_attempts,
             )
             self.state_store.save(self.state)
             return TaskExecutionOutcome(task.id, TaskStatus.FAILED, execution_reason)
