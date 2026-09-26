@@ -41,16 +41,36 @@ Validation evidence:
 
 History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`
 
-### Next — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation
+### Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED
+
+Implemented and locally validated:
+- deterministic old/new TaskGraph reconciliation;
+- mutually exclusive UNCHANGED, MODIFIED, REMOVED, ADDED and DEPENDENCY_CHANGED classification;
+- execution-status exclusion from semantic fingerprinting;
+- explicit evidence preservation/invalidation semantics;
+- canonical PENDING admission for added tasks;
+- mission/project identity preservation and fail-closed validation.
+
+Validation evidence:
+- **7/7 tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`
+
+### Next — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition
 
 Scope:
-- deterministic old/new TaskGraph reconciliation;
-- classification of unchanged, modified, removed, added and dependency-changed tasks;
-- evidence preservation/invalidation semantics;
-- revised canonical TaskGraph admission;
-- fail-closed ambiguity handling.
+- consume explicit `TaskReplanRequest`;
+- delegate candidate-plan generation to the existing planner authority;
+- validate candidate plan identity and project/mission lineage;
+- compose the already-implemented deterministic TaskGraph reconciliation;
+- keep revision admission separate from planning and execution;
+- fail closed before durable state mutation on malformed candidate output or lineage mismatch.
 
-Repository/code/contract inspection completed. The deterministic reconciliation boundary and focused regression tests are implemented; local developer-machine validation is the remaining acceptance gate.
+Production ProjectExecutionLoop integration and durable revised execution-state materialization remain later Phase 23.6 scope.
 
 ---
 
