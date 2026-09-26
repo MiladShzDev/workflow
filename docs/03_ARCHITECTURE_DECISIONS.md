@@ -689,3 +689,31 @@ The canonical ProjectExecutionLoop already contains the task-level verification,
 
 **Implementation:**
 Phase 23.5 — Resumable Project Execution Loop Composition.
+
+## ADR-035 — Durable Replan & Revisable Project Execution
+
+### Decision
+Phase 23.6 introduces a bounded Project Execution Revision / Replan Composition Boundary between the existing recovery/replan intent and the canonical ProjectExecutionLoop. The boundary admits immutable plan revisions, validates the new TaskGraph, reconciles old/new task state deterministically, persists revision lineage and replan-budget consumption, and then returns control to the existing ProjectExecutionLoop. It does not become a planner, scheduler, executor, verifier or recovery engine.
+
+### Context
+The repository already has TaskReplanRequest, RecoveryStrategy.REPLAN, ReplanPolicy and durable ProjectExecutionState.replan_attempts, but replan remains an emitted intent. ProjectExecutionLoop does not execute a replan, while ProjectPlan and TaskGraph are immutable and durable execution state has no revision lineage.
+
+Phase 23.1–23.5 established durable preparation, operation checkpoints, restart/resume, durable execution-state integration and canonical paused-loop resume. The remaining architectural gap is revisability: admitting a new plan revision without corrupting valid evidence or introducing a parallel execution authority.
+
+### Rationale
+- Preserve the existing planner as the plan-generation authority.
+- Keep revision admission separate from plan generation and execution.
+- Preserve valid completed evidence and explicitly invalidate only affected evidence.
+- Make plan revision identity durable so restart/resume cannot execute against a stale plan.
+- Re-enter the existing canonical execution, verification and recovery boundaries after revision admission.
+- Fail closed on ambiguous task reconciliation or persistence failure.
+
+### Consequences
+- Replan becomes durable and resumable rather than a terminal intent.
+- Old/new plan lineage becomes explicit.
+- Task reconciliation becomes a first-class deterministic contract.
+- Execution state needs revision lineage beyond the current fixed plan_id.
+- Additional negative-path and restart/resume coverage is required.
+
+### Status
+**Accepted for Phase 23.6 definition; implementation pending local validation of the definition and subsequent bounded implementation batch.**
