@@ -90,6 +90,15 @@ class ProjectLifecycleComposer:
     ) -> ProjectOperationResult:
         return self._executor.execute(state, operation, operation_id, timeout=timeout)
 
+    def resume(
+        self,
+        state: ProjectLifecycleState,
+        operation_id: str,
+        *,
+        timeout: int = 120,
+    ) -> ProjectOperationResult:
+        return self._executor.resume(state, operation_id, timeout=timeout)
+
     def save_checkpoint(
         self,
         checkpoint: ProjectLifecycleCheckpoint,
