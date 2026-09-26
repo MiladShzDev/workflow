@@ -318,7 +318,8 @@ class ProjectExecutionApplicationBoundary:
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         action_executor = ActionExecutor(action_registry, workspace_manager=execution_workspace)
 
-        if persisted_state is not None and persisted_state.replan_attempts > 0:
+        is_revised_resume = persisted_state is not None and persisted_state.replan_attempts > 0
+        if is_revised_resume:
             model = state_store.load_active_plan_model()
             binding = state_store.load_active_operation_binding()
             if model is None or binding is None:
@@ -335,18 +336,86 @@ class ProjectExecutionApplicationBoundary:
                 operation_kinds=self._operation_kinds(model),
             )
 
-    @staticmethod
-    def _operation_kinds(model: ProjectExecutionModel) -> dict[str, ProjectExecutableOperationKind]:
-        kinds = (
-            ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
-            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
-            ProjectExecutableOperationKind.IDE_OPEN,
-            ProjectExecutableOperationKind.APPLICATION_RUN,
-            ProjectExecutableOperationKind.TEST_VERIFICATION,
+        routing = ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=plan.project.workspace_id,
+            requirements={
+                task.id: TaskRoutingRequirements(
+                    task_id=task.id,
+                    required_capabilities=("coding",),
+                    modality="text",
+                )
+                for task in model.task_graph.tasks
+            },
         )
-        if len(model.task_graph.task_ids) != len(kinds):
-            raise ValueError("production execution model requires the canonical five-task parent plan")
-        return dict(zip(model.task_graph.task_ids, kinds))
+        executor = _ProductionTaskExecutor(
+            action_executor,
+            execution_workspace,
+            action_request_resolver=self._revised_action_request_resolver,
+        )
+        verifier = _ProductionTaskVerifier(execution_workspace, executor)
+        profiles = self._profiles()
+
+        replan_handler = None
+        if self._replan_planner is not None and not is_revised_resume:
+            replan_handler = ProjectProductionReplanComposition(
+                planner=self._replan_planner,
+                state_store=state_store,
+                operation_binding_composer=ExistingOperationBindingComposer(
+                    binding,
+                    action_request_resolver=self._revised_action_request_resolver,
+                ),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+            )
+
+        execution = await ProjectExecutionLoop().run(
+            model=model,
+            workspace_id=plan.project.workspace_id,
+            operation_binding=binding,
+            routing_requirements=routing,
+            state_store=state_store,
+            registry=self._provider_registry,
+            profiles=profiles,
+            health=ProviderHealthTracker(),
+            quota=ProviderQuotaTracker(),
+            executor=executor,
+            verifier=verifier,
+            request_id_prefix=request_id,
+            replan_handler=replan_handler,
+        )
+        return ProjectExecutionApplicationResult(
+            model=model,
+            operation_binding=binding,
+            routing_requirements=routing,
+            execution=execution,
+        )
+
+    @staticmethod
+    def _model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
+        ordered = plan.task_graph.topological_order()
+        phases = tuple(
+            ProjectPhase(
+                id=f"phase-production-{index + 1}",
+                order=index + 1,
+                batch_ids=(f"batch-production-{index + 1}",),
+            )
+            for index in range(len(ordered))
+        )
+        batches = tuple(
+            ProjectBatch(
+                id=f"batch-production-{index + 1}",
+                phase_id=f"phase-production-{index + 1}",
+                order=1,
+                task_ids=(task_id,),
+            )
+            for index, task_id in enumerate(ordered)
+        )
+        return ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=phases,
+            batches=batches,
+        )
 
     @staticmethod
     def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
