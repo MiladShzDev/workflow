@@ -382,6 +382,11 @@ class ProjectExecutionApplicationBoundary:
             executor=executor,
             verifier=verifier,
             request_id_prefix=request_id,
+            resume_task_id=(
+                persisted_state.active_task_id
+                if is_revised_resume and persisted_state is not None
+                else None
+            ),
             plan_revision_id=(
                 persisted_state.plan_revision_id
                 if is_revised_resume and persisted_state is not None
