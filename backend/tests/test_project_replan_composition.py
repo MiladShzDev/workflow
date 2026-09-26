@@ -215,22 +215,31 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 project_workspaces_root=Path(directory)
             ).create_project_workspace(project.id, project.workspace_id)
             store = ProjectExecutionStateStore(workspace)
-            state = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            initial = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
             state = ProjectExecutionState(
-                **{
-                    **state.__dict__,
-                    "status": ProjectExecutionStatus.PAUSED,
-                    "tasks": (
-                        ProjectTaskExecutionState(
-                            "task-a",
-                            TaskStatus.FAILED,
-                            attempt_count=1,
-                            verification_status=ProjectExecutionVerificationStatus.FAILED,
-                            verification_reason="verification_failure",
-                        ),
-                        ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                project_id=project.id,
+                workspace_id=project.workspace_id,
+                plan_id=plan.plan_id,
+                status=ProjectExecutionStatus.PAUSED,
+                current_phase_id=model.phases[0].id,
+                current_batch_id=model.batches[0].id,
+                active_task_id=None,
+                tasks=(
+                    ProjectTaskExecutionState(
+                        "task-a",
+                        TaskStatus.FAILED,
+                        attempt_count=1,
+                        verification_status=ProjectExecutionVerificationStatus.FAILED,
+                        verification_reason="verification_failure",
                     ),
-                }
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                verification_status=ProjectExecutionVerificationStatus.FAILED,
+                recovery_attempts=1,
+                replan_attempts=0,
+                plan_revision_id=initial.plan_revision_id,
+                execution_lineage_id=initial.execution_lineage_id,
+                active_revision=initial.active_revision,
             )
             store.save(state)
             handler = ProjectProductionReplanComposition(
