@@ -23,6 +23,27 @@ The canonical loop currently accepts a replan handler, but the repository's veri
 
 This batch must close that composition gap without creating a second planner, scheduler, executor, verifier, recovery engine, or execution loop.
 
+## Audit Correction — Durable Parent Revision Lineage Prerequisite
+
+The implementation audit found one prerequisite that must be included in this batch before production composition can be considered restart-safe.
+
+`ProjectReplanAdmissionBoundary.admit()` consumes the complete active `ProjectPlanRevision`, including parent revision/plan identity and triggering request lineage. `ProjectExecutionState` currently persists only the active `plan_revision_id` and `execution_lineage_id`. Therefore a recreated process cannot reconstruct the complete active `ProjectPlanRevision` from durable execution state alone.
+
+Phase 23.6.8 therefore includes a **minimal durable revision-lineage extension** to the existing execution-state persistence boundary. It must persist enough immutable active-revision metadata to reconstruct the exact `ProjectPlanRevision` required by the existing admission boundary. This is not a new revision authority and not a second persistence protocol; it is an extension of the existing durable execution-state schema.
+
+Required durable metadata for revised state:
+- active revision number;
+- parent revision id;
+- parent plan id;
+- triggering task id;
+- triggering request id;
+- replan attempt;
+- existing project/mission/workspace/plan/revision/lineage identity.
+
+Initial legacy state remains backward-compatible.
+
+Only after this durable reconstruction contract is established may the production composition boundary invoke the existing admission authority after process recreation.
+
 ## Objective
 
 Establish one production-grade **Project Replan Composition Boundary**:
@@ -41,7 +62,18 @@ The boundary is composition/orchestration glue only. It must not become a new ex
 
 ## Scope
 
-### 1. Production replan handler composition
+### 1. Durable active-revision lineage reconstruction
+
+Extend the existing `ProjectExecutionState` / `ProjectExecutionStateStore` contract minimally so a revised active state can reconstruct the exact `ProjectPlanRevision` consumed by `ProjectReplanAdmissionBoundary`.
+
+Requirements:
+- revised state requires complete active-revision lineage metadata;
+- initial legacy state remains compatible;
+- malformed/missing revised lineage fails closed before execution;
+- round-trip preserves exact revision metadata;
+- no synthetic parent revision is permitted.
+
+### 2. Production replan handler composition
 
 Implement the concrete production implementation of the existing `ProjectExecutionReplanHandler` contract.
 
@@ -57,7 +89,7 @@ It must:
 - persist the revised state before returning the revised execution context;
 - return a `ProjectRevisedExecutionContext` that satisfies the canonical loop contract.
 
-### 2. Failure atomicity at the existing persistence boundary
+### 3. Failure atomicity at the existing persistence boundary
 
 The composition must fail closed when any admission, reconciliation, materialization or revised-context validation step fails.
 
@@ -65,7 +97,7 @@ A failed composition must not return a context claiming the new revision is acti
 
 The batch does not introduce a distributed transaction. It must preserve the existing persistence ordering and existing fail-closed behavior.
 
-### 3. Exactly-once composition semantics
+### 4. Exactly-once composition semantics
 
 For one canonical replan request handled by one loop iteration:
 
@@ -75,7 +107,7 @@ For one canonical replan request handled by one loop iteration:
 - the returned context has a new plan/revision identity and preserved execution lineage;
 - a stale repeated request cannot activate against an already advanced parent revision.
 
-### 4. Canonical loop integration
+### 5. Canonical loop integration
 
 Wire the concrete composition into the real production execution composition root.
 
@@ -91,7 +123,7 @@ The new composition boundary must not:
 - implement retry/recovery;
 - create a second execution loop.
 
-### 5. Real production-path acceptance tests
+### 6. Real production-path acceptance tests
 
 Add tests proving the complete production composition path from `TaskReplanRequest` to canonical loop continuation.
 
@@ -109,7 +141,7 @@ Required evidence:
 - stale repeated activation fails closed;
 - a failed composition does not expose a falsely active revised context.
 
-### 6. Process-recreation boundary regression
+### 7. Process-recreation boundary regression
 
 Retain the existing Phase 23.6.5/23.6.6/23.6.7 restart/resume guarantees and add only the minimum composition-level regression needed to prove that production wiring does not rely on in-memory admission or handler state after process recreation.
 
@@ -228,3 +260,7 @@ Only the existing ProjectExecutionLoop schedules and executes project work.
 This definition is not implementation or closure evidence.
 
 Phase 23.6.8 may be marked CLOSED only after the production composition is implemented, locally validated end-to-end, documented, and recorded with real commit SHA(s).
+
+## Updated Architectural Constraint
+
+The production replan path must remain restart-safe without reconstructing revision lineage from heuristics. The existing durable execution-state store is the sole persistence boundary for the minimum active-revision lineage needed by the existing admission authority.
