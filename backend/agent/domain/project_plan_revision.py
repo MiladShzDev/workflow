@@ -127,4 +127,6 @@ class ProjectPlanRevision:
                    execution_lineage_id=parent.execution_lineage_id,
                    parent_revision_id=parent.revision_id, parent_plan_id=parent.plan_id,
                    plan_id=plan_id, revision_number=revision_number,
-                   triggering_task_id=triggering_task_id, replan_attempt=replan_attempt)
+                   triggering_task_id=triggering_task_id,
+                   triggering_request_id=triggering_request_id,
+                   replan_attempt=replan_attempt)
