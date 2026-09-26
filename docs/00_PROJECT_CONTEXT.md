@@ -2,6 +2,16 @@
 
 Phase 23.5 is closed and merged. The current architectural work is Phase 23.6 — **Durable Replan & Revisable Project Execution**.
 
+- Phase 23.6.1 — Durable Plan Revision Identity & Lineage is closed and locally validated.
+- Phase 23.6.2 — Durable TaskGraph Revision Reconciliation is closed and locally validated.
+- Phase 23.6.2 validation: **7/7 PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition is the next defined batch.
+- Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+- ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. The current architectural work is Phase 23.6 — **Durable Replan & Revisable Project Execution**.
+
 The repository currently has a bounded replan intent but no durable revision-admission boundary. Phase 23.6 is defined to close that gap through explicit plan-revision lineage, deterministic TaskGraph reconciliation, durable execution-state revision and re-entry into the existing ProjectExecutionLoop.
 
 - Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
