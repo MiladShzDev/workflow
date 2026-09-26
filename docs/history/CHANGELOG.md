@@ -1,3 +1,12 @@
+## 2026-09-26 — Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — Closed
+
+- Implemented the bounded revision-admission boundary between explicit `TaskReplanRequest` intent, the existing planner authority, immutable `ProjectPlanRevision`, and deterministic TaskGraph reconciliation.
+- Preserved single-authority architecture: no second planner, scheduler, executor, verifier or recovery engine.
+- Local validation: **37/37 regression tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — documentation closed; merge pending.**
+
 ## 2026-09-26 — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — Closed
 
 - Closed the deterministic TaskGraph reconciliation boundary after local developer-machine validation.
@@ -247,8 +256,7 @@
 - Added `docs/backend/PROVIDER_INTELLIGENCE_ASSIGNMENT_CONTRACT.md`.
 - Local validation: **20/20 focused PASS; 1004/1004 full backend PASS, 2 skipped; compileall PASS; git diff-check PASS**.
 - PR #196 merged as `f74b97476f9527836feec9fd4eeeaa03694726e9`.
-- Final validated PR head: `ca98bdb5f8f092879e476ee10f61fae6ba1c10b7`.
-- Validation history: `docs/history/PHASE19_BATCH6_PROVIDER_INTELLIGENCE_ASSIGNMENT_2026-09-22.md`.
+- Final validated PR head: `ca98bdb5f8f092879e476ee10f61fae6ba1c10b7`.- Validation history: `docs/history/PHASE19_BATCH6_PROVIDER_INTELLIGENCE_ASSIGNMENT_2026-09-22.md`.
 
 ## 2026-09-22 — Phase 19 Batch 5: Autonomous Task Scheduling & Orchestration
 
