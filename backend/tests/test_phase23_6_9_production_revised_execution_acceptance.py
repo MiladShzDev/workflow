@@ -10,7 +10,11 @@ from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatu
 from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.planner_proposal import SemanticPlannerProposal
 from agent.domain.planner_builder import PlannedTaskSpec
-from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
+from agent.domain.project_execution_state import ProjectExecutionStatus, ProjectExecutionVerificationStatus, ProjectTaskExecutionState
+from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_executable_operation import ProjectExecutableOperationBinding, ProjectExecutableOperationKind
+from agent.domain.project_plan_revision import ProjectPlanRevision
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
@@ -177,6 +181,120 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 task5.verification_status,
                 ProjectExecutionVerificationStatus.VERIFIED,
             )
+
+    async def test_process_recreation_rehydrates_durable_revised_model_and_binding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workspace_manager = WorkspaceManager(project_workspaces_root=root / "workspaces")
+            workspace_manager.create_project_workspace(
+                "project-production-replan",
+                "workspace-production-replan",
+            )
+            parent_plan = self.make_plan()
+            mission = parent_plan.mission
+            project = parent_plan.project
+            revised_tasks = tuple(parent_plan.task_graph.tasks) + (
+                Task(
+                    id="task-5",
+                    mission_id=mission.id,
+                    project_id=project.id,
+                    title="Execute revised action",
+                    description="Execute revised action",
+                    acceptance_criteria=("complete",),
+                    depends_on=("task-4",),
+                ),
+            )
+            revised_plan = ProjectPlan.from_tasks(
+                plan_id="plan-production-revised",
+                mission=mission,
+                project=project,
+                tasks=revised_tasks,
+                max_tasks=8,
+                replan_policy=ReplanPolicy(max_attempts=1, max_task_additions=1),
+            )
+            model = ProjectExecutionApplicationBoundary._model_from_plan(revised_plan)
+            initial_state = __import__("agent.domain.project_execution_state", fromlist=["ProjectExecutionState"]).ProjectExecutionState.initial(
+                model, workspace_id=project.workspace_id
+            )
+            revision = ProjectPlanRevision.replan(
+                parent=initial_state.active_revision,
+                plan_id=model.plan_id,
+                triggering_task_id="task-1",
+                triggering_request_id="restart-replan",
+                replan_attempt=1,
+            )
+            task_states = tuple(
+                ProjectTaskExecutionState(
+                    task_id=task.id,
+                    status=TaskStatus.COMPLETED if task.id != "task-5" else TaskStatus.READY,
+                    verification_status=(
+                        ProjectExecutionVerificationStatus.VERIFIED
+                        if task.id != "task-5"
+                        else ProjectExecutionVerificationStatus.NOT_STARTED
+                    ),
+                )
+                for task in model.task_graph.tasks
+            )
+            paused = __import__("agent.domain.project_execution_state", fromlist=["ProjectExecutionState"]).ProjectExecutionState(
+                project_id=project.id,
+                workspace_id=project.workspace_id,
+                plan_id=model.plan_id,
+                status=ProjectExecutionStatus.PAUSED,
+                current_phase_id="phase-production-6",
+                current_batch_id="batch-production-6",
+                active_task_id=None,
+                tasks=task_states,
+                verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                replan_attempts=1,
+                plan_revision_id=revision.revision_id,
+                execution_lineage_id=revision.execution_lineage_id,
+                active_revision=revision,
+            )
+            binding = ProjectExecutableOperationBinding.from_model(
+                model=model,
+                workspace_id=project.workspace_id,
+                operation_kinds={
+                    **{
+                        task.id: kind
+                        for task, kind in zip(
+                            model.task_graph.tasks[:5],
+                            (
+                                ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
+                                ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+                                ProjectExecutableOperationKind.IDE_OPEN,
+                                ProjectExecutableOperationKind.APPLICATION_RUN,
+                                ProjectExecutableOperationKind.TEST_VERIFICATION,
+                            ),
+                        )
+                    },
+                    "task-5": ProjectExecutableOperationKind.ACTION_EXECUTION,
+                },
+                action_requests={
+                    "task-5": self.revised_action_request(model.task_graph.task("task-5")),
+                },
+            )
+            store = ProjectExecutionStateStore(workspace_manager.get_project_workspace(
+                project.id, project.workspace_id
+            ))
+            store.save(paused, model=model, operation_binding=binding)
+
+            boundary = ProjectExecutionApplicationBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=_ProductionProcessManager(),
+                provider_registry=self.registry(),
+                revised_action_request_resolver=self.revised_action_request,
+            )
+            with patch("agent.actions.ide.platform.system", return_value="Darwin"):
+                result = await boundary.run(
+                    plan=parent_plan,
+                    request_id="production-restart",
+                    resume_plan_revision_id=revision.revision_id,
+                )
+
+            self.assertEqual(result.model.plan_id, model.plan_id)
+            self.assertEqual(result.operation_binding.resolve(model.task_graph.task("task-5")).kind, ProjectExecutableOperationKind.ACTION_EXECUTION)
+            self.assertEqual(result.operation_binding.resolve(model.task_graph.task("task-5")).action_request, binding.resolve(model.task_graph.task("task-5")).action_request)
+            self.assertEqual(result.execution.scheduling.status.value, "completed")
 
     async def test_production_revised_binding_failure_does_not_silently_complete(self):
         with tempfile.TemporaryDirectory() as tmp:
