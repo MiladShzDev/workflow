@@ -1,3 +1,18 @@
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
+
+Target:
+`TaskReplanRequest → Production Project Replan Composition Boundary → existing Planner/Admission/Reconciliation/Activation → durable revised state → ProjectExecutionLoop`
+
+Fresh audit established that the remaining bounded gap is production composition, not another domain/persistence invariant.
+
+Scope includes concrete `ProjectExecutionReplanHandler` composition, durable activation ordering, exactly-once composition semantics, canonical loop wiring and production-path acceptance tests.
+
+Status: **DEFINED — not implemented/closed**.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+---
+
 ## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
 
 The domain execution-state invariant is now aligned with the durable persistence invariant: revised state requires explicit revision/lineage identity and exact revision-aware model matching, while legacy initial state remains compatible.
