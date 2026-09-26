@@ -1,3 +1,13 @@
+## 2026-09-26 — Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — Closed
+
+- Closed the production replan composition boundary over the existing planner, revision admission, TaskGraph reconciliation, revised-state materialization/context activation and canonical ProjectExecutionLoop.
+- Extended the existing durable execution-state persistence boundary to round-trip the complete active-revision lineage required for restart-safe admission while preserving genuine legacy initial payload compatibility.
+- Preserved failure atomicity: the parent replan-attempt count is not advanced until revised activation succeeds.
+- No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
+- Local validation: **40/40 focused PASS; 55/55 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.6.8 closed. Phase 23.6 remains active.**
+
 ## 2026-09-26 — Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — Closed
 
 - Hardened ProjectExecutionState so revised state requires explicit non-empty plan_revision_id and execution_lineage_id.
