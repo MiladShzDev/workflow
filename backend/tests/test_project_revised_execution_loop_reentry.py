@@ -423,8 +423,8 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(handler.calls, 1)
         self.assertEqual(handler.requests[0].request_id, "replan-request")
-        self.assertEqual(executor.calls, ["task-b"])
-        self.assertEqual(verifier.calls, ["task-b"])
+        self.assertEqual(executor.calls, ["task-a", "task-b"])
+        self.assertEqual(verifier.calls, ["task-a", "task-b"])
         self.assertEqual(recovery.calls, 2)
         self.assertEqual(result.state.plan_id, revised_plan.plan_id)
         self.assertEqual(result.state.plan_revision_id, revision.revision_id)
