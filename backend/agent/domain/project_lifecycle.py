@@ -84,7 +84,17 @@ _ALLOWED_TRANSITIONS = {
     ProjectLifecycleStage.VERIFYING: frozenset(
         {ProjectLifecycleStage.READY, ProjectLifecycleStage.COMPLETED, ProjectLifecycleStage.PAUSED, ProjectLifecycleStage.FAILED}
     ),
-    ProjectLifecycleStage.PAUSED: frozenset({ProjectLifecycleStage.READY, ProjectLifecycleStage.FAILED}),
+    ProjectLifecycleStage.PAUSED: frozenset(
+        {
+            ProjectLifecycleStage.READY,
+            ProjectLifecycleStage.BUILDING,
+            ProjectLifecycleStage.TESTING,
+            ProjectLifecycleStage.LINTING,
+            ProjectLifecycleStage.FORMATTING,
+            ProjectLifecycleStage.VERIFYING,
+            ProjectLifecycleStage.FAILED,
+        }
+    ),
     ProjectLifecycleStage.COMPLETED: frozenset(),
     ProjectLifecycleStage.FAILED: frozenset(),
     ProjectLifecycleStage.ARCHIVED: frozenset(),
@@ -161,6 +171,9 @@ class ProjectLifecycleState:
                 raise ValueError("active operation transitions require operation and operation_id")
             if _OPERATION_STAGE[operation] is not target:
                 raise ValueError("operation does not match target lifecycle stage")
+            if self.stage is ProjectLifecycleStage.PAUSED:
+                if self.operation is not operation or self.operation_id != operation_id:
+                    raise ValueError("paused lifecycle operation does not match resume operation")
             return ProjectLifecycleState(
                 identity=self.identity,
                 stage=target,
