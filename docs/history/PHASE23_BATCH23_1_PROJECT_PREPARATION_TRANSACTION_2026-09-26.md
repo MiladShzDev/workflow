@@ -39,4 +39,4 @@ The validation covers the new transaction directly plus the relevant bootstrap i
 
 ## Status
 
-**PASS — Phase 23.1 local validation completed. Documentation synchronization is recorded with PR #231; merge closure remains pending.**
+**PASS — Phase 23.1 locally validated and squash-merged to `main`. Merge commit: `11438574c2635b87ab34813812f78101957aed65`. Documentation closure completed on the merge-closure branch; GitHub Actions is not acceptance evidence.**

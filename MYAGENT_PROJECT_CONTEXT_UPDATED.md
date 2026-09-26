@@ -7,8 +7,9 @@
 - Contract: `docs/backend/PROJECT_PREPARATION_TRANSACTION_CONTRACT.md`.
 - ADR: **ADR-030 — Atomic Project Preparation Transaction**.
 - History: `docs/history/PHASE23_BATCH23_1_PROJECT_PREPARATION_TRANSACTION_2026-09-26.md`.
-- PR #231 remains open/draft and is not merged.
-- Next step: merge-closure preparation after documentation synchronization; GitHub Actions is not part of acceptance.
+- PR #231 was squash-merged to `main` at `11438574c2635b87ab34813812f78101957aed65`.
+- Batch 23.1 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.2; GitHub Actions is not part of acceptance.
 ## 2026-09-24 — MPA-05 PASS / Batch #228 Ready for Closure
 
 - Manual Product Acceptance MPA-05 is **PASS** on the real developer machine.
