@@ -28,7 +28,7 @@ class _FakeActionExecutor:
         return self.result
 
 
-class ProjectRevisedTaskExecutionBindingTests(unittest.TestCase):
+class ProjectRevisedTaskExecutionBindingTests(unittest.IsolatedAsyncioTestCase):
     def _model(self):
         project = Project("project-23-6-9", "Binding Project", "workspace-23-6-9")
         mission = Mission(
@@ -62,8 +62,6 @@ class ProjectRevisedTaskExecutionBindingTests(unittest.TestCase):
 
     def test_explicit_action_resolver_materializes_action_execution_binding(self):
         project, model = self._model()
-        initial_binding = None
-
         from agent.domain.project_executable_operation import (
             ProjectExecutableOperationBinding,
         )
