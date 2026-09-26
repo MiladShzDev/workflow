@@ -292,13 +292,18 @@ class ProjectExecutionApplicationBoundary:
                 raise ValueError("persisted execution project does not match requested project")
             if persisted_state.workspace_id != plan.project.workspace_id:
                 raise ValueError("persisted execution workspace does not match requested workspace")
-            if persisted_state.plan_id != plan.id:
-                raise ValueError("persisted execution plan does not match requested plan")
             if resume_plan_revision_id is not None and persisted_state.plan_revision_id != resume_plan_revision_id:
                 raise ValueError("resume plan revision does not match persisted active revision")
-            if persisted_state.plan_revision_id is not None:
-                if plan.revision is None or plan.revision.revision_id != persisted_state.plan_revision_id:
-                    raise ValueError("requested plan does not match persisted active revision")
+            if persisted_state.replan_attempts > 0:
+                if resume_plan_revision_id is None:
+                    raise ValueError("plan revision id is required for revised production resume")
+                active_revision = persisted_state.active_revision
+                if active_revision is None:
+                    raise ValueError("revised execution state is missing active revision")
+                if active_revision.parent_plan_id != plan.id:
+                    raise ValueError("requested parent plan does not match persisted revised execution lineage")
+            elif persisted_state.plan_id != plan.id:
+                raise ValueError("persisted execution plan does not match requested plan")
 
         workspace = self._workspace_manager.get_project_workspace(
             plan.project.id,
@@ -319,112 +324,12 @@ class ProjectExecutionApplicationBoundary:
             workspace_id=plan.project.workspace_id,
             operation_kinds=self._operation_kinds(model),
         )
-        routing = ProjectTaskRoutingRequirements.from_model(
-            model=model,
-            workspace_id=plan.project.workspace_id,
-            requirements={
-                task.id: TaskRoutingRequirements(
-                    task_id=task.id,
-                    required_capabilities=("coding",),
-                    modality="text",
-                )
-                for task in model.task_graph.tasks
-            },
-        )
-        executor = _ProductionTaskExecutor(
-            action_executor,
-            execution_workspace,
-            action_request_resolver=self._revised_action_request_resolver,
-        )
-        verifier = _ProductionTaskVerifier(execution_workspace, executor)
-        profiles = self._profiles()
-
-        replan_handler = None
-        if self._replan_planner is not None:
-            replan_handler = ProjectProductionReplanComposition(
-                planner=self._replan_planner,
-                state_store=state_store,
-                operation_binding_composer=ExistingOperationBindingComposer(
-                    binding,
-                    action_request_resolver=self._revised_action_request_resolver,
-                ),
-                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
-                current_plan=plan,
-            )
-
-        execution = await ProjectExecutionLoop().run(
-            model=model,
-            workspace_id=plan.project.workspace_id,
-            operation_binding=binding,
-            routing_requirements=routing,
-            state_store=state_store,
-            registry=self._provider_registry,
-            profiles=profiles,
-            health=ProviderHealthTracker(),
-            quota=ProviderQuotaTracker(),
-            executor=executor,
-            verifier=verifier,
-            request_id_prefix=request_id,
-            replan_handler=replan_handler,
-        )
-        return ProjectExecutionApplicationResult(
-            model=model,
-            operation_binding=binding,
-            routing_requirements=routing,
-            execution=execution,
-        )
-
-    @staticmethod
-    def _model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
-        ordered = plan.task_graph.topological_order()
-        phases = tuple(
-            ProjectPhase(
-                id=f"phase-production-{index + 1}",
-                order=index + 1,
-                batch_ids=(f"batch-production-{index + 1}",),
-            )
-            for index in range(len(ordered))
-        )
-        batches = tuple(
-            ProjectBatch(
-                id=f"batch-production-{index + 1}",
-                phase_id=f"phase-production-{index + 1}",
-                order=1,
-                task_ids=(task_id,),
-            )
-            for index, task_id in enumerate(ordered)
-        )
-        return ProjectExecutionModel.from_project_plan(
-            plan=plan,
-            phases=phases,
-            batches=batches,
-        )
-
-    @staticmethod
-    def _operation_kinds(model: ProjectExecutionModel) -> dict[str, ProjectExecutableOperationKind]:
-        ordered = model.task_graph.topological_order()
-        expected = (
-            ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
-            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
-            ProjectExecutableOperationKind.IDE_OPEN,
-            ProjectExecutableOperationKind.APPLICATION_RUN,
-            ProjectExecutableOperationKind.TEST_VERIFICATION,
-        )
-        if len(ordered) != len(expected):
-            raise ValueError("production project workflow requires the admitted five-task workflow")
-        return {task_id: expected[index] for index, task_id in enumerate(ordered)}
-
-    def _profiles(self) -> dict[str, CapabilityProfile]:
-        profiles: dict[str, CapabilityProfile] = {}
-        for provider in self._provider_registry.list(include_disabled=False):
-            profiles[provider.id] = CapabilityProfile(
-                provider_id=provider.id,
-                capabilities=tuple(provider.capabilities),
-                specialization_confidence={capability: 1.0 for capability in provider.capabilities},
-                modalities=("text",) if provider.capabilities else (),
-                context_capacity=10000,
-                reliability=1.0 if provider.capabilities else 0.0,
-                latency_p50_ms=0.0,
-                evidence_count=1 if provider.capabilities else 0,
-            )
-        return profiles
+        if persisted_state is not None and persisted_state.replan_attempts > 0:
+            model = state_store.load_active_plan_model()
+            binding = state_store.load_active_operation_binding()
+            if model is None or binding is None:
+                raise ValueError("durable revised execution context is incomplete")
+            if model.plan_id != persisted_state.plan_id:
+                raise ValueError("durable revised model plan does not match persisted execution state")
+            if not binding.matches_model(model, plan.project.workspace_id):
+                raise ValueError("durable revised operation binding does not match persisted model")
