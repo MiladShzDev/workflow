@@ -654,3 +654,38 @@ against the wrong task.
 
 **Implementation:**
 Phase 23.4 — Durable Execution-State Resume Integration.
+
+## ADR-034 — Resumable Project Execution Loop Composition
+
+**Status:** Proposed
+
+**Context:**
+Phase 23.1–23.4 established durable preparation, lifecycle checkpointing, restart/resume composition and execution-state transitions. The remaining repository gap is at the project orchestration level: ProjectExecutionLoop currently requires a fresh INITIALIZED state, while durable restart/resume can restore a paused bounded lifecycle operation.
+
+This leaves durable lifecycle recovery and the canonical task scheduler/verification/terminal-admission path as separate compositions.
+
+**Decision:**
+Add a composition-only resumable entry path around the existing ProjectExecutionLoop.
+
+The composition must accept fresh INITIALIZED execution unchanged; accept only validated PAUSED execution through the Phase 23.3/23.4 recovery path; preserve explicit task and lifecycle operation identity through a narrow non-authoritative resume bridge; require the selected task to be the next canonical runnable task; persist RUNNING before resumed process execution; delegate bounded execution only to ProjectLifecycleExecutor; adapt its result into the existing ProjectTaskExecutor boundary only so the canonical loop can perform its existing verification/recovery handling; preserve the existing scheduler, routing, recovery/replan and persistence authorities; and fail closed on durable identity/checkpoint/model mismatches.
+
+No second scheduler, executor, verifier, recovery engine, planner or persistence authority is introduced.
+
+**Rationale:**
+The canonical ProjectExecutionLoop already contains the task-level verification, bounded recovery and terminal completion semantics. The missing capability is composition with durable restart/resume, not another execution model.
+
+**Consequences:**
+- restarted project execution can continue without reinitializing durable state;
+- lifecycle resume remains bounded and identity-safe;
+- task verification remains authoritative after resumed execution;
+- existing recovery/replan behavior remains the same authority;
+- COMPLETED + VERIFIED remains governed by existing domain invariants;
+- byte-level process continuation and artifact reconciliation remain out of scope;
+- max_parallelism=1 remains in force.
+- the resume bridge does not infer lifecycle operations from task metadata, checkpoint ordering or task titles;
+- already COMPLETED + VERIFIED durable tasks are not re-executed during resumed scheduling;
+- lifecycle cancellation remains durably PAUSED and resumable rather than being silently converted into a retry;
+
+
+**Implementation:**
+Phase 23.5 — Resumable Project Execution Loop Composition.
