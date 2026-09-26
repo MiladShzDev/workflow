@@ -1,3 +1,15 @@
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
+
+The durable revised execution-state schema hardening is complete. Revised persisted state requires explicit revision/lineage identity; missing or malformed revised identity fails closed, while genuine legacy initial state remains compatible.
+
+Validation: **32/32 focused PASS; 47/47 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+Next planning gate: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening
 **Status: CLOSED — locally validated and documentation-closed**
 
