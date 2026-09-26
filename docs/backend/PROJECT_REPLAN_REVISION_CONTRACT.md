@@ -317,5 +317,3 @@ Local acceptance evidence: **58/58 directly reported tests PASS; compileall PASS
 History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
 
 No second planner, scheduler, executor, verifier, recovery engine or execution loop was introduced.
-
-
