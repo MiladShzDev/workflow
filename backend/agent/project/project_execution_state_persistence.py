@@ -53,8 +53,16 @@ class ProjectExecutionStateStore:
             if model.project_id != state.project_id or model.plan_id != state.plan_id:
                 raise ProjectExecutionStatePersistenceError("execution model identity does not match state")
         self._validate_workspace_boundary()
+        active_plan_snapshot = None if model is None else self._encode_model(model)
+        if model is None and self._path.exists():
+            try:
+                existing = json.loads(self._path.read_text(encoding="utf-8"))
+                if isinstance(existing, dict) and set(existing) == {"schema_version", "state", "active_plan_snapshot"}:
+                    active_plan_snapshot = existing["active_plan_snapshot"]
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise ProjectExecutionStatePersistenceError("existing execution state artifact is unreadable") from exc
         encoded = json.dumps(
-            {"schema_version": _SCHEMA_VERSION, "state": self._encode_state(state), "active_plan_snapshot": None if model is None else self._encode_model(model)},
+            {"schema_version": _SCHEMA_VERSION, "state": self._encode_state(state), "active_plan_snapshot": active_plan_snapshot},
             ensure_ascii=True,
             sort_keys=True,
             separators=(",", ":"),
