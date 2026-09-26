@@ -178,17 +178,7 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
         binding, routing = self._bindings(model, project.workspace_id)
         registry, profiles, health, quota = self._providers()
         executor = RecordingExecutor()
-        verifier = RecordingVerifier(
-            [
-                ProjectTaskVerificationResult(
-                    ProjectExecutionVerificationStatus.FAILED,
-                    "verification failure triggers replan",
-                ),
-                ProjectTaskVerificationResult(
-                    ProjectExecutionVerificationStatus.VERIFIED,
-                ),
-            ]
-        )
+        verifier = RecordingVerifier()
 
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(
@@ -383,7 +373,17 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
         handler = ReplanHandler()
         registry, profiles, health, quota = self._providers()
         executor = RecordingExecutor()
-        verifier = RecordingVerifier()
+        verifier = RecordingVerifier(
+            [
+                ProjectTaskVerificationResult(
+                    ProjectExecutionVerificationStatus.FAILED,
+                    "verification failure triggers replan",
+                ),
+                ProjectTaskVerificationResult(
+                    ProjectExecutionVerificationStatus.VERIFIED,
+                ),
+            ]
+        )
 
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(
