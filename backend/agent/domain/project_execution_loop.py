@@ -615,6 +615,26 @@ class _ProjectTaskDispatcher:
                 raise ValueError("REPLAN recovery result must carry a TaskReplanRequest")
             self.pending_replan_request = integration
 
+        if decision.status is VerificationRecoveryLoopStatus.REPLAN:
+            consumption = decision.recovery.budget_consumption
+            self.state = self._replace_task(
+                task.id, status=TaskStatus.FAILED, attempt_count=attempt_count,
+                last_error=execution_reason, verification_status=(
+                    ProjectExecutionVerificationStatus.FAILED
+                    if verification is None else {
+                        VerificationStatus.VERIFIED: ProjectExecutionVerificationStatus.VERIFIED,
+                        VerificationStatus.FAILED: ProjectExecutionVerificationStatus.FAILED,
+                        VerificationStatus.BLOCKED: ProjectExecutionVerificationStatus.BLOCKED,
+                    }[verification.status]
+                ), verification_reason=execution_reason,
+                status_override=ProjectExecutionStatus.PAUSED,
+                active_task_id=None,
+                recovery_attempts=consumption.recovery_attempts,
+                replan_attempts=consumption.replan_attempts,
+            )
+            self.state_store.save(self.state)
+            return TaskExecutionOutcome(task.id, TaskStatus.FAILED, execution_reason)
+
         if decision.status is VerificationRecoveryLoopStatus.RETRY:
             next_consumption = decision.recovery.budget_consumption
             # Preserve the recovery budget across a successful retry so the
