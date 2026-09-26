@@ -6,6 +6,7 @@ from pathlib import Path
 
 from agent.actions.models import ActionRequest, ActionResult
 from agent.domain.models import Project, Mission, Task
+from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
 from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.project_executable_operation import (
     ProjectExecutableOperationKind,
@@ -243,10 +244,7 @@ class ProjectRevisedTaskExecutionBindingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(execution.status.value, "completed")
         self.assertEqual(
             verification.status,
-            __import__(
-                "agent.domain.project_execution_state",
-                fromlist=["ProjectExecutionVerificationStatus"],
-            ).ProjectExecutionVerificationStatus.VERIFIED,
+            ProjectExecutionVerificationStatus.VERIFIED,
         )
 
 
