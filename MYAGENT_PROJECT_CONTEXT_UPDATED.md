@@ -1,3 +1,16 @@
+## 2026-09-26 — Phase 23.4 Current State — Durable Execution-State Resume Integration
+
+- Batch 23.4 — **Durable Execution-State Resume Integration** is locally validated on the real developer machine, squash-merged to main, and documentation closed.
+- Validated implementation head: `e1fbb78efeba542a6f481cbedf85e366e37a6053`.
+- Local validation: **78/78 PASS; compileall PASS; git diff-check PASS**.
+- Scope: durable ProjectExecutionState integration with restart/resume, explicit task binding, persisted RUNNING-before-execution, durable PAUSED/FAILED/READY outcomes and fail-closed required persistence.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_RESUME_INTEGRATION_CONTRACT.md`.
+- ADR: **ADR-033 — Durable Project Execution-State Resume Integration**.
+- History: `docs/history/PHASE23_BATCH23_4_DURABLE_EXECUTION_STATE_RESUME_INTEGRATION_2026-09-26.md`.
+- PR #235 was squash-merged to main at `21feaf03b5f4020692b6ebb5c9a2ce68f7efef5e`.
+- Batch 23.4 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection before defining Batch 23.5.
+
 ## 2026-09-26 — Phase 23.3 Current State — Durable Project Execution Restart & Resume Composition
 
 - Batch 23.3 — **Durable Project Execution Restart & Resume Composition** is locally validated on the real developer machine and merged to main.
