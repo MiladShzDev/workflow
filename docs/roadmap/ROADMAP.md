@@ -1,3 +1,25 @@
+## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
+
+### Phase 23.6 — Durable Replan & Revisable Project Execution
+**Status: DEFINED — implementation pending**
+
+Repository audit after Batch 23.5 found:
+- `TaskReplanRequest` is an intent-only boundary.
+- `VerificationDiagnosisRecoveryLoop` can emit REPLAN but does not execute it.
+- `ProjectExecutionLoop` currently treats non-RETRY recovery outcomes as terminal failure/blocking.
+- `ProjectPlan` / `TaskGraph` are immutable and execution state has no durable plan-revision lineage.
+- `ReplanPolicy` exists but production replan composition is absent.
+
+Target boundary:
+`Diagnosis/Recovery → TaskReplanRequest → Revision Admission → Durable Reconciliation → ProjectExecutionLoop`
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+Non-goals include a new planner, scheduler, executor, verifier, recovery engine, concurrent replan, step-level process checkpointing, filesystem rollback and Desktop/API changes.
+
+---
+
 # Roadmap
 
 ## Phase 1 — Workspace & Action Foundation
