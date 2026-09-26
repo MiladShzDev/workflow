@@ -1,3 +1,16 @@
+# MYAGENT Project Context — Canonical Entry Point
+
+## Current Project State — Phase 23.6
+
+Phase 23.6.1 — **Durable Plan Revision Identity & Lineage** is closed and locally validated.
+
+Phase 23.6.2 — **Durable TaskGraph Revision Reconciliation** is closed and locally validated.
+
+- Local validation: **7/7 PASS; compileall PASS; git diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`.
+- Next: **Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-09-26 — Phase 23.6 Definition — Durable Replan & Revisable Project Execution
 
 Phase 23.6 is now **defined**, following a fresh repository/code/contract inspection after the successful closure of Phase 23.5.
