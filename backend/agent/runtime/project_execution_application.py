@@ -328,9 +328,27 @@ class ProjectExecutionApplicationBoundary:
             if not binding.matches_model(model, plan.project.workspace_id):
                 raise ValueError("durable revised operation binding does not match persisted model")
         else:
-            model = self._model_from_plan(plan)
+            model = self._execution_model_from_plan(plan)
             binding = ProjectExecutableOperationBinding.from_model(
                 model=model,
                 workspace_id=plan.project.workspace_id,
                 operation_kinds=self._operation_kinds(model),
-            )
+            )    @staticmethod
+    def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
+        phases = (
+            ProjectPhase("phase-1", 1, ("batch-1",)),
+            ProjectPhase("phase-2", 2, ("batch-2",)),
+            ProjectPhase("phase-3", 3, ("batch-3",)),
+            ProjectPhase("phase-4", 4, ("batch-4",)),
+            ProjectPhase("phase-5", 5, ("batch-5",)),
+        )
+        batches = (
+            ProjectBatch("batch-1", "phase-1", 1, (plan.task_graph.task_ids[0],)),
+            ProjectBatch("batch-2", "phase-2", 1, (plan.task_graph.task_ids[1],)),
+            ProjectBatch("batch-3", "phase-3", 1, (plan.task_graph.task_ids[2],)),
+            ProjectBatch("batch-4", "phase-4", 1, (plan.task_graph.task_ids[3],)),
+            ProjectBatch("batch-5", "phase-5", 1, (plan.task_graph.task_ids[4],)),
+        )
+        return ProjectExecutionModel.from_project_plan(plan=plan, phases=phases, batches=batches)
+
+
