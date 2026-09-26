@@ -318,12 +318,6 @@ class ProjectExecutionApplicationBoundary:
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         action_executor = ActionExecutor(action_registry, workspace_manager=execution_workspace)
 
-        model = self._model_from_plan(plan)
-        binding = ProjectExecutableOperationBinding.from_model(
-            model=model,
-            workspace_id=plan.project.workspace_id,
-            operation_kinds=self._operation_kinds(model),
-        )
         if persisted_state is not None and persisted_state.replan_attempts > 0:
             model = state_store.load_active_plan_model()
             binding = state_store.load_active_operation_binding()
@@ -333,3 +327,10 @@ class ProjectExecutionApplicationBoundary:
                 raise ValueError("durable revised model plan does not match persisted execution state")
             if not binding.matches_model(model, plan.project.workspace_id):
                 raise ValueError("durable revised operation binding does not match persisted model")
+        else:
+            model = self._model_from_plan(plan)
+            binding = ProjectExecutableOperationBinding.from_model(
+                model=model,
+                workspace_id=plan.project.workspace_id,
+                operation_kinds=self._operation_kinds(model),
+            )
