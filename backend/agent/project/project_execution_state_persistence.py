@@ -7,7 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from agent.workspace import ProjectWorkspace
-from agent.domain.models import TaskStatus
+from agent.domain.models import Task, TaskStatus
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.task_graph import TaskGraph
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -40,14 +42,19 @@ class ProjectExecutionStateStore:
         self._path = workspace.state_path / filename
         self._validate_workspace_boundary()
 
-    def save(self, state: ProjectExecutionState) -> None:
+    def save(self, state: ProjectExecutionState, *, model: ProjectExecutionModel | None = None) -> None:
         if not isinstance(state, ProjectExecutionState):
             raise TypeError("state must be ProjectExecutionState")
         if state.project_id != self._workspace.project_id or state.workspace_id != self._workspace.workspace_id:
             raise ProjectExecutionStatePersistenceError("execution state identity does not match workspace")
+        if model is not None:
+            if not isinstance(model, ProjectExecutionModel):
+                raise TypeError("model must be ProjectExecutionModel")
+            if model.project_id != state.project_id or model.plan_id != state.plan_id:
+                raise ProjectExecutionStatePersistenceError("execution model identity does not match state")
         self._validate_workspace_boundary()
         encoded = json.dumps(
-            {"schema_version": _SCHEMA_VERSION, "state": self._encode_state(state)},
+            {"schema_version": _SCHEMA_VERSION, "state": self._encode_state(state), "active_plan_snapshot": None if model is None else self._encode_model(model)},
             ensure_ascii=True,
             sort_keys=True,
             separators=(",", ":"),
@@ -71,7 +78,7 @@ class ProjectExecutionStateStore:
             raise
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
-        if not isinstance(document, dict) or set(document) != {"schema_version", "state"}:
+        if not isinstance(document, dict) or set(document) not in ({"schema_version", "state"}, {"schema_version", "state", "active_plan_snapshot"}):
             raise ProjectExecutionStatePersistenceError("execution state document is malformed")
         if document["schema_version"] != _SCHEMA_VERSION:
             raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
@@ -79,6 +86,33 @@ class ProjectExecutionStateStore:
             return self._decode_state(document["state"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state failed validation") from exc
+
+    def load_active_plan_model(self) -> ProjectExecutionModel | None:
+        self._validate_workspace_boundary()
+        if not self._path.exists():
+            return None
+        if self._path.is_symlink():
+            raise ProjectExecutionStatePersistenceError("execution state artifact cannot be a symlink")
+        try:
+            raw = self._path.read_bytes()
+            if len(raw) > MAX_SERIALIZED_BYTES:
+                raise ProjectExecutionStatePersistenceError("execution state exceeds size limit")
+            document = json.loads(raw.decode("utf-8"))
+        except ProjectExecutionStatePersistenceError:
+            raise
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
+        if not isinstance(document, dict) or set(document) != {"schema_version", "state", "active_plan_snapshot"}:
+            return None
+        if document["schema_version"] != _SCHEMA_VERSION:
+            raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
+        snapshot = document["active_plan_snapshot"]
+        if snapshot is None:
+            return None
+        try:
+            return self._decode_model(snapshot)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ProjectExecutionStatePersistenceError("active plan snapshot failed validation") from exc
 
     def exists(self) -> bool:
         self._validate_workspace_boundary()
@@ -146,6 +180,60 @@ class ProjectExecutionStateStore:
                 }
             ),
         }
+
+    @staticmethod
+    def _encode_task_definition(task: Task) -> dict[str, Any]:
+        return {
+            "id": task.id, "mission_id": task.mission_id, "project_id": task.project_id,
+            "title": task.title, "description": task.description,
+            "acceptance_criteria": list(task.acceptance_criteria),
+            "depends_on": list(task.depends_on), "status": task.status.value,
+        }
+
+    @classmethod
+    def _encode_model(cls, model: ProjectExecutionModel) -> dict[str, Any]:
+        graph = model.task_graph
+        return {
+            "plan_id": model.plan_id, "project_id": model.project_id,
+            "task_graph": {
+                "id": graph.id, "mission_id": graph.mission_id, "project_id": graph.project_id,
+                "tasks": [cls._encode_task_definition(task) for task in graph.tasks],
+                "max_parallelism": graph.max_parallelism, "max_tasks": graph.max_tasks,
+                "max_dependencies_per_task": graph.max_dependencies_per_task,
+            },
+            "phases": [{"id": p.id, "order": p.order, "batch_ids": list(p.batch_ids)} for p in model.phases],
+            "batches": [{"id": b.id, "phase_id": b.phase_id, "order": b.order, "task_ids": list(b.task_ids)} for b in model.batches],
+        }
+
+    @staticmethod
+    def _decode_model(payload: Any) -> ProjectExecutionModel:
+        if not isinstance(payload, dict) or set(payload) != {"plan_id", "project_id", "task_graph", "phases", "batches"}:
+            raise ValueError("active plan snapshot is malformed")
+        graph_payload = payload["task_graph"]
+        if not isinstance(graph_payload, dict) or set(graph_payload) != {"id", "mission_id", "project_id", "tasks", "max_parallelism", "max_tasks", "max_dependencies_per_task"}:
+            raise ValueError("active plan snapshot task graph is malformed")
+        tasks = []
+        for item in graph_payload["tasks"]:
+            if not isinstance(item, dict) or set(item) != {"id", "mission_id", "project_id", "title", "description", "acceptance_criteria", "depends_on", "status"}:
+                raise ValueError("active plan snapshot task is malformed")
+            tasks.append(Task(
+                id=item["id"], mission_id=item["mission_id"], project_id=item["project_id"],
+                title=item["title"], description=item["description"],
+                acceptance_criteria=tuple(item["acceptance_criteria"]),
+                depends_on=tuple(item["depends_on"]), status=TaskStatus(item["status"]),
+            ))
+        graph = TaskGraph.from_tasks(
+            graph_id=graph_payload["id"], mission_id=graph_payload["mission_id"],
+            project_id=graph_payload["project_id"], tasks=tuple(tasks),
+            max_parallelism=graph_payload["max_parallelism"], max_tasks=graph_payload["max_tasks"],
+            max_dependencies_per_task=graph_payload["max_dependencies_per_task"],
+        )
+        phases = tuple(ProjectPhase(id=p["id"], order=p["order"], batch_ids=tuple(p["batch_ids"])) for p in payload["phases"])
+        batches = tuple(ProjectBatch(id=b["id"], phase_id=b["phase_id"], order=b["order"], task_ids=tuple(b["task_ids"])) for b in payload["batches"])
+        return ProjectExecutionModel(
+            plan_id=payload["plan_id"], project_id=payload["project_id"],
+            task_graph=graph, phases=phases, batches=batches,
+        )
 
     @staticmethod
     def _decode_task(payload: Any) -> ProjectTaskExecutionState:
