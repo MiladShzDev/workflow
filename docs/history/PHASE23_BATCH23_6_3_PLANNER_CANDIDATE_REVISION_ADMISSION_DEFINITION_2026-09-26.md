@@ -2,7 +2,7 @@
 
 ## Status
 
-**IMPLEMENTED — local developer-machine validation pending.**
+**CLOSED — locally validated and documentation-closed; merge pending.**
 
 ## Boundary
 
@@ -74,19 +74,18 @@ No durable revised-state mutation or ProjectExecutionLoop execution integration 
 
 ## Validation
 
-Local developer-machine validation has not yet been performed.
+Local developer-machine validation is complete.
 
-Required commands:
+Final evidence:
 
-```bash
-python -m unittest \
-  tests.test_project_replan_admission
+- `python -m unittest tests.test_project_replan_admission` — **8/8 PASS**
+- `python -m unittest tests.test_project_replan_admission tests.test_project_plan_revision tests.test_task_graph_revision_reconciliation tests.test_verification_diagnosis_recovery_loop tests.test_recovery_integration` — **37/37 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
 
-python -m compileall agent tests
-
-git diff main...HEAD --check
-
-git status --short
-```
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
 
 GitHub Actions is not acceptance evidence.
+
+**Closure:** Batch 23.6.3 is locally validated and documentation-closed. Merge remains the next repository operation.
