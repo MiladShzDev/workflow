@@ -136,6 +136,11 @@ class _ProductionTaskExecutor:
                 },
             )
         if operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
+            if operation.action_request is not None:
+                normalized = ActionProtocol.normalize(operation.action_request)
+                if normalized is None:
+                    return None
+                return normalized
             if self._action_request_resolver is None:
                 return None
             request = self._action_request_resolver(task)
