@@ -6,8 +6,14 @@ from pathlib import Path
 
 from agent.actions.models import ActionRequest, ActionResult
 from agent.domain.models import Project, Mission, Task, TaskStatus
-from agent.domain.project_execution_state import (\n    ProjectExecutionState,\n    ProjectExecutionStatus,\n    ProjectExecutionVerificationStatus,\n    ProjectTaskExecutionState,\n)
-from agent.domain.planner import ProjectPlan, ReplanPolicy\nfrom agent.domain.project_plan_revision import ProjectPlanRevision
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
+from agent.domain.planner import ProjectPlan, ReplanPolicy
+from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_executable_operation import (
     ProjectExecutableOperationKind,
 )
@@ -19,7 +25,8 @@ from agent.runtime.project_execution_application import (
     _ProductionTaskExecutor,
     _ProductionTaskVerifier,
 )
-from agent.project.project_execution_state_persistence import ProjectExecutionStateStore\nfrom agent.workspace import WorkspaceManager
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.workspace import WorkspaceManager
 
 
 class _FakeActionExecutor:
