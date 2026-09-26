@@ -1,3 +1,12 @@
+## 2026-09-26 — Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — Closed
+
+- Hardened ProjectExecutionState so revised state requires explicit non-empty plan_revision_id and execution_lineage_id.
+- Removed synthetic revised identity at the domain boundary while preserving genuine legacy initial-state compatibility.
+- Hardened matches_model() so revised state requires an explicit exact requested revision.
+- Local validation: **37/37 focused PASS; 52/52 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+- Status: **PASS — Batch 23.6.7 closed. Phase 23.6 remains active.**
+
 ## 2026-09-26 — Phase 23.6.6
 
 - Closed durable revised execution-state schema hardening.
