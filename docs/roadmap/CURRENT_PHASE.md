@@ -1,3 +1,23 @@
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — DEFINED
+
+The post-23.6.5 audit identified a persistence/schema gap: revised persisted state can currently be reconstructed with synthetic revision/lineage identity when those fields are absent from legacy-shaped JSON.
+
+Scope:
+- require explicit plan_revision_id and execution_lineage_id for revised persisted state;
+- fail closed before execution when revised durable identity is missing or malformed;
+- preserve backward compatibility for initial/legacy state with replan_attempts == 0;
+- prove exact revision/lineage round-trip persistence;
+- retain existing atomic, workspace-boundary, corruption, schema-version and size-limit protections;
+- perform only bounded documentation/code hygiene for the duplicate 23.6.5 contract section and duplicate decorator.
+
+Definition: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_DEFINITION_2026-09-26.md`.
+
+No new planner, scheduler, executor, verifier or recovery authority is permitted.
+
+Next: implement the narrow persistence/schema hardening and its regression coverage, then validate locally before closure.
+
+---
+
 ## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening
 **Status: CLOSED — locally validated and documentation-closed**
 
