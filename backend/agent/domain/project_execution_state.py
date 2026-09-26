@@ -204,7 +204,13 @@ class ProjectExecutionState:
             execution_lineage_id=_execution_lineage_id(model.project_id, _text(workspace_id, "execution_state.workspace_id")),
         )
 
-    def matches_model(self, model: ProjectExecutionModel, *, workspace_id: str) -> bool:
+    def matches_model(
+        self,
+        model: ProjectExecutionModel,
+        *,
+        workspace_id: str,
+        plan_revision_id: str | None = None,
+    ) -> bool:
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
         return (
@@ -212,6 +218,7 @@ class ProjectExecutionState:
             and self.plan_id == model.plan_id
             and self.workspace_id == _text(workspace_id, "workspace_id")
             and {task.task_id for task in self.tasks} == set(model.task_graph.task_ids)
+            and (plan_revision_id is None or self.plan_revision_id == _text(plan_revision_id, "plan_revision_id"))
         )
 
     def task_state(self, task_id: str) -> ProjectTaskExecutionState:
