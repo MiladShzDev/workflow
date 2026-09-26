@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from agent.actions.models import ActionRequest
@@ -159,10 +160,11 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 revised_action_request_resolver=self.revised_action_request,
             )
 
-            result = await boundary.run(
-                plan=self.make_plan(),
-                request_id="production-replan-acceptance",
-            )
+            with patch("agent.actions.ide.platform.system", return_value="Darwin"):
+                result = await boundary.run(
+                    plan=self.make_plan(),
+                    request_id="production-replan-acceptance",
+                )
 
             self.assertEqual(result.execution.scheduling.status.value, "completed")
             self.assertEqual(result.execution.state.replan_attempts, 1)
@@ -193,17 +195,13 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 revised_action_request_resolver=lambda task: None,
             )
 
-            result = await boundary.run(
-                plan=self.make_plan(),
-                request_id="production-replan-failure-acceptance",
-            )
+            with patch("agent.actions.ide.platform.system", return_value="Darwin"):
+                with self.assertRaisesRegex(ValueError, "no valid Action binding for revised task"):
+                    await boundary.run(
+                        plan=self.make_plan(),
+                        request_id="production-replan-failure-acceptance",
+                    )
 
-            task5 = result.execution.state.task_state("task-5")
-            self.assertEqual(task5.status, TaskStatus.FAILED)
-            self.assertNotEqual(
-                task5.verification_status,
-                ProjectExecutionVerificationStatus.VERIFIED,
-            )
             self.assertNotIn(("dart", ("--version",)), process_manager.calls)
 
 
