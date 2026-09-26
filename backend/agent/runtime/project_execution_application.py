@@ -265,11 +265,40 @@ class ProjectExecutionApplicationBoundary:
         self._replan_planner = replan_planner
         self._revised_action_request_resolver = revised_action_request_resolver
 
-    async def run(self, *, plan: ProjectPlan, request_id: str) -> ProjectExecutionApplicationResult:
+    async def run(
+        self,
+        *,
+        plan: ProjectPlan,
+        request_id: str,
+        resume_plan_revision_id: str | None = None,
+    ) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
             raise ValueError("plan must be ProjectPlan")
         if not isinstance(request_id, str) or not request_id.strip():
             raise ValueError("request_id must not be empty")
+        if resume_plan_revision_id is not None and (
+            not isinstance(resume_plan_revision_id, str) or not resume_plan_revision_id.strip()
+        ):
+            raise ValueError("resume_plan_revision_id must not be empty")
+
+        workspace = self._workspace_manager.get_project_workspace(
+            plan.project.id,
+            plan.project.workspace_id,
+        )
+        state_store = ProjectExecutionStateStore(workspace)
+        persisted_state = state_store.load()
+        if persisted_state is not None:
+            if persisted_state.project_id != plan.project.id:
+                raise ValueError("persisted execution project does not match requested project")
+            if persisted_state.workspace_id != plan.project.workspace_id:
+                raise ValueError("persisted execution workspace does not match requested workspace")
+            if persisted_state.plan_id != plan.id:
+                raise ValueError("persisted execution plan does not match requested plan")
+            if resume_plan_revision_id is not None and persisted_state.plan_revision_id != resume_plan_revision_id:
+                raise ValueError("resume plan revision does not match persisted active revision")
+            if persisted_state.plan_revision_id is not None:
+                if plan.revision is None or plan.revision.revision_id != persisted_state.plan_revision_id:
+                    raise ValueError("requested plan does not match persisted active revision")
 
         workspace = self._workspace_manager.get_project_workspace(
             plan.project.id,
@@ -302,7 +331,6 @@ class ProjectExecutionApplicationBoundary:
                 for task in model.task_graph.tasks
             },
         )
-        state_store = ProjectExecutionStateStore(workspace)
         executor = _ProductionTaskExecutor(
             action_executor,
             execution_workspace,
