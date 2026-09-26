@@ -223,7 +223,7 @@ class ProjectExecutionLoop:
             state = ProjectExecutionState.initial(model, workspace_id=workspace_id)
             if plan_revision_id is not None and state.plan_revision_id != plan_revision_id:
                 raise ValueError("initial execution state revision does not match requested revision")
-            state_store.save(state, model=model)
+            state_store.save(state, model=model, operation_binding=operation_binding)
         elif not state.matches_model(model, workspace_id=workspace_id, plan_revision_id=plan_revision_id):
             raise ValueError("persisted execution state does not match project model")
 
