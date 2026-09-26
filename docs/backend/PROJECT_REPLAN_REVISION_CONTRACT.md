@@ -267,3 +267,26 @@ Existing lifecycle/Action/Process authorities own bounded execution.
 Existing verification/recovery authorities remain responsible for verification and subsequent recovery decisions.
 
 No second authority may be introduced.
+
+
+## Batch 23.6.3 Implementation — Planner Candidate Revision Admission
+
+The active branch now contains `ProjectReplanAdmissionBoundary` at
+`backend/agent/domain/project_replan_admission.py`.
+
+The boundary is intentionally composition-only:
+
+- consumes only `TaskReplanRequest`;
+- binds request mission/project/task/attempt to the active `ProjectExecutionState` and current `ProjectPlan`;
+- requires the durable execution revision and execution-lineage identities to match the supplied parent revision;
+- delegates candidate generation once through the existing `SemanticPlanner` / `SemanticPlannerBoundary`;
+- validates candidate task additions and replan budget through the existing `BoundedReplanValidator`;
+- materializes the candidate through the existing `ProjectPlanBuilder`;
+- creates `ProjectPlanRevision.replan(...)` with triggering task/request identity;
+- invokes the existing deterministic `TaskGraphRevisionReconciliationBoundary`;
+- performs no durable state mutation and no task/provider/process execution.
+
+Focused regression coverage is in
+`backend/tests/test_project_replan_admission.py`.
+
+Local developer-machine validation is the remaining acceptance gate for Batch 23.6.3.
