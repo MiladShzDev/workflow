@@ -539,3 +539,33 @@ This connects the already-existing lifecycle checkpoint contract to the real bou
 
 **Implementation:**
 Phase 23.2 — Resumable Project Lifecycle Operation Execution.
+
+## ADR-032 — Durable Project Execution Restart & Resume Composition
+
+**Status:** Accepted
+
+**Context:**
+Phase 23.2 made bounded lifecycle operations checkpoint-aware, but the durable `ProjectExecutionState` and lifecycle checkpoint remain independent persistence records. A process restart can therefore recover neither a single validated project execution context nor a guaranteed association between task progress and the paused lifecycle operation.
+
+**Decision:**
+Introduce a composition-only durable restart/resume boundary that loads the existing `ProjectExecutionStateStore` and `ProjectLifecycleCheckpointStore`, validates their project/workspace identity and resumable-operation consistency, and exposes an immutable validated recovery context. The composition boundary does not execute operations and does not mutate persistence merely by loading or validating state.
+
+Actual resume remains owned by the existing `ProjectLifecycleExecutor.resume()`, which continues to execute through `ActionExecutor` → `ProcessAction` → `ProcessManager`. `ProjectExecutionState` remains the authoritative task-progress record and `ProjectLifecycleCheckpoint` remains the authoritative lifecycle-operation progress record; the new boundary composes them rather than duplicating either authority.
+
+Recovery fails closed when either record is missing, corrupt, malformed, identity-mismatched, or inconsistent with the requested operation. No task progress or operation identity may be reconstructed by inference.
+
+**Rationale:**
+Restart recovery needs a deterministic association between durable task progress and the exact lifecycle operation that may be resumed. Keeping the two persistence authorities independent preserves their existing ownership while a narrow composition boundary provides one validated restart seam without creating a second executor, scheduler, retry engine, provider router, or recovery authority.
+
+**Consequences:**
+- Process restart can recover a validated pair of project execution state and lifecycle checkpoint before any operation is resumed.
+- Project/workspace identity is checked across both durable records.
+- Task progress is loaded from persisted `ProjectExecutionState` and is never guessed or reconstructed from the lifecycle checkpoint.
+- Lifecycle operation identity is loaded from the persisted checkpoint and is never inferred from task progress.
+- Actual execution remains exclusively owned by `ProjectLifecycleExecutor`.
+- Loading/recovery is fail-closed and side-effect free with respect to execution and persistence mutation.
+- Planner replan, autonomous retry, provider failover, concurrent resume and project-level orchestration remain outside this boundary.
+
+**Implementation:**
+Phase 23.3 — Durable Project Execution Restart & Resume Composition.
+
