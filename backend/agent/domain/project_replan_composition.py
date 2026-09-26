@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from agent.actions.models import ActionRequest
+from agent.actions.protocol import ActionProtocol
+from agent.domain.models import Task
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest
 from agent.domain.project_execution_loop import ProjectExecutionReplanHandler
 from agent.domain.project_execution_model import ProjectExecutionModel
@@ -36,6 +41,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         operation_binding_composer: RevisedOperationBindingComposer,
         routing_requirements_composer: RevisedRoutingRequirementsComposer,
         current_plan: ProjectPlan,
+        action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
     ) -> None:
         if not isinstance(planner, SemanticPlanner):
             raise ValueError("planner must implement SemanticPlanner")
@@ -60,6 +66,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         self._operation_binding_composer = operation_binding_composer
         self._routing_requirements_composer = routing_requirements_composer
         self._current_plan = current_plan
+        self._action_request_resolver = action_request_resolver
 
     async def replan(
         self,
@@ -118,10 +125,16 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
 class ExistingOperationBindingComposer:
     """Reuse current operation kinds and use ACTION_EXECUTION for genuinely added tasks."""
 
-    def __init__(self, binding: ProjectExecutableOperationBinding) -> None:
+    def __init__(
+        self,
+        binding: ProjectExecutableOperationBinding,
+        *,
+        action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
+    ) -> None:
         if not isinstance(binding, ProjectExecutableOperationBinding):
             raise ValueError("binding must be ProjectExecutableOperationBinding")
         self._binding = binding
+        self._action_request_resolver = action_request_resolver
 
     def compose(
         self,
@@ -130,15 +143,27 @@ class ExistingOperationBindingComposer:
         workspace_id: str,
     ) -> ProjectExecutableOperationBinding:
         kinds: dict[str, ProjectExecutableOperationKind] = {}
+        action_requests: dict[str, ActionRequest] = {}
         for task in model.task_graph.tasks:
             try:
-                kinds[task.id] = self._binding.resolve(task).kind
+                operation = self._binding.resolve(task)
+                kinds[task.id] = operation.kind
             except ValueError:
                 kinds[task.id] = ProjectExecutableOperationKind.ACTION_EXECUTION
+            if (
+                kinds[task.id] is ProjectExecutableOperationKind.ACTION_EXECUTION
+                and self._action_request_resolver is not None
+            ):
+                request = self._action_request_resolver(task)
+                normalized = ActionProtocol.normalize(request)
+                if normalized is None:
+                    raise ValueError(f"no valid Action binding for revised task: {task.id}")
+                action_requests[task.id] = normalized
         return ProjectExecutableOperationBinding.from_model(
             model=model,
             workspace_id=workspace_id,
             operation_kinds=kinds,
+            action_requests=action_requests,
         )
 
 
