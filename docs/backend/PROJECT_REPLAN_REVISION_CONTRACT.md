@@ -290,3 +290,12 @@ Focused regression coverage is in
 `backend/tests/test_project_replan_admission.py`.
 
 Local developer-machine validation is the remaining acceptance gate for Batch 23.6.3.
+
+
+## Batch 23.6.4 Implementation Closure
+
+Batch 23.6.4 implements durable revised execution-state activation and canonical loop re-entry within the authority boundary defined above. The implementation materializes the admitted revision and reconciliation result, preserves execution lineage, activates the new plan/revision identity, applies deterministic task-state/evidence semantics, validates the revised execution context, persists revised state before continued execution, and hands control back to the existing ProjectExecutionLoop.
+
+Local acceptance evidence: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; clean working tree**.
+
+History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
