@@ -133,8 +133,10 @@ The integration must:
 3. admit `COMPLETED` only when the existing `ProjectExecutionState`
    invariants are satisfied, including every task completed and verified and
    project verification being `VERIFIED`;
-4. otherwise preserve a valid non-terminal state for the next canonical
-   execution/verification step.
+4. otherwise preserve a valid non-terminal `ProjectExecutionStatus.READY`
+   state for the next canonical execution/verification step. `READY` is an
+   execution-idle state: it has no active task and does not imply task or
+   project verification/completion.
 
 No completion may be inferred merely from a successful BUILD / TEST / LINT /
 FORMAT process exit.
