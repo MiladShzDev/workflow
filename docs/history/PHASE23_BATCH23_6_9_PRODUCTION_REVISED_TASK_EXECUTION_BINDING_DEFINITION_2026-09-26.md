@@ -1,7 +1,7 @@
 # Phase 23.6.9 — Production Revised-Task Execution Binding — DEFINITION
 
 Date: 2026-09-26
-Status: DEFINED
+Status: CLOSED — implementation and local acceptance validated
 
 ## Objective
 
@@ -214,7 +214,7 @@ The final validation record must be added to `docs/history/VALIDATION_LOG.md` on
 
 ## Definition Boundary
 
-This document defines the next bounded Phase 23.6 slice only. It does not claim implementation, acceptance or closure.
+This document defined the bounded Phase 23.6.9 slice. Implementation and local acceptance are recorded in `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
 
 The authoritative target is:
 
