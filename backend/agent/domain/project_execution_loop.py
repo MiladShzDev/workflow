@@ -654,6 +654,8 @@ class _ProjectTaskDispatcher:
             ),
             recovery_attempts=self.state.recovery_attempts if recovery_attempts is None else recovery_attempts,
             replan_attempts=self.state.replan_attempts if replan_attempts is None else replan_attempts,
+            plan_revision_id=self.state.plan_revision_id,
+            execution_lineage_id=self.state.execution_lineage_id,
         )
 
     def _task_location(self, task_id: str) -> tuple[str, str]:
