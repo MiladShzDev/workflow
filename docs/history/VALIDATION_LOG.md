@@ -1,3 +1,17 @@
+## 2026-09-26 — Phase 23.6.1 — Durable Plan Revision Identity & Lineage — Final Local Validation
+
+- Branch: `phase23-batch23-6-durable-replan-revision-definition`.
+- Final validated implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Scope: immutable `ProjectPlanRevision`, complete durable revision lineage, execution-lineage binding, `ProjectExecutionState` revision identity, persistence and focused regression coverage.
+- Local developer-machine validation:
+  - `python -m unittest tests.test_project_plan_revision tests.test_project_execution_state` — **17/17 PASS**
+  - `python -m compileall agent tests` — **PASS**
+  - `git diff main...HEAD --check` — **PASS**
+  - `git status --short` — **clean**
+- A validation defect in the first corrective implementation (missing persistence of `triggering_request_id` in the `ProjectPlanRevision.replan()` constructor) was caught by local validation and corrected in commit `8099e707a4314124618d2f82647cecbfcfd30285`.
+- No GitHub Actions result is used as acceptance evidence.
+- Status: **PASS — Batch 23.6.1 validated and documentation closed.**
+
 ## 2026-09-26 — Phase 23.5 — Merge Closure
 
 - PR #236 squash-merged to `main` at `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
