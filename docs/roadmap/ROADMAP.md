@@ -1,3 +1,15 @@
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — CLOSED
+
+The production replan composition is implemented and locally validated. The canonical `TaskReplanRequest` now traverses the existing planner/admission/reconciliation/activation authorities, reaches durable revised execution state before continuation, and returns to the existing `ProjectExecutionLoop`.
+
+Validation: **40/40 focused PASS; 55/55 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+Next planning gate: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
 
 Target:
