@@ -1,3 +1,19 @@
+## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — DEFINED
+
+Fresh repository/code/contract audit after Phase 23.6.4 identified the next bounded gate: prove restart/resume from the durably persisted revised execution state and enforce exact revision identity for revised execution.
+
+- Process recreation → state reload → canonical ProjectExecutionLoop continuation must be covered directly.
+- Stale old revision and missing revision identity for revised state must fail closed before execution.
+- Revised PAUSED resume must preserve exact plan/revision identity and canonical task admission.
+- Old-plan restart/resume must fail closed.
+- Preserved COMPLETED + VERIFIED evidence must not be re-executed after restart.
+- No new planner, scheduler, executor, verifier or recovery authority is allowed.
+- Definition: `docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_DEFINITION_2026-09-26.md`.
+
+Next: implement and locally validate Batch 23.6.5.
+
+---
+
 ## Current Phase — Phase 23.6
 
 ### Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
