@@ -112,6 +112,8 @@ class ProjectExecutionRestartResumeComposer:
         executor: ProjectLifecycleExecutor,
         *,
         timeout: int = 120,
+        expected_operation: ProjectLifecycleOperation | None = None,
+        resume_token: str | None = None,
     ) -> ProjectOperationResult:
         if not isinstance(executor, ProjectLifecycleExecutor):
             raise TypeError("executor must be ProjectLifecycleExecutor")
@@ -120,6 +122,15 @@ class ProjectExecutionRestartResumeComposer:
 
         recovery = self.recover(expected_identity, model, operation_id)
         execution_state = recovery.execution_state
+
+        if expected_operation is not None and recovery.checkpoint.operation is not expected_operation:
+            raise ProjectExecutionRestartResumeError(
+                "durable lifecycle checkpoint operation does not match expected operation"
+            )
+        if resume_token is not None and recovery.checkpoint.resume_token != resume_token.strip():
+            raise ProjectExecutionRestartResumeError(
+                "durable lifecycle checkpoint resume token does not match expected token"
+            )
 
         if execution_state.status is not ProjectExecutionStatus.PAUSED:
             raise ProjectExecutionRestartResumeError(
