@@ -35,7 +35,7 @@ Failure هر operation به `FAILED` می‌رود. توقف قابل resume ب�
 - checkpoint برای resume باید stage قابل resume و operation index معتبر داشته باشد.
 - checkpoint شامل secret، provider credential، raw LLM output یا filesystem content نیست.
 - transition validation fail-closed است؛ transition نامعتبر exception می‌دهد.
-- این batch هیچ execution، scheduling، persistence، Workspace mutation یا artifact mutation انجام نمی‌دهد.
+- قرارداد lifecycle به‌تنهایی execution authority، scheduling، Workspace mutation یا artifact mutation ایجاد نمی‌کند؛ Phase 23.2 اجرای bounded operation را فقط از طریق executor و Action pipeline موجود compose می‌کند.
 
 ## Resume semantics
 
@@ -54,6 +54,16 @@ Checkpoint باید شامل:
 
 `step_index` از صفر تا `total_steps` معتبر است و `total_steps` bounded است. token فقط opaque metadata است و نباید secret یا credential باشد.
 
+## Phase 23.2 — Resumable Operation Execution Extension
+
+اجرای bounded build/test/lint/format اکنون باید از `ProjectLifecycleExecutor` عبور کند و پیش از شروع process یک checkpoint برای همان `ProjectLifecycleIdentity` و `operation_id` ذخیره کند. اجرای process همچنان فقط از `ActionExecutor` → `ProcessAction` → `ProcessManager` عبور می‌کند.
+
+در cancellation یا interruption، executor وضعیت را به `PAUSED` تبدیل و checkpoint را persist می‌کند. Resume فقط زمانی مجاز است که lifecycle state، checkpoint identity، `operation_id` و bounded resume token با یکدیگر منطبق باشند. Checkpoint معتبر پس از موفقیت یا terminal failure حذف می‌شود.
+
+Resume هیچ operation جدیدی ایجاد نمی‌کند و authority جدیدی برای execution، scheduling، provider routing یا recovery اضافه نمی‌کند. Checkpoint persistence صرفاً snapshot execution state است و خود checkpoint process اجرا نمی‌کند.
+
+Malformed, missing, mismatched یا corrupt checkpoint باید fail-closed باشد و هرگز به اجرای حدسی منجر نشود.
+
 ## Next batch
 
-Batch بعدی باید بر اساس repository evidence، boundary اجرای bounded build/test/lint/format را روی این contract بنا کند؛ اجرای process باید از `ProcessManager`/Action pipeline موجود عبور کند و lifecycle contract را bypass نکند.
+Batch بعدی باید بر اساس repository evidence، interruption/resume در سطح process واقعی، restart persistence و composition با ProjectExecutionState را بررسی کند؛ هیچ authority موازی برای execution یا scheduling ایجاد نشود.
