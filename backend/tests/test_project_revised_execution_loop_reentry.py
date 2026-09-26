@@ -124,6 +124,7 @@ class ProjectRevisedExecutionLoopReentryTests(unittest.IsolatedAsyncioTestCase):
             replan_attempts=1,
             plan_revision_id=revision.revision_id,
             execution_lineage_id=revision.execution_lineage_id,
+            active_revision=revision,
         )
         return project, model, state
 
