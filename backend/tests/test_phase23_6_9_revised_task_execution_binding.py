@@ -98,6 +98,28 @@ class ProjectRevisedTaskExecutionBindingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(operation.kind, ProjectExecutableOperationKind.ACTION_EXECUTION)
         self.assertEqual(operation.action_request, request)
 
+    def test_action_request_cannot_attach_to_non_action_operation(self):
+        project, _ = self._model()
+        from agent.domain.project_executable_operation import ProjectExecutableOperation
+
+        request = ActionRequest(
+            "process",
+            {
+                "executable": "flutter",
+                "arguments": ["--version"],
+                "cwd": ".",
+                "timeout": 30,
+            },
+        )
+        with self.assertRaisesRegex(ValueError, "only valid for ACTION_EXECUTION"):
+            ProjectExecutableOperation(
+                task_id="task-a",
+                project_id=project.id,
+                workspace_id=project.workspace_id,
+                kind=ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+                action_request=request,
+            )
+
     async def test_missing_action_binding_fails_closed_before_action_boundary(self):
         project, _ = self._model()
         with tempfile.TemporaryDirectory() as directory:
