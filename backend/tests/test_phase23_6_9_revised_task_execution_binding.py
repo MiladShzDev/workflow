@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 
 from agent.actions.models import ActionRequest, ActionResult
-from agent.domain.models import Project, Mission, Task
-from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
-from agent.domain.planner import ProjectPlan, ReplanPolicy
+from agent.domain.models import Project, Mission, Task, TaskStatus
+from agent.domain.project_execution_state import (\n    ProjectExecutionState,\n    ProjectExecutionStatus,\n    ProjectExecutionVerificationStatus,\n    ProjectTaskExecutionState,\n)
+from agent.domain.planner import ProjectPlan, ReplanPolicy\nfrom agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_executable_operation import (
     ProjectExecutableOperationKind,
 )
@@ -19,7 +19,7 @@ from agent.runtime.project_execution_application import (
     _ProductionTaskExecutor,
     _ProductionTaskVerifier,
 )
-from agent.workspace import WorkspaceManager
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore\nfrom agent.workspace import WorkspaceManager
 
 
 class _FakeActionExecutor:
@@ -316,6 +316,105 @@ class ProjectRevisedTaskExecutionBindingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status.value, "completed")
         self.assertEqual(action_executor.requests, [request])
 
+
+
+    async def test_restarted_revised_state_reconstructs_deterministic_action_binding(self):
+        project, model = self._model()
+        request = ActionRequest(
+            "process",
+            {
+                "executable": "flutter",
+                "arguments": ["--version"],
+                "cwd": ".",
+                "timeout": 30,
+            },
+        )
+        from agent.domain.project_executable_operation import (
+            ProjectExecutableOperationBinding,
+        )
+
+        initial_binding = ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id=project.workspace_id,
+            operation_kinds={
+                "task-a": ProjectExecutableOperationKind.ACTION_EXECUTION,
+            },
+        )
+        binding_before_restart = ExistingOperationBindingComposer(
+            initial_binding,
+            action_request_resolver=lambda task: request,
+        ).compose(
+            model=model,
+            workspace_id=project.workspace_id,
+        )
+
+        parent = ProjectPlanRevision.initial(
+            project_id=project.id,
+            mission_id="mission-23-6-9",
+            workspace_id=project.workspace_id,
+            execution_lineage_id="execution-lineage-23-6-9",
+            plan_id="plan-parent-23-6-9",
+        )
+        revision = ProjectPlanRevision.replan(
+            parent=parent,
+            plan_id=model.plan_id,
+            triggering_task_id="task-a",
+            triggering_request_id="restart-request",
+            replan_attempt=1,
+        )
+        state = ProjectExecutionState(
+            project_id=project.id,
+            workspace_id=project.workspace_id,
+            plan_id=model.plan_id,
+            status=ProjectExecutionStatus.READY,
+            current_phase_id=model.phases[0].id,
+            current_batch_id=model.batches[0].id,
+            active_task_id=None,
+            tasks=tuple(
+                ProjectTaskExecutionState(task.id, TaskStatus.PENDING)
+                for task in model.task_graph.tasks
+            ),
+            verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+            recovery_attempts=1,
+            replan_attempts=1,
+            plan_revision_id=revision.revision_id,
+            execution_lineage_id=revision.execution_lineage_id,
+            active_revision=revision,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            store.save(state)
+
+            restarted_state = store.load()
+            self.assertEqual(restarted_state, state)
+
+            restarted_binding = ExistingOperationBindingComposer(
+                binding_before_restart,
+                action_request_resolver=lambda task: request,
+            ).compose(
+                model=model,
+                workspace_id=project.workspace_id,
+            )
+            operation = restarted_binding.resolve(model.task_graph.get_task("task-a"))
+            action_executor = _FakeActionExecutor(ActionResult(True, "ok"))
+            executor = _ProductionTaskExecutor(
+                action_executor,
+                workspace,
+                action_request_resolver=lambda task: request,
+            )
+            result = await executor.execute(
+                task=model.task_graph.get_task("task-a"),
+                operation=operation,
+                routing=None,
+            )
+
+        self.assertEqual(result.status.value, "completed")
+        self.assertEqual(operation.action_request, request)
+        self.assertEqual(action_executor.requests, [request])
 
 if __name__ == "__main__":
     unittest.main()
