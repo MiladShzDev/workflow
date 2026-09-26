@@ -1,3 +1,19 @@
+## 2026-09-26 — Phase 23.4 — Durable Execution-State Resume Integration — Merged
+
+- Added durable ProjectExecutionState integration to the existing restart/resume composition.
+- Resume requires explicit canonical task binding and validates project/workspace/plan/task/operation/checkpoint/resume-token identity.
+- Persists `RUNNING` execution state before resumed process execution and fails closed if that required persistence fails.
+- Persists `PAUSED` on cancellation/interruption while retaining the lifecycle checkpoint.
+- Persists `FAILED` on terminal lifecycle failure and `READY` after successful bounded execution when verification has not admitted completion.
+- Process success alone does not admit `COMPLETED`; existing verification authority remains unchanged.
+- Added `ProjectExecutionStatus.READY` as a valid nonterminal idle state with no active task.
+- Local validation: **78/78 PASS; compileall PASS; git diff-check PASS**.
+- PR #235 squash-merged to main at `21feaf03b5f4020692b6ebb5c9a2ce68f7efef5e`.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_RESUME_INTEGRATION_CONTRACT.md`.
+- ADR: **ADR-033 — Durable Project Execution-State Resume Integration**.
+- History: `docs/history/PHASE23_BATCH23_4_DURABLE_EXECUTION_STATE_RESUME_INTEGRATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.4 closed. Phase 23 remains active.**
+
 ## 2026-09-26 — Phase 23.3 — Durable Project Execution Restart & Resume Composition — Merged
 
 - Added the durable restart/resume composition boundary between ProjectExecutionStateStore and ProjectLifecycleCheckpointStore.
