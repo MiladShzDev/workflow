@@ -1,3 +1,13 @@
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. The current architectural work is Phase 23.6 — **Durable Replan & Revisable Project Execution**.
+
+The repository currently has a bounded replan intent but no durable revision-admission boundary. Phase 23.6 is defined to close that gap through explicit plan-revision lineage, deterministic TaskGraph reconciliation, durable execution-state revision and re-entry into the existing ProjectExecutionLoop.
+
+- Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+- ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+- No Phase 23.6 implementation has been made yet.
+
 ## 2026-09-26 — Phase 23.1 Current State — Project Preparation Transaction
 
 - Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active phase.
