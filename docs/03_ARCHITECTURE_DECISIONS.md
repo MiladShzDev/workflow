@@ -509,3 +509,33 @@ Project preparation is a lifecycle boundary and must have all-or-nothing semanti
 - Pre-existing project state is restored rather than destructively recreated.
 - Downstream execution receives a project only after preparation reaches READY.
 - The explicit-workspace compatibility method remains outside this batch.
+
+
+## ADR-031 — Resumable Project Lifecycle Operation Execution
+
+**Status:** Accepted
+
+**Context:**
+Phase 23.1 made project preparation atomic, but bounded lifecycle operations still executed without coupling their real process execution to the existing checkpoint persistence boundary. A cancellation or process interruption could therefore produce a lifecycle pause without a durable operation checkpoint that can safely identify the exact operation to resume.
+
+**Decision:**
+Extend `ProjectLifecycleExecutor` so every bounded build/test/lint/format operation persists a checkpoint before execution through the existing `ProjectLifecycleCheckpointStore`. The executor remains the sole lifecycle execution authority and continues to delegate process execution through `ActionExecutor` → `ProcessAction` → `ProcessManager`.
+
+When the canonical process result reports cancellation, or when execution raises unexpectedly, the executor persists a `PAUSED` checkpoint containing only lifecycle identity, operation metadata, bounded step information and a non-secret resume token. Successful and terminal failed operations delete their checkpoint.
+
+Resume is exposed through the existing executor/composer boundary. It requires `PAUSED` state plus an identity-matching checkpoint whose operation ID and bounded resume token match the requested operation. The checkpoint is restored into canonical `ProjectLifecycleState`; no second execution authority is introduced.
+
+**Rationale:**
+This connects the already-existing lifecycle checkpoint contract to the real bounded execution path without duplicating process management, scheduling, provider routing or recovery authority. Fail-closed identity/token validation prevents a checkpoint from one operation or project from being replayed against another.
+
+**Consequences:**
+- A cancellation or interruption leaves durable resumable lifecycle evidence.
+- Successful and terminal failed operations do not leave stale resumable checkpoints.
+- Resume cannot substitute project/workspace identity or operation identity.
+- Checkpoints contain no credentials, raw process output or filesystem content.
+- Process execution remains owned by the existing Action/Process pipeline.
+- Provider selection, scheduling, verification, recovery and replan remain outside this boundary.
+- This batch does not claim full restart acceptance across the higher-level ProjectExecutionState; that remains subject to a later evidence-driven batch.
+
+**Implementation:**
+Phase 23.2 — Resumable Project Lifecycle Operation Execution.

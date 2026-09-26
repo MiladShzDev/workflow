@@ -39,6 +39,36 @@ class ProjectLifecycleContractTests(unittest.TestCase):
         )
         self.assertEqual(testing.operation, ProjectLifecycleOperation.TEST)
 
+    def test_paused_operation_resume_requires_matching_operation(self):
+        ready = ProjectLifecycleState(self.identity(), ProjectLifecycleStage.READY)
+        testing = ready.transition(
+            ProjectLifecycleStage.TESTING,
+            operation=ProjectLifecycleOperation.TEST,
+            operation_id="test-1",
+        )
+        paused = testing.transition(ProjectLifecycleStage.PAUSED)
+
+        resumed = paused.transition(
+            ProjectLifecycleStage.TESTING,
+            operation=ProjectLifecycleOperation.TEST,
+            operation_id="test-1",
+        )
+        self.assertEqual(resumed.stage, ProjectLifecycleStage.TESTING)
+
+        with self.assertRaises(ValueError):
+            paused.transition(
+                ProjectLifecycleStage.BUILDING,
+                operation=ProjectLifecycleOperation.BUILD,
+                operation_id="build-1",
+            )
+
+        with self.assertRaises(ValueError):
+            paused.transition(
+                ProjectLifecycleStage.TESTING,
+                operation=ProjectLifecycleOperation.TEST,
+                operation_id="other-op",
+            )
+
     def test_successful_non_verification_operation_returns_to_ready(self):
         ready = ProjectLifecycleState(self.identity(), ProjectLifecycleStage.READY)
         building = ready.transition(
