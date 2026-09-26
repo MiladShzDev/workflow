@@ -128,7 +128,7 @@ class ProjectExecutionStateStore:
             raise
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
-        if not isinstance(document, dict) or set(document) != {"schema_version", "state", "active_plan_snapshot"}:
+        if not isinstance(document, dict) or set(document) not in ({"schema_version", "state", "active_plan_snapshot"}, {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}):
             return None
         if document["schema_version"] != _SCHEMA_VERSION:
             raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
