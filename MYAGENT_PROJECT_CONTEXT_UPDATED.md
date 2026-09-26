@@ -1,14 +1,12 @@
-## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — DEFINED
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
 
-The fresh post-23.6.5 audit found that legacy-shaped persisted JSON can currently omit revision/lineage identity and rely on ProjectExecutionState synthetic identity, which is unsafe for revised restart/resume semantics.
+Phase 23.6.6 is implemented and locally validated. Revised persisted execution state now requires explicit non-empty `plan_revision_id` and `execution_lineage_id`; malformed/null revised identity fails closed before execution. Initial/legacy state with `replan_attempts == 0` remains backward-compatible.
 
-- Revised persisted state must carry explicit plan_revision_id and execution_lineage_id.
-- Missing/malformed revised identity must fail closed before execution.
-- Initial/legacy state with replan_attempts == 0 remains backward-compatible.
-- Persistence round-trip must retain revision/lineage identity exactly.
-- No new planner, scheduler, executor, verifier or recovery authority is introduced.
-- Definition: docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_DEFINITION_2026-09-26.md.
-- Next: narrow implementation + focused persistence regression, followed by real local validation.
+Validation: **32/32 focused PASS; 47/47 regression PASS; compileall PASS; diff-check PASS; final working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit before the next bounded Phase 23.6 slice.
 
 ---
 
