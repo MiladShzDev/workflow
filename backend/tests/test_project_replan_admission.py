@@ -262,7 +262,7 @@ class ProjectReplanAdmissionTests(unittest.TestCase):
                 parent_revision=self.parent_revision,
                 planner=planner,
             )
-        self.assertEqual(planner.calls, 1)
+        self.assertEqual(planner.calls, 0)
 
 
 if __name__ == "__main__":
