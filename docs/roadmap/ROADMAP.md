@@ -16,7 +16,7 @@
 - History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
 
 #### Batch 23.6.2 — Durable TaskGraph Revision Reconciliation
-**Status: DEFINED — implementation pending**
+**Status: IMPLEMENTED — local validation pending**
 
 Target:
 `Old TaskGraph + Candidate New TaskGraph → Deterministic Reconciliation → Evidence Preservation/Invalidation → Revised Canonical TaskGraph`
