@@ -19,6 +19,8 @@ from agent.domain.project_execution_state import (
 )
 from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_replan_admission import ProjectReplanAdmissionResult
+from agent.domain.project_replan_composition import ExistingOperationBindingComposer
+from agent.actions.models import ActionRequest
 from agent.domain.project_revised_execution_context_activation import (
     ProjectRevisedExecutionContextActivationBoundary,
 )
@@ -234,6 +236,63 @@ class ProjectRevisedExecutionContextActivationTests(unittest.TestCase):
                 )
             )
             self.assertEqual(store.load(), context.state)
+
+    def test_missing_revised_action_binding_preserves_parent_durable_state(self):
+        current_model, current_state, admission = self._context()
+        initial_binding = ProjectExecutableOperationBinding.from_model(
+            model=current_model,
+            workspace_id=current_state.workspace_id,
+            operation_kinds={
+                task_id: ProjectExecutableOperationKind.ACTION_EXECUTION
+                for task_id in current_model.task_graph.task_ids
+            },
+        )
+        valid_request = ActionRequest(
+            "process",
+            {
+                "executable": "flutter",
+                "arguments": ["--version"],
+                "cwd": ".",
+                "timeout": 30,
+            },
+        )
+
+        def resolve_action(task):
+            if task.id == "task-a":
+                return valid_request
+            return None
+
+        operations = ExistingOperationBindingComposer(
+            initial_binding,
+            action_request_resolver=resolve_action,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(
+                current_state.project_id,
+                current_state.workspace_id,
+            )
+            store = ProjectExecutionStateStore(workspace)
+            store.save(current_state)
+            with self.assertRaisesRegex(ValueError, "no valid Action binding for revised task"):
+                ProjectRevisedExecutionContextActivationBoundary.activate(
+                    current_model=current_model,
+                    current_state=current_state,
+                    admission=admission,
+                    state_store=store,
+                    operation_binding_composer=operations,
+                    routing_requirements_composer=_RoutingComposer(),
+                )
+
+            persisted = store.load()
+
+        self.assertEqual(persisted, current_state)
+        self.assertEqual(persisted.plan_id, current_state.plan_id)
+        self.assertEqual(persisted.plan_revision_id, current_state.plan_revision_id)
+        self.assertEqual(persisted.replan_attempts, current_state.replan_attempts)
+        self.assertTrue(all(task.verification_status is not ProjectExecutionVerificationStatus.VERIFIED for task in persisted.tasks if task.status is not TaskStatus.COMPLETED))
 
     def test_invalid_operation_contract_fails_before_durable_activation(self):
         current_model, current_state, admission = self._context()
