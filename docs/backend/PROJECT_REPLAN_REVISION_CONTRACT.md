@@ -8,7 +8,20 @@ No new planner, scheduler, executor, verifier, recovery engine or execution loop
 
 Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
 
-Status: **DEFINED — implementation not yet closed**.
+Status: **CLOSED — implementation and local acceptance validated**.
+
+## Batch 23.6.8 Implementation Closure
+
+The production replan composition is now wired through the existing authority graph without introducing a second execution authority. The concrete composition consumes `TaskReplanRequest`, delegates to the existing planner/admission/reconciliation authorities, materializes and activates revised execution state, persists it before continuation, and returns control to the canonical `ProjectExecutionLoop`.
+
+The durable execution-state persistence boundary now round-trips the complete active-revision lineage required to reconstruct the immutable `ProjectPlanRevision` after process recreation while preserving genuine legacy initial payload compatibility. Malformed revised identity remains fail-closed.
+
+Local acceptance: **40/40 focused PASS; 55/55 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+
+History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **PASS — Batch 23.6.8 closed. Phase 23.6 remains active.**
+
 
 ---
 
