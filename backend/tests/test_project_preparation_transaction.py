@@ -14,6 +14,7 @@ from agent.process_manager import ProcessManager
 from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
 from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.project.project_manager import ProjectManager
 from agent.project.project_preparation_transaction import (
     ProjectPreparationTransactionError,
@@ -32,11 +33,8 @@ class ProjectPreparationTransactionTests(unittest.TestCase):
         executor = ProjectLifecycleExecutor(
             ActionExecutor(ActionRegistry()),
             ProcessManager(),
+            ProjectLifecycleCheckpointStore(root / "checkpoints.json"),
         )
-        from agent.project.project_lifecycle_persistence import (
-            ProjectLifecycleCheckpointStore,
-        )
-
         return ProjectLifecycleComposer(
             executor,
             ProjectLifecycleCheckpointStore(root / "checkpoints.json"),
