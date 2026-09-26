@@ -2,7 +2,7 @@
 
 ## Status
 
-DEFINED — implementation pending.
+CLOSED — locally validated and documentation-closed.
 
 ## Context
 
