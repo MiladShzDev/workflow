@@ -26,6 +26,15 @@ from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.workspace import WorkspaceManager
 
 
+class FakeActionExecutor(ActionExecutor):
+    def __init__(self):
+        self.calls = 0
+
+    def execute(self, request):
+        self.calls += 1
+        return ActionResult(True, "ok", {"return_code": 0})
+
+
 class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
     def setUp(self):
         project = Project("project-1", "Demo", "workspace-1")
@@ -95,10 +104,10 @@ class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
                 original.project_id,
                 original.workspace_id,
                 original.plan_id,
-                original.status,
+                original.status.PAUSED,
                 original.current_phase_id,
                 original.current_batch_id,
-                original.active_task_id,
+                None,
                 (
                     ProjectTaskExecutionState("task-a", TaskStatus.COMPLETED),
                     ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
