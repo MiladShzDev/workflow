@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from agent.domain.models import Task
+from agent.domain.models import Task, TaskStatus
 from agent.domain.task_graph import TaskGraph
 
 
@@ -188,6 +188,10 @@ class TaskGraphRevisionReconciliationBoundary:
             new_task = new_by_id.get(task_id)
 
             if old_task is None:
+                if new_task.status is not TaskStatus.PENDING:
+                    raise ValueError(
+                        "added task must enter reconciliation in the canonical pending state"
+                    )
                 reconciliations.append(
                     TaskReconciliation(
                         task_id=task_id,
