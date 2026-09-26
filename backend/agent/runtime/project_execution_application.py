@@ -479,5 +479,3 @@ class ProjectExecutionApplicationBoundary:
             for index, task_id in enumerate(task_ids, 1)
         )
         return ProjectExecutionModel.from_project_plan(plan=plan, phases=phases, batches=batches)
-
-
