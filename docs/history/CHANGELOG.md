@@ -1,3 +1,15 @@
+## 2026-09-26 — Phase 23.5 — Resumable Project Execution Loop Composition
+
+- Composed durable paused execution resume into the canonical `ProjectExecutionLoop` through an explicit `resume_task_id` binding.
+- Added the non-authoritative `ProjectLifecycleResumeTaskExecutor` bridge; bounded process execution remains owned by the existing `ProjectLifecycleExecutor` path.
+- Enforced canonical next-runnable-task admission and prevented re-execution of already `COMPLETED + VERIFIED` tasks.
+- Strengthened resume binding so lifecycle operation and resume token are validated against the durable checkpoint before resumed process execution.
+- Added focused resumable-loop and bridge regression coverage.
+- Local validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_RESUME_CONTRACT.md`.
+- ADR: **ADR-034 — Resumable Project Execution Loop Composition**.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+
 ## 2026-09-26 — Phase 23.4 — Durable Execution-State Resume Integration — Merged
 
 - Added durable ProjectExecutionState integration to the existing restart/resume composition.

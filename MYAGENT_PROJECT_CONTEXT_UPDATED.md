@@ -1,3 +1,33 @@
+# Phase 23.5 — Current Validated State — 2026-09-26
+
+Phase 23.5 — **Resumable Project Execution Loop Composition** is locally validated and documentation-closed; PR #236 is ready for squash merge.
+
+- PR #236.
+- Validated implementation head: `8ca686622c4a66148b62ea92d0863e519b85a5a9`.
+- Local validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Fresh `INITIALIZED` execution remains unchanged.
+- Durable `PAUSED` resume requires explicit `resume_task_id` and canonical next-runnable-task admission.
+- Already `COMPLETED + VERIFIED` tasks are not re-executed.
+- Resume bridges to the existing `ProjectExecutionRestartResumeComposer → ProjectLifecycleExecutor` path without introducing a second execution authority.
+- Lifecycle operation and resume token are explicitly validated against the durable checkpoint before resumed process execution.
+- Successful resume returns through the existing verification/recovery/terminal-admission path; cancellation retains durable `PAUSED` semantics.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_RESUME_CONTRACT.md`.
+- ADR: **ADR-034 — Resumable Project Execution Loop Composition**.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+- Validation log: `docs/history/VALIDATION_LOG.md`.
+- Changelog: `docs/history/CHANGELOG.md`.
+
+## Canonical Current State — 2026-09-26
+
+Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active architectural phase.
+
+Completed:
+- Phase 23.1 — Project Preparation Transaction — merged.
+- Phase 23.2 — Resumable Project Lifecycle Operation Execution — merged.
+- Phase 23.3 — Durable Project Execution Restart & Resume Composition — merged.
+- Phase 23.4 — Durable Execution-State Resume Integration — merged.
+- Phase 23.5 — Resumable Project Execution Loop Composition — locally validated and documentation-closed; PR #236 ready for merge.
+
 ## 2026-09-26 — Phase 23.4 Current State — Durable Execution-State Resume Integration
 
 - Batch 23.4 — **Durable Execution-State Resume Integration** is locally validated on the real developer machine, squash-merged to main, and documentation closed.
@@ -367,3 +397,4 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
 - Focused Batch 28 tests: **7/7 PASS**.
 - Phase 18 application preparation/invocation regression: **23/23 PASS**.
+

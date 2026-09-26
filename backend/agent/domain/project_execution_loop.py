@@ -174,6 +174,7 @@ class ProjectExecutionLoop:
         orchestration_policy: ProviderOrchestrationPolicy | None = None,
         routing_policy: RoutingPolicy | None = None,
         recovery_policy: RecoveryPolicy | None = None,
+        resume_task_id: str | None = None,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -203,8 +204,17 @@ class ProjectExecutionLoop:
         elif not state.matches_model(model, workspace_id=workspace_id):
             raise ValueError("persisted execution state does not match project model")
 
-        if state.status is not ProjectExecutionStatus.INITIALIZED:
-            raise ValueError("execution loop requires an initialized project state")
+        if state.status is ProjectExecutionStatus.INITIALIZED:
+            if resume_task_id is not None:
+                raise ValueError("resume_task_id is only valid for a paused execution")
+        elif state.status is ProjectExecutionStatus.PAUSED:
+            self._validate_resume_state(
+                model=model,
+                state=state,
+                resume_task_id=resume_task_id,
+            )
+        else:
+            raise ValueError("execution loop requires an initialized or resumable paused project state")
 
         dispatcher = _ProjectTaskDispatcher(
             model=model,
@@ -225,6 +235,7 @@ class ProjectExecutionLoop:
             routing_policy=routing_policy,
             recovery_loop=self._recovery_loop,
             recovery_policy=recovery_policy or self._recovery_policy,
+            resume_task_id=resume_task_id,
         )
         scheduling = await self._scheduler.run(
             graph=model.task_graph,
@@ -235,6 +246,34 @@ class ProjectExecutionLoop:
             state = self._completed_state(state)
         state_store.save(state)
         return ProjectExecutionLoopResult(scheduling=scheduling, state=state, recovery_events=dispatcher.recovery_events)
+
+    @staticmethod
+    def _validate_resume_state(
+        *,
+        model: ProjectExecutionModel,
+        state: ProjectExecutionState,
+        resume_task_id: str | None,
+    ) -> None:
+        if state.status is not ProjectExecutionStatus.PAUSED:
+            raise ValueError("resume requires a paused project execution state")
+        if not isinstance(resume_task_id, str) or not resume_task_id.strip():
+            raise ValueError("resume_task_id must be provided for paused execution")
+        selected = state.task_state(resume_task_id)
+        if selected.status is not TaskStatus.READY:
+            raise ValueError("resume task must be explicitly ready")
+        if selected.verification_status is ProjectExecutionVerificationStatus.VERIFIED:
+            raise ValueError("resume task cannot already be verified")
+        completed = {
+            task.task_id
+            for task in state.tasks
+            if task.status is TaskStatus.COMPLETED
+            and task.verification_status is ProjectExecutionVerificationStatus.VERIFIED
+        }
+        ready = model.task_graph.ready_task_ids(completed)
+        if not ready:
+            raise ValueError("paused execution has no canonical runnable task")
+        if ready[0] != resume_task_id:
+            raise ValueError("resume task is not the next canonical runnable task")
 
     @staticmethod
     def _validate_inputs(
@@ -315,6 +354,7 @@ class _ProjectTaskDispatcher:
         routing_policy: RoutingPolicy | None,
         recovery_loop: VerificationDiagnosisRecoveryLoop,
         recovery_policy: RecoveryPolicy,
+        resume_task_id: str | None,
     ) -> None:
         self.model = model
         self.workspace_id = workspace_id
@@ -334,25 +374,37 @@ class _ProjectTaskDispatcher:
         self.routing_policy = routing_policy
         self.recovery_loop = recovery_loop
         self.recovery_policy = recovery_policy
+        self.resume_task_id = resume_task_id
         self.recovery_events: list[VerificationRecoveryLoopResult] = []
 
     async def dispatch(self, task: Task) -> TaskExecutionOutcome:
         while True:
             current = self.state.task_state(task.id)
+            if (
+                current.status is TaskStatus.COMPLETED
+                and current.verification_status is ProjectExecutionVerificationStatus.VERIFIED
+            ):
+                return TaskExecutionOutcome(task.id, TaskStatus.COMPLETED)
+
+            is_resumed_task = self.resume_task_id == task.id
+            if self.resume_task_id is not None and self.state.status is ProjectExecutionStatus.PAUSED and not is_resumed_task:
+                raise ValueError("paused execution attempted to dispatch a task other than the explicit resume task")
+
             attempt_count = current.attempt_count + 1
             consumption = RecoveryBudgetConsumption(
                 recovery_attempts=self.state.recovery_attempts,
                 retry_attempts=min(current.attempt_count, self.state.recovery_attempts),
                 replan_attempts=self.state.replan_attempts,
             )
-            self.state = self._replace_task(
-                task.id, status=TaskStatus.RUNNING, attempt_count=attempt_count,
-                last_error=None, verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
-                verification_reason=None, status_override=ProjectExecutionStatus.RUNNING,
-                active_task_id=task.id, recovery_attempts=consumption.recovery_attempts,
-                replan_attempts=consumption.replan_attempts,
-            )
-            self.state_store.save(self.state)
+            if not is_resumed_task:
+                self.state = self._replace_task(
+                    task.id, status=TaskStatus.RUNNING, attempt_count=attempt_count,
+                    last_error=None, verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                    verification_reason=None, status_override=ProjectExecutionStatus.RUNNING,
+                    active_task_id=task.id, recovery_attempts=consumption.recovery_attempts,
+                    replan_attempts=consumption.replan_attempts,
+                )
+                self.state_store.save(self.state)
 
             try:
                 operation = self.operation_binding.resolve(task)
@@ -386,6 +438,8 @@ class _ProjectTaskDispatcher:
             try:
                 execution = await self.executor.execute(task=task, operation=operation, routing=routing)
             except Exception as exc:
+                if is_resumed_task:
+                    raise
                 reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
                 recovered = await self._recover_or_stop(
                     task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
@@ -394,6 +448,18 @@ class _ProjectTaskDispatcher:
                 if recovered is not None:
                     return recovered
                 continue
+
+            if is_resumed_task:
+                refreshed = self.state_store.load()
+                if refreshed is None:
+                    raise ValueError("resumed execution state disappeared after lifecycle resume")
+                self.state = refreshed
+                if execution.status is TaskStatus.CANCELLED:
+                    return TaskExecutionOutcome(
+                        task.id,
+                        TaskStatus.CANCELLED,
+                        execution.reason or "task_cancelled",
+                    )
 
             if execution.status is not TaskStatus.COMPLETED:
                 reason = execution.reason or f"task_{execution.status.value}"
