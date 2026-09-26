@@ -1,5 +1,32 @@
 ## Current Phase — Phase 23.6
 
+### Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
+
+- Durable revised execution state is materialized and activated from admitted revision + reconciliation output.
+- Execution lineage is preserved while new plan/revision identity becomes active.
+- Replan budget consumption is persisted exactly once for the admitted revision.
+- Unchanged completed+verified evidence is preserved; modified/dependency-changed work is invalidated; added work starts pending; removed work is not executable.
+- Revised operation binding and routing requirements are validated before state persistence.
+- Explicit TaskReplanRequest now returns control to the existing canonical ProjectExecutionLoop.
+- Local validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+- No second planner, scheduler, executor, verifier or recovery authority was introduced.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — CLOSED.
+- 23.6.2 — CLOSED.
+- 23.6.3 — CLOSED.
+- 23.6.4 — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next Phase 23.6 batch.
+
+---
+
+## Current Phase — Phase 23.6
+
 Phase 23.5 is closed and merged. Phase 23.6 — **Durable Replan & Revisable Project Execution** is the active architectural phase.
 
 ### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
