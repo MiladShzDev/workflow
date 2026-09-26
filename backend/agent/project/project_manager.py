@@ -1,4 +1,7 @@
+from copy import deepcopy
 from pathlib import Path
+from typing import Any
+
 from agent.context.project_context import ProjectContext
 
 
@@ -77,11 +80,40 @@ class ProjectManager:
             context.update_project("workspace_path", workspace_path)
         return context.get_context()
 
+    def snapshot_project(
+        self,
+        project_id: str,
+    ) -> dict[str, Any] | None:
+        project_id = self._validate_project_id(project_id)
+        context = ProjectContext(
+            project_id,
+            storage_path=str(self.base_path),
+        )
+        if not context.store.exists(project_id):
+            return None
+        return deepcopy(context.get_context())
+
+    def restore_project(
+        self,
+        project_id: str,
+        snapshot: dict[str, Any] | None,
+    ) -> None:
+        project_id = self._validate_project_id(project_id)
+        context = ProjectContext(
+            project_id,
+            storage_path=str(self.base_path),
+        )
+        if snapshot is None:
+            context.store.delete(project_id)
+            return
+        context.store.save(project_id, snapshot)
+
     def get_project(
         self,
         project_id: str,
     ):
         project_id = self._validate_project_id(project_id)
+
         return ProjectContext(
             project_id
         ).get_context()

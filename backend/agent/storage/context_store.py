@@ -59,6 +59,16 @@ class ContextStore:
         return self._path(project_id).exists()
 
 
+    def delete(
+        self,
+        project_id: str,
+    ) -> bool:
+        path = self._path(project_id)
+        if not path.exists():
+            return False
+        path.unlink()
+        return True
+
     def _path(
         self,
         project_id: str,

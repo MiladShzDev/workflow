@@ -1,3 +1,15 @@
+## 2026-09-26 — Phase 23.1 — Project Preparation Transaction — Final Local Validation
+
+- PR #231; branch: `phase23-batch23-1-project-preparation-transaction`.
+- Validated implementation head: `9d406ef4867ac509987d35238a7f0d5dfd30297c`.
+- Focused transaction + bootstrap/lifecycle/workspace regression suite: **41/41 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- One non-fatal Python 3.14 `ResourceWarning` was emitted during temporary-directory cleanup; it did not affect test success.
+- Evidence covers atomic preparation success, metadata rollback, newly-created workspace rollback, fail-closed rollback failure, bootstrap integration, workspace identity/safety contracts, lifecycle transitions and checkpoint invariants.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- History: `docs/history/PHASE23_BATCH23_1_PROJECT_PREPARATION_TRANSACTION_2026-09-26.md`.
+- Status: **PASS — Batch 23.1 locally validated; merge closure remains pending.**
 ## 2026-09-24 — Phase 22 Manual Product Acceptance Gate — MPA-03 Provider Runtime
 
 - Initial real Desktop acceptance exposed a Provider request identity mismatch.

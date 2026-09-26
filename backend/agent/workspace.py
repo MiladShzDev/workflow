@@ -239,6 +239,31 @@ class WorkspaceManager:
         )
         return self._build_project_workspace(project_id, workspace_id, root)
 
+    def delete_project_workspace(
+        self,
+        project_id: str,
+        workspace_id: str,
+    ) -> bool:
+        """Delete one project workspace only after identity validation."""
+        import shutil
+
+        project_id, workspace_id = self._validate_project_identity(
+            project_id,
+            workspace_id,
+        )
+        root = self.project_workspace_path(project_id)
+        if not root.exists():
+            return False
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError("Project workspace root is not a safe directory")
+        identity = self._read_workspace_identity(
+            root / ".myagent" / "project.json"
+        )
+        if identity != (project_id, workspace_id):
+            raise ValueError("Project/workspace identity mismatch")
+        shutil.rmtree(root)
+        return True
+
     def get_project_workspace(
         self,
         project_id: str,

@@ -487,3 +487,25 @@ The existing Provider management architecture already represents the product's s
 - Invalid provider semantic output fails closed.
 - Without a configured Provider, natural-language execution reports a clear Provider-required state.
 - The existing Provider registry/manager remains the source of provider availability and lifecycle.
+
+## ADR-030 — Atomic Project Preparation Transaction
+
+**Status:** Accepted
+
+**Context:**
+Project preparation currently crosses three authorities: project workspace creation, durable project bootstrap metadata and lifecycle readiness. Without an explicit transaction boundary, a failure after one mutation can leave partial project state that is not equivalent to either the pre-preparation or post-preparation state.
+
+**Decision:**
+Introduce ProjectPreparationTransaction as the orchestration boundary for canonical project preparation. It snapshots project metadata, delegates workspace and metadata mutations to their existing authorities, commits lifecycle readiness only after all preparation mutations succeed, and rolls back newly created workspace plus metadata on failure. Existing workspace identity is validated and is never deleted during rollback. Rollback failure is fail-closed through ProjectPreparationTransactionError.
+
+The transaction does not acquire planning, provider, Action, verification, recovery or replan authority.
+
+**Rationale:**
+Project preparation is a lifecycle boundary and must have all-or-nothing semantics before downstream autonomous execution can consume a READY project. Keeping mutation authorities unchanged preserves the existing security and ownership model while making partial preparation observable and recoverable.
+
+**Consequences:**
+- ProjectBootstrapIntegrator.initialize_project() no longer exposes a partially committed preparation sequence.
+- A failed preparation cannot leave a workspace created solely by the failed transaction.
+- Pre-existing project state is restored rather than destructively recreated.
+- Downstream execution receives a project only after preparation reaches READY.
+- The explicit-workspace compatibility method remains outside this batch.

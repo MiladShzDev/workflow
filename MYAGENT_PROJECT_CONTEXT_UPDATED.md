@@ -1,3 +1,14 @@
+## 2026-09-26 — Phase 23.1 Current State — Project Preparation Transaction
+
+- Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active phase.
+- Batch 23.1 — **Project Preparation Transaction** is implemented and locally validated on PR #231.
+- Validated implementation head: `9d406ef4867ac509987d35238a7f0d5dfd30297c`.
+- Local validation: **41/41 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_PREPARATION_TRANSACTION_CONTRACT.md`.
+- ADR: **ADR-030 — Atomic Project Preparation Transaction**.
+- History: `docs/history/PHASE23_BATCH23_1_PROJECT_PREPARATION_TRANSACTION_2026-09-26.md`.
+- PR #231 remains open/draft and is not merged.
+- Next step: merge-closure preparation after documentation synchronization; GitHub Actions is not part of acceptance.
 ## 2026-09-24 — MPA-05 PASS / Batch #228 Ready for Closure
 
 - Manual Product Acceptance MPA-05 is **PASS** on the real developer machine.
