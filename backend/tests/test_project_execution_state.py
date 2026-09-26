@@ -239,7 +239,7 @@ class ProjectExecutionStateTests(unittest.TestCase):
             store.save(state)
             loaded = store.load()
             self.assertEqual(loaded, state)
-            self.assertEqual(loaded.plan_revision_id, "revision-1")
+            self.assertEqual(loaded.plan_revision_id, self.revised_revision.revision_id)
             self.assertEqual(loaded.execution_lineage_id, "lineage-1")
 
     def test_rejects_revised_persisted_state_missing_plan_revision_id(self):
