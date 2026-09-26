@@ -114,6 +114,19 @@ Classification must be mutually exclusive and deterministic. A dependency change
 
 The current `TaskGraph` contract independently validates mission/project scope, unique task IDs, dependency references, dependency limits and acyclicity. Reconciliation must rely on that canonical validation rather than duplicating graph-validity rules.
 
+## Batch 23.6.2 Implementation — Deterministic TaskGraph Reconciliation
+
+The first implementation slice introduces one pure `TaskGraphRevisionReconciliationBoundary` with:
+
+- immutable `TaskSemanticFingerprint` over the repository-defined semantic fields;
+- mutually exclusive deterministic `UNCHANGED`, `MODIFIED`, `DEPENDENCY_CHANGED`, `REMOVED` and `ADDED` classification;
+- explicit evidence-preservation eligibility for unchanged tasks only;
+- explicit evidence-invalidation eligibility for modified/dependency-changed tasks;
+- no execution-state mutation, planner invocation, scheduler behavior or workspace mutation;
+- mission/project identity preservation and delegation of graph validity to the existing `TaskGraph` constructor.
+
+The boundary is intentionally narrower than the complete Phase 23.6 acceptance path. Durable revised execution-state materialization, planner composition, replan-budget consumption and canonical-loop integration remain pending later 23.6 batches.
+
 ## Durable State Ordering
 
 The required order is:
