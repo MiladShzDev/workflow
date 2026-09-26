@@ -63,7 +63,7 @@ class TaskGraphRevisionReconciliationTests(unittest.TestCase):
         self.assertEqual(first.unchanged_task_ids, ("unchanged",))
         self.assertEqual(first.modified_task_ids, ("modified",))
         self.assertEqual(first.dependency_changed_task_ids, ("dependency",))
-        self.assertEqual(first.removed_task_ids, ("removed",))
+        self.assertEqual(first.removed_task_ids, ("dependency-source", "removed"))
         self.assertEqual(first.added_task_ids, ("added",))
 
     def test_status_is_not_part_of_semantic_fingerprint(self):
