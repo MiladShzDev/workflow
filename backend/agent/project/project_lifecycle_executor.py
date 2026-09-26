@@ -116,7 +116,7 @@ class ProjectLifecycleExecutor:
         finally:
             self._process_manager.reset_request_id(token)
 
-        if action_result.cancelled:
+        if action_result.data.get("cancelled") is True:
             final_state = active_state.transition(ProjectLifecycleStage.PAUSED)
             self._checkpoint_store.save(
                 ProjectLifecycleCheckpoint(
