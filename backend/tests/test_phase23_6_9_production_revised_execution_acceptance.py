@@ -212,9 +212,10 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 max_tasks=8,
                 replan_policy=ReplanPolicy(max_attempts=1, max_task_additions=1),
             )
+            parent_model = ProjectExecutionApplicationBoundary._model_from_plan(parent_plan)
             model = ProjectExecutionApplicationBoundary._model_from_plan(revised_plan)
             initial_state = __import__("agent.domain.project_execution_state", fromlist=["ProjectExecutionState"]).ProjectExecutionState.initial(
-                model, workspace_id=project.workspace_id
+                parent_model, workspace_id=project.workspace_id
             )
             revision = ProjectPlanRevision.replan(
                 parent=initial_state.active_revision,
