@@ -1,3 +1,20 @@
+## 2026-09-27 — Phase 24.2 — Project Dependency Graph & Impact Planning — CLOSED
+
+- Implemented the independent ProjectDependencyGraph and canonical cross-layer semantic relationships.
+- Added deterministic upstream/downstream traversal and project/workspace/version boundary enforcement.
+- Added bounded graph size and duplicate-relationship protections.
+- Implemented deterministic Impact Analysis, LOCAL/DOWNSTREAM/PROJECT scope, immutable RevisionPlan and pre-apply RevisionPreview.
+- Added explicit preservation consequences for unaffected targets and exact plan/analysis consistency checks.
+- Preserved TaskGraph as the task execution/dependency authority; no second execution or planning authority was introduced.
+- Local validation: **60/60 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**.
+- Working tree contained only unrelated pre-existing local changes, preserved untouched.
+- Validated head: `cc31d39070c12d0d8582fcb893d818ccd2bbf55d`.
+- History: `docs/history/PHASE24_BATCH24_2_PROJECT_DEPENDENCY_GRAPH_IMPACT_PLANNING_2026-09-27.md`.
+
+**Status: CLOSED — Batch 24.2 complete. Next: Batch 24.3 — Versioning, Ownership & Conflict Control.**
+
+---
+
 ## 2026-09-27 — Phase 24.1 — Change Request & Target Resolution — CLOSED
 
 - Implemented immutable ProjectChangeRequest and deterministic exact target resolution.
