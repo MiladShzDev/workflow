@@ -114,6 +114,8 @@ class ProjectExecutionRestartResumeComposer:
         timeout: int = 120,
         expected_operation: ProjectLifecycleOperation | None = None,
         resume_token: str | None = None,
+        expected_project_version: str | None = None,
+        expected_project_revision_id: str | None = None,
     ) -> ProjectOperationResult:
         if not isinstance(executor, ProjectLifecycleExecutor):
             raise TypeError("executor must be ProjectLifecycleExecutor")
@@ -131,6 +133,16 @@ class ProjectExecutionRestartResumeComposer:
             raise ProjectExecutionRestartResumeError(
                 "durable lifecycle checkpoint resume token does not match expected token"
             )
+
+        if (expected_project_version is None) != (expected_project_revision_id is None):
+            raise ProjectExecutionRestartResumeError(
+                "project version and project revision expectation must be supplied together"
+            )
+        if expected_project_version is not None:
+            if execution_state.project_version != expected_project_version.strip() or execution_state.project_revision_id != expected_project_revision_id.strip():
+                raise ProjectExecutionRestartResumeError(
+                    "durable execution state is not bound to the expected committed project revision"
+                )
 
         if execution_state.status is not ProjectExecutionStatus.PAUSED:
             raise ProjectExecutionRestartResumeError(
