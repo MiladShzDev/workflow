@@ -114,7 +114,7 @@ class SideEffectReconciliationTests(unittest.TestCase):
             )
             self.assertEqual(result.effect, EffectClassification.EFFECT_PRESENT)
 
-    def test_existing_target_without_valid_precondition_is_unknown(self) -> None:
+    def test_existing_target_without_durable_precondition_is_unknown(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "a.txt"
             path.write_text("new", encoding="utf-8")
@@ -122,7 +122,7 @@ class SideEffectReconciliationTests(unittest.TestCase):
             result = self._reconciler(directory).reconcile(
                 intent=intent,
                 outcome=self._unknown(intent),
-                precondition=FilePrecondition(existed=True, sha256=hashlib.sha256(b"old").hexdigest(), size=3),
+                precondition=None,
             )
             self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
 
