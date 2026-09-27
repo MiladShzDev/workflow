@@ -57,6 +57,20 @@ class _CrashAfterCreateFileAction(CreateFileAction):
         return result
 
 
+class _CrashBeforeCreateFileAction(CreateFileAction):
+    def execute(self, request):
+        raise KeyboardInterrupt("simulated crash before filesystem mutation")
+
+
+class _CrashAfterUnexpectedCreateFileAction(CreateFileAction):
+    def execute(self, request):
+        path = request.parameters.get("path") or request.parameters.get("filename")
+        if not isinstance(path, str):
+            raise AssertionError("test action requires a filesystem path")
+        self._filesystem.write_text(path, "unexpected-effect")
+        raise KeyboardInterrupt("simulated crash after ambiguous filesystem mutation")
+
+
 class _DuplicateExecutionForbiddenCreateFileAction(CreateFileAction):
     def execute(self, request):
         if request.parameters.get("path") == "recovery/task-0.txt":
