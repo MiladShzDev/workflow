@@ -61,6 +61,7 @@ from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.project.project_manager import ProjectManager
+from agent.project.project_revision_target_resolution_composition import ProjectRevisionTargetResolutionComposition
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
 from agent.runtime.software_factory_application import (
@@ -378,6 +379,30 @@ class AgentContainer:
             mission_e2e=mission_e2e,
             completion_admission=SoftwareFactoryProjectCompletionAdmissionBoundary(),
             completion_finalization=SoftwareFactoryProjectCompletionFinalizationBoundary(),
+        )
+
+    def build_project_revision_target_resolution(
+        self,
+        *,
+        project,
+        mission,
+        architecture_plan,
+        execution_model,
+        lifecycle_identity,
+        project_version,
+        artifact_manager,
+        verification_by_reference,
+    ) -> ProjectRevisionTargetResolutionComposition:
+        return ProjectRevisionTargetResolutionComposition.from_canonical_state(
+            project=project,
+            mission=mission,
+            architecture_plan=architecture_plan,
+            execution_model=execution_model,
+            lifecycle_identity=lifecycle_identity,
+            project_version=project_version,
+            artifact_manager=artifact_manager,
+            filesystem=self.filesystem,
+            verification_by_reference=verification_by_reference,
         )
 
     def sync_provider_runtime(self) -> None:
