@@ -2,13 +2,20 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import hashlib
+import json
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.models import Action, ActionRequest, ActionResult
+from agent.actions.command import CommandAction
 from agent.actions.protocol import ActionProtocol
 from agent.actions.ide import IdeAction
 from agent.actions.process import ProcessAction
+from agent.actions.create_file import CreateFileAction
+from agent.actions.write_file import WriteFileAction
+from agent.actions.delete_file import DeleteFileAction
+from agent.actions.move_file import MoveFileAction
 from agent.actions.registry import ActionRegistry
 from agent.domain.models import Task, TaskStatus
 from agent.domain.planner import ProjectPlan
@@ -23,6 +30,13 @@ from agent.domain.project_execution_loop import (
     ProjectTaskVerificationResult,
 )
 from agent.domain.durable_operation_execution import DurableOperationExecutionBoundary
+from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
+from agent.domain.side_effect_reconciliation import (
+    FilesystemSideEffectReconciler,
+    PostconditionSideEffectReconciler,
+    ReconciliationResult,
+)
 from agent.domain.project_replan_composition import (
     ExistingOperationBindingComposer,
     ExistingRoutingRequirementsComposer,
@@ -38,12 +52,14 @@ from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.quota import ProviderQuotaTracker
 from agent.process_manager import ProcessManager
+from agent.command_executor import CommandExecutor
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.workspace import WorkspaceManager
+from agent.filesystem import FileSystemManager
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,6 +200,7 @@ class _ProductionTaskVerifier:
     ) -> None:
         self._workspace_manager = workspace_manager
         self._executor = executor
+        self._filesystem = FileSystemManager(workspace_manager)
         self._engine = VerificationEngine()
 
     async def verify(self, *, task: Task, operation: ProjectExecutableOperation, execution: ProjectTaskExecutionResult) -> ProjectTaskVerificationResult:
@@ -204,6 +221,33 @@ class _ProductionTaskVerifier:
             reason=result.terminal_reason or "project verification failed",
             verification=result,
         )
+
+    def _filesystem_action_evidence(self, request: ActionRequest) -> bool:
+        if request.name in {"create_file", "write_file"}:
+            path = request.parameters.get("path") or request.parameters.get("filename")
+            content = request.parameters.get("content")
+            if not isinstance(path, str) or not path.strip() or not isinstance(content, str):
+                return False
+            try:
+                metadata = self._filesystem.file_metadata(path)
+            except (FileNotFoundError, OSError, ValueError):
+                return False
+            return (
+                metadata["sha256"] == hashlib.sha256(content.encode("utf-8")).hexdigest()
+                and metadata["size"] == len(content.encode("utf-8"))
+            )
+        if request.name == "delete_file":
+            path = request.parameters.get("path")
+            if not isinstance(path, str) or not path.strip():
+                return False
+            try:
+                self._filesystem.file_metadata(path)
+            except FileNotFoundError:
+                return True
+            except (OSError, ValueError):
+                return False
+            return False
+        return False
 
     def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
         action_result = self._executor.result_for(task.id)
@@ -232,6 +276,8 @@ class _ProductionTaskVerifier:
             satisfied = action_result is not None and action_result.success
         elif operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
             satisfied = action_result is not None and action_result.success
+            if action_result is None and operation.action_request is not None:
+                satisfied = self._filesystem_action_evidence(operation.action_request)
         else:
             satisfied = False
         return VerificationEvidence(
@@ -257,6 +303,8 @@ class ProjectExecutionApplicationBoundary:
         provider_registry: ProviderRegistry,
         replan_planner: SemanticPlanner | None = None,
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
+        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
+        action_overrides: tuple[Action, ...] = (),
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise ValueError("workspace_manager must be WorkspaceManager")
@@ -271,6 +319,12 @@ class ProjectExecutionApplicationBoundary:
             raise ValueError("replan_planner must implement SemanticPlanner")
         self._replan_planner = replan_planner
         self._revised_action_request_resolver = revised_action_request_resolver
+        if filesystem_precondition_resolver is not None and not callable(filesystem_precondition_resolver):
+            raise ValueError("filesystem_precondition_resolver must be callable")
+        self._filesystem_precondition_resolver = filesystem_precondition_resolver
+        if not isinstance(action_overrides, tuple) or any(not isinstance(action, Action) for action in action_overrides):
+            raise ValueError("action_overrides must be a tuple of Action instances")
+        self._action_overrides = action_overrides
 
     async def run(
         self,
@@ -323,9 +377,25 @@ class ProjectExecutionApplicationBoundary:
         )
         execution_workspace.set_workspace(str(workspace.root_path))
         action_registry = ActionRegistry()
+        command_executor = CommandExecutor()
         action_registry.register(ProcessAction(self._process_manager, execution_workspace))
+        action_registry.register(CommandAction(command_executor, execution_workspace))
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
-        action_executor = ActionExecutor(action_registry, workspace_manager=execution_workspace)
+        filesystem_actions = (
+            CreateFileAction(FileSystemManager(execution_workspace)),
+            WriteFileAction(FileSystemManager(execution_workspace)),
+            DeleteFileAction(FileSystemManager(execution_workspace)),
+            MoveFileAction(FileSystemManager(execution_workspace)),
+        )
+        for action in filesystem_actions:
+            action_registry.register(action)
+        for action in self._action_overrides:
+            action_registry.register(action)
+        action_executor = ActionExecutor(
+            action_registry,
+            workspace_manager=execution_workspace,
+            command_executor=command_executor,
+        )
 
         is_revised_resume = persisted_state is not None and persisted_state.replan_attempts > 0
         if is_revised_resume:
@@ -343,10 +413,26 @@ class ProjectExecutionApplicationBoundary:
             )
         else:
             model = self._execution_model_from_plan(plan)
+            operation_kinds = self._operation_kinds(model)
+            action_requests = {}
+            if self._revised_action_request_resolver is not None:
+                for task in model.task_graph.tasks:
+                    if operation_kinds[task.id] is ProjectExecutableOperationKind.ACTION_EXECUTION:
+                        request = self._revised_action_request_resolver(task)
+                        if request is None:
+                            raise ValueError(
+                                f"action execution task has no executable request: {task.id}"
+                            )
+                        action_requests[task.id] = ActionProtocol.normalize(request)
+                        if action_requests[task.id] is None:
+                            raise ValueError(
+                                f"action execution task has an invalid executable request: {task.id}"
+                            )
             binding = ProjectExecutableOperationBinding.from_model(
                 model=model,
                 workspace_id=plan.project.workspace_id,
-                operation_kinds=self._operation_kinds(model),
+                operation_kinds=operation_kinds,
+                action_requests=action_requests,
             )
             current_plan = plan
 
@@ -373,6 +459,93 @@ class ProjectExecutionApplicationBoundary:
         outcome_store = OperationOutcomeStore(
             workspace.state_path / "operation-outcomes.json"
         )
+        filesystem = FileSystemManager(execution_workspace)
+        filesystem_reconciler = FilesystemSideEffectReconciler(filesystem)
+
+        def snapshot_filesystem_precondition(intent: OperationIntent) -> FilePrecondition | DirectoryPrecondition | MovePrecondition | None:
+            if intent.action_name in {"create_file", "write_file", "delete_file"}:
+                parameters = json.loads(intent.parameters_json)
+                path = parameters.get("path") or parameters.get("filename")
+                if not isinstance(path, str) or not path.strip():
+                    raise ValueError("filesystem action requires a valid path")
+                try:
+                    metadata = filesystem.file_metadata(path)
+                except FileNotFoundError:
+                    return FilePrecondition(existed=False)
+                return FilePrecondition(
+                    existed=True,
+                    sha256=metadata["sha256"],
+                    size=metadata["size"],
+                )
+            if intent.action_name == "command":
+                parameters = json.loads(intent.parameters_json)
+                command = parameters.get("command")
+                if not isinstance(command, str) or not command.strip():
+                    raise ValueError("command action requires a valid command")
+                try:
+                    parts = __import__("shlex").split(command)
+                except ValueError as exc:
+                    raise ValueError("command action has malformed command syntax") from exc
+                if len(parts) != 2 or parts[0] not in {"touch", "mkdir"} or not parts[1] or parts[1].startswith("-"):
+                    return None
+                target_kind = filesystem.path_kind(parts[1])
+                if parts[0] == "touch":
+                    if target_kind == "missing":
+                        return FilePrecondition(existed=False)
+                    if target_kind != "file":
+                        return None
+                    metadata = filesystem.file_metadata(parts[1])
+                    return FilePrecondition(
+                        existed=True,
+                        sha256=metadata["sha256"],
+                        size=metadata["size"],
+                    )
+                if target_kind in {"missing", "directory"}:
+                    return DirectoryPrecondition(existed=target_kind == "directory")
+                return None
+            if intent.action_name == "move_file":
+                parameters = json.loads(intent.parameters_json)
+                source = parameters.get("source")
+                destination = parameters.get("destination")
+                if not isinstance(source, str) or not source.strip() or not isinstance(destination, str) or not destination.strip():
+                    raise ValueError("move action requires valid source and destination")
+                return MovePrecondition(
+                    source=_file_precondition(filesystem, source),
+                    destination=_file_precondition(filesystem, destination),
+                )
+            return None
+
+        def _file_precondition(filesystem_manager: FileSystemManager, path: str) -> FilePrecondition:
+            try:
+                metadata = filesystem_manager.file_metadata(path)
+            except FileNotFoundError:
+                return FilePrecondition(existed=False)
+            return FilePrecondition(
+                existed=True,
+                sha256=metadata["sha256"],
+                size=metadata["size"],
+            )
+
+        filesystem_precondition_resolver = (
+            self._filesystem_precondition_resolver
+            or snapshot_filesystem_precondition
+        )
+        process_reconciler = PostconditionSideEffectReconciler()
+
+        def reconcile_unknown(intent: OperationIntent, outcome: object) -> ReconciliationResult:
+            if intent.action_name in {"create_file", "write_file", "delete_file", "move_file", "command"}:
+                precondition = intent.filesystem_precondition
+                return filesystem_reconciler.reconcile(
+                    intent=intent,
+                    outcome=outcome,
+                    precondition=precondition,
+                )
+            return process_reconciler.reconcile(
+                intent=intent,
+                outcome=outcome,
+                postcondition_present=None,
+            )
+
         durable_executor = DurableOperationExecutionBoundary(
             model=model,
             workspace_id=plan.project.workspace_id,
@@ -381,6 +554,8 @@ class ProjectExecutionApplicationBoundary:
             outcome_store=outcome_store,
             executor=executor,
             request_resolver=executor.request_for,
+            reconciliation_handler=reconcile_unknown,
+            filesystem_precondition_resolver=filesystem_precondition_resolver,
         )
         verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()

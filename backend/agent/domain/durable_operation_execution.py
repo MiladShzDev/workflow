@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from hashlib import sha256
 from collections.abc import Callable
+from dataclasses import replace
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
@@ -20,6 +21,7 @@ from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.side_effect_classification import ActionSideEffectClassifier
 from agent.domain.project_task_routing import ProjectTaskRoutingResult
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 from agent.domain.side_effect_reconciliation import ReconciliationResult, OperationIdentity
 
 
@@ -39,6 +41,7 @@ class DurableOperationExecutionBoundary:
             [Task, ProjectExecutableOperation], ActionRequest | None
         ],
         reconciliation_handler: Callable[[OperationIntent, object], ReconciliationResult] | None = None,
+        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
     ) -> None:
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
@@ -61,8 +64,85 @@ class DurableOperationExecutionBoundary:
         self._outcome_store = outcome_store
         self._executor = executor
         self._request_resolver = request_resolver
+        if filesystem_precondition_resolver is not None and not callable(filesystem_precondition_resolver):
+            raise ValueError("filesystem_precondition_resolver must be callable")
+        self._filesystem_precondition_resolver = filesystem_precondition_resolver
         self._reconciliation_handler = reconciliation_handler
         self._last_unknown: tuple[OperationIntent, object] | None = None
+
+    async def reconcile_unresolved(
+        self,
+        *,
+        task: Task,
+        operation: ProjectExecutableOperation,
+    ) -> ReconciliationResult | None:
+        """Discover and reconcile one unresolved operation for the active execution context."""
+        state = self._state_store.load()
+        if state is None:
+            raise ValueError("unresolved operation recovery requires persisted project state")
+        if state.project_id != self._model.project_id or state.workspace_id != self._workspace_id:
+            raise ValueError("unresolved operation recovery state identity mismatch")
+        if not state.plan_revision_id or not state.execution_lineage_id:
+            raise ValueError("unresolved operation recovery requires explicit revision and lineage identity")
+
+        request = self._request_resolver(task, operation)
+        if request is None:
+            raise ValueError("unresolved operation recovery requires a canonical ActionRequest")
+        normalized = ActionProtocol.normalize(request)
+        if normalized is None or normalized != request:
+            raise ValueError("unresolved operation recovery requires a canonical ActionRequest")
+
+        candidates: list[tuple[OperationIntent, object]] = []
+        for outcome in self._outcome_store.load_unresolved():
+            if (
+                outcome.project_id != state.project_id
+                or outcome.workspace_id != state.workspace_id
+                or outcome.task_id != task.id
+                or outcome.plan_id != state.plan_id
+                or outcome.plan_revision_id != state.plan_revision_id
+                or outcome.execution_lineage_id != state.execution_lineage_id
+            ):
+                continue
+
+            intent = self._intent_store.load(outcome.operation_id)
+            if intent is None:
+                raise ValueError("unresolved operation outcome is missing its durable intent")
+            if (
+                intent.project_id != outcome.project_id
+                or intent.workspace_id != outcome.workspace_id
+                or intent.task_id != outcome.task_id
+                or intent.plan_id != outcome.plan_id
+                or intent.plan_revision_id != outcome.plan_revision_id
+                or intent.execution_lineage_id != outcome.execution_lineage_id
+                or intent.attempt != outcome.attempt
+                or intent.operation_id != outcome.operation_id
+                or intent.action_name != request.name
+                or intent.parameters_fingerprint != self._parameters_fingerprint(request)
+            ):
+                raise ValueError("unresolved operation identity does not match active execution context")
+            candidates.append((intent, outcome))
+
+        if not candidates:
+            return None
+        if len(candidates) > 1:
+            raise ValueError("multiple unresolved operations match the active execution context")
+
+        if self._reconciliation_handler is None:
+            raise ValueError("unresolved operation recovery requires a reconciliation handler")
+
+        intent, outcome = candidates[0]
+        if outcome.status is OperationOutcomeStatus.IN_PROGRESS:
+            outcome = self._outcome_store.mark_unknown(
+                intent,
+                reason="restart_or_crash_left_operation_in_progress",
+            )
+        self._last_unknown = (intent, outcome)
+        result = self._reconciliation_handler(intent, outcome)
+        if not isinstance(result, ReconciliationResult):
+            raise ValueError("reconciliation handler must return ReconciliationResult")
+        if result.identity != OperationIdentity.from_intent(intent):
+            raise ValueError("reconciliation identity mismatch")
+        return result
 
     async def execute(
         self,
@@ -113,7 +193,19 @@ class DurableOperationExecutionBoundary:
             attempt=attempt,
         )
         classification = ActionSideEffectClassifier.classify(request)
-        self._intent_store.record_intent(intent)
+        existing_intent = self._intent_store.load(intent.operation_id)
+        if existing_intent is not None:
+            intent = existing_intent
+        else:
+            if request.name in {"create_file", "write_file", "delete_file", "move_file", "command"} and self._filesystem_precondition_resolver is not None:
+                try:
+                    precondition = self._filesystem_precondition_resolver(intent)
+                except Exception as exc:
+                    raise ValueError("filesystem precondition snapshot failed before side effect window") from exc
+                if precondition is not None and not isinstance(precondition, (FilePrecondition, DirectoryPrecondition, MovePrecondition)):
+                    raise ValueError("filesystem precondition resolver returned an invalid value")
+                intent = replace(intent, filesystem_precondition=precondition)
+            self._intent_store.record_intent(intent)
         outcome = self._outcome_store.ensure_not_started(
             intent=intent,
             classification=classification,
@@ -159,6 +251,13 @@ class DurableOperationExecutionBoundary:
                 status=TaskStatus.BLOCKED,
                 reason="operation_outcome_unknown_requires_reconciliation",
             )
+        except BaseException:
+            self._outcome_store.mark_unknown(
+                intent,
+                reason="execution_exception_after_in_progress",
+            )
+            self._last_unknown = (intent, self._outcome_store.load(intent.operation_id, intent.attempt))
+            raise
 
         if result.status is TaskStatus.COMPLETED:
             self._outcome_store.mark_succeeded(intent)

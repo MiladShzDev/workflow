@@ -1,3 +1,78 @@
+## ADR-040 — Command Filesystem-Effect Reconciliation After Crash
+
+**Status:** Accepted — Batch 23.7.7 locally validated
+
+**Context**
+
+The Phase 23.7 closure audit identified a bounded gap for command actions whose effects can be proven from the existing workspace authority after process recreation. Generic process actions do not retain authoritative historical postconditions, and arbitrary command output/PID state cannot establish prior execution.
+
+**Decision**
+
+Only `command: touch <workspace-relative-target>` and `command: mkdir <workspace-relative-target>` are eligible for crash reconciliation when a durable precondition proves the target was absent before execution. The existing `FileSystemManager` is the evidence authority; reconciliation remains non-mutating and feeds the existing `ProjectExecutionLoop` recovery path.
+
+**Rationale**
+
+For `touch` and `mkdir`, an observed target after restart is attributable to the crashed operation only when the target was durably absent before execution. Pre-existing targets, ambiguous target types and unsupported command forms remain `EFFECT_UNKNOWN` and fail closed.
+
+**Consequences**
+
+- `EFFECT_PRESENT` prevents duplicate execution through the canonical loop;
+- `EFFECT_ABSENT` follows the existing bounded recovery policy;
+- `EFFECT_UNKNOWN` remains fail-closed;
+- process actions and other commands remain unsupported for historical reconciliation;
+- no replay, rollback, process resurrection, new executor, scheduler, verifier or recovery engine is introduced;
+- no arbitrary exactly-once guarantee is claimed.
+
+**Validation**
+
+- 42/42 focused + relevant regression tests PASS;
+- literal production command crash/recreation acceptance PASS;
+- compileall and diff checks PASS;
+- working tree clean;
+- local developer-machine validation is authoritative.
+
+---
+
+## ADR-039 — Production Crash Acceptance as the Executable Recovery Boundary
+
+**Status:** Accepted — Batch 23.7.6 locally validated
+
+**Decision**
+
+Production crash acceptance for Phase 23.7.6 is established at the existing execution boundaries rather than by introducing a new recovery authority. The accepted path is:
+
+`real production application → DurableOperationExecutionBoundary → ActionProtocol/ActionValidator/ActionExecutor → real side effect → process crash → fresh process/application boundary → durable unresolved operation → operation-specific evidence reconciliation → ProjectExecutionLoop → verification/recovery/terminal handling`.
+
+A literal spawned-process crash is an acceptance mechanism only; it does not become a production execution authority or lifecycle component.
+
+**Context**
+
+Earlier Phase 23.7 batches established durable operation identity, side-effect classification, durable outcomes, operation-specific reconciliation and canonical loop integration. The remaining acceptance gap was proof that these boundaries survive an actual process termination and fresh application recreation on a real filesystem side effect.
+
+**Rationale**
+
+A same-process exception does not prove process recreation. The acceptance therefore requires a real child process to perform the authorized filesystem mutation and terminate after durable `IN_PROGRESS` but before a terminal outcome. A fresh application boundary must then discover the same unresolved operation, reconcile authoritative filesystem evidence and continue through the canonical loop without re-executing an already-present effect.
+
+**Consequences**
+
+- the production composition remains the accepted composition root;
+- durable operation identity and attempt are preserved across process recreation;
+- `EFFECT_PRESENT` prevents duplicate execution;
+- `EFFECT_ABSENT` remains governed by existing bounded recovery policy;
+- `EFFECT_UNKNOWN` remains fail-closed;
+- reconciliation remains evidence-only;
+- no arbitrary exactly-once guarantee, transaction coordinator, new recovery engine or new executor is introduced;
+- local developer-machine execution remains the authoritative acceptance evidence.
+
+**Validation**
+
+- literal process crash/recreation acceptance: **1/1 PASS**;
+- focused + relevant regression suite: **42/42 PASS**;
+- compile/diff checks: **PASS**;
+- working tree: **clean**.
+
+---
+
 ## ADR-038 — Canonical ExecutionLoop Crash Recovery Composition
 
 **Status:** Accepted — Batch 23.7.5 implemented and locally validated

@@ -1,3 +1,104 @@
+## 2026-09-27 — Batch 23.7.7 Closed — Command Filesystem-Effect Reconciliation
+
+Batch 23.7.7 is implemented, locally validated and documentation-closed.
+
+- Scope: `command: touch` and `command: mkdir` only.
+- Durable absent-target preconditions are captured before execution.
+- Authoritative filesystem evidence is observed through the existing `FileSystemManager`.
+- `EFFECT_PRESENT` prevents duplicate execution; `EFFECT_ABSENT` follows existing bounded recovery policy; `EFFECT_UNKNOWN` remains fail-closed.
+- Process actions and unsupported commands remain fail-closed.
+- Validation: **42/42 PASS**; literal production command crash/recreation acceptance PASS; compileall PASS; diff checks PASS; clean working tree.
+- Contract: `docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+- Definition: `docs/history/PHASE23_BATCH23_7_7_PROCESS_COMMAND_RECONCILIATION_DEFINITION_2026-09-27.md`.
+- ADR: **ADR-040**.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 complete after closure of the post-audit bounded gap.**
+
+---
+
+## 2026-09-27 — Batch 23.7.7 Audit Narrowed
+
+The implementation audit narrowed the previously defined process/command gap.
+
+- ProcessAction (flutter/dart via ProcessManager): no authoritative durable historical postcondition exists after crash; generic process reconciliation remains EFFECT_UNKNOWN and fail-closed.
+- CommandAction: the allow-list includes filesystem-mutating touch and mkdir. These are the only currently identified command effects whose postcondition can be authoritatively observed through FileSystemManager, provided an absent target precondition is durably captured before execution.
+
+Therefore Batch 23.7.7 is narrowed to:
+Command Filesystem-Effect Reconciliation & Production Crash Acceptance
+
+Issue: #244
+Definition: docs/history/PHASE23_BATCH23_7_7_PROCESS_COMMAND_RECONCILIATION_DEFINITION_2026-09-27.md
+Contract: docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md
+
+All process actions and all command actions other than touch/mkdir remain fail-closed after crash unless a separate authoritative postcondition contract is later established.
+
+Status: DEFINED — implementation pending.
+
+## 2026-09-27 — Phase 23.7 Closure Audit — CLOSED
+
+Fresh repository/code/contract audit completed after Batch 23.7.6 closure.
+
+All six Phase 23.7 bounded batches are complete:
+- 23.7.1 Durable Operation Intent & Identity — CLOSED
+- 23.7.2 Action Side-Effect Classification — CLOSED
+- 23.7.3 Durable Outcome & Crash Recovery Boundary — CLOSED
+- 23.7.4 Filesystem / Process Side-Effect Reconciliation — CLOSED
+- 23.7.5 Canonical ExecutionLoop Crash Recovery — CLOSED
+- 23.7.6 Production Crash Acceptance — CLOSED
+
+The Phase 23.7 scope defined in issue/PR #239 is therefore fully implemented and accepted. No open Phase 23.7 batch issue remains.
+
+Final production acceptance evidence:
+- literal spawned-process crash/recreation: **1/1 PASS**;
+- focused + relevant regression: **42/42 PASS**;
+- `python -m compileall agent tests`: **PASS**;
+- `git diff --check`: **PASS**;
+- `git diff main...HEAD --check`: **PASS**;
+- developer-machine working tree: **clean**.
+
+Architectural boundary achieved:
+`real production application → durable IN_PROGRESS → real side effect → process crash → fresh process/application recreation → durable unresolved operation → authoritative side-effect reconciliation → canonical ProjectExecutionLoop → verification/terminal handling`.
+
+Safety contract remains:
+- `EFFECT_PRESENT` prevents duplicate execution;
+- `EFFECT_ABSENT` follows existing bounded recovery policy;
+- `EFFECT_UNKNOWN` fails closed;
+- operation identity/attempt survive process recreation;
+- reconciliation is evidence-only;
+- no arbitrary exactly-once guarantee is claimed;
+- no parallel recovery/executor/scheduler/verifier authority is introduced.
+
+ADR-039 records the final production crash acceptance boundary.
+
+**Status: CLOSED — Phase 23.7 complete.**
+
+Next phase must begin only after a fresh repository/architecture audit establishes its bounded target.
+
+---
+
+## 2026-09-27 — Canonical Project State Updated — Batch 23.7.6 Closed
+
+Phase 23.7.6 — Production Crash Acceptance is **CLOSED** on the current branch after local developer-machine acceptance.
+
+- literal spawned-process crash/recreation acceptance: **1/1 PASS**;
+- focused + relevant regression suite: **42/42 PASS**;
+- `python -m compileall agent tests`: **PASS**;
+- `git diff --check`: **PASS**;
+- `git diff main...HEAD --check`: **PASS**;
+- `git status --short`: **clean**.
+- Closure evidence: real production filesystem mutation, durable `IN_PROGRESS`, literal process termination, fresh application recreation, unresolved-operation discovery, authoritative filesystem reconciliation and canonical `ProjectExecutionLoop` completion without duplicate execution.
+- Architecture decision: **ADR-039** records the production crash acceptance boundary.
+
+Current Phase: **Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery** remains active for a fresh repository/code/contract audit before the next bounded slice.
+
+Batch 23.7.6 documents:
+- `docs/backend/PRODUCTION_CRASH_ACCEPTANCE_CONTRACT.md`
+- `docs/history/PHASE23_BATCH23_7_6_PRODUCTION_CRASH_ACCEPTANCE_DEFINITION_2026-09-27.md`
+- `docs/history/PHASE23_BATCH23_7_6_IMPLEMENTATION_DESIGN_2026-09-27.md`
+- `docs/history/VALIDATION_LOG.md`
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 Defined — Canonical ExecutionLoop Crash Recovery
 
 Fresh repository/code/contract audit after Phase 23.7.4 merge confirmed the next bounded production gap.

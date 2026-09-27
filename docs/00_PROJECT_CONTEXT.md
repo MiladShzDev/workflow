@@ -1,3 +1,48 @@
+## 2026-09-27 — Phase 23.7.7 Closed — Command Filesystem-Effect Reconciliation
+
+Batch 23.7.7 closed the concrete post-Phase-23.7 audit gap for supported command filesystem effects.
+
+- Supported crash-reconcilable commands: `touch <workspace-relative-target>` and `mkdir <workspace-relative-target>`.
+- Durable target preconditions are captured before execution.
+- Existing `FileSystemManager` provides authoritative non-mutating evidence after restart.
+- `EFFECT_PRESENT` prevents duplicate execution; `EFFECT_ABSENT` follows existing recovery policy; `EFFECT_UNKNOWN` remains fail-closed.
+- Process actions and unsupported commands remain fail-closed because no authoritative historical postcondition exists.
+- Validation: **42/42 PASS**; production command crash/recreation acceptance PASS; compileall PASS; diff checks PASS; working tree clean.
+- Contract: `docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+- ADR: **ADR-040**.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 audit gap closed.**
+
+---
+
+## 2026-09-27 — Phase 23.7.6 Closed — Production Crash Acceptance
+
+Batch 23.7.6 is implemented, locally production-accepted and documentation-closed.
+
+Target achieved:
+`real production application → durable IN_PROGRESS → real filesystem mutation → literal process crash → fresh application/process recreation → same unresolved operation → authoritative filesystem reconciliation → canonical ProjectExecutionLoop`.
+
+Validation:
+- **1/1** literal process crash/recreation acceptance PASS;
+- **42/42** focused + relevant regression tests PASS;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- `git status --short` — clean.
+
+The acceptance proves duplicate-execution prevention after `EFFECT_PRESENT`, bounded `EFFECT_ABSENT` recovery, fail-closed `EFFECT_UNKNOWN`, preservation of operation identity/attempt and real production composition through canonical `ProjectExecutionLoop`.
+
+Contract: `docs/backend/PRODUCTION_CRASH_ACCEPTANCE_CONTRACT.md`.
+Definition: `docs/history/PHASE23_BATCH23_7_6_PRODUCTION_CRASH_ACCEPTANCE_DEFINITION_2026-09-27.md`.
+Implementation design: `docs/history/PHASE23_BATCH23_7_6_IMPLEMENTATION_DESIGN_2026-09-27.md`.
+Architecture decision: ADR-039 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+
+**Status: CLOSED — Batch 23.7.6 complete; Phase 23.7 remains active.**
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.7 slice.
+
+---
+
 ## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
 
 Batch 23.7.3 is **DEFINED — implementation pending**.

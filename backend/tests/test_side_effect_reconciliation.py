@@ -11,6 +11,7 @@ from agent.domain.operation_intent import OperationIntent
 from agent.domain.operation_outcome import OperationOutcome, OperationOutcomeStatus
 from agent.domain.side_effect_reconciliation import (
     EffectClassification,
+    DirectoryPrecondition,
     FilePrecondition,
     FilesystemSideEffectReconciler,
     MovePrecondition,
@@ -189,6 +190,112 @@ class SideEffectReconciliationTests(unittest.TestCase):
                 intent=intent,
                 outcome=self._unknown(intent),
                 precondition=precondition,
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
+    def test_touch_present_requires_absent_precondition(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "created.txt"
+            intent = self._intent("command", {"command": "touch created.txt", "cwd": "."})
+            outcome = self._unknown(intent)
+            reconciler = self._reconciler(directory)
+
+            self.assertEqual(
+                reconciler.reconcile(
+                    intent=intent,
+                    outcome=outcome,
+                    precondition=FilePrecondition(existed=False),
+                ).effect,
+                EffectClassification.EFFECT_ABSENT,
+            )
+            path.touch()
+            result = reconciler.reconcile(
+                intent=intent,
+                outcome=outcome,
+                precondition=FilePrecondition(existed=False),
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_PRESENT)
+
+    def test_touch_with_preexisting_target_is_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "existing.txt"
+            path.write_text("existing", encoding="utf-8")
+            intent = self._intent("command", {"command": "touch existing.txt", "cwd": "."})
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=FilePrecondition(
+                    existed=True,
+                    sha256=hashlib.sha256(b"existing").hexdigest(),
+                    size=8,
+                ),
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
+    def test_mkdir_present_requires_absent_directory_precondition(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "created-dir"
+            intent = self._intent("command", {"command": "mkdir created-dir", "cwd": "."})
+            outcome = self._unknown(intent)
+            reconciler = self._reconciler(directory)
+
+            self.assertEqual(
+                reconciler.reconcile(
+                    intent=intent,
+                    outcome=outcome,
+                    precondition=DirectoryPrecondition(existed=False),
+                ).effect,
+                EffectClassification.EFFECT_ABSENT,
+            )
+            path.mkdir()
+            result = reconciler.reconcile(
+                intent=intent,
+                outcome=outcome,
+                precondition=DirectoryPrecondition(existed=False),
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_PRESENT)
+
+    def test_mkdir_with_preexisting_directory_is_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "existing-dir"
+            path.mkdir()
+            intent = self._intent("command", {"command": "mkdir existing-dir", "cwd": "."})
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=DirectoryPrecondition(existed=True),
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
+    def test_unsupported_command_effect_remains_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            intent = self._intent("command", {"command": "ls .", "cwd": "."})
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=None,
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
+    def test_touch_existing_directory_is_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "target").mkdir()
+            intent = self._intent("command", {"command": "touch target", "cwd": "."})
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=FilePrecondition(existed=False),
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
+    def test_mkdir_existing_file_is_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "target").write_text("file", encoding="utf-8")
+            intent = self._intent("command", {"command": "mkdir target", "cwd": "."})
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=DirectoryPrecondition(existed=False),
             )
             self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
 

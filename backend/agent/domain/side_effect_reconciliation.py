@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import shlex
 from dataclasses import dataclass
 from enum import Enum
 from typing import Callable
 
 from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 from agent.domain.operation_outcome import (
     OperationOutcome,
     OperationOutcomeError,
@@ -96,40 +98,6 @@ class ReconciliationResult:
             raise ReconciliationError("reconciliation evidence exceeds maximum length")
 
 
-@dataclass(frozen=True, slots=True)
-class FilePrecondition:
-    existed: bool
-    sha256: str | None = None
-    size: int | None = None
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.existed, bool):
-            raise ReconciliationError("filesystem precondition.existed is invalid")
-        if self.existed:
-            if not isinstance(self.sha256, str) or len(self.sha256) != 64:
-                raise ReconciliationError("existing filesystem precondition requires SHA-256")
-            try:
-                int(self.sha256, 16)
-            except ValueError as exc:
-                raise ReconciliationError("filesystem precondition SHA-256 is invalid") from exc
-            if not isinstance(self.size, int) or isinstance(self.size, bool) or self.size < 0:
-                raise ReconciliationError("existing filesystem precondition requires non-negative size")
-        elif self.sha256 is not None or self.size is not None:
-            raise ReconciliationError("absent filesystem precondition cannot carry file metadata")
-
-
-@dataclass(frozen=True, slots=True)
-class MovePrecondition:
-    source: FilePrecondition
-    destination: FilePrecondition
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.source, FilePrecondition) or not isinstance(
-            self.destination, FilePrecondition
-        ):
-            raise ReconciliationError("move precondition is invalid")
-
-
 class FilesystemSideEffectReconciler:
     """Evidence-only reconciler for filesystem operations.
 
@@ -155,7 +123,7 @@ class FilesystemSideEffectReconciler:
         *,
         intent: OperationIntent,
         outcome: OperationOutcome,
-        precondition: FilePrecondition | MovePrecondition | None,
+        precondition: FilePrecondition | DirectoryPrecondition | MovePrecondition | None,
     ) -> ReconciliationResult:
         self._assert_unknown(intent, outcome)
         parameters = self._parameters(intent)
@@ -189,7 +157,53 @@ class FilesystemSideEffectReconciler:
             if not isinstance(source, str) or not source.strip() or not isinstance(destination, str) or not destination.strip():
                 return self._unknown(intent, "malformed_filesystem_parameters")
             return self._reconcile_move(intent, source, destination, precondition)
+        if action == "command":
+            return self._reconcile_command(intent, parameters, precondition)
         raise ReconciliationError(f"unsupported filesystem action: {action}")
+
+    def _reconcile_command(
+        self,
+        intent: OperationIntent,
+        parameters: dict,
+        precondition: FilePrecondition | DirectoryPrecondition | MovePrecondition | None,
+    ) -> ReconciliationResult:
+        command = parameters.get("command")
+        if not isinstance(command, str) or not command.strip():
+            return self._unknown(intent, "malformed_command_parameters")
+        try:
+            parts = shlex.split(command)
+        except ValueError:
+            return self._unknown(intent, "malformed_command_parameters")
+        if len(parts) != 2 or parts[0] not in {"touch", "mkdir"}:
+            return self._unknown(intent, "unsupported_command_effect")
+        target = parts[1]
+        if not target or target.startswith("-"):
+            return self._unknown(intent, "unsupported_command_effect")
+        if parts[0] == "touch":
+            if not isinstance(precondition, FilePrecondition):
+                return self._unknown(intent, "missing_command_filesystem_precondition")
+            if precondition.existed:
+                return self._unknown(intent, "touch_target_existed_before_operation")
+            kind = self._filesystem.path_kind(target)
+            if kind == "missing":
+                return self._absent(intent, "touch_target_remains_absent")
+            if kind != "file":
+                return self._unknown(intent, "touch_target_exists_as_non_file", {"kind": kind})
+            current = self._observe(target)
+            if current is None:
+                return self._unknown(intent, "touch_file_metadata_unavailable")
+            return self._present(intent, "touch_target_exists_after_absent_precondition", current)
+        if not isinstance(precondition, DirectoryPrecondition):
+            return self._unknown(intent, "missing_command_directory_precondition")
+        if precondition.existed:
+            return self._unknown(intent, "mkdir_target_existed_before_operation")
+        kind = self._filesystem.path_kind(target)
+        if kind == "missing":
+            return self._absent(intent, "mkdir_target_remains_absent")
+        if kind == "directory":
+            return self._present(intent, "mkdir_target_exists_after_absent_precondition")
+        return self._unknown(intent, "mkdir_target_exists_as_non_directory", {"kind": kind})
+
 
     def _reconcile_write(
         self,

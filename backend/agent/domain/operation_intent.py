@@ -8,6 +8,7 @@ from typing import Any
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 
 MAX_ID_LENGTH = 128
 MAX_ACTION_NAME_LENGTH = 64
@@ -60,6 +61,7 @@ class OperationIntent:
     parameters_json: str
     parameters_fingerprint: str
     attempt: int
+    filesystem_precondition: FilePrecondition | DirectoryPrecondition | MovePrecondition | None = None
     state: str = "intended"
 
     def __post_init__(self) -> None:
@@ -74,6 +76,10 @@ class OperationIntent:
         ):
             _text(value, f"operation_intent.{name}")
         _text(self.action_name, "operation_intent.action_name", MAX_ACTION_NAME_LENGTH)
+        if self.filesystem_precondition is not None and not isinstance(
+            self.filesystem_precondition, (FilePrecondition, DirectoryPrecondition, MovePrecondition)
+        ):
+            raise ValueError("operation_intent.filesystem_precondition is invalid")
         if self.state != "intended":
             raise ValueError("operation intent state must be intended in Phase 23.7.1")
         if not isinstance(self.parameters_json, str) or not self.parameters_json:

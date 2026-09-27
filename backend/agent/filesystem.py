@@ -202,6 +202,52 @@ class FileSystemManager:
                 os.close(descriptor)
             os.close(parent_fd)
 
+    def directory_exists(self, relative_path: str) -> bool:
+        """Observe directory existence without following symlinks."""
+        path = self._resolve_safe_path(relative_path)
+        workspace = self._workspace_root()
+        try:
+            descriptor = self._open_scan_directory(workspace, path)
+        except FileNotFoundError:
+            return False
+        except (NotADirectoryError, OSError, ValueError):
+            return False
+        os.close(descriptor)
+        return True
+
+    def path_kind(self, relative_path: str) -> str:
+        """Classify a workspace entry without following symlinks."""
+        path = self._resolve_safe_path(relative_path)
+        workspace = self._workspace_root()
+        try:
+            relative = path.relative_to(workspace)
+            if not relative.parts:
+                return "directory"
+            parent_fd, name = self._open_parent_directory(path)
+            descriptor = -1
+            try:
+                descriptor = os.open(
+                    name,
+                    os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+                    dir_fd=parent_fd,
+                )
+                mode = os.fstat(descriptor).st_mode
+            finally:
+                if descriptor >= 0:
+                    os.close(descriptor)
+                os.close(parent_fd)
+            if stat.S_ISREG(mode):
+                return "file"
+            if stat.S_ISDIR(mode):
+                return "directory"
+            return "other"
+        except FileNotFoundError:
+            return "missing"
+        except OSError as exc:
+            if exc.errno == getattr(os, "ELOOP", 40):
+                return "other"
+            raise
+
     def create_file(self, relative_path: str, content: str) -> None:
         if not isinstance(content, str):
             raise ValueError("File content must be a string")

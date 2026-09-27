@@ -3,10 +3,12 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from agent.actions.models import ActionRequest
 from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 from agent.project.operation_intent_persistence import (
     OperationIntentPersistenceError,
     OperationIntentStore,
@@ -36,6 +38,48 @@ class TestDurableOperationIntent(unittest.TestCase):
             self.assertEqual(store.assert_binding(intent), intent)
             self.assertEqual(intent.action_name, "write_file")
             self.assertNotEqual(intent.parameters_fingerprint, "")
+
+    def test_filesystem_precondition_round_trips_durably(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationIntentStore(Path(directory) / "operations.json")
+            intent = replace(
+                self._intent(),
+                filesystem_precondition=FilePrecondition(
+                    existed=True,
+                    sha256="a" * 64,
+                    size=5,
+                ),
+            )
+            store.record_intent(intent)
+            restored = OperationIntentStore(Path(directory) / "operations.json").load("op-1")
+            self.assertEqual(restored, intent)
+            self.assertEqual(restored.filesystem_precondition.size, 5)
+
+    def test_directory_precondition_round_trips_durably(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationIntentStore(Path(directory) / "operations.json")
+            intent = replace(
+                self._intent(),
+                filesystem_precondition=DirectoryPrecondition(existed=False),
+            )
+            store.record_intent(intent)
+            restored = OperationIntentStore(Path(directory) / "operations.json").load("op-1")
+            self.assertEqual(restored, intent)
+            self.assertFalse(restored.filesystem_precondition.existed)
+
+    def test_move_precondition_round_trips_durably(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationIntentStore(Path(directory) / "operations.json")
+            intent = replace(
+                self._intent(),
+                filesystem_precondition=MovePrecondition(
+                    source=FilePrecondition(existed=True, sha256="b" * 64, size=3),
+                    destination=FilePrecondition(existed=False),
+                ),
+            )
+            store.record_intent(intent)
+            restored = OperationIntentStore(Path(directory) / "operations.json").load("op-1")
+            self.assertEqual(restored, intent)
 
     def test_same_identity_is_idempotent_but_payload_conflict_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:

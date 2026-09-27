@@ -106,6 +106,19 @@ class OperationOutcomeStore:
                 unresolved.append(outcome)
         return tuple(unresolved)
 
+    def load_unresolved(self) -> tuple[OperationOutcome, ...]:
+        """Return durable outcomes that still require crash reconciliation."""
+        records = self._read_records()
+        unresolved = []
+        for payload in records.values():
+            outcome = self._decode(payload)
+            if outcome.status in {
+                OperationOutcomeStatus.IN_PROGRESS,
+                OperationOutcomeStatus.UNKNOWN,
+            }:
+                unresolved.append(outcome)
+        return tuple(unresolved)
+
     def _require(self, intent: OperationIntent) -> OperationOutcome:
         current = self.load(intent.operation_id, intent.attempt)
         if current is None:

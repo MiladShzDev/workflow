@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_precondition import decode_precondition, encode_precondition
 
 MAX_OPERATION_INTENTS = 256
 MAX_SERIALIZED_BYTES = 1024 * 1024
@@ -78,6 +79,7 @@ class OperationIntentStore:
             "parameters_json": intent.parameters_json,
             "parameters_fingerprint": intent.parameters_fingerprint,
             "attempt": intent.attempt,
+            "filesystem_precondition": encode_precondition(intent.filesystem_precondition),
             "state": intent.state,
         }
 
@@ -86,10 +88,17 @@ class OperationIntentStore:
         fields = {
             "project_id", "workspace_id", "task_id", "plan_id", "plan_revision_id",
             "execution_lineage_id", "operation_id", "action_name", "parameters_json",
-            "parameters_fingerprint", "attempt", "state",
+            "parameters_fingerprint", "attempt", "filesystem_precondition", "state",
         }
-        if not isinstance(payload, dict) or set(payload) != fields:
+        if not isinstance(payload, dict) or set(payload) not in (fields, fields - {"filesystem_precondition"}):
             raise OperationIntentPersistenceError("operation intent record is malformed")
+        payload = dict(payload)
+        if "filesystem_precondition" not in payload:
+            payload["filesystem_precondition"] = None
+        try:
+            payload["filesystem_precondition"] = decode_precondition(payload["filesystem_precondition"])
+        except ValueError as exc:
+            raise OperationIntentPersistenceError("operation intent precondition is invalid") from exc
         try:
             return OperationIntent(**payload)
         except (TypeError, ValueError) as exc:

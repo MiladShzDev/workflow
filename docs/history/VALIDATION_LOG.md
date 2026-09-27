@@ -1,3 +1,84 @@
+## 2026-09-27 — Phase 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance — PASS
+
+Batch 23.7.7 final local acceptance was executed on the developer machine.
+
+### Focused + relevant regression
+
+Command:
+`python -m unittest tests.test_side_effect_reconciliation tests.test_durable_operation_intent tests.test_durable_operation_execution tests.test_operation_outcome tests.test_project_execution_application`
+
+Result:
+`42 tests in 0.209s — OK`
+
+Status: **PASS**
+
+### Repository validation
+
+Commands:
+- `python -m compileall agent tests` — **PASS**
+- `git diff --check` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+### Acceptance evidence
+
+The suite includes the literal production command crash/recreation acceptance for `touch`: a real production composition durably records `IN_PROGRESS`, the real command mutation creates the workspace file, the child process terminates before terminal outcome, a fresh production boundary discovers the same unresolved operation, authoritative filesystem evidence classifies `EFFECT_PRESENT`, and canonical `ProjectExecutionLoop` completes without duplicate execution.
+
+Focused reconciliation coverage also proves:
+- `touch` and `mkdir` PRESENT/ABSENT behavior when durable absent preconditions exist;
+- pre-existing targets and ambiguous target types remain `EFFECT_UNKNOWN`;
+- unsupported command effects remain fail-closed;
+- durable `DirectoryPrecondition` round-trips correctly;
+- existing Phase 23.7 durable outcome/recovery behavior remains green.
+
+Process actions and command actions other than `touch`/`mkdir` remain intentionally fail-closed because no authoritative historical postcondition exists.
+
+**Status: PASS — Batch 23.7.7 locally validated and closed.**
+
+---
+
+## 2026-09-27 — Phase 23.7.6 Production Crash Acceptance — PASS
+
+Batch 23.7.6 final local acceptance was executed on the developer machine.
+
+### Literal process crash/recreation
+
+Command:
+`python -m unittest tests.test_project_execution_application.ProjectExecutionApplicationBoundaryTests.test_real_production_filesystem_crash_recreates_process_and_prevents_duplicate_execution`
+
+Result:
+`1 test in 0.118s — OK`
+
+Status: **PASS**
+
+The acceptance used a real spawned process, real production filesystem mutation, process termination, fresh application/process recreation, durable unresolved-operation discovery, authoritative filesystem reconciliation and canonical loop completion without duplicate execution.
+
+### Focused + relevant regression
+
+Command:
+`python -m unittest tests.test_project_execution_application tests.test_durable_operation_execution tests.test_side_effect_reconciliation tests.test_operation_outcome tests.test_durable_operation_intent`
+
+Result:
+`42 tests in 0.209s — OK`
+
+Status: **PASS**
+
+### Repository validation
+
+Commands:
+- `python -m compileall agent tests` — **PASS**
+- `git diff --check` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+### Closure evidence
+
+The production crash acceptance proves the accepted path from real production action mutation through process crash/recreation, durable unresolved operation recovery, real filesystem evidence reconciliation and canonical ProjectExecutionLoop completion. The recovery path preserves the original operation attempt and forbids duplicate execution after `EFFECT_PRESENT`.
+
+**Status: PASS — Batch 23.7.6 local production crash acceptance complete.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Final Local Validation
 
 - Validated implementation/test head: `b47b02bd1a780509019594586ac07cfd53404396`.
