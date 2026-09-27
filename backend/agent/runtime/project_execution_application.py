@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import json
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
@@ -24,10 +25,9 @@ from agent.domain.project_execution_loop import (
 )
 from agent.domain.durable_operation_execution import DurableOperationExecutionBoundary
 from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_precondition import FilePrecondition, MovePrecondition
 from agent.domain.side_effect_reconciliation import (
-    FilePrecondition,
     FilesystemSideEffectReconciler,
-    MovePrecondition,
     PostconditionSideEffectReconciler,
     ReconciliationResult,
 )
