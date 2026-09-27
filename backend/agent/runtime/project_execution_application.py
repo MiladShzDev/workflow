@@ -23,6 +23,14 @@ from agent.domain.project_execution_loop import (
     ProjectTaskVerificationResult,
 )
 from agent.domain.durable_operation_execution import DurableOperationExecutionBoundary
+from agent.domain.operation_intent import OperationIntent
+from agent.domain.side_effect_reconciliation import (
+    FilePrecondition,
+    FilesystemSideEffectReconciler,
+    MovePrecondition,
+    PostconditionSideEffectReconciler,
+    ReconciliationResult,
+)
 from agent.domain.project_replan_composition import (
     ExistingOperationBindingComposer,
     ExistingRoutingRequirementsComposer,
@@ -44,6 +52,7 @@ from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.workspace import WorkspaceManager
+from agent.filesystem import FileSystemManager
 
 
 @dataclass(frozen=True, slots=True)
@@ -257,6 +266,7 @@ class ProjectExecutionApplicationBoundary:
         provider_registry: ProviderRegistry,
         replan_planner: SemanticPlanner | None = None,
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
+        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | MovePrecondition | None] | None = None,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise ValueError("workspace_manager must be WorkspaceManager")
@@ -271,6 +281,9 @@ class ProjectExecutionApplicationBoundary:
             raise ValueError("replan_planner must implement SemanticPlanner")
         self._replan_planner = replan_planner
         self._revised_action_request_resolver = revised_action_request_resolver
+        if filesystem_precondition_resolver is not None and not callable(filesystem_precondition_resolver):
+            raise ValueError("filesystem_precondition_resolver must be callable")
+        self._filesystem_precondition_resolver = filesystem_precondition_resolver
 
     async def run(
         self,
@@ -373,6 +386,28 @@ class ProjectExecutionApplicationBoundary:
         outcome_store = OperationOutcomeStore(
             workspace.state_path / "operation-outcomes.json"
         )
+        filesystem = FileSystemManager(execution_workspace)
+        filesystem_reconciler = FilesystemSideEffectReconciler(filesystem)
+        process_reconciler = PostconditionSideEffectReconciler()
+
+        def reconcile_unknown(intent: OperationIntent, outcome: object) -> ReconciliationResult:
+            if intent.action_name in {"create_file", "write_file", "delete_file", "move_file"}:
+                precondition = (
+                    self._filesystem_precondition_resolver(intent)
+                    if self._filesystem_precondition_resolver is not None
+                    else None
+                )
+                return filesystem_reconciler.reconcile(
+                    intent=intent,
+                    outcome=outcome,
+                    precondition=precondition,
+                )
+            return process_reconciler.reconcile(
+                intent=intent,
+                outcome=outcome,
+                postcondition_present=None,
+            )
+
         durable_executor = DurableOperationExecutionBoundary(
             model=model,
             workspace_id=plan.project.workspace_id,
@@ -381,6 +416,7 @@ class ProjectExecutionApplicationBoundary:
             outcome_store=outcome_store,
             executor=executor,
             request_resolver=executor.request_for,
+            reconciliation_handler=reconcile_unknown,
         )
         verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()
