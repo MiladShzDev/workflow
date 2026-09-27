@@ -17,3 +17,756 @@ Next: fresh repository/code/contract audit before defining Batch 23.7.3.
 
 ---
 
+
+## 2026-09-27 — Phase 23.7.1 Closed — Durable Operation Intent & Identity
+
+Batch 23.7.1 is **implemented, locally validated and documentation-closed**.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Validation: **6/6 focused + 42/42 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- Outcome, reconciliation and crash-recovery guarantees remain outside this Batch.
+
+**Status: CLOSED — Batch 23.7.1 complete; Phase 23.7 remains active.**
+
+---
+
+## Next Batch — Phase 23.7.2
+
+**Action Side-Effect Classification Contract — DEFINED**
+
+Next step: fresh repository/code/contract audit against the canonical Action pipeline, then bounded implementation of deterministic side-effect classification. Durable outcome and crash recovery remain later Phase 23.7 slices.
+
+---
+
+## 2026-09-27 — Phase 23.7.1 Implementation Prepared — Validation Pending
+
+Batch 23.7.1 implementation is now present on the Phase 23.7 branch.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Implementation history: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- No outcome, reconciliation or crash-recovery guarantee is claimed yet.
+- Developer-machine validation is pending; no PASS is recorded until actual local output is supplied.
+
+---
+
+## 2026-09-27 — Phase 23.7.1 Defined — Durable Operation Intent & Identity Contract
+
+Batch 23.7.1 is now **DEFINED — implementation pending**.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Boundary: stable operation identity, immutable action payload fingerprint and durable `INTENDED` intent before side-effect execution.
+- Conflict/stale identity must fail closed.
+- Outcome states, reconciliation and crash injection remain outside this Batch.
+
+---
+
+## Current Phase — Phase 23.7
+
+Phase 23.6.11 is the final validated slice of Durable Replan & Revisable Project Execution. A fresh repository/code/contract audit identified the next distinct architectural boundary: crash recovery when an external side effect may have occurred but its outcome is not durably known.
+
+Phase 23.7 is **DEFINED** as the next architectural phase.
+
+- Goal: durable operation intent/identity, explicit side-effect classification, durable outcome, crash recovery classification and bounded filesystem/process reconciliation.
+- Canonical mutation boundary remains `ActionProtocol → ActionValidator → ActionExecutor`.
+- `ProjectExecutionLoop` remains the sole project orchestration authority.
+- Exactly-once for arbitrary external systems is not claimed; target is **no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed**.
+- Issue: #239.
+- Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`.
+- Batches: 23.7.1 through 23.7.6.
+- Implementation must begin only after the bounded contract for each batch is audited against the current repository.
+
+---
+
+## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
+
+Batch 23.6.11 is implemented, locally validated and documentation-closed.
+
+Target achieved:
+durable active Revision N → production rehydration → canonical ProjectExecutionLoop → REPLAN → existing planner → revision admission/reconciliation → durable Revision N+1 activation → canonical ProjectExecutionLoop
+
+Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+
+Local validation:
+- `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance tests.test_phase23_6_11_production_multi_generation_restart_acceptance` — **9/9 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Acceptance proves real Revision 1 admission and durable activation, recreation of the application boundary from the durable Revision 1 checkpoint, rehydration of the active revised generation, REPLAN from that active generation, real Revision 2 admission/activation, canonical execution of newly admitted work, preservation of unaffected COMPLETED + VERIFIED evidence, and durable Revision 2 consistency.
+
+The process-recreation boundary in the acceptance test is represented by a valid paused checkpoint derived from the actual durably activated Revision 1 state and a fresh application boundary. It does not claim literal crash-level checkpointing or step-level checkpointing, which remain outside this batch.
+
+Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — implementation, local acceptance and documentation closure complete.**
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
+
+Batch 23.6.10 is now implemented, locally validated and documentation-closed.
+
+Target achieved:
+persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop
+
+Validation:
+- 8/8 focused tests PASS
+- 38/38 restart/replan regression tests PASS
+- 41/41 production/routing/Action regression tests PASS
+- python -m compileall agent tests — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean
+
+Implementation: docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_IMPLEMENTATION_2026-09-26.md.
+
+Status: CLOSED — implementation and local acceptance validated.
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
+
+Post-23.6.9 fresh audit found a production restart gap: durable revised state and revision-aware canonical loop support exist, but the production application boundary still reconstructs from the original five-task plan and does not rehydrate a durably activated revised TaskGraph/model after process recreation.
+
+Target: `persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop`.
+
+Definition: `docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+Phase 23.6.9 remains CLOSED; 23.6.10 is the active bounded slice.
+
+---
+
+## Phase 23.6.9 — Production Revised-Task Execution Binding — CLOSED
+
+Batch 23.6.9 closes the production execution-binding gap for genuinely added or invalidated revised tasks.
+
+Implemented:
+- explicit canonical `ActionRequest` binding for revised `ACTION_EXECUTION` operations;
+- deterministic resolver wiring through the existing operation composer and production application boundary;
+- fail-closed missing/invalid Action binding;
+- verification continuity from actual Action execution results;
+- failure-atomic revised-state acceptance;
+- restart/resume reconstruction of the executable binding;
+- production-path acceptance through the canonical `ProjectExecutionLoop` and existing ActionExecutor.
+
+Validation:
+- **50/50 focused tests PASS**
+- **68/68 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+
+Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
+Implementation: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+---
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — CLOSED
+
+Phase 23.6.8 is implemented and locally validated. The production replan composition now wires the canonical `TaskReplanRequest` through the existing planner, admission, reconciliation, revised-state materialization/context activation and canonical `ProjectExecutionLoop` without introducing a second execution authority.
+
+The durable execution-state store round-trips the complete active-revision lineage needed for restart-safe admission and preserves genuine legacy initial payload compatibility. Failed composition does not falsely advance the parent revised execution state.
+
+Validation: **40/40 focused PASS; 55/55 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+
+History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
+
+Fresh audit after Phase 23.6.7 identified the next bounded gap: the repository contains the validated replan/revision/activation primitives and the canonical ProjectExecutionLoop handler contract, but production composition still needs one explicit boundary wiring the canonical TaskReplanRequest through those existing authorities.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+Scope: concrete production ProjectExecutionReplanHandler composition, durable activation ordering, exactly-once planner/admission/activation composition, real canonical-loop integration and production-path acceptance coverage.
+
+No new planner, scheduler, executor, verifier, recovery engine or execution loop is permitted.
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+---
+
+## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
+
+Phase 23.6.7 is implemented and locally validated. The domain execution-state model now requires explicit non-empty revision and execution-lineage identity whenever replan_attempts > 0, and revised matches_model() requires an explicit exact revision. Genuine legacy initial state remains backward-compatible.
+
+Validation: **37/37 focused PASS; 52/52 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+
+History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
+
+Phase 23.6.6 is implemented and locally validated. Revised persisted execution state now requires explicit non-empty `plan_revision_id` and `execution_lineage_id`; malformed/null revised identity fails closed before execution. Initial/legacy state with `replan_attempts == 0` remains backward-compatible.
+
+Validation: **32/32 focused PASS; 47/47 regression PASS; compileall PASS; diff-check PASS; final working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit before the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — CLOSED
+
+Batch 23.6.5 is implemented, locally validated and documentation-closed.
+
+- Exact active plan_revision_id is required for revised restart/resume.
+- Stale or missing revision identity fails closed before execution.
+- Revised PAUSED resume requires exact revision identity.
+- Old-plan restart/resume is rejected.
+- Process-recreation regression proves continuation from persisted revised state through the canonical ProjectExecutionLoop.
+- Validation: **58/58 directly reported tests PASS; compileall PASS; diff-check PASS; clean working tree in the supplied validation output**.
+- History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
+- Next: fresh repository/code/contract audit before the next bounded Phase 23.6 slice.
+
+---
+
+## Current Phase — Phase 23.6
+
+### Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
+
+- Durable revised execution state is materialized and activated from admitted revision + reconciliation output.
+- Execution lineage is preserved while new plan/revision identity becomes active.
+- Replan budget consumption is persisted exactly once for the admitted revision.
+- Unchanged completed+verified evidence is preserved; modified/dependency-changed work is invalidated; added work starts pending; removed work is not executable.
+- Revised operation binding and routing requirements are validated before state persistence.
+- Explicit TaskReplanRequest now returns control to the existing canonical ProjectExecutionLoop.
+- Local validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+- No second planner, scheduler, executor, verifier or recovery authority was introduced.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — CLOSED.
+- 23.6.2 — CLOSED.
+- 23.6.3 — CLOSED.
+- 23.6.4 — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next Phase 23.6 batch.
+
+---
+
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. Phase 23.6 — **Durable Replan & Revisable Project Execution** is the active architectural phase.
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
+
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- Scope: explicit replan-request admission, existing-planner delegation, bounded candidate validation, immutable revision lineage and deterministic TaskGraph reconciliation.
+- Local regression: **37/37 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- No durable revised execution-state mutation or ProjectExecutionLoop revised-plan execution integration is included in this batch.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED.
+- 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED.
+- 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next 23.6 batch. The audit must establish the bounded design for durable revised execution-state activation and canonical ProjectExecutionLoop re-entry against the admitted revision.
+
+# MYAGENT Project Context — Canonical Entry Point
+
+## Current Project State — Phase 23.6
+
+Phase 23.6.1 — **Durable Plan Revision Identity & Lineage** is closed and locally validated.
+
+Phase 23.6.2 — **Durable TaskGraph Revision Reconciliation** is closed and locally validated.
+
+- Local validation: **7/7 PASS; compileall PASS; git diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`.
+- Next: **Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-09-26 — Phase 23.6 Definition — Durable Replan & Revisable Project Execution
+
+Phase 23.6 is now **defined**, following a fresh repository/code/contract inspection after the successful closure of Phase 23.5.
+
+### Confirmed gap
+
+The repository has:
+- bounded `TaskReplanRequest` emission;
+- `REPLAN` recovery decisions;
+- bounded replan counters/policy;
+- immutable ProjectPlan / ProjectExecutionModel / TaskGraph;
+- durable ProjectExecutionState;
+- canonical resumable ProjectExecutionLoop.
+
+But it does not yet have:
+- durable plan-revision identity/lineage;
+- deterministic old/new TaskGraph reconciliation;
+- durable admission of a revised plan;
+- canonical continuation of execution against the revised plan.
+
+### Phase 23.6 target
+
+`Diagnosis/Recovery → TaskReplanRequest → Revision Admission → Durable Reconciliation → ProjectExecutionLoop`
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+**Status: ACTIVE — Batch 23.6.1 closed; Batch 23.6.2 next.**
+
+### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
+
+The first implementation slice is complete and locally validated.
+
+- Immutable `ProjectPlanRevision` with deterministic identity and explicit lineage.
+- Mission/project/workspace/execution lineage preserved across revisions.
+- Previous plan, parent revision, triggering task/request, revision number and replan attempt are explicit.
+- `ProjectExecutionState` durably records `plan_revision_id` and `execution_lineage_id`.
+- Persistence and focused regression coverage are in place.
+- Final implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Local validation: **17/17 PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+
+### Next Batch — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation
+
+Before implementation, inspect the actual TaskGraph/task identity/dependency/evidence contracts and existing reconciliation-adjacent tests. The target is deterministic classification of unchanged, modified, removed, added and dependency-changed tasks, followed by explicit evidence preservation/invalidation semantics.
+
+---
+
+## 2026-09-26 — Phase 23.5 — Merge Closure
+
+Phase 23.5 — **Resumable Project Execution Loop Composition** is **closed and merged to `main`**.
+
+- PR #236 squash merge: `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
+- Local validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_RESUME_CONTRACT.md`.
+- ADR: **ADR-034 — Resumable Project Execution Loop Composition**.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+
+**Phase 23 remains active. Batch 23.5 is closed. The next step is a fresh repository/code/contract inspection before defining Phase 23.6.**
+
+# Phase 23.5 — Current Validated State — 2026-09-26
+
+Phase 23.5 — **Resumable Project Execution Loop Composition** is locally validated and documentation-closed; PR #236 is ready for squash merge.
+
+- PR #236.
+- Validated implementation head: `8ca686622c4a66148b62ea92d0863e519b85a5a9`.
+- Local validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Fresh `INITIALIZED` execution remains unchanged.
+- Durable `PAUSED` resume requires explicit `resume_task_id` and canonical next-runnable-task admission.
+- Already `COMPLETED + VERIFIED` tasks are not re-executed.
+- Resume bridges to the existing `ProjectExecutionRestartResumeComposer → ProjectLifecycleExecutor` path without introducing a second execution authority.
+- Lifecycle operation and resume token are explicitly validated against the durable checkpoint before resumed process execution.
+- Successful resume returns through the existing verification/recovery/terminal-admission path; cancellation retains durable `PAUSED` semantics.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_RESUME_CONTRACT.md`.
+- ADR: **ADR-034 — Resumable Project Execution Loop Composition**.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+- Validation log: `docs/history/VALIDATION_LOG.md`.
+- Changelog: `docs/history/CHANGELOG.md`.
+
+## Canonical Current State — 2026-09-26
+
+Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active architectural phase.
+
+Completed:
+- Phase 23.1 — Project Preparation Transaction — merged.
+- Phase 23.2 — Resumable Project Lifecycle Operation Execution — merged.
+- Phase 23.3 — Durable Project Execution Restart & Resume Composition — merged.
+- Phase 23.4 — Durable Execution-State Resume Integration — merged.
+- Phase 23.5 — Resumable Project Execution Loop Composition — locally validated and documentation-closed; PR #236 ready for merge.
+
+## 2026-09-26 — Phase 23.4 Current State — Durable Execution-State Resume Integration
+
+- Batch 23.4 — **Durable Execution-State Resume Integration** is locally validated on the real developer machine, squash-merged to main, and documentation closed.
+- Validated implementation head: `e1fbb78efeba542a6f481cbedf85e366e37a6053`.
+- Local validation: **78/78 PASS; compileall PASS; git diff-check PASS**.
+- Scope: durable ProjectExecutionState integration with restart/resume, explicit task binding, persisted RUNNING-before-execution, durable PAUSED/FAILED/READY outcomes and fail-closed required persistence.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_RESUME_INTEGRATION_CONTRACT.md`.
+- ADR: **ADR-033 — Durable Project Execution-State Resume Integration**.
+- History: `docs/history/PHASE23_BATCH23_4_DURABLE_EXECUTION_STATE_RESUME_INTEGRATION_2026-09-26.md`.
+- PR #235 was squash-merged to main at `21feaf03b5f4020692b6ebb5c9a2ce68f7efef5e`.
+- Batch 23.4 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection before defining Batch 23.5.
+
+## 2026-09-26 — Phase 23.3 Current State — Durable Project Execution Restart & Resume Composition
+
+- Batch 23.3 — **Durable Project Execution Restart & Resume Composition** is locally validated on the real developer machine and merged to main.
+- Validated implementation head: 51d534d56fa8664ac3e2483f55d87b7d0ca92837.
+- Local validation: **73/73 PASS; compileall PASS; git diff-check PASS**.
+- Contract: docs/backend/PROJECT_EXECUTION_RESTART_RESUME_CONTRACT.md.
+- ADR: **ADR-032 — Durable Project Execution Restart & Resume Composition**.
+- History: docs/history/PHASE23_BATCH23_3_DURABLE_PROJECT_EXECUTION_RESTART_RESUME_2026-09-26.md.
+- PR #234 was squash-merged to main at 7b8c4c22146a4a03e2489e5da04d8bcfe03136fb.
+- Batch 23.3 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.4.
+
+## 2026-09-26 — Phase 23.2 Current State — Resumable Project Lifecycle Operation Execution
+
+- Batch 23.2 — **Resumable Project Lifecycle Operation Execution** is locally validated on the real developer machine.
+- Validated implementation head: `1e6fe400166d2be47da143004ccf13fd528bbd5a`.
+- Local validation: **51/51 PASS; compileall PASS; git diff-check PASS**.
+- Scope: checkpoint-aware bounded BUILD / TEST / LINT / FORMAT lifecycle execution with cancellation/interruption persistence and identity-safe resume.
+- Contract: `docs/backend/PROJECT_LIFECYCLE_CONTRACT.md`.
+- ADR: **ADR-031 — Resumable Project Lifecycle Operation Execution**.
+- History: `docs/history/PHASE23_BATCH23_2_RESUMABLE_PROJECT_LIFECYCLE_OPERATION_2026-09-26.md`.
+- PR #233 was squash-merged to `main` at `926972147da3d0804771dc89beb12bf07d835301`.
+- Batch 23.2 is closed; Phase 23 remains active.
+- Batch 23.2 does not claim full restart acceptance across higher-level ProjectExecutionState.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.3.
+
+## 2026-09-26 — Phase 23.1 Current State — Project Preparation Transaction
+
+- Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active phase.
+- Batch 23.1 — **Project Preparation Transaction** is implemented and locally validated on PR #231.
+- Validated implementation head: `9d406ef4867ac509987d35238a7f0d5dfd30297c`.
+- Local validation: **41/41 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_PREPARATION_TRANSACTION_CONTRACT.md`.
+- ADR: **ADR-030 — Atomic Project Preparation Transaction**.
+- History: `docs/history/PHASE23_BATCH23_1_PROJECT_PREPARATION_TRANSACTION_2026-09-26.md`.
+- PR #231 was squash-merged to `main` at `11438574c2635b87ab34813812f78101957aed65`.
+- Batch 23.1 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.2; GitHub Actions is not part of acceptance.
+## 2026-09-24 — MPA-05 PASS / Batch #228 Ready for Closure
+
+- Manual Product Acceptance MPA-05 is **PASS** on the real developer machine.
+- Real Provider-backed natural-language execution was verified for English and Persian requests.
+- Selected Workspace execution was verified with the Persian request producing `ai.txt` in the scanned Workspace `/Users/milad/Documents/Develop/test`.
+- Task `f33483bd-7f15-4b0e-a130-db70f6503a47` reached terminal `completed` with successful `create_file` action: `Created file: ai.txt`.
+- Workspace scan verified `acceptance_probe.txt`, `mxm.txt`, and `ai.txt` as real artifacts.
+- Final local validation: **12/12 PASS** for semantic NLU, resolver, execution-engine routing and Provider-required coverage.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #229 / Batch #228 is ready for merge; no further implementation changes are required for MPA-05.
+- History: `docs/history/PHASE22_BATCH228_PROVIDER_NLU_MPA05_2026-09-24.md`.
+
+## 2026-09-24 — Manual Product Acceptance MPA-05 / Batch #228 In Progress
+
+- MPA-01..04 are PASS; MPA-05 exposed a semantic-resolution gap for natural-language literal-file requests.
+- Batch #228 is a bounded architectural correction inside Phase 22 / Manual Product Acceptance; it does not create a new phase.
+- Production natural-language understanding now uses the existing user-managed Provider system; no default NLU provider and no local Ollama/model sidecar are introduced.
+- The provider-backed resolver accepts arbitrary language/wording and canonicalizes goal, entities, requirements, constraints, operations and dependencies.
+- Provider output remains untrusted semantic data and must pass SemanticAnalyzer / IntentConverter and the existing ActionProtocol / Validator / Executor boundary.
+- If no connected user-managed Provider exists, execution fails closed with an explicit Provider-required state.
+- Contract: docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md.
+- ADR: ADR-029 — Existing Provider-backed Natural-Language Understanding.
+- Local validation and unchanged MPA-05 rerun are still required before this batch can be declared PASS.
+
+## 2026-09-24 — Manual Product Acceptance MPA-03 PASS
+
+- MPA-01 Startup: PASS from real backend health/info and Desktop launch evidence.
+- MPA-02 Agent Shell: PASS; all eight operator checks passed.
+- MPA-03 Provider Runtime initially exposed a real request identity contract defect: Backend used request.request_id while Desktop read request.id.
+- PR #225 fixed the contract and squash-merged to main at 4b51f05511d6aff2ae623ab4d31a73a1faede7a7.
+- Local validation: 25/25 provider service tests PASS; flutter analyze PASS; git diff-check PASS.
+- Real OpenAI request returned a stable 532-character response across 3/3 samples; completion event sent; /send returned HTTP 200.
+- MPA-03 is PASS. Manual Product Acceptance remains in progress; MPA-04 and subsequent gates are still required.
+- History: docs/history/PHASE22_MPA03_PROVIDER_RUNTIME_2026-09-24.md.
+
+## 2026-09-24 — Manual Product Acceptance Gate Added
+
+- Backend Phase 22 acceptance remains CLOSED after Batch 22.4.
+- A distinct post-closure Manual Product Acceptance Gate is now defined because Desktop/user-facing E2E has not yet been executed on the real developer machine.
+- Gate scope includes Desktop startup, Provider WebView/Bridge, Workspace, real task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary and a critical complex-project scenario.
+- The complex-project scenario must test the product goal of accepting one user instruction and autonomously producing, executing and verifying a real software product. A silent fallback to the fixed counter workflow is a FAIL, not a passing simplification.
+- Plan/evidence template: docs/history/PHASE22_MANUAL_PRODUCT_ACCEPTANCE_GATE_2026-09-24.md
+- Phase 23 selection is blocked until this manual gate has real local evidence and any failure has been classified.
+
+## 2026-09-24 — Phase 22 Closed — Full Product Acceptance
+
+- Phase 22 is CLOSED after Batch 22.4.
+- Batch 22.3 real product construction acceptance: 1/1 PASS; PR #221 merge f39a9a015e09b06660995e09cfd6f275dcda78ae.
+- Batch 22.4 real verification/failure-recovery acceptance: 1/1 PASS; PR #222 merge cbea06d109f5f7633d2da91eda6b2d882af660ec.
+- The supported production path now has real positive and deterministic negative acceptance evidence through the canonical task entry boundary.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Closure record: docs/history/PHASE22_CLOSURE_2026-09-24.md.
+- Next: fresh repository/code/contract inspection before defining Phase 23.
+
+## 2026-09-24 — Phase 22.2 Production Composition Gap Closure
+
+- Batch 22.2 completed and PR #220 squash-merged to `main` at `29913eab669af99e5b4f3c70784fa292557e802f`.
+- Implementation head: `e862f2109ac31d6f07f900f063f947596c55b047`.
+- Local focused validation: **5/5 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Production `TaskRunner` now composes the admitted project plan into the canonical ProjectExecutionLoop boundary with deterministic executable-operation binding, capability routing, real Action/Workspace/Process/IDE authorities, persistent ProjectExecutionState and verification.
+- Batch 22.2 does not claim real developer-machine Flutter/Android Studio acceptance; that is Batch 22.3.
+- GitHub Actions is not acceptance evidence; local developer-machine validation is authoritative.
+- Next: **Batch 22.3 — Real Product Construction / Execution Acceptance**.
+
+## 2026-09-23 — Phase 21.9 Verification / Recovery / Replan Integration
+
+- Batch 21.9 local validation: **44/44 PASS; compileall PASS; git diff-check PASS**.
+- PR #217 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.
+- Validated implementation head before documentation closure: `8c42e4726165bcc55d12ae920c9274164b80b5de`.
+- Scope: bounded integration of Verification → Diagnosis → Recovery/Replan into `ProjectExecutionLoop`.
+- Retry re-enters the same Task execution boundary under the existing `RecoveryPolicy`.
+- Recovery/replan counters persist in `ProjectExecutionState`, including successful terminal completion.
+- Recovery-budget exhaustion emits the existing immutable `TaskReplanRequest`; planner replan execution remains outside Batch 21.9.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_9_VERIFICATION_RECOVERY_REPLAN_2026-09-23.md`.
+- Next: **Batch 21.10 — Real Product Construction Acceptance**.
+
+## 2026-09-23 — Phase 21.8 Project Execution Loop
+
+- Batch 21.8 local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
+- PR #216 implementation head: `c290e41fa94d80a2cec612b1a221b5cbfb105c40`.
+- PR #216 squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.
+- Scope: bounded composition of deterministic scheduling, executable-operation binding, capability routing, injected execution, injected verification and persistent project execution state.
+- Boundary: orchestration-only; provider/Action/Workspace/verification behavior remains injected.
+- Safety constraint: requires TaskGraph `max_parallelism=1` until ProjectExecutionState supports multiple active tasks.
+- Retry, recovery and replan remain Batch 21.9 scope.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
+
+## 2026-09-23 — Phase 22.1 Runtime Probe & Acceptance Boundary Audit
+
+- Phase 21 is closed after Batch 21.10 / PR #218 merge.
+- Batch 22.1 audit completed without production code changes.- Production `POST /api/v1/task` currently reaches project mission/workspace initialization but does not invoke the canonical ProjectExecutionLoop / Software Factory application submission boundary.
+- Persistent ProjectExecutionState, production project verification/recovery and terminal product completion are therefore not yet reachable from the real application entry path.
+- The supported Flutter + Android Studio counter workflow also requires create/open/run semantics; the current concrete ProjectLifecycleExecutor implements build/test/analyze/format only.
+- Audit: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
+- History: `docs/history/PHASE22_BATCH22_1_RUNTIME_PROBE_2026-09-23.md`.
+- Next: **Batch 22.2 — Production Composition Gap Closure**.
+
+# MYAGENT Project Context — Canonical Entry Point
+
+## Current Project State — Phase 22 Batch 22.1
+
+Phase 21 Batch 21.10 — Real Product Construction Acceptance is **closed and merged to `main`**.
+
+Phase 22 Batch 22.1 — Runtime Probe & Acceptance Boundary Audit is **completed on the current repository state**.
+
+- Issue #218; branch: `phase21-batch21-10-real-product-construction-acceptance`.
+- Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Acceptance traverses the canonical Phase 21 execution loop through real `WriteFileAction` / `FileSystemManager` execution, temporary project workspace verification and persisted `COMPLETED + VERIFIED` project state.
+- PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+- History: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+
+Batch 21.7 — Capability-based Task Routing remains **completed and merged**.
+
+- PR #215: Phase 21.7 — Capability-based Task Routing.
+- Merge commit: `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
+- Validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
+- Validation: **25/25 focused tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_7_CAPABILITY_TASK_ROUTING_2026-09-23.md`.
+- Next: **Batch 21.8 — Project Execution Loop**.
+
+
+## Canonical Current State — 2026-09-23
+
+Phase 22 — **Full Product Acceptance** is the active implementation phase.
+
+Current milestone: **Phase 22 Batch 22.1 COMPLETED — runtime acceptance boundary audit recorded; no production code changed.**
+
+Phase 21 — **Autonomous Project Execution & Product Construction** is CLOSED after Batch 21.10 / PR #218 merge at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+
+- Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
+- Batch 21.2 squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
+- Batch 21.3 squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
+- Batch 21.4 squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.
+- Batch 21.5 squash-merged to `main` at `d1643a4fae80bead26e535dc6df40420993772d6`.
+- Batch 21.6 squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Batch 21.7 squash-merged to `main` at `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
+- Batch 21.7 validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
+- Batch 21.7 local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
+- Batch 21.8 squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.
+- Batch 21.9 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.
+- Batch 21.10 validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Batch 21.10 local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Batch 21.10 acceptance history: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+- Phase 21 merge closure: PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+- Phase 21 is now closed; next milestone: **Phase 22 planning / next bounded architectural gap**.
+- Roadmap: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
+- Phase 21 historical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
+
+## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
+
+Batch 33 closes the negative-path acceptance gap left after Batch 32's happy-path integrated application E2E.
+
+Acceptance coverage:
+- provider execution failure remains terminal `failed` at `PROVIDER_EXECUTION` and produces no artifact/completion;
+- blocked routing remains terminal `blocked` at `ROUTING` and does not enter provider/action/lifecycle/artifact/completion;
+- recoverable verification enters bounded `RECOVERY` with diagnosis/recovery evidence and produces no artifact/completion.
+
+Production composition was corrected only where negative TaskGraph outcomes were incorrectly forced into Mission/Project completion admission. Mission and Project E2E composition now short-circuit completion admission/finalization when the TaskGraph path is stopped, while completed-path semantics remain intact.
+
+Validation:
+- **34/34 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+- PR #175 squash-merged at `ae23386291cab65953dfdd7b8d67cb14c491cc70`
+- History: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
+
+No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: **Phase 18 is formally CLOSED. Batch 33 was the final defined implementation/acceptance batch.**
+
+Closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
+
+The Phase 18 roadmap terminated at Batch 33. Phase 19 was subsequently established as the bounded product/UI workstream under docs/roadmap/PHASE19_UI_UX.md and Issue #75.
+
+## Phase 18 Closure — Completed
+
+Phase 18 is formally closed after Batch 32 happy-path and Batch 33 negative-path integrated application E2E acceptance. Final closure evidence is recorded in `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
+
+## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
+
+Batch 32 closes the integrated application acceptance gap with a test-only acceptance slice that traverses the canonical Software Factory application submission path from admitted Mission / Project / ProjectPlan / TaskGraph through terminal completion.
+
+Acceptance path:
+`Mission / Project / ProjectPlan / TaskGraph → TaskInputBinding → ApplicationSubmission → Preparation / Invocation / UseCase / Caller / EntryPoint → Runtime → Project E2E → Mission E2E → TaskGraph E2E → Routing → Provider Execution → Action Execution → Project Lifecycle → Verification → Artifact → Completion`.
+
+Validation:
+- **47/47 tests PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #173 squash-merged at `0750f4fcb6775212effcb687505495176e612047`.
+- Validated implementation head: `11fc1bbb0f360de35281eccf0126cd32c788f54`.
+- History: `docs/history/PHASE18_BATCH32_INTEGRATED_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
+
+The acceptance preserves Mission / ProjectPlan / task identity, verifies the ordered terminal stage sequence, and reaches terminal `completed`. External provider transport and deterministic lifecycle execution are test doubles; application/domain composition boundaries are real.
+
+The initial test-only routing field mismatch was corrected from `capabilities` to the repository's canonical `required_capabilities`. No production code changed for the correction.
+
+No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: **Phase 18 remains active; Batch 32 is closed. The next batch must be selected only after fresh repository/code/contract inspection.**
+
+## Phase 18 — Batch 31: Application TaskGraph Input Binding — Completed
+
+Batch 31 closes the application-to-runtime input binding gap by introducing one bounded Software Factory boundary that deterministically binds admitted TaskGraph tasks to canonical application runtime inputs before the existing submission path.
+
+Implemented:
+- `SoftwareFactoryApplicationTaskInputBindingBoundary`
+- deterministic TaskGraph topological traversal
+- exactly-once invocation of the supplied per-task input factory
+- Mission / Project / ProjectPlan / Task identity preservation checks
+- exact TaskGraph task-id coverage
+- `SoftwareFactoryApplicationSubmissionBoundary.submit_project(...)`
+- AgentContainer composition-root wiring
+- focused binding, submission, and composition-root regression coverage
+
+Canonical application path:
+`Mission / Project / ProjectPlan / TaskGraph → SoftwareFactoryApplicationTaskInputBindingBoundary → SoftwareFactoryApplicationSubmissionBoundary.submit_project(...) → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → existing application invocation chain → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 31 + related Phase 18 application regression: **35/35 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS; no errors reported**
+- `git diff --check`: **PASS; no errors reported**
+- GitHub combined status for the implementation head had no registered status checks; local developer validation is the authoritative evidence.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_TASK_INPUT_BINDING_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH31_APPLICATION_TASK_INPUT_BINDING_2026-09-21.md`
+
+Status: **implementation merged via PR #170 at `33b46435accb7861ad2a71b3fb0d8c93c3acbb79`. Documentation closure follows this implementation merge.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. Batch 31 is closed. The next batch must be selected only after fresh repository/code/contract inspection.
+
+## Phase 18 — Batch 30: Application Submission Boundary — Completed
+
+Batch 30 closes the remaining application-facing consumer gap by exposing the existing Batch 29 preparation-to-invocation composition through one bounded Software Factory submission boundary.
+
+Implemented:
+- `SoftwareFactoryApplicationSubmissionBoundary`
+- exactly-once delegation to the existing Batch 29 preparation/invocation composition
+- preservation of Mission / Project / ProjectPlan and task-input propagation
+- exact `SoftwareFactoryApplicationResult` identity preservation
+- AgentContainer composition-root wiring
+- focused submission and composition-root regression coverage
+
+Canonical application path:
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationSubmissionBoundary → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 30 + related Phase 18 regression: **30/30 PASS**
+- `python -m compileall -q agent api core main.py`: **no errors reported in supplied local validation output**
+- `git diff --check`: **no errors reported in supplied local validation output**
+- The supplied shell output included a harmless `cd backend` error because validation was already running from `backend`; the test suite then executed successfully.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_SUBMISSION_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH30_APPLICATION_SUBMISSION_2026-09-21.md`
+
+Status: **merged via PR #168 at `c87094daad76a80d1156109848e7bc07d82d5d9b`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+## Phase 18 — Batch 29: Preparation-to-Invocation Composition Boundary — Completed
+
+Batch 29 adds the bounded composition seam that canonically composes Batch 28 evidence preparation with the existing Batch 27 application invocation adapter.
+
+Implemented:
+- `SoftwareFactoryApplicationPreparationInvocationBoundary`
+- exactly-once preparation delegation
+- fail-closed short-circuit when preparation fails
+- canonical `SoftwareFactoryApplicationUseCaseInput` type enforcement
+- exact prepared-input identity preservation into the invocation adapter
+- exact invocation-result identity preservation
+- AgentContainer composition-root wiring
+- focused composition-boundary and composition-root regression coverage
+
+Canonical path:
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Batch 29 focused + composition-root + preparation/invocation regression: **27/27 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_PREPARATION_INVOCATION_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH29_PREPARATION_INVOCATION_2026-09-21.md`
+
+Status: **merged via PR #166 at `9ac77edf53deb01aaf5ef0103f48a232306543cb`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+
+## Phase 18 — Batch 28 Current Validated State — 2026-09-21
+
+Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented, locally validated and merged to main.
+
+- PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
+- Focused Batch 28 tests: **7/7 PASS**.
+- Phase 18 application preparation/invocation regression: **23/23 PASS**.
