@@ -1,3 +1,30 @@
+## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
+
+Batch 23.6.11 is implemented, locally validated and documentation-closed.
+
+Target achieved:
+durable active Revision N → production rehydration → canonical ProjectExecutionLoop → REPLAN → existing planner → revision admission/reconciliation → durable Revision N+1 activation → canonical ProjectExecutionLoop
+
+Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+
+Local validation:
+- `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance tests.test_phase23_6_11_production_multi_generation_restart_acceptance` — **9/9 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Acceptance proves real Revision 1 admission and durable activation, recreation of the application boundary from the durable Revision 1 checkpoint, rehydration of the active revised generation, REPLAN from that active generation, real Revision 2 admission/activation, canonical execution of newly admitted work, preservation of unaffected COMPLETED + VERIFIED evidence, and durable Revision 2 consistency.
+
+The process-recreation boundary in the acceptance test is represented by a valid paused checkpoint derived from the actual durably activated Revision 1 state and a fresh application boundary. It does not claim literal crash-level checkpointing or step-level checkpointing, which remain outside this batch.
+
+Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — implementation, local acceptance and documentation closure complete.**
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
 
 Batch 23.6.10 is now implemented, locally validated and documentation-closed.
