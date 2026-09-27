@@ -130,7 +130,12 @@ from agent.domain.verification import (
     VerificationResult,
     VerificationStatus,
 )
-from agent.domain.project_target_catalog import (\n    CanonicalProjectTargetCatalog,\n    CrossProjectTargetCatalog,\n    ProjectTargetCatalogRegistry,\n)\nfrom agent.domain.project_artifact import (
+from agent.domain.project_target_catalog import (
+    CanonicalProjectTargetCatalog,
+    CrossProjectTargetCatalog,
+    ProjectTargetCatalogRegistry,
+)
+from agent.domain.project_artifact import (
     MAX_ARTIFACT_ID_LENGTH,
     MAX_ARTIFACT_PATH_LENGTH,
     MAX_ARTIFACTS_PER_MANAGER,
