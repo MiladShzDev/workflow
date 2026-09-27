@@ -19,14 +19,15 @@ class ProjectDependencyRelationship(StrEnum):
 
 
 _LEVEL_ORDER = {
-    ProjectRevisionTargetKind.MISSION: 0,
-    ProjectRevisionTargetKind.ARCHITECTURE: 1,
-    ProjectRevisionTargetKind.PHASE: 2,
-    ProjectRevisionTargetKind.BATCH: 3,
-    ProjectRevisionTargetKind.TASK: 4,
-    ProjectRevisionTargetKind.ARTIFACT: 5,
-    ProjectRevisionTargetKind.FILE: 6,
-    ProjectRevisionTargetKind.VERIFICATION: 7,
+    ProjectRevisionTargetKind.PROJECT: 0,
+    ProjectRevisionTargetKind.MISSION: 1,
+    ProjectRevisionTargetKind.ARCHITECTURE: 2,
+    ProjectRevisionTargetKind.PHASE: 3,
+    ProjectRevisionTargetKind.BATCH: 4,
+    ProjectRevisionTargetKind.TASK: 5,
+    ProjectRevisionTargetKind.ARTIFACT: 6,
+    ProjectRevisionTargetKind.FILE: 7,
+    ProjectRevisionTargetKind.VERIFICATION: 8,
 }
 
 _ALLOWED_RELATIONSHIPS = {
