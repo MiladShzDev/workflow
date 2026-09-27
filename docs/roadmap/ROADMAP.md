@@ -1,3 +1,31 @@
+## Phase 23.6.11 Implementation Closure — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation
+
+Batch 23.6.11 closes the production continuation gap for replanning after process recreation of an already-active revised execution.
+
+Delivered:
+- revised production resume rehydrates the durably active plan/model/binding;
+- the active revised generation is authoritative for subsequent REPLAN;
+- existing planner, admission, reconciliation and activation boundaries create and durably activate Revision N+1;
+- canonical ProjectExecutionLoop remains the sole orchestration authority;
+- unaffected COMPLETED + VERIFIED work is preserved and newly admitted work follows normal canonical execution/verification;
+- stale identity and activation inconsistencies fail closed.
+
+Local validation:
+- 9/9 combined Phase 23.6.9 + 23.6.11 acceptance tests PASS
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+
+Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+
+Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — Phase 23.6.11 complete. Phase 23.6 remains active.**
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.10 Implementation Closure — Production Revised Execution Rehydration & Resume
 
 Batch 23.6.10 closes the production restart gap after 23.6.9.
