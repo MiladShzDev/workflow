@@ -1,3 +1,19 @@
+## 2026-09-27 — Phase 23.7.1 — Durable Operation Intent & Identity — Final Local Validation
+
+- Branch: `phase23-7-crash-safe-side-effect-aware-execution-recovery`.
+- `python -m unittest tests.test_durable_operation_intent` — **6/6 PASS**.
+- Relevant Action/lifecycle regression:
+  `python -m unittest tests.test_action_protocol tests.test_action_executor_contract tests.test_action_executor_failure tests.test_action_validator_identity tests.test_action_validator_parameter_types tests.test_project_lifecycle_executor`
+  — **42/42 PASS**.
+- `python -m compileall agent tests` — **PASS**.
+- `git diff main...HEAD --check` — **PASS**.
+- `git status --short` — **clean**.
+- Final developer-machine output contains no missing-module error.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.7.1 locally validated.**
+
+---
+
 ## 2026-09-27 — Phase 23.7 Architecture / Contract Audit
 
 Scope: fresh audit after Phase 23.6.11 closure to determine the next bounded architectural boundary.
