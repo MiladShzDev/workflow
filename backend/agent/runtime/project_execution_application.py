@@ -247,6 +247,28 @@ class _ProductionTaskVerifier:
             except (OSError, ValueError):
                 return False
             return False
+        if request.name == "command":
+            command = request.parameters.get("command")
+            if not isinstance(command, str) or not command.strip():
+                return False
+            try:
+                parts = __import__("shlex").split(command)
+            except ValueError:
+                return False
+            if len(parts) != 2 or parts[0] not in {"touch", "mkdir"}:
+                return False
+            target = parts[1]
+            if not target or target.startswith("-"):
+                return False
+            try:
+                kind = self._filesystem.path_kind(target)
+            except (OSError, ValueError):
+                return False
+            return (
+                parts[0] == "touch" and kind == "file"
+            ) or (
+                parts[0] == "mkdir" and kind == "directory"
+            )
         return False
 
     def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
