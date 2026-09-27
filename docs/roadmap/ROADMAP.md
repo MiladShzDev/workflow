@@ -1,3 +1,23 @@
+## Phase 23.7.2 — Action Side-Effect Classification — CLOSED
+
+Batch 23.7.2 established and implemented deterministic, execution-free side-effect classification for all current canonical Actions and supported nested computer-use actions.
+
+Validation:
+- 10/10 focused classification tests PASS
+- 48/48 relevant Action/OperationIntent/ProjectLifecycle regression tests PASS
+- compileall PASS
+- diff-check PASS
+- working tree clean
+
+Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+
+Status: **CLOSED — Batch 23.7.2 complete.**
+
+Next: fresh repository/code/contract audit before defining Batch 23.7.3.
+
+---
+
 ## Phase 23.7.1 — Durable Operation Intent & Identity Contract
 **Status: CLOSED — implementation and local validation complete**
 
@@ -18,7 +38,7 @@ Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENT
 ---
 
 ## Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
-**Status: ACTIVE — Phase 23.7.1 closed; Batch 23.7.2 is the next bounded implementation slice**
+**Status: ACTIVE — Phase 23.7.1 and Batch 23.7.2 closed; Batch 23.7.3 requires fresh audit and definition**
 
 Target:
 `Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
