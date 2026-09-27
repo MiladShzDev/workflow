@@ -1,3 +1,18 @@
+## 2026-09-26 — Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — Closed
+
+- Closed the production continuation gap for replanning after process recreation of an already-active revised execution.
+- Revised resume now rehydrates the durably active plan/model/binding and keeps that active generation authoritative for subsequent REPLAN.
+- Production replan composition delegates to the existing planner, admission, reconciliation and activation boundaries and returns control to the canonical ProjectExecutionLoop.
+- Added real multi-generation acceptance: Revision 1 is admitted and durably activated, a fresh application boundary rehydrates it, REPLAN admits/activates Revision 2, and newly admitted work executes through the existing canonical Action/verification path.
+- Preserved unaffected COMPLETED + VERIFIED evidence and exact revision lineage; failure-closed identity/binding validation remains in force.
+- Local validation: **9/9 PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+- The acceptance process-recreation boundary is a valid paused checkpoint derived from actual durable Revision 1 state plus a fresh application boundary; no literal crash-level or step-level checkpointing is claimed.
+- Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+- Status: **PASS — Batch 23.6.11 closed. Phase 23.6 remains active.**
+
+---
+
 ## 2026-09-26 — Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
 
 - Batch 23.6.10 closes the production process-recreation gap identified after 23.6.9.
