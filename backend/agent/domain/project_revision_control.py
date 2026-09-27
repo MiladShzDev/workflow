@@ -6,7 +6,12 @@ from enum import StrEnum
 from hashlib import sha256
 from typing import Mapping
 
-from agent.domain.project_artifact import ProjectArtifact
+from agent.domain.project_artifact import (
+    ArtifactOrigin,
+    ArtifactOwnership,
+    ArtifactOwnershipMetadata,
+    ProjectArtifact,
+)
 from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind, ProjectTarget
 
 
@@ -129,36 +134,6 @@ class ProjectVersioningBoundary:
             f"{request.project_id}|{request.base_project_version}|{request.idempotency_key}".encode()
         ).hexdigest()
         return "revision-" + digest
-
-
-class ArtifactOwnership(StrEnum):
-    AGENT = "agent"
-    USER = "user"
-
-
-class ArtifactOrigin(StrEnum):
-    AGENT_GENERATED = "agent_generated"
-    USER_PROVIDED = "user_provided"
-    EXTERNAL = "external"
-
-
-@dataclass(frozen=True, slots=True)
-class ArtifactOwnershipMetadata:
-    ownership: ArtifactOwnership
-    origin: ArtifactOrigin
-    last_known_project_version: str
-    managed_by_agent: bool
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.ownership, ArtifactOwnership):
-            raise ValueError("ownership must be ArtifactOwnership")
-        if not isinstance(self.origin, ArtifactOrigin):
-            raise ValueError("origin must be ArtifactOrigin")
-        _text(self.last_known_project_version, "last_known_project_version")
-        if not isinstance(self.managed_by_agent, bool):
-            raise ValueError("managed_by_agent must be boolean")
-        if self.ownership is ArtifactOwnership.USER and self.managed_by_agent:
-            raise ValueError("user-owned artifacts cannot be agent-managed")
 
 
 @dataclass(frozen=True, slots=True)
