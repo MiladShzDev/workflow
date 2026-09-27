@@ -1,3 +1,31 @@
+## 2026-09-27 — Phase 23.7.6 Closed — Production Crash Acceptance
+
+Batch 23.7.6 is implemented, locally production-accepted and documentation-closed.
+
+Target achieved:
+`real production application → durable IN_PROGRESS → real filesystem mutation → literal process crash → fresh application/process recreation → same unresolved operation → authoritative filesystem reconciliation → canonical ProjectExecutionLoop`.
+
+Validation:
+- **1/1** literal process crash/recreation acceptance PASS;
+- **42/42** focused + relevant regression tests PASS;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- `git status --short` — clean.
+
+The acceptance proves duplicate-execution prevention after `EFFECT_PRESENT`, bounded `EFFECT_ABSENT` recovery, fail-closed `EFFECT_UNKNOWN`, preservation of operation identity/attempt and real production composition through canonical `ProjectExecutionLoop`.
+
+Contract: `docs/backend/PRODUCTION_CRASH_ACCEPTANCE_CONTRACT.md`.
+Definition: `docs/history/PHASE23_BATCH23_7_6_PRODUCTION_CRASH_ACCEPTANCE_DEFINITION_2026-09-27.md`.
+Implementation design: `docs/history/PHASE23_BATCH23_7_6_IMPLEMENTATION_DESIGN_2026-09-27.md`.
+Architecture decision: ADR-039 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+
+**Status: CLOSED — Batch 23.7.6 complete; Phase 23.7 remains active.**
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.7 slice.
+
+---
+
 ## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
 
 Batch 23.7.3 is **DEFINED — implementation pending**.
