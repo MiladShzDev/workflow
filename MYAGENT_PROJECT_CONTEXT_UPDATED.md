@@ -20,7 +20,27 @@ Constraints:
 - Verification remains separate from reconciliation.
 - Revision and execution-lineage identity must survive restart.
 
-**Status: DEFINED — implementation pending.**
+**Status: CLOSED — Batch 23.7.5 implementation and local validation complete.**
+
+Implementation:
+- canonical ProjectExecutionLoop consumption of durable UNKNOWN reconciliation;
+- EFFECT_PRESENT duplicate-execution prevention;
+- EFFECT_ABSENT routing through existing bounded recovery policy;
+- EFFECT_UNKNOWN fail-closed handling;
+- stale reconciliation identity rejection;
+- single-pass reconciliation invocation coverage.
+
+Validated local evidence on developer machine:
+- **40/40 tests PASS** across durable operation execution, ProjectExecutionLoop, side-effect reconciliation, operation outcome and durable operation intent;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**;
+- validated implementation/test head: `b47b02bd1a780509019594586ac07cfd53404396`.
+
+Production crash acceptance and authoritative real-world side-effect evidence remain the explicit boundary of Batch 23.7.6.
+
+**Status: CLOSED — Batch 23.7.5 complete; Phase 23.7 remains active.**
 
 ---
 
