@@ -796,6 +796,8 @@ class _ProjectTaskDispatcher:
                 replan_attempts=consumption.replan_attempts,
             )
             self.state_store.save(self.state)
+            if is_resumed_task:
+                self.resume_task_id = None
             return TaskExecutionOutcome(task.id, TaskStatus.COMPLETED)
 
     async def _recover_or_stop(
