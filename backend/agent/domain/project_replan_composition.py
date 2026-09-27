@@ -165,7 +165,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         transaction = self._transaction_boundary.verify(transaction)
         self._revision_store.verify(transaction)
         transaction = self._revision_store.commit(
-            self._transaction_boundary.commit(transaction),
+            transaction,
             current_project_version=state.project_version,
         )
 
