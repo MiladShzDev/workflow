@@ -1,3 +1,16 @@
+## 2026-09-27 — Phase 23.7.3 — Durable Outcome & Crash Recovery Boundary — Closed
+
+- Implemented immutable durable `OperationOutcome` with `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN` states and monotonic transitions.
+- Added bounded atomic `OperationOutcomeStore` with identity validation, corruption/schema checks and restart-safe unresolved `IN_PROGRESS` classification.
+- Composed the durable outcome boundary around the existing `ProjectTaskExecutor` and canonical `ProjectExecutionLoop` without introducing a second execution/recovery authority.
+- Added production application acceptance covering process crash after durable `IN_PROGRESS` and process recreation without duplicate execution.
+- Local validation: **5/5 production application tests; 39/39 relevant regression tests; compileall PASS; diff-check PASS; clean working tree**.
+- Implementation: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_IMPLEMENTATION_2026-09-27.md`.
+
+**Status: CLOSED — Batch 23.7.3 complete; Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.3 Defined
 
 - Defined Batch 23.7.3 — Durable Outcome & Crash Recovery Boundary after a fresh repository/code/contract audit.
