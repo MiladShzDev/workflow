@@ -716,4 +716,4 @@ Phase 23.1–23.5 established durable preparation, operation checkpoints, restar
 - Additional negative-path and restart/resume coverage is required.
 
 ### Status
-**Accepted for Phase 23.6. Batches 23.6.1–23.6.10 are implemented and documentation-closed. Phase 23.6.11 is the active defined architectural slice for production multi-generation revised execution and restart-safe replan continuation.**
+**Accepted for Phase 23.6. Batches 23.6.1–23.6.11 are implemented and documentation-closed. Phase 23.6.11 established production multi-generation revised execution and restart-safe replan continuation without introducing a new planner, scheduler, executor, verifier, recovery engine or execution loop. Phase 23.6 remains active for future bounded slices.**
