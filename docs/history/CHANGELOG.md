@@ -1,3 +1,9 @@
+## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — Merged
+
+A bounded production verification correction discovered during Batch 228 regression validation was synchronized into the Batch 228 branch: reconciled `touch` / `mkdir` effects are verified from authoritative filesystem evidence, without command re-execution. Production/recovery regression validation passed **51/51**, with the focused crash acceptance **1/1 PASS**.
+
+---
+
 ## 2026-09-27 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — Implemented
 
 - Added the bounded `CanonicalApplicationIntentAdapter` over the existing canonical NLU semantic model.
