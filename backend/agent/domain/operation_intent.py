@@ -77,7 +77,7 @@ class OperationIntent:
             _text(value, f"operation_intent.{name}")
         _text(self.action_name, "operation_intent.action_name", MAX_ACTION_NAME_LENGTH)
         if self.filesystem_precondition is not None and not isinstance(
-            self.filesystem_precondition, (FilePrecondition, MovePrecondition)
+            self.filesystem_precondition, (FilePrecondition, DirectoryPrecondition, MovePrecondition)
         ):
             raise ValueError("operation_intent.filesystem_precondition is invalid")
         if self.state != "intended":
