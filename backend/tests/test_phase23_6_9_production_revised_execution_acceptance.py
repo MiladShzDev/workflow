@@ -48,8 +48,9 @@ class _ProductionProcessManager(ProcessManager):
 
 
 class _ReplanPlanner:
-    def __init__(self) -> None:
+    def __init__(self, *, second_generation: bool = False) -> None:
         self.calls = 0
+        self.second_generation = second_generation
 
     def plan(self, *, request):
         self.calls += 1
@@ -61,7 +62,7 @@ class _ReplanPlanner:
             "Verify application run",
             "Execute revised action",
         ]
-        if self.calls >= 2:
+        if self.calls >= (1 if self.second_generation else 2):
             titles.append("Execute second-generation revised action")
         tasks = tuple(
             PlannedTaskSpec(
@@ -431,7 +432,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             )
             store.save(paused, model=model, operation_binding=binding)
 
-            planner = _ReplanPlanner()
+            planner = _ReplanPlanner(second_generation=True)
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=_SecondGenerationProcessManager(),
