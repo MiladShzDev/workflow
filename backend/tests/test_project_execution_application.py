@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import multiprocessing
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +14,7 @@ from agent.domain.planner import ProjectPlan
 from agent.domain.project_executable_operation import ProjectExecutableOperationKind
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.operation_intent_persistence import OperationIntentStore
@@ -56,6 +59,41 @@ class _CrashAfterCreateFileAction(CreateFileAction):
             raise KeyboardInterrupt("simulated process crash after real filesystem mutation")
         return result
 
+
+class _HardCrashAfterCreateFileAction(CreateFileAction):
+    def execute(self, request):
+        result = super().execute(request)
+        if result.success:
+            os._exit(86)
+        return result
+
+
+def _run_real_production_filesystem_crash(workspace_root: str) -> None:
+    workspace_manager = WorkspaceManager(project_workspaces_root=Path(workspace_root).parent)
+    execution_workspace = WorkspaceManager(project_workspaces_root=Path(workspace_root).parent)
+    execution_workspace.set_workspace(workspace_root)
+    registry = ProviderRegistry()
+    registry.add(ProviderDefinition(
+        id="provider-production",
+        display_name="Production",
+        provider_type=ProviderType.WEB,
+        capabilities=("coding",),
+    ))
+    def request_for(task):
+        return ActionRequest("create_file", {
+            "path": f"recovery/{task.id}.txt",
+            "content": f"durable-effect:{task.id}",
+        })
+    plan = ProjectExecutionApplicationBoundaryTests().make_plan()
+    boundary = _FilesystemProductionCrashBoundary(
+        workspace_manager=workspace_manager,
+        process_manager=ProcessManager(),
+        provider_registry=registry,
+        revised_action_request_resolver=request_for,
+        action_overrides=(_HardCrashAfterCreateFileAction(FileSystemManager(execution_workspace)),),
+    )
+    asyncio.run(boundary.run(plan=plan, request_id="production-filesystem-real-process-crash"))
+    raise AssertionError("hard-crash acceptance child unexpectedly returned")
 
 class _CrashBeforeCreateFileAction(CreateFileAction):
     def execute(self, request):
@@ -295,6 +333,52 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             for task_id in plan.task_graph.topological_order():
                 self.assertTrue((workspace.root_path / "recovery" / f"{task_id}.txt").is_file())
 
+    def test_real_production_filesystem_crash_recreates_process_and_prevents_duplicate_execution(self):
+        plan = self.make_plan()
+        request_for = lambda task: ActionRequest(
+            "create_file",
+            {"path": f"recovery/{task.id}.txt", "content": f"durable-effect:{task.id}"},
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(plan.project.id, plan.project.workspace_id)
+            context = multiprocessing.get_context("spawn")
+            child = context.Process(target=_run_real_production_filesystem_crash, args=(str(workspace.root_path),))
+            child.start()
+            child.join(timeout=15)
+            if child.is_alive():
+                child.terminate()
+                child.join(timeout=5)
+                self.fail("production crash child did not terminate")
+            self.assertEqual(child.exitcode, 86)
+            effect_path = workspace.root_path / "recovery" / "task-0.txt"
+            self.assertTrue(effect_path.is_file())
+            self.assertEqual(effect_path.read_text(), "durable-effect:task-0")
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+            operation_ids = intent_store._read_records()
+            self.assertEqual(len(operation_ids), 1)
+            original_intent = intent_store.load(next(iter(operation_ids)))
+            self.assertIsNotNone(original_intent)
+            original_outcome = outcome_store.load(original_intent.operation_id, original_intent.attempt)
+            self.assertEqual(original_outcome.status, OperationOutcomeStatus.IN_PROGRESS)
+            execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            execution_workspace.set_workspace(str(workspace.root_path))
+            registry = self._registry(ProviderDefinition(
+                id="provider-production", display_name="Production", provider_type=ProviderType.WEB, capabilities=("coding",)
+            ))
+            second = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+                action_overrides=(_DuplicateExecutionForbiddenCreateFileAction(FileSystemManager(execution_workspace)),),
+            )
+            recovered = asyncio.run(second.run(plan=plan, request_id="production-filesystem-real-process-recovery"))
+            self.assertEqual(recovered.execution.scheduling.status.value, "completed")
+            self.assertEqual(recovered.execution.state.status.value, "completed")
+            self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
+            self.assertEqual(effect_path.read_text(), "durable-effect:task-0")
     def test_real_production_filesystem_absent_recovery_uses_existing_retry_policy(self):
         plan = self.make_plan()
         request_for = lambda task: ActionRequest(
