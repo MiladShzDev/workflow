@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.models import Action, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.actions.ide import IdeAction
 from agent.actions.process import ProcessAction
@@ -15,12 +15,6 @@ from agent.actions.create_file import CreateFileAction
 from agent.actions.write_file import WriteFileAction
 from agent.actions.delete_file import DeleteFileAction
 from agent.actions.move_file import MoveFileAction
-from agent.actions.models import Action
-from agent.actions.create_file import CreateFileAction
-from agent.actions.write_file import WriteFileAction
-from agent.actions.delete_file import DeleteFileAction
-from agent.actions.move_file import MoveFileAction
-from agent.actions.models import Action
 from agent.actions.registry import ActionRegistry
 from agent.domain.models import Task, TaskStatus
 from agent.domain.planner import ProjectPlan
