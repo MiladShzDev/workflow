@@ -878,3 +878,22 @@ The ProjectDependencyGraph is independent from TaskGraph. Existing task-level re
 - The separate NLU provider-routing gap remains outside Phase 24.
 
 **Implementation:** Phase 24 — Batches 24.1–24.5.
+
+
+## ADR-041 — Phase 24.1 Canonical Project Target Resolution
+
+**Status:** Accepted
+
+**Context:** Phase 24 requires project-level change requests to bind to exact canonical targets without introducing a second project lifecycle authority. Existing task-level revision/reconciliation is insufficient for target resolution across PROJECT through VERIFICATION.
+
+**Decision:** Batch 24.1 introduces immutable `ProjectChangeRequest`, deterministic `TargetResolver`, canonical per-project `ProjectTargetCatalog`, cross-project exact-reference detection and a composition-only `ProjectRevisionTargetResolutionComposition` wired through `AgentContainer`. Resolution is exact and fail-closed for not-found, ambiguity, cross-project, workspace-boundary and stale-reference conditions.
+
+The composition seam receives canonical lifecycle/version/artifact/verification state explicitly. It does not persist project versions, mutate artifacts, execute actions, plan revisions or replace existing task-level reconciliation.
+
+**Consequences:**
+- All nine Phase 24 target kinds have one canonical resolution contract.
+- Cross-project references are detected explicitly without fuzzy matching or guessing.
+- Production construction is available without creating a new execution or persistence authority.
+- Batch 24.2 can consume a resolved canonical target and build the independent ProjectDependencyGraph.
+
+**Validation:** 71/71 local tests PASS; compileall PASS; diff checks PASS. Validated head: `cd966c3e7cbca05442365b4d90fad7dbfd56f5b4`.
