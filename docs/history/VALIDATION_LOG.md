@@ -1,3 +1,42 @@
+## 2026-09-27 — Phase 23.7.4 Architecture / Contract Audit
+
+Scope: fresh repository/code/contract audit after Phase 23.7.3 merge `1a2712cd25a44179b02e3c60be0581aaf03d3011`.
+
+Evidence inspected:
+- `backend/agent/filesystem.py`
+- `backend/agent/actions/create_file.py`
+- `backend/agent/actions/write_file.py`
+- `backend/agent/actions/delete_file.py`
+- `backend/agent/actions/move_file.py`
+- `backend/agent/actions/process.py`
+- `backend/agent/actions/command.py`
+- `backend/agent/process_manager.py`
+- `backend/agent/command_executor.py`
+- `backend/agent/project/project_lifecycle_executor.py`
+- `backend/agent/project/project_lifecycle_persistence.py`
+- `backend/agent/project/operation_outcome_persistence.py`
+- `backend/agent/domain/durable_operation_execution.py`
+- `backend/agent/domain/project_execution_loop.py`
+- Phase 23.7 crash-safety, side-effect classification and durable-outcome contracts.
+
+Findings:
+- `FileSystemManager` exposes safe metadata/content evidence, but post-crash attribution for create/write/delete/move requires durable precondition evidence in ambiguous cases.
+- `create_file` currently delegates to `write_text`; reconciliation must follow actual overwrite/create semantics.
+- `ProcessManager` process identity is in-memory only and does not survive process recreation.
+- A historical process/command side effect cannot be proven from current PID/process-list state alone.
+- `OperationOutcome.UNKNOWN` is now durable but does not itself collect side-effect evidence.
+- `ProjectLifecycleCheckpointStore` is not an operation-side-effect evidence ledger.
+
+Decision: **Phase 23.7.4 is architecturally justified and defined. No implementation validation is claimed by this entry.**
+
+Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+ADR: `ADR-037 — Filesystem / Process Side-Effect Reconciliation`.
+
+**Status: DEFINED — implementation pending.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.3 — Final Local Validation
 
 Batch 23.7.3 — Durable Outcome & Crash Recovery Boundary.
