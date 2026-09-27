@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from agent.domain.project_revision_transaction import ProjectRevisionTransactionStage
 from agent.domain.project_lifecycle import (
     ProjectLifecycleCheckpoint,
     ProjectLifecycleIdentity,
@@ -88,14 +89,23 @@ class ProjectLifecycleCheckpointStore:
             "step_index": checkpoint.step_index,
             "total_steps": checkpoint.total_steps,
             "resume_token": checkpoint.resume_token,
+            **({
+                "revision_id": checkpoint.revision_id,
+                "revision_project_version": checkpoint.revision_project_version,
+                "revision_stage": checkpoint.revision_stage.value,
+            } if checkpoint.revision_id is not None else {}),
         }
 
     @staticmethod
     def _decode_checkpoint(payload: Any, identity: ProjectLifecycleIdentity) -> ProjectLifecycleCheckpoint:
-        if not isinstance(payload, dict) or set(payload) != {
+        if not isinstance(payload, dict):
+            raise ProjectLifecyclePersistenceError("checkpoint record is malformed")
+        base_keys = {
             "project_id", "workspace_id", "operation", "operation_id", "stage",
             "step_index", "total_steps", "resume_token",
-        }:
+        }
+        revision_keys = {"revision_id", "revision_project_version", "revision_stage"}
+        if set(payload) not in {base_keys, base_keys | revision_keys}:
             raise ProjectLifecyclePersistenceError("checkpoint record is malformed")
         if payload["project_id"] != identity.project_id or payload["workspace_id"] != identity.workspace_id:
             raise ProjectLifecyclePersistenceError("checkpoint identity mismatch")
@@ -108,6 +118,9 @@ class ProjectLifecycleCheckpointStore:
                 step_index=payload["step_index"],
                 total_steps=payload["total_steps"],
                 resume_token=payload["resume_token"],
+                revision_id=payload.get("revision_id"),
+                revision_project_version=payload.get("revision_project_version"),
+                revision_stage=(ProjectRevisionTransactionStage(payload["revision_stage"]) if "revision_stage" in payload else None),
             )
         except (TypeError, ValueError, KeyError) as exc:
             raise ProjectLifecyclePersistenceError("checkpoint record failed validation") from exc
