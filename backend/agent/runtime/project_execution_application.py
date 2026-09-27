@@ -377,8 +377,9 @@ class ProjectExecutionApplicationBoundary:
         )
         execution_workspace.set_workspace(str(workspace.root_path))
         action_registry = ActionRegistry()
+        command_executor = CommandExecutor()
         action_registry.register(ProcessAction(self._process_manager, execution_workspace))
-        action_registry.register(CommandAction(CommandExecutor(), execution_workspace))
+        action_registry.register(CommandAction(command_executor, execution_workspace))
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         filesystem_actions = (
             CreateFileAction(FileSystemManager(execution_workspace)),
@@ -390,7 +391,11 @@ class ProjectExecutionApplicationBoundary:
             action_registry.register(action)
         for action in self._action_overrides:
             action_registry.register(action)
-        action_executor = ActionExecutor(action_registry, workspace_manager=execution_workspace)
+        action_executor = ActionExecutor(
+            action_registry,
+            workspace_manager=execution_workspace,
+            command_executor=command_executor,
+        )
 
         is_revised_resume = persisted_state is not None and persisted_state.replan_attempts > 0
         if is_revised_resume:
