@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+from datetime import datetime, timezone
 import unittest
 from pathlib import Path
 
@@ -19,6 +20,8 @@ from agent.domain.project_execution_state import (
 )
 from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_replan_admission import ProjectReplanAdmissionResult
+from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate
+from agent.domain.project_revision_transaction import ProjectRevisionTransaction, ProjectRevisionTransactionStage
 from agent.domain.project_replan_composition import ExistingOperationBindingComposer
 from agent.actions.models import ActionRequest
 from agent.domain.project_revised_execution_context_activation import (
@@ -196,6 +199,72 @@ class ProjectRevisedExecutionContextActivationTests(unittest.TestCase):
             reconciliation=reconciliation,
         )
         return current_model, current_state, admission
+
+    def test_committed_project_revision_binds_project_version_before_persistence(self):
+        current_model, current_state, admission = self._context()
+        parent = ProjectExecutionState(
+            project_id=current_state.project_id, workspace_id=current_state.workspace_id,
+            plan_id=current_state.plan_id, status=current_state.status,
+            current_phase_id=current_state.current_phase_id, current_batch_id=current_state.current_batch_id,
+            active_task_id=current_state.active_task_id, tasks=current_state.tasks,
+            verification_status=current_state.verification_status, verification_reason=current_state.verification_reason,
+            recovery_attempts=current_state.recovery_attempts, replan_attempts=current_state.replan_attempts,
+            plan_revision_id=current_state.plan_revision_id, execution_lineage_id=current_state.execution_lineage_id,
+            active_revision=current_state.active_revision, project_version="project-version-v1",
+            project_revision_id="project-revision-v1",
+        )
+        candidate = RevisionVersionCandidate("project-revision-v2", "project-version-v1", "project-version-v2", "change-request-v2", "idem-v2")
+        versioned = ProjectVersionedState(
+            project_id=parent.project_id, workspace_id=parent.workspace_id,
+            project_version="project-version-v2", parent_project_version="project-version-v1",
+            revision_id="project-revision-v2", change_request_id="change-request-v2",
+            created_at=datetime.now(timezone.utc), state_snapshot=(("plan_id", admission.candidate_plan.plan_id),),
+            active_execution_lineage_id=parent.execution_lineage_id,
+        )
+        committed = ProjectRevisionTransaction(candidate, versioned, ProjectRevisionTransactionStage.COMMITTED)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(parent.project_id, parent.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            context = ProjectRevisedExecutionContextActivationBoundary.activate_committed_revision(
+                current_model=current_model, current_state=parent, admission=admission, committed=committed,
+                project_revision_id="project-revision-v2", state_store=store,
+                operation_binding_composer=_OperationComposer(), routing_requirements_composer=_RoutingComposer(),
+            )
+            persisted = store.load()
+        self.assertEqual(context.state.project_version, "project-version-v2")
+        self.assertEqual(context.state.project_revision_id, "project-revision-v2")
+        self.assertEqual(persisted, context.state)
+
+    def test_uncommitted_project_revision_cannot_activate_or_persist(self):
+        current_model, current_state, admission = self._context()
+        parent = ProjectExecutionState(
+            project_id=current_state.project_id, workspace_id=current_state.workspace_id,
+            plan_id=current_state.plan_id, status=current_state.status,
+            current_phase_id=current_state.current_phase_id, current_batch_id=current_state.current_batch_id,
+            active_task_id=current_state.active_task_id, tasks=current_state.tasks,
+            verification_status=current_state.verification_status, verification_reason=current_state.verification_reason,
+            recovery_attempts=current_state.recovery_attempts, replan_attempts=current_state.replan_attempts,
+            plan_revision_id=current_state.plan_revision_id, execution_lineage_id=current_state.execution_lineage_id,
+            active_revision=current_state.active_revision, project_version="project-version-v1", project_revision_id="project-revision-v1",
+        )
+        candidate = RevisionVersionCandidate("project-revision-v2", "project-version-v1", "project-version-v2", "change-request-v2", "idem-v2")
+        versioned = ProjectVersionedState(
+            project_id=parent.project_id, workspace_id=parent.workspace_id, project_version="project-version-v2",
+            parent_project_version="project-version-v1", revision_id="project-revision-v2", change_request_id="change-request-v2",
+            created_at=datetime.now(timezone.utc), state_snapshot=(("plan_id", admission.candidate_plan.plan_id),),
+            active_execution_lineage_id=parent.execution_lineage_id,
+        )
+        staged = ProjectRevisionTransaction(candidate, versioned, ProjectRevisionTransactionStage.STAGED)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(parent.project_id, parent.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            with self.assertRaisesRegex(ValueError, "committed transaction"):
+                ProjectRevisedExecutionContextActivationBoundary.activate_committed_revision(
+                    current_model=current_model, current_state=parent, admission=admission, committed=staged,
+                    project_revision_id="project-revision-v2", state_store=store,
+                    operation_binding_composer=_OperationComposer(), routing_requirements_composer=_RoutingComposer(),
+                )
+            self.assertIsNone(store.load())
 
     def test_composes_contracts_and_persists_only_after_validation(self):
         current_model, current_state, admission = self._context()
