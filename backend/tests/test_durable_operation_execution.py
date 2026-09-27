@@ -371,7 +371,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 request_id_prefix="canonical-reconcile",
             )
             self.assertEqual(result.scheduling.status.value, "completed")
-            self.assertEqual(result.state.status, ProjectExecutionStatus.PAUSED)
+            self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
             self.assertEqual(recreated.calls, 0)
 
     async def test_succeeded_outcome_prevents_duplicate_execution(self):
