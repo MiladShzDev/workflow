@@ -88,7 +88,7 @@ class _SecondGenerationProcessManager(_ProductionProcessManager):
     def run(self, executable: str, arguments: list[str], cwd: Path, timeout: int) -> ProcessResult:
         if executable == "dart":
             self.dart_calls += 1
-            if self.dart_calls == 1:
+            if self.dart_calls <= 3:
                 self.calls.append((executable, tuple(arguments)))
                 return ProcessResult(False, "synthetic second-generation failure", "", "replan", 1)
         return super().run(executable, arguments, cwd, timeout)
