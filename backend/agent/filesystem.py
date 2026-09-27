@@ -202,6 +202,19 @@ class FileSystemManager:
                 os.close(descriptor)
             os.close(parent_fd)
 
+    def directory_exists(self, relative_path: str) -> bool:
+        """Observe directory existence without following symlinks."""
+        path = self._resolve_safe_path(relative_path)
+        workspace = self._workspace_root()
+        try:
+            descriptor = self._open_scan_directory(workspace, path)
+        except FileNotFoundError:
+            return False
+        except (NotADirectoryError, OSError, ValueError):
+            return False
+        os.close(descriptor)
+        return True
+
     def create_file(self, relative_path: str, content: str) -> None:
         if not isinstance(content, str):
             raise ValueError("File content must be a string")
