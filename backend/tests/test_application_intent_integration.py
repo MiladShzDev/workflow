@@ -242,5 +242,5 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
             request_id="request-no-bypass",
             task="Create an inventory application.",
         )
-        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
-        self.assertNotIn("rm -rf", result.plan.task_graph.tasks[0].description)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.plan)
