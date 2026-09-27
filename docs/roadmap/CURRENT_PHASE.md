@@ -1,11 +1,26 @@
-## Next Batch — Phase 23.7.1
+## Phase 23.7.1 — Durable Operation Intent & Identity Contract — CLOSED
 
-**Durable Operation Intent & Identity Contract — DEFINED**
+Batch 23.7.1 is implemented, locally validated and ready for documentation closure.
 
-Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`
-Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`
+Validation:
+- `python -m unittest tests.test_durable_operation_intent` — **6/6 PASS**
+- `python -m unittest tests.test_action_protocol tests.test_action_executor_contract tests.test_action_executor_failure tests.test_action_validator_identity tests.test_action_validator_parameter_types tests.test_project_lifecycle_executor` — **42/42 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
 
-The next implementation gate is bounded to stable operation identity and durable `INTENDED` state before side-effect execution. Outcome classification, reconciliation and crash injection remain outside this Batch.
+Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+
+**Status: CLOSED — stable operation identity and durable `INTENDED` evidence validated.**
+
+---
+
+## Next Batch — Phase 23.7.2
+
+**Action Side-Effect Classification Contract — DEFINED**
+
+Scope: classify canonical Actions by observable side-effect/retry semantics without introducing a new execution authority. Durable outcome and crash recovery remain later Batch 23.7 slices.
 
 ---
 
@@ -49,7 +64,7 @@ Issue: #239
 
 distributed transactions/2PC, provider failover, distributed locks, parallel execution, generic step checkpointing, filesystem rollback/transactional filesystem, exactly-once arbitrary external systems, new execution/recovery authorities and unrelated Desktop/API changes.
 
-**Definition status:** DEFINED — implementation Batch 23.7.1 is the next bounded gate and requires a fresh contract/repository audit before code changes.
+**Definition status:** ACTIVE — Batch 23.7.1 is closed; Batch 23.7.2 is the next bounded implementation gate and requires a fresh contract/repository audit before code changes.
 
 ---
 
