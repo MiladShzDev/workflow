@@ -252,6 +252,8 @@ class ProjectExecutionLoop:
                 plan_revision_id=migrated_revision.revision_id,
                 execution_lineage_id=state.execution_lineage_id,
                 active_revision=migrated_revision,
+                project_version=state.project_version,
+                project_revision_id=state.project_revision_id,
             )
             state_store.save(state, model=model, operation_binding=operation_binding)
 
