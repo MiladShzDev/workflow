@@ -31,6 +31,7 @@ from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.recovery import MAX_RECOVERY_ATTEMPTS, RecoveryPolicy
 from agent.domain.verification import VerificationEngine, VerificationEvidence, VerificationInput
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
@@ -408,6 +409,7 @@ class ProjectExecutionApplicationBoundary:
                 else None
             ),
             replan_handler=replan_handler,
+            recovery_policy=self._recovery_policy_for_plan(current_plan),
         )
         return ProjectExecutionApplicationResult(
             model=model,
