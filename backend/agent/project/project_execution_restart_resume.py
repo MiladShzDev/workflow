@@ -134,6 +134,10 @@ class ProjectExecutionRestartResumeComposer:
                 "durable lifecycle checkpoint resume token does not match expected token"
             )
 
+        if (expected_project_version is not None and (not isinstance(expected_project_version, str) or not expected_project_version.strip())) or (expected_project_revision_id is not None and (not isinstance(expected_project_revision_id, str) or not expected_project_revision_id.strip())):
+            raise ProjectExecutionRestartResumeError(
+                "expected project revision binding values must be non-empty strings"
+            )
         if (expected_project_version is None) != (expected_project_revision_id is None):
             raise ProjectExecutionRestartResumeError(
                 "project version and project revision expectation must be supplied together"
