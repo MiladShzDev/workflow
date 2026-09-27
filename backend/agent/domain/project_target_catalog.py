@@ -19,11 +19,7 @@ from agent.filesystem import FileSystemManager
 
 @dataclass(frozen=True, slots=True)
 class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
-    """Read-only target catalog composed from canonical project lifecycle state.
-
-    The catalog is a resolution boundary only. It does not mutate plans, task
-    graphs, artifacts, files, or verification state.
-    """
+    """Read-only target catalog composed from canonical project lifecycle state."""
 
     project: Project
     mission: Mission
@@ -87,14 +83,14 @@ class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
             return ()
 
         if kind is ProjectRevisionTargetKind.PROJECT:
-            return self._target(kind, self.project.id) if reference == self.project.id else ()
+            return (self._target(kind, self.project.id),) if reference == self.project.id else ()
         if kind is ProjectRevisionTargetKind.MISSION:
-            return self._target(kind, self.mission.id) if reference == self.mission.id else ()
+            return (self._target(kind, self.mission.id),) if reference == self.mission.id else ()
         if kind is ProjectRevisionTargetKind.ARCHITECTURE:
             if self.architecture_plan is None:
                 return ()
             return (
-                self._target(kind, self.architecture_plan.plan_id)
+                (self._target(kind, self.architecture_plan.plan_id),)
                 if reference == self.architecture_plan.plan_id
                 else ()
             )
@@ -122,7 +118,7 @@ class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
             except (OSError, ValueError):
                 return ()
             return (
-                self._target(kind, reference, relative_path=reference)
+                (self._target(kind, reference, relative_path=reference),)
                 if path_kind != "missing" and path_kind != "other"
                 else ()
             )
@@ -130,12 +126,12 @@ class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
             artifact = self.artifact_manager.get(reference)
             if artifact is None:
                 return ()
-            return self._target(kind, artifact.artifact_id, relative_path=artifact.relative_path)
+            return (self._target(kind, artifact.artifact_id, relative_path=artifact.relative_path),)
         if kind is ProjectRevisionTargetKind.VERIFICATION:
             result = self.verification_by_reference.get(reference)
             if result is None:
                 return ()
-            return self._target(kind, reference)
+            return (self._target(kind, reference),)
         return ()
 
     def lookup_any_project(
@@ -152,16 +148,14 @@ class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
         reference: str,
         *,
         relative_path: str | None = None,
-    ) -> tuple[ProjectTarget, ...]:
-        return (
-            ProjectTarget(
-                project_id=self.project.id,
-                workspace_id=self.project.workspace_id,
-                kind=kind,
-                reference=reference,
-                project_version=self.project_version,
-                relative_path=relative_path,
-            ),
+    ) -> ProjectTarget:
+        return ProjectTarget(
+            project_id=self.project.id,
+            workspace_id=self.project.workspace_id,
+            kind=kind,
+            reference=reference,
+            project_version=self.project_version,
+            relative_path=relative_path,
         )
 
 
