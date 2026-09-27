@@ -1,7 +1,7 @@
 # Phase 23.7.3 — Durable Outcome & Crash Recovery Boundary
 ## Definition — 2026-09-27
 
-**Status:** DEFINED — implementation pending.
+**Status:** IMPLEMENTED — locally validated and documentation-closed.
 
 ## 1. هدف
 
