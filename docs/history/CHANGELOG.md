@@ -1,3 +1,19 @@
+## 2026-09-27 — Phase 23.7.4 Defined — Filesystem / Process Side-Effect Reconciliation
+
+- Fresh repository/code/contract audit completed after Phase 23.7.3 merge `1a2712cd25a44179b02e3c60be0581aaf03d3011`.
+- Defined operation-specific, evidence-only reconciliation for filesystem create/write/delete/move and bounded process/command postconditions.
+- Defined effect classifications: `EFFECT_PRESENT`, `EFFECT_ABSENT`, `EFFECT_UNKNOWN`.
+- Confirmed current `create_file` runtime semantics delegate to `write_text`; reconciliation follows actual behavior.
+- Confirmed live ProcessManager identity is in-memory only; historical process execution is UNKNOWN without an explicit observable postcondition.
+- No implementation changes are included in this definition step.
+
+Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+
+Status: **DEFINED — implementation pending.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.3 — Durable Outcome & Crash Recovery Boundary — Closed
 
 - Implemented immutable durable `OperationOutcome` with `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN` states and monotonic transitions.
