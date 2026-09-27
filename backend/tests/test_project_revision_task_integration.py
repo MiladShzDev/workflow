@@ -85,8 +85,13 @@ class ProjectRevisionTaskIntegrationTests(unittest.TestCase):
             kind=ProjectRevisionTargetKind.VERIFICATION,
             reference="verification-1",
         )
+        preserved_task = ProjectTarget(
+            **kwargs,
+            kind=ProjectRevisionTargetKind.TASK,
+            reference="task-2",
+        )
         graph = ProjectDependencyGraph.from_parts(
-            nodes=(task, artifact, file, verification),
+            nodes=(task, preserved_task, artifact, file, verification),
             edges=(
                 ProjectDependencyEdge(
                     task,
