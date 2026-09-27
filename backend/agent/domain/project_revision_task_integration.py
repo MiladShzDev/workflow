@@ -79,7 +79,7 @@ class ProjectRevisionTaskIntegrationBoundary:
             raise ProjectRevisionTaskIntegrationError("revision_id must not be empty")
 
         result = self._reconciliation.reconcile(old_graph, new_graph)
-        invalidated = {target.reference for target in (*plan.modified, *plan.invalidated) if target.kind.value == "task"}
+        invalidated = {target.reference for target in (*plan.impact_analysis.modified, *plan.invalidated) if target.kind.value == "task"}
         reconciled_invalidated = set(result.modified_task_ids) | set(result.dependency_changed_task_ids)
         if invalidated != reconciled_invalidated:
             raise ProjectRevisionTaskIntegrationError(
@@ -114,4 +114,3 @@ class ProjectRevisionTaskIntegrationBoundary:
             preserved_task_ids=tuple(sorted(preserved)),
             requires_replan=requires_replan,
         )
-
