@@ -62,28 +62,29 @@ class ProjectRevisionStore:
             raise ProjectRevisionStoreError("only verified transactions may be committed")
 
         project_id = transaction.state.project_id
-        active = self.active_version(project_id)
-        if active is not None and active != current_project_version:
-            raise ProjectRevisionStoreError("current project version is stale")
-        if transaction.state.parent_project_version != current_project_version:
-            raise ProjectRevisionStoreError("revision parent is stale")
-
         version_path = self._version_path(
             project_id,
             transaction.state.project_version,
         )
         active_path = self._active_path(project_id)
+        active = self.active_version(project_id)
 
         existing = self._read_json(version_path)
         if existing is not None:
             if existing != self._state_payload(transaction.state):
                 raise ProjectRevisionStoreError("project version already exists with different state")
-            self._write_json(active_path, {"project_version": transaction.state.project_version})
+            if active != transaction.state.project_version:
+                raise ProjectRevisionStoreError("current project version is stale")
             return ProjectRevisionTransaction(
                 candidate=transaction.candidate,
                 state=transaction.state,
                 stage=ProjectRevisionTransactionStage.COMMITTED,
             )
+
+        if active is not None and active != current_project_version:
+            raise ProjectRevisionStoreError("current project version is stale")
+        if transaction.state.parent_project_version != current_project_version:
+            raise ProjectRevisionStoreError("revision parent is stale")
 
         self._write_json(version_path, self._state_payload(transaction.state))
         self._write_json(active_path, {"project_version": transaction.state.project_version})
