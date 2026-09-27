@@ -1,3 +1,11 @@
+## 2026-09-27 — Phase 23.7.5 Defined
+
+- Defined canonical integration of durable UNKNOWN reconciliation into `ProjectExecutionLoop`.
+- Preserved the existing mutation and verification authorities.
+- Added fail-closed handling for unresolved/ambiguous effects and duplicate-execution prevention for established effects.
+- Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+
 ## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — Closed
 
 - Added an evidence-only reconciliation boundary for unresolved durable operation outcomes.
