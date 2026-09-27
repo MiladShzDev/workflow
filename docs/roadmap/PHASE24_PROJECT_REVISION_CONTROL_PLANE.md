@@ -2,7 +2,7 @@
 
 ## Status
 
-**DEFINED — implementation not started.**
+**ACTIVE — Batch 24.1 CLOSED; Batch 24.2 is next.**
 
 Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
 
@@ -28,9 +28,9 @@ Enable arbitrary user-requested project changes to be resolved against an exact 
 
 | Original Phase 23 item | Phase 24 status at start | Scope |
 |---|---|---|
-| 21 Change Request | incomplete | 24.1 |
-| 22 Target Types | incomplete | 24.1 |
-| 23 Target Resolution | incomplete | 24.1 |
+| 21 Change Request | implemented and locally accepted | 24.1 |
+| 22 Target Types | implemented and locally accepted | 24.1 |
+| 23 Target Resolution | implemented and locally accepted | 24.1 |
 | 24 ProjectDependencyGraph | incomplete | 24.2 |
 | 25 Impact Analysis | partial | 24.2 |
 | 26 Revision Scope | partial | 24.2 |
@@ -56,6 +56,12 @@ Deliverables: canonical ProjectChangeRequest; all nine target kinds; exact resol
 Boundary: User → ProjectChangeRequest → TargetResolver → canonical TargetReference.
 
 No mutation.
+
+## Batch 24.1 Closure
+
+Batch 24.1 is closed with local acceptance evidence recorded. Its boundary remains mutation-free; the production composition seam resolves canonical targets from explicitly supplied lifecycle/version/artifact/verification state.
+
+**Next: Batch 24.2 — Project Dependency Graph & Impact Planning.**
 
 ## Batch 24.2 — Project Dependency Graph & Impact Planning
 
