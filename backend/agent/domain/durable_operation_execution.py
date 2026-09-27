@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from hashlib import sha256
 from collections.abc import Callable
+from dataclasses import replace
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
@@ -20,6 +21,7 @@ from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.side_effect_classification import ActionSideEffectClassifier
 from agent.domain.project_task_routing import ProjectTaskRoutingResult
+from agent.domain.operation_precondition import FilePrecondition, MovePrecondition
 from agent.domain.side_effect_reconciliation import ReconciliationResult, OperationIdentity
 
 
@@ -39,6 +41,7 @@ class DurableOperationExecutionBoundary:
             [Task, ProjectExecutableOperation], ActionRequest | None
         ],
         reconciliation_handler: Callable[[OperationIntent, object], ReconciliationResult] | None = None,
+        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | MovePrecondition | None] | None = None,
     ) -> None:
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
@@ -61,6 +64,9 @@ class DurableOperationExecutionBoundary:
         self._outcome_store = outcome_store
         self._executor = executor
         self._request_resolver = request_resolver
+        if filesystem_precondition_resolver is not None and not callable(filesystem_precondition_resolver):
+            raise ValueError("filesystem_precondition_resolver must be callable")
+        self._filesystem_precondition_resolver = filesystem_precondition_resolver
         self._reconciliation_handler = reconciliation_handler
         self._last_unknown: tuple[OperationIntent, object] | None = None
 
@@ -113,6 +119,14 @@ class DurableOperationExecutionBoundary:
             attempt=attempt,
         )
         classification = ActionSideEffectClassifier.classify(request)
+        if request.name in {"create_file", "write_file", "delete_file", "move_file"} and self._filesystem_precondition_resolver is not None:
+            try:
+                precondition = self._filesystem_precondition_resolver(intent)
+            except Exception as exc:
+                raise ValueError("filesystem precondition snapshot failed before side effect window") from exc
+            if precondition is not None and not isinstance(precondition, (FilePrecondition, MovePrecondition)):
+                raise ValueError("filesystem precondition resolver returned an invalid value")
+            intent = replace(intent, filesystem_precondition=precondition)
         self._intent_store.record_intent(intent)
         outcome = self._outcome_store.ensure_not_started(
             intent=intent,
