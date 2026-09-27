@@ -1,3 +1,17 @@
+## 2026-09-27 — Phase 23.7.1 Implementation Prepared — Validation Pending
+
+Batch 23.7.1 implementation is now present on the Phase 23.7 branch.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Implementation history: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- No outcome, reconciliation or crash-recovery guarantee is claimed yet.
+- Developer-machine validation is pending; no PASS is recorded until actual local output is supplied.
+
+---
+
 ## 2026-09-27 — Phase 23.7.1 Defined — Durable Operation Intent & Identity Contract
 
 Batch 23.7.1 is now **DEFINED — implementation pending**.
