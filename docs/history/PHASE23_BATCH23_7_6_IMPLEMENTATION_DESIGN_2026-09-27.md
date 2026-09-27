@@ -2,9 +2,24 @@
 
 **Date:** 2026-09-27
 **Issue:** #243
-**Status:** DESIGN READY — implementation pending
+**Status:** IMPLEMENTATION IN PROGRESS — Slice D acceptance path added; local validation pending
 **Branch:** `phase23-7-6-production-crash-acceptance`
 
+## 1.1 Implementation progress
+
+Slices A–C are implemented and their focused validation is green: 37 tests PASS, `compileall` PASS, `git diff --check` PASS, and `git diff main...HEAD --check` PASS.
+
+The implementation also hardened the canonical recovery boundary so that:
+- unresolved operations are discovered before a new task attempt is assigned;
+- an existing unresolved operation preserves its original attempt and identity;
+- reconciliation handler availability is required only when an unresolved operation actually exists;
+- production composition registers the filesystem action family;
+- production action requests can be durably bound for ACTION_EXECUTION tasks;
+- recovered filesystem actions can be verified from authoritative workspace evidence rather than ephemeral executor result state.
+
+Slice D now contains the first real production filesystem crash acceptance path. It uses the real production composition, `ActionExecutor`, `ActionProtocol`/validator path, real filesystem mutation, durable stores, recreated application boundary, real filesystem reconciliation, and canonical `ProjectExecutionLoop`. The only injected test double is the deterministic crash after the real filesystem action has mutated the workspace.
+
+Acceptance is not closed until the new production test passes together with the required regression/compile/diff/clean-repository checks.
 ## 1. Purpose
 
 این سند مرز implementation برای Batch 23.7.6 را از Definition و Contract به یک bounded architectural batch قابل اجرا تبدیل می‌کند.
@@ -375,4 +390,4 @@ Batch 23.7.6 فقط زمانی PASS است که evidence محلی نشان ده�
 - `compileall` و `git diff --check` PASS شده‌اند؛
 - documentation و validation evidence با repository sync هستند.
 
-**نتیجه طراحی:** این batch آماده ورود به implementation است؛ قبل از این سند، تغییر production code انجام نمی‌شود.
+**نتیجه طراحی:** implementation در حال انجام است؛ Slice D هنوز باید با local production acceptance و closure gate اثبات و بسته شود.
