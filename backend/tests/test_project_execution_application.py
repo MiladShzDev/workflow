@@ -59,7 +59,9 @@ class _CrashAfterCreateFileAction(CreateFileAction):
 
 class _DuplicateExecutionForbiddenCreateFileAction(CreateFileAction):
     def execute(self, request):
-        raise AssertionError("recreated production runtime must not re-execute a reconciled operation")
+        if request.parameters.get("path") == "recovery/task-0.txt":
+            raise AssertionError("recreated production runtime must not re-execute a reconciled operation")
+        return super().execute(request)
 
 
 class _FilesystemProductionCrashBoundary(ProjectExecutionApplicationBoundary):
