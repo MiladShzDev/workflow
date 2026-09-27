@@ -1,3 +1,16 @@
+## 2026-09-27 — Phase 23.7.1 — Durable Operation Intent & Identity — Closed
+
+- Implemented immutable `OperationIntent` with project/workspace/task/plan/revision/lineage/operation identity.
+- Added canonical action normalization and deterministic parameter fingerprinting.
+- Added atomic, bounded, corruption-detecting `OperationIntentStore`.
+- Conflicting or stale operation bindings fail closed; identical durable intent rehydrates across restart.
+- Kept outcome classification, reconciliation and crash recovery outside this bounded slice.
+- Local validation: **6/6 focused PASS; 42/42 relevant regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+- Status: **PASS — Batch 23.7.1 closed. Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7 Definition
 
 Defined **Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery** after Phase 23.6.11 closure and a fresh repository/code/contract audit.
