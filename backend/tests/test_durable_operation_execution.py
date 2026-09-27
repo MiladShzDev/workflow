@@ -9,6 +9,7 @@ from agent.domain.durable_operation_execution import DurableOperationExecutionBo
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.operation_outcome import OperationOutcomeStatus
 from agent.domain.side_effect_reconciliation import EffectClassification, ReconciliationResult, OperationIdentity
+from agent.filesystem import FileSystemManager
 from agent.domain.project_executable_operation import (
     ProjectExecutableOperationKind,
     ProjectExecutableOperationBinding,
@@ -37,6 +38,17 @@ from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.workspace import WorkspaceManager
+
+
+class _CrashAfterFileMutationExecutor:
+    def __init__(self, filesystem: FileSystemManager) -> None:
+        self.filesystem = filesystem
+        self.calls = 0
+
+    async def execute(self, *, task, operation, routing):
+        self.calls += 1
+        self.filesystem.write_text("durable.txt", "hello")
+        raise RuntimeError("simulated crash after filesystem mutation")
 
 
 class _RecordingExecutor:
@@ -297,6 +309,68 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 outcome_store.load(intent.operation_id, intent.attempt).status,
                 OperationOutcomeStatus.UNKNOWN,
             )
+
+    async def test_filesystem_precondition_is_snapshotted_once_and_reused_after_crash(self):
+        model = self._model()
+        binding = self._operation_binding(model)
+        task = model.task_graph.get_task("task-durable")
+        operation = binding.resolve(task)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory),
+            ).create_project_workspace("project-durable", "workspace-durable")
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(self._running_state(model), model=model, operation_binding=binding)
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+            filesystem = FileSystemManager(
+                WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            )
+            filesystem_manager = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            filesystem_manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(filesystem_manager)
+
+            first_executor = _CrashAfterFileMutationExecutor(filesystem)
+            first = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=first_executor,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+                filesystem_precondition_resolver=lambda intent: __import__("agent.domain.operation_precondition", fromlist=["FilePrecondition"]).FilePrecondition(existed=False),
+            )
+            routing = type("Routing", (), {"routable": True})()
+            crashed = await first.execute(task=task, operation=operation, routing=routing)
+            self.assertEqual(crashed.status, TaskStatus.BLOCKED)
+            persisted = intent_store.load("op-" + "0" * 64)
+            self.assertIsNone(persisted)
+            records = intent_store._read_records()
+            self.assertEqual(len(records), 1)
+            intent = intent_store.load(next(iter(records)))
+            self.assertFalse(intent.filesystem_precondition.existed)
+            self.assertEqual(
+                outcome_store.load(intent.operation_id, intent.attempt).status,
+                OperationOutcomeStatus.UNKNOWN,
+            )
+
+            def must_not_resnapshot(_intent):
+                raise AssertionError("restart must reuse the durable precondition")
+
+            second = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=_RecordingExecutor(),
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+                filesystem_precondition_resolver=must_not_resnapshot,
+            )
+            resumed = await second.execute(task=task, operation=operation, routing=routing)
+            self.assertEqual(resumed.status, TaskStatus.BLOCKED)
+            self.assertTrue((workspace.root_path / "durable.txt").is_file())
 
     async def test_canonical_loop_consumes_present_reconciliation_without_duplicate_execution(self):
         model = self._model()
