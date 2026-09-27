@@ -1,3 +1,29 @@
+## 2026-09-27 — Phase 23.7.1 Closed — Durable Operation Intent & Identity Contract
+
+Batch 23.7.1 is **implemented, locally validated and documentation-closed**.
+
+### Delivered
+- immutable `OperationIntent` bound to project/workspace/task/plan/revision/lineage/operation identity;
+- canonical action normalization and deterministic parameter fingerprint;
+- atomic, bounded and corruption-detecting durable `OperationIntentStore`;
+- restart rehydration of the same intent;
+- conflicting/stale identity rejection with fail-closed behavior.
+
+### Validation
+- 6/6 focused tests PASS;
+- 42/42 relevant ActionProtocol / ActionExecutor / ActionValidator / ProjectLifecycleExecutor regression tests PASS;
+- `python -m compileall agent tests` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- `git status --short` — clean.
+
+Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+
+**Status: CLOSED — Batch 23.7.1 complete; Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.1 Defined — Durable Operation Intent & Identity Contract
 
 Batch 23.7.1 is **DEFINED — implementation pending**. Its bounded target is durable operation identity and `INTENDED` persistence before side-effect execution, with immutable payload fingerprint and fail-closed stale/conflict handling.
