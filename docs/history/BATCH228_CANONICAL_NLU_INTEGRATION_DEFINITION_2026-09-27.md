@@ -1,6 +1,6 @@
 # Batch 228 — Canonical Natural-Language Intent Resolution Integration
 
-**Status:** Implementation complete — local validation pending  
+**Status:** PASS — implementation and MPA-05 local acceptance complete  
 **Date:** 2026-09-27  
 **Base:** main at `f7c4edf19c36b9534a6e68a1cd406d6570575833`  
 **Issue:** #228

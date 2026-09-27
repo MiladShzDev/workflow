@@ -1,3 +1,14 @@
+## 2026-09-28 — Batch 228: Canonical Natural-Language Intent Resolution Integration
+
+- Completed the bounded application-level admission integration over the existing `NaturalLanguageIntentResolver` and Intelligence/planning path.
+- Preserved the canonical low-level action path and fail-closed provider boundary; no second planner or execution authority was introduced.
+- Developer-machine MPA-05 production acceptance passed through the real Desktop/backend flow.
+- Real request `2ccf171a-a11b-4945-86bb-01f510396679` created `/Users/milad/Documents/Develop/test/acceptance_probe.txt` with exact content `MYAGENT_ACCEPTANCE_OK` through the canonical `create_file` action.
+- Batch 228 local regression/compile/diff validation was previously green at **96/96 PASS** plus compileall and diff checks.
+- Status: **PASS — ready for merge closure.**
+
+---
+
 ## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — Merged
 
 A bounded production verification correction discovered during Batch 228 regression validation was synchronized into the Batch 228 branch: reconciled `touch` / `mkdir` effects are verified from authoritative filesystem evidence, without command re-execution. Production/recovery regression validation passed **51/51**, with the focused crash acceptance **1/1 PASS**.

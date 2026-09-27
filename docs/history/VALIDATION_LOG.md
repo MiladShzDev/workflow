@@ -1,3 +1,41 @@
+## 2026-09-28 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — MPA-05 PASS
+
+Developer-machine production acceptance completed through the real backend + Desktop path.
+
+### MPA-05 request
+
+Request:
+`create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"`
+
+Request ID: `2ccf171a-a11b-4945-86bb-01f510396679`
+
+Workspace: `/Users/milad/Documents/Develop/test`
+
+Observed evidence:
+- Backend booted successfully with `python -m uvicorn main:app --host 127.0.0.1 --port 8765`.
+- Desktop submitted the request through the real provider/NLU bridge.
+- Provider semantic response converged to `create_file` with path `acceptance_probe.txt` and exact content `MYAGENT_ACCEPTANCE_OK`.
+- Task terminal state: `completed` with message `Task completed successfully`.
+- Execution result: `success: true`, provider `local`.
+- Canonical execution recorded a successful `create_file` action for `acceptance_probe.txt`.
+- Workspace scan independently reported `acceptance_probe.txt` as a real file.
+- Direct filesystem read returned exactly `MYAGENT_ACCEPTANCE_OK`.
+- The task/history payload preserved the same request ID and terminal execution evidence.
+
+### Repository validation
+
+Previously completed on the validated Batch 228 implementation/correction head:
+- Batch 228 focused + relevant regression suite: **96/96 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+
+The developer-machine MPA-05 gate is now the final acceptance decision for Batch 228.
+
+**Status: PASS — Batch 228 locally validated and ready for documentation/merge closure.**
+
+---
+
 ## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — PASS
 
 Batch 228 regression validation exposed a bounded production verification gap: after crash reconciliation, supported `touch` / `mkdir` command effects were not accepted as terminal filesystem evidence. The correction verifies those effects through authoritative `FileSystemManager.path_kind()` evidence without re-executing commands.
