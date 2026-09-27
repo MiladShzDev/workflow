@@ -135,9 +135,9 @@ class ProjectTarget:
         _text(self.project_version, "target.project_version", MAX_PROJECT_VERSION_LENGTH)
         if self.relative_path is not None:
             path = _text(self.relative_path, "target.relative_path", MAX_TARGET_REFERENCE_LENGTH)
-            if path.startswith("/") or path.startswith("\"):
+            if path.startswith("/") or path.startswith("\\"):
                 raise ValueError("target.relative_path must be workspace-relative")
-            if any(part == ".." for part in path.replace("\", "/").split("/")):
+            if any(part == ".." for part in path.replace("\\", "/").split("/")):
                 raise ValueError("target.relative_path cannot escape workspace")
             object.__setattr__(self, "relative_path", path)
 
