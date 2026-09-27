@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import tempfile
 import unittest
 from unittest.mock import Mock
 
@@ -24,6 +25,7 @@ from agent.domain.project_revision_execution import (
     ProjectRevisionExecutionError,
     ProjectRevisionExecutionStage,
 )
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransactionBoundary,
     ProjectRevisionTransactionStage,
@@ -203,6 +205,29 @@ class ProjectRevisionExecutionBoundaryTests(unittest.TestCase):
                 checkpoint=self.checkpoint,
                 transaction=transaction,
             )
+
+
+    def test_revision_binding_survives_checkpoint_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = ProjectLifecycleCheckpointStore(f"{directory}/checkpoints.json")
+            bound = ProjectLifecycleCheckpoint(
+                identity=self.identity,
+                operation=ProjectLifecycleOperation.TEST,
+                operation_id="op-1",
+                stage=ProjectLifecycleStage.PAUSED,
+                step_index=0,
+                total_steps=1,
+                resume_token="operation:op-1",
+                revision_id="revision-v2",
+                revision_project_version="v2",
+                revision_stage=ProjectRevisionTransactionStage.APPLIED,
+            )
+            store.save(bound)
+            recovered = store.load(self.identity)
+            self.assertIsNotNone(recovered)
+            self.assertEqual(recovered.revision_id, "revision-v2")
+            self.assertEqual(recovered.revision_project_version, "v2")
+            self.assertEqual(recovered.revision_stage, ProjectRevisionTransactionStage.APPLIED)
 
     def test_stage_transitions_are_deterministic(self):
         revising = self.boundary.mark_stage(
