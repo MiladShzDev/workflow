@@ -1,3 +1,21 @@
+## 2026-09-27 — Phase 23.7.2 — Final Local Validation
+
+Batch 23.7.2 — Action Side-Effect Classification.
+
+Commands and results:
+- `python -m unittest tests.test_action_side_effect_classification` — **10/10 PASS**
+- `python -m unittest tests.test_action_protocol tests.test_action_executor_contract tests.test_action_executor_failure tests.test_action_validator_identity tests.test_action_validator_parameter_types tests.test_project_lifecycle_executor tests.test_durable_operation_intent` — **48/48 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Developer-machine validation is the authoritative acceptance evidence for this batch.
+
+Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+Status: **PASS — Batch 23.7.2 closed.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.1 — Durable Operation Intent & Identity — Final Local Validation
 
 - Branch: `phase23-7-crash-safe-side-effect-aware-execution-recovery`.
