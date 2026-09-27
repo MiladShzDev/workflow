@@ -34,7 +34,6 @@ class FilePrecondition:
 
 
 @dataclass(frozen=True, slots=True)
-@dataclass(frozen=True, slots=True)
 class DirectoryPrecondition:
     existed: bool
 
@@ -43,6 +42,7 @@ class DirectoryPrecondition:
             raise OperationPreconditionError("directory precondition.existed is invalid")
 
 
+@dataclass(frozen=True, slots=True)
 class MovePrecondition:
     source: FilePrecondition
     destination: FilePrecondition
