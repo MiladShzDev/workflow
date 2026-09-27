@@ -197,7 +197,7 @@ class DurableOperationExecutionBoundary:
         if existing_intent is not None:
             intent = existing_intent
         else:
-            if request.name in {"create_file", "write_file", "delete_file", "move_file"} and self._filesystem_precondition_resolver is not None:
+            if request.name in {"create_file", "write_file", "delete_file", "move_file", "command"} and self._filesystem_precondition_resolver is not None:
                 try:
                     precondition = self._filesystem_precondition_resolver(intent)
                 except Exception as exc:
