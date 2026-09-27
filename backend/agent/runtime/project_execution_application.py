@@ -30,7 +30,7 @@ from agent.domain.project_execution_loop import (
 )
 from agent.domain.durable_operation_execution import DurableOperationExecutionBoundary
 from agent.domain.operation_intent import OperationIntent
-from agent.domain.operation_precondition import FilePrecondition, MovePrecondition
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 from agent.domain.side_effect_reconciliation import (
     FilesystemSideEffectReconciler,
     PostconditionSideEffectReconciler,
@@ -301,7 +301,7 @@ class ProjectExecutionApplicationBoundary:
         provider_registry: ProviderRegistry,
         replan_planner: SemanticPlanner | None = None,
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
-        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | MovePrecondition | None] | None = None,
+        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
         action_overrides: tuple[Action, ...] = (),
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
@@ -454,7 +454,7 @@ class ProjectExecutionApplicationBoundary:
         filesystem = FileSystemManager(execution_workspace)
         filesystem_reconciler = FilesystemSideEffectReconciler(filesystem)
 
-        def snapshot_filesystem_precondition(intent: OperationIntent) -> FilePrecondition | MovePrecondition | None:
+        def snapshot_filesystem_precondition(intent: OperationIntent) -> FilePrecondition | DirectoryPrecondition | MovePrecondition | None:
             if intent.action_name in {"create_file", "write_file", "delete_file"}:
                 parameters = json.loads(intent.parameters_json)
                 path = parameters.get("path") or parameters.get("filename")
@@ -469,6 +469,28 @@ class ProjectExecutionApplicationBoundary:
                     sha256=metadata["sha256"],
                     size=metadata["size"],
                 )
+            if intent.action_name == "command":
+                parameters = json.loads(intent.parameters_json)
+                command = parameters.get("command")
+                if not isinstance(command, str) or not command.strip():
+                    raise ValueError("command action requires a valid command")
+                try:
+                    parts = __import__("shlex").split(command)
+                except ValueError as exc:
+                    raise ValueError("command action has malformed command syntax") from exc
+                if len(parts) != 2 or parts[0] not in {"touch", "mkdir"} or not parts[1] or parts[1].startswith("-"):
+                    return None
+                if parts[0] == "touch":
+                    try:
+                        metadata = filesystem.file_metadata(parts[1])
+                    except FileNotFoundError:
+                        return FilePrecondition(existed=False)
+                    return FilePrecondition(
+                        existed=True,
+                        sha256=metadata["sha256"],
+                        size=metadata["size"],
+                    )
+                return DirectoryPrecondition(existed=filesystem.directory_exists(parts[1]))
             if intent.action_name == "move_file":
                 parameters = json.loads(intent.parameters_json)
                 source = parameters.get("source")
