@@ -279,9 +279,14 @@ class AgentContainer:
         )
         self.request_worker = RequestWorker(self.execution_engine)
 
+        checkpoint_store = _InMemoryCheckpointStore()
         bootstrap_lifecycle = ProjectLifecycleComposer(
-            ProjectLifecycleExecutor(self.action_executor, self.process_manager),
-            _InMemoryCheckpointStore(),
+            ProjectLifecycleExecutor(
+                self.action_executor,
+                self.process_manager,
+                checkpoint_store,
+            ),
+            checkpoint_store,
             ProjectVerificationIntegrator(),
         )
         self.project_manager = ProjectManager()

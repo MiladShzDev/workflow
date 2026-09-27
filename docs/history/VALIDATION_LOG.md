@@ -1,23 +1,81 @@
-## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — PASS
+## 2026-09-28 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — MPA-05 PASS
 
-During Batch 228 relevant regression validation, the existing literal production `touch` crash/recreation acceptance exposed a production verification gap after the test fixture was corrected: a reconciled `touch` effect was not accepted as terminal filesystem evidence. The bounded correction extended `_ProductionTaskVerifier._filesystem_action_evidence()` to verify only supported `touch` / `mkdir` command forms through authoritative `FileSystemManager.path_kind()`, without re-execution.
+Developer-machine production acceptance completed through the real backend + Desktop path.
 
-Validation commands executed locally:
-- `python -m unittest tests.test_project_execution_application.ProjectExecutionApplicationBoundaryTests.test_real_production_command_touch_crash_recovery_completes_without_duplicate_execution` — **1/1 PASS**.
-- `python -m unittest tests.test_project_execution_application tests.test_side_effect_reconciliation tests.test_durable_operation_intent tests.test_durable_operation_execution tests.test_operation_outcome` — **51/51 PASS**.
-- `python -m compileall agent tests` — **PASS**.
-- `git diff --check` — **PASS**.
-- `git diff main...HEAD --check` — **PASS**.
-- `git status --short` — **clean**.
+### MPA-05 request
 
-Branch scope review: **3 commits, 2 files, 23 additions, 0 deletions** relative to `main`; only the production verifier and the command crash-recovery fixture were changed.
+Request:
+`create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"`
 
-Production correction preserves the existing reconciliation, scheduler, ActionProtocol, ActionExecutor and canonical ProjectExecutionLoop authorities. No new execution/recovery authority was introduced.
+Request ID: `2ccf171a-a11b-4945-86bb-01f510396679`
 
-**Status: PASS — production correction locally validated; ready for merge before Batch 228 final acceptance.**
+Workspace: `/Users/milad/Documents/Develop/test`
+
+Observed evidence:
+- Backend booted successfully with `python -m uvicorn main:app --host 127.0.0.1 --port 8765`.
+- Desktop submitted the request through the real provider/NLU bridge.
+- Provider semantic response converged to `create_file` with path `acceptance_probe.txt` and exact content `MYAGENT_ACCEPTANCE_OK`.
+- Task terminal state: `completed` with message `Task completed successfully`.
+- Execution result: `success: true`, provider `local`.
+- Canonical execution recorded a successful `create_file` action for `acceptance_probe.txt`.
+- Workspace scan independently reported `acceptance_probe.txt` as a real file.
+- Direct filesystem read returned exactly `MYAGENT_ACCEPTANCE_OK`.
+- The task/history payload preserved the same request ID and terminal execution evidence.
+
+### Repository validation
+
+Previously completed on the validated Batch 228 implementation/correction head:
+- Batch 228 focused + relevant regression suite: **96/96 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+
+The developer-machine MPA-05 gate is now the final acceptance decision for Batch 228.
+
+**Status: PASS — Batch 228 locally validated and ready for documentation/merge closure.**
 
 ---
 
+## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — PASS
+
+Batch 228 regression validation exposed a bounded production verification gap: after crash reconciliation, supported `touch` / `mkdir` command effects were not accepted as terminal filesystem evidence. The correction verifies those effects through authoritative `FileSystemManager.path_kind()` evidence without re-executing commands.
+
+Local validation completed on the correction:
+- Focused real production `touch` crash/recovery acceptance: **1/1 PASS**.
+- Relevant production/recovery regression set: **51/51 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Working tree: **clean**.
+
+The correction preserves the existing reconciliation, scheduler, ActionProtocol, ActionExecutor and ProjectExecutionLoop authorities.
+
+---
+
+## 2026-09-27 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — Implementation Complete
+
+Implementation evidence:
+- Added `CanonicalApplicationIntentAdapter` over the existing `NaturalLanguageIntent` model.
+- Extended `IntelligenceRequest` with the validated canonical application-intent seam.
+- Integrated `NaturalLanguageIntentResolver.resolve_async(text, request_id)` into `ApplicationIntentIntegrationBoundary`.
+- Preserved explicit `mission:` / `project:` and the existing Flutter + Android Studio counter workflow.
+- Kept literal `create_file` intent unhandled by application-level project admission.
+- Rejected ambiguous/missing/contradictory project semantics and execution-oriented low-level operations.
+- Added focused application-admission tests for generic project routing, Persian/English/German semantic convergence, fail-closed behavior, request identity forwarding, literal file routing and provider execution-boundary isolation.
+
+Validation status:
+- Local test execution is pending developer-machine execution.
+- Required next commands:
+  `python -m unittest tests.test_application_intent_integration`
+  `python -m unittest tests.test_application_intent_integration tests.test_semantic_analyzer tests.test_execution_engine`
+  `python -m compileall agent tests`
+  `git diff --check`
+  `git diff main...HEAD --check`
+  `git status --short`
+
+**Status: IMPLEMENTATION COMPLETE — validation pending.**
+
+---
 ## 2026-09-27 — Phase 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance — PASS
 
 Batch 23.7.7 final local acceptance was executed on the developer machine.

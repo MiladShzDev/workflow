@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from agent.domain.canonical_application_intent import CanonicalApplicationIntentAdapter
 from agent.domain.intake import MissionIntakeRequest
 from agent.domain.intelligence import (
     IntelligenceBoundary,
@@ -15,6 +16,7 @@ from agent.domain.materialization import MissionProjectPlanMaterializationBounda
 from agent.domain.project_workflow_intent import (
     DeterministicProjectWorkflowIntent,
 )
+from agent.semantic.nlu import NaturalLanguageIntentResolver, ProviderRequiredError
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 
 
@@ -57,6 +59,7 @@ class ApplicationIntentIntegrationBoundary:
         intelligence=None,
         materialization=None,
         project_workflow=None,
+        semantic_resolver=None,
     ) -> None:
         self._intake = intake or _PassthroughIntentIntake()
         self._intelligence = intelligence or RuntimeIntelligenceAdapter(
@@ -68,6 +71,7 @@ class ApplicationIntentIntegrationBoundary:
         self._project_workflow = (
             project_workflow or DeterministicProjectWorkflowIntent()
         )
+        self._semantic_resolver = semantic_resolver or NaturalLanguageIntentResolver()
 
     def evaluate(
         self,
@@ -108,6 +112,83 @@ class ApplicationIntentIntegrationBoundary:
         if decision.kind is IntelligenceDecisionKind.PROPOSE:
             plan = self._materialization.materialize(proposal=decision.proposal)
 
+        return ApplicationIntentIntegrationResult(
+            handled=True,
+            decision=decision,
+            plan=plan,
+        )
+
+    async def evaluate_async(
+        self,
+        *,
+        request_id: str,
+        task: str,
+    ) -> ApplicationIntentIntegrationResult:
+        """Admit generic high-level natural-language project intent.
+
+        Explicit mission/project contracts and the legacy counter workflow keep
+        their existing deterministic path. Other requests are resolved through
+        the canonical non-executing NLU boundary; low-level literal actions are
+        deliberately left to the existing semantic/action pipeline.
+        """
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("request_id must be a non-empty string")
+        if not isinstance(task, str) or not task.strip():
+            raise ValueError("task must be a non-empty string")
+
+        normalized = task.strip()
+        is_explicit = normalized.casefold().startswith(self._EXPLICIT_PREFIXES)
+        is_supported_project_workflow = (
+            self._project_workflow.recognize(normalized) is not None
+        )
+        if is_explicit or is_supported_project_workflow:
+            return self.evaluate(request_id=request_id, task=normalized)
+
+        try:
+            resolved = await self._semantic_resolver.resolve_async(
+                normalized,
+                request_id,
+            )
+        except (ValueError, ProviderRequiredError) as exc:
+            return ApplicationIntentIntegrationResult(
+                handled=True,
+                decision=IntelligenceDecision(
+                    kind=IntelligenceDecisionKind.REJECT,
+                    reason=f"Natural-language intent admission failed: {exc}",
+                ),
+            )
+
+        application_intent = CanonicalApplicationIntentAdapter.adapt(resolved)
+        if application_intent is None:
+            if resolved.kind == "create_file":
+                return ApplicationIntentIntegrationResult(handled=False)
+            return ApplicationIntentIntegrationResult(
+                handled=True,
+                decision=IntelligenceDecision(
+                    kind=IntelligenceDecisionKind.REJECT,
+                    reason="Natural-language project intent is insufficient or ambiguous.",
+                ),
+            )
+
+        request = MissionIntakeRequest(
+            request_id=request_id,
+            text=normalized,
+        )
+        admitted = IntentIntakeBoundary.intake(
+            intake=self._intake,
+            request=request,
+        )
+        decision = IntelligenceBoundary.decide(
+            intelligence=self._intelligence,
+            request=IntelligenceRequest(
+                request_id=request_id,
+                intent=admitted,
+                application_intent=application_intent,
+            ),
+        )
+        plan = None
+        if decision.kind is IntelligenceDecisionKind.PROPOSE:
+            plan = self._materialization.materialize(proposal=decision.proposal)
         return ApplicationIntentIntegrationResult(
             handled=True,
             decision=decision,

@@ -89,3 +89,158 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+from agent.semantic.nlu import NaturalLanguageIntentResolver
+
+
+class _SemanticInterpreter:
+    def __init__(self, payload):
+        self.payload = payload
+        self.request_ids = []
+
+    async def interpret(self, *, text, request_id):
+        self.request_ids.append(request_id)
+        return dict(self.payload)
+
+
+def _project_payload(language="en", project_name="inventory", goal="Create an inventory application"):
+    return {
+        "language": language,
+        "confidence": 0.98,
+        "goal": goal,
+        "entities": {"project_name": project_name},
+        "requirements": ["The project can create inventory items.", "The project can list inventory items."],
+        "constraints": {"platform": "desktop"},
+        "operations": [{
+            "kind": "create_project",
+            "parameters": {"project_name": project_name},
+            "constraints": {},
+            "depends_on": [],
+        }],
+    }
+
+
+class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncioTestCase):
+    async def _boundary(self, payload, intelligence=None):
+        resolver = NaturalLanguageIntentResolver(_SemanticInterpreter(payload))
+        return ApplicationIntentIntegrationBoundary(
+            semantic_resolver=resolver,
+            intelligence=intelligence,
+        )
+
+    async def test_generic_project_is_admitted_without_counter_workflow(self):
+        boundary = await self._boundary(_project_payload())
+        result = await boundary.evaluate_async(
+            request_id="request-generic-project",
+            task="Please create an inventory application.",
+        )
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertEqual(result.plan.project.name, "inventory")
+        self.assertNotEqual(result.plan.project.name, "counter")
+
+    async def test_persian_english_german_equivalent_semantics_converge(self):
+        plans = []
+        for index, language in enumerate(("fa", "en", "de")):
+            boundary = await self._boundary(_project_payload(language=language))
+            result = await boundary.evaluate_async(
+                request_id=f"request-equivalence-{index}",
+                task="یک برنامه انبار بساز" if language == "fa" else "Build an inventory application",
+            )
+            self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+            plans.append(result.plan)
+
+        semantics = [
+            (
+                plan.mission.objective,
+                plan.project.name,
+                plan.mission.acceptance_criteria,
+                plan.task_graph.tasks[0].description,
+            )
+            for plan in plans
+        ]
+        self.assertEqual(semantics[0], semantics[1])
+        self.assertEqual(semantics[1], semantics[2])
+
+    async def test_ambiguous_project_semantics_fail_closed(self):
+        payload = _project_payload()
+        payload["operations"] = [{"kind": "ambiguous", "parameters": {}, "constraints": {}, "depends_on": []}]
+        boundary = await self._boundary(payload)
+        result = await boundary.evaluate_async(
+            request_id="request-ambiguous",
+            task="Make something useful.",
+        )
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.plan)
+
+    async def test_missing_project_identity_fails_closed(self):
+        payload = _project_payload()
+        payload["entities"] = {}
+        payload["operations"][0]["parameters"] = {}
+        boundary = await self._boundary(payload)
+        result = await boundary.evaluate_async(
+            request_id="request-missing-name",
+            task="Create an application.",
+        )
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+
+    async def test_contradictory_project_identity_fails_closed(self):
+        payload = _project_payload()
+        payload["operations"][0]["parameters"]["project_name"] = "billing"
+        boundary = await self._boundary(payload)
+        result = await boundary.evaluate_async(
+            request_id="request-contradictory-name",
+            task="Create an application.",
+        )
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+
+    async def test_literal_file_intent_stays_on_existing_action_path(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "goal": "Create a file",
+            "entities": {},
+            "requirements": [],
+            "constraints": {},
+            "operations": [{
+                "kind": "create_file",
+                "parameters": {"path": "test02.dart", "content": "void main() {}"},
+                "constraints": {},
+                "depends_on": [],
+            }],
+        }
+        boundary = await self._boundary(payload)
+        result = await boundary.evaluate_async(
+            request_id="request-file-boundary",
+            task="Create test02.dart.",
+        )
+        self.assertFalse(result.handled)
+
+    async def test_request_id_is_forwarded_to_resolver(self):
+        interpreter = _SemanticInterpreter(_project_payload())
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(interpreter),
+        )
+        result = await boundary.evaluate_async(
+            request_id="request-id-preserved",
+            task="Create an inventory application.",
+        )
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertEqual(interpreter.request_ids, ["request-id-preserved"])
+
+    async def test_provider_cannot_inject_execution_operation_into_project_plan(self):
+        payload = _project_payload()
+        payload["operations"].append({
+            "kind": "command",
+            "parameters": {"command": "rm -rf workspace"},
+            "constraints": {},
+            "depends_on": [],
+        })
+        boundary = await self._boundary(payload)
+        result = await boundary.evaluate_async(
+            request_id="request-no-bypass",
+            task="Create an inventory application.",
+        )
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.plan)

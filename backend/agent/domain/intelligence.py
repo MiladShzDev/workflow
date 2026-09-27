@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol, runtime_checkable
 
+from agent.domain.canonical_application_intent import CanonicalApplicationIntent
 from agent.domain.intake import MissionIntakeRequest
 from agent.domain.models import Mission, Project
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest
@@ -71,6 +72,7 @@ class IntelligenceRequest:
 
     request_id: str
     intent: MissionIntakeRequest
+    application_intent: CanonicalApplicationIntent | None = None
 
     def __post_init__(self) -> None:
         _required_text(
@@ -83,6 +85,12 @@ class IntelligenceRequest:
         if self.intent.request_id != self.request_id:
             raise ValueError(
                 "intelligence_request.request_id must match intent.request_id"
+            )
+        if self.application_intent is not None and not isinstance(
+            self.application_intent, CanonicalApplicationIntent
+        ):
+            raise ValueError(
+                "intelligence_request.application_intent must be CanonicalApplicationIntent"
             )
 
 
