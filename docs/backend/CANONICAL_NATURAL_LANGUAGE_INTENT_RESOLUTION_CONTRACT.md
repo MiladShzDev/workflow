@@ -1,6 +1,6 @@
 # Canonical Natural-Language Intent Resolution Contract
 
-**Status:** Defined — Batch 228 implementation pending
+**Status:** Implemented — Batch 228 local validation pending
 
 ## Authority
 
@@ -46,7 +46,7 @@ Batch 228 must establish a validated application-level mapping for high-level pr
 
 A high-level project request must preserve semantic facts such as project/product goal, platform/framework, domain and material requirements when those facts are present in the canonical graph.
 
-The exact domain object used by Intelligence/planning must be derived from the existing repository contract during implementation. This document does not introduce a competing ProjectPlan or TaskGraph schema.
+The application admission seam is `CanonicalApplicationIntentAdapter`. It reuses `NaturalLanguageIntent` and requires a project-creation goal, at least one requirement, an explicit project identity, and an allowlisted high-level operation set. The adapter rejects conflicting project identities and execution-oriented low-level operations rather than silently ignoring them. `IntelligenceRequest.application_intent` carries the validated semantic object into the existing Intelligence runtime; the runtime materializes the existing `Mission` / `ProjectPlanRequest` / `SemanticPlannerProposal` contracts. No competing ProjectPlan or TaskGraph schema is introduced.
 
 ## Equivalence
 
@@ -94,6 +94,6 @@ Focused coverage must demonstrate:
 1. Persian/English/German equivalent project requests converge to equivalent planning semantics.
 2. A non-counter project request is not routed to the counter-specific workflow merely because it is natural language.
 3. Invalid/ambiguous provider semantics fail closed.
-4. Provider output cannot bypass canonical action validation/execution.
+4. Provider output cannot bypass canonical action validation/execution; low-level `command`/filesystem/process operations are not admitted as high-level project semantics.
 5. Existing low-level file action behavior remains green.
 6. Unchanged MPA-05 passes after implementation.
