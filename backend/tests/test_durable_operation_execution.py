@@ -330,7 +330,11 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(crashed.status, TaskStatus.BLOCKED)
 
+            reconciliation_calls = 0
+
             def reconcile(intent, outcome):
+                nonlocal reconciliation_calls
+                reconciliation_calls += 1
                 return ReconciliationResult(
                     identity=OperationIdentity.from_intent(intent),
                     effect=EffectClassification.EFFECT_PRESENT,
@@ -373,6 +377,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.scheduling.status.value, "completed")
             self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
             self.assertEqual(recreated.calls, 0)
+            self.assertEqual(reconciliation_calls, 1)
 
     async def test_succeeded_outcome_prevents_duplicate_execution(self):
         model = self._model()
