@@ -13,14 +13,6 @@ class ProjectRevisionTransactionError(ValueError):
     """Raised when a revision transaction violates its durable state machine."""
 
 
-class ProjectRevisionTransactionStage(StrEnum):
-    STAGED = "staged"
-    APPLIED = "applied"
-    VERIFIED = "verified"
-    COMMITTED = "committed"
-    ABORTED = "aborted"
-
-
 @dataclass(frozen=True, slots=True)
 class ProjectRevisionTransaction:
     candidate: RevisionVersionCandidate
