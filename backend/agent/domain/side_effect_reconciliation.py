@@ -155,12 +155,14 @@ class FilesystemSideEffectReconciler:
         *,
         intent: OperationIntent,
         outcome: OperationOutcome,
-        precondition: FilePrecondition | MovePrecondition,
+        precondition: FilePrecondition | MovePrecondition | None,
     ) -> ReconciliationResult:
         self._assert_unknown(intent, outcome)
         parameters = self._parameters(intent)
         action = intent.action_name
         if action in {"create_file", "write_file"}:
+            if precondition is None:
+                return self._unknown(intent, "missing_filesystem_precondition")
             if not isinstance(precondition, FilePrecondition):
                 raise ReconciliationError("file precondition is required")
             path = parameters.get("path") or parameters.get("filename")
@@ -169,6 +171,8 @@ class FilesystemSideEffectReconciler:
                 return self._unknown(intent, "malformed_filesystem_parameters")
             return self._reconcile_write(intent, path, content, precondition)
         if action == "delete_file":
+            if precondition is None:
+                return self._unknown(intent, "missing_filesystem_precondition")
             if not isinstance(precondition, FilePrecondition):
                 raise ReconciliationError("file precondition is required")
             path = parameters.get("path")
@@ -176,6 +180,8 @@ class FilesystemSideEffectReconciler:
                 return self._unknown(intent, "malformed_filesystem_parameters")
             return self._reconcile_delete(intent, path, precondition)
         if action == "move_file":
+            if precondition is None:
+                return self._unknown(intent, "missing_filesystem_precondition")
             if not isinstance(precondition, MovePrecondition):
                 raise ReconciliationError("move precondition is required")
             source = parameters.get("source")
