@@ -1,6 +1,6 @@
 # Phase 23.7.1 — Durable Operation Intent & Identity Contract — Definition
 
-**Status:** DEFINED — implementation pending
+**Status:** CLOSED — implementation and local validation complete
 
 **Date:** 2026-09-27
 
