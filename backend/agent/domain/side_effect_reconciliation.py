@@ -241,14 +241,21 @@ class FilesystemSideEffectReconciler:
             return self._unknown(intent, "move_requires_existing_source_precondition")
         source_current = self._observe(source)
         destination_current = self._observe(destination)
+        destination_original = precondition.destination
+        destination_changed_from_original = (
+            not destination_original.existed
+            or destination_current is None
+            or destination_current["sha256"] != destination_original.sha256
+            or destination_current["size"] != destination_original.size
+        )
         if (
             source_current is None
             and destination_current is not None
             and destination_current["sha256"] == precondition.source.sha256
             and destination_current["size"] == precondition.source.size
+            and destination_changed_from_original
         ):
-            return self._present(intent, "source_absent_and_destination_matches_source_precondition", destination_current)
-        destination_original = precondition.destination
+            return self._present(intent, "source_absent_and_destination_changed_to_source_precondition", destination_current)
         destination_matches_original = (
             (destination_current is None and not destination_original.existed)
             or (
