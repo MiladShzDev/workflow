@@ -50,6 +50,7 @@ class ProjectImpactAnalysis:
     base_project_version: str
     root_target: ProjectTarget
     impacts: tuple[ProjectImpact, ...]
+    preserved_targets: tuple[ProjectTarget, ...] = ()
     scope: ProjectRevisionScope
     execution_state_effect: ProjectExecutionStateEffect
 
@@ -73,7 +74,23 @@ class ProjectImpactAnalysis:
                 ),
             )
         )
+        preserved = tuple(self.preserved_targets)
+        if any(not isinstance(target, ProjectTarget) for target in preserved):
+            raise ImpactAnalysisError("preserved_targets must contain ProjectTarget instances")
+        preserved_keys = [(target.kind, target.reference) for target in preserved]
+        if len(preserved_keys) != len(set(preserved_keys)):
+            raise ImpactAnalysisError("preserved_targets must contain unique targets")
+        impacted_keys = set(keys)
+        if impacted_keys.intersection(preserved_keys):
+            raise ImpactAnalysisError("preserved targets must not overlap impacted targets")
+        if any(target.project_version != self.base_project_version for target in preserved):
+            raise ImpactAnalysisError("preserved targets must match analysis base project version")
         object.__setattr__(self, "impacts", ordered)
+        object.__setattr__(
+            self,
+            "preserved_targets",
+            tuple(sorted(preserved, key=lambda target: (_LEVEL_ORDER[target.kind], target.reference))),
+        )
 
     @property
     def affected_targets(self) -> tuple[ProjectTarget, ...]:
@@ -81,7 +98,11 @@ class ProjectImpactAnalysis:
 
     @property
     def preserved(self) -> tuple[ProjectTarget, ...]:
-        return self._targets_with(ProjectImpactStatus.PRESERVE)
+        explicit = self._targets_with(ProjectImpactStatus.PRESERVE)
+        return tuple(sorted(
+            (*self.preserved_targets, *explicit),
+            key=lambda target: (_LEVEL_ORDER[target.kind], target.reference),
+        ))
 
     @property
     def modified(self) -> tuple[ProjectTarget, ...]:
@@ -202,6 +223,7 @@ class ProjectImpactAnalyzer:
             if target.kind is ProjectRevisionTargetKind.PROJECT
             else (target,) + graph.downstream_of(target)
         )
+        affected_keys = {(node.kind, node.reference) for node in affected}
         impacts = tuple(
             ProjectImpact(
                 target=node,
@@ -209,6 +231,10 @@ class ProjectImpactAnalyzer:
                 reason=self._reason(target, node, graph),
             )
             for node in affected
+        )
+        preserved_targets = tuple(
+            node for node in graph.nodes
+            if (node.kind, node.reference) not in affected_keys
         )
         scope = (
             ProjectRevisionScope.PROJECT
@@ -229,6 +255,7 @@ class ProjectImpactAnalyzer:
             base_project_version=request.base_project_version,
             root_target=target,
             impacts=impacts,
+            preserved_targets=preserved_targets,
             scope=scope,
             execution_state_effect=execution_effect,
         )
