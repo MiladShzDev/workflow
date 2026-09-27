@@ -77,6 +77,7 @@ class ProjectExecutionStateStore:
                     if model is None and set(existing) in (
                         {"schema_version", "state", "active_plan_snapshot"},
                         {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+                        {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
                     ):
                         active_plan_snapshot = existing["active_plan_snapshot"]
                     if operation_binding is None and set(existing) in (
@@ -156,7 +157,11 @@ class ProjectExecutionStateStore:
             raise
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
-        if not isinstance(document, dict) or set(document) not in ({"schema_version", "state", "active_plan_snapshot"}, {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}):
+        if not isinstance(document, dict) or set(document) not in (
+            {"schema_version", "state", "active_plan_snapshot"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
+        ):
             return None
         if document["schema_version"] != _SCHEMA_VERSION:
             raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
@@ -176,7 +181,10 @@ class ProjectExecutionStateStore:
             document = json.loads(self._path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
-        if not isinstance(document, dict) or set(document) != {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}:
+        if not isinstance(document, dict) or set(document) not in (
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
+        ):
             return None
         if document["schema_version"] != _SCHEMA_VERSION:
             raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
