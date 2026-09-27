@@ -369,7 +369,6 @@ class ProjectExecutionStateStore:
         payload_keys = set(payload)
         identity_keys = {"plan_revision_id", "execution_lineage_id"}
         project_revision_keys = {"project_version", "project_revision_id"}
-        project_revision_keys = {"project_version", "project_revision_id"}
         revision_key = "active_revision"
         allowed_legacy = (
             required,
@@ -404,7 +403,7 @@ class ProjectExecutionStateStore:
             raise ValueError("execution_state.replan_attempts must be an integer")
         active_revision = None
         if replan_attempts > 0:
-            if payload_keys != required | identity_keys | {revision_key}:
+            if base_keys != required | identity_keys | {revision_key}:
                 raise ValueError(
                     "revised execution state requires explicit revision and active lineage metadata"
                 )
