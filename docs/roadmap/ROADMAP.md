@@ -1,3 +1,18 @@
+## 2026-09-27 — Phase 23.7.3 Defined
+
+Phase 23.7.3 — **Durable Outcome & Crash Recovery Boundary** is defined after a fresh repository/code/contract audit.
+
+Target:
+`OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`
+
+The batch establishes durable operation outcome states `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN`, crash-safe ordering before side-effect execution, explicit UNKNOWN semantics, and restart-safe consumption by the canonical ProjectExecutionLoop.
+
+Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`  
+Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`
+
+**Status: DEFINED — implementation pending.**
+
+---
 ## Phase 23.7.2 — Action Side-Effect Classification — CLOSED
 
 Batch 23.7.2 established and implemented deterministic, execution-free side-effect classification for all current canonical Actions and supported nested computer-use actions.
