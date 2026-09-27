@@ -34,6 +34,15 @@ class FilePrecondition:
 
 
 @dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
+class DirectoryPrecondition:
+    existed: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.existed, bool):
+            raise OperationPreconditionError("directory precondition.existed is invalid")
+
+
 class MovePrecondition:
     source: FilePrecondition
     destination: FilePrecondition
@@ -46,7 +55,7 @@ class MovePrecondition:
 
 
 def encode_precondition(
-    value: FilePrecondition | MovePrecondition | None,
+    value: FilePrecondition | DirectoryPrecondition | MovePrecondition | None,
 ) -> dict | None:
     if value is None:
         return None
@@ -59,6 +68,11 @@ def encode_precondition(
                 "size": value.size,
             },
         }
+    if isinstance(value, DirectoryPrecondition):
+        return {
+            "kind": "directory",
+            "value": {"existed": value.existed},
+        }
     if isinstance(value, MovePrecondition):
         return {
             "kind": "move",
@@ -68,7 +82,7 @@ def encode_precondition(
     raise OperationPreconditionError("operation precondition is invalid")
 
 
-def decode_precondition(value: object) -> FilePrecondition | MovePrecondition | None:
+def decode_precondition(value: object) -> FilePrecondition | DirectoryPrecondition | MovePrecondition | None:
     if value is None:
         return None
     if not isinstance(value, dict):
@@ -79,6 +93,11 @@ def decode_precondition(value: object) -> FilePrecondition | MovePrecondition | 
             if not isinstance(payload, dict):
                 raise OperationPreconditionError("file precondition is malformed")
             return FilePrecondition(**payload)
+        if value.get("kind") == "directory":
+            payload = value["value"]
+            if not isinstance(payload, dict):
+                raise OperationPreconditionError("directory precondition is malformed")
+            return DirectoryPrecondition(**payload)
         if value.get("kind") == "move":
             return MovePrecondition(
                 source=FilePrecondition(**value["source"]),
