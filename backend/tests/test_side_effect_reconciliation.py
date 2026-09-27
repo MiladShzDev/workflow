@@ -169,6 +169,29 @@ class SideEffectReconciliationTests(unittest.TestCase):
                 EffectClassification.EFFECT_PRESENT,
             )
 
+    def test_move_with_preexisting_identical_destination_is_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.txt"
+            destination = Path(directory) / "destination.txt"
+            source.write_text("same", encoding="utf-8")
+            destination.write_text("same", encoding="utf-8")
+            digest = hashlib.sha256(b"same").hexdigest()
+            intent = self._intent(
+                "move_file",
+                {"source": "source.txt", "destination": "destination.txt"},
+            )
+            precondition = MovePrecondition(
+                source=FilePrecondition(existed=True, sha256=digest, size=4),
+                destination=FilePrecondition(existed=True, sha256=digest, size=4),
+            )
+            source.unlink()
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=precondition,
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
     def test_process_postcondition_is_evidence_only(self) -> None:
         intent = self._intent("process", {"executable": "flutter", "arguments": [], "cwd": "."})
         outcome = self._unknown(intent)
