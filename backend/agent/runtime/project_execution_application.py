@@ -513,7 +513,7 @@ class ProjectExecutionApplicationBoundary:
             ProjectExecutableOperationKind.TEST_VERIFICATION,
         )
         if len(model.task_graph.task_ids) != len(kinds):
-            raise ValueError("production execution model requires the canonical five-task parent plan")
+            raise ValueError("production execution model requires the canonical five-task workflow parent plan")
         return dict(zip(model.task_graph.task_ids, kinds))
 
     def _profiles(self) -> dict[str, CapabilityProfile]:
