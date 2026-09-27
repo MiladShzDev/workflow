@@ -1,3 +1,15 @@
+## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — Closed
+
+- Added an evidence-only reconciliation boundary for unresolved durable operation outcomes.
+- Added filesystem reconciliation for create/write/delete/move using workspace-confined observable state and durable precondition-aware attribution.
+- Added bounded process/command postcondition reconciliation; historical execution without authoritative postcondition evidence remains `EFFECT_UNKNOWN`.
+- Enforced fail-closed behavior for missing preconditions, ambiguous move replacement states and stale/mismatched operation identity.
+- Reconciliation never executes, retries, mutates workspace state or changes durable outcome state.
+- Local validation: **15/15 focused PASS; 51/51 Phase 23.7 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Implementation head: `eaf613ee9b591f25b5bad08e441c0ab2cb306169`.
+- Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+- Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`.
+
 ## 2026-09-27 — Phase 23.7.4 Defined — Filesystem / Process Side-Effect Reconciliation
 
 - Fresh repository/code/contract audit completed after Phase 23.7.3 merge `1a2712cd25a44179b02e3c60be0581aaf03d3011`.
