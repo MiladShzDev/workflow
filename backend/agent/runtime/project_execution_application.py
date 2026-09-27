@@ -411,10 +411,34 @@ class ProjectExecutionApplicationBoundary:
             replan_handler=replan_handler,
             recovery_policy=self._recovery_policy_for_plan(current_plan),
         )
+        result_model = model
+        result_binding = binding
+        result_routing = routing
+        if execution.state.plan_id != model.plan_id:
+            result_model = state_store.load_active_plan_model()
+            result_binding = state_store.load_active_operation_binding()
+            if result_model is None:
+                raise ValueError("completed revised execution is missing its active plan snapshot")
+            if result_binding is None:
+                raise ValueError("completed revised execution is missing its active operation binding")
+            if not result_binding.matches_model(result_model, plan.project.workspace_id):
+                raise ValueError("completed revised execution active binding does not match active model")
+            result_routing = ProjectTaskRoutingRequirements.from_model(
+                model=result_model,
+                workspace_id=plan.project.workspace_id,
+                requirements={
+                    task.id: TaskRoutingRequirements(
+                        task_id=task.id,
+                        required_capabilities=("coding",),
+                        modality="text",
+                    )
+                    for task in result_model.task_graph.tasks
+                },
+            )
         return ProjectExecutionApplicationResult(
-            model=model,
-            operation_binding=binding,
-            routing_requirements=routing,
+            model=result_model,
+            operation_binding=result_binding,
+            routing_requirements=result_routing,
             execution=execution,
         )
 
