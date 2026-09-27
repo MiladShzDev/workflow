@@ -1,3 +1,26 @@
+## 2026-09-27 — Canonical Project State Updated — Batch 23.7.6 Closed
+
+Phase 23.7.6 — Production Crash Acceptance is **CLOSED** on the current branch after local developer-machine acceptance.
+
+- literal spawned-process crash/recreation acceptance: **1/1 PASS**;
+- focused + relevant regression suite: **42/42 PASS**;
+- `python -m compileall agent tests`: **PASS**;
+- `git diff --check`: **PASS**;
+- `git diff main...HEAD --check`: **PASS**;
+- `git status --short`: **clean**.
+- Closure evidence: real production filesystem mutation, durable `IN_PROGRESS`, literal process termination, fresh application recreation, unresolved-operation discovery, authoritative filesystem reconciliation and canonical `ProjectExecutionLoop` completion without duplicate execution.
+- Architecture decision: **ADR-039** records the production crash acceptance boundary.
+
+Current Phase: **Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery** remains active for a fresh repository/code/contract audit before the next bounded slice.
+
+Batch 23.7.6 documents:
+- `docs/backend/PRODUCTION_CRASH_ACCEPTANCE_CONTRACT.md`
+- `docs/history/PHASE23_BATCH23_7_6_PRODUCTION_CRASH_ACCEPTANCE_DEFINITION_2026-09-27.md`
+- `docs/history/PHASE23_BATCH23_7_6_IMPLEMENTATION_DESIGN_2026-09-27.md`
+- `docs/history/VALIDATION_LOG.md`
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 Defined — Canonical ExecutionLoop Crash Recovery
 
 Fresh repository/code/contract audit after Phase 23.7.4 merge confirmed the next bounded production gap.
