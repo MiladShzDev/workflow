@@ -1,5 +1,9 @@
 from datetime import datetime, timezone
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
+
 
 from agent.domain.project_artifact import ArtifactOrigin, ArtifactOwnership, ArtifactOwnershipMetadata
 from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind, ProjectTarget
@@ -14,7 +18,13 @@ from agent.domain.project_revision_control import (
     UserOwnedArtifactPolicy,
 )
 from agent.domain.project_lifecycle import ProjectLifecycleIdentity
-from agent.domain.project_artifact import ProjectArtifact, ProjectArtifactKind
+from agent.domain.project_artifact import (
+    ArtifactManager,
+    ProjectArtifact,
+    ProjectArtifactKind,
+)
+from agent.filesystem import FileSystemManager
+from agent.workspace import WorkspaceManager
 
 
 class ProjectRevisionControlTests(unittest.TestCase):
@@ -77,6 +87,7 @@ class ProjectRevisionControlTests(unittest.TestCase):
             ownership=ArtifactOwnership.USER,
             origin=ArtifactOrigin.USER_PROVIDED,
             last_known_project_version="v1",
+            last_known_fingerprint="0"*64,
             managed_by_agent=False,
         )
         artifact = ProjectArtifact(
@@ -97,6 +108,34 @@ class ProjectRevisionControlTests(unittest.TestCase):
         )
         self.assertTrue(allowed.allowed)
         self.assertTrue(allowed.requires_conflict_check)
+
+    def test_artifact_manager_registers_explicit_ownership_metadata(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "app.py").write_text("user-owned", encoding="utf-8")
+            workspace = WorkspaceManager()
+            workspace.set_workspace(str(root))
+            manager = ArtifactManager(
+                ProjectLifecycleIdentity("project-1", "workspace-1"),
+                FileSystemManager(workspace),
+            )
+            metadata = ArtifactOwnershipMetadata(
+                ownership=ArtifactOwnership.USER,
+                origin=ArtifactOrigin.USER_PROVIDED,
+                last_known_project_version="v1",
+                last_known_fingerprint="abc123",
+                managed_by_agent=False,
+            )
+            artifact = manager.register(
+                "user-source",
+                "op-1",
+                ProjectArtifactKind.SOURCE,
+                "app.py",
+                ownership_metadata=metadata,
+            )
+            self.assertEqual(artifact.ownership_metadata, metadata)
+            self.assertEqual(artifact.ownership_metadata.ownership, ArtifactOwnership.USER)
+            self.assertEqual(artifact.sha256, hashlib.sha256(b"user-owned").hexdigest())
 
     def test_conflict_detector_requires_user_when_changes_diverge(self):
         target = self._target()
