@@ -1,3 +1,38 @@
+## ADR-040 — Command Filesystem-Effect Reconciliation After Crash
+
+**Status:** Accepted — Batch 23.7.7 locally validated
+
+**Context**
+
+The Phase 23.7 closure audit identified a bounded gap for command actions whose effects can be proven from the existing workspace authority after process recreation. Generic process actions do not retain authoritative historical postconditions, and arbitrary command output/PID state cannot establish prior execution.
+
+**Decision**
+
+Only `command: touch <workspace-relative-target>` and `command: mkdir <workspace-relative-target>` are eligible for crash reconciliation when a durable precondition proves the target was absent before execution. The existing `FileSystemManager` is the evidence authority; reconciliation remains non-mutating and feeds the existing `ProjectExecutionLoop` recovery path.
+
+**Rationale**
+
+For `touch` and `mkdir`, an observed target after restart is attributable to the crashed operation only when the target was durably absent before execution. Pre-existing targets, ambiguous target types and unsupported command forms remain `EFFECT_UNKNOWN` and fail closed.
+
+**Consequences**
+
+- `EFFECT_PRESENT` prevents duplicate execution through the canonical loop;
+- `EFFECT_ABSENT` follows the existing bounded recovery policy;
+- `EFFECT_UNKNOWN` remains fail-closed;
+- process actions and other commands remain unsupported for historical reconciliation;
+- no replay, rollback, process resurrection, new executor, scheduler, verifier or recovery engine is introduced;
+- no arbitrary exactly-once guarantee is claimed.
+
+**Validation**
+
+- 42/42 focused + relevant regression tests PASS;
+- literal production command crash/recreation acceptance PASS;
+- compileall and diff checks PASS;
+- working tree clean;
+- local developer-machine validation is authoritative.
+
+---
+
 ## ADR-039 — Production Crash Acceptance as the Executable Recovery Boundary
 
 **Status:** Accepted — Batch 23.7.6 locally validated
