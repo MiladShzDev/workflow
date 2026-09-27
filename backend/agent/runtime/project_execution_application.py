@@ -388,6 +388,49 @@ class ProjectExecutionApplicationBoundary:
         )
         filesystem = FileSystemManager(execution_workspace)
         filesystem_reconciler = FilesystemSideEffectReconciler(filesystem)
+
+        def snapshot_filesystem_precondition(intent: OperationIntent) -> FilePrecondition | MovePrecondition | None:
+            if intent.action_name in {"create_file", "write_file", "delete_file"}:
+                parameters = json.loads(intent.parameters_json)
+                path = parameters.get("path") or parameters.get("filename")
+                if not isinstance(path, str) or not path.strip():
+                    raise ValueError("filesystem action requires a valid path")
+                try:
+                    metadata = filesystem.file_metadata(path)
+                except FileNotFoundError:
+                    return FilePrecondition(existed=False)
+                return FilePrecondition(
+                    existed=True,
+                    sha256=metadata["sha256"],
+                    size=metadata["size"],
+                )
+            if intent.action_name == "move_file":
+                parameters = json.loads(intent.parameters_json)
+                source = parameters.get("source")
+                destination = parameters.get("destination")
+                if not isinstance(source, str) or not source.strip() or not isinstance(destination, str) or not destination.strip():
+                    raise ValueError("move action requires valid source and destination")
+                return MovePrecondition(
+                    source=_file_precondition(filesystem, source),
+                    destination=_file_precondition(filesystem, destination),
+                )
+            return None
+
+        def _file_precondition(filesystem_manager: FileSystemManager, path: str) -> FilePrecondition:
+            try:
+                metadata = filesystem_manager.file_metadata(path)
+            except FileNotFoundError:
+                return FilePrecondition(existed=False)
+            return FilePrecondition(
+                existed=True,
+                sha256=metadata["sha256"],
+                size=metadata["size"],
+            )
+
+        filesystem_precondition_resolver = (
+            self._filesystem_precondition_resolver
+            or snapshot_filesystem_precondition
+        )
         process_reconciler = PostconditionSideEffectReconciler()
 
         def reconcile_unknown(intent: OperationIntent, outcome: object) -> ReconciliationResult:
@@ -413,7 +456,7 @@ class ProjectExecutionApplicationBoundary:
             executor=executor,
             request_resolver=executor.request_for,
             reconciliation_handler=reconcile_unknown,
-            filesystem_precondition_resolver=self._filesystem_precondition_resolver,
+            filesystem_precondition_resolver=filesystem_precondition_resolver,
         )
         verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()
