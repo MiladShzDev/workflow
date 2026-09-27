@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import json
 from hashlib import sha256
+from collections.abc import Callable
 
+from agent.actions.models import ActionRequest
+from agent.actions.protocol import ActionProtocol
 from agent.domain.models import Task, TaskStatus
 from agent.domain.operation_intent import OperationIntent
 from agent.domain.operation_outcome import OperationOutcomeStatus
@@ -34,6 +38,9 @@ class DurableOperationExecutionBoundary:
         intent_store: OperationIntentStore,
         outcome_store: OperationOutcomeStore,
         executor: ProjectTaskExecutor,
+        request_resolver: Callable[
+            [Task, ProjectExecutableOperation], ActionRequest | None
+        ],
     ) -> None:
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
@@ -47,12 +54,15 @@ class DurableOperationExecutionBoundary:
             raise ValueError("outcome_store must be an OperationOutcomeStore")
         if not isinstance(executor, ProjectTaskExecutor):
             raise ValueError("executor must implement ProjectTaskExecutor")
+        if not callable(request_resolver):
+            raise ValueError("request_resolver must be callable")
         self._model = model
         self._workspace_id = workspace_id
         self._state_store = state_store
         self._intent_store = intent_store
         self._outcome_store = outcome_store
         self._executor = executor
+        self._request_resolver = request_resolver
 
     async def execute(
         self,
@@ -61,11 +71,12 @@ class DurableOperationExecutionBoundary:
         operation: ProjectExecutableOperation,
         routing: ProjectTaskRoutingResult,
     ) -> ProjectTaskExecutionResult:
-        if operation.kind is not ProjectExecutableOperationKind.ACTION_EXECUTION:
-            return await self._executor.execute(task=task, operation=operation, routing=routing)
-        request = operation.action_request
+        request = self._request_resolver(task, operation)
         if request is None:
-            raise ValueError("ACTION_EXECUTION operation requires an action request")
+            raise ValueError("durable operation execution requires a canonical ActionRequest")
+        normalized = ActionProtocol.normalize(request)
+        if normalized is None or normalized != request:
+            raise ValueError("durable operation execution requires a canonical ActionRequest")
 
         state = self._state_store.load()
         if state is None:
@@ -87,7 +98,7 @@ class DurableOperationExecutionBoundary:
             plan_revision_id=state.plan_revision_id,
             execution_lineage_id=state.execution_lineage_id,
             action_name=request.name,
-            parameters=repr(sorted(request.parameters.items())),
+            parameters_fingerprint=self._parameters_fingerprint(request),
             attempt=attempt,
         )
         intent = OperationIntent.from_request(
@@ -174,7 +185,7 @@ class DurableOperationExecutionBoundary:
         plan_revision_id: str,
         execution_lineage_id: str,
         action_name: str,
-        parameters: str,
+        parameters_fingerprint: str,
         attempt: int,
     ) -> str:
         material = "\x1f".join(
@@ -186,8 +197,25 @@ class DurableOperationExecutionBoundary:
                 plan_revision_id,
                 execution_lineage_id,
                 action_name,
-                parameters,
+                parameters_fingerprint,
                 str(attempt),
             )
         )
         return "op-" + sha256(material.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _parameters_fingerprint(request: ActionRequest) -> str:
+        normalized = ActionProtocol.normalize(request)
+        if normalized is None or normalized != request:
+            raise ValueError("operation request must be canonical")
+        try:
+            encoded = json.dumps(
+                normalized.parameters,
+                ensure_ascii=True,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError("operation parameters are not canonically serializable") from exc
+        return sha256(encoded.encode("utf-8")).hexdigest()
