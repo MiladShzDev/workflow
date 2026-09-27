@@ -50,9 +50,9 @@ class ProjectImpactAnalysis:
     base_project_version: str
     root_target: ProjectTarget
     impacts: tuple[ProjectImpact, ...]
-    preserved_targets: tuple[ProjectTarget, ...] = ()
     scope: ProjectRevisionScope
     execution_state_effect: ProjectExecutionStateEffect
+    preserved_targets: tuple[ProjectTarget, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.impacts:
