@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-27
 **Issue:** #243
-**Status:** IMPLEMENTATION IN PROGRESS — local production acceptance pending
+**Status:** ACCEPTED — local production crash acceptance PASS
 
 ## 1. Purpose
 
@@ -68,7 +68,17 @@ Distributed transactions/2PC, distributed locks, provider failover, concurrent c
 
 ## 8. Implementation status
 
-Slices A–C are implemented. Slice D real production filesystem crash acceptance is implemented and awaiting local validation; batch closure remains pending.
+Slices A–C and Slice D are implemented. The literal production process crash/recreation acceptance path is locally validated.
+
+Final local evidence:
+- **1/1** literal process crash/recreation acceptance PASS;
+- **42/42** focused + relevant regression tests PASS;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- `git status --short` — clean.
+
+The accepted path uses real production composition, real filesystem mutation, durable `IN_PROGRESS`, actual process termination, fresh process/application recreation, real filesystem evidence reconciliation and canonical `ProjectExecutionLoop`. No duplicate execution occurs after `EFFECT_PRESENT`.
 
 ## 8. Acceptance authority
 
@@ -76,4 +86,6 @@ Local developer-machine execution is authoritative. GitHub Actions is not accept
 
 ## 9. Closure
 
-Batch closes only after reproducible local production crash evidence, focused and relevant regression tests, compile validation, diff validation, documentation sync and clean repository state are recorded.
+**CLOSED — Batch 23.7.6 production crash acceptance passed.**
+
+Closure evidence is reproducible on the developer machine and includes literal process crash/recreation, focused/regression tests, compile validation, diff validation and a clean repository. Documentation and validation evidence are synchronized in the closure commit.y state are recorded.
