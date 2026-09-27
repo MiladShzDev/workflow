@@ -228,6 +228,38 @@ class ProjectExecutionLoop:
         elif not state.matches_model(model, workspace_id=workspace_id, plan_revision_id=plan_revision_id):
             raise ValueError("persisted execution state does not match project model")
 
+        if replan_handler is not None:
+            recover_pending = getattr(replan_handler, "recover_pending_revision", None)
+            if callable(recover_pending):
+                recovered = await recover_pending(state=state)
+                if recovered is not None:
+                    if recovered.state.project_id != state.project_id:
+                        raise ValueError("recovered revision project identity mismatch")
+                    if recovered.state.workspace_id != workspace_id:
+                        raise ValueError("recovered revision workspace identity mismatch")
+                    if recovered.state.execution_lineage_id != state.execution_lineage_id:
+                        raise ValueError("recovered revision execution lineage must be preserved")
+                    if recovered.state.project_version == state.project_version:
+                        raise ValueError("recovered revision must activate a new project version")
+                    if recovered.state.plan_revision_id == state.plan_revision_id:
+                        raise ValueError("recovered revision must activate a new plan revision")
+                    if recovered.state.plan_id == state.plan_id:
+                        raise ValueError("recovered revision must activate a new plan")
+                    if not recovered.operation_binding.matches_model(recovered.model, workspace_id):
+                        raise ValueError("recovered operation binding does not match recovered model")
+                    if not recovered.routing_requirements.matches_model(recovered.model, workspace_id):
+                        raise ValueError("recovered routing requirements do not match recovered model")
+                    current_model = recovered.model
+                    current_binding = recovered.operation_binding
+                    current_routing = recovered.routing_requirements
+                    state = recovered.state
+                    state_store.save(
+                        state,
+                        model=current_model,
+                        operation_binding=current_binding,
+                    )
+                    current_resume_task_id = None
+
         if state.replan_attempts == 0 and state.active_revision is None:
             migrated_revision = ProjectPlanRevision.initial(
                 project_id=model.project_id,
