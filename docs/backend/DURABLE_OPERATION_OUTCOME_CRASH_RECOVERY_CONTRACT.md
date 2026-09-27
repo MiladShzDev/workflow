@@ -166,4 +166,3 @@ Implementation is acceptable only when local tests prove:
 - persistence corruption handling;
 - canonical loop integration;
 - relevant regression suites remain green.
-
