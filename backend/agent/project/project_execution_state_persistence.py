@@ -202,6 +202,8 @@ class ProjectExecutionStateStore:
             "active_task_id": state.active_task_id,
             "project_version": state.project_version,
             "project_revision_id": state.project_revision_id,
+            "project_version": state.project_version,
+            "project_revision_id": state.project_revision_id,
             "tasks": [cls._encode_task(task) for task in state.tasks],
             "verification_status": state.verification_status.value,
             "verification_reason": state.verification_reason,
@@ -367,6 +369,7 @@ class ProjectExecutionStateStore:
         payload_keys = set(payload)
         identity_keys = {"plan_revision_id", "execution_lineage_id"}
         project_revision_keys = {"project_version", "project_revision_id"}
+        project_revision_keys = {"project_version", "project_revision_id"}
         revision_key = "active_revision"
         if payload_keys == required:
             plan_revision_id = None
@@ -385,6 +388,15 @@ class ProjectExecutionStateStore:
             execution_lineage_id = payload["execution_lineage_id"]
         else:
             raise ValueError("execution state is malformed")
+
+        if project_revision_keys <= payload_keys:
+            project_version = payload["project_version"]
+            project_revision_id = payload["project_revision_id"]
+        elif not (project_revision_keys & payload_keys):
+            project_version = None
+            project_revision_id = None
+        else:
+            raise ValueError("execution state project revision binding is malformed")
 
         if project_revision_keys <= payload_keys:
             project_version = payload["project_version"]
