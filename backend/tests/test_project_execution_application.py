@@ -21,6 +21,7 @@ from agent.project.project_execution_state_persistence import ProjectExecutionSt
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.domain.operation_outcome import OperationOutcomeStatus
+from agent.domain.operation_precondition import FilePrecondition
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
 from agent.workspace import WorkspaceManager
