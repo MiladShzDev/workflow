@@ -392,11 +392,7 @@ class ProjectExecutionApplicationBoundary:
 
         def reconcile_unknown(intent: OperationIntent, outcome: object) -> ReconciliationResult:
             if intent.action_name in {"create_file", "write_file", "delete_file", "move_file"}:
-                precondition = (
-                    self._filesystem_precondition_resolver(intent)
-                    if self._filesystem_precondition_resolver is not None
-                    else None
-                )
+                precondition = intent.filesystem_precondition
                 return filesystem_reconciler.reconcile(
                     intent=intent,
                     outcome=outcome,
@@ -417,6 +413,7 @@ class ProjectExecutionApplicationBoundary:
             executor=executor,
             request_resolver=executor.request_for,
             reconciliation_handler=reconcile_unknown,
+            filesystem_precondition_resolver=self._filesystem_precondition_resolver,
         )
         verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()
