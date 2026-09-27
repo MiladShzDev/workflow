@@ -145,6 +145,11 @@ class _FailingRevisionStore(ProjectRevisionStore):
         raise ValueError("forced revision verification failure")
 
 
+class _FailingActivationStateStore(ProjectExecutionStateStore):
+    def activate_pending_revision(self, *, expected_project_version, expected_project_revision_id):
+        raise ValueError("forced activation interruption")
+
+
 class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
     def _fixture(self):
         project = Project("project-23-6-8", "Replan Project", "workspace-23-6-8")
@@ -323,6 +328,75 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
 
             self.assertEqual(store.load(), state)
             self.assertEqual(revision_store.active_version(project.id), state.project_version)
+
+
+    async def test_committed_revision_is_recoverable_after_activation_interruption(self):
+        project, mission, plan, model = self._fixture()
+        binding, routing = self._bindings(model, project.workspace_id)
+        request = TaskReplanRequest(
+            request_id="replan-crash-23-6-8",
+            mission_id=mission.id,
+            project_id=project.id,
+            task_id="task-a",
+            replan_attempt=1,
+            reason="execution_failure",
+        )
+        planner = _Planner(mission.id, project.id)
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = _FailingActivationStateStore(workspace)
+            initial = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            state = replace(
+                initial,
+                status=ProjectExecutionStatus.PAUSED,
+                project_version="project-version-initial",
+                project_revision_id="project-revision-initial",
+            )
+            store.save(state, model=model, operation_binding=binding)
+            revision_store = ProjectRevisionStore(directory + "/revisions")
+            revision_store._write_json(
+                revision_store._active_path(project.id),
+                {"project_version": state.project_version},
+            )
+            handler = ProjectProductionReplanComposition(
+                planner=planner,
+                state_store=store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+                revision_store=revision_store,
+            )
+
+            with self.assertRaises(ValueError):
+                await handler.replan(request=request, model=model, state=state)
+
+            pending = store.load_pending_revision_activation()
+            self.assertIsNotNone(pending)
+            self.assertEqual(
+                revision_store.active_version(project.id),
+                pending.state.project_version,
+            )
+
+            recovery_store = ProjectExecutionStateStore(workspace)
+            recovery_handler = ProjectProductionReplanComposition(
+                planner=planner,
+                state_store=recovery_store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+                revision_store=revision_store,
+            )
+            recovered = await recovery_handler.recover_pending_revision(state=state)
+
+            self.assertIsNotNone(recovered)
+            self.assertEqual(recovered.state.project_version, pending.state.project_version)
+            self.assertEqual(recovered.state.project_revision_id, pending.state.project_revision_id)
+            self.assertEqual(recovery_store.load(), recovered.state)
+            self.assertIsNone(recovery_store.load_pending_revision_activation())
+            self.assertEqual(revision_store.active_version(project.id), recovered.state.project_version)
 
 
     async def test_canonical_execution_loop_uses_production_replan_handler(self):
