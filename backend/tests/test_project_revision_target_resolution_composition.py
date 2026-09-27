@@ -7,7 +7,11 @@ from pathlib import Path
 
 from agent.domain.models import Mission, Project, Task
 from agent.domain.project_artifact import ArtifactManager
-from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_execution_model import (
+    ProjectBatch,
+    ProjectExecutionModel,
+    ProjectPhase,
+)
 from agent.domain.project_lifecycle import ProjectLifecycleIdentity
 from agent.domain.project_revision import (
     ProjectChangeRequest,
@@ -54,6 +58,12 @@ class ProjectRevisionTargetResolutionCompositionTests(unittest.TestCase):
             plan_id="plan-1",
             project_id=project.id,
             task_graph=graph,
+            phases=(
+                ProjectPhase("phase-1", 1, ("batch-1",)),
+            ),
+            batches=(
+                ProjectBatch("batch-1", "phase-1", 1, ("task-1",)),
+            ),
         )
         identity = ProjectLifecycleIdentity(project.id, project.workspace_id)
         artifacts = ArtifactManager(identity, FileSystemManager(workspace))
