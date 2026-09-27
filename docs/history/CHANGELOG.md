@@ -1,3 +1,15 @@
+## 2026-09-27 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — Implemented
+
+- Added the bounded `CanonicalApplicationIntentAdapter` over the existing canonical NLU semantic model.
+- Extended the existing Intelligence request contract to carry validated high-level application semantics without introducing a second planner or TaskGraph.
+- Added asynchronous application admission through `NaturalLanguageIntentResolver` with stable `request_id` forwarding.
+- Preserved explicit mission/project and counter-workflow compatibility and kept literal file intent on the existing low-level path.
+- Added fail-closed rejection for insufficient, contradictory or execution-oriented provider semantics.
+- Added focused multilingual and boundary-isolation tests.
+
+Status: **IMPLEMENTATION COMPLETE — local validation pending.**
+
+---
 ## 2026-09-27 — Batch 23.7.7 Closed — Command Filesystem-Effect Reconciliation
 
 Batch 23.7.7 closes the post-Phase-23.7 audit gap for command-side filesystem effects.
