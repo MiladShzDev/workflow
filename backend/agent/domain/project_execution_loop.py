@@ -556,7 +556,30 @@ class _ProjectTaskDispatcher:
             if self.resume_task_id is not None and self.state.status is ProjectExecutionStatus.PAUSED and not is_resumed_task:
                 raise ValueError("paused execution attempted to dispatch a task other than the explicit resume task")
 
-            attempt_count = current.attempt_count + 1
+            operation = None
+            pre_reconciliation = None
+            if current.status is TaskStatus.RUNNING:
+                operation = self.operation_binding.resolve(task)
+                discoverer = getattr(self.executor, "reconcile_unresolved", None)
+                if callable(discoverer):
+                    pre_reconciliation = await discoverer(
+                        task=task,
+                        operation=operation,
+                    )
+                    if pre_reconciliation is not None:
+                        if pre_reconciliation.identity.task_id != task.id:
+                            raise ValueError("reconciliation result task identity mismatch")
+                        if pre_reconciliation.identity.plan_revision_id != self.state.plan_revision_id:
+                            raise ValueError("reconciliation result revision identity mismatch")
+                        if pre_reconciliation.identity.execution_lineage_id != self.state.execution_lineage_id:
+                            raise ValueError("reconciliation result lineage identity mismatch")
+                        is_resumed_task = True
+
+            attempt_count = (
+                current.attempt_count
+                if pre_reconciliation is not None
+                else current.attempt_count + 1
+            )
             consumption = RecoveryBudgetConsumption(
                 recovery_attempts=self.state.recovery_attempts,
                 retry_attempts=min(current.attempt_count, self.state.recovery_attempts),
@@ -572,48 +595,88 @@ class _ProjectTaskDispatcher:
                 )
                 self.state_store.save(self.state)
 
-            try:
-                operation = self.operation_binding.resolve(task)
-                routing = self.router.route_task(
-                    model=self.model, operation_binding=self.operation_binding,
-                    routing_requirements=self.routing_requirements, task=task,
-                    registry=self.registry, profiles=self.profiles, health=self.health,
-                    quota=self.quota, request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
-                    orchestration_policy=self.orchestration_policy, routing_policy=self.routing_policy,
-                )
-            except Exception as exc:
-                reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_routing_failed"
-                recovered = await self._recover_or_stop(
-                    task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
-                    execution_reason=reason, verification=None, consumption=consumption,
-                )
-                if recovered is not None:
-                    return recovered
-                continue
+            if pre_reconciliation is not None:
+                if pre_reconciliation.effect is EffectClassification.EFFECT_PRESENT:
+                    execution = ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+                elif pre_reconciliation.effect is EffectClassification.EFFECT_ABSENT:
+                    recovered = await self._recover_or_stop(
+                        task=task,
+                        attempt_count=attempt_count,
+                        execution_status=DiagnosisExecutionStatus.FAILED,
+                        execution_reason="reconciled_effect_absent",
+                        verification=None,
+                        consumption=consumption,
+                    )
+                    if recovered is not None:
+                        return recovered
+                    continue
+                else:
+                    execution = ProjectTaskExecutionResult(
+                        TaskStatus.BLOCKED,
+                        "operation_outcome_unknown_requires_reconciliation",
+                    )
+                    self.state = self._replace_task(
+                        task.id,
+                        status=TaskStatus.BLOCKED,
+                        attempt_count=attempt_count,
+                        last_error=execution.reason,
+                        verification_status=ProjectExecutionVerificationStatus.BLOCKED,
+                        verification_reason=execution.reason,
+                        status_override=ProjectExecutionStatus.BLOCKED,
+                        active_task_id=None,
+                        recovery_attempts=consumption.recovery_attempts,
+                        replan_attempts=consumption.replan_attempts,
+                    )
+                    self.state_store.save(self.state)
+                    return TaskExecutionOutcome(
+                        task.id,
+                        TaskStatus.BLOCKED,
+                        execution.reason,
+                    )
+            else:
+                try:
+                    if operation is None:
+                        operation = self.operation_binding.resolve(task)
+                    routing = self.router.route_task(
+                        model=self.model, operation_binding=self.operation_binding,
+                        routing_requirements=self.routing_requirements, task=task,
+                        registry=self.registry, profiles=self.profiles, health=self.health,
+                        quota=self.quota, request_id=f"{self.request_id_prefix}:{task.id}:{attempt_count}",
+                        orchestration_policy=self.orchestration_policy, routing_policy=self.routing_policy,
+                    )
+                except Exception as exc:
+                    reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_routing_failed"
+                    recovered = await self._recover_or_stop(
+                        task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
+                        execution_reason=reason, verification=None, consumption=consumption,
+                    )
+                    if recovered is not None:
+                        return recovered
+                    continue
 
-            if not routing.routable:
-                reason = routing.outcome.routing_decision.blocked_reason or "task_not_routable"
-                recovered = await self._recover_or_stop(
-                    task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.BLOCKED,
-                    execution_reason=reason, verification=None, consumption=consumption,
-                )
-                if recovered is not None:
-                    return recovered
-                continue
+                if not routing.routable:
+                    reason = routing.outcome.routing_decision.blocked_reason or "task_not_routable"
+                    recovered = await self._recover_or_stop(
+                        task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.BLOCKED,
+                        execution_reason=reason, verification=None, consumption=consumption,
+                    )
+                    if recovered is not None:
+                        return recovered
+                    continue
 
-            try:
-                execution = await self.executor.execute(task=task, operation=operation, routing=routing)
-            except Exception as exc:
-                if is_resumed_task:
-                    raise
-                reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
-                recovered = await self._recover_or_stop(
-                    task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
-                    execution_reason=reason, verification=None, consumption=consumption,
-                )
-                if recovered is not None:
-                    return recovered
-                continue
+                try:
+                    execution = await self.executor.execute(task=task, operation=operation, routing=routing)
+                except Exception as exc:
+                    if is_resumed_task:
+                        raise
+                    reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
+                    recovered = await self._recover_or_stop(
+                        task=task, attempt_count=attempt_count, execution_status=DiagnosisExecutionStatus.FAILED,
+                        execution_reason=reason, verification=None, consumption=consumption,
+                    )
+                    if recovered is not None:
+                        return recovered
+                    continue
 
             if is_resumed_task:
                 refreshed = self.state_store.load()
