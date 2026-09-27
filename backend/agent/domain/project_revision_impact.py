@@ -108,6 +108,7 @@ class RevisionPlan:
     change_request_id: str
     base_project_version: str
     root_target: ProjectTarget
+    target_set: tuple[ProjectTarget, ...]
     impact_analysis: ProjectImpactAnalysis
     preserved: tuple[ProjectTarget, ...]
     invalidated: tuple[ProjectTarget, ...]
@@ -126,6 +127,19 @@ class RevisionPlan:
             raise ImpactAnalysisError("revision plan base version must match impact analysis")
         if self.root_target != self.impact_analysis.root_target:
             raise ImpactAnalysisError("revision plan root target must match impact analysis")
+        if self.target_set != self.impact_analysis.affected_targets:
+            raise ImpactAnalysisError("revision plan target set must match impact analysis")
+        expected_sets = {
+            "preserved": self.impact_analysis.preserved,
+            "invalidated": self.impact_analysis.invalidated,
+            "regenerated": self.impact_analysis.regenerated,
+            "reverified": self.impact_analysis.reverified,
+        }
+        for name, expected in expected_sets.items():
+            if getattr(self, name) != expected:
+                raise ImpactAnalysisError(f"revision plan {name} must match impact analysis")
+        if self.execution_state_effect != self.impact_analysis.execution_state_effect:
+            raise ImpactAnalysisError("revision plan execution-state effect must match impact analysis")
         if not self.resulting_project_version.strip():
             raise ImpactAnalysisError("resulting project version must not be empty")
         for name, values in (
@@ -270,6 +284,7 @@ class RevisionPlanBuilder:
             change_request_id=request.request_id,
             base_project_version=request.base_project_version,
             root_target=analysis.root_target,
+            target_set=analysis.affected_targets,
             impact_analysis=analysis,
             preserved=analysis.preserved,
             invalidated=analysis.invalidated,
