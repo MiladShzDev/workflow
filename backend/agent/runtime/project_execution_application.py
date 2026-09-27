@@ -521,7 +521,7 @@ class ProjectExecutionApplicationBoundary:
         process_reconciler = PostconditionSideEffectReconciler()
 
         def reconcile_unknown(intent: OperationIntent, outcome: object) -> ReconciliationResult:
-            if intent.action_name in {"create_file", "write_file", "delete_file", "move_file"}:
+            if intent.action_name in {"create_file", "write_file", "delete_file", "move_file", "command"}:
                 precondition = intent.filesystem_precondition
                 return filesystem_reconciler.reconcile(
                     intent=intent,
