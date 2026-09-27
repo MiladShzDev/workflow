@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 
 from agent.domain.models import Mission, MissionStatus, Project, Task
+from agent.actions.create_file import CreateFileAction
+from agent.actions.models import ActionRequest
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_executable_operation import ProjectExecutableOperationKind
 from agent.domain.project_execution_model import ProjectExecutionModel
@@ -14,6 +16,7 @@ from agent.runtime.project_execution_application import ProjectExecutionApplicat
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
 from agent.workspace import WorkspaceManager
+from agent.filesystem import FileSystemManager
 from agent.process_manager import ProcessManager, ProcessResult
 
 
@@ -38,6 +41,25 @@ class _CountingProcessManager(ProcessManager):
     def run(self, executable, arguments, cwd, timeout):
         self.calls += 1
         return ProcessResult(True, "unexpected duplicate execution", "", "", 0)
+
+
+
+
+class _CrashAfterCreateFileAction(CreateFileAction):
+    def execute(self, request):
+        result = super().execute(request)
+        if result.success:
+            raise KeyboardInterrupt("simulated process crash after real filesystem mutation")
+        return result
+
+
+class _FilesystemProductionCrashBoundary(ProjectExecutionApplicationBoundary):
+    @staticmethod
+    def _operation_kinds(model):
+        return {
+            task_id: ProjectExecutableOperationKind.ACTION_EXECUTION
+            for task_id in model.task_graph.task_ids
+        }
 
 
 class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
@@ -162,6 +184,77 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertEqual(second.execution.state.status.value, "blocked")
             self.assertEqual(second_process_manager.calls, 0)
             self.assertEqual(second.execution.state.active_task_id, None)
+
+    def test_real_production_filesystem_crash_recovery_completes_without_duplicate_execution(self):
+        plan = self.make_plan()
+        request_for = lambda task: ActionRequest(
+            "create_file",
+            {
+                "path": f"recovery/{task.id}.txt",
+                "content": f"durable-effect:{task.id}",
+            },
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                plan.project.id,
+                plan.project.workspace_id,
+            )
+            registry = self._registry(
+                ProviderDefinition(
+                    id="provider-production",
+                    display_name="Production",
+                    provider_type=ProviderType.WEB,
+                    capabilities=("coding",),
+                )
+            )
+            crashing_action = _CrashAfterCreateFileAction(
+                FileSystemManager(
+                    WorkspaceManager(
+                        project_workspaces_root=workspace.root_path.parent,
+                    )
+                )
+            )
+            execution_workspace = WorkspaceManager(
+                project_workspaces_root=workspace.root_path.parent,
+            )
+            execution_workspace.set_workspace(str(workspace.root_path))
+            crashing_action = _CrashAfterCreateFileAction(FileSystemManager(execution_workspace))
+
+            first = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+                action_overrides=(crashing_action,),
+            )
+            with self.assertRaises(KeyboardInterrupt):
+                asyncio.run(first.run(plan=plan, request_id="production-filesystem-crash-1"))
+
+            first_state = first_state_store = __import__(
+                "agent.project.project_execution_state_persistence",
+                fromlist=["ProjectExecutionStateStore"],
+            ).ProjectExecutionStateStore(workspace).load()
+            self.assertIsNotNone(first_state)
+            self.assertEqual(first_state.status.value, "running")
+            self.assertEqual(first_state.task_state(plan.task_graph.topological_order()[0]).attempt_count, 1)
+            self.assertTrue((workspace.root_path / "recovery" / "task-0.txt").is_file())
+
+            second = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+            )
+            recovered = asyncio.run(
+                second.run(plan=plan, request_id="production-filesystem-crash-2")
+            )
+
+            self.assertEqual(recovered.execution.scheduling.status.value, "completed")
+            self.assertEqual(recovered.execution.state.status.value, "completed")
+            self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
+            for task_id in plan.task_graph.topological_order():
+                self.assertTrue((workspace.root_path / "recovery" / f"{task_id}.txt").is_file())
 
     def test_provider_profile_does_not_invent_capabilities(self):
         workspace_manager = WorkspaceManager()
