@@ -130,7 +130,12 @@ from agent.domain.verification import (
     VerificationResult,
     VerificationStatus,
 )
-from agent.domain.project_dependency_graph import (\n    ProjectDependencyEdge,\n    ProjectDependencyGraph,\n    ProjectDependencyRelationship,\n)\nfrom agent.domain.project_target_catalog import (
+from agent.domain.project_dependency_graph import (
+    ProjectDependencyEdge,
+    ProjectDependencyGraph,
+    ProjectDependencyRelationship,
+)
+from agent.domain.project_target_catalog import (
     CanonicalProjectTargetCatalog,
     CrossProjectTargetCatalog,
     ProjectTargetCatalogRegistry,
