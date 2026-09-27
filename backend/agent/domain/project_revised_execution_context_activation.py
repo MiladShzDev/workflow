@@ -99,6 +99,7 @@ class ProjectRevisedExecutionContextActivationBoundary:
         current_state: ProjectExecutionState,
         admission: ProjectReplanAdmissionResult,
         committed: ProjectRevisionTransaction,
+        project_revision_id: str,
         state_store: ProjectExecutionStateStore,
         operation_binding_composer: RevisedOperationBindingComposer,
         routing_requirements_composer: RevisedRoutingRequirementsComposer,
@@ -114,8 +115,10 @@ class ProjectRevisedExecutionContextActivationBoundary:
             raise ValueError("committed revision workspace does not match execution state")
         if committed.state.parent_project_version != current_state.project_version:
             raise ValueError("committed revision parent does not match active project version")
-        if committed.state.revision_id != admission.revision.project_revision_id:
-            raise ValueError("committed revision does not match admitted project revision")
+        if not isinstance(project_revision_id, str) or not project_revision_id.strip():
+            raise ValueError("project_revision_id must not be empty")
+        if committed.state.revision_id != project_revision_id.strip():
+            raise ValueError("committed revision does not match project revision")
         if committed.state.project_version != admission.revision.resulting_project_version:
             raise ValueError("committed project version does not match admitted revision")
         context = ProjectRevisedExecutionContextActivationBoundary.activate(
