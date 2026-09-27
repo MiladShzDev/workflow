@@ -167,7 +167,7 @@ class UserOwnedArtifactPolicy:
             raise ValueError("authorization_granted must be boolean")
         if not isinstance(verification_required, bool):
             raise ValueError("verification_required must be boolean")
-        user_owned = getattr(artifact, "ownership", ArtifactOwnership.AGENT) is ArtifactOwnership.USER
+        user_owned = artifact.ownership_metadata.ownership is ArtifactOwnership.USER
         if not user_owned:
             return ArtifactMutationDecision(
                 allowed=True,
