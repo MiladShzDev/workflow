@@ -1,3 +1,22 @@
+## 2026-09-26 — Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — Final Local Validation
+
+- Branch: `phase23-batch23-6-11-production-multi-generation-restart-safe-replan`.
+- Validated implementation head: **`52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`**.
+- Combined focused acceptance suites:
+  `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance tests.test_phase23_6_11_production_multi_generation_restart_acceptance`
+  — **9/9 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- Acceptance uses real Revision 1 admission and durable activation, then a fresh application boundary and a valid paused checkpoint derived from the actual Revision 1 durable state to represent process recreation. The fresh boundary rehydrates Revision 1, reaches REPLAN, admits and activates Revision 2 through the existing planner/admission/reconciliation path, and continues through the canonical ProjectExecutionLoop.
+- Acceptance verifies exact parentage/numbering, stable execution lineage, plan/model/binding consistency, bounded replan attempts, preservation of unaffected COMPLETED + VERIFIED evidence, and canonical execution/verification of newly admitted work.
+- The test does not claim literal crash-level checkpointing or step-level checkpointing; those remain outside this batch.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.6.11 locally validated and documentation closed.**
+- History: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+---
+
 ## Batch 23.6.10 Validation — Production Revised Execution Rehydration & Resume — PASS
 
 Date: 2026-09-26
