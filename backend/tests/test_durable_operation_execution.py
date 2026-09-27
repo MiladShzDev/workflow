@@ -452,6 +452,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(result.scheduling.status.value, "completed")
             self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
+            self.assertEqual(result.state.task_state(task.id).attempt_count, 1)
             self.assertEqual(recreated.calls, 0)
             self.assertEqual(reconciliation_calls, 1)
 
