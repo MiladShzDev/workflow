@@ -1,3 +1,18 @@
+## Current Phase — Phase 23.7
+
+Phase 23.6.11 established production multi-generation revised execution and restart-safe replan continuation. A fresh repository/code/contract audit identified a separate lower-level gap: after a crash between durable checkpoint persistence and an external Action/Process side effect, the repository lacks a durable operation outcome authority.
+
+Phase 23.7 is **DEFINED** as the next architectural phase.
+
+- Issue #239.
+- Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`.
+- Scope: durable operation identity/intent, side-effect classification, durable outcome, crash recovery classification, filesystem/process reconciliation, canonical ProjectExecutionLoop integration and production crash acceptance.
+- Guarantee boundary: no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed; no exactly-once claim for arbitrary external systems.
+- Non-goals: distributed transactions, provider failover, parallel execution, generic step checkpointing, filesystem rollback/transactional filesystem, new execution/recovery authorities and unrelated Desktop/API work.
+
+---
+
 ## 2026-09-26 — Phase 23.6.11 Closure — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation
 
 Phase 23.6.11 is implemented, locally validated and documentation-closed.
