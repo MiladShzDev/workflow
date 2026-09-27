@@ -366,6 +366,84 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                 self.assertTrue((workspace.root_path / "recovery" / f"{task_id}.txt").is_file())
 
 
+    def test_real_production_filesystem_ambiguous_recovery_fails_closed_without_duplicate_execution(self):
+        plan = self.make_plan()
+        request_for = lambda task: ActionRequest(
+            "create_file",
+            {
+                "path": f"recovery/{task.id}.txt",
+                "content": f"durable-effect:{task.id}",
+            },
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                plan.project.id,
+                plan.project.workspace_id,
+            )
+            registry = self._registry(
+                ProviderDefinition(
+                    id="provider-production",
+                    display_name="Production",
+                    provider_type=ProviderType.WEB,
+                    capabilities=("coding",),
+                )
+            )
+            execution_workspace = WorkspaceManager(
+                project_workspaces_root=workspace.root_path.parent,
+            )
+            execution_workspace.set_workspace(str(workspace.root_path))
+
+            first = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+                action_overrides=(
+                    _CrashAfterUnexpectedCreateFileAction(
+                        FileSystemManager(execution_workspace)
+                    ),
+                ),
+            )
+            with self.assertRaises(KeyboardInterrupt):
+                asyncio.run(first.run(plan=plan, request_id="production-filesystem-ambiguous-1"))
+
+            effect_path = workspace.root_path / "recovery" / "task-0.txt"
+            self.assertTrue(effect_path.is_file())
+            self.assertEqual(effect_path.read_text(), "unexpected-effect")
+
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+            operation_ids = intent_store._read_records()
+            self.assertEqual(len(operation_ids), 1)
+            original_intent = intent_store.load(next(iter(operation_ids)))
+            self.assertIsNotNone(original_intent)
+            self.assertEqual(
+                outcome_store.load(original_intent.operation_id, original_intent.attempt).status,
+                OperationOutcomeStatus.UNKNOWN,
+            )
+
+            second = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+                action_overrides=(
+                    _DuplicateExecutionForbiddenCreateFileAction(
+                        FileSystemManager(execution_workspace)
+                    ),
+                ),
+            )
+            recovered = asyncio.run(
+                second.run(plan=plan, request_id="production-filesystem-ambiguous-2")
+            )
+
+            self.assertEqual(recovered.execution.scheduling.status.value, "blocked")
+            self.assertEqual(recovered.execution.state.status.value, "blocked")
+            self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
+            self.assertEqual(effect_path.read_text(), "unexpected-effect")
+
+
     def test_provider_profile_does_not_invent_capabilities(self):
         workspace_manager = WorkspaceManager()
         boundary = ProjectExecutionApplicationBoundary(
