@@ -9,7 +9,7 @@ Target:
 
 Key invariant: `IN_PROGRESS` is durably persisted before side-effect execution; after restart it cannot regress to `NOT_STARTED`. If terminal outcome cannot be proven, the operation becomes `UNKNOWN` and cannot be silently retried.
 
-Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`  
+Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`
 Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`
 
 **Status: ACTIVE — Batch 23.7.3 defined; implementation pending.**
