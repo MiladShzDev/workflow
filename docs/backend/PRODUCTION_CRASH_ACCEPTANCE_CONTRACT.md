@@ -1,7 +1,7 @@
 # Production Crash Acceptance Contract
 
 **Phase:** 23.7.6
-**Status:** IMPLEMENTATION IN PROGRESS — local production acceptance pending
+**Status:** Accepted — Batch 23.7.6 production crash acceptance passed locally
 **Issue:** #243
 
 ## Canonical boundary
