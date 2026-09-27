@@ -1,3 +1,14 @@
+## Next Batch — Phase 23.7.1
+
+**Durable Operation Intent & Identity Contract — DEFINED**
+
+Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`
+Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`
+
+The next implementation gate is bounded to stable operation identity and durable `INTENDED` state before side-effect execution. Outcome classification, reconciliation and crash injection remain outside this Batch.
+
+---
+
 # Current Phase — Phase 23.7
 
 **Active architectural phase:** Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery.
