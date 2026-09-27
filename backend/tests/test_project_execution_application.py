@@ -119,6 +119,7 @@ def _run_real_production_command_crash(workspace_root: str) -> None:
     workspace_manager = WorkspaceManager(project_workspaces_root=Path(workspace_root).parent)
     execution_workspace = WorkspaceManager(project_workspaces_root=Path(workspace_root).parent)
     execution_workspace.set_workspace(workspace_root)
+    (Path(workspace_root) / "recovery").mkdir()
     registry = ProviderRegistry()
     registry.add(ProviderDefinition(
         id="provider-production",
