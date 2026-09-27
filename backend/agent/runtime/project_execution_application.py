@@ -488,17 +488,21 @@ class ProjectExecutionApplicationBoundary:
                     raise ValueError("command action has malformed command syntax") from exc
                 if len(parts) != 2 or parts[0] not in {"touch", "mkdir"} or not parts[1] or parts[1].startswith("-"):
                     return None
+                target_kind = filesystem.path_kind(parts[1])
                 if parts[0] == "touch":
-                    try:
-                        metadata = filesystem.file_metadata(parts[1])
-                    except FileNotFoundError:
+                    if target_kind == "missing":
                         return FilePrecondition(existed=False)
+                    if target_kind != "file":
+                        return None
+                    metadata = filesystem.file_metadata(parts[1])
                     return FilePrecondition(
                         existed=True,
                         sha256=metadata["sha256"],
                         size=metadata["size"],
                     )
-                return DirectoryPrecondition(existed=filesystem.directory_exists(parts[1]))
+                if target_kind in {"missing", "directory"}:
+                    return DirectoryPrecondition(existed=target_kind == "directory")
+                return None
             if intent.action_name == "move_file":
                 parameters = json.loads(intent.parameters_json)
                 source = parameters.get("source")
