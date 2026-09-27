@@ -1,15 +1,24 @@
 ## Phase 23.7.1 — Durable Operation Intent & Identity Contract
-**Status: DEFINED — implementation pending**
+**Status: CLOSED — implementation and local validation complete**
 
 Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`
 Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`
 
-Bounded target: stable operation identity + immutable payload fingerprint + durable `INTENDED` record before side-effect execution, with stale/conflicting identity rejection. Outcome/reconciliation are later batches.
+Bounded target: stable operation identity + immutable payload fingerprint + durable `INTENDED` record before side-effect execution, with stale/conflicting identity rejection. Outcome/reconciliation remain later batches.
+
+Validation:
+- 6/6 focused tests PASS
+- 42/42 relevant ActionProtocol / ActionExecutor / ActionValidator / ProjectLifecycleExecutor regression tests PASS
+- compileall PASS
+- diff-check PASS
+- working tree clean
+
+Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
 
 ---
 
 ## Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
-**Status: DEFINED — next architectural phase; Batch 23.7.1 not yet implemented**
+**Status: ACTIVE — Phase 23.7.1 closed; Batch 23.7.2 is the next bounded implementation slice**
 
 Target:
 `Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
@@ -28,7 +37,7 @@ Batches:
 
 Core guarantee boundary: **no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed**. Exactly-once for arbitrary external systems is explicitly out of scope.
 
-Phase 23.6.11 is the final closed implementation slice of the previous architectural phase.
+Phase 23.6.11 is the final closed implementation slice of the previous architectural phase. Phase 23.7.1 is now the first closed implementation slice of this phase.
 
 ---
 
