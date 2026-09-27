@@ -1,3 +1,22 @@
+
+## Crash-Safe Side-Effect Recovery
+
+Phase 23.7 extends the existing execution architecture with a narrow durable operation-recovery boundary:
+
+```text
+Task / Revision / Lineage
+ → Durable Operation Intent + Identity
+ → ActionProtocol
+ → ActionValidator
+ → ActionExecutor
+ → External Side Effect
+ → Durable Outcome / Evidence
+ → Verification / Reconciliation
+ → Recovery Classification
+ → ProjectExecutionLoop
+```
+
+The operation record is state/evidence authority, not an execution authority. Recovery must distinguish `NOT_STARTED`, `IN_PROGRESS`, `SUCCEEDED`, `FAILED` and `UNKNOWN`. `UNKNOWN` cannot silently become retry. Supported side effects require evidence-based classification and bounded reconciliation. Exactly-once for arbitrary external systems is not claimed.
 # MYAGENT — System Architecture
 
 ## Canonical Flow
