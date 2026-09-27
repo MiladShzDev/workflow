@@ -1,3 +1,43 @@
+## ADR-039 — Production Crash Acceptance as the Executable Recovery Boundary
+
+**Status:** Accepted — Batch 23.7.6 locally validated
+
+**Decision**
+
+Production crash acceptance for Phase 23.7.6 is established at the existing execution boundaries rather than by introducing a new recovery authority. The accepted path is:
+
+`real production application → DurableOperationExecutionBoundary → ActionProtocol/ActionValidator/ActionExecutor → real side effect → process crash → fresh process/application boundary → durable unresolved operation → operation-specific evidence reconciliation → ProjectExecutionLoop → verification/recovery/terminal handling`.
+
+A literal spawned-process crash is an acceptance mechanism only; it does not become a production execution authority or lifecycle component.
+
+**Context**
+
+Earlier Phase 23.7 batches established durable operation identity, side-effect classification, durable outcomes, operation-specific reconciliation and canonical loop integration. The remaining acceptance gap was proof that these boundaries survive an actual process termination and fresh application recreation on a real filesystem side effect.
+
+**Rationale**
+
+A same-process exception does not prove process recreation. The acceptance therefore requires a real child process to perform the authorized filesystem mutation and terminate after durable `IN_PROGRESS` but before a terminal outcome. A fresh application boundary must then discover the same unresolved operation, reconcile authoritative filesystem evidence and continue through the canonical loop without re-executing an already-present effect.
+
+**Consequences**
+
+- the production composition remains the accepted composition root;
+- durable operation identity and attempt are preserved across process recreation;
+- `EFFECT_PRESENT` prevents duplicate execution;
+- `EFFECT_ABSENT` remains governed by existing bounded recovery policy;
+- `EFFECT_UNKNOWN` remains fail-closed;
+- reconciliation remains evidence-only;
+- no arbitrary exactly-once guarantee, transaction coordinator, new recovery engine or new executor is introduced;
+- local developer-machine execution remains the authoritative acceptance evidence.
+
+**Validation**
+
+- literal process crash/recreation acceptance: **1/1 PASS**;
+- focused + relevant regression suite: **42/42 PASS**;
+- compile/diff checks: **PASS**;
+- working tree: **clean**.
+
+---
+
 ## ADR-038 — Canonical ExecutionLoop Crash Recovery Composition
 
 **Status:** Accepted — Batch 23.7.5 implemented and locally validated
