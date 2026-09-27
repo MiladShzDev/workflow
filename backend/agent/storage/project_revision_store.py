@@ -71,7 +71,10 @@ class ProjectRevisionStore:
 
         existing = self._read_json(version_path)
         if existing is not None:
-            if existing != self._state_payload(transaction.state):
+            expected_state = json.loads(
+                json.dumps(self._state_payload(transaction.state), sort_keys=True)
+            )
+            if existing != expected_state:
                 raise ProjectRevisionStoreError("project version already exists with different state")
             if active != transaction.state.project_version:
                 raise ProjectRevisionStoreError("current project version is stale")
