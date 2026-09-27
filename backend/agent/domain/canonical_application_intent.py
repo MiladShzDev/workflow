@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from agent.semantic.nlu import IntentKind, NaturalLanguageIntent
+
+
+@dataclass(frozen=True, slots=True)
+class CanonicalApplicationIntent:
+    """Validated high-level application intent projected from canonical NLU."""
+
+    intent: NaturalLanguageIntent
+    project_name: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.intent, NaturalLanguageIntent):
+            raise ValueError("application intent must be NaturalLanguageIntent")
+        if self.intent.kind != IntentKind.CREATE_PROJECT:
+            raise ValueError("application intent must represent project creation")
+        if not isinstance(self.project_name, str) or not self.project_name.strip():
+            raise ValueError("application project_name must not be empty")
+
+    @property
+    def goal(self) -> str:
+        return self.intent.goal.strip()
+
+    @property
+    def requirements(self) -> tuple[str, ...]:
+        return tuple(
+            value.strip()
+            for value in self.intent.requirements
+            if isinstance(value, str) and value.strip()
+        )
+
+    @property
+    def constraints(self) -> dict[str, Any]:
+        return dict(self.intent.constraints or {})
+
+    @property
+    def entities(self) -> dict[str, Any]:
+        return dict(self.intent.entities or {})
+
+    @property
+    def operations(self) -> tuple[dict[str, Any], ...]:
+        return tuple(self.intent.operations)
+
+
+class CanonicalApplicationIntentAdapter:
+    """Fail-closed adapter from validated NLU to application-level semantics."""
+
+    _PROJECT_NAME_KEYS = ("project_name", "project", "name")
+
+    @classmethod
+    def adapt(cls, intent: NaturalLanguageIntent) -> CanonicalApplicationIntent | None:
+        if not isinstance(intent, NaturalLanguageIntent):
+            raise ValueError("intent must be NaturalLanguageIntent")
+        if intent.kind != IntentKind.CREATE_PROJECT:
+            return None
+        if not intent.goal.strip() or not intent.requirements:
+            return None
+
+        project_name = cls._project_name(intent)
+        if project_name is None:
+            return None
+
+        if not cls._is_unambiguous_project_semantics(intent, project_name):
+            return None
+
+        return CanonicalApplicationIntent(
+            intent=intent,
+            project_name=project_name,
+        )
+
+    @classmethod
+    def _project_name(cls, intent: NaturalLanguageIntent) -> str | None:
+        candidates: list[str] = []
+        for source in (intent.parameters, intent.entities or {}):
+            for key in cls._PROJECT_NAME_KEYS:
+                value = source.get(key)
+                if isinstance(value, str) and value.strip():
+                    candidates.append(value.strip())
+
+        normalized = {value.casefold() for value in candidates}
+        if len(normalized) > 1:
+            return None
+        return candidates[0] if candidates else None
+
+    @staticmethod
+    def _is_unambiguous_project_semantics(
+        intent: NaturalLanguageIntent,
+        project_name: str,
+    ) -> bool:
+        create_operations = [
+            operation
+            for operation in intent.operations
+            if operation.get("kind") == IntentKind.CREATE_PROJECT
+        ]
+        if not create_operations:
+            return False
+
+        for operation in create_operations:
+            parameters = operation.get("parameters", {})
+            if not isinstance(parameters, dict):
+                return False
+            for key in ("project_name", "project", "name"):
+                value = parameters.get(key)
+                if isinstance(value, str) and value.strip():
+                    if value.strip().casefold() != project_name.casefold():
+                        return False
+
+        return True
