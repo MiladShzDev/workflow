@@ -1,3 +1,24 @@
+## ADR-037 — Filesystem / Process Side-Effect Reconciliation
+
+**Status:** Accepted for Phase 23.7.4 definition; implementation pending.
+
+**Context:**
+Phase 23.7.3 made ambiguous in-flight operation outcomes durable as `UNKNOWN`, preventing silent retry. A fresh audit of the merged `main` state found that filesystem/process evidence is not yet represented by a bounded reconciliation boundary. `FileSystemManager` can observe file metadata/content, but current create/write/delete/move operations do not always have durable precondition evidence sufficient to attribute a post-crash final state. `ProcessManager` keeps live subprocess objects only in memory, so historical process execution cannot be established from a current PID/process-list observation after process recreation.
+
+**Decision:**
+Phase 23.7.4 introduces an evidence-only, operation-specific reconciliation boundary. It classifies an UNKNOWN operation as `EFFECT_PRESENT`, `EFFECT_ABSENT` or `EFFECT_UNKNOWN` using observable filesystem evidence, durable precondition evidence where required, and explicitly declared process/command postconditions when available.
+
+The reconciler must never execute the operation, retry it, mutate the workspace, terminate/start processes, or directly change durable OperationOutcome. It returns bounded evidence to the existing recovery path. Mutation remains `ActionProtocol → ActionValidator → ActionExecutor`; `ProjectExecutionLoop` remains the orchestration authority.
+
+**Rationale:**
+UNKNOWN is safe only if the system can attempt evidence-based resolution without converting uncertainty into optimistic success. Filesystem state can often be proven with content/identity evidence, while historical process execution may remain unknowable without an explicit postcondition.
+
+**Consequences:**
+- known filesystem effects can be distinguished from absent effects when preconditions make attribution sound;
+- ambiguous filesystem states remain UNKNOWN;
+- post-crash process/command operations remain UNKNOWN unless an explicit observable postcondition proves the effect;
+- no rollback, transactional filesystem or arbitrary exactly-once guarantee is introduced;
+- reconciliation remains separate from verification and recovery policy.
 
 
 ## ADR-036 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
