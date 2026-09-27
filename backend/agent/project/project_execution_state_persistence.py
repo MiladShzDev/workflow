@@ -371,23 +371,24 @@ class ProjectExecutionStateStore:
         project_revision_keys = {"project_version", "project_revision_id"}
         project_revision_keys = {"project_version", "project_revision_id"}
         revision_key = "active_revision"
-        if payload_keys == required:
+        allowed_legacy = (
+            required,
+            required | {"plan_revision_id"},
+            required | identity_keys,
+            required | {revision_key},
+            required | identity_keys | {revision_key},
+        )
+        base_keys = payload_keys - project_revision_keys
+        if base_keys not in allowed_legacy:
+            raise ValueError("execution state is malformed")
+        if "plan_revision_id" in base_keys:
+            plan_revision_id = payload["plan_revision_id"]
+        else:
             plan_revision_id = None
-            execution_lineage_id = None
-        elif payload_keys == required | {"plan_revision_id"}:
-            plan_revision_id = payload["plan_revision_id"]
-            execution_lineage_id = None
-        elif payload_keys == required | identity_keys:
-            plan_revision_id = payload["plan_revision_id"]
-            execution_lineage_id = payload["execution_lineage_id"]
-        elif payload_keys == required | {revision_key}:
-            plan_revision_id = None
-            execution_lineage_id = None
-        elif payload_keys == required | identity_keys | {revision_key}:
-            plan_revision_id = payload["plan_revision_id"]
+        if "execution_lineage_id" in base_keys:
             execution_lineage_id = payload["execution_lineage_id"]
         else:
-            raise ValueError("execution state is malformed")
+            execution_lineage_id = None
 
         if project_revision_keys <= payload_keys:
             project_version = payload["project_version"]
