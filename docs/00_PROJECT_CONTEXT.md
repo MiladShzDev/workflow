@@ -533,3 +533,15 @@ The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine`
 Current state: Phase 18 remains active. The next batch is not predefined and must be selected only after fresh repository/code/contract inspection.
 
 ## Phase 18 — Batch 26 Current Validated State — 2026-09-21
+
+## 2026-09-27 — Phase 24 Batch 24.3: Versioning, Ownership & Conflict Control — Closed
+
+- Developer-machine validation: **73/73 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Implemented immutable versioned project-state/revision-lineage admission, stale-version and idempotency guards, user-owned artifact metadata/protection, deterministic conflict detection/resolution, and explicit production artifact ownership registration.
+- Durable persistence and transactional activation remain Batch 24.4 scope.
+- Final validated implementation head: `3b95d222c14f41be42d0b9995b7aa281ec3e9857`.
+- History: `docs/history/PHASE24_BATCH24_3_VERSIONING_OWNERSHIP_CONFLICT_2026-09-27.md`.
+- Batch 24.3 is closed and will be merged to `main` before Batch 24.4 starts.
