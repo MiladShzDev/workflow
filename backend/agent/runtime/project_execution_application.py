@@ -10,6 +10,11 @@ from agent.actions.models import ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.actions.ide import IdeAction
 from agent.actions.process import ProcessAction
+from agent.actions.create_file import CreateFileAction
+from agent.actions.write_file import WriteFileAction
+from agent.actions.delete_file import DeleteFileAction
+from agent.actions.move_file import MoveFileAction
+from agent.actions.models import Action
 from agent.actions.registry import ActionRegistry
 from agent.domain.models import Task, TaskStatus
 from agent.domain.planner import ProjectPlan
@@ -267,6 +272,7 @@ class ProjectExecutionApplicationBoundary:
         replan_planner: SemanticPlanner | None = None,
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
         filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | MovePrecondition | None] | None = None,
+        action_overrides: tuple[Action, ...] = (),
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise ValueError("workspace_manager must be WorkspaceManager")
@@ -284,6 +290,9 @@ class ProjectExecutionApplicationBoundary:
         if filesystem_precondition_resolver is not None and not callable(filesystem_precondition_resolver):
             raise ValueError("filesystem_precondition_resolver must be callable")
         self._filesystem_precondition_resolver = filesystem_precondition_resolver
+        if not isinstance(action_overrides, tuple) or any(not isinstance(action, Action) for action in action_overrides):
+            raise ValueError("action_overrides must be a tuple of Action instances")
+        self._action_overrides = action_overrides
 
     async def run(
         self,
@@ -338,6 +347,16 @@ class ProjectExecutionApplicationBoundary:
         action_registry = ActionRegistry()
         action_registry.register(ProcessAction(self._process_manager, execution_workspace))
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
+        filesystem_actions = (
+            CreateFileAction(FileSystemManager(execution_workspace)),
+            WriteFileAction(FileSystemManager(execution_workspace)),
+            DeleteFileAction(FileSystemManager(execution_workspace)),
+            MoveFileAction(FileSystemManager(execution_workspace)),
+        )
+        for action in filesystem_actions:
+            action_registry.register(action)
+        for action in self._action_overrides:
+            action_registry.register(action)
         action_executor = ActionExecutor(action_registry, workspace_manager=execution_workspace)
 
         is_revised_resume = persisted_state is not None and persisted_state.replan_attempts > 0
