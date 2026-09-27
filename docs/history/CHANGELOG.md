@@ -1,3 +1,17 @@
+## 2026-09-27 — Phase 23.7.3 Defined
+
+- Defined Batch 23.7.3 — Durable Outcome & Crash Recovery Boundary after a fresh repository/code/contract audit.
+- Added `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`.
+- Added `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Established durable operation outcomes `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN`.
+- Required durable `IN_PROGRESS` before external side effects and explicit `UNKNOWN` after ambiguous restart.
+- Preserved ActionProtocol → ActionValidator → ActionExecutor as mutation boundary and ProjectExecutionLoop as orchestration authority.
+- Exactly-once arbitrary external execution, reconciliation and rollback remain outside this batch.
+
+**Status: DEFINED — implementation pending.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.2 — Action Side-Effect Classification — Closed
 
 - Implemented deterministic, execution-free classification for all current canonical top-level Actions and supported nested `computer_use` actions.
