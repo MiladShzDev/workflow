@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-27
 **Issue:** #243
-**Status:** DEFINED — implementation pending
+**Status:** IMPLEMENTATION IN PROGRESS — local production acceptance pending
 
 ## 1. Purpose
 
@@ -65,6 +65,10 @@ Stale or mismatched evidence must fail closed.
 ## 7. Non-goals
 
 Distributed transactions/2PC, distributed locks, provider failover, concurrent crash recovery, process resurrection, generic filesystem rollback, step-level checkpointing, new executor/scheduler/verifier/recovery engine, Desktop/API changes unless concretely required.
+
+## 8. Implementation status
+
+Slices A–C are implemented. Slice D real production filesystem crash acceptance is implemented and awaiting local validation; batch closure remains pending.
 
 ## 8. Acceptance authority
 
