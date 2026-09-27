@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 
+from agent.domain.canonical_application_intent import CanonicalApplicationIntent
 from agent.domain.intake import IntakeKind
 from agent.domain.intelligence import (
     IntelligenceDecision,
@@ -42,6 +43,12 @@ class DeterministicLocalIntelligenceRuntime:
     def decide(self, *, request: IntelligenceRequest) -> IntelligenceDecision:
         if not isinstance(request, IntelligenceRequest):
             raise ValueError("request must be an IntelligenceRequest")
+
+        if request.application_intent is not None:
+            return self._propose_canonical_application_intent(
+                request=request,
+                intent=request.application_intent,
+            )
 
         project_intent = self._project_workflow.recognize(request.intent.text)
         if project_intent is not None:
@@ -111,6 +118,75 @@ class DeterministicLocalIntelligenceRuntime:
             plan_request=plan_request,
             planner_proposal=planner_proposal,
             plan_id=f"plan-local-{suffix}",
+        )
+
+    def _propose_canonical_application_intent(
+        self,
+        *,
+        request: IntelligenceRequest,
+        intent: CanonicalApplicationIntent,
+    ) -> IntelligenceDecision:
+        suffix = self._suffix(request.request_id)
+        mission_id = f"mission-nlu-{suffix}"
+        project_id = f"project-nlu-{suffix}"
+        workspace_id = f"workspace-nlu-{suffix}"
+
+        criteria = intent.requirements
+        if not criteria:
+            return IntelligenceDecision(
+                kind=IntelligenceDecisionKind.CLARIFY,
+                reason="Canonical project intent requires at least one requirement.",
+            )
+
+        mission = Mission(
+            id=mission_id,
+            project_id=project_id,
+            title=intent.project_name,
+            objective=intent.goal,
+            acceptance_criteria=criteria,
+            status=MissionStatus.ACTIVE,
+        )
+        project = Project(
+            id=project_id,
+            name=intent.project_name,
+            workspace_id=workspace_id,
+        )
+        operation_summary = "; ".join(
+            operation["kind"]
+            for operation in intent.operations
+            if isinstance(operation, dict) and isinstance(operation.get("kind"), str)
+        )
+        description = intent.goal
+        if operation_summary:
+            description = f"{description} [operations: {operation_summary}]"
+        if intent.constraints:
+            description = f"{description} [constraints: {intent.constraints!r}]"
+
+        plan_request = ProjectPlanRequest(
+            mission=mission,
+            project=project,
+            max_parallelism=1,
+            max_tasks=1,
+        )
+        planner_proposal = SemanticPlannerProposal(
+            mission_id=mission.id,
+            project_id=project.id,
+            tasks=(
+                PlannedTaskSpec(
+                    id=f"task-nlu-{suffix}",
+                    title=intent.project_name,
+                    description=description,
+                    acceptance_criteria=criteria,
+                ),
+            ),
+        )
+        return self._proposal(
+            request=request,
+            mission=mission,
+            project=project,
+            plan_request=plan_request,
+            planner_proposal=planner_proposal,
+            plan_id=f"plan-nlu-{suffix}",
         )
 
     def _propose_project_workflow(
