@@ -119,8 +119,11 @@ class ProjectRevisedExecutionContextActivationBoundary:
             raise ValueError("project_revision_id must not be empty")
         if committed.state.revision_id != project_revision_id.strip():
             raise ValueError("committed revision does not match project revision")
-        if committed.state.project_version != admission.revision.resulting_project_version:
-            raise ValueError("committed project version does not match admitted revision")
+        snapshot = dict(committed.state.state_snapshot)
+        if snapshot.get("plan_id") != admission.candidate_plan.plan_id:
+            raise ValueError("committed revision snapshot does not match admitted candidate plan")
+        if committed.state.active_execution_lineage_id != current_state.execution_lineage_id:
+            raise ValueError("committed revision lineage does not match execution state")
         context = ProjectRevisedExecutionContextActivationBoundary.activate(
             current_model=current_model,
             current_state=current_state,
