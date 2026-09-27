@@ -23,8 +23,8 @@ class ProjectRevisionTaskIntegration:
     resulting_project_version: str
     reconciliation: TaskGraphReconciliationResult
     invalidated_task_ids: tuple[str, ...]
-    regenerated_targets: tuple
-    reverified_targets: tuple
+    regenerated_targets: tuple[object, ...]
+    reverified_targets: tuple[object, ...]
     preserved_task_ids: tuple[str, ...]
     requires_replan: bool
 
@@ -80,7 +80,7 @@ class ProjectRevisionTaskIntegrationBoundary:
             raise ProjectRevisionTaskIntegrationError("revision_id must not be empty")
 
         result = self._reconciliation.reconcile(old_graph, new_graph)
-        invalidated = set(plan.invalidated_task_ids_from_targets)
+        invalidated = {target.reference for target in plan.invalidated if target.kind.value == "task"}
         reconciled_invalidated = set(result.modified_task_ids) | set(result.dependency_changed_task_ids)
         if invalidated != reconciled_invalidated:
             raise ProjectRevisionTaskIntegrationError(
@@ -116,16 +116,3 @@ class ProjectRevisionTaskIntegrationBoundary:
             requires_replan=requires_replan,
         )
 
-
-@property
-def _invalidated_task_ids_from_targets(self: RevisionPlan) -> tuple[str, ...]:
-    return tuple(
-        sorted(
-            target.reference
-            for target in self.invalidated
-            if target.kind.value == "task"
-        )
-    )
-
-
-RevisionPlan.invalidated_task_ids_from_targets = _invalidated_task_ids_from_targets
