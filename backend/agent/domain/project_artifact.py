@@ -39,6 +39,7 @@ class ArtifactOwnershipMetadata:
     ownership: ArtifactOwnership
     origin: ArtifactOrigin
     last_known_project_version: str
+    last_known_fingerprint: str
     managed_by_agent: bool
 
     def __post_init__(self) -> None:
@@ -47,6 +48,7 @@ class ArtifactOwnershipMetadata:
         if not isinstance(self.origin, ArtifactOrigin):
             raise ValueError("origin must be ArtifactOrigin")
         _text(self.last_known_project_version, "last_known_project_version", MAX_OPERATION_ID_LENGTH)
+        _text(self.last_known_fingerprint, "last_known_fingerprint", 128)
         if not isinstance(self.managed_by_agent, bool):
             raise ValueError("managed_by_agent must be boolean")
         if self.ownership is ArtifactOwnership.USER and self.managed_by_agent:
@@ -74,6 +76,7 @@ class ProjectArtifact:
         ownership=ArtifactOwnership.AGENT,
         origin=ArtifactOrigin.AGENT_GENERATED,
         last_known_project_version="legacy",
+        last_known_fingerprint="legacy",
         managed_by_agent=True,
     )
 
@@ -121,6 +124,8 @@ class ArtifactManager:
         operation_id: str,
         kind: ProjectArtifactKind,
         relative_path: str,
+        *,
+        ownership_metadata: ArtifactOwnershipMetadata | None = None,
     ) -> ProjectArtifact:
         artifact_id = _text(artifact_id, "artifact_id", MAX_ARTIFACT_ID_LENGTH)
         operation_id = _text(operation_id, "operation_id", MAX_OPERATION_ID_LENGTH)
@@ -132,6 +137,16 @@ class ArtifactManager:
             raise ValueError("artifact registry capacity exceeded")
 
         metadata = self._filesystem.file_metadata(relative_path)
+        if ownership_metadata is None:
+            ownership_metadata = ArtifactOwnershipMetadata(
+                ownership=ArtifactOwnership.AGENT,
+                origin=ArtifactOrigin.AGENT_GENERATED,
+                last_known_project_version="legacy",
+                last_known_fingerprint=metadata["sha256"],
+                managed_by_agent=True,
+            )
+        elif not isinstance(ownership_metadata, ArtifactOwnershipMetadata):
+            raise ValueError("ownership_metadata must be ArtifactOwnershipMetadata")
         artifact = ProjectArtifact(
             identity=self._identity,
             artifact_id=artifact_id,
@@ -140,6 +155,7 @@ class ArtifactManager:
             relative_path=relative_path,
             byte_size=metadata["size"],
             sha256=metadata["sha256"],
+            ownership_metadata=ownership_metadata,
         )
         existing = self._artifacts.get(artifact_id)
         if existing is not None and existing != artifact:
