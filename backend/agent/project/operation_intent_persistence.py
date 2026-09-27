@@ -90,7 +90,7 @@ class OperationIntentStore:
             "execution_lineage_id", "operation_id", "action_name", "parameters_json",
             "parameters_fingerprint", "attempt", "filesystem_precondition", "state",
         }
-        if not isinstance(payload, dict) or set(payload) not in {fields, fields - {"filesystem_precondition"}}:
+        if not isinstance(payload, dict) or set(payload) not in (fields, fields - {"filesystem_precondition"}):
             raise OperationIntentPersistenceError("operation intent record is malformed")
         payload = dict(payload)
         if "filesystem_precondition" not in payload:
