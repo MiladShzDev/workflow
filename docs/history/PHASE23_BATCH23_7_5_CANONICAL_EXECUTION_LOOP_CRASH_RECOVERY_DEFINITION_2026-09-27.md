@@ -1,7 +1,7 @@
 # Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Definition
 
-**Status:** DEFINED — implementation pending  
-**Date:** 2026-09-27  
+**Status:** DEFINED — implementation pending
+**Date:** 2026-09-27
 **Phase:** 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
 
 ## 1. Architectural gap
