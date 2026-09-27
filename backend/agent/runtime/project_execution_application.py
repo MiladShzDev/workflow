@@ -425,10 +425,26 @@ class ProjectExecutionApplicationBoundary:
             )
         else:
             model = self._execution_model_from_plan(plan)
+            operation_kinds = self._operation_kinds(model)
+            action_requests = {}
+            if self._revised_action_request_resolver is not None:
+                for task in model.task_graph.tasks:
+                    if operation_kinds[task.id] is ProjectExecutableOperationKind.ACTION_EXECUTION:
+                        request = self._revised_action_request_resolver(task)
+                        if request is None:
+                            raise ValueError(
+                                f"action execution task has no executable request: {task.id}"
+                            )
+                        action_requests[task.id] = ActionProtocol.normalize(request)
+                        if action_requests[task.id] is None:
+                            raise ValueError(
+                                f"action execution task has an invalid executable request: {task.id}"
+                            )
             binding = ProjectExecutableOperationBinding.from_model(
                 model=model,
                 workspace_id=plan.project.workspace_id,
-                operation_kinds=self._operation_kinds(model),
+                operation_kinds=operation_kinds,
+                action_requests=action_requests,
             )
             current_plan = plan
 
