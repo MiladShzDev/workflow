@@ -1,3 +1,19 @@
+## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — PASS
+
+Batch 228 regression validation exposed a bounded production verification gap: after crash reconciliation, supported `touch` / `mkdir` command effects were not accepted as terminal filesystem evidence. The correction verifies those effects through authoritative `FileSystemManager.path_kind()` evidence without re-executing commands.
+
+Local validation completed on the correction:
+- Focused real production `touch` crash/recovery acceptance: **1/1 PASS**.
+- Relevant production/recovery regression set: **51/51 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Working tree: **clean**.
+
+The correction preserves the existing reconciliation, scheduler, ActionProtocol, ActionExecutor and ProjectExecutionLoop authorities.
+
+---
+
 ## 2026-09-27 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — Implementation Complete
 
 Implementation evidence:
