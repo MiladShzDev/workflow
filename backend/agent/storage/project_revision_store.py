@@ -110,6 +110,7 @@ class ProjectRevisionStore:
                 change_request_id=candidate_payload["change_request_id"],
                 parent_project_version=candidate_payload["parent_project_version"],
                 resulting_project_version=candidate_payload["resulting_project_version"],
+                idempotency_key=candidate_payload["idempotency_key"],
             )
             state = ProjectVersionedState(
                 project_id=state_payload["project_id"],
@@ -174,6 +175,7 @@ class ProjectRevisionStore:
                 "change_request_id": transaction.candidate.change_request_id,
                 "parent_project_version": transaction.candidate.parent_project_version,
                 "resulting_project_version": transaction.candidate.resulting_project_version,
+                "idempotency_key": transaction.candidate.idempotency_key,
             },
             "state": cls._state_payload(transaction.state),
         }
