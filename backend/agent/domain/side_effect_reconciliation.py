@@ -184,17 +184,26 @@ class FilesystemSideEffectReconciler:
                 return self._unknown(intent, "missing_command_filesystem_precondition")
             if precondition.existed:
                 return self._unknown(intent, "touch_target_existed_before_operation")
+            kind = self._filesystem.path_kind(target)
+            if kind == "missing":
+                return self._absent(intent, "touch_target_remains_absent")
+            if kind != "file":
+                return self._unknown(intent, "touch_target_exists_as_non_file", {"kind": kind})
             current = self._observe(target)
             if current is None:
-                return self._absent(intent, "touch_target_remains_absent")
+                return self._unknown(intent, "touch_file_metadata_unavailable")
             return self._present(intent, "touch_target_exists_after_absent_precondition", current)
         if not isinstance(precondition, DirectoryPrecondition):
             return self._unknown(intent, "missing_command_directory_precondition")
         if precondition.existed:
             return self._unknown(intent, "mkdir_target_existed_before_operation")
-        if self._filesystem.directory_exists(target):
+        kind = self._filesystem.path_kind(target)
+        if kind == "missing":
+            return self._absent(intent, "mkdir_target_remains_absent")
+        if kind == "directory":
             return self._present(intent, "mkdir_target_exists_after_absent_precondition")
-        return self._absent(intent, "mkdir_target_remains_absent")
+        return self._unknown(intent, "mkdir_target_exists_as_non_directory", {"kind": kind})
+
 
     def _reconcile_write(
         self,
