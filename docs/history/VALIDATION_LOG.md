@@ -17,7 +17,7 @@ A local validation defect was caught and corrected before final validation: miss
 
 Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
 
-**Status: PASS — Batch 23.7.4 locally validated and ready for documentation closure.**
+**Status: PASS — Batch 23.7.4 locally validated and documentation closed.**
 
 ## 2026-09-27 — Phase 23.7.4 Architecture / Contract Audit
 
