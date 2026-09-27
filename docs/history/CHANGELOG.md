@@ -1,3 +1,23 @@
+## 2026-09-27 — Phase 23.7.6 Production Crash Acceptance Closed
+
+Batch 23.7.6 completed the final production crash acceptance boundary for Phase 23.7.
+
+Validated:
+- literal spawned-process filesystem crash/recreation: **1/1 PASS**;
+- focused + relevant regression suite: **42/42 PASS**;
+- `python -m compileall agent tests`: **PASS**;
+- `git diff --check`: **PASS**;
+- `git diff main...HEAD --check`: **PASS**;
+- `git status --short`: **clean**.
+
+The accepted path uses real production composition, real filesystem mutation, durable `IN_PROGRESS`, actual process termination, fresh application recreation, operation-specific filesystem reconciliation and canonical `ProjectExecutionLoop`. `EFFECT_PRESENT` prevents duplicate execution; `EFFECT_ABSENT` follows existing bounded recovery policy; `EFFECT_UNKNOWN` remains fail-closed.
+
+Architecture decision: ADR-039 records the production crash acceptance boundary without introducing a new recovery or execution authority.
+
+Status: **CLOSED — Batch 23.7.6 complete; Phase 23.7 remains active for the next bounded architectural audit.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Closed
 
 - Composed durable UNKNOWN reconciliation into the canonical `ProjectExecutionLoop` without introducing a second recovery or execution authority.
