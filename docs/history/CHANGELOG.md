@@ -1,3 +1,17 @@
+## 2026-09-27 — Phase 24.1 — Change Request & Target Resolution — CLOSED
+
+- Implemented immutable ProjectChangeRequest and deterministic exact target resolution.
+- Added canonical per-project target catalog for all nine target kinds and cross-project exact-reference detection.
+- Added production composition seam through AgentContainer without introducing new execution, planning, mutation or persistence authority.
+- Local validation: **71/71 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**.
+- Developer working tree contained only unrelated pre-existing local changes, preserved untouched.
+- Validated head: `cd966c3e7cbca05442365b4d90fad7dbfd56f5b4`.
+- Issue #249 / PR #250 track the batch implementation.
+
+**Status: CLOSED — Batch 24.1 complete. Next: Batch 24.2 — Project Dependency Graph & Impact Planning.**
+
+---
+
 
 ## 2026-09-28 — Phase 24 Defined — Project Revision Control Plane
 
