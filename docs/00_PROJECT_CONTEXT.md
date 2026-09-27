@@ -12,7 +12,7 @@ Key invariant: `IN_PROGRESS` is durably persisted before side-effect execution; 
 Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`
 Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`
 
-**Status: ACTIVE — Batch 23.7.3 defined; implementation pending.**
+### Delivered\n- immutable durable `OperationOutcome` with explicit `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN` lifecycle;\n- bounded atomic `OperationOutcomeStore` independent from ProjectExecutionState;\n- canonical execution composition that persists `IN_PROGRESS` before invoking the existing Action executor;\n- fail-closed UNKNOWN handling after process recreation and no duplicate execution after durable `SUCCEEDED`;\n- production application acceptance through the canonical `ProjectExecutionLoop`.\n\n### Validation\n- 5/5 production application tests PASS;\n- 39/39 relevant durable outcome/execution/project regression tests PASS;\n- `python -m compileall agent tests` — PASS;\n- `git diff --check` — PASS;\n- `git diff main...HEAD --check` — PASS;\n- `git status --short` — clean.\n\nImplementation: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_IMPLEMENTATION_2026-09-27.md`.\n\n**Status: CLOSED — Batch 23.7.3 complete; Phase 23.7 remains active.**
 
 ---
 
