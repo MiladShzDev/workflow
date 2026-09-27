@@ -1,3 +1,24 @@
+## 2026-09-27 — Phase 23.7.4 Defined — Filesystem / Process Side-Effect Reconciliation
+
+Fresh repository/code/contract audit after Phase 23.7.3 closure identified the next bounded execution-safety gap.
+
+Target:
+`Durable UNKNOWN → Operation-specific Evidence → EFFECT_PRESENT / EFFECT_ABSENT / EFFECT_UNKNOWN → existing recovery handling`
+
+Repository evidence:
+- filesystem operations have observable metadata/content evidence, but create/write/delete/move need precondition-aware attribution after a crash;
+- `create_file` currently uses `write_text`, so actual runtime semantics are overwrite/create;
+- process objects are in-memory only and historical process execution cannot be reconstructed from PID/process-list state alone;
+- durable OperationOutcome is the state/evidence authority but is not an evidence collector.
+
+Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`
+Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`
+
+Scope is evidence-only and fail-closed. Reconciliation never executes or mutates and does not own retry/recovery policy.
+
+**Status: DEFINED — implementation pending.**
+
+---
 ## 2026-09-27 — Phase 23.7.3 Defined
 
 Phase 23.7.3 — **Durable Outcome & Crash Recovery Boundary** is defined after a fresh repository/code/contract audit.
