@@ -26,7 +26,7 @@ class _CrashOnceProcessManager(ProcessManager):
     def run(self, executable, arguments, cwd, timeout):
         self.calls += 1
         if self.calls == 1:
-            raise RuntimeError("simulated process crash after durable IN_PROGRESS")
+            raise KeyboardInterrupt("simulated process crash after durable IN_PROGRESS")
         return ProcessResult(False, "unexpected execution after crash recovery", "", "", 1)
 
 
@@ -143,12 +143,10 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                 process_manager=first_process_manager,
                 provider_registry=registry,
             )
-            first = asyncio.run(
-                first_boundary.run(plan=plan, request_id="production-crash-1")
-            )
-            self.assertEqual(first.execution.scheduling.status.value, "blocked")
-            self.assertEqual(first.execution.state.status.value, "blocked")
-            self.assertEqual(first.execution.state.active_task_id, None)
+            with self.assertRaises(KeyboardInterrupt):
+                asyncio.run(
+                    first_boundary.run(plan=plan, request_id="production-crash-1")
+                )
             self.assertEqual(first_process_manager.calls, 1)
 
             second_process_manager = _CountingProcessManager()
