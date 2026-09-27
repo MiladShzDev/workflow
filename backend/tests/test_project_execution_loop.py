@@ -417,5 +417,27 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(isinstance(RecordingVerifier(), ProjectTaskVerifier))
 
 
+    async def test_unknown_operation_outcome_is_blocked_without_recovery_retry(self):
+        unknown = ProjectTaskExecutionResult(
+            TaskStatus.BLOCKED,
+            "operation_outcome_unknown_requires_reconciliation",
+        )
+        result, executor, _ = await self._run(
+            model=self._model(),
+            executor=RecordingExecutor(outcomes={"task-a": unknown}),
+        )
+
+        self.assertEqual(result.scheduling.status, TaskScheduleStatus.BLOCKED)
+        self.assertEqual(result.scheduling.stopped_task_id, "task-a")
+        self.assertEqual(executor.calls, [
+            ("task-a", ProjectExecutableOperationKind.ACTION_EXECUTION, "provider-coding"),
+        ])
+        self.assertEqual(result.state.status, ProjectExecutionStatus.BLOCKED)
+        self.assertEqual(
+            result.state.task_state("task-a").status,
+            TaskStatus.BLOCKED,
+        )
+        self.assertEqual(result.recovery_events, ())
+
 if __name__ == "__main__":
     unittest.main()

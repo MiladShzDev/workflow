@@ -22,6 +22,7 @@ from agent.domain.project_execution_loop import (
     ProjectTaskExecutionResult,
     ProjectTaskVerificationResult,
 )
+from agent.domain.durable_operation_execution import DurableOperationExecutionBoundary
 from agent.domain.project_replan_composition import (
     ExistingOperationBindingComposer,
     ExistingRoutingRequirementsComposer,
@@ -39,6 +40,8 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.process_manager import ProcessManager
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
+from agent.project.operation_intent_persistence import OperationIntentStore
+from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.workspace import WorkspaceManager
 
@@ -88,6 +91,9 @@ class _ProductionTaskExecutor:
                 diagnostic = f"{diagnostic}: {stderr.strip()[-2048:]}"
             return ProjectTaskExecutionResult(TaskStatus.FAILED, diagnostic[:4096])
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+    def request_for(self, task: Task, operation: ProjectExecutableOperation) -> ActionRequest | None:
+        return self._request_for(task, operation)
 
     def result_for(self, task_id: str) -> ActionResult | None:
         return self._last_results.get(task_id)
@@ -361,6 +367,21 @@ class ProjectExecutionApplicationBoundary:
             execution_workspace,
             action_request_resolver=self._revised_action_request_resolver,
         )
+        intent_store = OperationIntentStore(
+            workspace.state_path / "operation-intents.json"
+        )
+        outcome_store = OperationOutcomeStore(
+            workspace.state_path / "operation-outcomes.json"
+        )
+        durable_executor = DurableOperationExecutionBoundary(
+            model=model,
+            workspace_id=plan.project.workspace_id,
+            state_store=state_store,
+            intent_store=intent_store,
+            outcome_store=outcome_store,
+            executor=executor,
+            request_resolver=executor.request_for,
+        )
         verifier = _ProductionTaskVerifier(execution_workspace, executor)
         profiles = self._profiles()
 
@@ -387,7 +408,7 @@ class ProjectExecutionApplicationBoundary:
             profiles=profiles,
             health=ProviderHealthTracker(),
             quota=ProviderQuotaTracker(),
-            executor=executor,
+            executor=durable_executor,
             verifier=verifier,
             request_id_prefix=request_id,
             resume_task_id=(
@@ -492,7 +513,7 @@ class ProjectExecutionApplicationBoundary:
             ProjectExecutableOperationKind.TEST_VERIFICATION,
         )
         if len(model.task_graph.task_ids) != len(kinds):
-            raise ValueError("production execution model requires the canonical five-task parent plan")
+            raise ValueError("production execution model requires the canonical five-task workflow parent plan")
         return dict(zip(model.task_graph.task_ids, kinds))
 
     def _profiles(self) -> dict[str, CapabilityProfile]:

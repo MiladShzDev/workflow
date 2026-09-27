@@ -1,3 +1,80 @@
+## 2026-09-27 — Phase 23.7.3 — Final Local Validation
+
+Batch 23.7.3 — Durable Outcome & Crash Recovery Boundary.
+
+Commands and results:
+- `python -m unittest tests.test_project_execution_application` — **5/5 PASS**
+- `python -m unittest tests.test_operation_outcome tests.test_durable_operation_execution tests.test_project_execution_loop tests.test_durable_operation_intent tests.test_action_side_effect_classification tests.test_project_execution_application` — **39/39 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff --check` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+- Validated implementation head before documentation closure: `ac4d3323d829266c6ce65e6777e05f23fcb2b635`.
+
+Production acceptance proves the durable `IN_PROGRESS` crash window through the real production application composition: the first process instance is interrupted after durable `IN_PROGRESS`, the same workspace is reopened through a fresh application boundary, the unresolved operation is classified fail-closed and the process manager is not invoked again.
+
+This is crash/recreation semantics evidence. It does not claim literal OS-kill instrumentation, filesystem/process reconciliation, step-level checkpointing or arbitrary external exactly-once execution. Actual filesystem/process reconciliation remains Batch 23.7.4.
+
+Developer-machine validation is the authoritative acceptance evidence for this batch.
+
+Implementation: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_IMPLEMENTATION_2026-09-27.md`.
+Status: **PASS — Batch 23.7.3 locally validated and ready for documentation closure.**
+
+---
+
+## 2026-09-27 — Phase 23.7.2 — Final Local Validation
+
+Batch 23.7.2 — Action Side-Effect Classification.
+
+Commands and results:
+- `python -m unittest tests.test_action_side_effect_classification` — **10/10 PASS**
+- `python -m unittest tests.test_action_protocol tests.test_action_executor_contract tests.test_action_executor_failure tests.test_action_validator_identity tests.test_action_validator_parameter_types tests.test_project_lifecycle_executor tests.test_durable_operation_intent` — **48/48 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Developer-machine validation is the authoritative acceptance evidence for this batch.
+
+Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+Status: **PASS — Batch 23.7.2 closed.**
+
+---
+
+## 2026-09-27 — Phase 23.7.1 — Durable Operation Intent & Identity — Final Local Validation
+
+- Branch: `phase23-7-crash-safe-side-effect-aware-execution-recovery`.
+- `python -m unittest tests.test_durable_operation_intent` — **6/6 PASS**.
+- Relevant Action/lifecycle regression:
+  `python -m unittest tests.test_action_protocol tests.test_action_executor_contract tests.test_action_executor_failure tests.test_action_validator_identity tests.test_action_validator_parameter_types tests.test_project_lifecycle_executor`
+  — **42/42 PASS**.
+- `python -m compileall agent tests` — **PASS**.
+- `git diff main...HEAD --check` — **PASS**.
+- `git status --short` — **clean**.
+- Final developer-machine output contains no missing-module error.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Status: **PASS — Batch 23.7.1 locally validated.**
+
+---
+
+## 2026-09-27 — Phase 23.7 Architecture / Contract Audit
+
+Scope: fresh audit after Phase 23.6.11 closure to determine the next bounded architectural boundary.
+
+Evidence inspected: lifecycle state/checkpoint contracts, lifecycle persistence, ProjectExecutionState, ActionProtocol and ProjectExecutionLoop contracts plus the corresponding implementation surface.
+
+Result:
+- durable lifecycle checkpoint exists;
+- external Action/Process side-effect outcome is not durably authoritative across crash;
+- `operation_id` is correlation identity, not an idempotency/outcome ledger;
+- the current crash window can leave a resumable checkpoint after a side effect may already have occurred;
+- no canonical idempotency/UNKNOWN/reconciliation contract exists.
+
+Decision: **Phase 23.7 is architecturally justified and defined. No implementation validation is claimed by this entry.**
+
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+
+---
+
 ## 2026-09-26 — Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — Final Local Validation
 
 - Branch: `phase23-batch23-6-11-production-multi-generation-restart-safe-replan`.

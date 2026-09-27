@@ -1,3 +1,70 @@
+## 2026-09-27 — Phase 23.7.3 — Durable Outcome & Crash Recovery Boundary — Closed
+
+- Implemented immutable durable `OperationOutcome` with `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN` states and monotonic transitions.
+- Added bounded atomic `OperationOutcomeStore` with identity validation, corruption/schema checks and restart-safe unresolved `IN_PROGRESS` classification.
+- Composed the durable outcome boundary around the existing `ProjectTaskExecutor` and canonical `ProjectExecutionLoop` without introducing a second execution/recovery authority.
+- Added production application acceptance covering process crash after durable `IN_PROGRESS` and process recreation without duplicate execution.
+- Local validation: **5/5 production application tests; 39/39 relevant regression tests; compileall PASS; diff-check PASS; clean working tree**.
+- Implementation: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_IMPLEMENTATION_2026-09-27.md`.
+
+**Status: CLOSED — Batch 23.7.3 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.3 Defined
+
+- Defined Batch 23.7.3 — Durable Outcome & Crash Recovery Boundary after a fresh repository/code/contract audit.
+- Added `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`.
+- Added `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Established durable operation outcomes `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN`.
+- Required durable `IN_PROGRESS` before external side effects and explicit `UNKNOWN` after ambiguous restart.
+- Preserved ActionProtocol → ActionValidator → ActionExecutor as mutation boundary and ProjectExecutionLoop as orchestration authority.
+- Exactly-once arbitrary external execution, reconciliation and rollback remain outside this batch.
+
+**Status: DEFINED — implementation pending.**
+
+---
+
+## 2026-09-27 — Phase 23.7.2 — Action Side-Effect Classification — Closed
+
+- Implemented deterministic, execution-free classification for all current canonical top-level Actions and supported nested `computer_use` actions.
+- Unknown canonical/nested actions fail closed; policy flags cannot weaken baseline safety classification.
+- Preserved `ActionProtocol → ActionValidator → ActionExecutor` as mutation boundary and `ProjectExecutionLoop` as orchestration authority.
+- Batch 23.7.1 durable operation identity remains unchanged; durable outcomes, reconciliation and crash recovery remain outside this slice.
+- Local validation: **10/10 focused PASS; 48/48 relevant regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+- Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+- Status: **PASS — Batch 23.7.2 closed. Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.1 — Durable Operation Intent & Identity — Closed
+
+- Implemented immutable `OperationIntent` with project/workspace/task/plan/revision/lineage/operation identity.
+- Added canonical action normalization and deterministic parameter fingerprinting.
+- Added atomic, bounded, corruption-detecting `OperationIntentStore`.
+- Conflicting or stale operation bindings fail closed; identical durable intent rehydrates across restart.
+- Kept outcome classification, reconciliation and crash recovery outside this bounded slice.
+- Local validation: **6/6 focused PASS; 42/42 relevant regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+- Status: **PASS — Batch 23.7.1 closed. Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7 Definition
+
+Defined **Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery** after Phase 23.6.11 closure and a fresh repository/code/contract audit.
+
+- Issue #239.
+- Added durable operation intent/identity, side-effect classification, durable outcome, crash recovery, reconciliation and canonical-loop integration as the bounded target.
+- Explicitly excludes distributed exactly-once, transactional filesystem, generic rollback, parallel execution and new execution/recovery authorities.
+- Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`.
+- Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+
+Status: **DEFINED — no Phase 23.7 implementation is claimed yet.**
+
+---
+
 ## 2026-09-26 — Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — Closed
 
 - Closed the production continuation gap for replanning after process recreation of an already-active revised execution.

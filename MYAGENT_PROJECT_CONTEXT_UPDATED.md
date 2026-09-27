@@ -1,3 +1,108 @@
+## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
+
+Batch 23.7.3 is **DEFINED — implementation pending** after a fresh repository/code/contract audit.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`.
+- Boundary: `OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`.
+- `IN_PROGRESS` is durable before external side-effect execution.
+- Restart never resets `IN_PROGRESS` to `NOT_STARTED`.
+- Ambiguous execution becomes `UNKNOWN`; UNKNOWN is never silently retried.
+- Batch 23.7.4 owns actual filesystem/process reconciliation.
+- No new executor, scheduler, verifier, recovery engine or execution loop is introduced.
+
+Validation: **5/5 production application tests + 39/39 relevant regression PASS; compileall PASS; diff-check PASS; working tree clean**.\n\n- Implementation: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_IMPLEMENTATION_2026-09-27.md`.\n- Validated implementation head: `ac4d3323d829266c6ce65e6777e05f23fcb2b635`.\n- Actual filesystem/process reconciliation remains Batch 23.7.4.\n- No exactly-once arbitrary external execution claim is introduced.\n\n**Status: CLOSED — Batch 23.7.3 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.2 Closed — Action Side-Effect Classification
+
+Batch 23.7.2 is **implemented, locally validated and documentation-closed**.
+
+- Classification: `backend/agent/side_effect_classification.py`.
+- Tests: `backend/tests/test_action_side_effect_classification.py`.
+- Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+- Validation: **10/10 focused + 48/48 relevant regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Classification is deterministic and fail-closed for unknown canonical or nested actions.
+- Policy flags cannot weaken the baseline safety classification.
+- Batch 23.7.1 durable operation identity remains unchanged.
+- Durable outcomes, UNKNOWN recovery and reconciliation remain later Phase 23.7 scope.
+
+**Status: CLOSED — Batch 23.7.2 complete; Phase 23.7 remains active.**
+
+Next: fresh repository/code/contract audit before defining Batch 23.7.3.
+
+---
+
+
+## 2026-09-27 — Phase 23.7.1 Closed — Durable Operation Intent & Identity
+
+Batch 23.7.1 is **implemented, locally validated and documentation-closed**.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Validation: **6/6 focused + 42/42 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- Outcome, reconciliation and crash-recovery guarantees remain outside this Batch.
+
+**Status: CLOSED — Batch 23.7.1 complete; Phase 23.7 remains active.**
+
+---
+
+## Next Batch — Phase 23.7.2
+
+**Action Side-Effect Classification Contract — DEFINED**
+
+Next step: fresh repository/code/contract audit against the canonical Action pipeline, then bounded implementation of deterministic side-effect classification. Durable outcome and crash recovery remain later Phase 23.7 slices.
+
+---
+
+## 2026-09-27 — Phase 23.7.1 Implementation Prepared — Validation Pending
+
+Batch 23.7.1 implementation is now present on the Phase 23.7 branch.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Implementation history: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- No outcome, reconciliation or crash-recovery guarantee is claimed yet.
+- Developer-machine validation is pending; no PASS is recorded until actual local output is supplied.
+
+---
+
+## 2026-09-27 — Phase 23.7.1 Defined — Durable Operation Intent & Identity Contract
+
+Batch 23.7.1 is now **DEFINED — implementation pending**.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Boundary: stable operation identity, immutable action payload fingerprint and durable `INTENDED` intent before side-effect execution.
+- Conflict/stale identity must fail closed.
+- Outcome states, reconciliation and crash injection remain outside this Batch.
+
+---
+
+## Current Phase — Phase 23.7
+
+Phase 23.6.11 is the final validated slice of Durable Replan & Revisable Project Execution. A fresh repository/code/contract audit identified the next distinct architectural boundary: crash recovery when an external side effect may have occurred but its outcome is not durably known.
+
+Phase 23.7 is **DEFINED** as the next architectural phase.
+
+- Goal: durable operation intent/identity, explicit side-effect classification, durable outcome, crash recovery classification and bounded filesystem/process reconciliation.
+- Canonical mutation boundary remains `ActionProtocol → ActionValidator → ActionExecutor`.
+- `ProjectExecutionLoop` remains the sole project orchestration authority.
+- Exactly-once for arbitrary external systems is not claimed; target is **no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed**.
+- Issue: #239.
+- Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`.
+- Batches: 23.7.1 through 23.7.6.
+- Implementation must begin only after the bounded contract for each batch is audited against the current repository.
+
+---
+
 ## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
 
 Batch 23.6.11 is implemented, locally validated and documentation-closed.

@@ -1,3 +1,81 @@
+## 2026-09-27 — Phase 23.7.3 Defined
+
+Phase 23.7.3 — **Durable Outcome & Crash Recovery Boundary** is defined after a fresh repository/code/contract audit.
+
+Target:
+`OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`
+
+The batch establishes durable operation outcome states `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN`, crash-safe ordering before side-effect execution, explicit UNKNOWN semantics, and restart-safe consumption by the canonical ProjectExecutionLoop.
+
+Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`
+Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`
+
+**Status: CLOSED — implementation, local validation and documentation closure complete.**
+
+---
+## Phase 23.7.2 — Action Side-Effect Classification — CLOSED
+
+Batch 23.7.2 established and implemented deterministic, execution-free side-effect classification for all current canonical Actions and supported nested computer-use actions.
+
+Validation:
+- 10/10 focused classification tests PASS
+- 48/48 relevant Action/OperationIntent/ProjectLifecycle regression tests PASS
+- compileall PASS
+- diff-check PASS
+- working tree clean
+
+Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+
+Status: **CLOSED — Batch 23.7.2 complete.**
+
+Next: fresh repository/code/contract audit before defining Batch 23.7.3.
+
+---
+
+## Phase 23.7.1 — Durable Operation Intent & Identity Contract
+**Status: CLOSED — implementation and local validation complete**
+
+Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`
+Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`
+
+Bounded target: stable operation identity + immutable payload fingerprint + durable `INTENDED` record before side-effect execution, with stale/conflicting identity rejection. Outcome/reconciliation remain later batches.
+
+Validation:
+- 6/6 focused tests PASS
+- 42/42 relevant ActionProtocol / ActionExecutor / ActionValidator / ProjectLifecycleExecutor regression tests PASS
+- compileall PASS
+- diff-check PASS
+- working tree clean
+
+Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+
+---
+
+## Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
+**Status: ACTIVE — Phase 23.7.1 and Batch 23.7.2 closed; Batch 23.7.3 requires fresh audit and definition**
+
+Target:
+`Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
+
+Issue: #239
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`
+Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`
+
+Batches:
+- 23.7.1 — Durable Operation Intent & Identity Contract
+- 23.7.2 — Action Side-Effect Classification Contract
+- 23.7.3 — Durable Outcome & Crash Recovery Boundary
+- 23.7.4 — Filesystem / Process Side-Effect Reconciliation
+- 23.7.5 — Canonical ExecutionLoop Crash Recovery
+- 23.7.6 — Production Crash Acceptance
+
+Core guarantee boundary: **no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed**. Exactly-once for arbitrary external systems is explicitly out of scope.
+
+Phase 23.6.11 is the final closed implementation slice of the previous architectural phase. Phase 23.7.1 is now the first closed implementation slice of this phase.
+
+---
+
 ## Phase 23.6.11 Implementation Closure — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation
 
 Batch 23.6.11 closes the production continuation gap for replanning after process recreation of an already-active revised execution.

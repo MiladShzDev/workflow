@@ -1,3 +1,34 @@
+## 2026-09-27 — Phase 23.7.3 Durable Outcome & Crash Recovery Boundary
+
+Batch 23.7.3 defines the operation-level crash recovery boundary:
+
+`OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`
+
+The durable outcome lifecycle is `NOT_STARTED → IN_PROGRESS → SUCCEEDED | FAILED | UNKNOWN`. `IN_PROGRESS` must be persisted before external side-effect execution. After restart, unresolved `IN_PROGRESS` is not reset to `NOT_STARTED`; it becomes `UNKNOWN` unless authoritative terminal evidence exists. `UNKNOWN` cannot be silently retried and is handed to the later reconciliation boundary or fail-closed handling.
+
+The outcome ledger is evidence/state authority only. Mutation remains `ActionProtocol → ActionValidator → ActionExecutor`, and `ProjectExecutionLoop` remains the sole orchestration authority. Execution success is distinct from verification success. Exactly-once execution of arbitrary external systems is not claimed.
+
+---
+
+
+## Crash-Safe Side-Effect Recovery
+
+Phase 23.7 extends the existing execution architecture with a narrow durable operation-recovery boundary:
+
+```text
+Task / Revision / Lineage
+ → Durable Operation Intent + Identity
+ → ActionProtocol
+ → ActionValidator
+ → ActionExecutor
+ → External Side Effect
+ → Durable Outcome / Evidence
+ → Verification / Reconciliation
+ → Recovery Classification
+ → ProjectExecutionLoop
+```
+
+The operation record is state/evidence authority, not an execution authority. Recovery must distinguish `NOT_STARTED`, `IN_PROGRESS`, `SUCCEEDED`, `FAILED` and `UNKNOWN`. `UNKNOWN` cannot silently become retry. Supported side effects require evidence-based classification and bounded reconciliation. Exactly-once for arbitrary external systems is not claimed.
 # MYAGENT — System Architecture
 
 ## Canonical Flow

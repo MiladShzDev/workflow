@@ -1,3 +1,108 @@
+## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
+
+Batch 23.7.3 is now **DEFINED — implementation pending** after a fresh repository/code/contract audit.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`.
+- Boundary: `OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`.
+- Durable `IN_PROGRESS` must be persisted before external side effects.
+- Restart must not reset `IN_PROGRESS` to `NOT_STARTED`; ambiguous execution becomes explicit `UNKNOWN`.
+- `UNKNOWN` is never silently retried; reconciliation/fail-closed handling is Batch 23.7.4.
+- `SUCCEEDED` is not re-executed; verification remains a separate authority.
+- No exactly-once claim or new recovery/execution authority is introduced.
+
+**Status: ACTIVE — Batches 23.7.1 and 23.7.2 closed; Batch 23.7.3 defined.**
+
+---
+
+## Phase 23.7.1 — Durable Operation Intent & Identity Contract — CLOSED
+
+Batch 23.7.1 is implemented, locally validated and ready for documentation closure.
+
+Validation:
+- `python -m unittest tests.test_durable_operation_intent` — **6/6 PASS**
+- `python -m unittest tests.test_action_protocol tests.test_action_executor_contract tests.test_action_executor_failure tests.test_action_validator_identity tests.test_action_validator_parameter_types tests.test_project_lifecycle_executor` — **42/42 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+
+**Status: CLOSED — stable operation identity and durable `INTENDED` evidence validated.**
+
+---
+
+## Phase 23.7.2 — Action Side-Effect Classification — CLOSED
+
+Batch 23.7.2 is implemented, locally validated and documentation-closed.
+
+Validation:
+- `python -m unittest tests.test_action_side_effect_classification` — **10/10 PASS**
+- relevant Action/OperationIntent/ProjectLifecycle regression suite — **48/48 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+
+**Status: CLOSED — deterministic, fail-closed Action side-effect classification validated.**
+
+---
+
+## Next Batch — Phase 23.7.3
+
+**Durable Outcome & Crash Recovery Boundary — DEFINITION REQUIRED**
+
+Next step: perform a fresh repository/code/contract audit for durable operation outcomes and crash recovery before defining the bounded 23.7.3 contract. No implementation is claimed yet.
+
+---
+
+# Current Phase — Phase 23.7
+
+**Active architectural phase:** Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery.
+
+Phase 23.6.11 is closed. A fresh repository/code/contract audit identified the next distinct gap: durable knowledge of external side-effect outcome across process crash.
+
+## Definition
+
+Target:
+`Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
+
+Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`
+Issue: #239
+
+### Bounded batches
+
+1. 23.7.1 — Durable Operation Intent & Identity Contract
+2. 23.7.2 — Action Side-Effect Classification Contract
+3. 23.7.3 — Durable Outcome & Crash Recovery Boundary
+4. 23.7.4 — Filesystem / Process Side-Effect Reconciliation
+5. 23.7.5 — Canonical ExecutionLoop Crash Recovery
+6. 23.7.6 — Production Crash Acceptance
+
+### Acceptance principles
+
+- stable operation identity across restart;
+- durable intent before external execution;
+- known success is not duplicated;
+- UNKNOWN is explicit and cannot silently retry;
+- stale identity fails closed;
+- existing recovery/replan budgets remain authoritative;
+- mutation remains inside ActionProtocol/Validator/Executor;
+- ProjectExecutionLoop remains the sole orchestration authority;
+- exactly-once for arbitrary external systems is not claimed.
+
+### Non-goals
+
+distributed transactions/2PC, provider failover, distributed locks, parallel execution, generic step checkpointing, filesystem rollback/transactional filesystem, exactly-once arbitrary external systems, new execution/recovery authorities and unrelated Desktop/API changes.
+
+**Definition status:** ACTIVE — Batch 23.7.1 and Batch 23.7.2 are closed; Batch 23.7.3 requires a fresh repository/code/contract audit and definition before implementation.
+
+---
+
 ## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
 
 Batch 23.6.11 closes the production multi-generation restart/replan continuation gap identified after Phase 23.6.10.

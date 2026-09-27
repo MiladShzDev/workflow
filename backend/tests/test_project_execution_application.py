@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import asyncio
+import tempfile
 import unittest
+from pathlib import Path
 
 from agent.domain.models import Mission, MissionStatus, Project, Task
 from agent.domain.planner import ProjectPlan
@@ -11,7 +14,30 @@ from agent.runtime.project_execution_application import ProjectExecutionApplicat
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
 from agent.workspace import WorkspaceManager
-from agent.process_manager import ProcessManager
+from agent.process_manager import ProcessManager, ProcessResult
+
+
+
+class _CrashOnceProcessManager(ProcessManager):
+    def __init__(self):
+        super().__init__()
+        self.calls = 0
+
+    def run(self, executable, arguments, cwd, timeout):
+        self.calls += 1
+        if self.calls == 1:
+            raise KeyboardInterrupt("simulated process crash after durable IN_PROGRESS")
+        return ProcessResult(False, "unexpected execution after crash recovery", "", "", 1)
+
+
+class _CountingProcessManager(ProcessManager):
+    def __init__(self):
+        super().__init__()
+        self.calls = 0
+
+    def run(self, executable, arguments, cwd, timeout):
+        self.calls += 1
+        return ProcessResult(True, "unexpected duplicate execution", "", "", 0)
 
 
 class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
@@ -93,6 +119,49 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "five-task workflow"):
             ProjectExecutionApplicationBoundary._operation_kinds(model)
+
+
+    def test_production_process_recreation_fails_closed_on_unknown_operation(self):
+        plan = self.make_plan()
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace_manager.create_project_workspace(
+                plan.project.id,
+                plan.project.workspace_id,
+            )
+            registry = self._registry(
+                ProviderDefinition(
+                    id="provider-production",
+                    display_name="Production",
+                    provider_type=ProviderType.WEB,
+                    capabilities=("coding",),
+                )
+            )
+            first_process_manager = _CrashOnceProcessManager()
+            first_boundary = ProjectExecutionApplicationBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=first_process_manager,
+                provider_registry=registry,
+            )
+            with self.assertRaises(KeyboardInterrupt):
+                asyncio.run(
+                    first_boundary.run(plan=plan, request_id="production-crash-1")
+                )
+            self.assertEqual(first_process_manager.calls, 1)
+
+            second_process_manager = _CountingProcessManager()
+            second_boundary = ProjectExecutionApplicationBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=second_process_manager,
+                provider_registry=registry,
+            )
+            second = asyncio.run(
+                second_boundary.run(plan=plan, request_id="production-crash-2")
+            )
+            self.assertEqual(second.execution.scheduling.status.value, "blocked")
+            self.assertEqual(second.execution.state.status.value, "blocked")
+            self.assertEqual(second_process_manager.calls, 0)
+            self.assertEqual(second.execution.state.active_task_id, None)
 
     def test_provider_profile_does_not_invent_capabilities(self):
         workspace_manager = WorkspaceManager()

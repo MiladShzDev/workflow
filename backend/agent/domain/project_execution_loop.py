@@ -271,14 +271,27 @@ class ProjectExecutionLoop:
                 state=state,
                 resume_task_id=resume_task_id,
             )
+        elif state.status is ProjectExecutionStatus.RUNNING:
+            self._validate_crash_recovery_state(
+                model=model,
+                state=state,
+                resume_task_id=resume_task_id,
+            )
         else:
-            raise ValueError("execution loop requires an initialized or resumable paused project state")
+            raise ValueError(
+                "execution loop requires an initialized, running crash-recovery, "
+                "or resumable paused project state"
+            )
 
         current_model = model
         current_binding = operation_binding
         current_routing = routing_requirements
         current_state = state
-        current_resume_task_id = resume_task_id
+        current_resume_task_id = (
+            state.active_task_id
+            if state.status is ProjectExecutionStatus.RUNNING
+            else resume_task_id
+        )
         all_recovery_events: list[VerificationRecoveryLoopResult] = []
 
         while True:
@@ -374,6 +387,26 @@ class ProjectExecutionLoop:
             )
         if state.plan_revision_id != plan_revision_id:
             raise ValueError("persisted revised execution state revision does not match requested revision")
+
+    @staticmethod
+    def _validate_crash_recovery_state(
+        *,
+        model: ProjectExecutionModel,
+        state: ProjectExecutionState,
+        resume_task_id: str | None,
+    ) -> None:
+        if state.status is not ProjectExecutionStatus.RUNNING:
+            raise ValueError("crash recovery requires a running project execution state")
+        active_task_id = state.active_task_id
+        if not isinstance(active_task_id, str) or not active_task_id.strip():
+            raise ValueError("running execution state must identify an active task")
+        active = state.task_state(active_task_id)
+        if active.status is not TaskStatus.RUNNING:
+            raise ValueError("running execution state active task must be RUNNING")
+        if resume_task_id is not None and resume_task_id != active_task_id:
+            raise ValueError("crash recovery resume task does not match active task")
+        if model.task_graph.get_task(active_task_id) is None:
+            raise ValueError("running execution state active task is not in the execution model")
 
     @staticmethod
     def _validate_resume_state(
@@ -593,6 +626,29 @@ class _ProjectTaskDispatcher:
                         execution.reason or "task_cancelled",
                     )
 
+            if (
+                execution.status is TaskStatus.BLOCKED
+                and execution.reason == "operation_outcome_unknown_requires_reconciliation"
+            ):
+                self.state = self._replace_task(
+                    task.id,
+                    status=TaskStatus.BLOCKED,
+                    attempt_count=attempt_count,
+                    last_error=execution.reason,
+                    verification_status=ProjectExecutionVerificationStatus.BLOCKED,
+                    verification_reason=execution.reason,
+                    status_override=ProjectExecutionStatus.BLOCKED,
+                    active_task_id=None,
+                    recovery_attempts=consumption.recovery_attempts,
+                    replan_attempts=consumption.replan_attempts,
+                )
+                self.state_store.save(self.state)
+                return TaskExecutionOutcome(
+                    task.id,
+                    TaskStatus.BLOCKED,
+                    execution.reason,
+                )
+
             if execution.status is not TaskStatus.COMPLETED:
                 reason = execution.reason or f"task_{execution.status.value}"
                 status = (
@@ -687,6 +743,7 @@ class _ProjectTaskDispatcher:
             return TaskExecutionOutcome(task.id, TaskStatus.FAILED, execution_reason)
 
         if decision.status is VerificationRecoveryLoopStatus.RETRY:
+            self.resume_task_id = None
             next_consumption = decision.recovery.budget_consumption
             # Preserve the recovery budget across a successful retry so the
             # persisted project state records that recovery was consumed.
