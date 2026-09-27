@@ -2,7 +2,7 @@
 
 ## ADR-036 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
 
-**Status:** Accepted — Phase 23.7 defined; Batches 23.7.1 and 23.7.2 implemented and locally validated; Batch 23.7.3 defined, implementation pending. Phase 23.7 remains active.
+**Status:** Accepted — Phase 23.7 defined; Batches 23.7.1, 23.7.2 and 23.7.3 implemented and locally validated; Batch 23.7.3 is documentation-closed. Phase 23.7 remains active.
 
 **Context:**
 Phase 23.6.11 established durable revised execution and restart-safe replan continuation. A repository audit of `ProjectLifecycleExecutor`, lifecycle checkpoint persistence, `ActionProtocol`, `ActionValidator`, `ActionExecutor` and `ProjectExecutionState` identified a crash window in which an external side effect may occur after a durable checkpoint is saved but before its outcome is durably known. The current `operation_id` provides correlation/request identity but is not a durable idempotency ledger or outcome authority.
