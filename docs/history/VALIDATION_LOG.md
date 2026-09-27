@@ -1,3 +1,24 @@
+## 2026-09-27 — Phase 23.7.4 — Final Local Validation
+
+Batch 23.7.4 — Filesystem / Process Side-Effect Reconciliation.
+
+Commands and results:
+- `python -m unittest tests.test_side_effect_reconciliation tests.test_operation_outcome` — **15/15 PASS**.
+- `python -m unittest tests.test_side_effect_reconciliation tests.test_operation_outcome tests.test_durable_operation_execution tests.test_project_execution_loop tests.test_durable_operation_intent tests.test_action_side_effect_classification tests.test_project_execution_application` — **51/51 PASS**.
+- `python -m compileall agent tests` — **PASS**.
+- `git diff --check` — **PASS**.
+- `git diff main...HEAD --check` — **PASS**.
+- `git status --short` — **clean**.
+- Validated implementation head: `eaf613ee9b591f25b5bad08e441c0ab2cb306169`.
+
+Acceptance evidence covers filesystem create/write present/absent/ambiguous precondition cases, delete present/absent, move source/destination ambiguity including pre-existing identical destination, bounded process/command postcondition evidence, stale/non-UNKNOWN rejection, and proof that reconciliation does not invoke execution or mutate the workspace.
+
+A local validation defect was caught and corrected before final validation: missing durable filesystem precondition now fails closed as `EFFECT_UNKNOWN`; move reconciliation also requires destination attribution rather than treating an unchanged pre-existing identical destination as proof of the move.
+
+Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+
+**Status: PASS — Batch 23.7.4 locally validated and ready for documentation closure.**
+
 ## 2026-09-27 — Phase 23.7.4 Architecture / Contract Audit
 
 Scope: fresh repository/code/contract audit after Phase 23.7.3 merge `1a2712cd25a44179b02e3c60be0581aaf03d3011`.
