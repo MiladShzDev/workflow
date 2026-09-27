@@ -342,12 +342,12 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             routing = type("Routing", (), {"routable": True})()
             crashed = await first.execute(task=task, operation=operation, routing=routing)
             self.assertEqual(crashed.status, TaskStatus.BLOCKED)
-            persisted = intent_store.load("op-" + "0" * 64)
-            self.assertIsNone(persisted)
             records = intent_store._read_records()
             self.assertEqual(len(records), 1)
             intent = intent_store.load(next(iter(records)))
             self.assertFalse(intent.filesystem_precondition.existed)
+            original_operation_id = intent.operation_id
+            original_attempt = intent.attempt
             self.assertEqual(
                 outcome_store.load(intent.operation_id, intent.attempt).status,
                 OperationOutcomeStatus.UNKNOWN,
@@ -368,6 +368,10 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             )
             resumed = await second.execute(task=task, operation=operation, routing=routing)
             self.assertEqual(resumed.status, TaskStatus.BLOCKED)
+            resumed_intent = intent_store.load(original_operation_id, original_attempt)
+            self.assertIsNotNone(resumed_intent)
+            self.assertEqual(resumed_intent.operation_id, original_operation_id)
+            self.assertEqual(resumed_intent.attempt, original_attempt)
             self.assertTrue((workspace.root_path / "durable.txt").is_file())
 
     async def test_canonical_loop_consumes_present_reconciliation_without_duplicate_execution(self):
