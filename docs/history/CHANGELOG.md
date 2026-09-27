@@ -1,3 +1,15 @@
+
+## 2026-09-28 — Phase 24 Defined — Project Revision Control Plane
+
+- Defined Phase 24 as the bounded completion of the remaining project-level revision capabilities from the original Phase 23 40-item contract.
+- Added canonical contract: docs/backend/PROJECT_REVISION_CONTROL_PLANE_CONTRACT.md.
+- Added roadmap: docs/roadmap/PHASE24_PROJECT_REVISION_CONTROL_PLANE.md.
+- Added definition: docs/history/PHASE24_PROJECT_REVISION_CONTROL_PLANE_DEFINITION_2026-09-28.md.
+- Added ADR-036 for the Project Revision Control Plane.
+- Existing Phase 23.1–23.7 implementation is not reopened; existing task-level revision/replan capabilities are reused and integrated.
+- Separate post-Batch-228 NLU provider-routing gap remains explicitly outside Phase 24.
+- Status: **DEFINED — implementation not started**.
+
 ## 2026-09-28 — Batch 228: Canonical Natural-Language Intent Resolution Integration
 
 - Completed the bounded application-level admission integration over the existing `NaturalLanguageIntentResolver` and Intelligence/planning path.
