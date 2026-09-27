@@ -22,12 +22,6 @@ from agent.domain.project_execution_state import (
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.task_graph import TaskGraph
 from agent.domain.project_execution_loop import ProjectTaskExecutionResult
-from agent.domain.task_scheduler import TaskExecutionOutcome
-from agent.providers.health import ProviderHealthTracker
-from agent.providers.intelligence import CapabilityProfile
-from agent.providers.models import ProviderDefinition, ProviderType
-from agent.providers.quota import ProviderQuotaTracker
-from agent.providers.registry import ProviderRegistry
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
@@ -91,43 +85,6 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             action_requests={"task-durable": request},
         )
 
-    def _routing(self, model: ProjectExecutionModel) -> ProjectTaskRoutingRequirements:
-        return ProjectTaskRoutingRequirements.from_model(
-            model=model,
-            workspace_id="workspace-durable",
-            requirements={
-                "task-durable": __import__(
-                    "agent.providers.routing",
-                    fromlist=["TaskRoutingRequirements"],
-                ).TaskRoutingRequirements(
-                    task_id="task-durable",
-                    required_capabilities=("coding",),
-                    modality="text",
-                )
-            },
-        )
-
-    def _providers(self):
-        registry = ProviderRegistry()
-        registry.add(
-            ProviderDefinition(
-                id="provider-durable",
-                display_name="Durable Provider",
-                provider_type=ProviderType.WEB,
-                enabled=True,
-            )
-        )
-        profiles = {
-            "provider-durable": CapabilityProfile(
-                provider_id="provider-durable",
-                capabilities=("coding",),
-                specialization_confidence={"coding": 1.0},
-                modalities=("text",),
-                reliability=1.0,
-                latency_p50_ms=1.0,
-            )
-        }
-        return registry, profiles, ProviderHealthTracker(), ProviderQuotaTracker()
 
     def _running_state(
         self,
@@ -194,7 +151,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 executor=first,
                 request_resolver=lambda current_task, current_operation: current_operation.action_request,
             )
-            routing = self._routing(model)
+            routing = type("Routing", (), {"routable": True})()
             result = await boundary.execute(
                 task=task,
                 operation=operation,
@@ -205,11 +162,10 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 )(),
             )
             self.assertEqual(result.status, TaskStatus.BLOCKED)
+            intent = intent_store.load(next(iter(intent_store._read_records())))
+            self.assertIsNotNone(intent)
             self.assertEqual(
-                outcome_store.load(
-                    next(iter(outcome_store._read_records())).split(":")[0],
-                    1,
-                ).status,
+                outcome_store.load(intent.operation_id, intent.attempt).status,
                 OperationOutcomeStatus.UNKNOWN,
             )
             recreated = _RecordingExecutor()
