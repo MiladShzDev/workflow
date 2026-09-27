@@ -1,3 +1,27 @@
+## 2026-09-27 — Phase 23.7.1 Closed — Durable Operation Intent & Identity
+
+Batch 23.7.1 is **implemented, locally validated and documentation-closed**.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Validation: **6/6 focused + 42/42 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- Outcome, reconciliation and crash-recovery guarantees remain outside this Batch.
+
+**Status: CLOSED — Batch 23.7.1 complete; Phase 23.7 remains active.**
+
+---
+
+## Next Batch — Phase 23.7.2
+
+**Action Side-Effect Classification Contract — DEFINED**
+
+Next step: fresh repository/code/contract audit against the canonical Action pipeline, then bounded implementation of deterministic side-effect classification. Durable outcome and crash recovery remain later Phase 23.7 slices.
+
+---
+
 ## 2026-09-27 — Phase 23.7.1 Implementation Prepared — Validation Pending
 
 Batch 23.7.1 implementation is now present on the Phase 23.7 branch.
