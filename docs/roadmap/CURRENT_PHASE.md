@@ -1,3 +1,25 @@
+## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
+
+Batch 23.6.11 closes the production multi-generation restart/replan continuation gap identified after Phase 23.6.10.
+
+Validation:
+- 9/9 focused production/restart acceptance tests PASS
+- python -m compileall agent tests — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean
+
+Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+
+The acceptance proves real Revision 1 admission/activation, fresh application-boundary rehydration from durable Revision 1 state, REPLAN from the active revised generation, real Revision 2 admission/activation and canonical execution of newly admitted work. The process-recreation boundary is represented by a valid paused checkpoint derived from actual durable Revision 1 state; literal crash-level checkpointing and step-level checkpointing are not claimed.
+
+Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — Phase 23.6.11 complete; Phase 23.6 remains active.**
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
 ## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — DEFINED
 
 ### Context
