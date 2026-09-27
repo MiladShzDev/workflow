@@ -1,3 +1,45 @@
+## 2026-09-27 — Phase 23.7 Closure Audit — CLOSED
+
+Fresh repository/code/contract audit completed after Batch 23.7.6 closure.
+
+All six Phase 23.7 bounded batches are complete:
+- 23.7.1 Durable Operation Intent & Identity — CLOSED
+- 23.7.2 Action Side-Effect Classification — CLOSED
+- 23.7.3 Durable Outcome & Crash Recovery Boundary — CLOSED
+- 23.7.4 Filesystem / Process Side-Effect Reconciliation — CLOSED
+- 23.7.5 Canonical ExecutionLoop Crash Recovery — CLOSED
+- 23.7.6 Production Crash Acceptance — CLOSED
+
+The Phase 23.7 scope defined in issue/PR #239 is therefore fully implemented and accepted. No open Phase 23.7 batch issue remains.
+
+Final production acceptance evidence:
+- literal spawned-process crash/recreation: **1/1 PASS**;
+- focused + relevant regression: **42/42 PASS**;
+- `python -m compileall agent tests`: **PASS**;
+- `git diff --check`: **PASS**;
+- `git diff main...HEAD --check`: **PASS**;
+- developer-machine working tree: **clean**.
+
+Architectural boundary achieved:
+`real production application → durable IN_PROGRESS → real side effect → process crash → fresh process/application recreation → durable unresolved operation → authoritative side-effect reconciliation → canonical ProjectExecutionLoop → verification/terminal handling`.
+
+Safety contract remains:
+- `EFFECT_PRESENT` prevents duplicate execution;
+- `EFFECT_ABSENT` follows existing bounded recovery policy;
+- `EFFECT_UNKNOWN` fails closed;
+- operation identity/attempt survive process recreation;
+- reconciliation is evidence-only;
+- no arbitrary exactly-once guarantee is claimed;
+- no parallel recovery/executor/scheduler/verifier authority is introduced.
+
+ADR-039 records the final production crash acceptance boundary.
+
+**Status: CLOSED — Phase 23.7 complete.**
+
+Next phase must begin only after a fresh repository/architecture audit establishes its bounded target.
+
+---
+
 ## 2026-09-27 — Canonical Project State Updated — Batch 23.7.6 Closed
 
 Phase 23.7.6 — Production Crash Acceptance is **CLOSED** on the current branch after local developer-machine acceptance.
