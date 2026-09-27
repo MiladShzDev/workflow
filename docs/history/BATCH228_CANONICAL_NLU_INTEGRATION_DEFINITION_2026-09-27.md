@@ -1,6 +1,6 @@
 # Batch 228 — Canonical Natural-Language Intent Resolution Integration
 
-**Status:** Defined — implementation pending  
+**Status:** Implementation complete — local validation pending  
 **Date:** 2026-09-27  
 **Base:** main at `f7c4edf19c36b9534a6e68a1cd406d6570575833`  
 **Issue:** #228
@@ -91,4 +91,4 @@ Already present on main:
 - `backend/agent/runtime/application_intent_integration.py`: current high-level admission boundary, still restricted to explicit markers or the counter workflow.
 - Existing tests cover provider NLU, action-boundary routing and the narrow project workflow, but do not establish the full Persian/English/German high-level semantic-equivalence acceptance.
 
-No implementation change is included in this definition commit.
+Implementation adds a narrow `CanonicalApplicationIntentAdapter`, extends `IntelligenceRequest` with validated application semantics, integrates `NaturalLanguageIntentResolver.resolve_async()` into `ApplicationIntentIntegrationBoundary`, and materializes generic project intent through the existing deterministic Intelligence/planning boundary. Explicit mission/project and counter workflow compatibility remain unchanged.
