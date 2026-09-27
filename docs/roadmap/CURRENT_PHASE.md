@@ -16,11 +16,29 @@ Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
 
 ---
 
-## Next Batch — Phase 23.7.2
+## Phase 23.7.2 — Action Side-Effect Classification — CLOSED
 
-**Action Side-Effect Classification Contract — DEFINED**
+Batch 23.7.2 is implemented, locally validated and documentation-closed.
 
-Scope: classify canonical Actions by observable side-effect/retry semantics without introducing a new execution authority. Durable outcome and crash recovery remain later Batch 23.7 slices.
+Validation:
+- `python -m unittest tests.test_action_side_effect_classification` — **10/10 PASS**
+- relevant Action/OperationIntent/ProjectLifecycle regression suite — **48/48 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+
+**Status: CLOSED — deterministic, fail-closed Action side-effect classification validated.**
+
+---
+
+## Next Batch — Phase 23.7.3
+
+**Durable Outcome & Crash Recovery Boundary — DEFINITION REQUIRED**
+
+Next step: perform a fresh repository/code/contract audit for durable operation outcomes and crash recovery before defining the bounded 23.7.3 contract. No implementation is claimed yet.
 
 ---
 
@@ -64,7 +82,7 @@ Issue: #239
 
 distributed transactions/2PC, provider failover, distributed locks, parallel execution, generic step checkpointing, filesystem rollback/transactional filesystem, exactly-once arbitrary external systems, new execution/recovery authorities and unrelated Desktop/API changes.
 
-**Definition status:** ACTIVE — Batch 23.7.1 is closed; Batch 23.7.2 is the next bounded implementation gate and requires a fresh contract/repository audit before code changes.
+**Definition status:** ACTIVE — Batch 23.7.1 and Batch 23.7.2 are closed; Batch 23.7.3 requires a fresh repository/code/contract audit and definition before implementation.
 
 ---
 
