@@ -593,6 +593,29 @@ class _ProjectTaskDispatcher:
                         execution.reason or "task_cancelled",
                     )
 
+            if (
+                execution.status is TaskStatus.BLOCKED
+                and execution.reason == "operation_outcome_unknown_requires_reconciliation"
+            ):
+                self.state = self._replace_task(
+                    task.id,
+                    status=TaskStatus.BLOCKED,
+                    attempt_count=attempt_count,
+                    last_error=execution.reason,
+                    verification_status=ProjectExecutionVerificationStatus.BLOCKED,
+                    verification_reason=execution.reason,
+                    status_override=ProjectExecutionStatus.BLOCKED,
+                    active_task_id=None,
+                    recovery_attempts=consumption.recovery_attempts,
+                    replan_attempts=consumption.replan_attempts,
+                )
+                self.state_store.save(self.state)
+                return TaskExecutionOutcome(
+                    task.id,
+                    TaskStatus.BLOCKED,
+                    execution.reason,
+                )
+
             if execution.status is not TaskStatus.COMPLETED:
                 reason = execution.reason or f"task_{execution.status.value}"
                 status = (
