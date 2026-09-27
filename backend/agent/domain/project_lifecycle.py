@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from agent.domain.project_revision_transaction import ProjectRevisionTransactionStage
+
 
 MAX_PROJECT_ID_LENGTH = 128
 MAX_WORKSPACE_ID_LENGTH = 128
@@ -211,6 +213,9 @@ class ProjectLifecycleCheckpoint:
     step_index: int
     total_steps: int
     resume_token: str
+    revision_id: str | None = None
+    revision_project_version: str | None = None
+    revision_stage: ProjectRevisionTransactionStage | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.identity, ProjectLifecycleIdentity):
@@ -231,6 +236,14 @@ class ProjectLifecycleCheckpoint:
         if not 0 <= self.step_index <= self.total_steps:
             raise ValueError("checkpoint.step_index is outside the bounded range")
         _text(self.resume_token, "checkpoint.resume_token", MAX_RESUME_TOKEN_LENGTH)
+        if self.revision_id is not None:
+            _text(self.revision_id, "checkpoint.revision_id", MAX_OPERATION_ID_LENGTH)
+        if self.revision_project_version is not None:
+            _text(self.revision_project_version, "checkpoint.revision_project_version", MAX_OPERATION_ID_LENGTH)
+        if self.revision_stage is not None and not isinstance(self.revision_stage, ProjectRevisionTransactionStage):
+            raise ValueError("checkpoint.revision_stage must be a ProjectRevisionTransactionStage or None")
+        if (self.revision_id is None) != (self.revision_project_version is None) or (self.revision_id is None) != (self.revision_stage is None):
+            raise ValueError("checkpoint revision binding must be complete")
 
     def as_state(self) -> ProjectLifecycleState:
         return ProjectLifecycleState(
