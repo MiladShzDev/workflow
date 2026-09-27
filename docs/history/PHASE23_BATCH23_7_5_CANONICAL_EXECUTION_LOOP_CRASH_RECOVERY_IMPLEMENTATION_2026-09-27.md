@@ -1,6 +1,6 @@
 # Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Implementation
 
-**Date:** 2026-09-27  
+**Date:** 2026-09-27
 **Status:** CLOSED
 
 ## Scope
