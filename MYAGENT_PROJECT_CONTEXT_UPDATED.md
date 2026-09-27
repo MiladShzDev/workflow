@@ -1,3 +1,30 @@
+## 2026-09-27 — Phase 24.2 Closed — Project Dependency Graph & Impact Planning
+
+Batch 24.2 is **CLOSED** after developer-machine validation and documentation synchronization.
+
+Implemented:
+- independent ProjectDependencyGraph across canonical PROJECT/MISSION/ARCHITECTURE/PHASE/BATCH/TASK/ARTIFACT/FILE/VERIFICATION levels;
+- deterministic semantic traversal and project/workspace/version boundary validation;
+- bounded graph size and duplicate relationship protection;
+- deterministic Impact Analysis and LOCAL/DOWNSTREAM/PROJECT scope;
+- immutable RevisionPlan with exact Impact Analysis consistency;
+- immutable pre-apply RevisionPreview;
+- explicit preservation consequences for unaffected targets.
+
+Validation:
+- **60/60 PASS**;
+- compileall PASS;
+- git diff checks PASS;
+- unrelated pre-existing local working-tree changes preserved untouched.
+
+Validated head: `cc31d39070c12d0d8582fcb893d818ccd2bbf55d`.
+
+History: `docs/history/PHASE24_BATCH24_2_PROJECT_DEPENDENCY_GRAPH_IMPACT_PLANNING_2026-09-27.md`.
+
+**Next: Batch 24.3 — Versioning, Ownership & Conflict Control.**
+
+---
+
 ## 2026-09-28 — Phase 24 Defined — Project Revision Control Plane
 
 Phase 24 is now the canonical next implementation phase for the remaining project-level revision capabilities from the original 40-item Phase 23 contract.
