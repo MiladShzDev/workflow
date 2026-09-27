@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 24.1 CLOSED; Batch 24.2 is next.**
+**ACTIVE — Batch 24.1 CLOSED; Batch 24.2 CLOSED. Next: Batch 24.3.**
 
 Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
 
@@ -31,11 +31,11 @@ Enable arbitrary user-requested project changes to be resolved against an exact 
 | 21 Change Request | implemented and locally accepted | 24.1 |
 | 22 Target Types | implemented and locally accepted | 24.1 |
 | 23 Target Resolution | implemented and locally accepted | 24.1 |
-| 24 ProjectDependencyGraph | incomplete | 24.2 |
-| 25 Impact Analysis | partial | 24.2 |
-| 26 Revision Scope | partial | 24.2 |
-| 27 Revision Plan | partial | 24.2 |
-| 28 Revision Preview | incomplete | 24.2 |
+| 24 ProjectDependencyGraph | implemented and locally accepted | 24.2 |
+| 25 Impact Analysis | implemented and locally accepted | 24.2 |
+| 26 Revision Scope | implemented and locally accepted | 24.2 |
+| 27 Revision Plan | implemented and locally accepted | 24.2 |
+| 28 Revision Preview | implemented and locally accepted | 24.2 |
 | 29 Versioned Project State | partial | 24.3 |
 | 30 User-owned Artifact Protection | incomplete | 24.3 |
 | 31 Conflict Detection | partial | 24.3 |
@@ -70,6 +70,25 @@ Deliverables: independent ProjectDependencyGraph; Mission → Architecture → P
 Boundary: Resolved Target → Dependency Graph → Impact Analysis → Revision Scope → Revision Plan → Preview.
 
 No mutation.
+
+## Batch 24.2 Closure
+
+Batch 24.2 is closed after developer-machine validation and documentation synchronization.
+
+Validated:
+- independent ProjectDependencyGraph with canonical cross-layer relationships;
+- deterministic traversal and impact semantics;
+- bounded graph size and duplicate-relationship protection;
+- immutable RevisionPlan with exact Impact Analysis consistency;
+- immutable pre-apply RevisionPreview;
+- explicit preservation of unaffected targets;
+- no mutation or authority bypass.
+
+Validation: **60/60 PASS; compileall PASS; git diff checks PASS**.
+
+History: `docs/history/PHASE24_BATCH24_2_PROJECT_DEPENDENCY_GRAPH_IMPACT_PLANNING_2026-09-27.md`.
+
+**Next: Batch 24.3 — Versioning, Ownership & Conflict Control.**
 
 ## Batch 24.3 — Versioning, Ownership & Conflict Control
 
