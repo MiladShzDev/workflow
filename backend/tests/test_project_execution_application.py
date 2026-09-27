@@ -9,6 +9,7 @@ from pathlib import Path
 
 from agent.domain.models import Mission, MissionStatus, Project, Task
 from agent.actions.create_file import CreateFileAction
+from agent.actions.command import CommandAction
 from agent.actions.models import ActionRequest
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_executable_operation import ProjectExecutableOperationKind
@@ -25,6 +26,7 @@ from agent.actions.registry import ActionRegistry
 from agent.workspace import WorkspaceManager
 from agent.filesystem import FileSystemManager
 from agent.process_manager import ProcessManager, ProcessResult
+from agent.command_executor import CommandExecutor
 
 
 
@@ -94,6 +96,57 @@ def _run_real_production_filesystem_crash(workspace_root: str) -> None:
     )
     asyncio.run(boundary.run(plan=plan, request_id="production-filesystem-real-process-crash"))
     raise AssertionError("hard-crash acceptance child unexpectedly returned")
+
+class _HardCrashAfterTouchCommandAction(CommandAction):
+    def execute(self, request):
+        result = super().execute(request)
+        if result.success:
+            os._exit(86)
+        return result
+
+
+class _DuplicateExecutionForbiddenTouchCommandAction(CommandAction):
+    def execute(self, request):
+        command = request.parameters.get("command")
+        if command == "touch recovery/task-0.txt":
+            raise AssertionError("recreated production runtime must not re-execute a reconciled command")
+        return super().execute(request)
+
+
+def _run_real_production_command_crash(workspace_root: str) -> None:
+    workspace_manager = WorkspaceManager(project_workspaces_root=Path(workspace_root).parent)
+    execution_workspace = WorkspaceManager(project_workspaces_root=Path(workspace_root).parent)
+    execution_workspace.set_workspace(workspace_root)
+    registry = ProviderRegistry()
+    registry.add(ProviderDefinition(
+        id="provider-production",
+        display_name="Production",
+        provider_type=ProviderType.WEB,
+        capabilities=("coding",),
+    ))
+
+    def request_for(task):
+        return ActionRequest(
+            "command",
+            {"command": f"touch recovery/{task.id}.txt", "cwd": "."},
+        )
+
+    plan = ProjectExecutionApplicationBoundaryTests().make_plan()
+    boundary = _FilesystemProductionCrashBoundary(
+        workspace_manager=workspace_manager,
+        process_manager=ProcessManager(),
+        provider_registry=registry,
+        revised_action_request_resolver=request_for,
+        action_overrides=(
+            _HardCrashAfterTouchCommandAction(
+                CommandExecutor(),
+                execution_workspace,
+            ),
+        ),
+    )
+    asyncio.run(boundary.run(plan=plan, request_id="production-command-real-process-crash"))
+    raise AssertionError("hard-crash acceptance child unexpectedly returned")
+
 
 class _CrashBeforeCreateFileAction(CreateFileAction):
     def execute(self, request):
@@ -379,6 +432,95 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertEqual(recovered.execution.state.status.value, "completed")
             self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
             self.assertEqual(effect_path.read_text(), "durable-effect:task-0")
+    def test_real_production_command_touch_crash_recovery_completes_without_duplicate_execution(self):
+        plan = self.make_plan()
+        request_for = lambda task: ActionRequest(
+            "command",
+            {"command": f"touch recovery/{task.id}.txt", "cwd": "."},
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                plan.project.id,
+                plan.project.workspace_id,
+            )
+            context = multiprocessing.get_context("spawn")
+            child = context.Process(
+                target=_run_real_production_command_crash,
+                args=(str(workspace.root_path),),
+            )
+            child.start()
+            child.join(timeout=15)
+            if child.is_alive():
+                child.terminate()
+                child.join(timeout=5)
+                self.fail("production command crash child did not terminate")
+            self.assertEqual(child.exitcode, 86)
+
+            effect_path = workspace.root_path / "recovery" / "task-0.txt"
+            self.assertTrue(effect_path.is_file())
+            intent_store = OperationIntentStore(
+                workspace.state_path / "operation-intents.json"
+            )
+            outcome_store = OperationOutcomeStore(
+                workspace.state_path / "operation-outcomes.json"
+            )
+            operation_ids = intent_store._read_records()
+            self.assertEqual(len(operation_ids), 1)
+            original_intent = intent_store.load(next(iter(operation_ids)))
+            self.assertIsNotNone(original_intent)
+            self.assertIsInstance(
+                original_intent.filesystem_precondition,
+                FilePrecondition,
+            )
+            self.assertFalse(original_intent.filesystem_precondition.existed)
+            original_outcome = outcome_store.load(
+                original_intent.operation_id,
+                original_intent.attempt,
+            )
+            self.assertEqual(
+                original_outcome.status,
+                OperationOutcomeStatus.IN_PROGRESS,
+            )
+
+            execution_workspace = WorkspaceManager(
+                project_workspaces_root=workspace.root_path.parent,
+            )
+            execution_workspace.set_workspace(str(workspace.root_path))
+            registry = self._registry(
+                ProviderDefinition(
+                    id="provider-production",
+                    display_name="Production",
+                    provider_type=ProviderType.WEB,
+                    capabilities=("coding",),
+                )
+            )
+            second = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+                action_overrides=(
+                    _DuplicateExecutionForbiddenTouchCommandAction(
+                        CommandExecutor(),
+                        execution_workspace,
+                    ),
+                ),
+            )
+            recovered = asyncio.run(
+                second.run(
+                    plan=plan,
+                    request_id="production-command-real-process-recovery",
+                )
+            )
+            self.assertEqual(recovered.execution.scheduling.status.value, "completed")
+            self.assertEqual(recovered.execution.state.status.value, "completed")
+            self.assertEqual(
+                recovered.execution.state.task_state("task-0").attempt_count,
+                1,
+            )
+            self.assertTrue(effect_path.is_file())
+
     def test_real_production_filesystem_absent_recovery_uses_existing_retry_policy(self):
         plan = self.make_plan()
         request_for = lambda task: ActionRequest(
