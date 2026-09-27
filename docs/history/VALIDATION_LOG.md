@@ -1,3 +1,14 @@
+## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Final Local Validation
+
+- Validated implementation/test head: `b47b02bd1a780509019594586ac07cfd53404396`.
+- Focused canonical crash-recovery and related Phase 23.7 regression suite: **40/40 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- Coverage includes EFFECT_PRESENT duplicate-execution prevention, EFFECT_ABSENT canonical recovery, EFFECT_UNKNOWN fail-closed handling, stale identity rejection, normal known outcomes, restart rehydration and exactly-once reconciliation invocation within one recovery pass.
+- Production crash acceptance and authoritative real-world side-effect evidence remain Batch 23.7.6 scope.
+
 ## 2026-09-27 — Phase 23.7.4 — Final Local Validation
 
 Batch 23.7.4 — Filesystem / Process Side-Effect Reconciliation.
