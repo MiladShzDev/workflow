@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Iterable
 
+MAX_PROJECT_DEPENDENCY_GRAPH_NODES = 2048
+MAX_PROJECT_DEPENDENCY_GRAPH_EDGES = 4096
+
 from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarget
 
 
@@ -116,6 +119,10 @@ class ProjectDependencyGraph:
             raise ValueError("graph.edges must contain ProjectDependencyEdge instances")
         if not nodes:
             raise ValueError("graph.nodes must not be empty")
+        if len(nodes) > MAX_PROJECT_DEPENDENCY_GRAPH_NODES:
+            raise ValueError("graph.nodes exceeds maximum size")
+        if len(edges) > MAX_PROJECT_DEPENDENCY_GRAPH_EDGES:
+            raise ValueError("graph.edges exceeds maximum size")
 
         node_by_key: dict[tuple[ProjectRevisionTargetKind, str], ProjectTarget] = {}
         for node in nodes:
@@ -124,6 +131,14 @@ class ProjectDependencyGraph:
                 raise ValueError("graph node identity must be unique")
             node_by_key[key] = node
 
+        project_identity = (nodes[0].project_id, nodes[0].workspace_id, nodes[0].project_version)
+        if any(
+            (node.project_id, node.workspace_id, node.project_version) != project_identity
+            for node in nodes
+        ):
+            raise ValueError("all graph nodes must share one project/workspace/version boundary")
+
+        edge_keys: set[tuple[tuple[ProjectRevisionTargetKind, str], ProjectDependencyRelationship, tuple[ProjectRevisionTargetKind, str]]] = set()
         for edge in edges:
             source_key = (edge.source.kind, edge.source.reference)
             target_key = (edge.target.kind, edge.target.reference)
@@ -131,6 +146,10 @@ class ProjectDependencyGraph:
                 raise ValueError("graph edge endpoints must be present in graph.nodes")
             if node_by_key[source_key] != edge.source or node_by_key[target_key] != edge.target:
                 raise ValueError("graph edge endpoints must match canonical graph nodes")
+            edge_key = (source_key, edge.relationship, target_key)
+            if edge_key in edge_keys:
+                raise ValueError("graph relationship identity must be unique")
+            edge_keys.add(edge_key)
 
         if self._has_cycle(nodes, edges):
             raise ValueError("project dependency graph must be acyclic")
