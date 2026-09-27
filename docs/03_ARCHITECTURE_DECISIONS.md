@@ -2,7 +2,7 @@
 
 ## ADR-036 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
 
-**Status:** Accepted — Phase 23.7 defined; Batches 23.7.1 and 23.7.2 implemented and locally validated. Phase 23.7 remains active.
+**Status:** Accepted — Phase 23.7 defined; Batches 23.7.1 and 23.7.2 implemented and locally validated; Batch 23.7.3 defined, implementation pending. Phase 23.7 remains active.
 
 **Context:**
 Phase 23.6.11 established durable revised execution and restart-safe replan continuation. A repository audit of `ProjectLifecycleExecutor`, lifecycle checkpoint persistence, `ActionProtocol`, `ActionValidator`, `ActionExecutor` and `ProjectExecutionState` identified a crash window in which an external side effect may occur after a durable checkpoint is saved but before its outcome is durably known. The current `operation_id` provides correlation/request identity but is not a durable idempotency ledger or outcome authority.
@@ -22,6 +22,15 @@ A restartable position is insufficient when an external effect may already have 
 - filesystem/process recovery can be bounded by observable evidence;
 - no distributed transaction, generic rollback, new executor or new execution loop is introduced;
 - each implementation batch must prove its contract against actual repository behavior.
+
+## ADR-036 Addendum — Batch 23.7.3 Durable Outcome & Crash Recovery Boundary
+
+**Status:** Defined — implementation pending.
+
+**Decision:** The operation outcome becomes a separate durable evidence boundary with `NOT_STARTED`, `IN_PROGRESS`, `SUCCEEDED`, `FAILED` and `UNKNOWN`. `IN_PROGRESS` must be durable before an external side effect begins. After restart, an unresolved `IN_PROGRESS` is ambiguous and must become `UNKNOWN` or be resolved only by authoritative evidence; it must never silently return to `NOT_STARTED` or retry.
+
+**Consequences:** Known successful operations are not re-executed; known failures remain distinct from ambiguous outcomes; verification remains separate from execution outcome; filesystem/process reconciliation remains Batch 23.7.4. No distributed exactly-once guarantee or new recovery/execution authority is introduced.
+
 # MYAGENT — Architecture Decision Records
 
 این فایل مرجع تصمیمات معماری الزام‌آور است. تصمیمات جدید باید با وضعیت واقعی Repository و contractها سازگار باشند.
