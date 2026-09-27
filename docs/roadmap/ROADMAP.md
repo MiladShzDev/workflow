@@ -1,7 +1,7 @@
 ## Phase 23.7.1 — Durable Operation Intent & Identity Contract
 **Status: DEFINED — implementation pending**
 
-Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`  
+Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`
 Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`
 
 Bounded target: stable operation identity + immutable payload fingerprint + durable `INTENDED` record before side-effect execution, with stale/conflicting identity rejection. Outcome/reconciliation are later batches.
@@ -14,8 +14,8 @@ Bounded target: stable operation identity + immutable payload fingerprint + dura
 Target:
 `Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
 
-Issue: #239  
-Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`  
+Issue: #239
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`
 Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`
 
 Batches:
