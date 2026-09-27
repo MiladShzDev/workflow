@@ -43,3 +43,47 @@ class MovePrecondition:
             self.destination, FilePrecondition
         ):
             raise OperationPreconditionError("move precondition is invalid")
+
+
+def encode_precondition(
+    value: FilePrecondition | MovePrecondition | None,
+) -> dict | None:
+    if value is None:
+        return None
+    if isinstance(value, FilePrecondition):
+        return {
+            "kind": "file",
+            "value": {
+                "existed": value.existed,
+                "sha256": value.sha256,
+                "size": value.size,
+            },
+        }
+    if isinstance(value, MovePrecondition):
+        return {
+            "kind": "move",
+            "source": encode_precondition(value.source)["value"],
+            "destination": encode_precondition(value.destination)["value"],
+        }
+    raise OperationPreconditionError("operation precondition is invalid")
+
+
+def decode_precondition(value: object) -> FilePrecondition | MovePrecondition | None:
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise OperationPreconditionError("operation precondition is malformed")
+    try:
+        if value.get("kind") == "file":
+            payload = value["value"]
+            if not isinstance(payload, dict):
+                raise OperationPreconditionError("file precondition is malformed")
+            return FilePrecondition(**payload)
+        if value.get("kind") == "move":
+            return MovePrecondition(
+                source=FilePrecondition(**value["source"]),
+                destination=FilePrecondition(**value["destination"]),
+            )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise OperationPreconditionError("operation precondition is invalid") from exc
+    raise OperationPreconditionError("operation precondition kind is invalid")
