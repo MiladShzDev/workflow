@@ -21,7 +21,7 @@ from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.side_effect_classification import ActionSideEffectClassifier
 from agent.domain.project_task_routing import ProjectTaskRoutingResult
-from agent.domain.operation_precondition import FilePrecondition, MovePrecondition
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 from agent.domain.side_effect_reconciliation import ReconciliationResult, OperationIdentity
 
 
@@ -41,7 +41,7 @@ class DurableOperationExecutionBoundary:
             [Task, ProjectExecutableOperation], ActionRequest | None
         ],
         reconciliation_handler: Callable[[OperationIntent, object], ReconciliationResult] | None = None,
-        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | MovePrecondition | None] | None = None,
+        filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
     ) -> None:
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
@@ -202,7 +202,7 @@ class DurableOperationExecutionBoundary:
                     precondition = self._filesystem_precondition_resolver(intent)
                 except Exception as exc:
                     raise ValueError("filesystem precondition snapshot failed before side effect window") from exc
-                if precondition is not None and not isinstance(precondition, (FilePrecondition, MovePrecondition)):
+                if precondition is not None and not isinstance(precondition, (FilePrecondition, DirectoryPrecondition, MovePrecondition)):
                     raise ValueError("filesystem precondition resolver returned an invalid value")
                 intent = replace(intent, filesystem_precondition=precondition)
             self._intent_store.record_intent(intent)
