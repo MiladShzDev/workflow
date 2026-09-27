@@ -1,0 +1,193 @@
+from __future__ import annotations
+
+from hashlib import sha256
+
+from agent.domain.models import Task, TaskStatus
+from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_outcome import OperationOutcomeStatus
+from agent.domain.project_executable_operation import (
+    ProjectExecutableOperation,
+    ProjectExecutableOperationKind,
+)
+from agent.domain.project_execution_loop import (
+    ProjectTaskExecutionResult,
+    ProjectTaskExecutor,
+)
+from agent.domain.project_execution_state import ProjectExecutionState
+from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.project.operation_intent_persistence import OperationIntentStore
+from agent.project.operation_outcome_persistence import OperationOutcomeStore
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.side_effect_classification import ActionSideEffectClassifier
+from agent.domain.project_task_routing import ProjectTaskRoutingResult
+
+
+class DurableOperationExecutionBoundary:
+    """Crash-safe outcome boundary composed around the canonical task executor."""
+
+    def __init__(
+        self,
+        *,
+        model: ProjectExecutionModel,
+        workspace_id: str,
+        state_store: ProjectExecutionStateStore,
+        intent_store: OperationIntentStore,
+        outcome_store: OperationOutcomeStore,
+        executor: ProjectTaskExecutor,
+    ) -> None:
+        if not isinstance(model, ProjectExecutionModel):
+            raise ValueError("model must be a ProjectExecutionModel")
+        if not isinstance(workspace_id, str) or not workspace_id.strip():
+            raise ValueError("workspace_id must not be empty")
+        if not isinstance(state_store, ProjectExecutionStateStore):
+            raise ValueError("state_store must be a ProjectExecutionStateStore")
+        if not isinstance(intent_store, OperationIntentStore):
+            raise ValueError("intent_store must be an OperationIntentStore")
+        if not isinstance(outcome_store, OperationOutcomeStore):
+            raise ValueError("outcome_store must be an OperationOutcomeStore")
+        if not isinstance(executor, ProjectTaskExecutor):
+            raise ValueError("executor must implement ProjectTaskExecutor")
+        self._model = model
+        self._workspace_id = workspace_id
+        self._state_store = state_store
+        self._intent_store = intent_store
+        self._outcome_store = outcome_store
+        self._executor = executor
+
+    async def execute(
+        self,
+        *,
+        task: Task,
+        operation: ProjectExecutableOperation,
+        routing: ProjectTaskRoutingResult,
+    ) -> ProjectTaskExecutionResult:
+        if operation.kind is not ProjectExecutableOperationKind.ACTION_EXECUTION:
+            return await self._executor.execute(task=task, operation=operation, routing=routing)
+        request = operation.action_request
+        if request is None:
+            raise ValueError("ACTION_EXECUTION operation requires an action request")
+
+        state = self._state_store.load()
+        if state is None:
+            raise ValueError("durable operation execution requires persisted project state")
+        if state.project_id != self._model.project_id or state.workspace_id != self._workspace_id:
+            raise ValueError("durable operation execution state identity mismatch")
+        if not state.plan_revision_id or not state.execution_lineage_id:
+            raise ValueError("durable operation execution requires explicit revision and lineage identity")
+
+        task_state = state.task_state(task.id)
+        attempt = task_state.attempt_count
+        if task_state.status is not TaskStatus.RUNNING:
+            raise ValueError("durable operation execution requires a persisted RUNNING task")
+        operation_id = self._operation_id(
+            project_id=state.project_id,
+            workspace_id=state.workspace_id,
+            task_id=task.id,
+            plan_id=state.plan_id,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
+            action_name=request.name,
+            parameters=repr(sorted(request.parameters.items())),
+            attempt=attempt,
+        )
+        intent = OperationIntent.from_request(
+            project_id=state.project_id,
+            workspace_id=state.workspace_id,
+            task_id=task.id,
+            plan_id=state.plan_id,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
+            operation_id=operation_id,
+            request=request,
+            attempt=attempt,
+        )
+        classification = ActionSideEffectClassifier.classify(request)
+        self._intent_store.record_intent(intent)
+        outcome = self._outcome_store.ensure_not_started(
+            intent=intent,
+            classification=classification,
+        )
+        if outcome.status is OperationOutcomeStatus.IN_PROGRESS:
+            self._outcome_store.mark_unknown(
+                intent,
+                reason="restart_or_crash_left_operation_in_progress",
+            )
+            return ProjectTaskExecutionResult(
+                status=TaskStatus.BLOCKED,
+                reason="operation_outcome_unknown_requires_reconciliation",
+            )
+        if outcome.status is OperationOutcomeStatus.UNKNOWN:
+            return ProjectTaskExecutionResult(
+                status=TaskStatus.BLOCKED,
+                reason="operation_outcome_unknown_requires_reconciliation",
+            )
+        if outcome.status is OperationOutcomeStatus.SUCCEEDED:
+            return ProjectTaskExecutionResult(status=TaskStatus.COMPLETED)
+        if outcome.status is OperationOutcomeStatus.FAILED:
+            return ProjectTaskExecutionResult(
+                status=TaskStatus.FAILED,
+                reason=outcome.reason or "durable_operation_failed",
+            )
+
+        self._outcome_store.mark_in_progress(intent)
+        try:
+            result = await self._executor.execute(
+                task=task,
+                operation=operation,
+                routing=routing,
+            )
+        except Exception:
+            self._outcome_store.mark_unknown(
+                intent,
+                reason="execution_exception_after_in_progress",
+            )
+            return ProjectTaskExecutionResult(
+                status=TaskStatus.BLOCKED,
+                reason="operation_outcome_unknown_requires_reconciliation",
+            )
+
+        if result.status is TaskStatus.COMPLETED:
+            self._outcome_store.mark_succeeded(intent)
+        elif result.status in {TaskStatus.FAILED, TaskStatus.BLOCKED, TaskStatus.CANCELLED}:
+            self._outcome_store.mark_failed(
+                intent,
+                reason=result.reason or f"task_{result.status.value}",
+            )
+        else:
+            self._outcome_store.mark_unknown(
+                intent,
+                reason="executor_returned_non_terminal_result",
+            )
+            return ProjectTaskExecutionResult(
+                status=TaskStatus.BLOCKED,
+                reason="operation_outcome_unknown_requires_reconciliation",
+            )
+        return result
+
+    @staticmethod
+    def _operation_id(
+        *,
+        project_id: str,
+        workspace_id: str,
+        task_id: str,
+        plan_id: str,
+        plan_revision_id: str,
+        execution_lineage_id: str,
+        action_name: str,
+        parameters: str,
+        attempt: int,
+    ) -> str:
+        material = "\x1f".join(
+            (
+                project_id,
+                workspace_id,
+                task_id,
+                plan_id,
+                plan_revision_id,
+                execution_lineage_id,
+                action_name,
+                parameters,
+                str(attempt),
+            )
+        )
+        return "op-" + sha256(material.encode("utf-8")).hexdigest()
