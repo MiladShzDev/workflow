@@ -1,6 +1,6 @@
 # Canonical Natural-Language Intent Resolution Contract
 
-**Status:** Implemented — Batch 228 local validation pending
+**Status:** Implemented — Batch 228 local validation and MPA-05 acceptance complete
 
 ## Authority
 
