@@ -34,7 +34,7 @@ Phase 24 batches:
 
 A separate provider-routing architectural gap identified after Batch 228 remains outside Phase 24 and must not be mixed into these batches.
 
-**Status: Phase 24 DEFINED — implementation not started. Next: Batch 24.1 repository/context/contract inspection.**
+**Status: Phase 24 ACTIVE — Batch 24.1 CLOSED after local acceptance. Next: Batch 24.2 — Project Dependency Graph & Impact Planning.**
 
 ---
 
