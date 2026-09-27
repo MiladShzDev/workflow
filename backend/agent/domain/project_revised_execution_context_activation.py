@@ -9,6 +9,7 @@ from agent.domain.project_executable_operation import ProjectExecutableOperation
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.domain.project_execution_state import ProjectExecutionState
 from agent.domain.project_replan_admission import ProjectReplanAdmissionResult
+from agent.domain.project_revision_transaction import ProjectRevisionTransaction, ProjectRevisionTransactionStage
 from agent.domain.project_revised_execution_activation import (
     ProjectRevisedExecutionActivation,
     ProjectRevisedExecutionStateMaterializer,
@@ -90,6 +91,77 @@ class ProjectRevisedExecutionContextActivationBoundary:
     supplied by the caller. Durable state is persisted only after both contracts
     have been materialized and validated against the revised model.
     """
+
+    @staticmethod
+    def activate_committed_revision(
+        *,
+        current_model: ProjectExecutionModel,
+        current_state: ProjectExecutionState,
+        admission: ProjectReplanAdmissionResult,
+        committed: ProjectRevisionTransaction,
+        state_store: ProjectExecutionStateStore,
+        operation_binding_composer: RevisedOperationBindingComposer,
+        routing_requirements_composer: RevisedRoutingRequirementsComposer,
+    ) -> ProjectRevisedExecutionContext:
+        """Activate a project revision only after its project transaction is committed."""
+        if not isinstance(committed, ProjectRevisionTransaction):
+            raise ValueError("committed must be a ProjectRevisionTransaction")
+        if committed.stage is not ProjectRevisionTransactionStage.COMMITTED:
+            raise ValueError("project revision activation requires a committed transaction")
+        if committed.state.project_id != current_state.project_id:
+            raise ValueError("committed revision project does not match execution state")
+        if committed.state.workspace_id != current_state.workspace_id:
+            raise ValueError("committed revision workspace does not match execution state")
+        if committed.state.parent_project_version != current_state.project_version:
+            raise ValueError("committed revision parent does not match active project version")
+        if committed.state.revision_id != admission.revision.project_revision_id:
+            raise ValueError("committed revision does not match admitted project revision")
+        if committed.state.project_version != admission.revision.resulting_project_version:
+            raise ValueError("committed project version does not match admitted revision")
+        context = ProjectRevisedExecutionContextActivationBoundary.activate(
+            current_model=current_model,
+            current_state=current_state,
+            admission=admission,
+            state_store=state_store,
+            operation_binding_composer=operation_binding_composer,
+            routing_requirements_composer=routing_requirements_composer,
+        )
+        bound_state = ProjectExecutionState(
+            project_id=context.state.project_id,
+            workspace_id=context.state.workspace_id,
+            plan_id=context.state.plan_id,
+            status=context.state.status,
+            current_phase_id=context.state.current_phase_id,
+            current_batch_id=context.state.current_batch_id,
+            active_task_id=context.state.active_task_id,
+            tasks=context.state.tasks,
+            verification_status=context.state.verification_status,
+            verification_reason=context.state.verification_reason,
+            recovery_attempts=context.state.recovery_attempts,
+            replan_attempts=context.state.replan_attempts,
+            plan_revision_id=context.state.plan_revision_id,
+            execution_lineage_id=context.state.execution_lineage_id,
+            active_revision=context.state.active_revision,
+            project_version=committed.state.project_version,
+            project_revision_id=committed.state.revision_id,
+        )
+        state_store.save(
+            bound_state,
+            model=context.model,
+            operation_binding=context.operation_binding,
+        )
+        return ProjectRevisedExecutionContext(
+            activation=ProjectRevisedExecutionActivation(
+                revision=context.activation.revision,
+                model=context.activation.model,
+                state=bound_state,
+                preserved_task_ids=context.activation.preserved_task_ids,
+                invalidated_task_ids=context.activation.invalidated_task_ids,
+                removed_task_ids=context.activation.removed_task_ids,
+            ),
+            operation_binding=context.operation_binding,
+            routing_requirements=context.routing_requirements,
+        )
 
     @staticmethod
     def activate(
