@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from agent.domain.project_dependency_graph import (
+    MAX_PROJECT_DEPENDENCY_GRAPH_NODES,
     ProjectDependencyEdge,
     ProjectDependencyGraph,
     ProjectDependencyRelationship,
@@ -108,6 +109,46 @@ class TestProjectDependencyGraph(unittest.TestCase):
                 mission,
                 ProjectDependencyRelationship.MISSION_CONTAINS_ARCHITECTURE,
             )
+
+    def test_rejects_duplicate_relationship_and_mixed_project_boundary(self):
+        graph, targets = self._graph()
+        duplicate = ProjectDependencyEdge(
+            targets[ProjectRevisionTargetKind.MISSION],
+            targets[ProjectRevisionTargetKind.ARCHITECTURE],
+            ProjectDependencyRelationship.MISSION_CONTAINS_ARCHITECTURE,
+        )
+        with self.assertRaises(ValueError):
+            ProjectDependencyGraph.from_parts(
+                nodes=graph.nodes,
+                edges=(*graph.edges, duplicate),
+            )
+
+        foreign = ProjectTarget(
+            project_id="project-2",
+            workspace_id="workspace-2",
+            kind=ProjectRevisionTargetKind.VERIFICATION,
+            reference="verification-foreign",
+            project_version="v1",
+        )
+        with self.assertRaises(ValueError):
+            ProjectDependencyGraph.from_parts(
+                nodes=(*graph.nodes, foreign),
+                edges=graph.edges,
+            )
+
+    def test_rejects_graph_size_overflow(self):
+        nodes = tuple(
+            ProjectTarget(
+                project_id="project-1",
+                workspace_id="workspace-1",
+                kind=ProjectRevisionTargetKind.FILE,
+                reference=f"file-{index}",
+                project_version="v1",
+            )
+            for index in range(MAX_PROJECT_DEPENDENCY_GRAPH_NODES + 1)
+        )
+        with self.assertRaises(ValueError):
+            ProjectDependencyGraph.from_parts(nodes=nodes, edges=())
 
     def test_graph_is_immutable(self):
         graph, _ = self._graph()
