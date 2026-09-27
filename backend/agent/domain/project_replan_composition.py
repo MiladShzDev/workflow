@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime, timezone
+from hashlib import sha256
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
@@ -26,6 +28,9 @@ from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery_integration import TaskReplanRequest
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_plan_revision import ProjectPlanRevision
+from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate
+from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
+from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 
@@ -41,6 +46,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         operation_binding_composer: RevisedOperationBindingComposer,
         routing_requirements_composer: RevisedRoutingRequirementsComposer,
         current_plan: ProjectPlan,
+        revision_store: ProjectRevisionStore,
     ) -> None:
         if not isinstance(planner, SemanticPlanner):
             raise ValueError("planner must implement SemanticPlanner")
@@ -60,11 +66,15 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             )
         if not isinstance(current_plan, ProjectPlan):
             raise ValueError("current_plan must be ProjectPlan")
+        if not isinstance(revision_store, ProjectRevisionStore):
+            raise ValueError("revision_store must be ProjectRevisionStore")
         self._planner = planner
         self._state_store = state_store
         self._operation_binding_composer = operation_binding_composer
         self._routing_requirements_composer = routing_requirements_composer
         self._current_plan = current_plan
+        self._revision_store = revision_store
+        self._transaction_boundary = ProjectRevisionTransactionBoundary()
 
     async def replan(
         self,
@@ -108,10 +118,63 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             parent_revision=state.active_revision,
             planner=self._planner,
         )
-        context = ProjectRevisedExecutionContextActivationBoundary.activate(
+        if state.project_version is None or state.project_revision_id is None:
+            raise ValueError(
+                "production replan requires a project-version-bound execution state"
+            )
+        if self._revision_store.active_version(state.project_id) != state.project_version:
+            raise ValueError("production replan active project version is stale")
+
+        revision_digest = sha256(
+            f"{request.request_id}|{state.project_version}|{admission.revision.revision_id}".encode(
+                "utf-8"
+            )
+        ).hexdigest()
+        project_revision_id = "project-revision-" + revision_digest
+        version_digest = sha256(
+            f"{project_revision_id}|{admission.candidate_plan.plan_id}".encode("utf-8")
+        ).hexdigest()
+        project_version = "project-version-" + version_digest
+        candidate = RevisionVersionCandidate(
+            revision_id=project_revision_id,
+            parent_project_version=state.project_version,
+            resulting_project_version=project_version,
+            change_request_id=request.request_id,
+            idempotency_key=request.request_id,
+        )
+        versioned_state = ProjectVersionedState(
+            project_id=state.project_id,
+            workspace_id=state.workspace_id,
+            project_version=project_version,
+            parent_project_version=state.project_version,
+            revision_id=project_revision_id,
+            change_request_id=request.request_id,
+            created_at=datetime.now(timezone.utc),
+            state_snapshot=(
+                ("execution_lineage_id", state.execution_lineage_id),
+                ("plan_id", admission.candidate_plan.plan_id),
+                ("plan_revision_id", admission.revision.revision_id),
+            ),
+            active_execution_lineage_id=state.execution_lineage_id,
+        )
+
+        transaction = self._transaction_boundary.stage(candidate, versioned_state)
+        self._revision_store.stage(transaction)
+        transaction = self._transaction_boundary.apply(transaction)
+        self._revision_store.apply(transaction)
+        transaction = self._transaction_boundary.verify(transaction)
+        self._revision_store.verify(transaction)
+        transaction = self._revision_store.commit(
+            self._transaction_boundary.commit(transaction),
+            current_project_version=state.project_version,
+        )
+
+        context = ProjectRevisedExecutionContextActivationBoundary.activate_committed_revision(
             current_model=model,
             current_state=state,
             admission=admission,
+            committed=transaction,
+            project_revision_id=project_revision_id,
             state_store=self._state_store,
             operation_binding_composer=self._operation_binding_composer,
             routing_requirements_composer=self._routing_requirements_composer,
