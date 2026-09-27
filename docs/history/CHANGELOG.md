@@ -1,3 +1,13 @@
+## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Closed
+
+- Composed durable UNKNOWN reconciliation into the canonical `ProjectExecutionLoop` without introducing a second recovery or execution authority.
+- EFFECT_PRESENT prevents duplicate execution; EFFECT_ABSENT routes through existing bounded recovery policy; EFFECT_UNKNOWN remains fail-closed.
+- Added stale reconciliation identity rejection and single-pass reconciliation invocation coverage.
+- Local validation: **40/40 PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Validated head: `b47b02bd1a780509019594586ac07cfd53404396`.
+- Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+
 ## 2026-09-27 — Phase 23.7.5 Defined
 
 - Defined canonical integration of durable UNKNOWN reconciliation into `ProjectExecutionLoop`.
