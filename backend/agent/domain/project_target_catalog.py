@@ -208,6 +208,7 @@ class ProjectTargetCatalogRegistry:
     ) -> tuple[ProjectTarget, ...]:
         matches: list[ProjectTarget] = []
         for catalog in self.catalogs:
-            if isinstance(catalog, CrossProjectTargetCatalog):
-                matches.extend(catalog.lookup_any_project(kind=kind, reference=reference))
+            lookup_any_project = getattr(catalog, "lookup_any_project", None)
+            if callable(lookup_any_project):
+                matches.extend(lookup_any_project(kind=kind, reference=reference))
         return tuple(matches)
