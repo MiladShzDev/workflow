@@ -419,6 +419,24 @@ class ProjectExecutionApplicationBoundary:
         )
 
     @staticmethod
+    def _recovery_policy_for_plan(plan: ProjectPlan) -> RecoveryPolicy:
+        if not isinstance(plan, ProjectPlan):
+            raise ValueError("plan must be a ProjectPlan")
+        max_replan_attempts = plan.replan_policy.max_attempts
+        max_recovery_attempts = min(
+            MAX_RECOVERY_ATTEMPTS,
+            max(3, max_replan_attempts * 3),
+        )
+        return RecoveryPolicy(
+            max_recovery_attempts=max_recovery_attempts,
+            max_retry_attempts=2,
+            max_replan_attempts=max_replan_attempts,
+            max_mission_recovery_attempts=max(4, max_recovery_attempts),
+            allow_retry=True,
+            allow_replan=max_replan_attempts > 0,
+        )
+
+    @staticmethod
     def _plan_from_active_model(
         *,
         requested_plan: ProjectPlan,
