@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from agent.domain.project_revision_transaction import ProjectRevisionTransactionStage
+from agent.domain.project_revision_transaction_stage import ProjectRevisionTransactionStage
 
 
 MAX_PROJECT_ID_LENGTH = 128
