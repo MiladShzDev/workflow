@@ -1,0 +1,111 @@
+# Phase 24 — Project Revision Control Plane
+
+## Status
+
+**DEFINED — implementation not started.**
+
+Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
+
+The current repository must not restart Phase 23.1–23.7.
+
+## Objective
+
+Enable arbitrary user-requested project changes to be resolved against an exact project version, analyzed through an independent project dependency graph, previewed, conflict-checked, transactionally applied, selectively regenerated, reverified and durably versioned.
+
+## Existing capabilities reused
+
+- ProjectExecutionLoop
+- TaskGraph and task-level reconciliation
+- ProjectPlan / ProjectPlanRevision
+- existing planner/intelligence
+- durable revised execution state
+- restart/resume identity invariants
+- ActionProtocol → ActionValidator → ActionExecutor
+- existing verification/recovery
+- canonical user/provider boundaries
+
+## Capability Crosswalk
+
+| Original Phase 23 item | Phase 24 status at start | Scope |
+|---|---|---|
+| 21 Change Request | incomplete | 24.1 |
+| 22 Target Types | incomplete | 24.1 |
+| 23 Target Resolution | incomplete | 24.1 |
+| 24 ProjectDependencyGraph | incomplete | 24.2 |
+| 25 Impact Analysis | partial | 24.2 |
+| 26 Revision Scope | partial | 24.2 |
+| 27 Revision Plan | partial | 24.2 |
+| 28 Revision Preview | incomplete | 24.2 |
+| 29 Versioned Project State | partial | 24.3 |
+| 30 User-owned Artifact Protection | incomplete | 24.3 |
+| 31 Conflict Detection | partial | 24.3 |
+| 32 Conflict Resolution | incomplete | 24.3 |
+| 33 Transactional Revision | partial | 24.4 |
+| 34 Revision During Execution | partial | 24.4 |
+| 35 Selective Task Invalidation | existing capability; integrate | 24.4 |
+| 36 Selective Regeneration | partial | 24.4 |
+| 37 Replanning after Revision | existing capability; integrate | 24.4 |
+| 38 Revision-aware Verification | existing/partial; integrate and harden | 24.5 |
+| 39 Revision History / Audit Trail | partial | 24.5 |
+| 40 Arbitrary-point Editing | incomplete | 24.5 |
+
+## Batch 24.1 — Change Request & Target Resolution
+
+Deliverables: canonical ProjectChangeRequest; all nine target kinds; exact resolver; ambiguity/not-found/stale/cross-project handling; base version binding; idempotency; arbitrary target-resolution acceptance.
+
+Boundary: User → ProjectChangeRequest → TargetResolver → canonical TargetReference.
+
+No mutation.
+
+## Batch 24.2 — Project Dependency Graph & Impact Planning
+
+Deliverables: independent ProjectDependencyGraph; Mission → Architecture → Phase → Batch → Task → Artifact → File → Verification relations; upstream/downstream traversal; deterministic impact classification; LOCAL/DOWNSTREAM/PROJECT scope; RevisionPlan; pre-apply RevisionPreview.
+
+Boundary: Resolved Target → Dependency Graph → Impact Analysis → Revision Scope → Revision Plan → Preview.
+
+No mutation.
+
+## Batch 24.3 — Versioning, Ownership & Conflict Control
+
+Deliverables: versioned ProjectState; revision lineage; user-owned artifact protection; USER/AGENT/CURRENT comparison; deterministic conflict classification; ACCEPT_USER/ACCEPT_AGENT/MERGE/REQUIRE_USER_DECISION/ABORT outcomes; fail-closed non-deterministic merge.
+
+Boundary: Revision Plan → Version Check → Ownership Check → Conflict Resolution.
+
+No silent overwrite.
+
+## Batch 24.4 — Transactional Revision & In-Execution Revision
+
+Deliverables: staged revision; atomic activation/commit; old-version preservation on failure; EXECUTING → CHECKPOINT → PAUSED revision; selective invalidation; selective regeneration; integration with existing TaskGraph reconciliation/replan; exact revised execution identity on resume.
+
+Boundary: Validated Revision Plan → Stage → Apply → Reconcile → Regenerate → Activate → existing ProjectExecutionLoop.
+
+No second execution authority.
+
+## Batch 24.5 — Revision Verification, History & Arbitrary Editing Acceptance
+
+Deliverables: revision-aware evidence; append-only revision history; arbitrary-point editing through every canonical target level; stale-version rejection; end-to-end acceptance; integration proof for existing selective invalidation/replanning.
+
+Required final flow:
+
+User Change → Resolve → Impact → Preview → Conflict → Transaction → Regenerate → Replan → Verify → Version → Resume/Continue
+
+## Explicit Exclusions
+
+- provider routing redesign;
+- NaturalLanguageIntentResolver provider-selection authority;
+- a new Phase for NLU routing;
+- new scheduler/planner/execution loop;
+- generic filesystem rollback;
+- unrelated Desktop/UI work.
+
+The separate provider-routing architectural gap identified after Batch 228 remains outside Phase 24 and may be addressed by a later bounded phase after Phase 24 evidence.
+
+## Acceptance Authority
+
+Local developer-machine validation is authoritative. GitHub Actions is supplementary only.
+
+Every batch must record scope, changed files, direct tests, regression tests, validation commands, PASS/FAIL evidence, commit SHA and documentation synchronization.
+
+## Phase 24 Exit Condition
+
+All original Phase 23 revision capabilities must be implemented or explicitly proven integrated, with no duplicate authority and with end-to-end local acceptance.
