@@ -1,3 +1,20 @@
+## 2026-09-27 — Phase 23.7.7 Closed — Command Filesystem-Effect Reconciliation
+
+Batch 23.7.7 closed the concrete post-Phase-23.7 audit gap for supported command filesystem effects.
+
+- Supported crash-reconcilable commands: `touch <workspace-relative-target>` and `mkdir <workspace-relative-target>`.
+- Durable target preconditions are captured before execution.
+- Existing `FileSystemManager` provides authoritative non-mutating evidence after restart.
+- `EFFECT_PRESENT` prevents duplicate execution; `EFFECT_ABSENT` follows existing recovery policy; `EFFECT_UNKNOWN` remains fail-closed.
+- Process actions and unsupported commands remain fail-closed because no authoritative historical postcondition exists.
+- Validation: **42/42 PASS**; production command crash/recreation acceptance PASS; compileall PASS; diff checks PASS; working tree clean.
+- Contract: `docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+- ADR: **ADR-040**.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 audit gap closed.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.6 Closed — Production Crash Acceptance
 
 Batch 23.7.6 is implemented, locally production-accepted and documentation-closed.
