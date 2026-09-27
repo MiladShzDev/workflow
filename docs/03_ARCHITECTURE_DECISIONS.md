@@ -1,3 +1,14 @@
+## ADR-038 — Canonical ExecutionLoop Crash Recovery Composition
+
+**Status:** Accepted
+
+Phase 23.7.5 composes durable unresolved operation reconciliation into the existing `ProjectExecutionLoop`. Reconciliation remains evidence-only; the loop owns orchestration and state transition. `ActionProtocol → ActionValidator → ActionExecutor` remains the sole mutation boundary. `EFFECT_PRESENT` prevents duplicate execution, `EFFECT_UNKNOWN` remains fail-closed, and `EFFECT_ABSENT` can only continue through existing bounded canonical policy without implicit operation identity reset.
+
+Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+
+---
+
 ## ADR-037 — Filesystem / Process Side-Effect Reconciliation
 
 **Status:** Accepted for Phase 23.7.4 definition; implementation pending.
