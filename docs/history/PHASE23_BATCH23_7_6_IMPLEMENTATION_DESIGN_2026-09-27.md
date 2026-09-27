@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-27
 **Issue:** #243
-**Status:** IMPLEMENTATION IN PROGRESS — Slice D acceptance path added; local validation pending
+**Status:** CLOSED — Slice D production crash acceptance validated locally
 **Branch:** `phase23-7-6-production-crash-acceptance`
 
 ## 1.1 Implementation progress
@@ -19,7 +19,18 @@ The implementation also hardened the canonical recovery boundary so that:
 
 Slice D now contains the first real production filesystem crash acceptance path. It uses the real production composition, `ActionExecutor`, `ActionProtocol`/validator path, real filesystem mutation, durable stores, recreated application boundary, real filesystem reconciliation, and canonical `ProjectExecutionLoop`. The only injected test double is the deterministic crash after the real filesystem action has mutated the workspace.
 
-Acceptance is not closed until the new production test passes together with the required regression/compile/diff/clean-repository checks.
+Acceptance is now closed. Local developer-machine production crash acceptance and the required regression/compile/diff/clean-repository checks all PASS.
+
+### Final local acceptance evidence — 2026-09-27
+
+- literal process crash/recreation acceptance: **1/1 PASS**;
+- focused + relevant regression suite: **42/42 PASS**;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**;
+- production crash acceptance uses a real spawned process, real filesystem mutation, durable `IN_PROGRESS`, fresh production application boundary, authoritative filesystem reconciliation and canonical `ProjectExecutionLoop`;
+- duplicate execution is explicitly forbidden on the recovery path and the accepted operation preserves `attempt == 1`.
 ## 1. Purpose
 
 این سند مرز implementation برای Batch 23.7.6 را از Definition و Contract به یک bounded architectural batch قابل اجرا تبدیل می‌کند.
@@ -390,4 +401,4 @@ Batch 23.7.6 فقط زمانی PASS است که evidence محلی نشان ده�
 - `compileall` و `git diff --check` PASS شده‌اند؛
 - documentation و validation evidence با repository sync هستند.
 
-**نتیجه طراحی:** implementation در حال انجام است؛ Slice D هنوز باید با local production acceptance و closure gate اثبات و بسته شود.
+**نتیجه نهایی:** Batch 23.7.6 implementation و production crash acceptance کامل و locally validated است. Closure gate PASS شد؛ documentation/validation evidence must remain synchronized with this accepted state.
