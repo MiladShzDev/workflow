@@ -1,3 +1,15 @@
+## 2026-09-27 — Phase 23.7.1 Defined — Durable Operation Intent & Identity Contract
+
+Batch 23.7.1 is now **DEFINED — implementation pending**.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Boundary: stable operation identity, immutable action payload fingerprint and durable `INTENDED` intent before side-effect execution.
+- Conflict/stale identity must fail closed.
+- Outcome states, reconciliation and crash injection remain outside this Batch.
+
+---
+
 ## Current Phase — Phase 23.7
 
 Phase 23.6.11 is the final validated slice of Durable Replan & Revisable Project Execution. A fresh repository/code/contract audit identified the next distinct architectural boundary: crash recovery when an external side effect may have occurred but its outcome is not durably known.
