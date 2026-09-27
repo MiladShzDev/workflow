@@ -8,7 +8,7 @@ from pathlib import Path
 
 from agent.actions.models import ActionRequest
 from agent.domain.operation_intent import OperationIntent
-from agent.domain.operation_precondition import FilePrecondition, MovePrecondition
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 from agent.project.operation_intent_persistence import (
     OperationIntentPersistenceError,
     OperationIntentStore,
@@ -54,6 +54,18 @@ class TestDurableOperationIntent(unittest.TestCase):
             restored = OperationIntentStore(Path(directory) / "operations.json").load("op-1")
             self.assertEqual(restored, intent)
             self.assertEqual(restored.filesystem_precondition.size, 5)
+
+    def test_directory_precondition_round_trips_durably(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationIntentStore(Path(directory) / "operations.json")
+            intent = replace(
+                self._intent(),
+                filesystem_precondition=DirectoryPrecondition(existed=False),
+            )
+            store.record_intent(intent)
+            restored = OperationIntentStore(Path(directory) / "operations.json").load("op-1")
+            self.assertEqual(restored, intent)
+            self.assertFalse(restored.filesystem_precondition.existed)
 
     def test_move_precondition_round_trips_durably(self):
         with tempfile.TemporaryDirectory() as directory:
