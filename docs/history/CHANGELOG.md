@@ -1,3 +1,28 @@
+## 2026-09-27 — Batch 23.7.7 Closed — Command Filesystem-Effect Reconciliation
+
+Batch 23.7.7 closes the post-Phase-23.7 audit gap for command-side filesystem effects.
+
+Delivered:
+- durable `FilePrecondition` / `DirectoryPrecondition` capture for supported `touch` / `mkdir` command targets;
+- evidence-only reconciliation through the existing filesystem authority;
+- fail-closed handling for pre-existing, ambiguous and unsupported command targets;
+- real production crash/recreation acceptance through the canonical `ProjectExecutionLoop`;
+- no process resurrection, replay, rollback, second recovery authority or arbitrary exactly-once guarantee.
+
+Validation:
+- **42/42** focused + relevant regression tests PASS;
+- literal production command crash/recreation acceptance included in the suite and PASS;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- working tree clean.
+
+Process actions and unsupported commands remain fail-closed without an authoritative historical postcondition.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 audit gap closed.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.6 Production Crash Acceptance Closed
 
 Batch 23.7.6 completed the final production crash acceptance boundary for Phase 23.7.
