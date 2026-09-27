@@ -1,3 +1,17 @@
+## 2026-09-27 — Phase 23.7 Definition
+
+Defined **Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery** after Phase 23.6.11 closure and a fresh repository/code/contract audit.
+
+- Issue #239.
+- Added durable operation intent/identity, side-effect classification, durable outcome, crash recovery, reconciliation and canonical-loop integration as the bounded target.
+- Explicitly excludes distributed exactly-once, transactional filesystem, generic rollback, parallel execution and new execution/recovery authorities.
+- Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`.
+- Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+
+Status: **DEFINED — no Phase 23.7 implementation is claimed yet.**
+
+---
+
 ## 2026-09-26 — Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — Closed
 
 - Closed the production continuation gap for replanning after process recreation of an already-active revised execution.
