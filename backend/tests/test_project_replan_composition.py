@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import tempfile
 import unittest
 from pathlib import Path
@@ -292,6 +293,16 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
             store = ProjectExecutionStateStore(workspace)
             revision_store = ProjectRevisionStore(directory + "/revisions")
             revision_store._write_json(revision_store._active_path(project.id), {"project_version": "project-version-initial"})
+            initial = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            store.save(
+                replace(
+                    initial,
+                    project_version="project-version-initial",
+                    project_revision_id="project-revision-initial",
+                ),
+                model=model,
+                operation_binding=binding,
+            )
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
