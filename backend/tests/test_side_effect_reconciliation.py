@@ -277,6 +277,28 @@ class SideEffectReconciliationTests(unittest.TestCase):
             )
             self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
 
+    def test_touch_existing_directory_is_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "target").mkdir()
+            intent = self._intent("command", {"command": "touch target", "cwd": "."})
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=FilePrecondition(existed=False),
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
+    def test_mkdir_existing_file_is_unknown(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "target").write_text("file", encoding="utf-8")
+            intent = self._intent("command", {"command": "mkdir target", "cwd": "."})
+            result = self._reconciler(directory).reconcile(
+                intent=intent,
+                outcome=self._unknown(intent),
+                precondition=DirectoryPrecondition(existed=False),
+            )
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+
     def test_process_postcondition_is_evidence_only(self) -> None:
         intent = self._intent("process", {"executable": "flutter", "arguments": [], "cwd": "."})
         outcome = self._unknown(intent)
