@@ -14,6 +14,9 @@ from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.operation_intent_persistence import OperationIntentStore
+from agent.project.operation_outcome_persistence import OperationOutcomeStore
+from agent.domain.operation_outcome import OperationOutcomeStatus
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
 from agent.workspace import WorkspaceManager
@@ -52,6 +55,11 @@ class _CrashAfterCreateFileAction(CreateFileAction):
         if result.success:
             raise KeyboardInterrupt("simulated process crash after real filesystem mutation")
         return result
+
+
+class _DuplicateExecutionForbiddenCreateFileAction(CreateFileAction):
+    def execute(self, request):
+        raise AssertionError("recreated production runtime must not re-execute a reconciled operation")
 
 
 class _FilesystemProductionCrashBoundary(ProjectExecutionApplicationBoundary):
@@ -231,11 +239,31 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertEqual(first_state.task_state(plan.task_graph.topological_order()[0]).attempt_count, 1)
             self.assertTrue((workspace.root_path / "recovery" / "task-0.txt").is_file())
 
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+            operation_ids = intent_store._read_records()
+            self.assertEqual(len(operation_ids), 1)
+            original_intent = intent_store.load(next(iter(operation_ids)))
+            self.assertIsNotNone(original_intent)
+            self.assertEqual(
+                outcome_store.load(original_intent.operation_id, original_intent.attempt).status,
+                OperationOutcomeStatus.UNKNOWN,
+            )
+
+            second_execution_workspace = WorkspaceManager(
+                project_workspaces_root=workspace.root_path.parent,
+            )
+            second_execution_workspace.set_workspace(str(workspace.root_path))
             second = _FilesystemProductionCrashBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=ProcessManager(),
                 provider_registry=registry,
                 revised_action_request_resolver=request_for,
+                action_overrides=(
+                    _DuplicateExecutionForbiddenCreateFileAction(
+                        FileSystemManager(second_execution_workspace)
+                    ),
+                ),
             )
             recovered = asyncio.run(
                 second.run(plan=plan, request_id="production-filesystem-crash-2")
@@ -244,6 +272,10 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertEqual(recovered.execution.scheduling.status.value, "completed")
             self.assertEqual(recovered.execution.state.status.value, "completed")
             self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
+            recovered_intent = intent_store.load(original_intent.operation_id)
+            self.assertIsNotNone(recovered_intent)
+            self.assertEqual(recovered_intent.operation_id, original_intent.operation_id)
+            self.assertEqual(recovered_intent.attempt, original_intent.attempt)
             for task_id in plan.task_graph.topological_order():
                 self.assertTrue((workspace.root_path / "recovery" / f"{task_id}.txt").is_file())
 
