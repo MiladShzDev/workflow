@@ -1,3 +1,45 @@
+## 2026-09-27 — Phase 23.7.6 Production Crash Acceptance — PASS
+
+Batch 23.7.6 final local acceptance was executed on the developer machine.
+
+### Literal process crash/recreation
+
+Command:
+`python -m unittest tests.test_project_execution_application.ProjectExecutionApplicationBoundaryTests.test_real_production_filesystem_crash_recreates_process_and_prevents_duplicate_execution`
+
+Result:
+`1 test in 0.118s — OK`
+
+Status: **PASS**
+
+The acceptance used a real spawned process, real production filesystem mutation, process termination, fresh application/process recreation, durable unresolved-operation discovery, authoritative filesystem reconciliation and canonical loop completion without duplicate execution.
+
+### Focused + relevant regression
+
+Command:
+`python -m unittest tests.test_project_execution_application tests.test_durable_operation_execution tests.test_side_effect_reconciliation tests.test_operation_outcome tests.test_durable_operation_intent`
+
+Result:
+`42 tests in 0.209s — OK`
+
+Status: **PASS**
+
+### Repository validation
+
+Commands:
+- `python -m compileall agent tests` — **PASS**
+- `git diff --check` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+### Closure evidence
+
+The production crash acceptance proves the accepted path from real production action mutation through process crash/recreation, durable unresolved operation recovery, real filesystem evidence reconciliation and canonical ProjectExecutionLoop completion. The recovery path preserves the original operation attempt and forbids duplicate execution after `EFFECT_PRESENT`.
+
+**Status: PASS — Batch 23.7.6 local production crash acceptance complete.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Final Local Validation
 
 - Validated implementation/test head: `b47b02bd1a780509019594586ac07cfd53404396`.
