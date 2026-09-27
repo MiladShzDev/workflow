@@ -186,6 +186,11 @@ class ProjectExecutionRestartResumeComposer:
             verification_reason=execution_state.verification_reason,
             recovery_attempts=execution_state.recovery_attempts,
             replan_attempts=execution_state.replan_attempts,
+            plan_revision_id=execution_state.plan_revision_id,
+            execution_lineage_id=execution_state.execution_lineage_id,
+            active_revision=execution_state.active_revision,
+            project_version=execution_state.project_version,
+            project_revision_id=execution_state.project_revision_id,
         )
         try:
             self._execution_state_store.save(running_state)
@@ -277,6 +282,11 @@ class ProjectExecutionRestartResumeComposer:
             verification_reason=state.verification_reason,
             recovery_attempts=state.recovery_attempts,
             replan_attempts=state.replan_attempts,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
+            active_revision=state.active_revision,
+            project_version=state.project_version,
+            project_revision_id=state.project_revision_id,
         )
 
     @staticmethod
