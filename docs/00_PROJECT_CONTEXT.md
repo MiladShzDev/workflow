@@ -1,3 +1,31 @@
+## 2026-09-27 — Batch 24.2 Closed
+
+Batch 24.2 — Project Dependency Graph & Impact Planning is **CLOSED** after developer-machine validation and documentation synchronization.
+
+Implemented:
+- independent ProjectDependencyGraph with canonical cross-layer relationships;
+- deterministic traversal and project/workspace/version boundary checks;
+- bounded graph size and duplicate relationship protection;
+- deterministic impact analysis and revision scope;
+- immutable, consistency-checked RevisionPlan;
+- immutable pre-apply RevisionPreview;
+- explicit preservation consequences for unaffected project targets.
+
+Validation:
+- **60/60 PASS**;
+- `python -m compileall agent tests` PASS;
+- `git diff --check` PASS;
+- `git diff main...HEAD --check` PASS;
+- only unrelated pre-existing local changes remain untouched.
+
+Validated head: `cc31d39070c12d0d8582fcb893d818ccd2bbf55d`.
+
+History: `docs/history/PHASE24_BATCH24_2_PROJECT_DEPENDENCY_GRAPH_IMPACT_PLANNING_2026-09-27.md`.
+
+**Next Batch: 24.3 — Versioning, Ownership & Conflict Control.**
+
+---
+
 ## 2026-09-27 — Batch 24.1 Closed
 
 Batch 24.1 — Change Request & Target Resolution is **CLOSED** after developer-machine validation and documentation synchronization.
