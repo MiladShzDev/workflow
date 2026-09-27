@@ -857,3 +857,24 @@ Phase 23.1–23.5 established durable preparation, operation checkpoints, restar
 
 ### Status
 **Accepted for Phase 23.6. Batches 23.6.1–23.6.11 are implemented and documentation-closed. Phase 23.6.11 established production multi-generation revised execution and restart-safe replan continuation without introducing a new planner, scheduler, executor, verifier, recovery engine or execution loop. Phase 23.6 remains active for future bounded slices.**
+## ADR-036 — Project Revision Control Plane
+
+**Status:** Accepted for Phase 24
+
+**Context:** The original Phase 23 contract defines a full revisable lifecycle, but the repository implementation reached durable task-level replan/revised execution without a complete project-level Change Request, target resolution, dependency graph, impact/preview, conflict, transaction, version history and arbitrary-editing control plane.
+
+**Decision:** Introduce a bounded Project Revision Control Plane as Phase 24. It owns change admission, exact target resolution, project dependency/impact analysis, revision planning/preview, conflict control, transactional revision activation and revision history. It does not own plan generation, task execution, provider routing, Action execution or verification.
+
+The ProjectDependencyGraph is independent from TaskGraph. Existing task-level reconciliation/replan and ProjectExecutionLoop remain authoritative and are integrated rather than replaced.
+
+**Rationale:** Project-level change semantics cannot be safely represented as task-level replan alone. Arbitrary user changes require stable targets, dependency-aware impact propagation, version lineage, ownership protection, conflict handling and atomic activation before execution can safely consume the revised state.
+
+**Consequences:**
+- Project changes become explicit immutable requests bound to a project version.
+- Revision impact is deterministic and previewable before mutation.
+- User-owned artifacts gain an explicit protection boundary.
+- Revision application can fail without replacing the previous active project version.
+- Existing durable revised execution can consume the resulting active revision without a second execution loop.
+- The separate NLU provider-routing gap remains outside Phase 24.
+
+**Implementation:** Phase 24 — Batches 24.1–24.5.
