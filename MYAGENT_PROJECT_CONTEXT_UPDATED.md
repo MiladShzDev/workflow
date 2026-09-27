@@ -11,7 +11,7 @@ Batch 23.7.3 is **DEFINED — implementation pending** after a fresh repository/
 - Batch 23.7.4 owns actual filesystem/process reconciliation.
 - No new executor, scheduler, verifier, recovery engine or execution loop is introduced.
 
-**Status: ACTIVE — Batch 23.7.3 defined; implementation pending.**
+Validation: **5/5 production application tests + 39/39 relevant regression PASS; compileall PASS; diff-check PASS; working tree clean**.\n\n- Implementation: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_IMPLEMENTATION_2026-09-27.md`.\n- Validated implementation head: `ac4d3323d829266c6ce65e6777e05f23fcb2b635`.\n- Actual filesystem/process reconciliation remains Batch 23.7.4.\n- No exactly-once arbitrary external execution claim is introduced.\n\n**Status: CLOSED — Batch 23.7.3 complete; Phase 23.7 remains active.**
 
 ---
 
