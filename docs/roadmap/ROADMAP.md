@@ -7,7 +7,7 @@ Target:
 
 The batch establishes durable operation outcome states `NOT_STARTED / IN_PROGRESS / SUCCEEDED / FAILED / UNKNOWN`, crash-safe ordering before side-effect execution, explicit UNKNOWN semantics, and restart-safe consumption by the canonical ProjectExecutionLoop.
 
-Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`  
+Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`
 Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`
 
 **Status: DEFINED — implementation pending.**
