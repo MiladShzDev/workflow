@@ -1,3 +1,23 @@
+## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — PASS
+
+During Batch 228 relevant regression validation, the existing literal production `touch` crash/recreation acceptance exposed a production verification gap after the test fixture was corrected: a reconciled `touch` effect was not accepted as terminal filesystem evidence. The bounded correction extended `_ProductionTaskVerifier._filesystem_action_evidence()` to verify only supported `touch` / `mkdir` command forms through authoritative `FileSystemManager.path_kind()`, without re-execution.
+
+Validation commands executed locally:
+- `python -m unittest tests.test_project_execution_application.ProjectExecutionApplicationBoundaryTests.test_real_production_command_touch_crash_recovery_completes_without_duplicate_execution` — **1/1 PASS**.
+- `python -m unittest tests.test_project_execution_application tests.test_side_effect_reconciliation tests.test_durable_operation_intent tests.test_durable_operation_execution tests.test_operation_outcome` — **51/51 PASS**.
+- `python -m compileall agent tests` — **PASS**.
+- `git diff --check` — **PASS**.
+- `git diff main...HEAD --check` — **PASS**.
+- `git status --short` — **clean**.
+
+Branch scope review: **3 commits, 2 files, 23 additions, 0 deletions** relative to `main`; only the production verifier and the command crash-recovery fixture were changed.
+
+Production correction preserves the existing reconciliation, scheduler, ActionProtocol, ActionExecutor and canonical ProjectExecutionLoop authorities. No new execution/recovery authority was introduced.
+
+**Status: PASS — production correction locally validated; ready for merge before Batch 228 final acceptance.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance — PASS
 
 Batch 23.7.7 final local acceptance was executed on the developer machine.

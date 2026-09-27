@@ -1,3 +1,13 @@
+## 2026-09-27 — Batch 228 Production Crash-Recovery Correction — Validated
+
+A bounded production verification gap discovered during Batch 228 regression validation was corrected: reconciled `touch` / `mkdir` command effects are now verified through authoritative filesystem evidence, while unsupported command forms remain fail-closed and no command is re-executed during verification.
+
+Validation: **1/1 focused production crash acceptance PASS; 51/51 relevant regression PASS; compileall PASS; diff checks PASS; working tree clean**.
+
+Branch diff from `main`: **2 files, +23/-0**. No new execution, recovery, scheduler, ActionProtocol or ProjectExecutionLoop authority was introduced.
+
+---
+
 ## 2026-09-27 — Batch 23.7.7 Closed — Command Filesystem-Effect Reconciliation
 
 Batch 23.7.7 closes the post-Phase-23.7 audit gap for command-side filesystem effects.
