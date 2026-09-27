@@ -1,3 +1,16 @@
+## 2026-09-27 — Phase 23.7.2 — Action Side-Effect Classification — Closed
+
+- Implemented deterministic, execution-free classification for all current canonical top-level Actions and supported nested `computer_use` actions.
+- Unknown canonical/nested actions fail closed; policy flags cannot weaken baseline safety classification.
+- Preserved `ActionProtocol → ActionValidator → ActionExecutor` as mutation boundary and `ProjectExecutionLoop` as orchestration authority.
+- Batch 23.7.1 durable operation identity remains unchanged; durable outcomes, reconciliation and crash recovery remain outside this slice.
+- Local validation: **10/10 focused PASS; 48/48 relevant regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+- Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+- Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+- Status: **PASS — Batch 23.7.2 closed. Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.1 — Durable Operation Intent & Identity — Closed
 
 - Implemented immutable `OperationIntent` with project/workspace/task/plan/revision/lineage/operation identity.
