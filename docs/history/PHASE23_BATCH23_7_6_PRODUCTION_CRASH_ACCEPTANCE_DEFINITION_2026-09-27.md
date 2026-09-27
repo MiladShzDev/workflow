@@ -1,7 +1,7 @@
 # Phase 23.7.6 — Production Crash Acceptance
 
-**Date:** 2026-09-27  
-**Issue:** #243  
+**Date:** 2026-09-27
+**Issue:** #243
 **Status:** DEFINED — implementation pending
 
 ## 1. Purpose
