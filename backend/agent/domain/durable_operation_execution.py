@@ -154,6 +154,7 @@ class DurableOperationExecutionBoundary:
                 intent,
                 reason="execution_exception_after_in_progress",
             )
+            self._last_unknown = (intent, self._outcome_store.load(intent.operation_id, intent.attempt))
             return ProjectTaskExecutionResult(
                 status=TaskStatus.BLOCKED,
                 reason="operation_outcome_unknown_requires_reconciliation",
