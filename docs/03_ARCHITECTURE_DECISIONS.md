@@ -4,18 +4,18 @@
 
 **Status:** Accepted for Phase 23.7 definition; implementation pending.
 
-**Context:**  
+**Context:**
 Phase 23.6.11 established durable revised execution and restart-safe replan continuation. A repository audit of `ProjectLifecycleExecutor`, lifecycle checkpoint persistence, `ActionProtocol`, `ActionValidator`, `ActionExecutor` and `ProjectExecutionState` identified a crash window in which an external side effect may occur after a durable checkpoint is saved but before its outcome is durably known. The current `operation_id` provides correlation/request identity but is not a durable idempotency ledger or outcome authority.
 
-**Decision:**  
+**Decision:**
 Phase 23.7 introduces a bounded durable operation recovery contract. Crash-sensitive operations receive durable intent and stable identity bound to Task, ProjectPlan revision and execution lineage. Outcomes include `NOT_STARTED`, `IN_PROGRESS`, `SUCCEEDED`, `FAILED` and `UNKNOWN`. Recovery uses durable evidence and explicit side-effect classification; `UNKNOWN` requires reconciliation or fail-closed handling and is never silently retried.
 
 All actual mutation continues through `ActionProtocol → ActionValidator → ActionExecutor`, and `ProjectExecutionLoop` remains the sole project orchestration authority.
 
-**Rationale:**  
+**Rationale:**
 A restartable position is insufficient when an external effect may already have occurred. The system needs an authoritative operation record that prevents unsafe duplicate execution and makes uncertainty explicit without pretending to provide distributed exactly-once semantics.
 
-**Consequences:**  
+**Consequences:**
 - operation identity and intent become durable recovery evidence;
 - known successful operations can be preserved without duplicate execution;
 - unknown outcomes become explicit and require reconciliation or fail-closed stop;
