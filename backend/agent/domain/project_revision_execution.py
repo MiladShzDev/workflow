@@ -107,6 +107,16 @@ class ProjectRevisionExecutionBoundary:
         checkpoint = self._checkpoint_store.load(identity)
         if checkpoint is None or checkpoint.stage is not ProjectLifecycleStage.PAUSED:
             return None
+        execution_state = self._execution_state_store.load()
+        if execution_state is None or execution_state.status is not ProjectExecutionStatus.PAUSED:
+            raise ProjectRevisionExecutionError("revision recovery requires paused durable execution state")
+        if (
+            execution_state.project_version is not None
+            and checkpoint.revision_id is None
+        ):
+            raise ProjectRevisionExecutionError(
+                "version-bound paused execution requires a revision-bound checkpoint"
+            )
         if checkpoint.revision_id is None:
             return None
         transaction = self._revision_store.load_staged(identity.project_id, checkpoint.revision_id)
@@ -118,9 +128,6 @@ class ProjectRevisionExecutionBoundary:
             raise ProjectRevisionExecutionError("checkpoint revision version does not match staged revision")
         if transaction.stage is not checkpoint.revision_stage:
             raise ProjectRevisionExecutionError("checkpoint transaction stage does not match staged revision")
-        execution_state = self._execution_state_store.load()
-        if execution_state is None or execution_state.status is not ProjectExecutionStatus.PAUSED:
-            raise ProjectRevisionExecutionError("revision recovery requires paused durable execution state")
         if transaction.state.project_id != execution_state.project_id or transaction.state.workspace_id != execution_state.workspace_id:
             raise ProjectRevisionExecutionError("recovered revision identity does not match execution state")
         if transaction.state.active_execution_lineage_id not in {None, execution_state.execution_lineage_id}:
