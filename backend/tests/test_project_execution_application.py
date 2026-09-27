@@ -13,6 +13,7 @@ from agent.domain.project_executable_operation import ProjectExecutableOperation
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
 from agent.workspace import WorkspaceManager
@@ -208,13 +209,6 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                     capabilities=("coding",),
                 )
             )
-            crashing_action = _CrashAfterCreateFileAction(
-                FileSystemManager(
-                    WorkspaceManager(
-                        project_workspaces_root=workspace.root_path.parent,
-                    )
-                )
-            )
             execution_workspace = WorkspaceManager(
                 project_workspaces_root=workspace.root_path.parent,
             )
@@ -231,10 +225,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             with self.assertRaises(KeyboardInterrupt):
                 asyncio.run(first.run(plan=plan, request_id="production-filesystem-crash-1"))
 
-            first_state = first_state_store = __import__(
-                "agent.project.project_execution_state_persistence",
-                fromlist=["ProjectExecutionStateStore"],
-            ).ProjectExecutionStateStore(workspace).load()
+            first_state = ProjectExecutionStateStore(workspace).load()
             self.assertIsNotNone(first_state)
             self.assertEqual(first_state.status.value, "running")
             self.assertEqual(first_state.task_state(plan.task_graph.topological_order()[0]).attempt_count, 1)
