@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from enum import StrEnum
-
+from agent.domain.project_revision_transaction_stage import ProjectRevisionTransactionStage
 from agent.domain.project_revision_control import (
     ProjectVersionedState,
     RevisionVersionCandidate,
