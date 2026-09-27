@@ -36,10 +36,10 @@ Enable arbitrary user-requested project changes to be resolved against an exact 
 | 26 Revision Scope | implemented and locally accepted | 24.2 |
 | 27 Revision Plan | implemented and locally accepted | 24.2 |
 | 28 Revision Preview | implemented and locally accepted | 24.2 |
-| 29 Versioned Project State | partial | 24.3 |
-| 30 User-owned Artifact Protection | incomplete | 24.3 |
-| 31 Conflict Detection | partial | 24.3 |
-| 32 Conflict Resolution | incomplete | 24.3 |
+| 29 Versioned Project State | implemented and locally accepted | 24.3 |
+| 30 User-owned Artifact Protection | implemented and locally accepted | 24.3 |
+| 31 Conflict Detection | implemented and locally accepted | 24.3 |
+| 32 Conflict Resolution | implemented and locally accepted | 24.3 |
 | 33 Transactional Revision | partial | 24.4 |
 | 34 Revision During Execution | partial | 24.4 |
 | 35 Selective Task Invalidation | existing capability; integrate | 24.4 |
@@ -134,3 +134,24 @@ Every batch must record scope, changed files, direct tests, regression tests, va
 ## Phase 24 Exit Condition
 
 All original Phase 23 revision capabilities must be implemented or explicitly proven integrated, with no duplicate authority and with end-to-end local acceptance.
+
+
+## Batch 24.3 Closure
+
+Batch 24.3 is closed after developer-machine validation and documentation synchronization.
+
+Validated:
+- immutable versioned project-state and revision-lineage admission;
+- stale base-version rejection and duplicate idempotency-key protection at the pure control-plane boundary;
+- user-owned artifact ownership/origin/version/fingerprint metadata;
+- production artifact registration seam accepting explicit ownership metadata;
+- destructive user-owned mutation fail-closed unless impact evidence, authorization and verification are present;
+- deterministic USER CHANGE / AGENT CHANGE / CURRENT PROJECT STATE conflict analysis;
+- explicit conflict outcomes with non-deterministic MERGE rejected;
+- no persistence or transactional activation introduced; those remain Batch 24.4 scope.
+
+Validation: **73/73 PASS; compileall PASS; git diff checks PASS**.
+
+Final validated branch head: `3b95d222c14f41be42d0b9995b7aa281ec3e9857`.
+
+**Next: Batch 24.4 — Transactional Revision & In-Execution Revision.**

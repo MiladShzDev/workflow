@@ -692,3 +692,15 @@ Status: **DEFINED — no Phase 23.7 implementation is claimed yet.**
 - Local validation: **7/7 focused; 23/23 Phase 18 application preparation/invocation regression; compileall PASS; git diff-check PASS**.
 - PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
 - No new planner, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority introduced.
+
+## 2026-09-27 — Phase 24 Batch 24.3: Versioning, Ownership & Conflict Control — Closed
+
+- Developer-machine validation: **73/73 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Implemented immutable versioned project-state/revision-lineage admission, stale-version and idempotency guards, user-owned artifact metadata/protection, deterministic conflict detection/resolution, and explicit production artifact ownership registration.
+- Durable persistence and transactional activation remain Batch 24.4 scope.
+- Final validated implementation head: `3b95d222c14f41be42d0b9995b7aa281ec3e9857`.
+- History: `docs/history/PHASE24_BATCH24_3_VERSIONING_OWNERSHIP_CONFLICT_2026-09-27.md`.
+- Batch 24.3 is closed and will be merged to `main` before Batch 24.4 starts.
