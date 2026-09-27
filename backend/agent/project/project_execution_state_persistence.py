@@ -399,15 +399,6 @@ class ProjectExecutionStateStore:
         else:
             raise ValueError("execution state project revision binding is malformed")
 
-        if project_revision_keys <= payload_keys:
-            project_version = payload["project_version"]
-            project_revision_id = payload["project_revision_id"]
-        elif not (project_revision_keys & payload_keys):
-            project_version = None
-            project_revision_id = None
-        else:
-            raise ValueError("execution state project revision binding is malformed")
-
         replan_attempts = payload["replan_attempts"]
         if not isinstance(replan_attempts, int) or isinstance(replan_attempts, bool):
             raise ValueError("execution_state.replan_attempts must be an integer")
