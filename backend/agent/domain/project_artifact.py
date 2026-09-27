@@ -23,6 +23,36 @@ def _text(value: str, field_name: str, max_length: int) -> str:
     return value
 
 
+class ArtifactOwnership(StrEnum):
+    AGENT = "agent"
+    USER = "user"
+
+
+class ArtifactOrigin(StrEnum):
+    AGENT_GENERATED = "agent_generated"
+    USER_PROVIDED = "user_provided"
+    EXTERNAL = "external"
+
+
+@dataclass(frozen=True, slots=True)
+class ArtifactOwnershipMetadata:
+    ownership: ArtifactOwnership
+    origin: ArtifactOrigin
+    last_known_project_version: str
+    managed_by_agent: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.ownership, ArtifactOwnership):
+            raise ValueError("ownership must be ArtifactOwnership")
+        if not isinstance(self.origin, ArtifactOrigin):
+            raise ValueError("origin must be ArtifactOrigin")
+        _text(self.last_known_project_version, "last_known_project_version", MAX_OPERATION_ID_LENGTH)
+        if not isinstance(self.managed_by_agent, bool):
+            raise ValueError("managed_by_agent must be boolean")
+        if self.ownership is ArtifactOwnership.USER and self.managed_by_agent:
+            raise ValueError("user-owned artifacts cannot be agent-managed")
+
+
 class ProjectArtifactKind(StrEnum):
     SOURCE = "source"
     BINARY = "binary"
@@ -40,8 +70,16 @@ class ProjectArtifact:
     relative_path: str
     byte_size: int
     sha256: str
+    ownership_metadata: ArtifactOwnershipMetadata = ArtifactOwnershipMetadata(
+        ownership=ArtifactOwnership.AGENT,
+        origin=ArtifactOrigin.AGENT_GENERATED,
+        last_known_project_version="legacy",
+        managed_by_agent=True,
+    )
 
     def __post_init__(self) -> None:
+        if not isinstance(self.ownership_metadata, ArtifactOwnershipMetadata):
+            raise ValueError("artifact.ownership_metadata must be ArtifactOwnershipMetadata")
         if not isinstance(self.identity, ProjectLifecycleIdentity):
             raise ValueError("artifact.identity must be ProjectLifecycleIdentity")
         _text(self.artifact_id, "artifact.artifact_id", MAX_ARTIFACT_ID_LENGTH)
