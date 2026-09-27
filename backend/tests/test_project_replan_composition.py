@@ -38,6 +38,7 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationRecoveryLoopStatus,
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.registry import ProviderRegistry
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.quota import ProviderQuotaTracker
@@ -240,14 +241,19 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 plan_revision_id=initial.plan_revision_id,
                 execution_lineage_id=initial.execution_lineage_id,
                 active_revision=initial.active_revision,
+                project_version="project-version-initial",
+                project_revision_id="project-revision-initial",
             )
             store.save(state)
+            revision_store = ProjectRevisionStore(directory + "/revisions")
+            revision_store._write_json(revision_store._active_path(project.id), {"project_version": state.project_version})
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
                 operation_binding_composer=ExistingOperationBindingComposer(binding),
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
+                revision_store=revision_store,
             )
 
             context = await handler.replan(request=request, model=model, state=state)
@@ -284,12 +290,15 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 project_workspaces_root=Path(directory)
             ).create_project_workspace(project.id, project.workspace_id)
             store = ProjectExecutionStateStore(workspace)
+            revision_store = ProjectRevisionStore(directory + "/revisions")
+            revision_store._write_json(revision_store._active_path(project.id), {"project_version": "project-version-initial"})
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
                 operation_binding_composer=ExistingOperationBindingComposer(binding),
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
+                revision_store=revision_store,
             )
             executor = _Executor()
             result = await ProjectExecutionLoop(
