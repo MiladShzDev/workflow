@@ -1,6 +1,6 @@
 # Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — Definition
 
-**Status:** DEFINED — implementation pending
+**Status:** CLOSED — implementation and local validation complete
 **Date:** 2026-09-27
 **Issue:** #239
 
