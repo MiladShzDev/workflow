@@ -50,6 +50,15 @@ class CanonicalApplicationIntentAdapter:
     """Fail-closed adapter from validated NLU to application-level semantics."""
 
     _PROJECT_NAME_KEYS = ("project_name", "project", "name")
+    _ALLOWED_PROJECT_OPERATIONS = {
+        IntentKind.CREATE_PROJECT,
+        "implement",
+        "write_tests",
+        "run_tests",
+        "run_application",
+        "analyze",
+        "repair",
+    }
 
     @classmethod
     def adapt(cls, intent: NaturalLanguageIntent) -> CanonicalApplicationIntent | None:
@@ -91,6 +100,13 @@ class CanonicalApplicationIntentAdapter:
         intent: NaturalLanguageIntent,
         project_name: str,
     ) -> bool:
+        if any(
+            not isinstance(operation, dict)
+            or operation.get("kind") not in CanonicalApplicationIntentAdapter._ALLOWED_PROJECT_OPERATIONS
+            for operation in intent.operations
+        ):
+            return False
+
         create_operations = [
             operation
             for operation in intent.operations
