@@ -33,7 +33,7 @@ Focused reconciliation coverage also proves:
 
 Process actions and command actions other than `touch`/`mkdir` remain intentionally fail-closed because no authoritative historical postcondition exists.
 
-**Status: PASS — Batch 23.7.7 locally validated and ready for closure.**
+**Status: PASS — Batch 23.7.7 locally validated and closed.**
 
 ---
 
