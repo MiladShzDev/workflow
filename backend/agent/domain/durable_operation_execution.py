@@ -77,9 +77,6 @@ class DurableOperationExecutionBoundary:
         operation: ProjectExecutableOperation,
     ) -> ReconciliationResult | None:
         """Discover and reconcile one unresolved operation for the active execution context."""
-        if self._reconciliation_handler is None:
-            raise ValueError("unresolved operation recovery requires a reconciliation handler")
-
         state = self._state_store.load()
         if state is None:
             raise ValueError("unresolved operation recovery requires persisted project state")
@@ -129,6 +126,9 @@ class DurableOperationExecutionBoundary:
             return None
         if len(candidates) > 1:
             raise ValueError("multiple unresolved operations match the active execution context")
+
+        if self._reconciliation_handler is None:
+            raise ValueError("unresolved operation recovery requires a reconciliation handler")
 
         intent, outcome = candidates[0]
         if outcome.status is OperationOutcomeStatus.IN_PROGRESS:
