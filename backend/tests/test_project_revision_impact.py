@@ -92,6 +92,14 @@ class TestProjectRevisionImpact(unittest.TestCase):
                 ProjectRevisionTargetKind.VERIFICATION,
             ),
         )
+        self.assertEqual(
+            tuple(target.kind for target in analysis.preserved),
+            (
+                ProjectRevisionTargetKind.PROJECT,
+                ProjectRevisionTargetKind.MISSION,
+                ProjectRevisionTargetKind.ARCHITECTURE,
+            ),
+        )
 
     def test_project_target_has_project_scope(self):
         graph, targets = self._graph()
@@ -145,6 +153,7 @@ class TestProjectRevisionImpact(unittest.TestCase):
             ),
         )
         self.assertEqual(plan.target_set, analysis.affected_targets)
+        self.assertEqual(plan.preserved, analysis.preserved)
 
         with self.assertRaises(AttributeError):
             plan.resulting_project_version = "v3"
