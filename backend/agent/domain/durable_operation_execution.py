@@ -9,15 +9,11 @@ from agent.actions.protocol import ActionProtocol
 from agent.domain.models import Task, TaskStatus
 from agent.domain.operation_intent import OperationIntent
 from agent.domain.operation_outcome import OperationOutcomeStatus
-from agent.domain.project_executable_operation import (
-    ProjectExecutableOperation,
-    ProjectExecutableOperationKind,
-)
+from agent.domain.project_executable_operation import ProjectExecutableOperation
 from agent.domain.project_execution_loop import (
     ProjectTaskExecutionResult,
     ProjectTaskExecutor,
 )
-from agent.domain.project_execution_state import ProjectExecutionState
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
