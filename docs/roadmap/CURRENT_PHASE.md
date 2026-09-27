@@ -1,3 +1,47 @@
+# Current Phase — Phase 23.7
+
+**Active architectural phase:** Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery.
+
+Phase 23.6.11 is closed. A fresh repository/code/contract audit identified the next distinct gap: durable knowledge of external side-effect outcome across process crash.
+
+## Definition
+
+Target:
+`Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
+
+Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`  
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`  
+Issue: #239
+
+### Bounded batches
+
+1. 23.7.1 — Durable Operation Intent & Identity Contract
+2. 23.7.2 — Action Side-Effect Classification Contract
+3. 23.7.3 — Durable Outcome & Crash Recovery Boundary
+4. 23.7.4 — Filesystem / Process Side-Effect Reconciliation
+5. 23.7.5 — Canonical ExecutionLoop Crash Recovery
+6. 23.7.6 — Production Crash Acceptance
+
+### Acceptance principles
+
+- stable operation identity across restart;
+- durable intent before external execution;
+- known success is not duplicated;
+- UNKNOWN is explicit and cannot silently retry;
+- stale identity fails closed;
+- existing recovery/replan budgets remain authoritative;
+- mutation remains inside ActionProtocol/Validator/Executor;
+- ProjectExecutionLoop remains the sole orchestration authority;
+- exactly-once for arbitrary external systems is not claimed.
+
+### Non-goals
+
+distributed transactions/2PC, provider failover, distributed locks, parallel execution, generic step checkpointing, filesystem rollback/transactional filesystem, exactly-once arbitrary external systems, new execution/recovery authorities and unrelated Desktop/API changes.
+
+**Definition status:** DEFINED — implementation Batch 23.7.1 is the next bounded gate and requires a fresh contract/repository audit before code changes.
+
+---
+
 ## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
 
 Batch 23.6.11 closes the production multi-generation restart/replan continuation gap identified after Phase 23.6.10.
