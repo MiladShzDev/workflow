@@ -1,8 +1,8 @@
 # Phase 23.7.6 — Production Crash Acceptance Implementation Design
 
-**Date:** 2026-09-27  
-**Issue:** #243  
-**Status:** DESIGN READY — implementation pending  
+**Date:** 2026-09-27
+**Issue:** #243
+**Status:** DESIGN READY — implementation pending
 **Branch:** `phase23-7-6-production-crash-acceptance`
 
 ## 1. Purpose
@@ -155,11 +155,11 @@ Discovery باید بر اساس identity durable انجام شود، نه صر�
 
 حداقل match:
 
-`project_id`  
-`workspace_id`  
-`task_id`  
-`plan_id`  
-`plan_revision_id`  
+`project_id`
+`workspace_id`
+`task_id`
+`plan_id`
+`plan_revision_id`
 `execution_lineage_id`
 
 و وضعیت:
@@ -176,12 +176,12 @@ Discovery باید بر اساس identity durable انجام شود، نه صر�
 
 Acceptance test باید crash واقعی را در یک boundary deterministic ایجاد کند:
 
-`durable IN_PROGRESS`  
-↓  
-`real ActionExecutor mutation`  
-↓  
-**induced process termination / crash**  
-↓  
+`durable IN_PROGRESS`
+↓
+`real ActionExecutor mutation`
+↓
+**induced process termination / crash**
+↓
 fresh process/application instance
 
 Crash injection نباید:
