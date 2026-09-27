@@ -105,7 +105,7 @@ class ProjectLifecycleCheckpointStore:
             "step_index", "total_steps", "resume_token",
         }
         revision_keys = {"revision_id", "revision_project_version", "revision_stage"}
-        if set(payload) not in {base_keys, base_keys | revision_keys}:
+        if set(payload) not in (base_keys, base_keys | revision_keys):
             raise ProjectLifecyclePersistenceError("checkpoint record is malformed")
         if payload["project_id"] != identity.project_id or payload["workspace_id"] != identity.workspace_id:
             raise ProjectLifecyclePersistenceError("checkpoint identity mismatch")
