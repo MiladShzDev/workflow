@@ -1,3 +1,22 @@
+## 2026-09-27 — Phase 23.7 Architecture / Contract Audit
+
+Scope: fresh audit after Phase 23.6.11 closure to determine the next bounded architectural boundary.
+
+Evidence inspected: lifecycle state/checkpoint contracts, lifecycle persistence, ProjectExecutionState, ActionProtocol and ProjectExecutionLoop contracts plus the corresponding implementation surface.
+
+Result:
+- durable lifecycle checkpoint exists;
+- external Action/Process side-effect outcome is not durably authoritative across crash;
+- `operation_id` is correlation identity, not an idempotency/outcome ledger;
+- the current crash window can leave a resumable checkpoint after a side effect may already have occurred;
+- no canonical idempotency/UNKNOWN/reconciliation contract exists.
+
+Decision: **Phase 23.7 is architecturally justified and defined. No implementation validation is claimed by this entry.**
+
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+
+---
+
 ## 2026-09-26 — Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — Final Local Validation
 
 - Branch: `phase23-batch23-6-11-production-multi-generation-restart-safe-replan`.
