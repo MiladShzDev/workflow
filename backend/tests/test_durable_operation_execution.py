@@ -8,6 +8,7 @@ from agent.actions.models import ActionRequest
 from agent.domain.durable_operation_execution import DurableOperationExecutionBoundary
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.operation_outcome import OperationOutcomeStatus
+from agent.domain.operation_precondition import FilePrecondition
 from agent.domain.side_effect_reconciliation import EffectClassification, ReconciliationResult, OperationIdentity
 from agent.filesystem import FileSystemManager
 from agent.domain.project_executable_operation import (
@@ -323,9 +324,6 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             state_store.save(self._running_state(model), model=model, operation_binding=binding)
             intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
             outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
-            filesystem = FileSystemManager(
-                WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
-            )
             filesystem_manager = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
             filesystem_manager.set_workspace(str(workspace.root_path))
             filesystem = FileSystemManager(filesystem_manager)
@@ -339,7 +337,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 outcome_store=outcome_store,
                 executor=first_executor,
                 request_resolver=lambda current_task, current_operation: current_operation.action_request,
-                filesystem_precondition_resolver=lambda intent: __import__("agent.domain.operation_precondition", fromlist=["FilePrecondition"]).FilePrecondition(existed=False),
+                filesystem_precondition_resolver=lambda intent: FilePrecondition(existed=False),
             )
             routing = type("Routing", (), {"routable": True})()
             crashed = await first.execute(task=task, operation=operation, routing=routing)
