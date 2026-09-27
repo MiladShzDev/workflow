@@ -1,7 +1,7 @@
 # Production Crash Acceptance Contract
 
-**Phase:** 23.7.6  
-**Status:** DEFINED — implementation pending  
+**Phase:** 23.7.6
+**Status:** DEFINED — implementation pending
 **Issue:** #243
 
 ## Canonical boundary
