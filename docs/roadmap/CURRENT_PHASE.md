@@ -1,3 +1,23 @@
+## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — CLOSED
+
+Batch 23.7.4 is implemented and locally validated.
+
+Validation:
+- focused reconciliation + durable outcome suite: **15/15 PASS**;
+- Phase 23.7 intent/classification/outcome/execution/loop/application regression: **51/51 PASS**;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**.
+
+Implementation head: `eaf613ee9b591f25b5bad08e441c0ab2cb306169`.
+
+The batch establishes evidence-only filesystem reconciliation for create/write/delete/move with durable precondition-aware attribution, plus bounded process/command postcondition evidence and fail-closed UNKNOWN semantics. It introduces no retry, mutation, recovery or execution authority.
+
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — DEFINED
 
 A fresh repository/code/contract audit was completed after Phase 23.7.3 closure and merge.
@@ -37,7 +57,7 @@ Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.m
 
 rollback, transactional filesystem, distributed transactions/locks, process resurrection/checkpointing, automatic retry policy, new recovery/execution authority, concurrent reconciliation and unrelated Desktop/API changes.
 
-**Status: ACTIVE — Batch 23.7.3 closed; Batch 23.7.4 defined, implementation pending.**
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
 
 ---
 

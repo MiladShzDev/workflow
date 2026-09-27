@@ -1,3 +1,27 @@
+## 2026-09-27 — Phase 23.7.4 Closed — Filesystem / Process Side-Effect Reconciliation
+
+Batch 23.7.4 is implemented and locally validated.
+
+Implementation:
+- `backend/agent/domain/side_effect_reconciliation.py`
+- `backend/tests/test_side_effect_reconciliation.py`
+
+Validated local evidence:
+- focused reconciliation + durable outcome suite: **15/15 PASS**;
+- Phase 23.7 intent/classification/outcome/execution/loop/application regression: **51/51 PASS**;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**.
+
+The reconciliation boundary is evidence-only and classifies unresolved filesystem/process side effects as `EFFECT_PRESENT`, `EFFECT_ABSENT` or `EFFECT_UNKNOWN`. Durable filesystem preconditions are required for attribution where final state alone is ambiguous. Process/command historical execution remains UNKNOWN without an explicit authoritative postcondition. Reconciliation does not execute, retry or mutate.
+
+Validated implementation head: `eaf613ee9b591f25b5bad08e441c0ab2cb306169`.
+
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.4 Defined — Filesystem / Process Side-Effect Reconciliation
 
 Fresh repository/code/contract audit was completed against `main` after Phase 23.7.3 merge `1a2712cd25a44179b02e3c60be0581aaf03d3011`.
@@ -17,7 +41,7 @@ Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.m
 
 The reconciler is evidence-only: it must not execute, retry, mutate, terminate processes, change OperationOutcome directly or create a new recovery/execution authority. Missing or conflicting evidence remains `EFFECT_UNKNOWN`.
 
-**Status: DEFINED — implementation pending. Phase 23.7 remains active.**
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
 
 ---
 
