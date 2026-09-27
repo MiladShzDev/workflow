@@ -119,15 +119,19 @@ class DurableOperationExecutionBoundary:
             attempt=attempt,
         )
         classification = ActionSideEffectClassifier.classify(request)
-        if request.name in {"create_file", "write_file", "delete_file", "move_file"} and self._filesystem_precondition_resolver is not None:
-            try:
-                precondition = self._filesystem_precondition_resolver(intent)
-            except Exception as exc:
-                raise ValueError("filesystem precondition snapshot failed before side effect window") from exc
-            if precondition is not None and not isinstance(precondition, (FilePrecondition, MovePrecondition)):
-                raise ValueError("filesystem precondition resolver returned an invalid value")
-            intent = replace(intent, filesystem_precondition=precondition)
-        self._intent_store.record_intent(intent)
+        existing_intent = self._intent_store.load(intent.operation_id)
+        if existing_intent is not None:
+            intent = existing_intent
+        else:
+            if request.name in {"create_file", "write_file", "delete_file", "move_file"} and self._filesystem_precondition_resolver is not None:
+                try:
+                    precondition = self._filesystem_precondition_resolver(intent)
+                except Exception as exc:
+                    raise ValueError("filesystem precondition snapshot failed before side effect window") from exc
+                if precondition is not None and not isinstance(precondition, (FilePrecondition, MovePrecondition)):
+                    raise ValueError("filesystem precondition resolver returned an invalid value")
+                intent = replace(intent, filesystem_precondition=precondition)
+            self._intent_store.record_intent(intent)
         outcome = self._outcome_store.ensure_not_started(
             intent=intent,
             classification=classification,
