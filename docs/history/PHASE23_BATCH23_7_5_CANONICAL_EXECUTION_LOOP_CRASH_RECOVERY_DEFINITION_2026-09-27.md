@@ -1,6 +1,6 @@
 # Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — Definition
 
-**Status:** DEFINED — implementation pending
+**Status:** CLOSED — implementation and local validation complete
 **Date:** 2026-09-27
 **Phase:** 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
 
@@ -95,4 +95,4 @@ Focused acceptance must prove:
 - step-level checkpointing;
 - Desktop/API changes unless a concrete canonical dependency requires them.
 
-**Status: DEFINED — implementation pending.**
+**Status: CLOSED — implementation and local validation complete.**
