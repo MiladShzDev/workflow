@@ -1,3 +1,49 @@
+## 2026-09-27 — Phase 23.7.5 Defined — Canonical ExecutionLoop Crash Recovery
+
+Fresh repository/code/contract audit after Phase 23.7.4 merge confirmed the next bounded production gap.
+
+Phase 23.7.3 durably records UNKNOWN and Phase 23.7.4 can classify filesystem/process side effects, but the canonical `ProjectExecutionLoop` currently stops unresolved operations as BLOCKED and does not compose the reconciliation boundary into its recovery path.
+
+Bounded target:
+`durable UNKNOWN → operation-specific reconciliation → recovery classification → canonical ProjectExecutionLoop continuation or fail-closed stop`
+
+Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+
+Constraints:
+- `ProjectExecutionLoop` remains the sole orchestration authority.
+- `ActionProtocol → ActionValidator → ActionExecutor` remains the mutation boundary.
+- No new recovery engine, scheduler, executor or verifier.
+- `EFFECT_PRESENT` must prevent duplicate execution.
+- `EFFECT_ABSENT` may continue only under existing canonical policy without implicit identity reset.
+- `EFFECT_UNKNOWN` remains fail-closed.
+- Verification remains separate from reconciliation.
+- Revision and execution-lineage identity must survive restart.
+
+**Status: CLOSED — Batch 23.7.5 implementation and local validation complete.**
+
+Implementation:
+- canonical ProjectExecutionLoop consumption of durable UNKNOWN reconciliation;
+- EFFECT_PRESENT duplicate-execution prevention;
+- EFFECT_ABSENT routing through existing bounded recovery policy;
+- EFFECT_UNKNOWN fail-closed handling;
+- stale reconciliation identity rejection;
+- single-pass reconciliation invocation coverage.
+
+Validated local evidence on developer machine:
+- **40/40 tests PASS** across durable operation execution, ProjectExecutionLoop, side-effect reconciliation, operation outcome and durable operation intent;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**;
+- validated implementation/test head: `b47b02bd1a780509019594586ac07cfd53404396`.
+
+Production crash acceptance and authoritative real-world side-effect evidence remain the explicit boundary of Batch 23.7.6.
+
+**Status: CLOSED — Batch 23.7.5 complete; Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.4 Closed — Filesystem / Process Side-Effect Reconciliation
 
 Batch 23.7.4 is implemented and locally validated.

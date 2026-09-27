@@ -20,6 +20,7 @@ from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.side_effect_classification import ActionSideEffectClassifier
 from agent.domain.project_task_routing import ProjectTaskRoutingResult
+from agent.domain.side_effect_reconciliation import ReconciliationResult, OperationIdentity
 
 
 class DurableOperationExecutionBoundary:
@@ -37,6 +38,7 @@ class DurableOperationExecutionBoundary:
         request_resolver: Callable[
             [Task, ProjectExecutableOperation], ActionRequest | None
         ],
+        reconciliation_handler: Callable[[OperationIntent, object], ReconciliationResult] | None = None,
     ) -> None:
         if not isinstance(model, ProjectExecutionModel):
             raise ValueError("model must be a ProjectExecutionModel")
@@ -59,6 +61,8 @@ class DurableOperationExecutionBoundary:
         self._outcome_store = outcome_store
         self._executor = executor
         self._request_resolver = request_resolver
+        self._reconciliation_handler = reconciliation_handler
+        self._last_unknown: tuple[OperationIntent, object] | None = None
 
     async def execute(
         self,
@@ -119,11 +123,13 @@ class DurableOperationExecutionBoundary:
                 intent,
                 reason="restart_or_crash_left_operation_in_progress",
             )
+            self._last_unknown = (intent, self._outcome_store.load(intent.operation_id, intent.attempt))
             return ProjectTaskExecutionResult(
                 status=TaskStatus.BLOCKED,
                 reason="operation_outcome_unknown_requires_reconciliation",
             )
         if outcome.status is OperationOutcomeStatus.UNKNOWN:
+            self._last_unknown = (intent, outcome)
             return ProjectTaskExecutionResult(
                 status=TaskStatus.BLOCKED,
                 reason="operation_outcome_unknown_requires_reconciliation",
@@ -148,6 +154,7 @@ class DurableOperationExecutionBoundary:
                 intent,
                 reason="execution_exception_after_in_progress",
             )
+            self._last_unknown = (intent, self._outcome_store.load(intent.operation_id, intent.attempt))
             return ProjectTaskExecutionResult(
                 status=TaskStatus.BLOCKED,
                 reason="operation_outcome_unknown_requires_reconciliation",
@@ -215,3 +222,25 @@ class DurableOperationExecutionBoundary:
         except (TypeError, ValueError) as exc:
             raise ValueError("operation parameters are not canonically serializable") from exc
         return sha256(encoded.encode("utf-8")).hexdigest()
+
+    async def reconcile_unknown(
+        self,
+        *,
+        task: Task,
+        operation: ProjectExecutableOperation,
+    ) -> ReconciliationResult | None:
+        """Return evidence-only reconciliation for the last unresolved operation."""
+        if self._reconciliation_handler is None or self._last_unknown is None:
+            return None
+        intent, outcome = self._last_unknown
+        if intent.task_id != task.id:
+            raise ValueError("reconciliation task identity mismatch")
+        if intent.plan_id != self._model.plan_id:
+            raise ValueError("reconciliation plan identity mismatch")
+        result = self._reconciliation_handler(intent, outcome)
+        if not isinstance(result, ReconciliationResult):
+            raise ValueError("reconciliation handler must return ReconciliationResult")
+        expected = OperationIdentity.from_intent(intent)
+        if result.identity != expected:
+            raise ValueError("reconciliation identity mismatch")
+        return result

@@ -1,3 +1,23 @@
+## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — CLOSED
+
+Batch 23.7.5 is implemented and locally validated.
+
+Validation:
+- **40/40 tests PASS**;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- clean working tree;
+- validated head: `b47b02bd1a780509019594586ac07cfd53404396`.
+
+The canonical `ProjectExecutionLoop` now consumes evidence-only reconciliation for durable UNKNOWN operations. EFFECT_PRESENT prevents duplicate execution, EFFECT_ABSENT routes through existing bounded recovery policy, EFFECT_UNKNOWN remains fail-closed, and stale reconciliation identity is rejected.
+
+Production crash acceptance and authoritative real-world side-effect evidence remain the explicit boundary of Batch 23.7.6.
+
+**Status: CLOSED — Batch 23.7.5 complete; Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — CLOSED
 
 Batch 23.7.4 is implemented and locally validated.

@@ -46,6 +46,7 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import RoutingPolicy
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.domain.side_effect_reconciliation import EffectClassification
 
 
 MAX_EXECUTION_REASON_LENGTH = 2048
@@ -630,24 +631,56 @@ class _ProjectTaskDispatcher:
                 execution.status is TaskStatus.BLOCKED
                 and execution.reason == "operation_outcome_unknown_requires_reconciliation"
             ):
-                self.state = self._replace_task(
-                    task.id,
-                    status=TaskStatus.BLOCKED,
-                    attempt_count=attempt_count,
-                    last_error=execution.reason,
-                    verification_status=ProjectExecutionVerificationStatus.BLOCKED,
-                    verification_reason=execution.reason,
-                    status_override=ProjectExecutionStatus.BLOCKED,
-                    active_task_id=None,
-                    recovery_attempts=consumption.recovery_attempts,
-                    replan_attempts=consumption.replan_attempts,
-                )
-                self.state_store.save(self.state)
-                return TaskExecutionOutcome(
-                    task.id,
-                    TaskStatus.BLOCKED,
-                    execution.reason,
-                )
+                reconciler = getattr(self.executor, "reconcile_unknown", None)
+                if callable(reconciler):
+                    reconciliation = await reconciler(task=task, operation=operation)
+                else:
+                    reconciliation = None
+
+                if reconciliation is not None:
+                    if reconciliation.identity.task_id != task.id:
+                        raise ValueError("reconciliation result task identity mismatch")
+                    if reconciliation.identity.plan_revision_id != self.state.plan_revision_id:
+                        raise ValueError("reconciliation result revision identity mismatch")
+                    if reconciliation.identity.execution_lineage_id != self.state.execution_lineage_id:
+                        raise ValueError("reconciliation result lineage identity mismatch")
+
+                    if reconciliation.effect is EffectClassification.EFFECT_PRESENT:
+                        execution = ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+                    elif reconciliation.effect is EffectClassification.EFFECT_ABSENT:
+                        recovered = await self._recover_or_stop(
+                            task=task,
+                            attempt_count=attempt_count,
+                            execution_status=DiagnosisExecutionStatus.FAILED,
+                            execution_reason="reconciled_effect_absent",
+                            verification=None,
+                            consumption=consumption,
+                        )
+                        if recovered is not None:
+                            return recovered
+                        continue
+                    else:
+                        reconciliation = None
+
+                if reconciliation is None:
+                    self.state = self._replace_task(
+                        task.id,
+                        status=TaskStatus.BLOCKED,
+                        attempt_count=attempt_count,
+                        last_error=execution.reason,
+                        verification_status=ProjectExecutionVerificationStatus.BLOCKED,
+                        verification_reason=execution.reason,
+                        status_override=ProjectExecutionStatus.BLOCKED,
+                        active_task_id=None,
+                        recovery_attempts=consumption.recovery_attempts,
+                        replan_attempts=consumption.replan_attempts,
+                    )
+                    self.state_store.save(self.state)
+                    return TaskExecutionOutcome(
+                        task.id,
+                        TaskStatus.BLOCKED,
+                        execution.reason,
+                    )
 
             if execution.status is not TaskStatus.COMPLETED:
                 reason = execution.reason or f"task_{execution.status.value}"
