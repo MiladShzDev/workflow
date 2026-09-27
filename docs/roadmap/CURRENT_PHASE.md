@@ -1,3 +1,46 @@
+## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — DEFINED
+
+A fresh repository/code/contract audit was completed after Phase 23.7.3 closure and merge.
+
+### Confirmed gap
+
+Durable `OperationOutcome.UNKNOWN` now prevents unsafe automatic retry, but the repository still lacks an operation-specific evidence boundary that can distinguish whether filesystem/process side effects definitely occurred.
+
+### Current repository evidence
+
+- `FileSystemManager` provides symlink-safe workspace access and file metadata/content hashing.
+- `create_file` currently delegates to `write_text`; reconciliation therefore follows actual runtime semantics.
+- `delete_file` and `move_file` expose observable source/destination state but require durable precondition evidence for unambiguous attribution after a crash.
+- `ProcessManager` tracks live processes in memory only; process identity does not survive process recreation.
+- Current process/command results are known when execution returns normally; post-crash historical execution cannot be inferred from a PID/process-list observation alone.
+- `OperationOutcomeStore` records UNKNOWN but is not itself an evidence collector.
+- `ProjectLifecycleCheckpointStore` is checkpoint persistence, not side-effect reconciliation.
+
+### Bounded target
+
+`Durable UNKNOWN → Operation-specific Evidence → EFFECT_PRESENT / EFFECT_ABSENT / EFFECT_UNKNOWN → existing recovery handling`
+
+Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`
+
+Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`
+
+### Scope
+
+- operation-specific filesystem evidence for create/write/delete/move;
+- precondition-aware attribution where required;
+- bounded process/command postcondition evidence;
+- explicit unknown when historical process execution cannot be proven;
+- stale identity and malformed evidence rejection;
+- proof that reconciliation performs no execution and no mutation.
+
+### Non-goals
+
+rollback, transactional filesystem, distributed transactions/locks, process resurrection/checkpointing, automatic retry policy, new recovery/execution authority, concurrent reconciliation and unrelated Desktop/API changes.
+
+**Status: ACTIVE — Batch 23.7.3 closed; Batch 23.7.4 defined, implementation pending.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
 
 Batch 23.7.3 is now **DEFINED — implementation pending** after a fresh repository/code/contract audit.
