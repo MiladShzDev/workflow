@@ -1,3 +1,22 @@
+## 2026-09-27 — Phase 23.7.2 Closed — Action Side-Effect Classification
+
+Batch 23.7.2 is **implemented, locally validated and documentation-closed**.
+
+- Classification: `backend/agent/side_effect_classification.py`.
+- Tests: `backend/tests/test_action_side_effect_classification.py`.
+- Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+- Implementation history: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+- Validation: **10/10 focused + 48/48 relevant regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Classification is deterministic and fail-closed for unknown canonical or nested actions.
+- Canonical mutation remains `ActionProtocol → ActionValidator → ActionExecutor`; `ProjectExecutionLoop` remains the sole orchestration authority.
+- Durable outcomes, UNKNOWN recovery and reconciliation remain outside Batch 23.7.2.
+
+**Status: CLOSED — Batch 23.7.2 complete; Phase 23.7 remains active.**
+
+Next: fresh repository/code/contract audit before defining Batch 23.7.3.
+
+---
+
 ## 2026-09-27 — Phase 23.7.1 Closed — Durable Operation Intent & Identity Contract
 
 Batch 23.7.1 is **implemented, locally validated and documentation-closed**.
