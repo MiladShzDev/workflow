@@ -241,6 +241,16 @@ class DurableOperationExecutionBoundary:
                 operation=operation,
                 routing=routing,
             )
+        except Exception:
+            self._outcome_store.mark_unknown(
+                intent,
+                reason="execution_exception_after_in_progress",
+            )
+            self._last_unknown = (intent, self._outcome_store.load(intent.operation_id, intent.attempt))
+            return ProjectTaskExecutionResult(
+                status=TaskStatus.BLOCKED,
+                reason="operation_outcome_unknown_requires_reconciliation",
+            )
         except BaseException:
             self._outcome_store.mark_unknown(
                 intent,
