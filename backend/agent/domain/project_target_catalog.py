@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping
+from typing import Mapping, Protocol, runtime_checkable
 
 from agent.domain.architecture_plan import ProjectArchitecturePlan
 from agent.domain.models import Mission, Project
@@ -138,6 +138,14 @@ class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
             return self._target(kind, reference)
         return ()
 
+    def lookup_any_project(
+        self,
+        *,
+        kind: ProjectRevisionTargetKind,
+        reference: str,
+    ) -> tuple[ProjectTarget, ...]:
+        return self.lookup(project_id=self.project.id, kind=kind, reference=reference)
+
     def _target(
         self,
         kind: ProjectRevisionTargetKind,
@@ -155,3 +163,51 @@ class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
                 relative_path=relative_path,
             ),
         )
+
+    
+@runtime_checkable
+class CrossProjectTargetCatalog(Protocol):
+    def lookup_any_project(
+        self,
+        *,
+        kind: ProjectRevisionTargetKind,
+        reference: str,
+    ) -> tuple[ProjectTarget, ...]:
+        """Return exact matches without pre-filtering by project identity."""
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectTargetCatalogRegistry:
+    """Read-only composition of canonical per-project target catalogs."""
+
+    catalogs: tuple[ProjectTargetCatalog, ...]
+
+    def __post_init__(self) -> None:
+        catalogs = tuple(self.catalogs)
+        if any(not isinstance(catalog, ProjectTargetCatalog) for catalog in catalogs):
+            raise ValueError("registry.catalogs must contain ProjectTargetCatalog instances")
+        object.__setattr__(self, "catalogs", catalogs)
+
+    def lookup(
+        self,
+        *,
+        project_id: str,
+        kind: ProjectRevisionTargetKind,
+        reference: str,
+    ) -> tuple[ProjectTarget, ...]:
+        matches: list[ProjectTarget] = []
+        for catalog in self.catalogs:
+            matches.extend(catalog.lookup(project_id=project_id, kind=kind, reference=reference))
+        return tuple(matches)
+
+    def lookup_any_project(
+        self,
+        *,
+        kind: ProjectRevisionTargetKind,
+        reference: str,
+    ) -> tuple[ProjectTarget, ...]:
+        matches: list[ProjectTarget] = []
+        for catalog in self.catalogs:
+            if isinstance(catalog, CrossProjectTargetCatalog):
+                matches.extend(catalog.lookup_any_project(kind=kind, reference=reference))
+        return tuple(matches)
