@@ -1,3 +1,27 @@
+## Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery
+**Status: DEFINED — next architectural phase; Batch 23.7.1 not yet implemented**
+
+Target:
+`Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
+
+Issue: #239  
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`  
+Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`
+
+Batches:
+- 23.7.1 — Durable Operation Intent & Identity Contract
+- 23.7.2 — Action Side-Effect Classification Contract
+- 23.7.3 — Durable Outcome & Crash Recovery Boundary
+- 23.7.4 — Filesystem / Process Side-Effect Reconciliation
+- 23.7.5 — Canonical ExecutionLoop Crash Recovery
+- 23.7.6 — Production Crash Acceptance
+
+Core guarantee boundary: **no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed**. Exactly-once for arbitrary external systems is explicitly out of scope.
+
+Phase 23.6.11 is the final closed implementation slice of the previous architectural phase.
+
+---
+
 ## Phase 23.6.11 Implementation Closure — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation
 
 Batch 23.6.11 closes the production continuation gap for replanning after process recreation of an already-active revised execution.
