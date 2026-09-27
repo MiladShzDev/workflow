@@ -70,6 +70,80 @@ class DurableOperationExecutionBoundary:
         self._reconciliation_handler = reconciliation_handler
         self._last_unknown: tuple[OperationIntent, object] | None = None
 
+    async def reconcile_unresolved(
+        self,
+        *,
+        task: Task,
+        operation: ProjectExecutableOperation,
+    ) -> ReconciliationResult | None:
+        """Discover and reconcile one unresolved operation for the active execution context."""
+        if self._reconciliation_handler is None:
+            raise ValueError("unresolved operation recovery requires a reconciliation handler")
+
+        state = self._state_store.load()
+        if state is None:
+            raise ValueError("unresolved operation recovery requires persisted project state")
+        if state.project_id != self._model.project_id or state.workspace_id != self._workspace_id:
+            raise ValueError("unresolved operation recovery state identity mismatch")
+        if not state.plan_revision_id or not state.execution_lineage_id:
+            raise ValueError("unresolved operation recovery requires explicit revision and lineage identity")
+
+        request = self._request_resolver(task, operation)
+        if request is None:
+            raise ValueError("unresolved operation recovery requires a canonical ActionRequest")
+        normalized = ActionProtocol.normalize(request)
+        if normalized is None or normalized != request:
+            raise ValueError("unresolved operation recovery requires a canonical ActionRequest")
+
+        candidates: list[tuple[OperationIntent, object]] = []
+        for outcome in self._outcome_store.load_unresolved():
+            if (
+                outcome.project_id != state.project_id
+                or outcome.workspace_id != state.workspace_id
+                or outcome.task_id != task.id
+                or outcome.plan_id != state.plan_id
+                or outcome.plan_revision_id != state.plan_revision_id
+                or outcome.execution_lineage_id != state.execution_lineage_id
+            ):
+                continue
+
+            intent = self._intent_store.load(outcome.operation_id)
+            if intent is None:
+                raise ValueError("unresolved operation outcome is missing its durable intent")
+            if (
+                intent.project_id != outcome.project_id
+                or intent.workspace_id != outcome.workspace_id
+                or intent.task_id != outcome.task_id
+                or intent.plan_id != outcome.plan_id
+                or intent.plan_revision_id != outcome.plan_revision_id
+                or intent.execution_lineage_id != outcome.execution_lineage_id
+                or intent.attempt != outcome.attempt
+                or intent.operation_id != outcome.operation_id
+                or intent.action_name != request.name
+                or intent.parameters_fingerprint != self._parameters_fingerprint(request)
+            ):
+                raise ValueError("unresolved operation identity does not match active execution context")
+            candidates.append((intent, outcome))
+
+        if not candidates:
+            return None
+        if len(candidates) > 1:
+            raise ValueError("multiple unresolved operations match the active execution context")
+
+        intent, outcome = candidates[0]
+        if outcome.status is OperationOutcomeStatus.IN_PROGRESS:
+            outcome = self._outcome_store.mark_unknown(
+                intent,
+                reason="restart_or_crash_left_operation_in_progress",
+            )
+        self._last_unknown = (intent, outcome)
+        result = self._reconciliation_handler(intent, outcome)
+        if not isinstance(result, ReconciliationResult):
+            raise ValueError("reconciliation handler must return ReconciliationResult")
+        if result.identity != OperationIdentity.from_intent(intent):
+            raise ValueError("reconciliation identity mismatch")
+        return result
+
     async def execute(
         self,
         *,
