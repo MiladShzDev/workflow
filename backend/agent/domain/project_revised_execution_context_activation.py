@@ -7,7 +7,7 @@ from typing import Protocol, runtime_checkable
 
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding
 from agent.domain.project_execution_model import ProjectExecutionModel
-from agent.domain.project_execution_state import ProjectExecutionState
+from agent.domain.project_execution_state import ProjectExecutionState, ProjectExecutionStatus
 from agent.domain.project_replan_admission import ProjectReplanAdmissionResult
 from agent.domain.project_revision_transaction import ProjectRevisionTransaction, ProjectRevisionTransactionStage
 from agent.domain.project_revised_execution_activation import (
@@ -166,6 +166,66 @@ class ProjectRevisedExecutionContextActivationBoundary:
             ),
             operation_binding=context.operation_binding,
             routing_requirements=context.routing_requirements,
+        )
+
+    @staticmethod
+    def activate_pending_committed_revision(
+        *,
+        current_state: ProjectExecutionState,
+        committed: ProjectRevisionTransaction,
+        project_revision_id: str,
+        state_store: ProjectExecutionStateStore,
+        routing_requirements_composer: RevisedRoutingRequirementsComposer,
+    ) -> ProjectRevisedExecutionContext:
+        if not isinstance(committed, ProjectRevisionTransaction):
+            raise ValueError("committed must be a ProjectRevisionTransaction")
+        if committed.stage is not ProjectRevisionTransactionStage.COMMITTED:
+            raise ValueError("pending revision activation requires a committed transaction")
+        if committed.state.project_id != current_state.project_id:
+            raise ValueError("committed revision project does not match execution state")
+        if committed.state.workspace_id != current_state.workspace_id:
+            raise ValueError("committed revision workspace does not match execution state")
+        if committed.state.parent_project_version != current_state.project_version:
+            raise ValueError("committed revision parent does not match active execution version")
+        if committed.state.revision_id != project_revision_id.strip():
+            raise ValueError("committed revision does not match project revision")
+        pending = state_store.load_pending_revision_activation()
+        if pending is None:
+            raise ValueError("pending revision activation is missing")
+        if pending.state.project_version != committed.state.project_version:
+            raise ValueError("pending revision version does not match committed revision")
+        if pending.state.project_revision_id != committed.state.revision_id:
+            raise ValueError("pending revision identity does not match committed revision")
+        if pending.state.execution_lineage_id != current_state.execution_lineage_id:
+            raise ValueError("pending revision lineage does not match execution state")
+        if pending.state.status is not ProjectExecutionStatus.READY:
+            raise ValueError("pending revision state must be READY")
+        if not isinstance(routing_requirements_composer, RevisedRoutingRequirementsComposer):
+            raise ValueError(
+                "routing_requirements_composer must implement RevisedRoutingRequirementsComposer"
+            )
+        routing_requirements = routing_requirements_composer.compose(
+            model=pending.model,
+            workspace_id=pending.state.workspace_id,
+        )
+        activated = state_store.activate_pending_revision(
+            expected_project_version=committed.state.project_version,
+            expected_project_revision_id=committed.state.revision_id,
+        )
+        revision = activated.state.active_revision
+        if revision is None:
+            raise ValueError("pending revision state is missing active revision lineage")
+        return ProjectRevisedExecutionContext(
+            activation=ProjectRevisedExecutionActivation(
+                revision=revision,
+                model=activated.model,
+                state=activated.state,
+                preserved_task_ids=(),
+                invalidated_task_ids=(),
+                removed_task_ids=(),
+            ),
+            operation_binding=activated.operation_binding,
+            routing_requirements=routing_requirements,
         )
 
     @staticmethod
