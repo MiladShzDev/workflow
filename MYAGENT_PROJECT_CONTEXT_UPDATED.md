@@ -1,3 +1,21 @@
+## 2026-09-27 — Batch 23.7.7 Closed — Command Filesystem-Effect Reconciliation
+
+Batch 23.7.7 is implemented, locally validated and documentation-closed.
+
+- Scope: `command: touch` and `command: mkdir` only.
+- Durable absent-target preconditions are captured before execution.
+- Authoritative filesystem evidence is observed through the existing `FileSystemManager`.
+- `EFFECT_PRESENT` prevents duplicate execution; `EFFECT_ABSENT` follows existing bounded recovery policy; `EFFECT_UNKNOWN` remains fail-closed.
+- Process actions and unsupported commands remain fail-closed.
+- Validation: **42/42 PASS**; literal production command crash/recreation acceptance PASS; compileall PASS; diff checks PASS; clean working tree.
+- Contract: `docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+- Definition: `docs/history/PHASE23_BATCH23_7_7_PROCESS_COMMAND_RECONCILIATION_DEFINITION_2026-09-27.md`.
+- ADR: **ADR-040**.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 complete after closure of the post-audit bounded gap.**
+
+---
+
 ## 2026-09-27 — Batch 23.7.7 Audit Narrowed
 
 The implementation audit narrowed the previously defined process/command gap.
