@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
-from agent.domain.project_revision_control import ProjectVersionedState
+from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransaction,
     ProjectRevisionTransactionStage,
@@ -95,6 +95,38 @@ class ProjectRevisionStore:
             state=transaction.state,
             stage=ProjectRevisionTransactionStage.COMMITTED,
         )
+
+    def load_staged(self, project_id: str, revision_id: str) -> ProjectRevisionTransaction | None:
+        payload = self._read_json(self._staged_path(project_id, revision_id))
+        if payload is None:
+            return None
+        try:
+            stage = ProjectRevisionTransactionStage(payload["stage"])
+            candidate_payload = payload["candidate"]
+            state_payload = payload["state"]
+            from datetime import datetime
+            candidate = RevisionVersionCandidate(
+                revision_id=candidate_payload["revision_id"],
+                change_request_id=candidate_payload["change_request_id"],
+                parent_project_version=candidate_payload["parent_project_version"],
+                resulting_project_version=candidate_payload["resulting_project_version"],
+            )
+            state = ProjectVersionedState(
+                project_id=state_payload["project_id"],
+                workspace_id=state_payload["workspace_id"],
+                project_version=state_payload["project_version"],
+                parent_project_version=state_payload["parent_project_version"],
+                revision_id=state_payload["revision_id"],
+                change_request_id=state_payload["change_request_id"],
+                created_at=datetime.fromisoformat(state_payload["created_at"]),
+                state_snapshot=tuple(tuple(item) for item in state_payload["state_snapshot"]),
+                active_execution_lineage_id=state_payload.get("active_execution_lineage_id"),
+            )
+            if state.project_id != project_id or state.revision_id != revision_id:
+                raise ProjectRevisionStoreError("staged revision identity mismatch")
+            return ProjectRevisionTransaction(candidate=candidate, state=state, stage=stage)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ProjectRevisionStoreError("staged revision record is malformed") from exc
 
     def load_version(
         self,
