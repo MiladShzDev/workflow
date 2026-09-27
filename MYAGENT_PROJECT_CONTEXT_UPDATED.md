@@ -1,3 +1,21 @@
+## Current Phase — Phase 23.7
+
+Phase 23.6.11 is the final validated slice of Durable Replan & Revisable Project Execution. A fresh repository/code/contract audit identified the next distinct architectural boundary: crash recovery when an external side effect may have occurred but its outcome is not durably known.
+
+Phase 23.7 is **DEFINED** as the next architectural phase.
+
+- Goal: durable operation intent/identity, explicit side-effect classification, durable outcome, crash recovery classification and bounded filesystem/process reconciliation.
+- Canonical mutation boundary remains `ActionProtocol → ActionValidator → ActionExecutor`.
+- `ProjectExecutionLoop` remains the sole project orchestration authority.
+- Exactly-once for arbitrary external systems is not claimed; target is **no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed**.
+- Issue: #239.
+- Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`.
+- Batches: 23.7.1 through 23.7.6.
+- Implementation must begin only after the bounded contract for each batch is audited against the current repository.
+
+---
+
 ## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
 
 Batch 23.6.11 is implemented, locally validated and documentation-closed.
