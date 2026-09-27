@@ -2,7 +2,7 @@
 
 Batch 23.7.1 is **DEFINED — implementation pending**. Its bounded target is durable operation identity and `INTENDED` persistence before side-effect execution, with immutable payload fingerprint and fail-closed stale/conflict handling.
 
-Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`.  
+Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`.
 Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
 
 ---
