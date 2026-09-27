@@ -1,14 +1,20 @@
-## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — DEFINED
+## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — CLOSED
 
-Fresh audit after the Phase 23.7.4 merge identified the remaining bounded integration gap: durable UNKNOWN operations can be classified by the 23.7.4 evidence-only reconciler, but the canonical `ProjectExecutionLoop` still stops at BLOCKED without consuming reconciliation results.
+Batch 23.7.5 is implemented and locally validated.
 
-Target:
-`durable UNKNOWN → reconciliation → EffectClassification → canonical ProjectExecutionLoop continuation or fail-closed stop`.
+Validation:
+- **40/40 tests PASS**;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- clean working tree;
+- validated head: `b47b02bd1a780509019594586ac07cfd53404396`.
 
-Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
-Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+The canonical `ProjectExecutionLoop` now consumes evidence-only reconciliation for durable UNKNOWN operations. EFFECT_PRESENT prevents duplicate execution, EFFECT_ABSENT routes through existing bounded recovery policy, EFFECT_UNKNOWN remains fail-closed, and stale reconciliation identity is rejected.
 
-**Status: DEFINED — implementation pending.**
+Production crash acceptance and authoritative real-world side-effect evidence remain the explicit boundary of Batch 23.7.6.
+
+**Status: CLOSED — Batch 23.7.5 complete; Phase 23.7 remains active.**
 
 ---
 
