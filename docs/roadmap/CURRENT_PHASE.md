@@ -1,3 +1,26 @@
+## 2026-09-27 — Phase 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance — CLOSED
+
+Batch 23.7.7 closes the bounded post-Phase-23.7 audit gap.
+
+Delivered:
+- durable absent-target preconditions for `touch` and `mkdir`;
+- authoritative filesystem reconciliation through the existing `FileSystemManager`;
+- fail-closed ambiguity handling;
+- literal production command crash/recreation acceptance through the canonical `ProjectExecutionLoop`;
+- no new recovery/execution authority.
+
+Validation:
+- **42/42 tests PASS**;
+- literal production command crash/recreation acceptance PASS;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- working tree clean.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 complete after the post-closure audit gap was closed.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — CLOSED
 
 Batch 23.7.5 is implemented and locally validated.
@@ -144,7 +167,7 @@ Next step: perform a fresh repository/code/contract audit for durable operation 
 
 # Current Phase — Phase 23.7
 
-**Active architectural phase:** Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery.
+**Completed architectural phase:** Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery.
 
 Phase 23.6.11 is closed. A fresh repository/code/contract audit identified the next distinct gap: durable knowledge of external side-effect outcome across process crash.
 
@@ -165,6 +188,7 @@ Issue: #239
 4. 23.7.4 — Filesystem / Process Side-Effect Reconciliation
 5. 23.7.5 — Canonical ExecutionLoop Crash Recovery
 6. 23.7.6 — Production Crash Acceptance
+7. 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance
 
 ### Acceptance principles
 
