@@ -964,6 +964,8 @@ class _ProjectTaskDispatcher:
             plan_revision_id=self.state.plan_revision_id,
             execution_lineage_id=self.state.execution_lineage_id,
             active_revision=self.state.active_revision,
+            project_version=self.state.project_version,
+            project_revision_id=self.state.project_revision_id,
         )
 
     def _task_location(self, task_id: str) -> tuple[str, str]:
