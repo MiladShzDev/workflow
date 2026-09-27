@@ -1,3 +1,27 @@
+## 2026-09-27 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — Implementation Complete
+
+Implementation evidence:
+- Added `CanonicalApplicationIntentAdapter` over the existing `NaturalLanguageIntent` model.
+- Extended `IntelligenceRequest` with the validated canonical application-intent seam.
+- Integrated `NaturalLanguageIntentResolver.resolve_async(text, request_id)` into `ApplicationIntentIntegrationBoundary`.
+- Preserved explicit `mission:` / `project:` and the existing Flutter + Android Studio counter workflow.
+- Kept literal `create_file` intent unhandled by application-level project admission.
+- Rejected ambiguous/missing/contradictory project semantics and execution-oriented low-level operations.
+- Added focused application-admission tests for generic project routing, Persian/English/German semantic convergence, fail-closed behavior, request identity forwarding, literal file routing and provider execution-boundary isolation.
+
+Validation status:
+- Local test execution is pending developer-machine execution.
+- Required next commands:
+  `python -m unittest tests.test_application_intent_integration`
+  `python -m unittest tests.test_application_intent_integration tests.test_semantic_analyzer tests.test_execution_engine`
+  `python -m compileall agent tests`
+  `git diff --check`
+  `git diff main...HEAD --check`
+  `git status --short`
+
+**Status: IMPLEMENTATION COMPLETE — validation pending.**
+
+---
 ## 2026-09-27 — Phase 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance — PASS
 
 Batch 23.7.7 final local acceptance was executed on the developer machine.
