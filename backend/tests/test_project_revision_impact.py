@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 from datetime import datetime, timezone
 
 from agent.domain.project_dependency_graph import (
@@ -135,12 +136,27 @@ class TestProjectRevisionImpact(unittest.TestCase):
         self.assertEqual(preview.changed, analysis.modified)
         self.assertEqual(preview.regenerated, analysis.regenerated)
         self.assertEqual(preview.invalidated, analysis.invalidated)
-        self.assertEqual(preview.reverified, ()) if hasattr(preview, "reverified") else None
+        self.assertEqual(preview.preserved, analysis.preserved)
+        self.assertEqual(
+            preview.verification_requirements,
+            tuple(
+                f"reverify:{target.kind.value}:{target.reference}"
+                for target in analysis.reverified
+            ),
+        )
+        self.assertEqual(plan.target_set, analysis.affected_targets)
 
         with self.assertRaises(AttributeError):
             plan.resulting_project_version = "v3"
         with self.assertRaises(AttributeError):
             preview.scope = ProjectRevisionScope.PROJECT
+
+        with self.assertRaises(ValueError):
+            replace(plan, preserved=plan.regenerated)
+        with self.assertRaises(ValueError):
+            replace(plan, target_set=())
+        with self.assertRaises(ValueError):
+            replace(plan, execution_state_effect=ProjectExecutionStateEffect.REPREPARE)
 
     def test_expected_scope_is_not_used_to_override_analysis(self):
         graph, targets = self._graph()
