@@ -368,7 +368,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             )
             resumed = await second.execute(task=task, operation=operation, routing=routing)
             self.assertEqual(resumed.status, TaskStatus.BLOCKED)
-            resumed_intent = intent_store.load(original_operation_id, original_attempt)
+            resumed_intent = intent_store.load(original_operation_id)
             self.assertIsNotNone(resumed_intent)
             self.assertEqual(resumed_intent.operation_id, original_operation_id)
             self.assertEqual(resumed_intent.attempt, original_attempt)
