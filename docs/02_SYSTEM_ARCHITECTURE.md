@@ -106,3 +106,34 @@ Task success requires verification evidence. On failure: Diagnose → Recovery S
 ### Memory
 
 Mission Memory, Task Memory and Provider Session Memory are separate, bounded and provenance-aware. Secrets/credential values are never stored in these records.
+
+
+## Phase 24 — Project Revision Control Plane
+
+Project revision is a control-plane concern above task-level replan:
+
+```
+User Change
+ → ProjectChangeRequest
+ → Target Resolution
+ → ProjectDependencyGraph
+ → Impact Analysis
+ → Revision Plan / Preview
+ → Conflict Detection / Resolution
+ → Transactional Revision
+ → Selective Invalidation / Regeneration
+ → Existing TaskGraph Replan
+ → Revision-aware Verification
+ → Version / Audit History
+ → Existing ProjectExecutionLoop
+```
+
+ProjectDependencyGraph is independent from TaskGraph. It models cross-level dependencies from Mission through Verification; TaskGraph remains the executable task dependency graph.
+
+The Revision Control Plane does not execute Actions, mutate Workspace directly, replace the Planner, or create a second ProjectExecutionLoop. All mutation continues through the canonical ActionProtocol → ActionValidator → ActionExecutor boundary.
+
+Revision activation is versioned and transactional. A failed revision leaves the previous active project version authoritative. Restart/resume requires the exact durable active revision identity.
+
+User-owned artifacts are protected by explicit ownership metadata and conflict checks. Silent overwrite is prohibited.
+
+Existing task-level selective invalidation, replanning and verification are integrated into this control plane rather than duplicated.
