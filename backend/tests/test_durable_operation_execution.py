@@ -20,8 +20,18 @@ from agent.domain.project_execution_state import (
     ProjectTaskExecutionState,
 )
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.intelligence import CapabilityProfile
+from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import TaskRoutingRequirements
 from agent.domain.task_graph import TaskGraph
-from agent.domain.project_execution_loop import ProjectTaskExecutionResult
+from agent.domain.project_execution_loop import (
+    ProjectExecutionLoop,
+    ProjectTaskExecutionResult,
+    ProjectTaskVerificationResult,
+)
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
@@ -72,6 +82,41 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             phases=(ProjectPhase("phase-1", 1, ("batch-1",)),),
             batches=(ProjectBatch("batch-1", "phase-1", 1, ("task-durable",)),),
         )
+
+    def _routing_requirements(self, model: ProjectExecutionModel):
+        return ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id="workspace-durable",
+            requirements={
+                "task-durable": TaskRoutingRequirements(
+                    task_id="task-durable",
+                    required_capabilities=("coding",),
+                    modality="text",
+                )
+            },
+        )
+
+    def _providers(self):
+        registry = ProviderRegistry()
+        registry.add(
+            ProviderDefinition(
+                id="provider-durable",
+                display_name="Durable Provider",
+                provider_type=ProviderType.WEB,
+                enabled=True,
+            )
+        )
+        profiles = {
+            "provider-durable": CapabilityProfile(
+                provider_id="provider-durable",
+                capabilities=("coding",),
+                specialization_confidence={"coding": 1.0},
+                modalities=("text",),
+                reliability=1.0,
+                latency_p50_ms=1.0,
+            )
+        }
+        return registry, profiles, ProviderHealthTracker(), ProviderQuotaTracker()
 
     def _operation_binding(self, model: ProjectExecutionModel):
         request = ActionRequest(
@@ -151,7 +196,6 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 executor=first,
                 request_resolver=lambda current_task, current_operation: current_operation.action_request,
             )
-            routing = type("Routing", (), {"routable": True})()
             result = await boundary.execute(
                 task=task,
                 operation=operation,
@@ -185,6 +229,73 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(replay.status, TaskStatus.BLOCKED)
             self.assertEqual(recreated.calls, 0)
+
+    async def test_project_execution_loop_rehydrates_running_state_and_fails_closed(self):
+        model = self._model()
+        binding = self._operation_binding(model)
+        task = model.task_graph.get_task("task-durable")
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory),
+            ).create_project_workspace(
+                "project-durable",
+                "workspace-durable",
+            )
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(
+                self._running_state(model),
+                model=model,
+                operation_binding=binding,
+            )
+            intent_store = OperationIntentStore(
+                workspace.state_path / "operation-intents.json"
+            )
+            outcome_store = OperationOutcomeStore(
+                workspace.state_path / "operation-outcomes.json"
+            )
+            underlying = _RecordingExecutor(raises=True)
+            durable = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=underlying,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+            )
+            registry, profiles, health, quota = self._providers()
+
+            class Verifier:
+                async def verify(self, *, task, operation, execution):
+                    return ProjectTaskVerificationResult(
+                        ProjectExecutionVerificationStatus.VERIFIED
+                    )
+
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-durable",
+                operation_binding=binding,
+                routing_requirements=self._routing_requirements(model),
+                state_store=state_store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=durable,
+                verifier=Verifier(),
+                request_id_prefix="durable-crash-recovery",
+            )
+
+            self.assertEqual(result.scheduling.status.value, "blocked")
+            self.assertEqual(result.scheduling.stopped_task_id, "task-durable")
+            self.assertEqual(underlying.calls, 1)
+            self.assertEqual(result.state.status, ProjectExecutionStatus.BLOCKED)
+            intent = intent_store.load(next(iter(intent_store._read_records())))
+            self.assertIsNotNone(intent)
+            self.assertEqual(
+                outcome_store.load(intent.operation_id, intent.attempt).status,
+                OperationOutcomeStatus.UNKNOWN,
+            )
 
     async def test_succeeded_outcome_prevents_duplicate_execution(self):
         model = self._model()
