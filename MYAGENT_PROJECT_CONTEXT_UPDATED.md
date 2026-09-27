@@ -1,3 +1,21 @@
+## 2026-09-27 — Batch 23.7.7 Audit Narrowed
+
+The implementation audit narrowed the previously defined process/command gap.
+
+- ProcessAction (flutter/dart via ProcessManager): no authoritative durable historical postcondition exists after crash; generic process reconciliation remains EFFECT_UNKNOWN and fail-closed.
+- CommandAction: the allow-list includes filesystem-mutating touch and mkdir. These are the only currently identified command effects whose postcondition can be authoritatively observed through FileSystemManager, provided an absent target precondition is durably captured before execution.
+
+Therefore Batch 23.7.7 is narrowed to:
+Command Filesystem-Effect Reconciliation & Production Crash Acceptance
+
+Issue: #244
+Definition: docs/history/PHASE23_BATCH23_7_7_PROCESS_COMMAND_RECONCILIATION_DEFINITION_2026-09-27.md
+Contract: docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md
+
+All process actions and all command actions other than touch/mkdir remain fail-closed after crash unless a separate authoritative postcondition contract is later established.
+
+Status: DEFINED — implementation pending.
+
 ## 2026-09-27 — Phase 23.7 Closure Audit — CLOSED
 
 Fresh repository/code/contract audit completed after Batch 23.7.6 closure.
