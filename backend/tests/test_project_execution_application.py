@@ -295,6 +295,77 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             for task_id in plan.task_graph.topological_order():
                 self.assertTrue((workspace.root_path / "recovery" / f"{task_id}.txt").is_file())
 
+    def test_real_production_filesystem_absent_recovery_uses_existing_retry_policy(self):
+        plan = self.make_plan()
+        request_for = lambda task: ActionRequest(
+            "create_file",
+            {
+                "path": f"recovery/{task.id}.txt",
+                "content": f"durable-effect:{task.id}",
+            },
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                plan.project.id,
+                plan.project.workspace_id,
+            )
+            registry = self._registry(
+                ProviderDefinition(
+                    id="provider-production",
+                    display_name="Production",
+                    provider_type=ProviderType.WEB,
+                    capabilities=("coding",),
+                )
+            )
+            execution_workspace = WorkspaceManager(
+                project_workspaces_root=workspace.root_path.parent,
+            )
+            execution_workspace.set_workspace(str(workspace.root_path))
+
+            first = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+                action_overrides=(
+                    _CrashBeforeCreateFileAction(
+                        FileSystemManager(execution_workspace)
+                    ),
+                ),
+            )
+            with self.assertRaises(KeyboardInterrupt):
+                asyncio.run(first.run(plan=plan, request_id="production-filesystem-absent-1"))
+
+            self.assertFalse((workspace.root_path / "recovery" / "task-0.txt").exists())
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+            operation_ids = intent_store._read_records()
+            self.assertEqual(len(operation_ids), 1)
+            original_intent = intent_store.load(next(iter(operation_ids)))
+            self.assertIsNotNone(original_intent)
+            self.assertEqual(
+                outcome_store.load(original_intent.operation_id, original_intent.attempt).status,
+                OperationOutcomeStatus.UNKNOWN,
+            )
+
+            second = _FilesystemProductionCrashBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=registry,
+                revised_action_request_resolver=request_for,
+            )
+            recovered = asyncio.run(
+                second.run(plan=plan, request_id="production-filesystem-absent-2")
+            )
+
+            self.assertEqual(recovered.execution.scheduling.status.value, "completed")
+            self.assertEqual(recovered.execution.state.status.value, "completed")
+            self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 2)
+            for task_id in plan.task_graph.topological_order():
+                self.assertTrue((workspace.root_path / "recovery" / f"{task_id}.txt").is_file())
+
+
     def test_provider_profile_does_not_invent_capabilities(self):
         workspace_manager = WorkspaceManager()
         boundary = ProjectExecutionApplicationBoundary(
