@@ -1,3 +1,27 @@
+## 2026-09-27 — Batch 24.1 Closed
+
+Batch 24.1 — Change Request & Target Resolution is **CLOSED** after developer-machine validation and documentation synchronization.
+
+Implemented:
+- immutable ProjectChangeRequest;
+- all nine canonical target kinds;
+- deterministic exact target resolution and explicit failure outcomes;
+- canonical target catalog plus cross-project registry;
+- production composition seam through AgentContainer;
+- project/workspace/version boundary validation.
+
+Validation:
+- **71/71 PASS**;
+- compileall PASS;
+- git diff checks PASS;
+- only unrelated pre-existing local changes remain in the developer working tree.
+
+Validated head: `cd966c3e7cbca05442365b4d90fad7dbfd56f5b4`.
+
+**Next Batch: 24.2 — Project Dependency Graph & Impact Planning.**
+
+---
+
 ## 2026-09-28 — Batch 228 Closure & Fresh Audit
 
 Batch 228 — Canonical Natural-Language Intent Resolution Integration is merged to `main` via PR #248 at `72d39e51cfd926de928285f5dbfe6f6a09de4250` and Issue #228 is completed.

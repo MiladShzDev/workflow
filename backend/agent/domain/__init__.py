@@ -130,6 +130,11 @@ from agent.domain.verification import (
     VerificationResult,
     VerificationStatus,
 )
+from agent.domain.project_target_catalog import (
+    CanonicalProjectTargetCatalog,
+    CrossProjectTargetCatalog,
+    ProjectTargetCatalogRegistry,
+)
 from agent.domain.project_artifact import (
     MAX_ARTIFACT_ID_LENGTH,
     MAX_ARTIFACT_PATH_LENGTH,
@@ -168,7 +173,7 @@ __all__ = [
     "MAX_MISSION_RECOVERY_ATTEMPTS", "MAX_RECOVERY_ATTEMPTS", "MAX_RECOVERY_REASON_LENGTH", "MAX_REPLAN_ATTEMPTS", "MAX_RETRY_ATTEMPTS", "RecoveryBudgetConsumption", "RecoveryDecision", "RecoveryInput", "RecoveryManager", "RecoveryPolicy", "RecoveryStrategy",
     "MAX_INTEGRATION_ATTEMPT_INDEX", "ProviderRetryRequest", "RecoveryIntegrationBoundary", "RecoveryIntegrationDecision", "RecoveryIntegrationStrategy", "TaskReplanRequest",
     "MAX_ARTIFACT_ID_LENGTH", "MAX_ARTIFACT_PATH_LENGTH", "MAX_ARTIFACTS_PER_MANAGER", "ArtifactManager", "ProjectArtifact", "ProjectArtifactKind",
-    "MAX_OPERATION_ID_LENGTH", "MAX_PROJECT_ID_LENGTH", "MAX_RESUME_TOKEN_LENGTH", "MAX_TOTAL_STEPS", "MAX_WORKSPACE_ID_LENGTH", "ProjectLifecycleCheckpoint", "ProjectLifecycleIdentity", "ProjectLifecycleOperation", "ProjectLifecycleStage", "ProjectLifecycleState",
+    "CanonicalProjectTargetCatalog", "CrossProjectTargetCatalog", "ProjectTargetCatalogRegistry", "MAX_OPERATION_ID_LENGTH", "MAX_PROJECT_ID_LENGTH", "MAX_RESUME_TOKEN_LENGTH", "MAX_TOTAL_STEPS", "MAX_WORKSPACE_ID_LENGTH", "ProjectLifecycleCheckpoint", "ProjectLifecycleIdentity", "ProjectLifecycleOperation", "ProjectLifecycleStage", "ProjectLifecycleState",
 ]
 
 
