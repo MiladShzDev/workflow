@@ -312,6 +312,24 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
             outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
 
+            first = _RecordingExecutor(raises=True)
+            initial_boundary = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=first,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+            )
+            routing = type("Routing", (), {"routable": True})()
+            crashed = await initial_boundary.execute(
+                task=task,
+                operation=operation,
+                routing=routing,
+            )
+            self.assertEqual(crashed.status, TaskStatus.BLOCKED)
+
             def reconcile(intent, outcome):
                 return ReconciliationResult(
                     identity=OperationIdentity.from_intent(intent),
@@ -319,14 +337,14 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
                     reason="durable filesystem evidence proves the effect",
                 )
 
-            underlying = _RecordingExecutor(raises=True)
+            recreated = _RecordingExecutor(raises=True)
             durable = DurableOperationExecutionBoundary(
                 model=model,
                 workspace_id="workspace-durable",
                 state_store=state_store,
                 intent_store=intent_store,
                 outcome_store=outcome_store,
-                executor=underlying,
+                executor=recreated,
                 request_resolver=lambda current_task, current_operation: current_operation.action_request,
                 reconciliation_handler=reconcile,
             )
@@ -354,7 +372,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(result.scheduling.status.value, "completed")
             self.assertEqual(result.state.status, ProjectExecutionStatus.PAUSED)
-            self.assertEqual(underlying.calls, 1)
+            self.assertEqual(recreated.calls, 0)
 
     async def test_succeeded_outcome_prevents_duplicate_execution(self):
         model = self._model()
