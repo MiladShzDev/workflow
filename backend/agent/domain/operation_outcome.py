@@ -44,6 +44,52 @@ class OperationOutcome:
     status: OperationOutcomeStatus
     reason: str = ""
 
+    def __post_init__(self) -> None:
+        for field_name, value in (
+            ("project_id", self.project_id),
+            ("workspace_id", self.workspace_id),
+            ("task_id", self.task_id),
+            ("plan_id", self.plan_id),
+            ("plan_revision_id", self.plan_revision_id),
+            ("execution_lineage_id", self.execution_lineage_id),
+            ("operation_id", self.operation_id),
+        ):
+            if not isinstance(value, str) or not value.strip() or len(value) > 128:
+                raise OperationOutcomeError(
+                    f"operation outcome {field_name} is invalid"
+                )
+        if (
+            not isinstance(self.action_name, str)
+            or not self.action_name.strip()
+            or len(self.action_name) > 64
+        ):
+            raise OperationOutcomeError("operation outcome action_name is invalid")
+        if (
+            not isinstance(self.parameters_fingerprint, str)
+            or len(self.parameters_fingerprint) != 64
+        ):
+            raise OperationOutcomeError(
+                "operation outcome parameters_fingerprint is invalid"
+            )
+        try:
+            int(self.parameters_fingerprint, 16)
+        except ValueError as exc:
+            raise OperationOutcomeError(
+                "operation outcome parameters_fingerprint is invalid"
+            ) from exc
+        if not isinstance(self.attempt, int) or isinstance(self.attempt, bool):
+            raise OperationOutcomeError("operation outcome attempt is invalid")
+        if not 0 <= self.attempt <= 32:
+            raise OperationOutcomeError("operation outcome attempt is outside bounds")
+        if not isinstance(self.side_effect_classification, SideEffectClassification):
+            raise OperationOutcomeError(
+                "operation outcome side-effect classification is invalid"
+            )
+        if not isinstance(self.status, OperationOutcomeStatus):
+            raise OperationOutcomeError("operation outcome status is invalid")
+        if not isinstance(self.reason, str) or len(self.reason) > MAX_REASON_LENGTH:
+            raise OperationOutcomeError("operation outcome reason is invalid")
+
     @classmethod
     def not_started(
         cls,
