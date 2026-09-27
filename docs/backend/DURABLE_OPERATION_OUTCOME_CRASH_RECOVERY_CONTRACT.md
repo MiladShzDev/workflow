@@ -1,7 +1,7 @@
 # Durable Operation Outcome & Crash Recovery Contract
 
 **Phase:** 23.7.3
-**Status:** DEFINED — implementation pending
+**Status:** IMPLEMENTED — locally validated and documentation-closed
 **Date:** 2026-09-27
 
 ## 1. Canonical Boundary
