@@ -1,3 +1,12 @@
+## 2026-09-27 — Phase 23.7.5 Defined
+
+Phase 23.7.5 is the active bounded slice: compose durable unresolved-operation reconciliation into the canonical `ProjectExecutionLoop` recovery path without introducing a parallel recovery authority.
+
+Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+
+---
+
 ## 2026-09-27 — Phase 23.7.4 Defined — Filesystem / Process Side-Effect Reconciliation
 
 Fresh repository/code/contract audit after Phase 23.7.3 closure identified the next bounded execution-safety gap.
