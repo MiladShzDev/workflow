@@ -1,3 +1,20 @@
+## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
+
+Batch 23.7.3 is now **DEFINED — implementation pending** after a fresh repository/code/contract audit.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`.
+- Boundary: `OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`.
+- Durable `IN_PROGRESS` must be persisted before external side effects.
+- Restart must not reset `IN_PROGRESS` to `NOT_STARTED`; ambiguous execution becomes explicit `UNKNOWN`.
+- `UNKNOWN` is never silently retried; reconciliation/fail-closed handling is Batch 23.7.4.
+- `SUCCEEDED` is not re-executed; verification remains a separate authority.
+- No exactly-once claim or new recovery/execution authority is introduced.
+
+**Status: ACTIVE — Batches 23.7.1 and 23.7.2 closed; Batch 23.7.3 defined.**
+
+---
+
 ## Phase 23.7.1 — Durable Operation Intent & Identity Contract — CLOSED
 
 Batch 23.7.1 is implemented, locally validated and ready for documentation closure.
