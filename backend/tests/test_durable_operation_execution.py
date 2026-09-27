@@ -416,5 +416,232 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(executor.calls, 1)
 
 
+    async def test_canonical_loop_retries_after_absent_reconciliation(self):
+        model = self._model()
+        binding = self._operation_binding(model)
+        task = model.task_graph.get_task("task-durable")
+        operation = binding.resolve(task)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory),
+            ).create_project_workspace("project-durable", "workspace-durable")
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(self._running_state(model), model=model, operation_binding=binding)
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+
+            crashed_executor = _RecordingExecutor(raises=True)
+            crashed_boundary = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=crashed_executor,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+            )
+            routing = type("Routing", (), {"routable": True})()
+            crashed = await crashed_boundary.execute(task=task, operation=operation, routing=routing)
+            self.assertEqual(crashed.status, TaskStatus.BLOCKED)
+
+            def reconcile(intent, outcome):
+                return ReconciliationResult(
+                    identity=OperationIdentity.from_intent(intent),
+                    effect=EffectClassification.EFFECT_ABSENT,
+                    reason="bounded evidence proves the side effect is absent",
+                )
+
+            retry_executor = _RecordingExecutor()
+            durable = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=retry_executor,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+                reconciliation_handler=reconcile,
+            )
+            registry, profiles, health, quota = self._providers()
+
+            class Verifier:
+                async def verify(self, *, task, operation, execution):
+                    return ProjectTaskVerificationResult(
+                        ProjectExecutionVerificationStatus.VERIFIED
+                    )
+
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-durable",
+                operation_binding=binding,
+                routing_requirements=self._routing_requirements(model),
+                state_store=state_store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=durable,
+                verifier=Verifier(),
+                request_id_prefix="canonical-reconcile-absent",
+            )
+            self.assertEqual(result.scheduling.status.value, "completed")
+            self.assertEqual(retry_executor.calls, 1)
+
+    async def test_canonical_loop_keeps_unknown_reconciliation_fail_closed(self):
+        model = self._model()
+        binding = self._operation_binding(model)
+        task = model.task_graph.get_task("task-durable")
+        operation = binding.resolve(task)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory),
+            ).create_project_workspace("project-durable", "workspace-durable")
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(self._running_state(model), model=model, operation_binding=binding)
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+
+            crashed_executor = _RecordingExecutor(raises=True)
+            crashed_boundary = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=crashed_executor,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+            )
+            routing = type("Routing", (), {"routable": True})()
+            crashed = await crashed_boundary.execute(task=task, operation=operation, routing=routing)
+            self.assertEqual(crashed.status, TaskStatus.BLOCKED)
+
+            def reconcile(intent, outcome):
+                return ReconciliationResult(
+                    identity=OperationIdentity.from_intent(intent),
+                    effect=EffectClassification.EFFECT_UNKNOWN,
+                    reason="bounded evidence is inconclusive",
+                )
+
+            recreated = _RecordingExecutor()
+            durable = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=recreated,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+                reconciliation_handler=reconcile,
+            )
+            registry, profiles, health, quota = self._providers()
+
+            class Verifier:
+                async def verify(self, *, task, operation, execution):
+                    return ProjectTaskVerificationResult(
+                        ProjectExecutionVerificationStatus.VERIFIED
+                    )
+
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-durable",
+                operation_binding=binding,
+                routing_requirements=self._routing_requirements(model),
+                state_store=state_store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=durable,
+                verifier=Verifier(),
+                request_id_prefix="canonical-reconcile-unknown",
+            )
+            self.assertEqual(result.scheduling.status.value, "blocked")
+            self.assertEqual(result.state.status, ProjectExecutionStatus.BLOCKED)
+            self.assertEqual(recreated.calls, 0)
+
+    async def test_canonical_loop_rejects_reconciliation_identity_mismatch(self):
+        model = self._model()
+        binding = self._operation_binding(model)
+        task = model.task_graph.get_task("task-durable")
+        operation = binding.resolve(task)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory),
+            ).create_project_workspace("project-durable", "workspace-durable")
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(self._running_state(model), model=model, operation_binding=binding)
+            intent_store = OperationIntentStore(workspace.state_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.state_path / "operation-outcomes.json")
+
+            crashed_executor = _RecordingExecutor(raises=True)
+            crashed_boundary = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=crashed_executor,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+            )
+            routing = type("Routing", (), {"routable": True})()
+            crashed = await crashed_boundary.execute(task=task, operation=operation, routing=routing)
+            self.assertEqual(crashed.status, TaskStatus.BLOCKED)
+
+            def reconcile(intent, outcome):
+                identity = OperationIdentity.from_intent(intent)
+                return ReconciliationResult(
+                    identity=OperationIdentity(
+                        project_id=identity.project_id,
+                        workspace_id=identity.workspace_id,
+                        task_id="stale-task",
+                        plan_id=identity.plan_id,
+                        plan_revision_id=identity.plan_revision_id,
+                        execution_lineage_id=identity.execution_lineage_id,
+                        operation_id=identity.operation_id,
+                        action_name=identity.action_name,
+                        parameters_fingerprint=identity.parameters_fingerprint,
+                        attempt=identity.attempt,
+                    ),
+                    effect=EffectClassification.EFFECT_PRESENT,
+                    reason="stale identity must fail closed",
+                )
+
+            recreated = _RecordingExecutor()
+            durable = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=recreated,
+                request_resolver=lambda current_task, current_operation: current_operation.action_request,
+                reconciliation_handler=reconcile,
+            )
+            registry, profiles, health, quota = self._providers()
+
+            class Verifier:
+                async def verify(self, *, task, operation, execution):
+                    return ProjectTaskVerificationResult(
+                        ProjectExecutionVerificationStatus.VERIFIED
+                    )
+
+            with self.assertRaises(ValueError):
+                await ProjectExecutionLoop().run(
+                    model=model,
+                    workspace_id="workspace-durable",
+                    operation_binding=binding,
+                    routing_requirements=self._routing_requirements(model),
+                    state_store=state_store,
+                    registry=registry,
+                    profiles=profiles,
+                    health=health,
+                    quota=quota,
+                    executor=durable,
+                    verifier=Verifier(),
+                    request_id_prefix="canonical-reconcile-stale",
+                )
+            self.assertEqual(recreated.calls, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
