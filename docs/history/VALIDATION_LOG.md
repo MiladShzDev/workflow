@@ -1,3 +1,23 @@
+## 2026-09-27 — Phase 24.1 — Change Request & Target Resolution — Final Local Validation
+
+Branch: `phase24-batch24-1-change-request-target-resolution`
+
+Validated implementation head: `cd966c3e7cbca05442365b4d90fad7dbfd56f5b4`.
+
+Focused + relevant regression: **71 tests — OK**.
+
+Repository validation:
+- `python -m compileall agent tests` — **PASS**
+- `git diff --check` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` showed only unrelated pre-existing local changes, all preserved untouched.
+
+The 71-test set covers production target-resolution composition, all canonical target kinds, exact/cross-project/stale/boundary resolution, existing task-level revision/reconciliation, execution loop, workspace, artifact, execution model, architecture plan and verification regressions.
+
+**Status: PASS — Batch 24.1 locally validated.**
+
+---
+
 ## 2026-09-28 — Batch 228 — Canonical Natural-Language Intent Resolution Integration — MPA-05 PASS
 
 Developer-machine production acceptance completed through the real backend + Desktop path.
