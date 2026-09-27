@@ -42,37 +42,63 @@ class ProjectRevisionStoreTests(unittest.TestCase):
         verified = boundary.verify(applied)
         return boundary, verified
 
-    def test_failed_precommit_keeps_old_active_version(self):
+    def _seed_active_v1(self, store):
+        store._write_json(
+            store._version_path("project-1", "v1"),
+            {
+                "project_id": "project-1",
+                "workspace_id": "workspace-1",
+                "project_version": "v1",
+                "parent_project_version": None,
+                "revision_id": "initial",
+                "change_request_id": "initial",
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "state_snapshot": [["file:src/app.py", "old"]],
+                "active_execution_lineage_id": None,
+            },
+        )
+        store._write_json(store._active_path("project-1"), {"project_version": "v1"})
+
+    def test_failed_precommit_keeps_old_active_version_and_state(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ProjectRevisionStore(directory)
             boundary, verified = self._transaction()
-            store._write_json(store._active_path("project-1"), {"project_version": "v1"})
+            self._seed_active_v1(store)
             store.stage(boundary.stage(verified.candidate, verified.state))
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(ProjectRevisionStoreError):
                 store.commit(verified, current_project_version="stale")
 
             self.assertEqual(store.active_version("project-1"), "v1")
+            self.assertEqual(
+                store.load_version("project-1", "v1")["state_snapshot"],
+                [["file:src/app.py", "old"]],
+            )
             self.assertIsNone(store.load_version("project-1", "v2"))
 
     def test_commit_preserves_parent_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ProjectRevisionStore(directory)
             boundary, verified = self._transaction()
+            self._seed_active_v1(store)
             store.stage(boundary.stage(verified.candidate, verified.state))
+
             committed = store.commit(verified, current_project_version="v1")
             repeated = store.commit(verified, current_project_version="v1")
+
             self.assertEqual(committed.stage.value, "committed")
             self.assertEqual(repeated.stage.value, "committed")
             self.assertEqual(store.active_version("project-1"), "v2")
-            self.assertEqual(store.load_version("project-1", "v2")["parent_project_version"], "v1")
-            self.assertIsNotNone(store.load_version("project-1", "v2"))
-            self.assertIsNone(store.load_version("project-1", "v1"))
+            self.assertEqual(
+                store.load_version("project-1", "v2")["parent_project_version"], "v1"
+            )
+            self.assertIsNotNone(store.load_version("project-1", "v1"))
 
     def test_existing_version_with_different_state_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ProjectRevisionStore(directory)
             boundary, verified = self._transaction()
+            self._seed_active_v1(store)
             store._write_json(
                 store._version_path("project-1", "v2"),
                 {"project_id": "project-1", "project_version": "v2", "different": True},
