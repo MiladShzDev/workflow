@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.domain.architecture_plan import ProjectArchitecturePlan, TechnologySelection\nfrom agent.domain.models import Mission, Project, Task
+from agent.domain.architecture_plan import ProjectArchitecturePlan, TechnologySelection
+from agent.domain.models import Mission, Project, Task
 from agent.domain.project_artifact import ArtifactManager, ProjectArtifactKind
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_lifecycle import ProjectLifecycleIdentity
@@ -85,7 +86,12 @@ class TestCanonicalProjectTargetCatalog(unittest.TestCase):
         catalog = CanonicalProjectTargetCatalog(
             project=project,
             mission=mission,
-            architecture_plan=ProjectArchitecturePlan(\n                plan_id=f\"architecture-{project_id}\",\n                project_id=project_id,\n                workspace_id=workspace_id,\n                technology_selections=(TechnologySelection(category=\"runtime\", name=\"python\"),),\n            ),
+            architecture_plan=ProjectArchitecturePlan(
+                plan_id=f"architecture-{project_id}",
+                project_id=project_id,
+                workspace_id=workspace_id,
+                technology_selections=(TechnologySelection(category="runtime", name="python"),),
+            ),
             execution_model=execution_model,
             lifecycle_identity=identity,
             project_version="v1",
@@ -99,7 +105,8 @@ class TestCanonicalProjectTargetCatalog(unittest.TestCase):
         catalog = self._catalog()
         expected = {
             ProjectRevisionTargetKind.PROJECT: "project-1",
-            ProjectRevisionTargetKind.MISSION: "mission-project-1",\n            ProjectRevisionTargetKind.ARCHITECTURE: "architecture-project-1",
+            ProjectRevisionTargetKind.MISSION: "mission-project-1",
+            ProjectRevisionTargetKind.ARCHITECTURE: "architecture-project-1",
             ProjectRevisionTargetKind.PHASE: "phase-project-1",
             ProjectRevisionTargetKind.BATCH: "batch-project-1",
             ProjectRevisionTargetKind.TASK: "task-project-1",
