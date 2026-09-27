@@ -8,6 +8,7 @@ from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import Action, ActionRequest, ActionResult
+from agent.actions.command import CommandAction
 from agent.actions.protocol import ActionProtocol
 from agent.actions.ide import IdeAction
 from agent.actions.process import ProcessAction
@@ -51,6 +52,7 @@ from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.quota import ProviderQuotaTracker
 from agent.process_manager import ProcessManager
+from agent.command_executor import CommandExecutor
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.operation_intent_persistence import OperationIntentStore
@@ -376,6 +378,7 @@ class ProjectExecutionApplicationBoundary:
         execution_workspace.set_workspace(str(workspace.root_path))
         action_registry = ActionRegistry()
         action_registry.register(ProcessAction(self._process_manager, execution_workspace))
+        action_registry.register(CommandAction(CommandExecutor(), execution_workspace))
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         filesystem_actions = (
             CreateFileAction(FileSystemManager(execution_workspace)),
