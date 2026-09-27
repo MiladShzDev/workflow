@@ -159,6 +159,23 @@ from agent.domain.project_artifact import (
     ArtifactManager,
     ProjectArtifact,
     ProjectArtifactKind,
+    ArtifactOwnership,
+    ArtifactOrigin,
+    ArtifactOwnershipMetadata,
+)
+from agent.domain.project_revision_control import (
+    ArtifactMutationDecision,
+    ConflictAnalysis,
+    ConflictOutcome,
+    ConflictResolutionPolicy,
+    ProjectConflictDetector,
+    ProjectVersionedState,
+    ProjectVersioningBoundary,
+    RevisionConflict,
+    RevisionHistoryEntry,
+    RevisionStateFingerprint,
+    RevisionVersionCandidate,
+    UserOwnedArtifactPolicy,
 )
 from agent.domain.project_lifecycle import (
     MAX_OPERATION_ID_LENGTH,
@@ -189,9 +206,9 @@ __all__ = [
     "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
     "MAX_MISSION_RECOVERY_ATTEMPTS", "MAX_RECOVERY_ATTEMPTS", "MAX_RECOVERY_REASON_LENGTH", "MAX_REPLAN_ATTEMPTS", "MAX_RETRY_ATTEMPTS", "RecoveryBudgetConsumption", "RecoveryDecision", "RecoveryInput", "RecoveryManager", "RecoveryPolicy", "RecoveryStrategy",
     "MAX_INTEGRATION_ATTEMPT_INDEX", "ProviderRetryRequest", "RecoveryIntegrationBoundary", "RecoveryIntegrationDecision", "RecoveryIntegrationStrategy", "TaskReplanRequest",
-    "MAX_ARTIFACT_ID_LENGTH", "MAX_ARTIFACT_PATH_LENGTH", "MAX_ARTIFACTS_PER_MANAGER", "ArtifactManager", "ProjectArtifact", "ProjectArtifactKind",
+    "MAX_ARTIFACT_ID_LENGTH", "MAX_ARTIFACT_PATH_LENGTH", "MAX_ARTIFACTS_PER_MANAGER", "ArtifactManager", "ProjectArtifact", "ProjectArtifactKind", "ArtifactOwnership", "ArtifactOrigin", "ArtifactOwnershipMetadata",
     "CanonicalProjectTargetCatalog", "CrossProjectTargetCatalog", "ProjectTargetCatalogRegistry", "ProjectDependencyEdge", "ProjectDependencyGraph", "ProjectDependencyRelationship",
-    "ProjectExecutionStateEffect", "ProjectImpact", "ProjectImpactAnalysis", "ProjectImpactAnalyzer", "ProjectImpactStatus", "ProjectRevisionScope", "RevisionPlan", "RevisionPlanBuilder", "RevisionPreview", "RevisionPreviewBuilder",
+    "ProjectExecutionStateEffect", "ProjectImpact", "ProjectImpactAnalysis", "ProjectImpactAnalyzer", "ProjectImpactStatus", "ProjectRevisionScope", "RevisionPlan", "RevisionPlanBuilder", "RevisionPreview", "RevisionPreviewBuilder", "ProjectVersionedState", "RevisionVersionCandidate", "ProjectVersioningBoundary", "ArtifactMutationDecision", "UserOwnedArtifactPolicy", "ConflictOutcome", "RevisionStateFingerprint", "RevisionConflict", "ConflictAnalysis", "ProjectConflictDetector", "ConflictResolutionPolicy", "RevisionHistoryEntry",
     "MAX_OPERATION_ID_LENGTH", "MAX_PROJECT_ID_LENGTH", "MAX_RESUME_TOKEN_LENGTH", "MAX_TOTAL_STEPS", "MAX_WORKSPACE_ID_LENGTH", "ProjectLifecycleCheckpoint", "ProjectLifecycleIdentity", "ProjectLifecycleOperation", "ProjectLifecycleStage", "ProjectLifecycleState",
 ]
 
