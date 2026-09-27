@@ -1,3 +1,17 @@
+## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — DEFINED
+
+Fresh audit after the Phase 23.7.4 merge identified the remaining bounded integration gap: durable UNKNOWN operations can be classified by the 23.7.4 evidence-only reconciler, but the canonical `ProjectExecutionLoop` still stops at BLOCKED without consuming reconciliation results.
+
+Target:
+`durable UNKNOWN → reconciliation → EffectClassification → canonical ProjectExecutionLoop continuation or fail-closed stop`.
+
+Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+
+**Status: DEFINED — implementation pending.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — CLOSED
 
 Batch 23.7.4 is implemented and locally validated.
