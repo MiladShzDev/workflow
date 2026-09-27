@@ -208,6 +208,30 @@ class TargetResolver:
                 reference=request.target_reference,
             )
         )
+        if not matches and hasattr(self._catalog, "lookup_any_project"):
+            global_matches = tuple(
+                self._catalog.lookup_any_project(
+                    kind=request.target_kind,
+                    reference=request.target_reference,
+                )
+            )
+            if len(global_matches) == 1:
+                cross_project = global_matches[0]
+                if (
+                    isinstance(cross_project, ProjectTarget)
+                    and cross_project.project_id != request.project_id
+                ):
+                    return TargetResolution(
+                        status=TargetResolutionStatus.CROSS_PROJECT,
+                        request_id=request.request_id,
+                        reason="exact target reference belongs to a different project",
+                    )
+            elif len(global_matches) > 1:
+                return TargetResolution(
+                    status=TargetResolutionStatus.AMBIGUOUS,
+                    request_id=request.request_id,
+                    reason="exact target reference is ambiguous across projects",
+                )
         if not matches:
             return TargetResolution(
                 status=TargetResolutionStatus.NOT_FOUND,
