@@ -164,7 +164,7 @@ class CanonicalProjectTargetCatalog(ProjectTargetCatalog):
             ),
         )
 
-    
+
 @runtime_checkable
 class CrossProjectTargetCatalog(Protocol):
     def lookup_any_project(
