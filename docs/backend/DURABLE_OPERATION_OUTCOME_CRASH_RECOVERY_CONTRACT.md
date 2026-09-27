@@ -1,7 +1,7 @@
 # Durable Operation Outcome & Crash Recovery Contract
 
-**Phase:** 23.7.3  
-**Status:** DEFINED — implementation pending  
+**Phase:** 23.7.3
+**Status:** DEFINED — implementation pending
 **Date:** 2026-09-27
 
 ## 1. Canonical Boundary
@@ -38,8 +38,8 @@ The outcome store must not reinterpret the runtime `operation_id` as a new ident
 
 Allowed forward transitions:
 
-`NOT_STARTED → IN_PROGRESS → SUCCEEDED`  
-`NOT_STARTED → IN_PROGRESS → FAILED`  
+`NOT_STARTED → IN_PROGRESS → SUCCEEDED`
+`NOT_STARTED → IN_PROGRESS → FAILED`
 `NOT_STARTED → IN_PROGRESS → UNKNOWN`
 
 No transition may silently reset `IN_PROGRESS` to `NOT_STARTED`.
