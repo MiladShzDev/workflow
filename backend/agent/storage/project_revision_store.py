@@ -133,6 +133,44 @@ class ProjectRevisionStore:
         except (KeyError, TypeError, ValueError) as exc:
             raise ProjectRevisionStoreError("staged revision record is malformed") from exc
 
+    def load_committed(
+        self,
+        project_id: str,
+        project_version: str,
+    ) -> ProjectRevisionTransaction | None:
+        payload = self.load_version(project_id, project_version)
+        if payload is None:
+            return None
+        try:
+            state = ProjectVersionedState(
+                project_id=payload["project_id"],
+                workspace_id=payload["workspace_id"],
+                project_version=payload["project_version"],
+                parent_project_version=payload.get("parent_project_version"),
+                revision_id=payload["revision_id"],
+                change_request_id=payload["change_request_id"],
+                created_at=datetime.fromisoformat(payload["created_at"]),
+                state_snapshot=tuple(tuple(item) for item in payload["state_snapshot"]),
+                active_execution_lineage_id=payload.get("active_execution_lineage_id"),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ProjectRevisionStoreError("committed revision record is malformed") from exc
+        if state.project_id != project_id or state.project_version != project_version:
+            raise ProjectRevisionStoreError("committed revision identity mismatch")
+        snapshot = dict(state.state_snapshot)
+        candidate = RevisionVersionCandidate(
+            revision_id=state.revision_id,
+            parent_project_version=state.parent_project_version or "",
+            resulting_project_version=state.project_version,
+            change_request_id=state.change_request_id,
+            idempotency_key=snapshot.get("idempotency_key", state.change_request_id),
+        )
+        return ProjectRevisionTransaction(
+            candidate=candidate,
+            state=state,
+            stage=ProjectRevisionTransactionStage.COMMITTED,
+        )
+
     def load_version(
         self,
         project_id: str,
