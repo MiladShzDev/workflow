@@ -1,6 +1,6 @@
 # Production Command Filesystem-Effect Reconciliation Contract
 
-**Status:** DEFINED — implementation pending
+**Status:** Accepted — Batch 23.7.7 locally validated
 **Phase:** 23.7.7
 **Issue:** #244
 
