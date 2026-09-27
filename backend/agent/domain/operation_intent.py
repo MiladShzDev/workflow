@@ -8,7 +8,7 @@ from typing import Any
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
-from agent.domain.operation_precondition import FilePrecondition, MovePrecondition
+from agent.domain.operation_precondition import DirectoryPrecondition, FilePrecondition, MovePrecondition
 
 MAX_ID_LENGTH = 128
 MAX_ACTION_NAME_LENGTH = 64
@@ -61,7 +61,7 @@ class OperationIntent:
     parameters_json: str
     parameters_fingerprint: str
     attempt: int
-    filesystem_precondition: FilePrecondition | MovePrecondition | None = None
+    filesystem_precondition: FilePrecondition | DirectoryPrecondition | MovePrecondition | None = None
     state: str = "intended"
 
     def __post_init__(self) -> None:
