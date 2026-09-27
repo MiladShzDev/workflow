@@ -1,3 +1,43 @@
+## 2026-09-28 — Phase 24 Defined — Project Revision Control Plane
+
+Phase 24 is now the canonical next implementation phase for the remaining project-level revision capabilities from the original 40-item Phase 23 contract.
+
+Phase 23 is not being reopened. Existing Phase 23.1–23.7 capabilities remain authoritative, including durable preparation, resumable execution, durable task-level replan/revised execution, restart/resume identity invariants and crash-safe side-effect reconciliation.
+
+The remaining bounded gap is the **Project Revision Control Plane**:
+- ProjectChangeRequest and canonical target resolution;
+- independent ProjectDependencyGraph;
+- deterministic Impact Analysis / Revision Scope / Revision Plan / Revision Preview;
+- Versioned Project State;
+- user-owned Artifact Protection;
+- Conflict Detection / Resolution;
+- Transactional Revision;
+- Revision During Execution;
+- Selective Regeneration;
+- Revision History / Audit Trail;
+- Arbitrary-point Project Editing.
+
+Existing selective task invalidation, replanning and revision-aware verification are reused and integrated rather than reimplemented as parallel authorities.
+
+Canonical documents:
+- Contract: docs/backend/PROJECT_REVISION_CONTROL_PLANE_CONTRACT.md
+- Roadmap: docs/roadmap/PHASE24_PROJECT_REVISION_CONTROL_PLANE.md
+- Definition: docs/history/PHASE24_PROJECT_REVISION_CONTROL_PLANE_DEFINITION_2026-09-28.md
+- ADR: ADR-036 in docs/03_ARCHITECTURE_DECISIONS.md
+
+Phase 24 batches:
+1. Batch 24.1 — Change Request & Target Resolution
+2. Batch 24.2 — Project Dependency Graph & Impact Planning
+3. Batch 24.3 — Versioning, Ownership & Conflict Control
+4. Batch 24.4 — Transactional Revision & In-Execution Revision
+5. Batch 24.5 — Revision Verification, History & Arbitrary Editing Acceptance
+
+A separate provider-routing architectural gap identified after Batch 228 remains outside Phase 24 and must not be mixed into these batches.
+
+**Status: Phase 24 DEFINED — implementation not started. Next: Batch 24.1 repository/context/contract inspection.**
+
+---
+
 ## 2026-09-28 — Batch 228 Closed — Post-Acceptance Repository / Architecture Audit
 
 Batch 228 — Canonical Natural-Language Intent Resolution Integration is merged to `main` via PR #248 at `72d39e51cfd926de928285f5dbfe6f6a09de4250` and Issue #228 is completed.
