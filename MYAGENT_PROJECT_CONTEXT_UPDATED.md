@@ -1,3 +1,26 @@
+## 2026-09-27 — Phase 23.7.4 Defined — Filesystem / Process Side-Effect Reconciliation
+
+Fresh repository/code/contract audit was completed against `main` after Phase 23.7.3 merge `1a2712cd25a44179b02e3c60be0581aaf03d3011`.
+
+Confirmed remaining bounded gap:
+- `OperationOutcome.UNKNOWN` is durable and fail-closed, but it does not itself establish whether a filesystem or local-process side effect occurred.
+- `FileSystemManager` exposes safe file metadata/content evidence, but current create/write/delete/move actions do not persist sufficient precondition evidence for unambiguous post-crash attribution in every case.
+- `create_file` currently delegates to `write_text`, so reconciliation follows actual overwrite/create runtime semantics rather than the action name.
+- `ProcessManager` keeps process objects only in memory; historical process execution is not durably reconstructable from PID/process-list state after process recreation.
+- `ProjectLifecycleCheckpointStore` is not a side-effect evidence ledger.
+
+Defined bounded target:
+`Durable UNKNOWN → Operation-specific Evidence → EFFECT_PRESENT / EFFECT_ABSENT / EFFECT_UNKNOWN → existing recovery handling`
+
+Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+
+The reconciler is evidence-only: it must not execute, retry, mutate, terminate processes, change OperationOutcome directly or create a new recovery/execution authority. Missing or conflicting evidence remains `EFFECT_UNKNOWN`.
+
+**Status: DEFINED — implementation pending. Phase 23.7 remains active.**
+
+---
+
 ## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
 
 Batch 23.7.3 is **DEFINED — implementation pending** after a fresh repository/code/contract audit.
