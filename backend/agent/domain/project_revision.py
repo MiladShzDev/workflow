@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
-from typing import Mapping, Protocol
+from typing import Mapping, Protocol, runtime_checkable
 
 
 MAX_REQUEST_ID_LENGTH = 128
@@ -142,6 +142,7 @@ class ProjectTarget:
             object.__setattr__(self, "relative_path", path)
 
 
+@runtime_checkable
 class ProjectTargetCatalog(Protocol):
     def lookup(
         self,
