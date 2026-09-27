@@ -6,6 +6,7 @@ from pathlib import Path
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -32,6 +33,20 @@ class ProjectExecutionStateTests(unittest.TestCase):
             plan=plan,
             phases=(ProjectPhase("phase-1", 1, ("batch-1",)),),
             batches=(ProjectBatch("batch-1", "phase-1", 1, ("task-a", "task-b")),),
+        )
+        self.parent_revision = ProjectPlanRevision.initial(
+            project_id=self.project.id,
+            mission_id=self.mission.id,
+            workspace_id=self.project.workspace_id,
+            execution_lineage_id="lineage-1",
+            plan_id="plan-parent",
+        )
+        self.revised_revision = ProjectPlanRevision.replan(
+            parent=self.parent_revision,
+            plan_id="plan-1",
+            triggering_task_id="task-a",
+            triggering_request_id="request-1",
+            replan_attempt=1,
         )
 
     def test_initial_state_binds_project_plan_workspace_and_task_coverage(self):
@@ -129,6 +144,189 @@ class ProjectExecutionStateTests(unittest.TestCase):
             )
             store.save(running)
             self.assertEqual(store.load(), running)
+
+    def test_revised_state_requires_explicit_plan_revision_id(self):
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(
+                "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.INITIALIZED,
+                "phase-1", "batch-1", None,
+                (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+                replan_attempts=1,
+                execution_lineage_id="lineage-1",
+            )
+
+    def test_revised_state_requires_explicit_execution_lineage_id(self):
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(
+                "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.INITIALIZED,
+                "phase-1", "batch-1", None,
+                (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+                ProjectExecutionVerificationStatus.NOT_STARTED,
+                replan_attempts=1,
+                plan_revision_id=self.revised_revision.revision_id,
+            )
+
+    def test_revised_state_rejects_empty_or_malformed_identity(self):
+        base = dict(
+            project_id="project-1", workspace_id="workspace-1", plan_id="plan-1",
+            status=ProjectExecutionStatus.INITIALIZED, current_phase_id="phase-1",
+            current_batch_id="batch-1", active_task_id=None,
+            tasks=(ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+            verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+        )
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id="", execution_lineage_id="lineage-1")
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id=self.revised_revision.revision_id, execution_lineage_id="")
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id=123, execution_lineage_id="lineage-1")
+        with self.assertRaises(ValueError):
+            ProjectExecutionState(**base, plan_revision_id=self.revised_revision.revision_id, execution_lineage_id=123)
+
+    def test_revised_state_with_explicit_identity_remains_valid(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.INITIALIZED,
+            "phase-1", "batch-1", None,
+            (ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+            plan_revision_id=self.revised_revision.revision_id,
+            execution_lineage_id="lineage-1",
+            active_revision=self.revised_revision,
+        )
+        self.assertEqual(state.plan_revision_id, self.revised_revision.revision_id)
+        self.assertEqual(state.execution_lineage_id, "lineage-1")
+
+    def test_revised_matches_model_requires_exact_requested_revision(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.INITIALIZED,
+            "phase-1", "batch-1", None,
+            (
+                ProjectTaskExecutionState("task-a", TaskStatus.PENDING),
+                ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+            ),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+            plan_revision_id=self.revised_revision.revision_id,
+            execution_lineage_id="lineage-1",
+            active_revision=self.revised_revision,
+        )
+        self.assertFalse(state.matches_model(self.model, workspace_id="workspace-1"))
+        self.assertFalse(state.matches_model(self.model, workspace_id="workspace-1", plan_revision_id="stale-revision"))
+        self.assertTrue(state.matches_model(self.model, workspace_id="workspace-1", plan_revision_id=self.revised_revision.revision_id))
+
+    def test_revised_state_round_trip_preserves_explicit_revision_and_lineage(self):
+        state = ProjectExecutionState(
+            "project-1", "workspace-1", "plan-1", ProjectExecutionStatus.INITIALIZED,
+            "phase-1", "batch-1", None,
+            (
+                ProjectTaskExecutionState("task-a", TaskStatus.PENDING),
+                ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+            ),
+            ProjectExecutionVerificationStatus.NOT_STARTED,
+            replan_attempts=1,
+            plan_revision_id=self.revised_revision.revision_id,
+            execution_lineage_id="lineage-1",
+            active_revision=self.revised_revision,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            store.save(state)
+            loaded = store.load()
+            self.assertEqual(loaded, state)
+            self.assertEqual(loaded.plan_revision_id, self.revised_revision.revision_id)
+            self.assertEqual(loaded.execution_lineage_id, "lineage-1")
+
+    def test_rejects_revised_persisted_state_missing_plan_revision_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["state"]["replan_attempts"] = 1
+            del document["state"]["plan_revision_id"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
+    def test_rejects_revised_persisted_state_missing_active_revision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["state"]["replan_attempts"] = 1
+            document["state"]["plan_revision_id"] = self.revised_revision.revision_id
+            document["state"]["execution_lineage_id"] = self.revised_revision.execution_lineage_id
+            document["state"]["plan_id"] = self.revised_revision.plan_id
+            del document["state"]["active_revision"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
+    def test_rejects_revised_persisted_state_missing_execution_lineage_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["state"]["replan_attempts"] = 1
+            del document["state"]["execution_lineage_id"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
+    def test_rejects_revised_persisted_state_with_null_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["state"]["replan_attempts"] = 1
+            document["state"]["plan_revision_id"] = None
+            document["state"]["execution_lineage_id"] = None
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaises(ProjectExecutionStatePersistenceError):
+                store.load()
+
+    def test_legacy_initial_persisted_state_without_revision_identity_remains_loadable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(project_workspaces_root=Path(directory)).create_project_workspace(
+                "project-1", "workspace-1"
+            )
+            store = ProjectExecutionStateStore(workspace)
+            state = ProjectExecutionState.initial(self.model, workspace_id="workspace-1")
+            store.save(state)
+            path = workspace.state_path / ProjectExecutionStateStore.FILE_NAME
+            document = json.loads(path.read_text(encoding="utf-8"))
+            del document["state"]["plan_revision_id"]
+            del document["state"]["execution_lineage_id"]
+            path.write_text(json.dumps(document), encoding="utf-8")
+            loaded = store.load()
+            self.assertEqual(loaded.replan_attempts, 0)
+            self.assertEqual(loaded.project_id, state.project_id)
+            self.assertEqual(loaded.plan_id, state.plan_id)
 
     def test_rejects_workspace_identity_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:

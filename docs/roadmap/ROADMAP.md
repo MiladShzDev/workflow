@@ -1,3 +1,193 @@
+## Phase 23.6.11 Implementation Closure — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation
+
+Batch 23.6.11 closes the production continuation gap for replanning after process recreation of an already-active revised execution.
+
+Delivered:
+- revised production resume rehydrates the durably active plan/model/binding;
+- the active revised generation is authoritative for subsequent REPLAN;
+- existing planner, admission, reconciliation and activation boundaries create and durably activate Revision N+1;
+- canonical ProjectExecutionLoop remains the sole orchestration authority;
+- unaffected COMPLETED + VERIFIED work is preserved and newly admitted work follows normal canonical execution/verification;
+- stale identity and activation inconsistencies fail closed.
+
+Local validation:
+- 9/9 combined Phase 23.6.9 + 23.6.11 acceptance tests PASS
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+
+Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+
+Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — Phase 23.6.11 complete. Phase 23.6 remains active.**
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.10 Implementation Closure — Production Revised Execution Rehydration & Resume
+
+Batch 23.6.10 closes the production restart gap after 23.6.9.
+
+The production application boundary now restores the durable revised execution model and executable operation binding after process recreation instead of rebuilding the original five-task parent workflow. Explicit persisted ACTION_EXECUTION bindings retain their canonical ActionRequest data, stale parent revision/model substitution fails closed, and fresh initial execution keeps the existing five-task mapping.
+
+Local acceptance:
+- 8/8 focused tests PASS
+- 38/38 restart/replan regression tests PASS
+- 41/41 production/routing/Action regression tests PASS
+- compileall PASS
+- diff-check PASS
+- clean working tree
+
+Implementation: docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_IMPLEMENTATION_2026-09-26.md.
+
+Status: PASS — Batch 23.6.10 closed. Phase 23.6 remains active.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
+
+Fresh post-23.6.9 audit identified a production-boundary gap: durable revised state can be persisted and the domain loop can resume it, but `ProjectExecutionApplicationBoundary` still rebuilds from the original five-task production plan and does not rehydrate the active revised TaskGraph/model after process recreation.
+
+Target:
+`persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop`
+
+Scope:
+- production rehydration of the active revised execution context;
+- exact revision-aware restart/resume identity;
+- revised executable binding continuity, including `ACTION_EXECUTION` requests;
+- parent-plan/stale-context rejection;
+- failure-atomic rehydration;
+- no new planner, scheduler, executor, verifier, recovery engine or execution loop.
+
+Definition: `docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+---
+
+## Phase 23.6.9 — Production Revised-Task Execution Binding — CLOSED
+
+Batch 23.6.9 closes the production execution-binding gap for genuinely added or invalidated revised tasks.
+
+Implemented:
+- explicit canonical `ActionRequest` binding on revised `ACTION_EXECUTION` operations;
+- deterministic resolver wiring through the existing operation composer and production execution boundary;
+- fail-closed missing/invalid Action binding behavior;
+- verification continuity from actual Action execution results;
+- failure-atomic revised-context acceptance;
+- restart/resume reconstruction of the same executable binding;
+- real production-path acceptance through the canonical `ProjectExecutionLoop` and existing ActionExecutor.
+
+Validation:
+- **50/50 focused tests PASS**
+- **68/68 regression tests PASS**
+- compileall PASS
+- diff-check PASS
+- clean working tree
+
+Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
+Implementation: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — CLOSED
+
+The production replan composition is implemented and locally validated. The canonical `TaskReplanRequest` now traverses the existing planner/admission/reconciliation/activation authorities, reaches durable revised execution state before continuation, and returns to the existing `ProjectExecutionLoop`.
+
+Validation: **40/40 focused PASS; 55/55 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+Next planning gate: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
+
+Target:
+`TaskReplanRequest → Production Project Replan Composition Boundary → existing Planner/Admission/Reconciliation/Activation → durable revised state → ProjectExecutionLoop`
+
+Fresh audit established that the remaining bounded gap is production composition, not another domain/persistence invariant.
+
+Scope includes concrete `ProjectExecutionReplanHandler` composition, durable activation ordering, exactly-once composition semantics, canonical loop wiring and production-path acceptance tests.
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+---
+
+## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
+
+The domain execution-state invariant is now aligned with the durable persistence invariant: revised state requires explicit revision/lineage identity and exact revision-aware model matching, while legacy initial state remains compatible.
+
+Validation: **37/37 focused PASS; 52/52 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+Next planning gate: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
+
+The durable revised execution-state schema hardening is complete. Revised persisted state requires explicit revision/lineage identity; missing or malformed revised identity fails closed, while genuine legacy initial state remains compatible.
+
+Validation: **32/32 focused PASS; 47/47 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+Next planning gate: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening
+**Status: CLOSED — locally validated and documentation-closed**
+
+Target:
+Durable Revised ExecutionState → Revision-aware Restart/Resume Admission → Existing ProjectExecutionLoop
+
+Implemented:
+- exact active plan_revision_id admission for revised restart/resume;
+- stale and missing revision rejection before execution;
+- revised PAUSED resume identity hardening;
+- old-plan rejection;
+- process-recreation continuation from durable revised state;
+- preservation/non-duplication of verified evidence.
+
+Validation:
+- **58/58 directly reported tests PASS**
+- python -m compileall agent tests — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean in supplied validation output
+- local developer-machine validation is authoritative.
+
+History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md
+
+Next: fresh repository/code/contract audit before defining the next Phase 23.6 batch.
+---
+
+## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration
+**Status: CLOSED — locally validated and documentation-closed**
+
+Implemented durable revised execution-state activation, revised execution-context validation and canonical ProjectExecutionLoop re-entry after explicit replan handling.
+
+Validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`
+
+Next: fresh repository/code/contract audit for the next Phase 23.6 batch.
+
+---
+
 ## Phase 23 — Resumable & Revisable Autonomous Project Lifecycle
 
 ### Phase 23.6 — Durable Replan & Revisable Project Execution

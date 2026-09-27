@@ -10,6 +10,7 @@ from agent.domain.project_executable_operation import (
     ProjectExecutableOperationBinding,
 )
 from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -24,6 +25,8 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationRecoveryLoopResult,
     VerificationRecoveryLoopStatus,
 )
+from agent.domain.recovery_integration import TaskReplanRequest
+from agent.domain.project_revised_execution_context_activation import ProjectRevisedExecutionContext
 from agent.domain.project_task_routing import (
     ProjectTaskCapabilityRoutingBoundary,
     ProjectTaskRoutingRequirements,
@@ -105,6 +108,18 @@ class ProjectTaskVerificationResult:
 
 
 @runtime_checkable
+class ProjectExecutionReplanHandler(Protocol):
+    async def replan(
+        self,
+        *,
+        request: TaskReplanRequest,
+        model: ProjectExecutionModel,
+        state: ProjectExecutionState,
+    ) -> ProjectRevisedExecutionContext:
+        ...
+
+
+@runtime_checkable
 class ProjectTaskExecutor(Protocol):
     async def execute(
         self,
@@ -175,6 +190,8 @@ class ProjectExecutionLoop:
         routing_policy: RoutingPolicy | None = None,
         recovery_policy: RecoveryPolicy | None = None,
         resume_task_id: str | None = None,
+        plan_revision_id: str | None = None,
+        replan_handler: ProjectExecutionReplanHandler | None = None,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -186,6 +203,10 @@ class ProjectExecutionLoop:
             verifier=verifier,
             request_id_prefix=request_id_prefix,
         )
+        if plan_revision_id is not None and (not isinstance(plan_revision_id, str) or not plan_revision_id.strip()):
+            raise ValueError("plan_revision_id must be a non-empty string when provided")
+        if replan_handler is not None and not isinstance(replan_handler, ProjectExecutionReplanHandler):
+            raise ValueError("replan_handler must implement ProjectExecutionReplanHandler")
         if model.task_graph.max_parallelism != 1:
             raise ValueError(
                 "project execution loop requires max_parallelism=1 until "
@@ -200,11 +221,48 @@ class ProjectExecutionLoop:
         state = state_store.load()
         if state is None:
             state = ProjectExecutionState.initial(model, workspace_id=workspace_id)
-            state_store.save(state)
-        elif not state.matches_model(model, workspace_id=workspace_id):
+            if plan_revision_id is not None and state.plan_revision_id != plan_revision_id:
+                raise ValueError("initial execution state revision does not match requested revision")
+            state_store.save(state, model=model, operation_binding=operation_binding)
+        elif not state.matches_model(model, workspace_id=workspace_id, plan_revision_id=plan_revision_id):
             raise ValueError("persisted execution state does not match project model")
 
+        if state.replan_attempts == 0 and state.active_revision is None:
+            migrated_revision = ProjectPlanRevision.initial(
+                project_id=model.project_id,
+                mission_id=model.task_graph.mission_id,
+                workspace_id=workspace_id,
+                execution_lineage_id=state.execution_lineage_id,
+                plan_id=model.plan_id,
+            )
+            state = ProjectExecutionState(
+                project_id=state.project_id,
+                workspace_id=state.workspace_id,
+                plan_id=state.plan_id,
+                status=state.status,
+                current_phase_id=state.current_phase_id,
+                current_batch_id=state.current_batch_id,
+                active_task_id=state.active_task_id,
+                tasks=state.tasks,
+                verification_status=state.verification_status,
+                verification_reason=state.verification_reason,
+                recovery_attempts=state.recovery_attempts,
+                replan_attempts=state.replan_attempts,
+                plan_revision_id=migrated_revision.revision_id,
+                execution_lineage_id=state.execution_lineage_id,
+                active_revision=migrated_revision,
+            )
+            state_store.save(state, model=model, operation_binding=operation_binding)
+
+        self._validate_restart_revision_identity(
+            state=state,
+            plan_revision_id=plan_revision_id,
+        )
+
         if state.status is ProjectExecutionStatus.INITIALIZED:
+            if resume_task_id is not None:
+                raise ValueError("resume_task_id is only valid for a paused execution")
+        elif state.status is ProjectExecutionStatus.READY:
             if resume_task_id is not None:
                 raise ValueError("resume_task_id is only valid for a paused execution")
         elif state.status is ProjectExecutionStatus.PAUSED:
@@ -216,36 +274,106 @@ class ProjectExecutionLoop:
         else:
             raise ValueError("execution loop requires an initialized or resumable paused project state")
 
-        dispatcher = _ProjectTaskDispatcher(
-            model=model,
-            workspace_id=workspace_id,
-            operation_binding=operation_binding,
-            routing_requirements=routing_requirements,
-            state_store=state_store,
-            state=state,
-            registry=registry,
-            profiles=profiles,
-            health=health,
-            quota=quota,
-            executor=executor,
-            verifier=verifier,
-            router=self._router,
-            request_id_prefix=request_id_prefix,
-            orchestration_policy=orchestration_policy,
-            routing_policy=routing_policy,
-            recovery_loop=self._recovery_loop,
-            recovery_policy=recovery_policy or self._recovery_policy,
-            resume_task_id=resume_task_id,
-        )
-        scheduling = await self._scheduler.run(
-            graph=model.task_graph,
-            dispatcher=dispatcher,
-        )
-        state = dispatcher.state
-        if scheduling.status is TaskScheduleStatus.COMPLETED:
-            state = self._completed_state(state)
-        state_store.save(state)
-        return ProjectExecutionLoopResult(scheduling=scheduling, state=state, recovery_events=dispatcher.recovery_events)
+        current_model = model
+        current_binding = operation_binding
+        current_routing = routing_requirements
+        current_state = state
+        current_resume_task_id = resume_task_id
+        all_recovery_events: list[VerificationRecoveryLoopResult] = []
+
+        while True:
+            dispatcher = _ProjectTaskDispatcher(
+                model=current_model,
+                workspace_id=workspace_id,
+                operation_binding=current_binding,
+                routing_requirements=current_routing,
+                state_store=state_store,
+                state=current_state,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=executor,
+                verifier=verifier,
+                router=self._router,
+                request_id_prefix=request_id_prefix,
+                orchestration_policy=orchestration_policy,
+                routing_policy=routing_policy,
+                recovery_loop=self._recovery_loop,
+                recovery_policy=recovery_policy or self._recovery_policy,
+                resume_task_id=current_resume_task_id,
+            )
+            scheduling = await self._scheduler.run(
+                graph=current_model.task_graph,
+                dispatcher=dispatcher,
+            )
+            current_state = dispatcher.state
+            all_recovery_events.extend(dispatcher.recovery_events)
+
+            if (
+                scheduling.status is TaskScheduleStatus.FAILED
+                and dispatcher.pending_replan_request is not None
+            ):
+                if replan_handler is None:
+                    state_store.save(current_state)
+                    return ProjectExecutionLoopResult(
+                        scheduling=scheduling,
+                        state=current_state,
+                        recovery_events=tuple(all_recovery_events),
+                    )
+                revised = await replan_handler.replan(
+                    request=dispatcher.pending_replan_request,
+                    model=current_model,
+                    state=current_state,
+                )
+                if not isinstance(revised, ProjectRevisedExecutionContext):
+                    raise ValueError("replan handler must return ProjectRevisedExecutionContext")
+                if revised.state.project_id != current_state.project_id:
+                    raise ValueError("revised context project identity mismatch")
+                if revised.state.workspace_id != workspace_id:
+                    raise ValueError("revised context workspace identity mismatch")
+                if revised.state.execution_lineage_id != current_state.execution_lineage_id:
+                    raise ValueError("revised context execution lineage must be preserved")
+                if revised.state.plan_revision_id == current_state.plan_revision_id:
+                    raise ValueError("replan must activate a new plan revision")
+                if revised.state.plan_id == current_state.plan_id:
+                    raise ValueError("replan must activate a new plan")
+                if revised.state.plan_id != revised.model.plan_id:
+                    raise ValueError("revised state/model plan identity mismatch")
+                if not revised.operation_binding.matches_model(revised.model, workspace_id):
+                    raise ValueError("revised operation binding does not match revised model")
+                if not revised.routing_requirements.matches_model(revised.model, workspace_id):
+                    raise ValueError("revised routing requirements do not match revised model")
+                current_model = revised.model
+                current_binding = revised.operation_binding
+                current_routing = revised.routing_requirements
+                current_state = revised.state
+                current_resume_task_id = None
+                continue
+
+            if scheduling.status is TaskScheduleStatus.COMPLETED:
+                current_state = self._completed_state(current_state)
+            state_store.save(current_state)
+            return ProjectExecutionLoopResult(
+                scheduling=scheduling,
+                state=current_state,
+                recovery_events=tuple(all_recovery_events),
+            )
+
+    @staticmethod
+    def _validate_restart_revision_identity(
+        *,
+        state: ProjectExecutionState,
+        plan_revision_id: str | None,
+    ) -> None:
+        if state.replan_attempts <= 0:
+            return
+        if plan_revision_id is None:
+            raise ValueError(
+                "plan_revision_id is required when resuming revised execution state"
+            )
+        if state.plan_revision_id != plan_revision_id:
+            raise ValueError("persisted revised execution state revision does not match requested revision")
 
     @staticmethod
     def _validate_resume_state(
@@ -329,6 +457,9 @@ class ProjectExecutionLoop:
             verification_status=ProjectExecutionVerificationStatus.VERIFIED,
             recovery_attempts=state.recovery_attempts,
             replan_attempts=state.replan_attempts,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
+            active_revision=state.active_revision,
         )
 
 
@@ -376,6 +507,7 @@ class _ProjectTaskDispatcher:
         self.recovery_policy = recovery_policy
         self.resume_task_id = resume_task_id
         self.recovery_events: list[VerificationRecoveryLoopResult] = []
+        self.pending_replan_request: TaskReplanRequest | None = None
 
     async def dispatch(self, task: Task) -> TaskExecutionOutcome:
         while True:
@@ -525,6 +657,34 @@ class _ProjectTaskDispatcher:
             verification_result=verification, budget_consumption=consumption, policy=self.recovery_policy,
         )
         self.recovery_events.append(decision)
+        if decision.status is VerificationRecoveryLoopStatus.REPLAN:
+            integration = decision.integration.replan
+            if integration is None:
+                raise ValueError("REPLAN recovery result must carry a TaskReplanRequest")
+            self.pending_replan_request = integration
+
+        if decision.status is VerificationRecoveryLoopStatus.REPLAN:
+            consumption = decision.recovery.budget_consumption
+            self.state = self._replace_task(
+                task.id, status=TaskStatus.FAILED, attempt_count=attempt_count,
+                last_error=execution_reason, verification_status=(
+                    ProjectExecutionVerificationStatus.FAILED
+                    if verification is None else {
+                        VerificationStatus.VERIFIED: ProjectExecutionVerificationStatus.VERIFIED,
+                        VerificationStatus.FAILED: ProjectExecutionVerificationStatus.FAILED,
+                        VerificationStatus.BLOCKED: ProjectExecutionVerificationStatus.BLOCKED,
+                    }[verification.status]
+                ), verification_reason=execution_reason,
+                status_override=ProjectExecutionStatus.PAUSED,
+                active_task_id=None,
+                recovery_attempts=consumption.recovery_attempts,
+                # Replan attempt is consumed only when the revised state is
+                # durably activated; the parent revision remains active during
+                # the handoff and admission window.
+                replan_attempts=self.state.replan_attempts,
+            )
+            self.state_store.save(self.state)
+            return TaskExecutionOutcome(task.id, TaskStatus.FAILED, execution_reason)
 
         if decision.status is VerificationRecoveryLoopStatus.RETRY:
             next_consumption = decision.recovery.budget_consumption
@@ -644,6 +804,9 @@ class _ProjectTaskDispatcher:
             ),
             recovery_attempts=self.state.recovery_attempts if recovery_attempts is None else recovery_attempts,
             replan_attempts=self.state.replan_attempts if replan_attempts is None else replan_attempts,
+            plan_revision_id=self.state.plan_revision_id,
+            execution_lineage_id=self.state.execution_lineage_id,
+            active_revision=self.state.active_revision,
         )
 
     def _task_location(self, task_id: str) -> tuple[str, str]:
