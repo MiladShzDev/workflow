@@ -496,6 +496,8 @@ class ProjectExecutionLoop:
             plan_revision_id=state.plan_revision_id,
             execution_lineage_id=state.execution_lineage_id,
             active_revision=state.active_revision,
+            project_version=state.project_version,
+            project_revision_id=state.project_revision_id,
         )
 
 
