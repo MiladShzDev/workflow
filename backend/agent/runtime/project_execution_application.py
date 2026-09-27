@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 
@@ -203,6 +204,7 @@ class _ProductionTaskVerifier:
     ) -> None:
         self._workspace_manager = workspace_manager
         self._executor = executor
+        self._filesystem = FileSystemManager(workspace_manager)
         self._engine = VerificationEngine()
 
     async def verify(self, *, task: Task, operation: ProjectExecutableOperation, execution: ProjectTaskExecutionResult) -> ProjectTaskVerificationResult:
@@ -223,6 +225,33 @@ class _ProductionTaskVerifier:
             reason=result.terminal_reason or "project verification failed",
             verification=result,
         )
+
+    def _filesystem_action_evidence(self, request: ActionRequest) -> bool:
+        if request.name in {"create_file", "write_file"}:
+            path = request.parameters.get("path") or request.parameters.get("filename")
+            content = request.parameters.get("content")
+            if not isinstance(path, str) or not path.strip() or not isinstance(content, str):
+                return False
+            try:
+                metadata = self._filesystem.file_metadata(path)
+            except (FileNotFoundError, OSError, ValueError):
+                return False
+            return (
+                metadata["sha256"] == hashlib.sha256(content.encode("utf-8")).hexdigest()
+                and metadata["size"] == len(content.encode("utf-8"))
+            )
+        if request.name == "delete_file":
+            path = request.parameters.get("path")
+            if not isinstance(path, str) or not path.strip():
+                return False
+            try:
+                self._filesystem.file_metadata(path)
+            except FileNotFoundError:
+                return True
+            except (OSError, ValueError):
+                return False
+            return False
+        return False
 
     def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
         action_result = self._executor.result_for(task.id)
@@ -251,6 +280,8 @@ class _ProductionTaskVerifier:
             satisfied = action_result is not None and action_result.success
         elif operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
             satisfied = action_result is not None and action_result.success
+            if action_result is None and operation.action_request is not None:
+                satisfied = self._filesystem_action_evidence(operation.action_request)
         else:
             satisfied = False
         return VerificationEvidence(
