@@ -154,6 +154,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
                 ("execution_lineage_id", state.execution_lineage_id),
                 ("plan_id", admission.candidate_plan.plan_id),
                 ("plan_revision_id", admission.revision.revision_id),
+                ("idempotency_key", request.request_id),
             ),
             active_execution_lineage_id=state.execution_lineage_id,
         )
