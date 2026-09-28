@@ -241,6 +241,49 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
             self.assertEqual(len(result.actions), 1)
             self.assertFalse(result.actions[0].result.success)
 
+    def test_rejects_stale_activation_before_any_workspace_mutation(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            registry = ActionRegistry()
+            registry.register(WriteFileAction(filesystem))
+            executor = ActionExecutor(registry, manager)
+            activation = self._activation()
+            store = ProjectExecutionStateStore(workspace)
+            store.save(activation.execution_state)
+            plan = self._prepare()
+
+            stale = ProjectExecutionState(
+                project_id="project-1",
+                workspace_id="workspace-1",
+                plan_id="plan-1",
+                status=ProjectExecutionStatus.PAUSED,
+                current_phase_id="phase-1",
+                current_batch_id="batch-1",
+                active_task_id=None,
+                tasks=activation.execution_state.tasks,
+                verification_status=activation.execution_state.verification_status,
+                project_version="v3",
+                project_revision_id="revision-newer",
+            )
+            store.save(stale)
+
+            with self.assertRaises(ProjectRevisionWorkspaceMutationError):
+                ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
+                    plan=plan,
+                    activation=activation,
+                    state_store=store,
+                    action_executor=executor,
+                )
+            self.assertFalse((workspace.root_path / "src" / "app.py").exists())
+
     def test_rejects_malformed_action(self):
         with self.assertRaises(ProjectRevisionWorkspaceMutationError):
             self._prepare(actions=[ActionRequest("write_file", {"path": "src/app.py", "content": "x", "unexpected": True})])
