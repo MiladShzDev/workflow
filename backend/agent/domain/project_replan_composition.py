@@ -123,19 +123,8 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         lifecycle_identity = ProjectLifecycleIdentity(state.project_id, state.workspace_id)
         checkpoint = self._checkpoint_store.load(lifecycle_identity)
         if checkpoint is None:
-            checkpoint = ProjectLifecycleCheckpoint(
-                identity=lifecycle_identity,
-                operation=ProjectLifecycleOperation.BUILD,
-                operation_id=request.request_id,
-                stage=ProjectLifecycleStage.PAUSED,
-                step_index=0,
-                total_steps=1,
-                resume_token=sha256(
-                    f"{state.project_id}|{state.execution_lineage_id}|{request.request_id}".encode("utf-8")
-                ).hexdigest(),
-            )
-            self._checkpoint_store.save(checkpoint)
-        elif checkpoint.stage is not ProjectLifecycleStage.PAUSED:
+            raise ValueError("revision during execution requires a pre-existing durable PAUSED lifecycle checkpoint")
+        if checkpoint.stage is not ProjectLifecycleStage.PAUSED:
             raise ValueError("revision requires a durable PAUSED lifecycle checkpoint")
 
         plan_request = ProjectPlanRequest(
@@ -250,8 +239,16 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         )
         transaction = self._transaction_boundary.apply(transaction)
         self._revision_store.apply(transaction)
+        revision_execution = self._revision_execution_boundary.persist_transaction_stage(
+            revision_execution,
+            transaction.stage,
+        )
         transaction = self._transaction_boundary.verify(transaction)
         self._revision_store.verify(transaction)
+        revision_execution = self._revision_execution_boundary.persist_transaction_stage(
+            revision_execution,
+            transaction.stage,
+        )
         transaction = self._revision_store.commit(
             transaction,
             current_project_version=state.project_version,
