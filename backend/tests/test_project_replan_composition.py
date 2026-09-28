@@ -39,6 +39,7 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationRecoveryLoopStatus,
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.registry import ProviderRegistry
 from agent.providers.health import ProviderHealthTracker
@@ -265,6 +266,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
                 revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
 
             context = await handler.replan(request=request, model=model, state=state)
@@ -321,6 +323,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
                 revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
 
             with self.assertRaises(ValueError):
@@ -380,6 +383,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
                 revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
 
             with self.assertRaises(ValueError):
@@ -407,6 +411,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
                 revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
             recovered = await recovery_handler.recover_pending_revision(state=state)
 
@@ -455,6 +460,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
                 revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
             executor = _Executor()
             result = await ProjectExecutionLoop(
