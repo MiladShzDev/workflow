@@ -95,16 +95,29 @@ class ProjectRevisionStore:
                 json.dumps(self._state_payload(transaction.state), sort_keys=True)
             )
             if existing != expected_state:
-                raise ProjectRevisionStoreError("project version already exists with different state")
+                raise ProjectRevisionStoreError(
+                    "project version already exists with different state"
+                )
             if active == current_project_version:
                 self._append_history(history_entry)
-                self._write_json(active_path, {"project_version": transaction.state.project_version})
-                self._remove_if_exists(self._staged_path(project_id, transaction.state.revision_id))
-                return ProjectRevisionTransaction(candidate=transaction.candidate, state=transaction.state, stage=ProjectRevisionTransactionStage.COMMITTED)
+                self._write_json(
+                    active_path,
+                    {"project_version": transaction.state.project_version},
+                )
+                self._remove_if_exists(
+                    self._staged_path(project_id, transaction.state.revision_id)
+                )
+                return ProjectRevisionTransaction(
+                    candidate=transaction.candidate,
+                    state=transaction.state,
+                    stage=ProjectRevisionTransactionStage.COMMITTED,
+                )
             if active != transaction.state.project_version:
                 raise ProjectRevisionStoreError("current project version is stale")
             self._append_history(history_entry)
-            self._remove_if_exists(self._staged_path(project_id, transaction.state.revision_id))
+            self._remove_if_exists(
+                self._staged_path(project_id, transaction.state.revision_id)
+            )
             return ProjectRevisionTransaction(
                 candidate=transaction.candidate,
                 state=transaction.state,
@@ -118,7 +131,10 @@ class ProjectRevisionStore:
 
         self._write_json(version_path, self._state_payload(transaction.state))
         self._append_history(history_entry)
-        self._write_json(active_path, {"project_version": transaction.state.project_version})
+        self._write_json(
+            active_path,
+            {"project_version": transaction.state.project_version},
+        )
         self._remove_if_exists(
             self._staged_path(project_id, transaction.state.revision_id)
         )
@@ -144,9 +160,10 @@ class ProjectRevisionStore:
             or entry.base_project_version != state.parent_project_version
             or entry.resulting_project_version != state.project_version
         ):
-            raise ProjectRevisionStoreError("history entry does not match committed transaction")
+            raise ProjectRevisionStoreError(
+                "history entry does not match committed transaction"
+            )
 
-    def _append_history(self, entry: RevisionHistoryEntry) -> None:
     def _append_history(self, entry: RevisionHistoryEntry) -> None:
         try:
             self._history.append(entry)
@@ -160,6 +177,12 @@ class ProjectRevisionStore:
                 raise ProjectRevisionStoreError(
                     "history revision conflicts with existing entry"
                 )
+
+    def load_staged(
+        self,
+        project_id: str,
+        revision_id: str,
+    ) -> ProjectRevisionTransaction | None:
         payload = self._read_json(self._staged_path(project_id, revision_id))
         if payload is None:
             return None
@@ -167,7 +190,6 @@ class ProjectRevisionStore:
             stage = ProjectRevisionTransactionStage(payload["stage"])
             candidate_payload = payload["candidate"]
             state_payload = payload["state"]
-            from datetime import datetime
             candidate = RevisionVersionCandidate(
                 revision_id=candidate_payload["revision_id"],
                 change_request_id=candidate_payload["change_request_id"],
@@ -183,14 +205,24 @@ class ProjectRevisionStore:
                 revision_id=state_payload["revision_id"],
                 change_request_id=state_payload["change_request_id"],
                 created_at=datetime.fromisoformat(state_payload["created_at"]),
-                state_snapshot=tuple(tuple(item) for item in state_payload["state_snapshot"]),
-                active_execution_lineage_id=state_payload.get("active_execution_lineage_id"),
+                state_snapshot=tuple(
+                    tuple(item) for item in state_payload["state_snapshot"]
+                ),
+                active_execution_lineage_id=state_payload.get(
+                    "active_execution_lineage_id"
+                ),
             )
             if state.project_id != project_id or state.revision_id != revision_id:
                 raise ProjectRevisionStoreError("staged revision identity mismatch")
-            return ProjectRevisionTransaction(candidate=candidate, state=state, stage=stage)
+            return ProjectRevisionTransaction(
+                candidate=candidate,
+                state=state,
+                stage=stage,
+            )
         except (KeyError, TypeError, ValueError) as exc:
-            raise ProjectRevisionStoreError("staged revision record is malformed") from exc
+            raise ProjectRevisionStoreError(
+                "staged revision record is malformed"
+            ) from exc
 
     def load_committed(
         self,
@@ -213,7 +245,9 @@ class ProjectRevisionStore:
                 active_execution_lineage_id=payload.get("active_execution_lineage_id"),
             )
         except (KeyError, TypeError, ValueError) as exc:
-            raise ProjectRevisionStoreError("committed revision record is malformed") from exc
+            raise ProjectRevisionStoreError(
+                "committed revision record is malformed"
+            ) from exc
         if state.project_id != project_id or state.project_version != project_version:
             raise ProjectRevisionStoreError("committed revision identity mismatch")
         snapshot = dict(state.state_snapshot)
@@ -268,7 +302,10 @@ class ProjectRevisionStore:
         }
 
     @classmethod
-    def _transaction_payload(cls, transaction: ProjectRevisionTransaction) -> dict[str, Any]:
+    def _transaction_payload(
+        cls,
+        transaction: ProjectRevisionTransaction,
+    ) -> dict[str, Any]:
         return {
             "stage": transaction.stage.value,
             "candidate": {
