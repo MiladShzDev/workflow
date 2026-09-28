@@ -1,3 +1,25 @@
+## Batch 24.5 Final Acceptance — CLOSED
+
+Final end-to-end lifecycle acceptance is closed after developer-machine validation.
+
+Validated composition:
+`User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit + History → Durable Activation → Workspace Mutation → TaskGraph Reconciliation → ProjectExecutionLoop → Verification → Revision-aware Verification`.
+
+Final acceptance test:
+`tests.test_project_execution_loop.ProjectExecutionLoopTests.test_full_revision_lifecycle_acceptance`.
+
+Local validation:
+- **40/40 PASS**
+- `python -m compileall agent tests`: PASS
+- `git diff --check`: PASS
+- `git diff main...HEAD --check`: PASS
+
+Arbitrary-point editing is covered for all nine canonical target kinds by Batch 24.5.3.1. Persistent history, durable activation, operation outcome recovery and filesystem reconciliation are covered by their dedicated acceptance suites. The final composition reuses the existing execution, mutation, reconciliation and verification authorities.
+
+History: `docs/history/PHASE24_5_FINAL_END_TO_END_LIFECYCLE_ACCEPTANCE_2026-09-28.md`.
+
+**Phase 24.5 is CLOSED.**
+
 ## Batch 24.5 Progress
 
 ### 24.5.3.6 — Revision Workspace Mutation / Reconciliation Integration — CLOSED
