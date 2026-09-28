@@ -1,3 +1,17 @@
+## 2026-09-28 — Phase 24.5.3.4 Closed
+
+- Closed Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract after developer-machine validation.
+- Added a side-effect-free `ProjectRevisionExecutionOrchestrationBoundary` for COMMITTED → paused execution activation.
+- Enforced exact project/workspace/plan/model/version/revision/lineage binding and committed-parent-version continuity.
+- Rebound the existing execution state to the committed revision without introducing persistence, workspace mutation, task execution or verification authority.
+- Preserved the existing `ProjectExecutionLoop` as the sole execution authority.
+- Local validation: **98/98 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**.
+- Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`.
+- History: `docs/history/PHASE24_BATCH24_5_3_4_COMMITTED_REVISION_EXECUTION_ORCHESTRATION_DEFINITION_2026-09-28.md`.
+- Next bounded slice: **Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop**.
+
+---
+
 ## 2026-09-28 — Phase 24.5.3.3 Closed
 
 - Closed Batch 24.5.3.3 — Durable Revision Commit + Persistent Audit History after developer-machine validation.
