@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding
+from agent.domain.project_execution_state import ProjectExecutionStatus
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionActivation
 from agent.project.project_execution_state_persistence import (
     PendingRevisionActivation,
@@ -43,7 +44,7 @@ class ProjectRevisionExecutionActivationPersistenceBoundary:
             raise ProjectRevisionExecutionActivationPersistenceError(
                 "current execution lineage does not match revision activation"
             )
-        if current.status.value != "paused":
+        if current.status is not ProjectExecutionStatus.PAUSED:
             raise ProjectRevisionExecutionActivationPersistenceError(
                 "durable revision activation requires a paused execution checkpoint"
             )
