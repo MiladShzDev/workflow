@@ -50,7 +50,7 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
 
     def _activation(self):
         task = Task("task-1", "mission-1", "project-1", "task", "task", ("ok",))
-        graph = TaskGraph.from_tasks("graph-1", "mission-1", "project-1", (task,))
+        graph = TaskGraph.from_tasks(\n            graph_id="graph-1",\n            mission_id="mission-1",\n            project_id="project-1",\n            tasks=(task,),\n        )
         model = ProjectExecutionModel(
             project_id="project-1",
             plan_id="plan-1",
