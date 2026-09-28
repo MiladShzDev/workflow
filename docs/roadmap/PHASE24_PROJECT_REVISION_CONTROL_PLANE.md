@@ -1,3 +1,16 @@
+## Batch 24.5 Progress
+
+### 24.5.3.6 — Revision Workspace Mutation / Reconciliation Integration — CLOSED
+
+Validated durable revision activation before workspace mutation, delegation to the existing `ActionExecutor`, task-graph reconciliation and end-to-end consumption by the existing `ProjectExecutionLoop`. Durable operation-intent/outcome retry protection and filesystem side-effect reconciliation remain delegated to existing authorities.
+
+### 24.5.3.7 — Revision-aware Verification Integration Proof — CLOSED
+
+Validated that revised workspace state reaches the existing `ProjectExecutionLoop`, task verification produces evidence through the existing verification engine, and `RevisionAwareVerificationBoundary` accepts only exact `project_version` / `revision_id`-bound evidence. No second verification or execution authority was introduced.
+
+Final acceptance remains open: the complete User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit → Activate → Mutate → Reconcile → Execute → Verify → History composition still requires one bounded end-to-end acceptance proof.
+
+**Next: Phase 24.5 Final End-to-End Lifecycle Acceptance Audit.**
 # Phase 24 — Project Revision Control Plane
 
 ## Status
