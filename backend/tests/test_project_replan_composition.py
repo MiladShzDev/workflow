@@ -40,6 +40,7 @@ from agent.domain.verification_diagnosis_recovery_loop import (
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.domain.project_lifecycle import ProjectLifecycleIdentity
 from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.registry import ProviderRegistry
 from agent.providers.health import ProviderHealthTracker
@@ -391,6 +392,14 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
 
             pending = store.load_pending_revision_activation()
             self.assertIsNotNone(pending)
+            checkpoint = ProjectLifecycleCheckpointStore(
+                directory + "/lifecycle-checkpoints.json"
+            ).load(
+                ProjectLifecycleIdentity(project.id, project.workspace_id)
+            )
+            self.assertIsNotNone(checkpoint)
+            self.assertEqual(checkpoint.stage.value, "paused")
+            self.assertEqual(checkpoint.revision_id, pending.state.project_revision_id)
             self.assertEqual(
                 revision_store.active_version(project.id),
                 pending.state.project_version,
@@ -420,6 +429,11 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(recovered.state.project_revision_id, pending.state.project_revision_id)
             self.assertEqual(recovery_store.load(), recovered.state)
             self.assertIsNone(recovery_store.load_pending_revision_activation())
+            self.assertIsNone(
+                ProjectLifecycleCheckpointStore(
+                    directory + "/lifecycle-checkpoints.json"
+                ).load(ProjectLifecycleIdentity(project.id, project.workspace_id))
+            )
             self.assertEqual(revision_store.active_version(project.id), recovered.state.project_version)
 
 
