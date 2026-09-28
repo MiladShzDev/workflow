@@ -284,6 +284,33 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
                 )
             self.assertFalse((workspace.root_path / "src" / "app.py").exists())
 
+    def test_requires_durable_activation_before_any_workspace_mutation(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            registry = ActionRegistry()
+            registry.register(WriteFileAction(filesystem))
+            executor = ActionExecutor(registry, manager)
+            activation = self._activation()
+            plan = self._prepare()
+            store = ProjectExecutionStateStore(workspace)
+
+            with self.assertRaises(ProjectRevisionWorkspaceMutationError):
+                ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
+                    plan=plan,
+                    activation=activation,
+                    state_store=store,
+                    action_executor=executor,
+                )
+            self.assertFalse((workspace.root_path / "src" / "app.py").exists())
+
     def test_rejects_malformed_action(self):
         with self.assertRaises(ProjectRevisionWorkspaceMutationError):
             self._prepare(actions=[ActionRequest("write_file", {"path": "src/app.py", "content": "x", "unexpected": True})])
