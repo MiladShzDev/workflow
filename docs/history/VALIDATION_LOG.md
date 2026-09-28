@@ -1,3 +1,60 @@
+## 2026-09-28 — Phase 24.5.3.5 Final Local Validation
+
+Batch: **24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop**
+
+Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+
+Validated implementation/test head: `0518c67a7b311bf0fe632899f085b516bfd53282`.
+
+Command:
+```
+python -m unittest \
+  tests.test_project_revision_execution_activation \
+  tests.test_project_execution_loop \
+  tests.test_project_revision_execution_orchestration \
+  tests.test_project_revision_execution \
+  tests.test_project_revision_admission \
+  tests.test_project_revision_planning \
+  tests.test_project_revision_history \
+  tests.test_project_revision_verification \
+  tests.test_project_revision_impact \
+  tests.test_project_revision_target_resolution_composition \
+  tests.test_project_target_catalog \
+  tests.test_project_revision \
+  tests.test_task_graph_revision_reconciliation \
+  tests.test_project_execution_model \
+  tests.test_project_artifact \
+  tests.test_verification
+
+python -m compileall agent tests
+
+git diff --check
+git diff main...HEAD --check
+
+git status --short
+```
+
+Result:
+- **115/115 tests PASS**
+- compileall PASS
+- git diff --check PASS
+- git diff main...HEAD --check PASS
+- working tree contains only unrelated pre-existing developer changes.
+
+Validated scope:
+- durable committed-revision activation reuses the existing execution-state persistence boundary;
+- exact project/workspace/plan/model/version/revision/lineage and operation binding are enforced;
+- exact activation retry is idempotent;
+- conflicting pending activation is rejected fail-closed;
+- pending activation remains recoverable after a fresh persistence-store instance;
+- stale current-version activation is rejected;
+- the existing ProjectExecutionLoop consumes the durable activation and continues execution against the committed revision;
+- no parallel scheduler, execution, workspace mutation or verification authority was introduced.
+
+**Status: PASS — Batch 24.5.3.5 accepted locally and documentation-closed.**
+
+---
+
 ## 2026-09-28 — Phase 24.5.3.4 Final Local Validation
 
 Batch: **24.5.3.4 — Committed Revision → Execution Orchestration Contract**
