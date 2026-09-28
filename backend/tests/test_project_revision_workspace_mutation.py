@@ -114,7 +114,7 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
 
     def test_rejects_malformed_action(self):
         with self.assertRaises(ProjectRevisionWorkspaceMutationError):
-            self._prepare(actions=[ActionRequest("write_file", {"path": "../escape", "content": "x"})])
+            self._prepare(actions=[ActionRequest("write_file", {"path": "src/app.py", "content": "x", "unexpected": True})])
 
 
 if __name__ == "__main__":
