@@ -21,6 +21,9 @@ from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarg
 from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionOrchestrationBoundary
 from agent.domain.project_revision_transaction import ProjectRevisionTransaction, ProjectRevisionTransactionStage
+from agent.domain.operation_intent import OperationIntent
+from agent.project.operation_intent_persistence import OperationIntentStore
+from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.domain.project_revision_workspace_mutation import (
     ProjectRevisionWorkspaceMutationBoundary,
     ProjectRevisionWorkspaceMutationError,
@@ -196,6 +199,120 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
                 result.reconciliation.modified_task_ids,
                 ("task-1",),
             )
+
+    def test_durable_retry_skips_an_already_succeeded_workspace_mutation(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            registry = ActionRegistry()
+            registry.register(WriteFileAction(filesystem))
+            executor = ActionExecutor(registry, manager)
+            activation = self._activation()
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(activation.execution_state)
+            plan = self._prepare()
+            intent = OperationIntent.from_request(
+                project_id="project-1",
+                workspace_id="workspace-1",
+                task_id="task-1",
+                plan_id="plan-1",
+                plan_revision_id="revision-1",
+                execution_lineage_id=activation.execution_lineage_id,
+                operation_id="revision-1-action-0",
+                request=plan.actions[0],
+                attempt=0,
+            )
+            intent_store = OperationIntentStore(workspace.root_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.root_path / "operation-outcomes.json")
+            boundary = ProjectRevisionWorkspaceMutationExecutionBoundary()
+
+            first = boundary.execute_durable(
+                plan=plan,
+                activation=activation,
+                state_store=state_store,
+                action_executor=executor,
+                operation_intents=(intent,),
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+            )
+            self.assertTrue(first.success)
+            self.assertEqual(first.actions[0].result.success, True)
+
+            registry_without_write = ActionRegistry()
+            second_executor = ActionExecutor(registry_without_write, manager)
+            second = boundary.execute_durable(
+                plan=plan,
+                activation=activation,
+                state_store=state_store,
+                action_executor=second_executor,
+                operation_intents=(intent,),
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+            )
+            self.assertTrue(second.success)
+            self.assertTrue(second.actions[0].result.success)
+            self.assertTrue(second.actions[0].result.data["recovered"])
+            self.assertEqual(
+                outcome_store.load(intent.operation_id, intent.attempt).status.value,
+                "SUCCEEDED",
+            )
+
+    def test_durable_retry_fails_closed_for_unresolved_operation_outcome(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            registry = ActionRegistry()
+            registry.register(WriteFileAction(filesystem))
+            executor = ActionExecutor(registry, manager)
+            activation = self._activation()
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(activation.execution_state)
+            plan = self._prepare()
+            intent = OperationIntent.from_request(
+                project_id="project-1",
+                workspace_id="workspace-1",
+                task_id="task-1",
+                plan_id="plan-1",
+                plan_revision_id="revision-1",
+                execution_lineage_id=activation.execution_lineage_id,
+                operation_id="revision-1-action-unresolved",
+                request=plan.actions[0],
+                attempt=0,
+            )
+            intent_store = OperationIntentStore(workspace.root_path / "operation-intents.json")
+            outcome_store = OperationOutcomeStore(workspace.root_path / "operation-outcomes.json")
+            intent_store.record_intent(intent)
+            outcome_store.ensure_not_started(
+                intent=intent,
+                classification=__import__("agent.side_effect_classification", fromlist=["SideEffectClassification"]).SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            outcome_store.mark_in_progress(intent)
+
+            with self.assertRaises(ProjectRevisionWorkspaceMutationError):
+                ProjectRevisionWorkspaceMutationExecutionBoundary().execute_durable(
+                    plan=plan,
+                    activation=activation,
+                    state_store=state_store,
+                    action_executor=executor,
+                    operation_intents=(intent,),
+                    intent_store=intent_store,
+                    outcome_store=outcome_store,
+                )
+            self.assertFalse((workspace.root_path / "src" / "app.py").exists())
 
     def test_stops_before_reconciliation_when_existing_action_execution_fails(self):
         import tempfile
