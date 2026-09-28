@@ -25,6 +25,7 @@ from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionM
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
+    ProjectTaskExecutionState,
     ProjectExecutionVerificationStatus,
 )
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
