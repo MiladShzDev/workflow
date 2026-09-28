@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 from pathlib import Path
+from dataclasses import dataclass
 from typing import Any
 
 from agent.workspace import ProjectWorkspace
@@ -28,10 +29,18 @@ class ProjectExecutionStatePersistenceError(ValueError):
     """Raised when project execution state is missing, corrupt, unsafe, or invalid."""
 
 
+@dataclass(frozen=True, slots=True)
+class PendingRevisionActivation:
+    state: ProjectExecutionState
+    model: ProjectExecutionModel
+    operation_binding: ProjectExecutableOperationBinding
+
+
 class ProjectExecutionStateStore:
     """Bounded, atomic persistence for one project execution state."""
 
     FILE_NAME = "project-execution-state.json"
+    PENDING_REVISION_FILE_NAME = "pending-revision-activation.json"
 
     def __init__(self, workspace: ProjectWorkspace, *, filename: str = FILE_NAME) -> None:
         if not isinstance(workspace, ProjectWorkspace):
@@ -69,18 +78,31 @@ class ProjectExecutionStateStore:
                     if model is None and set(existing) in (
                         {"schema_version", "state", "active_plan_snapshot"},
                         {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+                        {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
                     ):
                         active_plan_snapshot = existing["active_plan_snapshot"]
-                    if operation_binding is None and set(existing) == {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}:
+                    if operation_binding is None and set(existing) in (
+                        {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+                        {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
+                    ):
                         active_operation_binding = existing["active_operation_binding"]
             except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                 raise ProjectExecutionStatePersistenceError("existing execution state artifact is unreadable") from exc
-        encoded = json.dumps(
-            {"schema_version": _SCHEMA_VERSION, "state": self._encode_state(state), "active_plan_snapshot": active_plan_snapshot, "active_operation_binding": active_operation_binding},
-            ensure_ascii=True,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
+        document = {
+            "schema_version": _SCHEMA_VERSION,
+            "state": self._encode_state(state),
+            "active_plan_snapshot": active_plan_snapshot,
+        }
+        if self._path.exists():
+            try:
+                existing = json.loads(self._path.read_text(encoding="utf-8"))
+                if isinstance(existing, dict) and "pending_revision_activation" in existing:
+                    document["pending_revision_activation"] = existing["pending_revision_activation"]
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise ProjectExecutionStatePersistenceError("existing execution state artifact is unreadable") from exc
+        if active_operation_binding is not None:
+            document["active_operation_binding"] = active_operation_binding
+        encoded = json.dumps(document, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
         if len(encoded) > MAX_SERIALIZED_BYTES:
             raise ProjectExecutionStatePersistenceError("execution state exceeds size limit")
         self._atomic_replace(encoded)
@@ -104,6 +126,7 @@ class ProjectExecutionStateStore:
             {"schema_version", "state"},
             {"schema_version", "state", "active_plan_snapshot"},
             {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
         ):
             raise ProjectExecutionStatePersistenceError("execution state document is malformed")
         if document["schema_version"] != _SCHEMA_VERSION:
@@ -128,7 +151,11 @@ class ProjectExecutionStateStore:
             raise
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
-        if not isinstance(document, dict) or set(document) not in ({"schema_version", "state", "active_plan_snapshot"}, {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}):
+        if not isinstance(document, dict) or set(document) not in (
+            {"schema_version", "state", "active_plan_snapshot"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
+        ):
             return None
         if document["schema_version"] != _SCHEMA_VERSION:
             raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
@@ -148,7 +175,10 @@ class ProjectExecutionStateStore:
             document = json.loads(self._path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
-        if not isinstance(document, dict) or set(document) != {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"}:
+        if not isinstance(document, dict) or set(document) not in (
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding"},
+            {"schema_version", "state", "active_plan_snapshot", "active_operation_binding", "pending_revision_activation"},
+        ):
             return None
         if document["schema_version"] != _SCHEMA_VERSION:
             raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
@@ -159,6 +189,131 @@ class ProjectExecutionStateStore:
             return self._decode_operation_binding(payload)
         except (TypeError, ValueError, KeyError) as exc:
             raise ProjectExecutionStatePersistenceError("active operation binding failed validation") from exc
+
+    @property
+    def _pending_revision_path(self) -> Path:
+        return self._workspace.state_path / self.PENDING_REVISION_FILE_NAME
+
+    def save_pending_revision_activation(
+        self,
+        state: ProjectExecutionState,
+        *,
+        model: ProjectExecutionModel,
+        operation_binding: ProjectExecutableOperationBinding,
+    ) -> None:
+        if state.project_version is None or state.project_revision_id is None:
+            raise ProjectExecutionStatePersistenceError("pending revision activation requires a project-version-bound state")
+        if model.project_id != state.project_id or model.plan_id != state.plan_id:
+            raise ProjectExecutionStatePersistenceError("pending revision model identity does not match state")
+        if not operation_binding.matches_model(model, state.workspace_id):
+            raise ProjectExecutionStatePersistenceError("pending revision operation binding does not match model")
+        self._validate_workspace_boundary()
+        payload = {
+            "schema_version": _SCHEMA_VERSION,
+            "pending_revision_activation": {
+                "state": self._encode_state(state),
+                "model": self._encode_model(model),
+                "operation_binding": self._encode_operation_binding(operation_binding),
+            },
+        }
+        encoded = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if len(encoded) > MAX_SERIALIZED_BYTES:
+            raise ProjectExecutionStatePersistenceError("pending revision activation exceeds size limit")
+        self._atomic_replace_path(self._pending_revision_path, encoded)
+        document = self._read_document()
+        document["pending_revision_activation"] = payload["pending_revision_activation"]
+        self._write_document(document)
+
+    def load_pending_revision_activation(self) -> PendingRevisionActivation | None:
+        self._validate_workspace_boundary()
+        path = self._pending_revision_path
+        if path.exists():
+            if path.is_symlink():
+                raise ProjectExecutionStatePersistenceError("pending revision activation artifact cannot be a symlink")
+            try:
+                raw = path.read_bytes()
+                if len(raw) > MAX_SERIALIZED_BYTES:
+                    raise ProjectExecutionStatePersistenceError("pending revision activation exceeds size limit")
+                document = json.loads(raw.decode("utf-8"))
+            except ProjectExecutionStatePersistenceError:
+                raise
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise ProjectExecutionStatePersistenceError("pending revision activation is unreadable or corrupt") from exc
+            if not isinstance(document, dict) or set(document) != {"schema_version", "pending_revision_activation"}:
+                raise ProjectExecutionStatePersistenceError("pending revision activation document is malformed")
+            if document["schema_version"] != _SCHEMA_VERSION:
+                raise ProjectExecutionStatePersistenceError("pending revision activation schema is invalid")
+            return self._decode_pending_revision_activation(document["pending_revision_activation"])
+        if not self._path.exists():
+            return None
+        document = self._read_document()
+        payload = document.get("pending_revision_activation")
+        if payload is None:
+            return None
+        return self._decode_pending_revision_activation(payload)
+
+    def _decode_pending_revision_activation(self, payload: Any) -> PendingRevisionActivation:
+        if not isinstance(payload, dict) or set(payload) != {"state", "model", "operation_binding"}:
+            raise ProjectExecutionStatePersistenceError("pending revision activation record is malformed")
+        try:
+            state = self._decode_state(payload["state"])
+            model = self._decode_model(payload["model"])
+            operation_binding = self._decode_operation_binding(payload["operation_binding"])
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ProjectExecutionStatePersistenceError("pending revision activation record failed validation") from exc
+        if state.project_version is None or state.project_revision_id is None:
+            raise ProjectExecutionStatePersistenceError("pending revision activation state is not version-bound")
+        if model.project_id != state.project_id or model.plan_id != state.plan_id:
+            raise ProjectExecutionStatePersistenceError("pending revision model identity does not match state")
+        if not operation_binding.matches_model(model, state.workspace_id):
+            raise ProjectExecutionStatePersistenceError("pending revision operation binding does not match model")
+        return PendingRevisionActivation(state=state, model=model, operation_binding=operation_binding)
+
+    def activate_pending_revision(
+        self,
+        *,
+        expected_project_version: str,
+        expected_project_revision_id: str,
+    ) -> PendingRevisionActivation:
+        pending = self.load_pending_revision_activation()
+        if pending is None:
+            raise ProjectExecutionStatePersistenceError("pending revision activation is missing")
+        if pending.state.project_version != expected_project_version:
+            raise ProjectExecutionStatePersistenceError("pending revision project version does not match expected version")
+        if pending.state.project_revision_id != expected_project_revision_id:
+            raise ProjectExecutionStatePersistenceError("pending revision identity does not match expected revision")
+        document = self._read_document()
+        document["state"] = self._encode_state(pending.state)
+        document["active_plan_snapshot"] = self._encode_model(pending.model)
+        document["active_operation_binding"] = self._encode_operation_binding(pending.operation_binding)
+        document.pop("pending_revision_activation", None)
+        self._write_document(document)
+        self._remove_path_if_exists(self._pending_revision_path)
+        return pending
+
+    def clear_pending_revision_activation(self) -> None:
+        self._validate_workspace_boundary()
+        self._remove_path_if_exists(self._pending_revision_path)
+
+    def _read_document(self) -> dict[str, Any]:
+        try:
+            raw = self._path.read_bytes()
+            if len(raw) > MAX_SERIALIZED_BYTES:
+                raise ProjectExecutionStatePersistenceError("execution state exceeds size limit")
+            document = json.loads(raw.decode("utf-8"))
+        except ProjectExecutionStatePersistenceError:
+            raise
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise ProjectExecutionStatePersistenceError("execution state is unreadable or corrupt") from exc
+        if not isinstance(document, dict) or document.get("schema_version") != _SCHEMA_VERSION:
+            raise ProjectExecutionStatePersistenceError("execution state schema is invalid")
+        return document
+
+    def _write_document(self, document: dict[str, Any]) -> None:
+        encoded = json.dumps(document, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if len(encoded) > MAX_SERIALIZED_BYTES:
+            raise ProjectExecutionStatePersistenceError("execution state exceeds size limit")
+        self._atomic_replace(encoded)
 
     def exists(self) -> bool:
         self._validate_workspace_boundary()
@@ -200,6 +355,8 @@ class ProjectExecutionStateStore:
             "current_phase_id": state.current_phase_id,
             "current_batch_id": state.current_batch_id,
             "active_task_id": state.active_task_id,
+            "project_version": state.project_version,
+            "project_revision_id": state.project_revision_id,
             "tasks": [cls._encode_task(task) for task in state.tasks],
             "verification_status": state.verification_status.value,
             "verification_reason": state.verification_reason,
@@ -364,31 +521,42 @@ class ProjectExecutionStateStore:
         }
         payload_keys = set(payload)
         identity_keys = {"plan_revision_id", "execution_lineage_id"}
+        project_revision_keys = {"project_version", "project_revision_id"}
         revision_key = "active_revision"
-        if payload_keys == required:
+        allowed_legacy = (
+            required,
+            required | {"plan_revision_id"},
+            required | identity_keys,
+            required | {revision_key},
+            required | identity_keys | {revision_key},
+        )
+        base_keys = payload_keys - project_revision_keys
+        if base_keys not in allowed_legacy:
+            raise ValueError("execution state is malformed")
+        if "plan_revision_id" in base_keys:
+            plan_revision_id = payload["plan_revision_id"]
+        else:
             plan_revision_id = None
-            execution_lineage_id = None
-        elif payload_keys == required | {"plan_revision_id"}:
-            plan_revision_id = payload["plan_revision_id"]
-            execution_lineage_id = None
-        elif payload_keys == required | identity_keys:
-            plan_revision_id = payload["plan_revision_id"]
-            execution_lineage_id = payload["execution_lineage_id"]
-        elif payload_keys == required | {revision_key}:
-            plan_revision_id = None
-            execution_lineage_id = None
-        elif payload_keys == required | identity_keys | {revision_key}:
-            plan_revision_id = payload["plan_revision_id"]
+        if "execution_lineage_id" in base_keys:
             execution_lineage_id = payload["execution_lineage_id"]
         else:
-            raise ValueError("execution state is malformed")
+            execution_lineage_id = None
+
+        if project_revision_keys <= payload_keys:
+            project_version = payload["project_version"]
+            project_revision_id = payload["project_revision_id"]
+        elif not (project_revision_keys & payload_keys):
+            project_version = None
+            project_revision_id = None
+        else:
+            raise ValueError("execution state project revision binding is malformed")
 
         replan_attempts = payload["replan_attempts"]
         if not isinstance(replan_attempts, int) or isinstance(replan_attempts, bool):
             raise ValueError("execution_state.replan_attempts must be an integer")
         active_revision = None
         if replan_attempts > 0:
-            if payload_keys != required | identity_keys | {revision_key}:
+            if base_keys != required | identity_keys | {revision_key}:
                 raise ValueError(
                     "revised execution state requires explicit revision and active lineage metadata"
                 )
@@ -442,7 +610,44 @@ class ProjectExecutionStateStore:
             plan_revision_id=plan_revision_id,
             execution_lineage_id=execution_lineage_id,
             active_revision=active_revision,
+            project_version=project_version,
+            project_revision_id=project_revision_id,
         )
+
+    @staticmethod
+    def _remove_path_if_exists(path: Path) -> None:
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+
+    @staticmethod
+    def _atomic_replace_path(path: Path, encoded: bytes) -> None:
+        fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(encoded)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, path)
+            ProjectExecutionStateStore._fsync_directory(path.parent)
+        except OSError as exc:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise ProjectExecutionStatePersistenceError("pending revision activation replacement failed") from exc
+
+    @staticmethod
+    def _fsync_directory(directory: Path) -> None:
+        try:
+            directory_fd = os.open(directory, os.O_RDONLY)
+        except OSError:
+            return
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
 
     def _atomic_replace(self, encoded: bytes) -> None:
         fd, temporary = tempfile.mkstemp(prefix=f".{self._path.name}.", dir=self._path.parent)
@@ -452,6 +657,7 @@ class ProjectExecutionStateStore:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, self._path)
+            self._fsync_directory(self._path.parent)
         except OSError as exc:
             try:
                 os.unlink(temporary)

@@ -348,6 +348,44 @@ class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
                 failing_composer.resume(self.identity, self.model, "op-1", "task-a", executor)
             self.assertEqual(action_executor.calls, 0)
 
+    def test_revision_binding_survives_resume_and_exact_version_is_required(self):
+        with tempfile.TemporaryDirectory() as directory:
+            composer, execution_store, checkpoint_store = self._save_valid_records(directory)
+            original = self._paused_state()
+            bound = ProjectExecutionState(
+                project_id=original.project_id,
+                workspace_id=original.workspace_id,
+                plan_id=original.plan_id,
+                status=original.status,
+                current_phase_id=original.current_phase_id,
+                current_batch_id=original.current_batch_id,
+                active_task_id=original.active_task_id,
+                tasks=original.tasks,
+                verification_status=original.verification_status,
+                verification_reason=original.verification_reason,
+                recovery_attempts=original.recovery_attempts,
+                replan_attempts=original.replan_attempts,
+                plan_revision_id=original.plan_revision_id,
+                execution_lineage_id=original.execution_lineage_id,
+                active_revision=original.active_revision,
+                project_version="project-version-v2",
+                project_revision_id="revision-v2",
+            )
+            execution_store.save(bound)
+            self.assertEqual(execution_store.load().project_version, "project-version-v2")
+            self.assertEqual(execution_store.load().project_revision_id, "revision-v2")
+
+            with self.assertRaises(ProjectExecutionRestartResumeError):
+                composer.resume(
+                    self.identity,
+                    self.model,
+                    "op-1",
+                    "task-a",
+                    ProjectLifecycleExecutor(FakeActionExecutor(), ProcessManager(), checkpoint_store),
+                    expected_project_version="project-version-v1",
+                    expected_project_revision_id="revision-v2",
+                )
+
     def test_recovery_does_not_mutate_persisted_records(self):
         with tempfile.TemporaryDirectory() as directory:
             composer, execution_store, checkpoint_store = self._save_valid_records(directory)

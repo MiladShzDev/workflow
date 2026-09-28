@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,6 +39,14 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationRecoveryLoopStatus,
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+)
+from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.registry import ProviderRegistry
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.quota import ProviderQuotaTracker
@@ -138,6 +147,16 @@ class _Recovery:
         )()
 
 
+class _FailingRevisionStore(ProjectRevisionStore):
+    def verify(self, transaction):
+        raise ValueError("forced revision verification failure")
+
+
+class _FailingActivationStateStore(ProjectExecutionStateStore):
+    def activate_pending_revision(self, *, expected_project_version, expected_project_revision_id):
+        raise ValueError("forced activation interruption")
+
+
 class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
     def _fixture(self):
         project = Project("project-23-6-8", "Replan Project", "workspace-23-6-8")
@@ -173,6 +192,23 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
             project_id=project.id,
         )
         return project, mission, plan, model
+
+    def _seed_paused_checkpoint(self, directory, project, request_id, execution_lineage_id):
+        checkpoint_store = ProjectLifecycleCheckpointStore(
+            directory + "/lifecycle-checkpoints.json"
+        )
+        checkpoint_store.save(
+            ProjectLifecycleCheckpoint(
+                identity=ProjectLifecycleIdentity(project.id, project.workspace_id),
+                operation=ProjectLifecycleOperation.BUILD,
+                operation_id=request_id,
+                stage=ProjectLifecycleStage.PAUSED,
+                step_index=0,
+                total_steps=1,
+                resume_token=f"resume-{execution_lineage_id}-{request_id}",
+            )
+        )
+        return checkpoint_store
 
     def _bindings(self, model, workspace_id):
         binding = ProjectExecutableOperationBinding.from_model(
@@ -240,14 +276,21 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 plan_revision_id=initial.plan_revision_id,
                 execution_lineage_id=initial.execution_lineage_id,
                 active_revision=initial.active_revision,
+                project_version="project-version-initial",
+                project_revision_id="project-revision-initial",
             )
             store.save(state)
+            revision_store = ProjectRevisionStore(directory + "/revisions")
+            revision_store._write_json(revision_store._active_path(project.id), {"project_version": state.project_version})
+            self._seed_paused_checkpoint(directory, project, request.request_id, state.execution_lineage_id)
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
                 operation_binding_composer=ExistingOperationBindingComposer(binding),
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
+                revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
 
             context = await handler.replan(request=request, model=model, state=state)
@@ -265,6 +308,166 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                     state=context.state,
                 )
             self.assertEqual(planner.calls, 1)
+
+    async def test_revision_verification_failure_does_not_activate_new_execution_state(self):
+        project, mission, plan, model = self._fixture()
+        binding, routing = self._bindings(model, project.workspace_id)
+        request = TaskReplanRequest(
+            request_id="replan-fail-23-6-8",
+            mission_id=mission.id,
+            project_id=project.id,
+            task_id="task-a",
+            replan_attempt=1,
+            reason="verification_failure",
+        )
+        planner = _Planner(mission.id, project.id)
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            initial = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            state = replace(
+                initial,
+                status=ProjectExecutionStatus.PAUSED,
+                project_version="project-version-initial",
+                project_revision_id="project-revision-initial",
+            )
+            store.save(state, model=model, operation_binding=binding)
+            revision_store = _FailingRevisionStore(directory + "/revisions")
+            revision_store._write_json(
+                revision_store._active_path(project.id),
+                {"project_version": state.project_version},
+            )
+            self._seed_paused_checkpoint(directory, project, request.request_id, state.execution_lineage_id)
+            handler = ProjectProductionReplanComposition(
+                planner=planner,
+                state_store=store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+                revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
+            )
+
+            with self.assertRaises(ValueError):
+                await handler.replan(request=request, model=model, state=state)
+
+            self.assertEqual(store.load(), state)
+            self.assertEqual(revision_store.active_version(project.id), state.project_version)
+
+
+    async def test_committed_revision_is_recoverable_after_activation_interruption(self):
+        project, mission, plan, model = self._fixture()
+        binding, routing = self._bindings(model, project.workspace_id)
+        request = TaskReplanRequest(
+            request_id="replan-crash-23-6-8",
+            mission_id=mission.id,
+            project_id=project.id,
+            task_id="task-a",
+            replan_attempt=1,
+            reason="execution_failure",
+        )
+        planner = _Planner(mission.id, project.id)
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = _FailingActivationStateStore(workspace)
+            initial = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            state = replace(
+                initial,
+                status=ProjectExecutionStatus.PAUSED,
+                tasks=(
+                    ProjectTaskExecutionState(
+                        "task-a",
+                        TaskStatus.FAILED,
+                        attempt_count=1,
+                        verification_status=ProjectExecutionVerificationStatus.FAILED,
+                        verification_reason="execution_failure",
+                    ),
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                verification_status=ProjectExecutionVerificationStatus.FAILED,
+                recovery_attempts=1,
+                active_revision=initial.active_revision,
+                project_version="project-version-initial",
+                project_revision_id="project-revision-initial",
+            )
+            store.save(state, model=model, operation_binding=binding)
+            revision_store = ProjectRevisionStore(directory + "/revisions")
+            revision_store._write_json(
+                revision_store._active_path(project.id),
+                {"project_version": state.project_version},
+            )
+            checkpoint_store = self._seed_paused_checkpoint(
+                directory,
+                project,
+                request.request_id,
+                state.execution_lineage_id,
+            )
+            handler = ProjectProductionReplanComposition(
+                planner=planner,
+                state_store=store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+                revision_store=revision_store,
+                checkpoint_store=checkpoint_store,
+            )
+
+            with self.assertRaises(ValueError) as error:
+                await handler.replan(request=request, model=model, state=state)
+            self.assertEqual(str(error.exception), "forced activation interruption")
+
+            pending = store.load_pending_revision_activation()
+            self.assertIsNotNone(pending)
+            checkpoint = ProjectLifecycleCheckpointStore(
+                directory + "/lifecycle-checkpoints.json"
+            ).load(
+                ProjectLifecycleIdentity(project.id, project.workspace_id)
+            )
+            self.assertIsNotNone(checkpoint)
+            self.assertEqual(checkpoint.stage.value, "paused")
+            self.assertEqual(checkpoint.revision_id, pending.state.project_revision_id)
+            self.assertEqual(
+                revision_store.active_version(project.id),
+                pending.state.project_version,
+            )
+
+            # A later active-state checkpoint must not erase the committed-but-unactivated marker.
+            recovery_store = ProjectExecutionStateStore(workspace)
+            recovery_store.save(state, model=model, operation_binding=binding)
+            self.assertEqual(
+                recovery_store.load_pending_revision_activation(),
+                pending,
+            )
+
+            recovery_handler = ProjectProductionReplanComposition(
+                planner=planner,
+                state_store=recovery_store,
+                operation_binding_composer=ExistingOperationBindingComposer(binding),
+                routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
+                current_plan=plan,
+                revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
+            )
+            recovered = await recovery_handler.recover_pending_revision(state=state)
+
+            self.assertIsNotNone(recovered)
+            self.assertEqual(recovered.state.project_version, pending.state.project_version)
+            self.assertEqual(recovered.state.project_revision_id, pending.state.project_revision_id)
+            self.assertEqual(recovery_store.load(), recovered.state)
+            self.assertIsNone(recovery_store.load_pending_revision_activation())
+            self.assertIsNone(
+                ProjectLifecycleCheckpointStore(
+                    directory + "/lifecycle-checkpoints.json"
+                ).load(ProjectLifecycleIdentity(project.id, project.workspace_id))
+            )
+            self.assertEqual(revision_store.active_version(project.id), recovered.state.project_version)
+
 
     async def test_canonical_execution_loop_uses_production_replan_handler(self):
         project, mission, plan, model = self._fixture()
@@ -284,12 +487,27 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 project_workspaces_root=Path(directory)
             ).create_project_workspace(project.id, project.workspace_id)
             store = ProjectExecutionStateStore(workspace)
+            revision_store = ProjectRevisionStore(directory + "/revisions")
+            revision_store._write_json(revision_store._active_path(project.id), {"project_version": "project-version-initial"})
+            initial = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            self._seed_paused_checkpoint(directory, project, request.request_id, initial.execution_lineage_id)
+            store.save(
+                replace(
+                    initial,
+                    project_version="project-version-initial",
+                    project_revision_id="project-revision-initial",
+                ),
+                model=model,
+                operation_binding=binding,
+            )
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
                 operation_binding_composer=ExistingOperationBindingComposer(binding),
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
+                revision_store=revision_store,
+                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
             executor = _Executor()
             result = await ProjectExecutionLoop(

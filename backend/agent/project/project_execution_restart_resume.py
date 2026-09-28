@@ -114,6 +114,8 @@ class ProjectExecutionRestartResumeComposer:
         timeout: int = 120,
         expected_operation: ProjectLifecycleOperation | None = None,
         resume_token: str | None = None,
+        expected_project_version: str | None = None,
+        expected_project_revision_id: str | None = None,
     ) -> ProjectOperationResult:
         if not isinstance(executor, ProjectLifecycleExecutor):
             raise TypeError("executor must be ProjectLifecycleExecutor")
@@ -131,6 +133,20 @@ class ProjectExecutionRestartResumeComposer:
             raise ProjectExecutionRestartResumeError(
                 "durable lifecycle checkpoint resume token does not match expected token"
             )
+
+        if (expected_project_version is not None and (not isinstance(expected_project_version, str) or not expected_project_version.strip())) or (expected_project_revision_id is not None and (not isinstance(expected_project_revision_id, str) or not expected_project_revision_id.strip())):
+            raise ProjectExecutionRestartResumeError(
+                "expected project revision binding values must be non-empty strings"
+            )
+        if (expected_project_version is None) != (expected_project_revision_id is None):
+            raise ProjectExecutionRestartResumeError(
+                "project version and project revision expectation must be supplied together"
+            )
+        if expected_project_version is not None:
+            if execution_state.project_version != expected_project_version.strip() or execution_state.project_revision_id != expected_project_revision_id.strip():
+                raise ProjectExecutionRestartResumeError(
+                    "durable execution state is not bound to the expected committed project revision"
+                )
 
         if execution_state.status is not ProjectExecutionStatus.PAUSED:
             raise ProjectExecutionRestartResumeError(
@@ -174,6 +190,11 @@ class ProjectExecutionRestartResumeComposer:
             verification_reason=execution_state.verification_reason,
             recovery_attempts=execution_state.recovery_attempts,
             replan_attempts=execution_state.replan_attempts,
+            plan_revision_id=execution_state.plan_revision_id,
+            execution_lineage_id=execution_state.execution_lineage_id,
+            active_revision=execution_state.active_revision,
+            project_version=execution_state.project_version,
+            project_revision_id=execution_state.project_revision_id,
         )
         try:
             self._execution_state_store.save(running_state)
@@ -265,6 +286,11 @@ class ProjectExecutionRestartResumeComposer:
             verification_reason=state.verification_reason,
             recovery_attempts=state.recovery_attempts,
             replan_attempts=state.replan_attempts,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
+            active_revision=state.active_revision,
+            project_version=state.project_version,
+            project_revision_id=state.project_revision_id,
         )
 
     @staticmethod

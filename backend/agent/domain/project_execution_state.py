@@ -91,6 +91,8 @@ class ProjectExecutionState:
     plan_revision_id: str | None = None
     execution_lineage_id: str | None = None
     active_revision: ProjectPlanRevision | None = None
+    project_version: str | None = None
+    project_revision_id: str | None = None
 
     def __post_init__(self) -> None:
         _text(self.project_id, "execution_state.project_id")
@@ -125,6 +127,13 @@ class ProjectExecutionState:
                 object.__setattr__(self, "plan_revision_id", "legacy-plan-revision:" + sha256(f"{self.project_id}|{self.plan_id}".encode("utf-8")).hexdigest())
             else:
                 _text(self.plan_revision_id, "execution_state.plan_revision_id")
+
+        if self.project_version is not None:
+            _text(self.project_version, "execution_state.project_version")
+        if self.project_revision_id is not None:
+            _text(self.project_revision_id, "execution_state.project_revision_id")
+        if (self.project_version is None) != (self.project_revision_id is None):
+            raise ValueError("project version and project revision identity must be supplied together")
 
         if not isinstance(self.status, ProjectExecutionStatus):
             raise ValueError("execution_state.status must be a ProjectExecutionStatus")
