@@ -7,7 +7,16 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
-from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate, RevisionHistoryEntry
+from agent.domain.project_revision_control import (
+    ProjectVersionedState,
+    RevisionHistoryEntry,
+    RevisionVersionCandidate,
+)
+from agent.domain.project_revision_history import (
+    DuplicateRevisionError,
+    JsonlRevisionHistoryStore,
+    RevisionHistoryStore,
+)
 from agent.domain.project_revision_history import DuplicateRevisionError, JsonlRevisionHistoryStore, RevisionHistoryStore
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransaction,
@@ -59,9 +68,11 @@ class ProjectRevisionStore:
         transaction: ProjectRevisionTransaction,
         *,
         current_project_version: str,
+        history_entry: RevisionHistoryEntry,
     ) -> ProjectRevisionTransaction:
         if transaction.stage is not ProjectRevisionTransactionStage.VERIFIED:
             raise ProjectRevisionStoreError("only verified transactions may be committed")
+        self._validate_history_entry(transaction, history_entry)
 
         project_id = transaction.state.project_id
         version_path = self._version_path(
@@ -79,6 +90,7 @@ class ProjectRevisionStore:
             if existing != expected_state:
                 raise ProjectRevisionStoreError("project version already exists with different state")
             if active == current_project_version:
+                self._append_history(history_entry)
                 self._write_json(active_path, {"project_version": transaction.state.project_version})
                 self._remove_if_exists(self._staged_path(project_id, transaction.state.revision_id))
                 return ProjectRevisionTransaction(candidate=transaction.candidate, state=transaction.state, stage=ProjectRevisionTransactionStage.COMMITTED)
@@ -96,6 +108,7 @@ class ProjectRevisionStore:
             raise ProjectRevisionStoreError("revision parent is stale")
 
         self._write_json(version_path, self._state_payload(transaction.state))
+        self._append_history(history_entry)
         self._write_json(active_path, {"project_version": transaction.state.project_version})
         self._remove_if_exists(
             self._staged_path(project_id, transaction.state.revision_id)
@@ -106,7 +119,26 @@ class ProjectRevisionStore:
             stage=ProjectRevisionTransactionStage.COMMITTED,
         )
 
-    def _append_history(self, entry: RevisionHistoryEntry) -> None:\n        try:\n            self._history.append(entry)\n        except DuplicateRevisionError:\n            existing = self._history.get(project_id=entry.target.project_id, workspace_id=entry.target.workspace_id, revision_id=entry.revision_id)\n            if existing != entry:\n                raise ProjectRevisionStoreError("history revision conflicts with existing entry")\n\n    def load_staged(self, project_id: str, revision_id: str) -> ProjectRevisionTransaction | None:
+    @staticmethod
+    def _validate_history_entry(
+        transaction: ProjectRevisionTransaction,
+        entry: RevisionHistoryEntry,
+    ) -> None:
+        if not isinstance(entry, RevisionHistoryEntry):
+            raise ProjectRevisionStoreError("history_entry must be RevisionHistoryEntry")
+        state = transaction.state
+        if (
+            entry.revision_id != state.revision_id
+            or entry.change_request_id != state.change_request_id
+            or entry.target.project_id != state.project_id
+            or entry.target.workspace_id != state.workspace_id
+            or entry.base_project_version != state.parent_project_version
+            or entry.resulting_project_version != state.project_version
+        ):
+            raise ProjectRevisionStoreError("history entry does not match committed transaction")
+
+    def _append_history(self, entry: RevisionHistoryEntry) -> None:
+        try:\n            self._history.append(entry)\n        except DuplicateRevisionError:\n            existing = self._history.get(project_id=entry.target.project_id, workspace_id=entry.target.workspace_id, revision_id=entry.revision_id)\n            if existing != entry:\n                raise ProjectRevisionStoreError("history revision conflicts with existing entry")\n\n    def load_staged(self, project_id: str, revision_id: str) -> ProjectRevisionTransaction | None:
         payload = self._read_json(self._staged_path(project_id, revision_id))
         if payload is None:
             return None
