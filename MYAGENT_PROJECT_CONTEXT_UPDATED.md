@@ -1,3 +1,22 @@
+## 2026-09-28 — Canonical Current State — Phase 24.5.3.4
+
+Phase 24 — **Project Revision Control Plane** remains active.
+
+Current milestone: **Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract — CLOSED** after developer-machine validation.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`
+- Local validation: **98/98 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**
+- Batch 24.5.3.4 added a side-effect-free orchestration boundary from COMMITTED revision state into the existing paused execution state.
+- Exact project/workspace/plan/model/version/revision/lineage identity is enforced, including committed-parent-version continuity.
+- Existing `ProjectExecutionLoop` remains the execution authority; no parallel scheduler, executor, workspace mutation or verification authority was introduced.
+- Unrelated pre-existing working-tree changes remain untouched.
+- History: `docs/history/PHASE24_BATCH24_5_3_4_COMMITTED_REVISION_EXECUTION_ORCHESTRATION_DEFINITION_2026-09-28.md`
+
+**Next bounded slice: Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop.**
+
+---
+
 ## 2026-09-28 — Batch 24.5.3.3 Closed — Durable Revision Commit + Persistent Audit History
 
 Batch 24.5.3.3 is **CLOSED** after final developer-machine validation and documentation synchronization.
