@@ -253,3 +253,9 @@ def __getattr__(name: str):
         )
         return AutonomousProductE2EAcceptanceBoundary
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+from agent.domain.project_revision_workspace_mutation import (
+    ProjectRevisionWorkspaceMutationBoundary,
+    ProjectRevisionWorkspaceMutationError,
+    ProjectRevisionWorkspaceMutationPlan,
+)
