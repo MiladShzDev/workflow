@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 from datetime import datetime, timezone
 
 from agent.actions.models import ActionRequest
@@ -343,15 +344,7 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
                 request=plan.actions[0],
                 attempt=0,
             )
-            intent = intent.__class__(
-                **{
-                    **intent.__dict__,
-                    "filesystem_precondition": FilePrecondition(existed=False),
-                }
-            ) if hasattr(intent, "__dict__") else intent
-            if intent.filesystem_precondition is None:
-                from dataclasses import replace
-                intent = replace(intent, filesystem_precondition=FilePrecondition(existed=False))
+            intent = replace(intent, filesystem_precondition=FilePrecondition(existed=False))
             intent_store = OperationIntentStore(workspace.root_path / "operation-intents.json")
             outcome_store = OperationOutcomeStore(workspace.root_path / "operation-outcomes.json")
             intent_store.record_intent(intent)
