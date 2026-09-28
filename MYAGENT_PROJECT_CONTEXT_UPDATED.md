@@ -1,3 +1,22 @@
+## 2026-09-28 — Canonical Current State — Phase 24.5 Final Acceptance
+
+Phase 24 — **Project Revision Control Plane** remains active at the phase level, while **Phase 24.5 — Revision Verification, History & Arbitrary Editing Acceptance — is CLOSED**.
+
+Final acceptance was completed through the existing execution/mutation/reconciliation/verification authorities.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Final lifecycle acceptance: **40/40 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Final acceptance history: `docs/history/PHASE24_5_FINAL_END_TO_END_LIFECYCLE_ACCEPTANCE_2026-09-28.md`.
+- Final acceptance proves User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit + History → Durable Activation → Workspace Mutation → TaskGraph Reconciliation → ProjectExecutionLoop → Verification → Revision-aware Verification.
+- All nine canonical arbitrary-editing target kinds are covered by the dedicated planning acceptance suite.
+- Persistent history, durable activation, operation outcome recovery and filesystem reconciliation are covered by dedicated acceptance suites.
+- No second execution, workspace mutation, reconciliation or verification authority was introduced.
+
+**Phase 24.5 is CLOSED.**
+
 ## 2026-09-28 — Canonical Current State — Phase 24.5.3.7
 
 Phase 24 — **Project Revision Control Plane** remains active.
