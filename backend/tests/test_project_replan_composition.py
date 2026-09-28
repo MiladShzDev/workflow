@@ -402,6 +402,12 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 revision_store._active_path(project.id),
                 {"project_version": state.project_version},
             )
+            checkpoint_store = self._seed_paused_checkpoint(
+                directory,
+                project,
+                request.request_id,
+                state.execution_lineage_id,
+            )
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
@@ -409,7 +415,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=plan,
                 revision_store=revision_store,
-                checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
+                checkpoint_store=checkpoint_store,
             )
 
             with self.assertRaises(ValueError) as error:
