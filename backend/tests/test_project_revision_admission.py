@@ -97,13 +97,22 @@ class ProjectRevisionAdmissionCompositionTests(unittest.TestCase):
             committed = composition.commit(
                 verified,
                 current_project_version="v1",
+                target=self.target,
+                outcome=ConflictOutcome.ACCEPT_USER,
+                actor_id="user-1",
             )
             self.assertEqual(committed.stage, ProjectRevisionTransactionStage.COMMITTED)
             from agent.storage.project_revision_store import ProjectRevisionStore
-            self.assertEqual(
-                ProjectRevisionStore(directory).active_version("project-1"),
-                "v2",
+            store = ProjectRevisionStore(directory)
+            self.assertEqual(store.active_version("project-1"), "v2")
+            history = store._history.list(
+                project_id="project-1",
+                workspace_id="workspace-1",
             )
+            self.assertEqual(len(history), 1)
+            self.assertEqual(history[0].revision_id, "revision-1")
+            self.assertEqual(history[0].outcome, ConflictOutcome.ACCEPT_USER)
+            self.assertEqual(history[0].actor_id, "user-1")
 
     def test_unresolved_conflict_fails_closed_before_staging(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -137,7 +146,12 @@ class ProjectRevisionAdmissionCompositionTests(unittest.TestCase):
             staged = self._stage(composition).transaction
             verified = composition.verify(composition.apply(staged))
             with self.assertRaises(ProjectRevisionAdmissionError):
-                composition.commit(verified, current_project_version="v0")
+                composition.commit(
+                    verified,
+                    current_project_version="v0",
+                    target=self.target,
+                    outcome=ConflictOutcome.ACCEPT_USER,
+                )
             from agent.storage.project_revision_store import ProjectRevisionStore
             self.assertIsNone(
                 ProjectRevisionStore(directory).active_version("project-1")
