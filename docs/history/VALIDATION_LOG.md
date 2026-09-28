@@ -1,3 +1,56 @@
+## 2026-09-28 — Phase 24.5.3.4 Final Local Validation
+
+Batch: **24.5.3.4 — Committed Revision → Execution Orchestration Contract**
+
+Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+
+Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`.
+
+Command:
+```
+python -m unittest \
+  tests.test_project_revision_execution_orchestration \
+  tests.test_project_revision_execution \
+  tests.test_project_revision_admission \
+  tests.test_project_revision_planning \
+  tests.test_project_revision_history \
+  tests.test_project_revision_verification \
+  tests.test_project_revision_impact \
+  tests.test_project_revision_target_resolution_composition \
+  tests.test_project_target_catalog \
+  tests.test_project_revision \
+  tests.test_task_graph_revision_reconciliation \
+  tests.test_project_execution_model \
+  tests.test_project_artifact \
+  tests.test_verification
+
+python -m compileall agent tests
+
+git diff --check
+git diff main...HEAD --check
+
+git status --short
+```
+
+Result:
+- **98/98 tests PASS**
+- compileall PASS
+- git diff --check PASS
+- git diff main...HEAD --check PASS
+- working tree contains only unrelated pre-existing developer changes.
+
+Validated scope:
+- only COMMITTED revisions enter orchestration;
+- only PAUSED execution states are eligible;
+- exact project/workspace/plan/model/version/revision/lineage binding is enforced;
+- committed parent version must match the active execution version;
+- activation is side-effect-free and returns a paused, revision-bound state;
+- existing ProjectExecutionLoop remains the execution authority;
+- no workspace mutation, task execution or verification execution authority was introduced.
+
+**Status: PASS — Batch 24.5.3.4 accepted locally and documentation-closed.**
+
+---
 ## 2026-09-28 — Phase 24.5.3.3 Final Local Validation
 
 Batch: **24.5.3.3 — Durable Revision Commit + Persistent Audit History**
