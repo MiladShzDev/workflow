@@ -392,6 +392,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 ),
                 verification_status=ProjectExecutionVerificationStatus.FAILED,
                 recovery_attempts=1,
+                active_revision=initial.active_revision,
                 project_version="project-version-initial",
                 project_revision_id="project-revision-initial",
             )
