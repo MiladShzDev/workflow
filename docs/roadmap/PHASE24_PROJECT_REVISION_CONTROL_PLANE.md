@@ -30,14 +30,19 @@ Validated durable revision activation before workspace mutation, delegation to t
 
 Validated that revised workspace state reaches the existing `ProjectExecutionLoop`, task verification produces evidence through the existing verification engine, and `RevisionAwareVerificationBoundary` accepts only exact `project_version` / `revision_id`-bound evidence. No second verification or execution authority was introduced.
 
-Final acceptance remains open: the complete User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit → Activate → Mutate → Reconcile → Execute → Verify → History composition still requires one bounded end-to-end acceptance proof.
+### 24.5 Final Acceptance — CLOSED
 
-**Next: Phase 24.5 Final End-to-End Lifecycle Acceptance Audit.**
+The final end-to-end lifecycle acceptance is recorded in `docs/history/PHASE24_5_FINAL_END_TO_END_LIFECYCLE_ACCEPTANCE_2026-09-28.md`.
+
+The complete composition is locally accepted:
+`User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit + History → Durable Activation → Workspace Mutation → TaskGraph Reconciliation → ProjectExecutionLoop → Verification → Revision-aware Verification`.
+
+**Phase 24.5 is CLOSED.**
 # Phase 24 — Project Revision Control Plane
 
 ## Status
 
-**ACTIVE — Batches 24.1–24.4 CLOSED; Batch 24.5 ACTIVE — 24.5.1–24.5.3.5 CLOSED; Next: Batch 24.5.3.6.**
+**ACTIVE at Phase 24 level — Batches 24.1–24.4 CLOSED; Phase 24.5 CLOSED after final end-to-end acceptance.**
 
 Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
 
