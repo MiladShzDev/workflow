@@ -7,6 +7,10 @@ from agent.actions.executor import ActionExecutor
 from agent.actions.protocol import ActionProtocol
 from agent.domain.operation_intent import OperationIntent
 from agent.domain.operation_outcome import OperationOutcomeStatus
+from agent.domain.side_effect_reconciliation import (
+    FilesystemSideEffectReconciler,
+    ReconciliationResult,
+)
 from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarget
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransaction,
@@ -189,6 +193,66 @@ class ProjectRevisionWorkspaceMutationExecutionBoundary:
         reconciliation: TaskGraphRevisionReconciliationBoundary | None = None,
     ) -> None:
         self._reconciliation = reconciliation or TaskGraphRevisionReconciliationBoundary()
+
+    def reconcile_durable_outcome(
+        self,
+        *,
+        intent: OperationIntent,
+        outcome_store: OperationOutcomeStore,
+        reconciler: FilesystemSideEffectReconciler,
+    ) -> ReconciliationResult:
+        """Reconcile an unresolved filesystem operation without retrying it.
+
+        IN_PROGRESS is first durably classified as UNKNOWN, then the existing
+        evidence-only FilesystemSideEffectReconciler evaluates the persisted
+        filesystem precondition. This boundary never executes or mutates a
+        workspace and never invents a new recovery authority.
+        """
+        if not isinstance(intent, OperationIntent):
+            raise ProjectRevisionWorkspaceMutationError("intent must be OperationIntent")
+        if not isinstance(outcome_store, OperationOutcomeStore):
+            raise ProjectRevisionWorkspaceMutationError("outcome_store must be OperationOutcomeStore")
+        if not isinstance(reconciler, FilesystemSideEffectReconciler):
+            raise ProjectRevisionWorkspaceMutationError(
+                "reconciler must be FilesystemSideEffectReconciler"
+            )
+        if intent.filesystem_precondition is None:
+            raise ProjectRevisionWorkspaceMutationError(
+                "durable filesystem reconciliation requires a persisted precondition"
+            )
+
+        outcome = outcome_store.load(intent.operation_id, intent.attempt)
+        if outcome is None:
+            raise ProjectRevisionWorkspaceMutationError(
+                "operation outcome is missing before reconciliation"
+            )
+        try:
+            outcome.assert_matches_intent(intent)
+        except Exception as exc:
+            raise ProjectRevisionWorkspaceMutationError(
+                "operation outcome does not match operation intent"
+            ) from exc
+
+        if outcome.status is OperationOutcomeStatus.IN_PROGRESS:
+            outcome = outcome_store.mark_unknown(
+                intent,
+                reason="execution_outcome_reconciled_after_in_progress",
+            )
+        elif outcome.status is not OperationOutcomeStatus.UNKNOWN:
+            raise ProjectRevisionWorkspaceMutationError(
+                "durable reconciliation requires IN_PROGRESS or UNKNOWN outcome"
+            )
+
+        try:
+            return reconciler.reconcile(
+                intent=intent,
+                outcome=outcome,
+                precondition=intent.filesystem_precondition,
+            )
+        except Exception as exc:
+            raise ProjectRevisionWorkspaceMutationError(
+                "filesystem side-effect reconciliation failed"
+            ) from exc
 
     def execute_durable(
         self,
