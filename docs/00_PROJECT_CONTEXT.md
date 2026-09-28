@@ -1,3 +1,25 @@
+## 2026-09-28 — Canonical Current State — Phase 24.5.3.5
+
+Phase 24 — **Project Revision Control Plane** remains active.
+
+Current milestone: **Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop — CLOSED** after developer-machine validation.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Validated implementation/test head: `0518c67a7b311bf0fe632899f085b516bfd53282`
+- Local validation: **115/115 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**
+- Integrated committed-revision activation with the existing durable execution-state persistence path.
+- Exact project/workspace/plan/model/version/revision/lineage and operation binding are enforced.
+- Exact activation retry is idempotent; conflicting pending activation and stale current-version activation fail closed.
+- Pending activation recovery is covered across a fresh execution-state store instance.
+- The existing `ProjectExecutionLoop` consumes the durable activation and remains the sole execution authority.
+- No parallel scheduler, task executor, verification executor or workspace mutation authority was introduced.
+- Unrelated pre-existing working-tree changes remain untouched.
+- History: `docs/history/PHASE24_BATCH24_5_3_5_DURABLE_REVISION_ACTIVATION_EXECUTION_PERSISTENCE_DEFINITION_2026-09-28.md`
+
+**Next bounded slice: Batch 24.5.3.6 — Revision Workspace Mutation / Reconciliation Integration.**
+
+---
+
 ## 2026-09-28 — Canonical Current State — Phase 24.5.3.4
 
 Phase 24 — **Project Revision Control Plane** remains active.
