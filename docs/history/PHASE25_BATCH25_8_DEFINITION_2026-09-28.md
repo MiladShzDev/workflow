@@ -26,6 +26,9 @@ while preserving the existing backend contracts and authority boundaries.
 
 ## Scope
 
+Implementation started with a read-only project API plus Desktop project navigation/overview. No execution authority is introduced.
+
+
 1. Project/Mission-aware Desktop information architecture.
 2. Project overview surface:
    - objective/intent;
