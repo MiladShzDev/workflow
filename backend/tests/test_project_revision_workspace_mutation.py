@@ -27,6 +27,7 @@ from agent.domain.project_revision_workspace_mutation import (
     ProjectRevisionWorkspaceMutationExecutionBoundary,
 )
 from agent.domain.task_graph import TaskGraph
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 
 
 class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
@@ -165,9 +166,13 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
                 tasks=(new_task,),
             )
 
+            activation = self._activation()
+            ProjectExecutionStateStore(workspace).save(activation.execution_state)
             plan = self._prepare()
             result = ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
                 plan=plan,
+                activation=activation,
+                state_store=ProjectExecutionStateStore(workspace),
                 action_executor=executor,
                 old_graph=old_graph,
                 new_graph=new_graph,
@@ -220,8 +225,12 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
                 tasks=(task,),
             )
 
+            activation = self._activation()
+            ProjectExecutionStateStore(workspace).save(activation.execution_state)
             result = ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
                 plan=self._prepare(),
+                activation=activation,
+                state_store=ProjectExecutionStateStore(workspace),
                 action_executor=executor,
                 old_graph=graph,
                 new_graph=graph,
