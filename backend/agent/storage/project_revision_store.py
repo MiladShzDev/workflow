@@ -77,6 +77,10 @@ class ProjectRevisionStore:
             )
             if existing != expected_state:
                 raise ProjectRevisionStoreError("project version already exists with different state")
+            if active == current_project_version:
+                self._write_json(active_path, {"project_version": transaction.state.project_version})
+                self._remove_if_exists(self._staged_path(project_id, transaction.state.revision_id))
+                return ProjectRevisionTransaction(candidate=transaction.candidate, state=transaction.state, stage=ProjectRevisionTransactionStage.COMMITTED)
             if active != transaction.state.project_version:
                 raise ProjectRevisionStoreError("current project version is stale")
             return ProjectRevisionTransaction(
