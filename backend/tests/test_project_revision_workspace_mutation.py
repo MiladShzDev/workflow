@@ -24,6 +24,7 @@ from agent.domain.project_revision_transaction import ProjectRevisionTransaction
 from agent.domain.project_revision_workspace_mutation import (
     ProjectRevisionWorkspaceMutationBoundary,
     ProjectRevisionWorkspaceMutationError,
+    ProjectRevisionWorkspaceMutationExecutionBoundary,
 )
 from agent.domain.task_graph import TaskGraph
 
