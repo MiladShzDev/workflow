@@ -117,9 +117,9 @@ class OperationOutcomeStore:
         current = self._require(intent)
         if current.status is OperationOutcomeStatus.UNKNOWN:
             if reconciliation.effect is EffectClassification.EFFECT_PRESENT:
-                updated = current.transition(OperationOutcomeStatus.SUCCEEDED)
+                updated = current.resolve_unknown(OperationOutcomeStatus.SUCCEEDED)
             elif reconciliation.effect is EffectClassification.EFFECT_ABSENT:
-                updated = current.transition(
+                updated = current.resolve_unknown(
                     OperationOutcomeStatus.FAILED,
                     reason=reconciliation.reason[:MAX_REASON_LENGTH],
                 )
