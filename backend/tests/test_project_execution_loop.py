@@ -38,6 +38,8 @@ from agent.domain.project_revision_control import ProjectVersionedState, Project
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionOrchestrationBoundary
 from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
 from agent.domain.project_revision_workspace_mutation import ProjectRevisionWorkspaceMutationBoundary, ProjectRevisionWorkspaceMutationExecutionBoundary
+from agent.domain.project_revision_verification import RevisionAwareVerificationBoundary, RevisionVerificationStatus
+from agent.domain.verification import VerificationEngine, VerificationEvidence, VerificationInput
 from agent.domain.task_graph import TaskGraph
 from agent.domain.task_scheduler import TaskScheduleStatus
 from agent.providers.health import ProviderHealthTracker
@@ -327,7 +329,34 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
 
             registry, profiles, health, quota = self._providers()
             executor = WorkspaceObservingExecutor()
-            verifier = RecordingVerifier()
+            verification_engine = VerificationEngine()
+
+            class RevisionBoundVerifier(RecordingVerifier):
+                async def verify(self, *, task, operation, execution):
+                    self.calls.append(task.id)
+                    verification = verification_engine.verify(
+                        task,
+                        VerificationInput(
+                            mission_id=task.mission_id,
+                            project_id=task.project_id,
+                            task_id=task.id,
+                            acceptance_criteria=task.acceptance_criteria,
+                            evidence=tuple(
+                                VerificationEvidence(
+                                    criterion,
+                                    True,
+                                    "revision-execution-loop",
+                                )
+                                for criterion in task.acceptance_criteria
+                            ),
+                        ),
+                    )
+                    return ProjectTaskVerificationResult(
+                        ProjectExecutionVerificationStatus.VERIFIED,
+                        verification=verification,
+                    )
+
+            verifier = RevisionBoundVerifier()
             result = await ProjectExecutionLoop().run(
                 model=model,
                 workspace_id="workspace-21-8",
@@ -352,6 +381,27 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(store.load_pending_revision_activation())
             self.assertEqual(store.load().project_version, "v2")
             self.assertEqual(executor.calls[0][0], "task-a")
+            self.assertEqual(verifier.calls, ["task-a", "task-b"])
+
+            verification_boundary = RevisionAwareVerificationBoundary()
+            for task in model.task_graph.tasks:
+                verification = result.verifications[task.id].verification
+                self.assertIsNotNone(verification)
+                record = verification_boundary.admit_new_revision(
+                    target=ProjectTarget(
+                        project_id=model.project_id,
+                        workspace_id="workspace-21-8",
+                        kind=ProjectRevisionTargetKind.TASK,
+                        reference=task.id,
+                        project_version="v2",
+                    ),
+                    verification=verification,
+                    project_version="v2",
+                    revision_id="revision-v2",
+                )
+                self.assertIs(record.status, RevisionVerificationStatus.VERIFIED_NEW_REVISION)
+                self.assertEqual(record.source_project_version, "v2")
+                self.assertEqual(record.source_revision_id, "revision-v2")
 
     async def test_runs_dependency_order_and_persists_verified_completion(self):
         result, executor, verifier = await self._run(model=self._model())
