@@ -352,6 +352,18 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
             state = replace(
                 initial,
                 status=ProjectExecutionStatus.PAUSED,
+                tasks=(
+                    ProjectTaskExecutionState(
+                        "task-a",
+                        TaskStatus.FAILED,
+                        attempt_count=1,
+                        verification_status=ProjectExecutionVerificationStatus.FAILED,
+                        verification_reason="execution_failure",
+                    ),
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                verification_status=ProjectExecutionVerificationStatus.FAILED,
+                recovery_attempts=1,
                 project_version="project-version-initial",
                 project_revision_id="project-revision-initial",
             )
