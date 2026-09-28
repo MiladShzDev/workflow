@@ -148,12 +148,13 @@ class ProjectRevisionExecutionActivationPersistenceTests(unittest.TestCase):
                 state_store=store,
                 operation_binding=self.binding,
             )
-            with self.assertRaises(ProjectRevisionExecutionActivationPersistenceError):
-                boundary.activate(
-                    activation=self.activation,
-                    state_store=store,
-                    operation_binding=self.binding,
-                )
+            retried = boundary.activate(
+                activation=self.activation,
+                state_store=store,
+                operation_binding=self.binding,
+            )
+            self.assertEqual(retried.state.project_version, "v2")
+            self.assertEqual(retried.state.project_revision_id, "revision-v2")
 
     def test_conflicting_pending_activation_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
