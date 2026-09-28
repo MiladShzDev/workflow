@@ -47,6 +47,7 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.project_revision_execution_activation import ProjectRevisionExecutionActivationPersistenceBoundary
 from agent.filesystem import FileSystemManager
 from agent.workspace import WorkspaceManager
 
@@ -290,6 +291,11 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             action_registry = ActionRegistry()
             action_registry.register(WriteFileAction(filesystem))
             action_executor = ActionExecutor(action_registry, manager)
+            ProjectRevisionExecutionActivationPersistenceBoundary().activate(
+                activation=activation,
+                state_store=store,
+                operation_binding=binding,
+            )
             mutation_plan = ProjectRevisionWorkspaceMutationBoundary().prepare(
                 committed=committed,
                 activation=activation,
