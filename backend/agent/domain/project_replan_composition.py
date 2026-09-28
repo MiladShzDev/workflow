@@ -257,7 +257,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             current_project_version=state.project_version,
         )
 
-        committed_state = self._revision_execution_boundary.rebind_after_commit(
+        self._revision_execution_boundary.rebind_after_commit(
             execution_state=state,
             committed=transaction,
         )
@@ -266,7 +266,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             ProjectRevisionExecutionStage.PREPARED,
         )
         context = ProjectRevisedExecutionContextActivationBoundary.activate_pending_committed_revision(
-            current_state=committed_state,
+            current_state=state,
             committed=transaction,
             project_revision_id=project_revision_id,
             state_store=self._state_store,
