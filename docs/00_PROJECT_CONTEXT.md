@@ -1,3 +1,23 @@
+## 2026-09-28 — Phase 25 Batch 25.8 Defined — Desktop Project-Orchestration UX & Lifecycle Observability
+
+A fresh repository/code/UX audit after Phase 24.5 and the Phase 25 definition identified a bounded presentation gap: the backend now has generic Project intent/planning/materialization/routing/execution concepts, while the Desktop remains primarily task-oriented.
+
+Batch 25.8 is now **DEFINED — READY TO IMPLEMENT**.
+
+- Issue: #257
+- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`
+- Definition: `docs/history/PHASE25_BATCH25_8_DEFINITION_2026-09-28.md`
+- Presentation contract: `docs/desktop/PHASE25_BATCH25_8_PROJECT_ORCHESTRATION_UX_CONTRACT.md`
+- ADR: ADR-044 in `docs/03_ARCHITECTURE_DECISIONS.md`
+- Scope: Mission → Project → Plan/TaskGraph → Execution → Verification/Result presentation, provider/session observability, project-aware activity, adaptive/accessibility states and read-only presentation adapters.
+- Boundary: Stable backend/API contracts → read-only presentation projection → Desktop screen models → design system → user interaction.
+- No new ProjectExecutionLoop, scheduler, executor, verifier, recovery engine, Workspace mutation authority or provider authority.
+- Local implementation validation has **not** yet been performed or claimed.
+
+Phase 25 now contains Batches 25.1–25.8. Batch 25.8 is presentation-only and does not imply Phase 25 closure.
+
+---
+
 ## 2026-09-28 — Canonical Current State — Phase 24.5.3.5
 
 Phase 24 — **Project Revision Control Plane** remains active.
