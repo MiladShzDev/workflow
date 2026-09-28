@@ -79,6 +79,10 @@ class RevisionAwareVerificationBoundary:
         self._require_target_and_verification(target, verification)
         project_version = _text(project_version, "project_version")
         revision_id = _text(revision_id, "revision_id")
+        if target.project_version != project_version:
+            raise RevisionAwareVerificationError(
+                "target project version does not match verification project version"
+            )
 
         if verification.status is not VerificationStatus.VERIFIED:
             return RevisionVerificationRecord(
