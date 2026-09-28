@@ -79,8 +79,6 @@ class ProjectRevisionAdmissionComposition:
             raise ProjectRevisionAdmissionError("preview and plan resulting versions do not match")
         if target.project_id != request.project_id:
             raise ProjectRevisionAdmissionError("resolved target belongs to another project")
-        if target.workspace_id != planning.preview_scope_workspace_id:
-            raise ProjectRevisionAdmissionError("preview workspace identity is unavailable")
         for fingerprint in (base_fingerprint, current_fingerprint, user_change, agent_change):
             if fingerprint is not None and fingerprint.target != target:
                 raise ProjectRevisionAdmissionError("conflict fingerprints must target the resolved revision target")
