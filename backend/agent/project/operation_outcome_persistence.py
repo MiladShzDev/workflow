@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.domain.operation_intent import OperationIntent
+from agent.domain.side_effect_reconciliation import EffectClassification, ReconciliationResult, OperationIdentity
 from agent.domain.operation_outcome import (
     MAX_REASON_LENGTH,
     OperationOutcome,
@@ -88,6 +89,57 @@ class OperationOutcomeStore:
         updated = current.transition(OperationOutcomeStatus.UNKNOWN, reason=reason[:MAX_REASON_LENGTH])
         self._write_update(updated)
         return updated
+
+    def resolve_reconciliation(
+        self,
+        *,
+        intent: OperationIntent,
+        reconciliation: ReconciliationResult,
+    ) -> OperationOutcome:
+        """Resolve UNKNOWN from authoritative reconciliation evidence.
+
+        EFFECT_PRESENT resolves the operation to SUCCEEDED; EFFECT_ABSENT resolves
+        it to FAILED. EFFECT_UNKNOWN remains UNKNOWN. Resolution is identity-bound,
+        idempotent for the already-resolved terminal state, and never executes or
+        retries the operation.
+        """
+        if not isinstance(intent, OperationIntent):
+            raise OperationOutcomePersistenceError("intent must be OperationIntent")
+        if not isinstance(reconciliation, ReconciliationResult):
+            raise OperationOutcomePersistenceError(
+                "reconciliation must be ReconciliationResult"
+            )
+        expected_identity = OperationIdentity.from_intent(intent)
+        if reconciliation.identity != expected_identity:
+            raise OperationOutcomePersistenceError(
+                "reconciliation identity does not match operation intent"
+            )
+        current = self._require(intent)
+        if current.status is OperationOutcomeStatus.UNKNOWN:
+            if reconciliation.effect is EffectClassification.EFFECT_PRESENT:
+                updated = current.transition(OperationOutcomeStatus.SUCCEEDED)
+            elif reconciliation.effect is EffectClassification.EFFECT_ABSENT:
+                updated = current.transition(
+                    OperationOutcomeStatus.FAILED,
+                    reason=reconciliation.reason[:MAX_REASON_LENGTH],
+                )
+            elif reconciliation.effect is EffectClassification.EFFECT_UNKNOWN:
+                return current
+            else:
+                raise OperationOutcomePersistenceError(
+                    "reconciliation effect is invalid"
+                )
+            self._write_update(updated)
+            return updated
+        if reconciliation.effect is EffectClassification.EFFECT_PRESENT and current.status is OperationOutcomeStatus.SUCCEEDED:
+            return current
+        if reconciliation.effect is EffectClassification.EFFECT_ABSENT and current.status is OperationOutcomeStatus.FAILED:
+            return current
+        if reconciliation.effect is EffectClassification.EFFECT_UNKNOWN and current.status is OperationOutcomeStatus.UNKNOWN:
+            return current
+        raise OperationOutcomePersistenceError(
+            "reconciliation resolution requires an UNKNOWN operation outcome"
+        )
 
     def load(self, operation_id: str, attempt: int) -> OperationOutcome | None:
         if not isinstance(operation_id, str) or not operation_id.strip():
