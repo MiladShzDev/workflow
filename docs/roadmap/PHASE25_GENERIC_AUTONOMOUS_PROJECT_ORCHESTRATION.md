@@ -1,0 +1,385 @@
+# Phase 25 — Generic Autonomous Project Orchestration & Provider-Backed Project Intake
+
+## Status
+
+**DEFINED — READY TO START**
+
+Phase 25 is the next bounded architectural phase after the completed revision/execution foundation of Phases 23, 24 and 24.5.
+
+Phase 25 addresses the remaining product-level gap: converting a generic natural-language user request into a provider-backed Project control-plane plan and then entering the already-existing canonical Project execution lifecycle.
+
+This document is the canonical Phase 25 roadmap and acceptance contract.
+
+## Problem Statement
+
+The repository already has:
+
+- durable Project preparation and execution lifecycle;
+- resumable and revisable Project execution;
+- Project Revision Control Plane;
+- TaskGraph reconciliation and replanning;
+- canonical ActionProtocol → ActionValidator → ActionExecutor mutation;
+- provider health/capability infrastructure;
+- verification and crash/recovery boundaries.
+
+The remaining gap is the generic intake/orchestration composition above those authorities.
+
+The system must accept a natural-language request without requiring `project:` or `mission:`, determine whether it is a PROJECT, TASK, CHAT, QUESTION or AMBIGUOUS request, and only for PROJECT requests construct a generic Mission → Project → Architecture → Phase/Batch → TaskGraph plan. The resulting Project must enter the existing execution authorities without creating a second scheduler, executor, mutation engine or verifier.
+
+## Architectural Goal
+
+Canonical Phase 25 flow:
+
+```
+User Request
+    ↓
+Generic Intent Resolution
+    ↓
+PROJECT / TASK / CHAT / QUESTION / AMBIGUOUS
+    ↓
+Provider-backed Project Planning
+    ↓
+Mission → Project → Architecture → Phase/Batch → TaskGraph
+    ↓
+Capability / Modality-aware Task Routing
+    ↓
+Existing Project Execution State / Control Plane
+    ↓
+Existing ProjectExecutionLoop
+    ↓
+ActionProtocol → ActionValidator → ActionExecutor
+    ↓
+Workspace
+    ↓
+Verification / Recovery / Revision Control Plane
+```
+
+### Mandatory boundaries
+
+1. Provider reasoning/planning is non-mutating.
+2. Intent classification is a semantic admission decision, not a filesystem/execution authority.
+3. Project materialization is performed through existing canonical persistence/control-plane seams.
+4. Task routing selects providers but never executes Tasks directly.
+5. ProjectExecutionLoop remains the sole Project execution authority.
+6. ActionProtocol → ActionValidator → ActionExecutor remains the sole Workspace mutation boundary.
+7. Verification remains owned by the existing verification authority.
+8. Revision remains owned by the existing Project Revision Control Plane.
+9. No domain-specific recognizer may be required for generic Project admission.
+10. Android Studio/Flutter/counter is an acceptance scenario, never the architecture.
+
+## Phase 25 Contract
+
+### C1 — Generic Natural-Language Intake
+
+The system SHALL accept a natural-language request without requiring a domain-specific or Project-specific prefix.
+
+### C2 — Generic Intent Classification
+
+The system SHALL classify requests into exactly one of:
+
+- PROJECT
+- TASK
+- CHAT
+- QUESTION
+- AMBIGUOUS
+
+The classifier SHALL fail closed to AMBIGUOUS when confidence or required semantic evidence is insufficient.
+
+### C3 — Provider-backed Semantic Resolution
+
+Provider-backed reasoning MAY classify and plan. Provider output SHALL be normalized into a deterministic internal contract before downstream admission.
+
+Provider output SHALL NOT directly execute Actions or mutate Workspace.
+
+### C4 — Generic Project Planning
+
+For an admitted PROJECT request, the planner SHALL produce a provider-backed plan containing, at minimum:
+
+- Mission objective;
+- Project identity/intent;
+- Architecture-level intent;
+- Phase/Batch decomposition;
+- TaskGraph;
+- task dependencies;
+- required task capabilities;
+- required modality;
+- bounded execution constraints;
+- expected verification intent.
+
+### C5 — Generic Domain Independence
+
+Project admission/planning SHALL NOT depend on hard-coded recognition of:
+
+- Flutter;
+- Android Studio;
+- counter apps;
+- recipes;
+- 3D scenes;
+- any specific vendor/framework/IDE/domain.
+
+These may appear as ordinary user-request content but SHALL not be privileged by production routing logic.
+
+### C6 — Capability / Modality-aware Routing
+
+Each executable Task SHALL be routable using its declared capability/modality requirements plus the existing Provider Intelligence / health / quota / availability signals.
+
+Routing SHALL remain bounded and deterministic for identical inputs and provider state.
+
+### C7 — Project Materialization
+
+An admitted Project SHALL materialize the durable Project control-plane state required by existing execution authorities, including the canonical Project/Mission/TaskGraph/Phase/Batch and execution-state identity where applicable.
+
+Materialization SHALL be idempotent for the same admitted Project identity and SHALL fail closed on conflicting identity.
+
+### C8 — Generic TaskGraph Execution
+
+The resulting TaskGraph SHALL enter the existing Project execution composition without a second ProjectExecutionLoop or parallel scheduler/executor.
+
+### C9 — Canonical Mutation Boundary
+
+Every Workspace mutation resulting from Project execution SHALL continue through:
+
+`Semantic/Action Normalization → ActionProtocol → ActionValidator → ActionExecutor → Workspace`.
+
+### C10 — Durable Lifecycle Continuity
+
+Project state, TaskGraph identity, execution state and terminal evidence SHALL remain compatible with existing persistence, resume, recovery and revision boundaries.
+
+### C11 — No Duplicate Authority
+
+Phase 25 SHALL NOT introduce:
+
+- a second scheduler;
+- a second ProjectExecutionLoop;
+- a second Task executor;
+- a second Workspace mutation authority;
+- a second verification engine;
+- a second recovery/reconciliation engine;
+- provider filesystem access;
+- a parallel Project revision system.
+
+### C12 — Real Product Acceptance
+
+The phase SHALL be accepted only after at least one real Desktop E2E run proves that an unprefixed generic PROJECT request crosses the complete composition into a real Project workspace and reaches observable execution/verification evidence.
+
+## Batch Plan
+
+### Batch 25.1 — Generic Intent Resolution Contract & Admission
+
+**Scope**
+
+- Define immutable generic intent-resolution contract.
+- Normalize provider classification output.
+- Implement PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS semantics.
+- Define confidence/evidence/fail-closed rules.
+- Preserve existing explicit Project/Mission prefixes as compatible inputs.
+- Remove production dependence on domain-specific recognizers at the admission boundary.
+
+**Boundary**
+
+`User Request → Provider-backed Semantic Resolution → Canonical Intent`
+
+**Must not include**
+
+Project execution, Workspace mutation, TaskGraph execution, or new scheduler.
+
+**Acceptance**
+
+- All five intent classes have positive and negative tests.
+- Ambiguous/low-confidence inputs fail closed.
+- Provider malformed output is rejected deterministically.
+- Generic requests are not classified by domain allowlists.
+- Existing explicit-prefix behavior regresses cleanly.
+
+---
+
+### Batch 25.2 — Provider-backed Generic Project Planning
+
+**Scope**
+
+- Define generic Project Planning contract.
+- Compose Mission → Project → Architecture → Phase/Batch → TaskGraph.
+- Validate DAG/dependency invariants using existing TaskGraph contracts.
+- Attach task capability/modality requirements.
+- Produce deterministic normalized plan objects from provider output.
+- Preserve provider as reasoning/planning authority only.
+
+**Boundary**
+
+`Canonical PROJECT Intent → Provider Planning → Validated Project Plan`
+
+**Acceptance**
+
+- Generic examples across multiple unrelated domains produce valid plans.
+- Invalid/malformed provider plans fail closed.
+- Cycles, missing dependencies and invalid task identities are rejected.
+- No Workspace mutation occurs during planning.
+- No execution is triggered by planning.
+
+---
+
+### Batch 25.3 — Generic Project Materialization & Durable Control Plane
+
+**Scope**
+
+- Materialize validated Project/Mission/Architecture/Phase/Batch/TaskGraph into existing Project control-plane persistence.
+- Persist exact project/workspace/plan identities.
+- Integrate existing execution-state persistence.
+- Ensure idempotent admission and conflict-safe retry.
+- Expose durable Project state to downstream execution.
+
+**Boundary**
+
+`Validated Project Plan → Existing Project Control Plane → Durable Project State`
+
+**Acceptance**
+
+- Fresh materialization persists all required identities.
+- Exact retry is idempotent.
+- Conflicting identity/version retry fails closed.
+- Restart/reload reconstructs the same canonical state.
+- Materialization itself has no Workspace side effect.
+
+---
+
+### Batch 25.4 — Capability / Modality-aware Task Routing Integration
+
+**Scope**
+
+- Integrate task-scoped capability and modality requirements with existing Provider Intelligence.
+- Integrate health, quota/rate-limit and availability signals.
+- Preserve bounded failover/cooldown semantics.
+- Make routing decisions explicit and auditable.
+- Ensure provider routing does not become execution authority.
+
+**Boundary**
+
+`Validated TaskGraph → Task Routing → Provider Assignment`
+
+**Acceptance**
+
+- Capability mismatch prevents invalid provider selection.
+- Modality mismatch prevents invalid provider selection.
+- unavailable/rate-limited providers leave normal routing.
+- bounded failover works when a compatible provider exists.
+- routing produces no duplicate Task execution.
+
+---
+
+### Batch 25.5 — Generic Project Execution Composition
+
+**Scope**
+
+- Connect materialized generic Project TaskGraph to the existing ProjectExecutionLoop.
+- Preserve existing scheduler/recovery/replan/verification authorities.
+- Ensure task execution uses existing canonical Action boundary.
+- Persist terminal execution state and evidence.
+- Cover restart/resume where applicable.
+
+**Boundary**
+
+`Durable Generic Project → Existing ProjectExecutionLoop → Existing Action Boundary → Verification`
+
+**Acceptance**
+
+- Generic Project TaskGraph executes through the existing loop.
+- No second execution authority is instantiated.
+- successful Tasks produce durable progress/evidence.
+- failed/cancelled execution follows existing bounded recovery semantics.
+- Workspace mutations are visible only through canonical Action execution.
+- already terminal verified Tasks are not duplicated on resume.
+
+---
+
+### Batch 25.6 — Removal of Domain-specific Production Admission Dependencies
+
+**Scope**
+
+- Audit production intake/orchestration for hard-coded Flutter/counter/Android Studio or other domain-specific Project recognizers.
+- Remove or isolate such recognizers from generic Project admission.
+- Preserve domain-specific acceptance fixtures only as ordinary content.
+- Add regression tests proving domain independence.
+
+**Boundary**
+
+`Generic Intake → Generic Orchestration`
+
+**Acceptance**
+
+- No domain-specific recognizer is required for generic PROJECT admission.
+- Existing domain-specific acceptance scenarios still work through generic semantics.
+- Adding a new domain does not require modifying the classifier allowlist.
+
+---
+
+### Batch 25.7 — Real Desktop E2E & Product Acceptance
+
+**Scope**
+
+- Execute a real Desktop request without `project:` or `mission:`.
+- Inspect generated Project workspace.
+- Inspect `.myagent` control-plane artifacts.
+- Verify TaskGraph, execution state, terminal result and verification evidence.
+- Verify provider routing evidence and absence of direct provider mutation.
+- Record exact local evidence.
+
+**Boundary**
+
+`Desktop UI → Backend → Generic Intake → Planning → Materialization → Existing Execution → Workspace → Verification`
+
+**Acceptance**
+
+At least one real unprefixed PROJECT request MUST demonstrate:
+
+1. Desktop submission;
+2. generic PROJECT classification;
+3. provider-backed Project planning;
+4. durable Project materialization;
+5. TaskGraph creation;
+6. capability/modality-aware routing;
+7. canonical ProjectExecutionLoop execution;
+8. canonical Action mutation;
+9. real Workspace artifact(s);
+10. durable terminal execution state;
+11. verification evidence;
+12. no duplicate execution;
+13. no direct Provider Workspace mutation.
+
+A second unrelated domain request SHOULD be used to demonstrate domain independence.
+
+## Final Phase Acceptance
+
+Phase 25 is CLOSED only when all of the following are true:
+
+- Batches 25.1–25.7 are individually closed with local evidence.
+- Generic intent resolution is proven for PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS.
+- Generic Project planning is provider-backed and domain-independent.
+- Project state is durably materialized.
+- capability/modality routing is integrated with existing Provider Intelligence.
+- generic TaskGraph execution uses the existing ProjectExecutionLoop.
+- Workspace mutation remains exclusively canonical.
+- verification/recovery/revision authorities remain unchanged.
+- no duplicate scheduler/executor/mutation/verifier/recovery authority exists.
+- real Desktop E2E passes for an unprefixed PROJECT request.
+- repository documentation is synchronized with actual implementation and validation.
+- final acceptance evidence is recorded in `docs/history/`.
+- Phase 25 changes are merged to `main`.
+
+## Explicit Non-Goals
+
+- Rewriting ProjectExecutionLoop.
+- Creating a new scheduler.
+- Creating a new Task executor.
+- Replacing ActionProtocol/ActionValidator/ActionExecutor.
+- Replacing VerificationEngine.
+- Replacing Project Revision Control Plane.
+- Giving Provider direct filesystem access.
+- Introducing arbitrary exactly-once semantics.
+- Building a vendor-specific classifier.
+- Making Flutter/Android Studio the architecture.
+- Reopening or blindly merging PR #230.
+
+## Source Evidence
+
+PR #230 is treated as historical implementation evidence only. Its branch is not the Phase 25 base and SHALL NOT be merged blindly because it predates the current `main` architecture and is materially behind current main.
+
