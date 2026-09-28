@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import unittest
 
-from agent.domain.models import Mission, Project, Task
+from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_execution_state import ProjectExecutionState, ProjectExecutionStatus, ProjectExecutionVerificationStatus, ProjectTaskExecutionState
@@ -24,7 +24,7 @@ class ProjectRevisionExecutionOrchestrationTests(unittest.TestCase):
         self.state = ProjectExecutionState(
             project_id=project.id, workspace_id=project.workspace_id, plan_id="plan-1",
             status=ProjectExecutionStatus.PAUSED, current_phase_id="phase-1", current_batch_id="batch-1",
-            active_task_id=None, tasks=(ProjectTaskExecutionState("task-a", "pending"),),
+            active_task_id=None, tasks=(ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
             verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
             project_version="v1", project_revision_id="revision-v1",
         )
@@ -67,7 +67,7 @@ class ProjectRevisionExecutionOrchestrationTests(unittest.TestCase):
         running = ProjectExecutionState(
             project_id=self.state.project_id, workspace_id=self.state.workspace_id, plan_id=self.state.plan_id,
             status=ProjectExecutionStatus.RUNNING, current_phase_id="phase-1", current_batch_id="batch-1",
-            active_task_id="task-a", tasks=(ProjectTaskExecutionState("task-a", "running"),),
+            active_task_id="task-a", tasks=(ProjectTaskExecutionState("task-a", TaskStatus.RUNNING),),
             verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
             project_version="v1", project_revision_id="revision-v1",
         )
