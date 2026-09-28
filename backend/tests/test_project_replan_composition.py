@@ -40,7 +40,12 @@ from agent.domain.verification_diagnosis_recovery_loop import (
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
-from agent.domain.project_lifecycle import ProjectLifecycleIdentity
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+)
 from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.registry import ProviderRegistry
 from agent.providers.health import ProviderHealthTracker
@@ -188,6 +193,23 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
         )
         return project, mission, plan, model
 
+    def _seed_paused_checkpoint(self, directory, project, request_id, execution_lineage_id):
+        checkpoint_store = ProjectLifecycleCheckpointStore(
+            directory + "/lifecycle-checkpoints.json"
+        )
+        checkpoint_store.save(
+            ProjectLifecycleCheckpoint(
+                identity=ProjectLifecycleIdentity(project.id, project.workspace_id),
+                operation=ProjectLifecycleOperation.BUILD,
+                operation_id=request_id,
+                stage=ProjectLifecycleStage.PAUSED,
+                step_index=0,
+                total_steps=1,
+                resume_token=f"resume-{execution_lineage_id}-{request_id}",
+            )
+        )
+        return checkpoint_store
+
     def _bindings(self, model, workspace_id):
         binding = ProjectExecutableOperationBinding.from_model(
             model=model,
@@ -260,6 +282,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
             store.save(state)
             revision_store = ProjectRevisionStore(directory + "/revisions")
             revision_store._write_json(revision_store._active_path(project.id), {"project_version": state.project_version})
+            self._seed_paused_checkpoint(directory, project, request.request_id, state.execution_lineage_id)
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
@@ -317,6 +340,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 revision_store._active_path(project.id),
                 {"project_version": state.project_version},
             )
+            self._seed_paused_checkpoint(directory, project, request.request_id, state.execution_lineage_id)
             handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=store,
@@ -458,6 +482,7 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
             revision_store = ProjectRevisionStore(directory + "/revisions")
             revision_store._write_json(revision_store._active_path(project.id), {"project_version": "project-version-initial"})
             initial = ProjectExecutionState.initial(model, workspace_id=project.workspace_id)
+            self._seed_paused_checkpoint(directory, project, request.request_id, initial.execution_lineage_id)
             store.save(
                 replace(
                     initial,
