@@ -1,3 +1,25 @@
+## 2026-09-28 — Phase 24.5.3.7: Revision-aware Verification Integration Proof
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`.
+- Validated implementation/test commit: `757e899d2e98543f148884fdf8ac0f68f4ca60ac`.
+- Developer-machine validation supplied: **73/73 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Evidence proves revised workspace state is observed by the existing `ProjectExecutionLoop`, task verification is produced by the existing verification path, and revision-aware verification binds evidence exactly to `project_version=v2` and `revision_id=revision-v2`.
+- No second verification, scheduler or execution authority was introduced.
+- Status: **PASS — Batch 24.5.3.7 CLOSED**.
+
+## 2026-09-28 — Phase 24.5.3.6: Revision Workspace Mutation / Reconciliation Integration
+
+- Final execution/reconciliation integration validation: **65/65 PASS**.
+- Earlier admission/durable mutation validation: **120/120 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Evidence proves `COMMITTED Revision → Durable Revision Activation → Workspace Mutation → Existing ActionExecutor → TaskGraph Reconciliation → Existing ProjectExecutionLoop`.
+- No second filesystem, execution or reconciliation authority was introduced.
+- Status: **PASS — Batch 24.5.3.6 CLOSED**.
 ## 2026-09-28 — Phase 24.5.3.5 Final Local Validation
 
 Batch: **24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop**
