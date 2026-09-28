@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batches 24.1–24.4 CLOSED; Batch 24.5 ACTIVE — 24.5.1–24.5.3.3 CLOSED; Next: Batch 24.5.3.4.**
+**ACTIVE — Batches 24.1–24.4 CLOSED; Batch 24.5 ACTIVE — 24.5.1–24.5.3.4 CLOSED; Next: Batch 24.5.3.5.**
 
 Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
 
@@ -214,3 +214,25 @@ Validation: **91/91 PASS; compileall PASS; git diff checks PASS**.
 Validated implementation head: `ed0357bb03cddf3928ed8346397db9a904845d4f`.
 
 **Next: Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract.**
+
+
+## Batch 24.5.3.4 Closure
+
+Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract is **CLOSED** after developer-machine validation and documentation synchronization.
+
+Validated:
+- only `COMMITTED` revisions may enter the orchestration boundary;
+- only `PAUSED` execution state may be activated;
+- exact project/workspace/plan/model/version/revision/lineage identity is enforced;
+- committed parent version must equal the active execution version;
+- activation produces a paused revision-bound execution state without side effects;
+- existing `ProjectExecutionLoop` remains the execution authority;
+- no workspace mutation, task execution or verification authority was introduced.
+
+Validation: **98/98 PASS; compileall PASS; git diff checks PASS**.
+
+Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`.
+
+History: `docs/history/PHASE24_BATCH24_5_3_4_COMMITTED_REVISION_EXECUTION_ORCHESTRATION_DEFINITION_2026-09-28.md`.
+
+**Next: Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop.**
