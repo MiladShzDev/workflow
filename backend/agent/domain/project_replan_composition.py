@@ -24,6 +24,17 @@ from agent.domain.project_revised_execution_context_activation import (
     RevisedOperationBindingComposer,
     RevisedRoutingRequirementsComposer,
 )
+from agent.domain.project_revision_execution import (
+    ProjectRevisionExecutionBoundary,
+    ProjectRevisionExecutionStage,
+)
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+)
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery_integration import TaskReplanRequest
 from agent.domain.semantic_planner import SemanticPlanner
@@ -47,6 +58,7 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
         routing_requirements_composer: RevisedRoutingRequirementsComposer,
         current_plan: ProjectPlan,
         revision_store: ProjectRevisionStore,
+        checkpoint_store: ProjectLifecycleCheckpointStore,
     ) -> None:
         if not isinstance(planner, SemanticPlanner):
             raise ValueError("planner must implement SemanticPlanner")
@@ -68,12 +80,20 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             raise ValueError("current_plan must be ProjectPlan")
         if not isinstance(revision_store, ProjectRevisionStore):
             raise ValueError("revision_store must be ProjectRevisionStore")
+        if not isinstance(checkpoint_store, ProjectLifecycleCheckpointStore):
+            raise ValueError("checkpoint_store must be ProjectLifecycleCheckpointStore")
         self._planner = planner
         self._state_store = state_store
         self._operation_binding_composer = operation_binding_composer
         self._routing_requirements_composer = routing_requirements_composer
         self._current_plan = current_plan
         self._revision_store = revision_store
+        self._checkpoint_store = checkpoint_store
+        self._revision_execution_boundary = ProjectRevisionExecutionBoundary(
+            checkpoint_store=checkpoint_store,
+            revision_store=revision_store,
+            execution_state_store=state_store,
+        )
         self._transaction_boundary = ProjectRevisionTransactionBoundary()
 
     async def replan(
@@ -99,6 +119,24 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             raise ValueError("production replan composition state does not match current plan")
         if state.active_revision is None:
             raise ValueError("production replan composition requires durable active revision lineage")
+
+        lifecycle_identity = ProjectLifecycleIdentity(state.project_id, state.workspace_id)
+        checkpoint = self._checkpoint_store.load(lifecycle_identity)
+        if checkpoint is None:
+            checkpoint = ProjectLifecycleCheckpoint(
+                identity=lifecycle_identity,
+                operation=ProjectLifecycleOperation.BUILD,
+                operation_id=request.request_id,
+                stage=ProjectLifecycleStage.PAUSED,
+                step_index=0,
+                total_steps=1,
+                resume_token=sha256(
+                    f"{state.project_id}|{state.execution_lineage_id}|{request.request_id}".encode("utf-8")
+                ).hexdigest(),
+            )
+            self._checkpoint_store.save(checkpoint)
+        elif checkpoint.stage is not ProjectLifecycleStage.PAUSED:
+            raise ValueError("revision requires a durable PAUSED lifecycle checkpoint")
 
         plan_request = ProjectPlanRequest(
             mission=current_plan.mission,
@@ -193,6 +231,23 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
 
         transaction = self._transaction_boundary.stage(candidate, versioned_state)
         self._revision_store.stage(transaction)
+        revision_execution = self._revision_execution_boundary.bind_staged_revision(
+            execution_state=state,
+            checkpoint=checkpoint,
+            transaction=transaction,
+        )
+        revision_execution = self._revision_execution_boundary.mark_stage(
+            revision_execution,
+            ProjectRevisionExecutionStage.REVISING,
+        )
+        revision_execution = self._revision_execution_boundary.mark_stage(
+            revision_execution,
+            ProjectRevisionExecutionStage.IMPACT_ANALYSIS,
+        )
+        revision_execution = self._revision_execution_boundary.mark_stage(
+            revision_execution,
+            ProjectRevisionExecutionStage.REPLAN_REGENERATE,
+        )
         transaction = self._transaction_boundary.apply(transaction)
         self._revision_store.apply(transaction)
         transaction = self._transaction_boundary.verify(transaction)
@@ -202,13 +257,22 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             current_project_version=state.project_version,
         )
 
+        committed_state = self._revision_execution_boundary.rebind_after_commit(
+            execution_state=state,
+            committed=transaction,
+        )
+        revision_execution = self._revision_execution_boundary.mark_stage(
+            revision_execution,
+            ProjectRevisionExecutionStage.PREPARED,
+        )
         context = ProjectRevisedExecutionContextActivationBoundary.activate_pending_committed_revision(
-            current_state=state,
+            current_state=committed_state,
             committed=transaction,
             project_revision_id=project_revision_id,
             state_store=self._state_store,
             routing_requirements_composer=self._routing_requirements_composer,
         )
+        self._checkpoint_store.delete(lifecycle_identity)
         self._current_plan = admission.candidate_plan
         return context
 
@@ -242,6 +306,9 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
                 project_revision_id=pending.state.project_revision_id,
                 state_store=self._state_store,
                 routing_requirements_composer=self._routing_requirements_composer,
+            )
+            self._checkpoint_store.delete(
+                ProjectLifecycleIdentity(state.project_id, state.workspace_id)
             )
             self._current_plan = ProjectPlan.from_tasks(
                 plan_id=context.model.plan_id,
