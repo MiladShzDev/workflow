@@ -40,6 +40,7 @@ class ProjectExecutionStateStore:
     """Bounded, atomic persistence for one project execution state."""
 
     FILE_NAME = "project-execution-state.json"
+    PENDING_REVISION_FILE_NAME = "pending-revision-activation.json"
 
     def __init__(self, workspace: ProjectWorkspace, *, filename: str = FILE_NAME) -> None:
         if not isinstance(workspace, ProjectWorkspace):
@@ -87,30 +88,6 @@ class ProjectExecutionStateStore:
                         active_operation_binding = existing["active_operation_binding"]
             except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                 raise ProjectExecutionStatePersistenceError("existing execution state artifact is unreadable") from exc
-        pending_revision_activation = None
-        if self._path.exists():
-            try:
-                existing = json.loads(self._path.read_text(encoding="utf-8"))
-                if isinstance(existing, dict):
-                    pending_revision_activation = existing.get("pending_revision_activation")
-            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-                raise ProjectExecutionStatePersistenceError("existing execution state artifact is unreadable") from exc
-        document = {
-            "schema_version": _SCHEMA_VERSION,
-            "state": self._encode_state(state),
-            "active_plan_snapshot": active_plan_snapshot,
-            "active_operation_binding": active_operation_binding,
-        }
-        if pending_revision_activation is not None:
-            document["pending_revision_activation"] = pending_revision_activation
-        encoded = json.dumps(
-            document,
-            ensure_ascii=True,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-        if len(encoded) > MAX_SERIALIZED_BYTES:
-            raise ProjectExecutionStatePersistenceError("execution state exceeds size limit")
         self._atomic_replace(encoded)
 
     def load(self) -> ProjectExecutionState | None:
@@ -196,6 +173,10 @@ class ProjectExecutionStateStore:
         except (TypeError, ValueError, KeyError) as exc:
             raise ProjectExecutionStatePersistenceError("active operation binding failed validation") from exc
 
+    @property
+    def _pending_revision_path(self) -> Path:
+        return self._workspace.state_path / self.PENDING_REVISION_FILE_NAME
+
     def save_pending_revision_activation(
         self,
         state: ProjectExecutionState,
@@ -210,21 +191,40 @@ class ProjectExecutionStateStore:
         if not operation_binding.matches_model(model, state.workspace_id):
             raise ProjectExecutionStatePersistenceError("pending revision operation binding does not match model")
         self._validate_workspace_boundary()
-        document = self._read_document()
-        document["pending_revision_activation"] = {
-            "state": self._encode_state(state),
-            "model": self._encode_model(model),
-            "operation_binding": self._encode_operation_binding(operation_binding),
+        payload = {
+            "schema_version": _SCHEMA_VERSION,
+            "pending_revision_activation": {
+                "state": self._encode_state(state),
+                "model": self._encode_model(model),
+                "operation_binding": self._encode_operation_binding(operation_binding),
+            },
         }
-        self._write_document(document)
+        encoded = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if len(encoded) > MAX_SERIALIZED_BYTES:
+            raise ProjectExecutionStatePersistenceError("pending revision activation exceeds size limit")
+        self._atomic_replace_path(self._pending_revision_path, encoded)
 
     def load_pending_revision_activation(self) -> PendingRevisionActivation | None:
         self._validate_workspace_boundary()
-        if not self._path.exists():
+        path = self._pending_revision_path
+        if not path.exists():
             return None
-        payload = self._read_document().get("pending_revision_activation")
-        if payload is None:
-            return None
+        if path.is_symlink():
+            raise ProjectExecutionStatePersistenceError("pending revision activation artifact cannot be a symlink")
+        try:
+            raw = path.read_bytes()
+            if len(raw) > MAX_SERIALIZED_BYTES:
+                raise ProjectExecutionStatePersistenceError("pending revision activation exceeds size limit")
+            document = json.loads(raw.decode("utf-8"))
+        except ProjectExecutionStatePersistenceError:
+            raise
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise ProjectExecutionStatePersistenceError("pending revision activation is unreadable or corrupt") from exc
+        if not isinstance(document, dict) or set(document) != {"schema_version", "pending_revision_activation"}:
+            raise ProjectExecutionStatePersistenceError("pending revision activation document is malformed")
+        if document["schema_version"] != _SCHEMA_VERSION:
+            raise ProjectExecutionStatePersistenceError("pending revision activation schema is invalid")
+        payload = document["pending_revision_activation"]
         if not isinstance(payload, dict) or set(payload) != {"state", "model", "operation_binding"}:
             raise ProjectExecutionStatePersistenceError("pending revision activation record is malformed")
         try:
@@ -258,18 +258,13 @@ class ProjectExecutionStateStore:
         document["state"] = self._encode_state(pending.state)
         document["active_plan_snapshot"] = self._encode_model(pending.model)
         document["active_operation_binding"] = self._encode_operation_binding(pending.operation_binding)
-        document.pop("pending_revision_activation", None)
         self._write_document(document)
+        self._remove_path_if_exists(self._pending_revision_path)
         return pending
 
     def clear_pending_revision_activation(self) -> None:
         self._validate_workspace_boundary()
-        if not self._path.exists():
-            return
-        document = self._read_document()
-        if "pending_revision_activation" in document:
-            document.pop("pending_revision_activation")
-            self._write_document(document)
+        self._remove_path_if_exists(self._pending_revision_path)
 
     def _read_document(self) -> dict[str, Any]:
         try:
@@ -591,6 +586,29 @@ class ProjectExecutionStateStore:
             project_version=project_version,
             project_revision_id=project_revision_id,
         )
+
+    @staticmethod
+    def _remove_path_if_exists(path: Path) -> None:
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+
+    @staticmethod
+    def _atomic_replace_path(path: Path, encoded: bytes) -> None:
+        fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(encoded)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, path)
+        except OSError as exc:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise ProjectExecutionStatePersistenceError("pending revision activation replacement failed") from exc
 
     def _atomic_replace(self, encoded: bytes) -> None:
         fd, temporary = tempfile.mkstemp(prefix=f".{self._path.name}.", dir=self._path.parent)
