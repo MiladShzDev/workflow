@@ -6,6 +6,10 @@ from datetime import datetime, timezone
 import unittest
 from pathlib import Path
 
+from agent.actions.models import ActionRequest
+from agent.actions.executor import ActionExecutor
+from agent.actions.registry import ActionRegistry
+from agent.actions.write_file import WriteFileAction
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.project_executable_operation import (
     ProjectExecutableOperation,
@@ -29,10 +33,11 @@ from agent.domain.project_execution_state import (
     ProjectExecutionVerificationStatus,
 )
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
-from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind
+from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind, ProjectTarget
 from agent.domain.project_revision_control import ProjectVersionedState, ProjectVersioningBoundary
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionOrchestrationBoundary
 from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
+from agent.domain.project_revision_workspace_mutation import ProjectRevisionWorkspaceMutationBoundary, ProjectRevisionWorkspaceMutationExecutionBoundary
 from agent.domain.task_graph import TaskGraph
 from agent.domain.task_scheduler import TaskScheduleStatus
 from agent.providers.health import ProviderHealthTracker
@@ -42,6 +47,7 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.filesystem import FileSystemManager
 from agent.workspace import WorkspaceManager
 
 
@@ -278,8 +284,43 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
                 execution_state=paused,
                 execution_model=model,
             )
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            action_registry = ActionRegistry()
+            action_registry.register(WriteFileAction(filesystem))
+            action_executor = ActionExecutor(action_registry, manager)
+            mutation_plan = ProjectRevisionWorkspaceMutationBoundary().prepare(
+                committed=committed,
+                activation=activation,
+                target=ProjectTarget(
+                    project_id=model.project_id,
+                    workspace_id="workspace-21-8",
+                    kind=ProjectRevisionTargetKind.FILE,
+                    reference="src/app.py",
+                    project_version="v2",
+                    relative_path="src/app.py",
+                ),
+                actions=(ActionRequest("write_file", {"path": "src/app.py", "content": "revision-v2"}),),
+            )
+            mutation_result = ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
+                plan=mutation_plan,
+                activation=activation,
+                state_store=store,
+                action_executor=action_executor,
+            )
+            self.assertTrue(mutation_result.success)
+            self.assertEqual(filesystem.read_file("src/app.py")["content"], "revision-v2")
+
+            class WorkspaceObservingExecutor(RecordingExecutor):
+                async def execute(self, *, task, operation, routing):
+                    content = filesystem.read_file("src/app.py")["content"]
+                    if content != "revision-v2":
+                        raise AssertionError("revision workspace mutation was not visible to execution loop")
+                    return await super().execute(task=task, operation=operation, routing=routing)
+
             registry, profiles, health, quota = self._providers()
-            executor = RecordingExecutor()
+            executor = WorkspaceObservingExecutor()
             verifier = RecordingVerifier()
             result = await ProjectExecutionLoop().run(
                 model=model,
