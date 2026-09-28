@@ -137,6 +137,7 @@ from agent.domain.task_graph_revision_reconciliation import (
     TaskGraphRevisionReconciliationBoundary,
 )
 from agent.domain.task_graph import TaskGraph
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,10 +170,12 @@ class ProjectRevisionWorkspaceMutationExecutionResult:
 
 
 class ProjectRevisionWorkspaceMutationExecutionBoundary:
-    """Execute an admitted revision plan through the existing ActionExecutor.
+    """Execute an admitted plan only after durable activation is revalidated.
 
-    Task-graph reconciliation is delegated to the existing pure reconciliation
-    boundary after all workspace actions succeed. This class introduces neither
+    The durable execution-state checkpoint is checked immediately before any
+    workspace action. Runtime validation and mutation remain owned by the
+    existing ActionExecutor; graph reconciliation remains delegated to the
+    existing pure reconciliation boundary. This class introduces neither
     filesystem authority nor a second execution/reconciliation engine.
     """
 
@@ -187,14 +190,43 @@ class ProjectRevisionWorkspaceMutationExecutionBoundary:
         self,
         *,
         plan: ProjectRevisionWorkspaceMutationPlan,
+        activation: ProjectRevisionExecutionActivation,
+        state_store: ProjectExecutionStateStore,
         action_executor: ActionExecutor,
         old_graph: TaskGraph | None = None,
         new_graph: TaskGraph | None = None,
     ) -> ProjectRevisionWorkspaceMutationExecutionResult:
         if not isinstance(plan, ProjectRevisionWorkspaceMutationPlan):
             raise ProjectRevisionWorkspaceMutationError("plan must be ProjectRevisionWorkspaceMutationPlan")
+        if not isinstance(activation, ProjectRevisionExecutionActivation):
+            raise ProjectRevisionWorkspaceMutationError(
+                "activation must be ProjectRevisionExecutionActivation"
+            )
+        if not isinstance(state_store, ProjectExecutionStateStore):
+            raise ProjectRevisionWorkspaceMutationError(
+                "state_store must be ProjectExecutionStateStore"
+            )
         if not isinstance(action_executor, ActionExecutor):
             raise ProjectRevisionWorkspaceMutationError("action_executor must be ActionExecutor")
+        current = state_store.load()
+        if current is None:
+            raise ProjectRevisionWorkspaceMutationError(
+                "workspace mutation requires a durably activated execution state"
+            )
+        if current != activation.execution_state:
+            raise ProjectRevisionWorkspaceMutationError(
+                "durable execution state does not match revision activation"
+            )
+        if (
+            plan.project_id != activation.project_id
+            or plan.workspace_id != activation.workspace_id
+            or plan.revision_id != activation.revision_id
+            or plan.project_version != activation.project_version
+            or plan.plan_id != activation.plan_id
+        ):
+            raise ProjectRevisionWorkspaceMutationError(
+                "mutation plan does not match revision activation"
+            )
         if (old_graph is None) != (new_graph is None):
             raise ProjectRevisionWorkspaceMutationError(
                 "old_graph and new_graph must be provided together"
