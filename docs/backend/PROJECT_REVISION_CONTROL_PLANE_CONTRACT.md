@@ -267,3 +267,28 @@ Minimum final acceptance:
 - compileall PASS؛
 - git diff --check PASS؛
 - documentation and validation evidence synchronized.
+
+## 21. Batch 24.4 Implementation Closure
+
+Batch 24.4 is **CLOSED**.
+
+Implemented:
+- durable STAGED → APPLIED → VERIFIED → COMMITTED revision transaction;
+- old active version remains authoritative until commit;
+- idempotent commit and partial-commit recovery;
+- durable pending revised-execution activation across the project-commit/execution-activation crash window;
+- exact project_version / project_revision_id / execution_lineage_id restart binding;
+- durable PAUSED lifecycle checkpoint requirement for revision during execution;
+- persisted transaction-stage progression in the lifecycle checkpoint;
+- integration with existing TaskGraph reconciliation and ProjectExecutionLoop/replan authorities;
+- selective task invalidation/replan composition without duplicate authority;
+- atomic state replacement directory fsync hardening.
+
+Validation:
+- **91/91 PASS** on the developer machine;
+- compileall PASS;
+- git diff checks PASS;
+- focused activation-interruption recovery PASS;
+- focused partial-commit recovery/idempotency PASS.
+
+Batch 24.5 remains responsible for revision-aware verification, append-only revision history and arbitrary-point editing acceptance.
