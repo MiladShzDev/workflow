@@ -380,7 +380,14 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 pending.state.project_version,
             )
 
+            # A later active-state checkpoint must not erase the committed-but-unactivated marker.
             recovery_store = ProjectExecutionStateStore(workspace)
+            recovery_store.save(state, model=model, operation_binding=binding)
+            self.assertEqual(
+                recovery_store.load_pending_revision_activation(),
+                pending,
+            )
+
             recovery_handler = ProjectProductionReplanComposition(
                 planner=planner,
                 state_store=recovery_store,
