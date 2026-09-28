@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'provider_panel.dart';
 import 'task_execution_viewer.dart';
 import 'task_history_viewer.dart';
+import 'project_overview.dart';
 
 class AgentShellNavigation extends StatefulWidget {
   final Widget child;
@@ -19,6 +20,7 @@ class AgentShellNavigation extends StatefulWidget {
 class _AgentShellNavigationState extends State<AgentShellNavigation> {
   bool historyOpen = false;
   bool providersOpen = false;
+  bool projectsOpen = false;
 
   Future<void> openTaskHistory() async {
     if (historyOpen || providersOpen || !mounted) return;
@@ -38,6 +40,17 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
         child: SizedBox(width: 720, height: 620, child: TaskExecutionViewer(execution: result)),
       ),
     );
+  }
+
+  Future<void> openProjects() async {
+    if (projectsOpen || historyOpen || providersOpen || !mounted) return;
+    setState(() => projectsOpen = true);
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => const ProjectOverviewScreen()),
+    );
+    if (!mounted) return;
+    setState(() => projectsOpen = false);
   }
 
   Future<void> openProviders() async {
@@ -62,6 +75,15 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
           child: Material(
             color: Colors.transparent,
             child: Row(children: [
+              Tooltip(
+                message: 'Projects',
+                child: IconButton.filledTonal(
+                  key: const ValueKey<String>('projects-button'),
+                  onPressed: projectsOpen ? null : openProjects,
+                  icon: const Icon(Icons.folder_special_outlined),
+                ),
+              ),
+              const SizedBox(width: 8),
               Tooltip(
                 message: 'Providers',
                 child: IconButton.filledTonal(
