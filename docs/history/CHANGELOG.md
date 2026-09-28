@@ -1,3 +1,16 @@
+## 2026-09-28 — Phase 24.4 Closed
+
+- Closed Batch 24.4 — Transactional Revision & In-Execution Revision.
+- Added durable STAGED/APPLIED/VERIFIED/COMMITTED revision transaction semantics.
+- Added idempotent and partial-commit recovery for project version activation.
+- Added crash-safe pending revised-execution activation and exact version/revision/lineage recovery.
+- Bound in-execution revision to an existing durable PAUSED lifecycle checkpoint.
+- Integrated existing TaskGraph reconciliation and ProjectExecutionLoop/replan authority without introducing parallel authorities.
+- Added final local validation evidence: 91/91 PASS, compileall PASS, diff checks PASS.
+- Next bounded batch: 24.5 — Revision Verification, History & Arbitrary Editing Acceptance.
+
+---
+
 ## 2026-09-27 — Phase 24.2 — Project Dependency Graph & Impact Planning — CLOSED
 
 - Implemented the independent ProjectDependencyGraph and canonical cross-layer semantic relationships.
