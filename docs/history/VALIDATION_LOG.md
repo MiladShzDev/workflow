@@ -1,3 +1,18 @@
+## 2026-09-28 — Phase 24.5 Final End-to-End Lifecycle Acceptance — CLOSED
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`.
+- Final acceptance test: `tests.test_project_execution_loop.ProjectExecutionLoopTests.test_full_revision_lifecycle_acceptance`.
+- Developer-machine validation supplied: **40/40 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Acceptance proves User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit + History → Durable Activation → Workspace Mutation → TaskGraph Reconciliation → ProjectExecutionLoop → Verification → Revision-aware Verification.
+- All nine canonical target kinds are covered by the arbitrary-point planning/preview suite.
+- Persistent history, durable activation, operation outcome recovery and filesystem reconciliation are covered by dedicated suites.
+- No second execution, mutation, reconciliation or verification authority was introduced.
+- History: `docs/history/PHASE24_5_FINAL_END_TO_END_LIFECYCLE_ACCEPTANCE_2026-09-28.md`.
+- Status: **PASS — Phase 24.5 CLOSED**.
+
 ## 2026-09-28 — Phase 24.5.3.7: Revision-aware Verification Integration Proof
 
 - Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`.
