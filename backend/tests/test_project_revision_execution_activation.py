@@ -20,6 +20,7 @@ from agent.domain.project_execution_state import (
 from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind
 from agent.domain.project_revision_control import ProjectVersionedState, ProjectVersioningBoundary
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionOrchestrationBoundary
+from agent.domain.task_graph import TaskGraph
 from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionActivation
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
@@ -51,7 +52,7 @@ class ProjectRevisionExecutionActivationPersistenceTests(unittest.TestCase):
         self.model = ProjectExecutionModel(
             plan_id="plan-activation",
             project_id=project.id,
-            task_graph=__import__("agent.domain.task_graph", fromlist=["TaskGraph"]).TaskGraph.from_tasks(
+            task_graph=TaskGraph.from_tasks(
                 graph_id="graph-activation",
                 mission_id=mission.id,
                 project_id=project.id,
