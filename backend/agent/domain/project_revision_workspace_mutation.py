@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from agent.actions.models import ActionRequest
+from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
+from agent.actions.executor import ActionExecutor
 from agent.actions.protocol import ActionProtocol
+from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_outcome import OperationOutcomeStatus
 from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarget
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransaction,
@@ -130,11 +133,6 @@ class ProjectRevisionWorkspaceMutationBoundary:
             actions=canonical,
         )
 
-from agent.actions.models import ActionExecutionResult, ActionResult
-from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionExecutionResult, ActionResult
-from agent.domain.operation_intent import OperationIntent
-from agent.domain.operation_outcome import OperationOutcomeStatus
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.side_effect_classification import ActionSideEffectClassifier
