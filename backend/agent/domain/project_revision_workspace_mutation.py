@@ -130,8 +130,14 @@ class ProjectRevisionWorkspaceMutationBoundary:
             actions=canonical,
         )
 
-from agent.actions.models import ActionExecutionResult
+from agent.actions.models import ActionExecutionResult, ActionResult
 from agent.actions.executor import ActionExecutor
+from agent.actions.models import ActionExecutionResult, ActionResult
+from agent.domain.operation_intent import OperationIntent
+from agent.domain.operation_outcome import OperationOutcomeStatus
+from agent.project.operation_intent_persistence import OperationIntentStore
+from agent.project.operation_outcome_persistence import OperationOutcomeStore
+from agent.side_effect_classification import ActionSideEffectClassifier
 from agent.domain.task_graph_revision_reconciliation import (
     TaskGraphReconciliationResult,
     TaskGraphRevisionReconciliationBoundary,
@@ -185,6 +191,118 @@ class ProjectRevisionWorkspaceMutationExecutionBoundary:
         reconciliation: TaskGraphRevisionReconciliationBoundary | None = None,
     ) -> None:
         self._reconciliation = reconciliation or TaskGraphRevisionReconciliationBoundary()
+
+    def execute_durable(
+        self,
+        *,
+        plan: ProjectRevisionWorkspaceMutationPlan,
+        activation: ProjectRevisionExecutionActivation,
+        state_store: ProjectExecutionStateStore,
+        action_executor: ActionExecutor,
+        operation_intents: tuple[OperationIntent, ...],
+        intent_store: OperationIntentStore,
+        outcome_store: OperationOutcomeStore,
+        old_graph: TaskGraph | None = None,
+        new_graph: TaskGraph | None = None,
+    ) -> ProjectRevisionWorkspaceMutationExecutionResult:
+        """Execute through existing ActionExecutor with durable retry protection.
+
+        A previously SUCCEEDED operation is never executed again. IN_PROGRESS
+        and UNKNOWN outcomes fail closed and must be reconciled before retry.
+        Operation identity is supplied explicitly by the existing execution
+        contract; this method never invents task or operation identities.
+        """
+        if not isinstance(operation_intents, tuple) or len(operation_intents) != len(plan.actions):
+            raise ProjectRevisionWorkspaceMutationError(
+                "durable execution requires one OperationIntent per planned action"
+            )
+        if not isinstance(intent_store, OperationIntentStore):
+            raise ProjectRevisionWorkspaceMutationError("intent_store must be OperationIntentStore")
+        if not isinstance(outcome_store, OperationOutcomeStore):
+            raise ProjectRevisionWorkspaceMutationError("outcome_store must be OperationOutcomeStore")
+        for request, intent in zip(plan.actions, operation_intents):
+            if not isinstance(intent, OperationIntent):
+                raise ProjectRevisionWorkspaceMutationError("operation_intents must contain OperationIntent instances")
+            if (
+                intent.project_id != activation.project_id
+                or intent.workspace_id != activation.workspace_id
+                or intent.plan_id != activation.plan_id
+                or intent.plan_revision_id != activation.revision_id
+                or intent.execution_lineage_id != activation.execution_lineage_id
+                or intent.action_name != request.name
+            ):
+                raise ProjectRevisionWorkspaceMutationError(
+                    "operation intent does not match revision execution binding"
+                )
+            expected = OperationIntent.from_request(
+                project_id=intent.project_id,
+                workspace_id=intent.workspace_id,
+                task_id=intent.task_id,
+                plan_id=intent.plan_id,
+                plan_revision_id=intent.plan_revision_id,
+                execution_lineage_id=intent.execution_lineage_id,
+                operation_id=intent.operation_id,
+                request=request,
+                attempt=intent.attempt,
+            )
+            if expected != intent:
+                raise ProjectRevisionWorkspaceMutationError(
+                    "operation intent does not exactly match the planned action"
+                )
+
+        current = state_store.load()
+        if current is None or current != activation.execution_state:
+            raise ProjectRevisionWorkspaceMutationError(
+                "durable execution state does not match revision activation"
+            )
+
+        results: list[ActionExecutionResult] = []
+        for request, intent in zip(plan.actions, operation_intents):
+            intent_store.record_intent(intent)
+            classification = ActionSideEffectClassifier.classify(request)
+            outcome = outcome_store.ensure_not_started(
+                intent=intent,
+                classification=classification,
+            )
+            if outcome.status is OperationOutcomeStatus.SUCCEEDED:
+                results.append(
+                    ActionExecutionResult(
+                        request=request,
+                        result=ActionResult(
+                            success=True,
+                            message="Action already durably succeeded; execution skipped",
+                            data={"operation_id": intent.operation_id, "recovered": True},
+                        ),
+                    )
+                )
+                continue
+            if outcome.status is not OperationOutcomeStatus.NOT_STARTED:
+                raise ProjectRevisionWorkspaceMutationError(
+                    "operation outcome requires reconciliation before retry"
+                )
+            outcome_store.mark_in_progress(intent)
+            result = action_executor.execute(request)
+            results.append(ActionExecutionResult(request=request, result=result))
+            if result.success:
+                outcome_store.mark_succeeded(intent)
+                continue
+            outcome_store.mark_failed(intent, reason=result.message)
+            return ProjectRevisionWorkspaceMutationExecutionResult(
+                plan=plan,
+                actions=tuple(results),
+                reconciliation=None,
+                success=False,
+            )
+
+        reconciliation = None
+        if old_graph is not None and new_graph is not None:
+            reconciliation = self._reconciliation.reconcile(old_graph, new_graph)
+        return ProjectRevisionWorkspaceMutationExecutionResult(
+            plan=plan,
+            actions=tuple(results),
+            reconciliation=reconciliation,
+            success=True,
+        )
 
     def execute(
         self,
