@@ -17,7 +17,6 @@ from agent.domain.project_revision_history import (
     JsonlRevisionHistoryStore,
     RevisionHistoryStore,
 )
-from agent.domain.project_revision_history import DuplicateRevisionError, JsonlRevisionHistoryStore, RevisionHistoryStore
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransaction,
     ProjectRevisionTransactionStage,
@@ -35,9 +34,17 @@ class ProjectRevisionStore:
     and are never overwritten or deleted by this store.
     """
 
-    def __init__(self, storage_path: str = "data/project-revisions") -> None:
+    def __init__(
+        self,
+        storage_path: str = "data/project-revisions",
+        *,
+        history_store: RevisionHistoryStore | None = None,
+    ) -> None:
         self.base_path = Path(storage_path)
         self.base_path.mkdir(parents=True, exist_ok=True)
+        self._history = history_store or JsonlRevisionHistoryStore(
+            self.base_path / "history.jsonl"
+        )
 
     def stage(self, transaction: ProjectRevisionTransaction) -> None:
         if transaction.stage is not ProjectRevisionTransactionStage.STAGED:
