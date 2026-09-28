@@ -129,3 +129,104 @@ class ProjectRevisionWorkspaceMutationBoundary:
             target=target,
             actions=canonical,
         )
+
+from agent.actions.models import ActionExecutionResult
+from agent.actions.executor import ActionExecutor
+from agent.domain.task_graph_revision_reconciliation import (
+    TaskGraphReconciliationResult,
+    TaskGraphRevisionReconciliationBoundary,
+)
+from agent.domain.task_graph import TaskGraph
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectRevisionWorkspaceMutationExecutionResult:
+    """Runtime result for one admitted revision mutation and its graph reconciliation."""
+
+    plan: ProjectRevisionWorkspaceMutationPlan
+    actions: tuple[ActionExecutionResult, ...]
+    reconciliation: TaskGraphReconciliationResult | None
+    success: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.plan, ProjectRevisionWorkspaceMutationPlan):
+            raise ProjectRevisionWorkspaceMutationError("execution result plan must be a mutation plan")
+        if not isinstance(self.actions, tuple):
+            raise ProjectRevisionWorkspaceMutationError("execution result actions must be a tuple")
+        if any(not isinstance(item, ActionExecutionResult) for item in self.actions):
+            raise ProjectRevisionWorkspaceMutationError(
+                "execution result actions must contain ActionExecutionResult instances"
+            )
+        if self.reconciliation is not None and not isinstance(
+            self.reconciliation,
+            TaskGraphReconciliationResult,
+        ):
+            raise ProjectRevisionWorkspaceMutationError(
+                "execution result reconciliation must be a TaskGraphReconciliationResult"
+            )
+        if not isinstance(self.success, bool):
+            raise ProjectRevisionWorkspaceMutationError("execution result success must be a bool")
+
+
+class ProjectRevisionWorkspaceMutationExecutionBoundary:
+    """Execute an admitted revision plan through the existing ActionExecutor.
+
+    Task-graph reconciliation is delegated to the existing pure reconciliation
+    boundary after all workspace actions succeed. This class introduces neither
+    filesystem authority nor a second execution/reconciliation engine.
+    """
+
+    def __init__(
+        self,
+        *,
+        reconciliation: TaskGraphRevisionReconciliationBoundary | None = None,
+    ) -> None:
+        self._reconciliation = reconciliation or TaskGraphRevisionReconciliationBoundary()
+
+    def execute(
+        self,
+        *,
+        plan: ProjectRevisionWorkspaceMutationPlan,
+        action_executor: ActionExecutor,
+        old_graph: TaskGraph | None = None,
+        new_graph: TaskGraph | None = None,
+    ) -> ProjectRevisionWorkspaceMutationExecutionResult:
+        if not isinstance(plan, ProjectRevisionWorkspaceMutationPlan):
+            raise ProjectRevisionWorkspaceMutationError("plan must be ProjectRevisionWorkspaceMutationPlan")
+        if not isinstance(action_executor, ActionExecutor):
+            raise ProjectRevisionWorkspaceMutationError("action_executor must be ActionExecutor")
+        if (old_graph is None) != (new_graph is None):
+            raise ProjectRevisionWorkspaceMutationError(
+                "old_graph and new_graph must be provided together"
+            )
+        if old_graph is not None and not isinstance(old_graph, TaskGraph):
+            raise ProjectRevisionWorkspaceMutationError("old_graph must be TaskGraph")
+        if new_graph is not None and not isinstance(new_graph, TaskGraph):
+            raise ProjectRevisionWorkspaceMutationError("new_graph must be TaskGraph")
+
+        results: list[ActionExecutionResult] = []
+        for request in plan.actions:
+            result = action_executor.execute(request)
+            execution = ActionExecutionResult(
+                request=request,
+                result=result,
+            )
+            results.append(execution)
+            if not result.success:
+                return ProjectRevisionWorkspaceMutationExecutionResult(
+                    plan=plan,
+                    actions=tuple(results),
+                    reconciliation=None,
+                    success=False,
+                )
+
+        reconciliation = None
+        if old_graph is not None and new_graph is not None:
+            reconciliation = self._reconciliation.reconcile(old_graph, new_graph)
+
+        return ProjectRevisionWorkspaceMutationExecutionResult(
+            plan=plan,
+            actions=tuple(results),
+            reconciliation=reconciliation,
+            success=True,
+        )
