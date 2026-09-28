@@ -1,3 +1,16 @@
+## 2026-09-28 — Phase 24.5.3.7: Revision-aware Verification Integration Proof
+
+- Added end-to-end acceptance coverage proving revised workspace state reaches the existing `ProjectExecutionLoop` and existing task verification path.
+- Captured actual verifier-produced `VerificationResult` objects and admitted them through `RevisionAwareVerificationBoundary` with exact project-version/revision binding.
+- No production verification or execution authority introduced.
+- Local validation: **73/73 PASS; compileall PASS; git diff checks PASS**.
+- Validated implementation/test commit: `757e899d2e98543f148884fdf8ac0f68f4ca60ac`.
+
+## 2026-09-28 — Phase 24.5.3.6: Revision Workspace Mutation / Reconciliation Integration
+
+- Closed the workspace mutation/reconciliation integration after proving durable activation, existing `ActionExecutor`, existing `TaskGraphRevisionReconciliationBoundary` and existing `ProjectExecutionLoop` compose without a second authority.
+- Final execution/reconciliation validation: **65/65 PASS**; earlier admission/durable mutation validation: **120/120 PASS**.
+- No new filesystem, execution or reconciliation authority introduced.
 ## 2026-09-28 — Phase 24.5.3.5 Closed
 
 - Closed Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop after developer-machine validation.
