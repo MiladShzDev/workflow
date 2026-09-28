@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batches 24.1–24.4 CLOSED; Batch 24.5 ACTIVE — 24.5.1–24.5.3.4 CLOSED; Next: Batch 24.5.3.5.**
+**ACTIVE — Batches 24.1–24.4 CLOSED; Batch 24.5 ACTIVE — 24.5.1–24.5.3.5 CLOSED; Next: Batch 24.5.3.6.**
 
 Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
 
@@ -236,3 +236,31 @@ Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`.
 History: `docs/history/PHASE24_BATCH24_5_3_4_COMMITTED_REVISION_EXECUTION_ORCHESTRATION_DEFINITION_2026-09-28.md`.
 
 **Next: Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop.**
+
+## Batch 24.5.3.5 Closure
+
+Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop is **CLOSED** after developer-machine validation.
+
+Validated:
+- durable committed-revision activation through the existing execution-state persistence path;
+- exact project/workspace/plan/model/version/revision/lineage and operation binding;
+- idempotent exact activation retry;
+- fail-closed conflicting pending activation and stale current-version rejection;
+- pending activation recovery after a fresh persistence-store instance;
+- consumption of the activated revision by the existing ProjectExecutionLoop;
+- no second scheduler, task executor, verification executor or workspace mutation authority.
+
+Final local validation:
+- **115/115 PASS**;
+- `python -m compileall agent tests` PASS;
+- `git diff --check` PASS;
+- `git diff main...HEAD --check` PASS;
+- unrelated pre-existing local working-tree changes preserved untouched.
+
+Validated implementation/test head: `0518c67a7b311bf0fe632899f085b516bfd53282`.
+
+History: `docs/history/PHASE24_BATCH24_5_3_5_DURABLE_REVISION_ACTIVATION_EXECUTION_PERSISTENCE_DEFINITION_2026-09-28.md`.
+
+**Next: Batch 24.5.3.6 — Revision Workspace Mutation / Reconciliation Integration.**
+
+
