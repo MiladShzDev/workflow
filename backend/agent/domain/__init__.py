@@ -170,7 +170,15 @@ from agent.domain.project_artifact import (
     ArtifactOrigin,
     ArtifactOwnershipMetadata,
 )
-from agent.domain.project_revision_history import (\n    ConflictingRevisionError,\n    DuplicateRevisionError,\n    JsonlRevisionHistoryStore,\n    RevisionHistoryCorruptionError,\n    RevisionHistoryError,\n    RevisionHistoryStore,\n)\nfrom agent.domain.project_revision_control import (
+from agent.domain.project_revision_history import (
+    ConflictingRevisionError,
+    DuplicateRevisionError,
+    JsonlRevisionHistoryStore,
+    RevisionHistoryCorruptionError,
+    RevisionHistoryError,
+    RevisionHistoryStore,
+)
+from agent.domain.project_revision_control import (
     ArtifactMutationDecision,
     ConflictAnalysis,
     ConflictOutcome,
