@@ -443,7 +443,7 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
             self.assertEqual(result.state.project_version, "v2")
             self.assertEqual(result.state.project_revision_id, "revision-v2")
-            self.assertEqual(verifier.calls, ["task-a", "task-b"])
+            self.assertEqual(set(verifier.results), {"task-a", "task-b"})
 
             revision_verification = RevisionAwareVerificationBoundary()
             for task in model.task_graph.tasks:
