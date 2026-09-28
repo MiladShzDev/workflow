@@ -183,6 +183,11 @@ from agent.domain.project_revision_planning import (
     ProjectRevisionPlanningError,
     ProjectRevisionPlanningResult,
 )
+from agent.domain.project_revision_admission import (
+    ProjectRevisionAdmissionComposition,
+    ProjectRevisionAdmissionError,
+    ProjectRevisionAdmissionResult,
+)
 from agent.domain.project_revision_control import (
     ArtifactMutationDecision,
     ConflictAnalysis,
