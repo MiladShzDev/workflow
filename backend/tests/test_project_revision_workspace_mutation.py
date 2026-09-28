@@ -24,6 +24,7 @@ from agent.domain.project_revision_transaction import ProjectRevisionTransaction
 from agent.domain.operation_intent import OperationIntent
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
+from agent.side_effect_classification import SideEffectClassification
 from agent.domain.project_revision_workspace_mutation import (
     ProjectRevisionWorkspaceMutationBoundary,
     ProjectRevisionWorkspaceMutationError,
@@ -298,7 +299,7 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
             intent_store.record_intent(intent)
             outcome_store.ensure_not_started(
                 intent=intent,
-                classification=__import__("agent.side_effect_classification", fromlist=["SideEffectClassification"]).SideEffectClassification.RECONCILIATION_REQUIRED,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
             )
             outcome_store.mark_in_progress(intent)
 
