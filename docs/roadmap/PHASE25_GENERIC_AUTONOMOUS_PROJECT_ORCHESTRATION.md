@@ -347,11 +347,39 @@ At least one real unprefixed PROJECT request MUST demonstrate:
 
 A second unrelated domain request SHOULD be used to demonstrate domain independence.
 
+
+### Batch 25.8 — Desktop Project-Orchestration UX & Lifecycle Observability
+
+**Scope**
+
+- Expose Mission → Project → Plan/TaskGraph → Execution → Verification → Result as the primary Project presentation model.
+- Add Project-aware overview, plan/TaskGraph, execution, verification/result and activity presentation using existing canonical backend state.
+- Present provider routing/session evidence as progressive disclosure.
+- Add explicit loading/empty/error/offline/cancellation presentation states.
+- Reuse the existing Desktop design-system foundation and adaptive/accessibility conventions.
+- Use read-only presentation projections/adapters where required; no new execution or mutation authority.
+
+**Boundary**
+
+`Stable Backend/API Contracts → Read-only Presentation Projection → Desktop Screen Models → Design System → User Interaction`
+
+**Acceptance**
+
+- Project/Mission is first-class in the Desktop workflow.
+- TaskGraph and lifecycle state are inspectable without UI-owned execution logic.
+- Execution and verification are visibly distinct.
+- Provider routing evidence is observable without becoming execution authority.
+- Existing task/chat/question workflows remain usable.
+- No second scheduler, executor, verifier, recovery engine or Workspace mutation path is introduced.
+- Focused Flutter tests, relevant regressions, `flutter analyze`, `flutter test`, `git diff --check` and real Desktop acceptance pass locally.
+
+`docs/history/PHASE25_BATCH25_8_DEFINITION_2026-09-28.md` is the canonical batch definition and `docs/desktop/PHASE25_BATCH25_8_PROJECT_ORCHESTRATION_UX_CONTRACT.md` is the presentation contract.
+
 ## Final Phase Acceptance
 
 Phase 25 is CLOSED only when all of the following are true:
 
-- Batches 25.1–25.7 are individually closed with local evidence.
+- Batches 25.1–25.8 are individually closed with local evidence.
 - Generic intent resolution is proven for PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS.
 - Generic Project planning is provider-backed and domain-independent.
 - Project state is durably materialized.
