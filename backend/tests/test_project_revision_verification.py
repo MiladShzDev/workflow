@@ -55,6 +55,15 @@ class RevisionAwareVerificationTests(unittest.TestCase):
         self.assertEqual(record.source_project_version, "v2")
         self.assertEqual(record.source_revision_id, "revision-2")
 
+    def test_new_revision_target_version_mismatch_fails_closed(self):
+        with self.assertRaises(RevisionAwareVerificationError):
+            self.boundary.admit_new_revision(
+                target=self.target,
+                verification=self.verification,
+                project_version="v3",
+                revision_id="revision-2",
+            )
+
     def test_old_verified_evidence_requires_explicit_preservation_rule(self):
         record = self.boundary.preserve(
             target=self.target,
