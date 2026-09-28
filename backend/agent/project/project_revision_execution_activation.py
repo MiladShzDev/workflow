@@ -48,6 +48,20 @@ class ProjectRevisionExecutionActivationPersistenceBoundary:
             raise ProjectRevisionExecutionActivationPersistenceError(
                 "durable revision activation requires a paused execution checkpoint"
             )
+        if (
+            current.project_version == activation.project_version
+            and current.project_revision_id == activation.revision_id
+        ):
+            if current != activation.execution_state:
+                raise ProjectRevisionExecutionActivationPersistenceError(
+                    "already-active revision state conflicts with requested activation"
+                )
+            return PendingRevisionActivation(
+                state=current,
+                model=activation.execution_model,
+                operation_binding=operation_binding,
+            )
+
         if current.project_version != activation.parent_project_version:
             raise ProjectRevisionExecutionActivationPersistenceError(
                 "current execution version does not match committed revision parent version"
