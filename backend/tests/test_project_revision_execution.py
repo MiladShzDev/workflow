@@ -174,6 +174,7 @@ class ProjectRevisionExecutionBoundaryTests(unittest.TestCase):
             checkpoint=self.checkpoint,
             transaction=self.staged,
         )
+        self.checkpoint_store.load.return_value = self.checkpoint_store.save.call_args.args[0]
         updated = self.boundary.persist_transaction_stage(
             context,
             ProjectRevisionTransactionStage.APPLIED,
