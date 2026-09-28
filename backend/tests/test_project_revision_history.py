@@ -112,10 +112,9 @@ class ProjectRevisionHistoryTests(unittest.TestCase):
             path = Path(directory) / "history.jsonl"
             store = JsonlRevisionHistoryStore(path)
             store.append(make_entry())
-            raw = path.read_text(encoding="utf-8").replace(
-                '"project_id":"project-1"', '"project_id":"project-2"', 1
-            )
-            path.write_text(raw, encoding="utf-8")
+            first = path.read_text(encoding="utf-8").strip()
+            mixed = first.replace('"project_id":"project-1"', '"project_id":"project-2"', 1)
+            path.write_text(first + "\n" + mixed + "\n", encoding="utf-8")
             with self.assertRaises(RevisionHistoryCorruptionError):
                 store.list(project_id="project-1", workspace_id="workspace-1")
 
