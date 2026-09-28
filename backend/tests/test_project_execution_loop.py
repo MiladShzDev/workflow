@@ -341,6 +341,17 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(tuple(entry.revision_id for entry in history), ("revision-v2",))
 
+            # Planning resolves the canonical v1 target. Once the revision is
+            # committed, workspace mutation must bind to the resulting v2 target.
+            committed_target = ProjectTarget(
+                project_id=model.project_id,
+                workspace_id="workspace-21-8",
+                kind=ProjectRevisionTargetKind.FILE,
+                reference="src/app.py",
+                project_version="v2",
+                relative_path="src/app.py",
+            )
+
             activation = ProjectRevisionExecutionOrchestrationBoundary().prepare(
                 committed=committed,
                 execution_state=paused,
@@ -361,7 +372,7 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             mutation_plan = ProjectRevisionWorkspaceMutationBoundary().prepare(
                 committed=committed,
                 activation=activation,
-                target=target,
+                target=committed_target,
                 actions=(
                     ActionRequest(
                         "write_file",
