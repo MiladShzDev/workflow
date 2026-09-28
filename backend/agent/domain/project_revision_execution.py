@@ -171,6 +171,44 @@ class ProjectRevisionExecutionBoundary:
             checkpoint=context.checkpoint,
         )
 
+    def persist_transaction_stage(
+        self,
+        context: ProjectRevisionExecutionContext,
+        transaction_stage: ProjectRevisionTransactionStage,
+    ) -> ProjectRevisionExecutionContext:
+        """Durably mirror the transaction stage into the existing lifecycle checkpoint."""
+        if not isinstance(transaction_stage, ProjectRevisionTransactionStage):
+            raise ProjectRevisionExecutionError("transaction_stage must be a ProjectRevisionTransactionStage")
+        checkpoint = self._checkpoint_store.load(context.identity)
+        if checkpoint is None:
+            raise ProjectRevisionExecutionError("revision lifecycle checkpoint is missing")
+        if checkpoint.revision_id != context.revision_id:
+            raise ProjectRevisionExecutionError("checkpoint revision does not match revision context")
+        if checkpoint.revision_project_version != context.project_version:
+            raise ProjectRevisionExecutionError("checkpoint revision version does not match revision context")
+        updated = ProjectLifecycleCheckpoint(
+            identity=checkpoint.identity,
+            operation=checkpoint.operation,
+            operation_id=checkpoint.operation_id,
+            stage=checkpoint.stage,
+            step_index=checkpoint.step_index,
+            total_steps=checkpoint.total_steps,
+            resume_token=checkpoint.resume_token,
+            revision_id=checkpoint.revision_id,
+            revision_project_version=checkpoint.revision_project_version,
+            revision_stage=transaction_stage,
+        )
+        self._checkpoint_store.save(updated)
+        return ProjectRevisionExecutionContext(
+            identity=context.identity,
+            revision_id=context.revision_id,
+            project_version=context.project_version,
+            stage=context.stage,
+            transaction_stage=transaction_stage,
+            execution_lineage_id=context.execution_lineage_id,
+            checkpoint=updated,
+        )
+
     def rebind_after_commit(
         self,
         *,
