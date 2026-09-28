@@ -1,3 +1,31 @@
+## 2026-09-28 — Batch 24.4 Closed — Transactional Revision & In-Execution Revision
+
+Batch 24.4 is **CLOSED** after developer-machine validation, crash-recovery validation and final architecture audit.
+
+Delivered:
+- durable revision transaction across STAGED → APPLIED → VERIFIED → COMMITTED;
+- previous active project version remains authoritative until commit;
+- idempotent project-version commit with partial-commit recovery;
+- durable pending revised-execution activation and restart recovery;
+- revision execution lifecycle bound to a pre-existing durable PAUSED checkpoint;
+- exact project_version / project_revision_id binding across execution persistence and resume;
+- integration with existing TaskGraph reconciliation, replan and ProjectExecutionLoop authorities;
+- selective task invalidation/replan composition without duplicate execution authority;
+- filesystem directory fsync hardening for atomic state replacement.
+
+Final local validation:
+- **91/91 PASS**;
+- compileall PASS;
+- git diff checks PASS;
+- unrelated local working-tree changes preserved untouched.
+
+Crash-recovery evidence includes activation interruption recovery and partial commit retry/idempotency.
+
+**Current Phase: Phase 24 — Project Revision Control Plane.**
+**Current Batch: Batch 24.5 — Revision Verification, History & Arbitrary Editing Acceptance.**
+
+---
+
 ## 2026-09-27 — Batch 24.2 Closed
 
 Batch 24.2 — Project Dependency Graph & Impact Planning is **CLOSED** after developer-machine validation and documentation synchronization.
