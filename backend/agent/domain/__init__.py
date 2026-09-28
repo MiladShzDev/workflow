@@ -120,6 +120,13 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationRecoveryLoopStatus,
     VerificationRecoveryLoopResult,
 )
+from agent.domain.project_revision_verification import (
+    MAX_REVISION_VERIFICATION_REASON_LENGTH,
+    RevisionAwareVerificationBoundary,
+    RevisionAwareVerificationError,
+    RevisionVerificationRecord,
+    RevisionVerificationStatus,
+)
 from agent.domain.verification import (
     MAX_EVIDENCE_DETAIL_LENGTH,
     MAX_EVIDENCE_SOURCE_LENGTH,
@@ -203,7 +210,7 @@ __all__ = [
     "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "ProjectExecutionLoop", "ProjectExecutionLoopResult", "ProjectTaskExecutionResult", "ProjectTaskExecutor", "ProjectTaskVerificationResult", "ProjectTaskVerifier", "ProjectPhase", "ProjectTaskCapabilityRoutingBoundary", "ProjectTaskRoutingRequirements", "ProjectTaskRoutingResult", "ProjectBatch", "ProjectExecutionModel", "ProjectExecutableOperation", "ProjectExecutableOperationBinding", "ProjectExecutableOperationKind", "ProjectExecutionState", "ProjectExecutionStatus", "ProjectExecutionVerificationStatus", "ProjectTaskExecutionState", "DeterministicTaskScheduler", "TaskDispatcher", "TaskExecutionOutcome", "TaskScheduleStatus", "TaskScheduleWave", "TaskScheduler", "TaskSchedulingResult",
     "PlannedTaskSpec", "ProjectPlanBuilder", "SemanticPlannerProposal", "SemanticPlannerProposalValidator", "ReplanProposal", "BoundedReplanValidator", "MissionPlanSpecification", "MissionPlanSpecificationCompiler", "SemanticPlannerMaterializer",
     "VerificationDiagnosisRecoveryLoop", "VerificationRecoveryLoopStatus", "VerificationRecoveryLoopResult",
-    "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
+    "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "MAX_REVISION_VERIFICATION_REASON_LENGTH", "RevisionAwareVerificationBoundary", "RevisionAwareVerificationError", "RevisionVerificationRecord", "RevisionVerificationStatus", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
     "MAX_MISSION_RECOVERY_ATTEMPTS", "MAX_RECOVERY_ATTEMPTS", "MAX_RECOVERY_REASON_LENGTH", "MAX_REPLAN_ATTEMPTS", "MAX_RETRY_ATTEMPTS", "RecoveryBudgetConsumption", "RecoveryDecision", "RecoveryInput", "RecoveryManager", "RecoveryPolicy", "RecoveryStrategy",
     "MAX_INTEGRATION_ATTEMPT_INDEX", "ProviderRetryRequest", "RecoveryIntegrationBoundary", "RecoveryIntegrationDecision", "RecoveryIntegrationStrategy", "TaskReplanRequest",
     "MAX_ARTIFACT_ID_LENGTH", "MAX_ARTIFACT_PATH_LENGTH", "MAX_ARTIFACTS_PER_MANAGER", "ArtifactManager", "ProjectArtifact", "ProjectArtifactKind", "ArtifactOwnership", "ArtifactOrigin", "ArtifactOwnershipMetadata",
