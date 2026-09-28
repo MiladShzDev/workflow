@@ -630,12 +630,24 @@ class ProjectExecutionStateStore:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, path)
+            self._fsync_directory(path.parent)
         except OSError as exc:
             try:
                 os.unlink(temporary)
             except OSError:
                 pass
             raise ProjectExecutionStatePersistenceError("pending revision activation replacement failed") from exc
+
+    @staticmethod
+    def _fsync_directory(directory: Path) -> None:
+        try:
+            directory_fd = os.open(directory, os.O_RDONLY)
+        except OSError:
+            return
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
 
     def _atomic_replace(self, encoded: bytes) -> None:
         fd, temporary = tempfile.mkstemp(prefix=f".{self._path.name}.", dir=self._path.parent)
@@ -645,6 +657,7 @@ class ProjectExecutionStateStore:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, self._path)
+            self._fsync_directory(self._path.parent)
         except OSError as exc:
             try:
                 os.unlink(temporary)
