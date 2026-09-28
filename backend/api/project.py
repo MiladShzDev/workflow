@@ -35,7 +35,15 @@ async def get_project(project_id: str):
             "message": "Project not found",
         }
 
-    project = project_manager.get_project(project_id)
+    try:
+        project = project_manager.get_project(project_id)
+    except ValueError as exc:
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "project_id": project_id,
+            "message": str(exc),
+        }
     return {
         "success": True,
         "project_id": project_id,
