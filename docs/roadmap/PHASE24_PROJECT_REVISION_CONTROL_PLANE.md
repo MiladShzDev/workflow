@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batches 24.1–24.4 CLOSED; Next: Batch 24.5.**
+**ACTIVE — Batches 24.1–24.4 CLOSED; Batch 24.5 ACTIVE — 24.5.1–24.5.3.3 CLOSED; Next: Batch 24.5.3.4.**
 
 Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
 
@@ -185,3 +185,32 @@ Key crash-recovery acceptance:
 - exact revised version/revision and execution lineage are preserved on recovery.
 
 **Next: Batch 24.5 — Revision Verification, History & Arbitrary Editing Acceptance.**
+
+
+## Batch 24.5 Progress
+
+### 24.5.1 — Revision-aware Verification — CLOSED
+
+Revision-aware verification admission is implemented with exact project-version/revision evidence binding and fail-closed mismatch handling. Existing verification execution authority remains unchanged.
+
+### 24.5.2 — Persistent Append-only Revision History — CLOSED
+
+Persistent newline-delimited revision history is implemented with append-only semantics, exact duplicate idempotency, conflicting-duplicate rejection, corruption detection, identity isolation and version-chain validation.
+
+### 24.5.3.1 — Arbitrary-point Revision Planning & Preview — CLOSED
+
+All nine canonical target levels can reach deterministic impact analysis, revision planning and pre-apply preview through the existing target resolver and dependency graph without mutation.
+
+### 24.5.3.2 — Revision Admission & Transactional Application — CLOSED
+
+Revision previews can be admitted through conflict/version/idempotency checks into the existing STAGED → APPLIED → VERIFIED transaction boundary, with durable transitions and commit-time version recheck.
+
+### 24.5.3.3 — Durable Revision Commit + Persistent Audit History — CLOSED
+
+VERIFIED → COMMITTED now durably persists the immutable version snapshot, append-only revision history and active version pointer in that order. Exact history retries are idempotent and conflicting duplicates fail closed. Workspace/filesystem mutation remains outside the control-plane store.
+
+Validation: **91/91 PASS; compileall PASS; git diff checks PASS**.
+
+Validated implementation head: `ed0357bb03cddf3928ed8346397db9a904845d4f`.
+
+**Next: Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract.**
