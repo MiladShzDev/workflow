@@ -258,4 +258,6 @@ from agent.domain.project_revision_workspace_mutation import (
     ProjectRevisionWorkspaceMutationBoundary,
     ProjectRevisionWorkspaceMutationError,
     ProjectRevisionWorkspaceMutationPlan,
+    ProjectRevisionWorkspaceMutationExecutionBoundary,
+    ProjectRevisionWorkspaceMutationExecutionResult,
 )
