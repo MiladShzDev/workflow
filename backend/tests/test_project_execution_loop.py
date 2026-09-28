@@ -233,12 +233,14 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
         model = self._model()
         binding = self._binding(model)
         requirements = self._requirements(model)
+        # The revision request is based on v1, so target resolution must also
+        # resolve the canonical target at v1. The resulting revision is v2.
         target = ProjectTarget(
             project_id=model.project_id,
             workspace_id="workspace-21-8",
             kind=ProjectRevisionTargetKind.FILE,
             reference="src/app.py",
-            project_version="v2",
+            project_version="v1",
             relative_path="src/app.py",
         )
 
