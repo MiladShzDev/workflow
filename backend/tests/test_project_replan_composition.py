@@ -412,8 +412,9 @@ class ProjectProductionReplanCompositionTests(unittest.IsolatedAsyncioTestCase):
                 checkpoint_store=ProjectLifecycleCheckpointStore(directory + "/lifecycle-checkpoints.json"),
             )
 
-            with self.assertRaises(ValueError):
+            with self.assertRaises(ValueError) as error:
                 await handler.replan(request=request, model=model, state=state)
+            self.assertEqual(str(error.exception), "forced activation interruption")
 
             pending = store.load_pending_revision_activation()
             self.assertIsNotNone(pending)
