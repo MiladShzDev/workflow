@@ -244,7 +244,7 @@ class ProjectRevisionWorkspaceMutationExecutionBoundary:
             )
 
         try:
-            return reconciler.reconcile(
+            reconciliation = reconciler.reconcile(
                 intent=intent,
                 outcome=outcome,
                 precondition=intent.filesystem_precondition,
@@ -253,6 +253,16 @@ class ProjectRevisionWorkspaceMutationExecutionBoundary:
             raise ProjectRevisionWorkspaceMutationError(
                 "filesystem side-effect reconciliation failed"
             ) from exc
+        try:
+            outcome_store.resolve_reconciliation(
+                intent=intent,
+                reconciliation=reconciliation,
+            )
+        except Exception as exc:
+            raise ProjectRevisionWorkspaceMutationError(
+                "durable operation-outcome reconciliation failed"
+            ) from exc
+        return reconciliation
 
     def execute_durable(
         self,
