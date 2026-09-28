@@ -120,6 +120,13 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationRecoveryLoopStatus,
     VerificationRecoveryLoopResult,
 )
+from agent.domain.project_revision_verification import (
+    MAX_REVISION_VERIFICATION_REASON_LENGTH,
+    RevisionAwareVerificationBoundary,
+    RevisionAwareVerificationError,
+    RevisionVerificationRecord,
+    RevisionVerificationStatus,
+)
 from agent.domain.verification import (
     MAX_EVIDENCE_DETAIL_LENGTH,
     MAX_EVIDENCE_SOURCE_LENGTH,
@@ -163,6 +170,29 @@ from agent.domain.project_artifact import (
     ArtifactOrigin,
     ArtifactOwnershipMetadata,
 )
+from agent.domain.project_revision_history import (
+    ConflictingRevisionError,
+    DuplicateRevisionError,
+    JsonlRevisionHistoryStore,
+    RevisionHistoryCorruptionError,
+    RevisionHistoryError,
+    RevisionHistoryStore,
+)
+from agent.domain.project_revision_planning import (
+    ProjectRevisionPlanningComposition,
+    ProjectRevisionPlanningError,
+    ProjectRevisionPlanningResult,
+)
+from agent.domain.project_revision_execution_orchestration import (
+    ProjectRevisionExecutionActivation,
+    ProjectRevisionExecutionOrchestrationBoundary,
+    ProjectRevisionExecutionOrchestrationError,
+)
+from agent.domain.project_revision_admission import (
+    ProjectRevisionAdmissionComposition,
+    ProjectRevisionAdmissionError,
+    ProjectRevisionAdmissionResult,
+)
 from agent.domain.project_revision_control import (
     ArtifactMutationDecision,
     ConflictAnalysis,
@@ -203,12 +233,12 @@ __all__ = [
     "ProjectPlan", "ProjectPlanRequest", "ReplanPolicy", "ProjectExecutionLoop", "ProjectExecutionLoopResult", "ProjectTaskExecutionResult", "ProjectTaskExecutor", "ProjectTaskVerificationResult", "ProjectTaskVerifier", "ProjectPhase", "ProjectTaskCapabilityRoutingBoundary", "ProjectTaskRoutingRequirements", "ProjectTaskRoutingResult", "ProjectBatch", "ProjectExecutionModel", "ProjectExecutableOperation", "ProjectExecutableOperationBinding", "ProjectExecutableOperationKind", "ProjectExecutionState", "ProjectExecutionStatus", "ProjectExecutionVerificationStatus", "ProjectTaskExecutionState", "DeterministicTaskScheduler", "TaskDispatcher", "TaskExecutionOutcome", "TaskScheduleStatus", "TaskScheduleWave", "TaskScheduler", "TaskSchedulingResult",
     "PlannedTaskSpec", "ProjectPlanBuilder", "SemanticPlannerProposal", "SemanticPlannerProposalValidator", "ReplanProposal", "BoundedReplanValidator", "MissionPlanSpecification", "MissionPlanSpecificationCompiler", "SemanticPlannerMaterializer",
     "VerificationDiagnosisRecoveryLoop", "VerificationRecoveryLoopStatus", "VerificationRecoveryLoopResult",
-    "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
+    "MAX_EVIDENCE_DETAIL_LENGTH", "MAX_EVIDENCE_SOURCE_LENGTH", "MAX_VERIFICATION_EVIDENCE", "MAX_REVISION_VERIFICATION_REASON_LENGTH", "RevisionAwareVerificationBoundary", "RevisionAwareVerificationError", "RevisionVerificationRecord", "RevisionVerificationStatus", "VerificationEngine", "VerificationEvidence", "VerificationInput", "VerificationResult", "VerificationStatus",
     "MAX_MISSION_RECOVERY_ATTEMPTS", "MAX_RECOVERY_ATTEMPTS", "MAX_RECOVERY_REASON_LENGTH", "MAX_REPLAN_ATTEMPTS", "MAX_RETRY_ATTEMPTS", "RecoveryBudgetConsumption", "RecoveryDecision", "RecoveryInput", "RecoveryManager", "RecoveryPolicy", "RecoveryStrategy",
     "MAX_INTEGRATION_ATTEMPT_INDEX", "ProviderRetryRequest", "RecoveryIntegrationBoundary", "RecoveryIntegrationDecision", "RecoveryIntegrationStrategy", "TaskReplanRequest",
     "MAX_ARTIFACT_ID_LENGTH", "MAX_ARTIFACT_PATH_LENGTH", "MAX_ARTIFACTS_PER_MANAGER", "ArtifactManager", "ProjectArtifact", "ProjectArtifactKind", "ArtifactOwnership", "ArtifactOrigin", "ArtifactOwnershipMetadata",
     "CanonicalProjectTargetCatalog", "CrossProjectTargetCatalog", "ProjectTargetCatalogRegistry", "ProjectDependencyEdge", "ProjectDependencyGraph", "ProjectDependencyRelationship",
-    "ProjectExecutionStateEffect", "ProjectImpact", "ProjectImpactAnalysis", "ProjectImpactAnalyzer", "ProjectImpactStatus", "ProjectRevisionScope", "RevisionPlan", "RevisionPlanBuilder", "RevisionPreview", "RevisionPreviewBuilder", "ProjectVersionedState", "RevisionVersionCandidate", "ProjectVersioningBoundary", "ArtifactMutationDecision", "UserOwnedArtifactPolicy", "ConflictOutcome", "RevisionStateFingerprint", "RevisionConflict", "ConflictAnalysis", "ProjectConflictDetector", "ConflictResolutionPolicy", "RevisionHistoryEntry",
+    "RevisionHistoryError", "DuplicateRevisionError", "ConflictingRevisionError", "RevisionHistoryCorruptionError", "RevisionHistoryStore", "JsonlRevisionHistoryStore", "ProjectExecutionStateEffect", "ProjectImpact", "ProjectImpactAnalysis", "ProjectImpactAnalyzer", "ProjectImpactStatus", "ProjectRevisionScope", "RevisionPlan", "RevisionPlanBuilder", "RevisionPreview", "RevisionPreviewBuilder", "ProjectVersionedState", "RevisionVersionCandidate", "ProjectVersioningBoundary", "ArtifactMutationDecision", "UserOwnedArtifactPolicy", "ConflictOutcome", "RevisionStateFingerprint", "RevisionConflict", "ConflictAnalysis", "ProjectConflictDetector", "ConflictResolutionPolicy", "RevisionHistoryEntry", "ProjectRevisionPlanningComposition", "ProjectRevisionPlanningError", "ProjectRevisionPlanningResult", "ProjectRevisionExecutionActivation", "ProjectRevisionExecutionOrchestrationBoundary", "ProjectRevisionExecutionOrchestrationError", "ProjectRevisionWorkspaceMutationExecutionBoundary", "ProjectRevisionWorkspaceMutationExecutionResult",
     "MAX_OPERATION_ID_LENGTH", "MAX_PROJECT_ID_LENGTH", "MAX_RESUME_TOKEN_LENGTH", "MAX_TOTAL_STEPS", "MAX_WORKSPACE_ID_LENGTH", "ProjectLifecycleCheckpoint", "ProjectLifecycleIdentity", "ProjectLifecycleOperation", "ProjectLifecycleStage", "ProjectLifecycleState",
 ]
 
@@ -223,3 +253,11 @@ def __getattr__(name: str):
         )
         return AutonomousProductE2EAcceptanceBoundary
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+from agent.domain.project_revision_workspace_mutation import (
+    ProjectRevisionWorkspaceMutationBoundary,
+    ProjectRevisionWorkspaceMutationError,
+    ProjectRevisionWorkspaceMutationPlan,
+    ProjectRevisionWorkspaceMutationExecutionBoundary,
+    ProjectRevisionWorkspaceMutationExecutionResult,
+)

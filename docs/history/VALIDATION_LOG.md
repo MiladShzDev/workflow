@@ -1,3 +1,204 @@
+## 2026-09-28 — Phase 24.5 Final End-to-End Lifecycle Acceptance — CLOSED
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`.
+- Final acceptance test: `tests.test_project_execution_loop.ProjectExecutionLoopTests.test_full_revision_lifecycle_acceptance`.
+- Developer-machine validation supplied: **40/40 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Acceptance proves User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit + History → Durable Activation → Workspace Mutation → TaskGraph Reconciliation → ProjectExecutionLoop → Verification → Revision-aware Verification.
+- All nine canonical target kinds are covered by the arbitrary-point planning/preview suite.
+- Persistent history, durable activation, operation outcome recovery and filesystem reconciliation are covered by dedicated suites.
+- No second execution, mutation, reconciliation or verification authority was introduced.
+- History: `docs/history/PHASE24_5_FINAL_END_TO_END_LIFECYCLE_ACCEPTANCE_2026-09-28.md`.
+- Status: **PASS — Phase 24.5 CLOSED**.
+
+## 2026-09-28 — Phase 24.5.3.7: Revision-aware Verification Integration Proof
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`.
+- Validated implementation/test commit: `757e899d2e98543f148884fdf8ac0f68f4ca60ac`.
+- Developer-machine validation supplied: **73/73 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Evidence proves revised workspace state is observed by the existing `ProjectExecutionLoop`, task verification is produced by the existing verification path, and revision-aware verification binds evidence exactly to `project_version=v2` and `revision_id=revision-v2`.
+- No second verification, scheduler or execution authority was introduced.
+- Status: **PASS — Batch 24.5.3.7 CLOSED**.
+
+## 2026-09-28 — Phase 24.5.3.6: Revision Workspace Mutation / Reconciliation Integration
+
+- Final execution/reconciliation integration validation: **65/65 PASS**.
+- Earlier admission/durable mutation validation: **120/120 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Evidence proves `COMMITTED Revision → Durable Revision Activation → Workspace Mutation → Existing ActionExecutor → TaskGraph Reconciliation → Existing ProjectExecutionLoop`.
+- No second filesystem, execution or reconciliation authority was introduced.
+- Status: **PASS — Batch 24.5.3.6 CLOSED**.
+## 2026-09-28 — Phase 24.5.3.5 Final Local Validation
+
+Batch: **24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop**
+
+Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+
+Validated implementation/test head: `0518c67a7b311bf0fe632899f085b516bfd53282`.
+
+Command:
+```
+python -m unittest \
+  tests.test_project_revision_execution_activation \
+  tests.test_project_execution_loop \
+  tests.test_project_revision_execution_orchestration \
+  tests.test_project_revision_execution \
+  tests.test_project_revision_admission \
+  tests.test_project_revision_planning \
+  tests.test_project_revision_history \
+  tests.test_project_revision_verification \
+  tests.test_project_revision_impact \
+  tests.test_project_revision_target_resolution_composition \
+  tests.test_project_target_catalog \
+  tests.test_project_revision \
+  tests.test_task_graph_revision_reconciliation \
+  tests.test_project_execution_model \
+  tests.test_project_artifact \
+  tests.test_verification
+
+python -m compileall agent tests
+
+git diff --check
+git diff main...HEAD --check
+
+git status --short
+```
+
+Result:
+- **115/115 tests PASS**
+- compileall PASS
+- git diff --check PASS
+- git diff main...HEAD --check PASS
+- working tree contains only unrelated pre-existing developer changes.
+
+Validated scope:
+- durable committed-revision activation reuses the existing execution-state persistence boundary;
+- exact project/workspace/plan/model/version/revision/lineage and operation binding are enforced;
+- exact activation retry is idempotent;
+- conflicting pending activation is rejected fail-closed;
+- pending activation remains recoverable after a fresh persistence-store instance;
+- stale current-version activation is rejected;
+- the existing ProjectExecutionLoop consumes the durable activation and continues execution against the committed revision;
+- no parallel scheduler, execution, workspace mutation or verification authority was introduced.
+
+**Status: PASS — Batch 24.5.3.5 accepted locally and documentation-closed.**
+
+---
+
+## 2026-09-28 — Phase 24.5.3.4 Final Local Validation
+
+Batch: **24.5.3.4 — Committed Revision → Execution Orchestration Contract**
+
+Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+
+Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`.
+
+Command:
+```
+python -m unittest \
+  tests.test_project_revision_execution_orchestration \
+  tests.test_project_revision_execution \
+  tests.test_project_revision_admission \
+  tests.test_project_revision_planning \
+  tests.test_project_revision_history \
+  tests.test_project_revision_verification \
+  tests.test_project_revision_impact \
+  tests.test_project_revision_target_resolution_composition \
+  tests.test_project_target_catalog \
+  tests.test_project_revision \
+  tests.test_task_graph_revision_reconciliation \
+  tests.test_project_execution_model \
+  tests.test_project_artifact \
+  tests.test_verification
+
+python -m compileall agent tests
+
+git diff --check
+git diff main...HEAD --check
+
+git status --short
+```
+
+Result:
+- **98/98 tests PASS**
+- compileall PASS
+- git diff --check PASS
+- git diff main...HEAD --check PASS
+- working tree contains only unrelated pre-existing developer changes.
+
+Validated scope:
+- only COMMITTED revisions enter orchestration;
+- only PAUSED execution states are eligible;
+- exact project/workspace/plan/model/version/revision/lineage binding is enforced;
+- committed parent version must match the active execution version;
+- activation is side-effect-free and returns a paused, revision-bound state;
+- existing ProjectExecutionLoop remains the execution authority;
+- no workspace mutation, task execution or verification execution authority was introduced.
+
+**Status: PASS — Batch 24.5.3.4 accepted locally and documentation-closed.**
+
+---
+## 2026-09-28 — Phase 24.5.3.3 Final Local Validation
+
+Batch: **24.5.3.3 — Durable Revision Commit + Persistent Audit History**
+
+Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+
+Validated implementation head: `ed0357bb03cddf3928ed8346397db9a904845d4f`
+
+Command:
+```
+python -m unittest \
+  tests.test_project_revision_admission \
+  tests.test_project_revision_planning \
+  tests.test_project_revision_history \
+  tests.test_project_revision_verification \
+  tests.test_project_revision_impact \
+  tests.test_project_revision_target_resolution_composition \
+  tests.test_project_target_catalog \
+  tests.test_project_revision \
+  tests.test_task_graph_revision_reconciliation \
+  tests.test_project_revision_execution \
+  tests.test_project_execution_model \
+  tests.test_project_artifact \
+  tests.test_verification
+
+python -m compileall agent tests
+
+git diff --check
+git diff main...HEAD --check
+git status --short
+```
+
+Result:
+- **91/91 tests PASS**
+- compileall PASS
+- git diff --check PASS
+- git diff main...HEAD --check PASS
+- working tree contains only unrelated pre-existing developer changes.
+
+Validated scope:
+- VERIFIED → COMMITTED durable revision commit;
+- immutable project-version snapshot preservation;
+- append-only persistent revision history;
+- exact history-entry binding to revision/change-request/project/workspace/version lineage;
+- exact duplicate history append is idempotent;
+- conflicting duplicate history is rejected;
+- stale current-version commit remains fail-closed;
+- active pointer is updated only after version snapshot and history persistence;
+- no workspace/filesystem mutation authority introduced.
+
+Status: **PASS — Batch 24.5.3.3 accepted locally and documentation-closed.**
+
+---
+
 ## 2026-09-28 — Phase 24.4 Final Validation
 
 Batch: Phase 24.4 — Transactional Revision & In-Execution Revision

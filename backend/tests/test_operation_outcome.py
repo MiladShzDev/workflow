@@ -6,6 +6,7 @@ from pathlib import Path
 
 from agent.actions.models import ActionRequest
 from agent.domain.operation_intent import OperationIntent
+from agent.domain.side_effect_reconciliation import EffectClassification, OperationIdentity, ReconciliationResult
 from agent.domain.operation_outcome import OperationOutcomeStatus
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
@@ -60,6 +61,118 @@ class DurableOperationOutcomeTests(unittest.TestCase):
             self.assertEqual(unresolved[0].status, OperationOutcomeStatus.IN_PROGRESS)
             unknown = recreated.mark_unknown(intent, reason="process_crash_after_side_effect")
             self.assertEqual(unknown.status, OperationOutcomeStatus.UNKNOWN)
+
+
+    def _reconciliation(self, intent: OperationIntent, effect: EffectClassification, reason: str = "evidence") -> ReconciliationResult:
+        return ReconciliationResult(
+            identity=OperationIdentity.from_intent(intent),
+            effect=effect,
+            reason=reason,
+        )
+
+    def test_reconciliation_present_resolves_unknown_to_succeeded(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationOutcomeStore(Path(directory) / "outcomes.json")
+            intent = self._intent()
+            store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            store.mark_in_progress(intent)
+            store.mark_unknown(intent, reason="crash")
+            resolved = store.resolve_reconciliation(
+                intent=intent,
+                reconciliation=self._reconciliation(intent, EffectClassification.EFFECT_PRESENT),
+            )
+            self.assertEqual(resolved.status, OperationOutcomeStatus.SUCCEEDED)
+            self.assertEqual(store.load(intent.operation_id, intent.attempt).status, OperationOutcomeStatus.SUCCEEDED)
+
+    def test_reconciliation_absent_resolves_unknown_to_failed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationOutcomeStore(Path(directory) / "outcomes.json")
+            intent = self._intent()
+            store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            store.mark_in_progress(intent)
+            store.mark_unknown(intent, reason="crash")
+            resolved = store.resolve_reconciliation(
+                intent=intent,
+                reconciliation=self._reconciliation(intent, EffectClassification.EFFECT_ABSENT, "effect_not_observed"),
+            )
+            self.assertEqual(resolved.status, OperationOutcomeStatus.FAILED)
+            self.assertEqual(resolved.reason, "effect_not_observed")
+
+    def test_reconciliation_unknown_remains_unknown_idempotently(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationOutcomeStore(Path(directory) / "outcomes.json")
+            intent = self._intent()
+            store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            store.mark_in_progress(intent)
+            unknown = store.mark_unknown(intent, reason="crash")
+            resolved = store.resolve_reconciliation(
+                intent=intent,
+                reconciliation=self._reconciliation(intent, EffectClassification.EFFECT_UNKNOWN, "ambiguous"),
+            )
+            self.assertEqual(resolved, unknown)
+            self.assertEqual(store.load_unresolved()[0].status, OperationOutcomeStatus.UNKNOWN)
+
+    def test_reconciliation_identity_mismatch_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationOutcomeStore(Path(directory) / "outcomes.json")
+            intent = self._intent()
+            other = self._intent(attempt=2)
+            store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            store.mark_in_progress(intent)
+            store.mark_unknown(intent, reason="crash")
+            with self.assertRaises(ValueError):
+                store.resolve_reconciliation(
+                    intent=intent,
+                    reconciliation=self._reconciliation(other, EffectClassification.EFFECT_PRESENT),
+                )
+
+    def test_reconciliation_resolution_is_idempotent_for_terminal_result(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationOutcomeStore(Path(directory) / "outcomes.json")
+            intent = self._intent()
+            store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            store.mark_in_progress(intent)
+            store.mark_unknown(intent, reason="crash")
+            reconciliation = self._reconciliation(intent, EffectClassification.EFFECT_PRESENT)
+            first = store.resolve_reconciliation(intent=intent, reconciliation=reconciliation)
+            second = store.resolve_reconciliation(intent=intent, reconciliation=reconciliation)
+            self.assertEqual(first, second)
+            self.assertEqual(second.status, OperationOutcomeStatus.SUCCEEDED)
+
+    def test_conflicting_reconciliation_after_resolution_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = OperationOutcomeStore(Path(directory) / "outcomes.json")
+            intent = self._intent()
+            store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            store.mark_in_progress(intent)
+            store.mark_unknown(intent, reason="crash")
+            store.resolve_reconciliation(
+                intent=intent,
+                reconciliation=self._reconciliation(intent, EffectClassification.EFFECT_PRESENT),
+            )
+            with self.assertRaises(ValueError):
+                store.resolve_reconciliation(
+                    intent=intent,
+                    reconciliation=self._reconciliation(intent, EffectClassification.EFFECT_ABSENT, "conflict"),
+                )
 
     def test_terminal_outcome_cannot_change(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

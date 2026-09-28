@@ -1,3 +1,94 @@
+## 2026-09-28 — Canonical Current State — Phase 24.5 Final Acceptance
+
+Phase 24 — **Project Revision Control Plane** remains active at the phase level, while **Phase 24.5 — Revision Verification, History & Arbitrary Editing Acceptance — is CLOSED**.
+
+Final acceptance was completed through the existing execution/mutation/reconciliation/verification authorities.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Final lifecycle acceptance: **40/40 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Final acceptance history: `docs/history/PHASE24_5_FINAL_END_TO_END_LIFECYCLE_ACCEPTANCE_2026-09-28.md`.
+- Final acceptance proves User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit + History → Durable Activation → Workspace Mutation → TaskGraph Reconciliation → ProjectExecutionLoop → Verification → Revision-aware Verification.
+- All nine canonical arbitrary-editing target kinds are covered by the dedicated planning acceptance suite.
+- Persistent history, durable activation, operation outcome recovery and filesystem reconciliation are covered by dedicated acceptance suites.
+- No second execution, workspace mutation, reconciliation or verification authority was introduced.
+
+**Phase 24.5 is CLOSED.**
+
+## 2026-09-28 — Previous Milestone — Phase 24.5.3.7
+
+Batch 24.5.3.7 was the final pre-acceptance integration milestone and is closed. The subsequent final lifecycle acceptance is recorded above in the canonical current-state section.
+
+
+## 2026-09-28 — Canonical Current State — Phase 24.5.3.5
+
+Phase 24 — **Project Revision Control Plane** remains active.
+
+Current milestone: **Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop — CLOSED** after developer-machine validation.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Validated implementation/test head: `0518c67a7b311bf0fe632899f085b516bfd53282`
+- Local validation: **115/115 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**
+- Integrated committed-revision activation with the existing durable execution-state persistence path.
+- Exact project/workspace/plan/model/version/revision/lineage and operation binding are enforced.
+- Exact activation retry is idempotent; conflicting pending activation and stale current-version activation fail closed.
+- Pending activation recovery is covered across a fresh execution-state store instance.
+- The existing `ProjectExecutionLoop` consumes the durable activation and remains the sole execution authority.
+- No parallel scheduler, task executor, verification executor or workspace mutation authority was introduced.
+- Unrelated pre-existing working-tree changes remain untouched.
+- History: `docs/history/PHASE24_BATCH24_5_3_5_DURABLE_REVISION_ACTIVATION_EXECUTION_PERSISTENCE_DEFINITION_2026-09-28.md`
+
+**Next bounded slice: Batch 24.5.3.6 — Revision Workspace Mutation / Reconciliation Integration.**
+
+---
+
+## 2026-09-28 — Canonical Current State — Phase 24.5.3.4
+
+Phase 24 — **Project Revision Control Plane** remains active.
+
+Current milestone: **Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract — CLOSED** after developer-machine validation.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`
+- Local validation: **98/98 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**
+- Batch 24.5.3.4 added a side-effect-free orchestration boundary from COMMITTED revision state into the existing paused execution state.
+- Exact project/workspace/plan/model/version/revision/lineage identity is enforced, including committed-parent-version continuity.
+- Existing `ProjectExecutionLoop` remains the execution authority; no parallel scheduler, executor, workspace mutation or verification authority was introduced.
+- Unrelated pre-existing working-tree changes remain untouched.
+- History: `docs/history/PHASE24_BATCH24_5_3_4_COMMITTED_REVISION_EXECUTION_ORCHESTRATION_DEFINITION_2026-09-28.md`
+
+**Next bounded slice: Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop.**
+
+---
+
+## 2026-09-28 — Batch 24.5.3.3 Closed — Durable Revision Commit + Persistent Audit History
+
+Batch 24.5.3.3 is **CLOSED** after final developer-machine validation and documentation synchronization.
+
+Implemented:
+- durable VERIFIED → COMMITTED revision commit;
+- persistent append-only revision history;
+- exact revision/change-request/project/workspace/version lineage binding;
+- idempotent exact duplicate history retry and fail-closed conflicting duplicate handling;
+- immutable version snapshot preservation and active-pointer ordering;
+- stale current-version rejection;
+- no workspace/filesystem mutation authority introduced.
+
+Validation evidence:
+- **91/91 tests PASS**;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- unrelated pre-existing local working-tree changes preserved untouched.
+
+Validated implementation head: `ed0357bb03cddf3928ed8346397db9a904845d4f`.
+
+**Status: Phase 24 ACTIVE — Batch 24.5 ACTIVE; Batches 24.5.1, 24.5.2, 24.5.3.1, 24.5.3.2 and 24.5.3.3 CLOSED. Next: Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract.**
+
+---
+
 ## 2026-09-28 — Batch 24.4 Closed — Transactional Revision & In-Execution Revision
 
 Batch 24.4 — Transactional Revision & In-Execution Revision is **CLOSED** after final developer-machine validation and architecture audit.

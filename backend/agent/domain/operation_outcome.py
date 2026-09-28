@@ -147,6 +147,37 @@ class OperationOutcome:
             reason=reason,
         )
 
+    def resolve_unknown(
+        self,
+        status: OperationOutcomeStatus,
+        *,
+        reason: str = "",
+    ) -> "OperationOutcome":
+        """Resolve UNKNOWN using authoritative post-execution evidence."""
+        if self.status is not OperationOutcomeStatus.UNKNOWN:
+            raise OperationOutcomeError("only UNKNOWN outcome can be reconciled")
+        if status not in {OperationOutcomeStatus.SUCCEEDED, OperationOutcomeStatus.FAILED}:
+            raise OperationOutcomeError("UNKNOWN can only resolve to SUCCEEDED or FAILED")
+        if not isinstance(reason, str) or len(reason) > MAX_REASON_LENGTH:
+            raise OperationOutcomeError("outcome reason is invalid")
+        if status is OperationOutcomeStatus.SUCCEEDED and reason:
+            raise OperationOutcomeError("successful outcome must not carry a reason")
+        return OperationOutcome(
+            project_id=self.project_id,
+            workspace_id=self.workspace_id,
+            task_id=self.task_id,
+            plan_id=self.plan_id,
+            plan_revision_id=self.plan_revision_id,
+            execution_lineage_id=self.execution_lineage_id,
+            operation_id=self.operation_id,
+            action_name=self.action_name,
+            parameters_fingerprint=self.parameters_fingerprint,
+            attempt=self.attempt,
+            side_effect_classification=self.side_effect_classification,
+            status=status,
+            reason=reason,
+        )
+
     def binding_key(self) -> tuple[str, str, str, str, str, str, str, int]:
         return (
             self.project_id,
