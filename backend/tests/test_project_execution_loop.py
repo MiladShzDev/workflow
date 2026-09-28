@@ -433,7 +433,10 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
                 executor=RecordingExecutor(),
                 verifier=verifier,
                 request_id_prefix="request-full-lifecycle-loop",
-                plan_revision_id=activation.revision_id,
+                # Project revision identity and plan-revision identity are separate
+                # contracts; the loop's plan_revision_id must remain the durable
+                # execution-plan revision carried by the activated state.
+                plan_revision_id=activation.execution_state.plan_revision_id,
                 revision_activation=activation,
             )
             self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
