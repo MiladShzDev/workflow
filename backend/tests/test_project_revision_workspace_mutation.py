@@ -365,12 +365,101 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
             self.assertEqual(result.effect, EffectClassification.EFFECT_PRESENT)
             self.assertEqual(
                 outcome_store.load(intent.operation_id, intent.attempt).status.value,
-                "UNKNOWN",
+                "SUCCEEDED",
             )
             self.assertEqual(
                 (workspace.root_path / "src" / "app.py").read_text(encoding="utf-8"),
                 "new",
             )
+
+    def test_reconciliation_absent_resolves_durable_outcome_to_failed(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            plan = self._prepare()
+            activation = self._activation()
+            intent = OperationIntent.from_request(
+                project_id="project-1",
+                workspace_id="workspace-1",
+                task_id="task-1",
+                plan_id="plan-1",
+                plan_revision_id="revision-1",
+                execution_lineage_id=activation.execution_lineage_id,
+                operation_id="revision-1-action-absent",
+                request=plan.actions[0],
+                attempt=0,
+            )
+            intent = replace(intent, filesystem_precondition=FilePrecondition(existed=False))
+            outcome_store = OperationOutcomeStore(workspace.root_path / "operation-outcomes.json")
+            outcome_store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            outcome_store.mark_in_progress(intent)
+
+            result = ProjectRevisionWorkspaceMutationExecutionBoundary().reconcile_durable_outcome(
+                intent=intent,
+                outcome_store=outcome_store,
+                reconciler=FilesystemSideEffectReconciler(filesystem),
+            )
+
+            self.assertEqual(result.effect, EffectClassification.EFFECT_ABSENT)
+            resolved = outcome_store.load(intent.operation_id, intent.attempt)
+            self.assertIsNotNone(resolved)
+            self.assertEqual(resolved.status.value, "FAILED")
+            self.assertEqual(resolved.reason, "target_remains_absent")
+
+    def test_reconciliation_unknown_keeps_durable_outcome_unknown(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            plan = self._prepare()
+            activation = self._activation()
+            intent = OperationIntent.from_request(
+                project_id="project-1",
+                workspace_id="workspace-1",
+                task_id="task-1",
+                plan_id="plan-1",
+                plan_revision_id="revision-1",
+                execution_lineage_id=activation.execution_lineage_id,
+                operation_id="revision-1-action-ambiguous",
+                request=plan.actions[0],
+                attempt=0,
+            )
+            intent = replace(intent, filesystem_precondition=FilePrecondition(existed=False))
+            outcome_store = OperationOutcomeStore(workspace.root_path / "operation-outcomes.json")
+            outcome_store.ensure_not_started(
+                intent=intent,
+                classification=SideEffectClassification.RECONCILIATION_REQUIRED,
+            )
+            outcome_store.mark_in_progress(intent)
+            (workspace.root_path / "src").mkdir()
+            (workspace.root_path / "src" / "app.py").write_text("different", encoding="utf-8")
+
+            result = ProjectRevisionWorkspaceMutationExecutionBoundary().reconcile_durable_outcome(
+                intent=intent,
+                outcome_store=outcome_store,
+                reconciler=FilesystemSideEffectReconciler(filesystem),
+            )
+
+            self.assertEqual(result.effect, EffectClassification.EFFECT_UNKNOWN)
+            resolved = outcome_store.load(intent.operation_id, intent.attempt)
+            self.assertIsNotNone(resolved)
+            self.assertEqual(resolved.status.value, "UNKNOWN")
 
     def test_reconciliation_fails_closed_without_durable_filesystem_precondition(self):
         import tempfile
