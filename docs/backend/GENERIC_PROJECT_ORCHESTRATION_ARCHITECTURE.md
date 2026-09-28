@@ -1,0 +1,187 @@
+# Generic Project Orchestration Architecture — Phase 25
+
+## Purpose
+
+This document defines the implementation architecture for generic autonomous Project intake and orchestration.
+
+It is subordinate to the canonical system architecture and Phase 25 roadmap.
+
+## Layered Architecture
+
+```
+Desktop / API Request
+        ↓
+Generic Intent Resolver
+        ↓
+Intent Admission Contract
+        ↓
+Provider-backed Project Planner
+        ↓
+Plan Normalizer / Validator
+        ↓
+Project Control-Plane Materializer
+        ↓
+Task Capability / Modality Router
+        ↓
+Existing ProjectExecutionLoop
+        ↓
+ActionProtocol
+        ↓
+ActionValidator
+        ↓
+ActionExecutor
+        ↓
+Workspace
+        ↓
+Existing Verification / Recovery / Revision Authorities
+```
+
+## Responsibility Matrix
+
+| Component | Responsibility | May mutate Workspace? | May execute Tasks? |
+|---|---|---:|---:|
+| Generic Intent Resolver | classify semantic request | No | No |
+| Provider-backed Planner | generate Mission/Project/TaskGraph plan | No | No |
+| Plan Normalizer/Validator | validate canonical plan | No | No |
+| Project Control-Plane Materializer | persist canonical Project state | No | No |
+| Task Router | assign compatible Provider/session | No | No |
+| ProjectExecutionLoop | orchestrate executable Project Tasks | No direct filesystem mutation | **Yes — sole Project execution authority** |
+| ActionProtocol | canonicalize/represent authorized Action | No | No |
+| ActionValidator | authorize/validate Action | No | No |
+| ActionExecutor | execute validated Action | **Yes — sole Workspace mutation boundary** | Bounded Action execution only |
+| Verification | produce/assess evidence | No | No |
+| Revision Control Plane | admit/reconcile/version Project changes | No | No |
+
+## Trust Boundaries
+
+### Provider
+
+Provider output is untrusted semantic input.
+
+Provider MAY:
+
+- classify;
+- reason;
+- plan;
+- generate normalized candidate project plans;
+- provide capability/modality reasoning.
+
+Provider MUST NOT:
+
+- write files;
+- delete files;
+- execute shell/process actions;
+- mutate Project persistence directly;
+- bypass validators.
+
+### Semantic Normalization
+
+All provider output enters a deterministic internal contract before it can affect control-plane state or execution.
+
+Malformed, incomplete, contradictory or ambiguous provider output fails closed.
+
+### Project Control Plane
+
+The control plane persists identity and planning state. Persistence is not execution authority.
+
+It may:
+
+- admit a validated Project plan;
+- persist Project/Mission/Architecture/Phase/Batch/TaskGraph state;
+- persist execution identity/state through existing stores.
+
+It may not:
+
+- execute Tasks;
+- mutate Workspace;
+- verify Task completion by itself.
+
+### ProjectExecutionLoop
+
+The existing ProjectExecutionLoop is the only Project-level orchestration authority.
+
+Phase 25 composes with it. It does not replace it.
+
+### Workspace
+
+All filesystem mutation remains behind:
+
+`ActionProtocol → ActionValidator → ActionExecutor → Workspace`.
+
+## Data Contracts
+
+Minimum canonical Project intake object:
+
+- `request_id`
+- `intent_kind`
+- `intent_confidence`
+- `intent_evidence`
+- `project_id` when PROJECT
+- `workspace_id` when PROJECT
+- `plan_id` when PROJECT
+- `provider_session_id` when provider planning is used
+- immutable normalized plan reference
+
+Minimum Task routing object:
+
+- `project_id`
+- `task_id`
+- `task_capabilities`
+- `required_modality`
+- provider assignment identity
+- routing reason/evidence
+- provider availability snapshot
+
+## Failure Semantics
+
+| Condition | Required result |
+|---|---|
+| malformed intent response | reject/fail closed |
+| low-confidence classification | AMBIGUOUS |
+| malformed Project plan | reject |
+| TaskGraph cycle | reject |
+| missing Task dependency | reject |
+| provider capability mismatch | provider not eligible |
+| provider modality mismatch | provider not eligible |
+| provider unavailable/rate-limited | provider not eligible for normal routing |
+| materialization identity conflict | reject/idempotent exact retry only |
+| execution failure | existing ProjectExecutionLoop recovery |
+| verification failure | existing verification/recovery path |
+| Project revision | existing Revision Control Plane |
+
+## Determinism
+
+For identical:
+
+- normalized user request;
+- provider response;
+- available provider state;
+- Project/control-plane state;
+
+the semantic normalization, plan validation and routing decision SHALL be deterministic.
+
+Provider generation itself is not required to be deterministic. The boundary after provider generation is.
+
+## Security
+
+- Provider output is untrusted.
+- Workspace paths are validated by existing Workspace/Action boundaries.
+- No provider credential or secret is persisted in Mission/Project/TaskGraph artifacts.
+- Generic intent classification must not grant mutation capability.
+- Control-plane materialization must not implicitly execute Actions.
+- Domain-specific allowlists must not become hidden authorization mechanisms.
+
+## Observability
+
+Each admitted Project should be traceable across:
+
+`request_id → intent_id → project_id → plan_id → task_id → provider assignment → execution operation → artifact/evidence`.
+
+The evidence must distinguish planning success, execution success and verification success.
+
+## Compatibility
+
+Explicit `project:` / `mission:` requests remain valid.
+
+Generic natural-language PROJECT admission is additive and must not break existing TASK/CHAT/QUESTION request paths.
+
