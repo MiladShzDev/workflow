@@ -88,6 +88,16 @@ class ProjectExecutionStateStore:
                         active_operation_binding = existing["active_operation_binding"]
             except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                 raise ProjectExecutionStatePersistenceError("existing execution state artifact is unreadable") from exc
+        document = {
+            "schema_version": _SCHEMA_VERSION,
+            "state": self._encode_state(state),
+            "active_plan_snapshot": active_plan_snapshot,
+        }
+        if active_operation_binding is not None:
+            document["active_operation_binding"] = active_operation_binding
+        encoded = json.dumps(document, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if len(encoded) > MAX_SERIALIZED_BYTES:
+            raise ProjectExecutionStatePersistenceError("execution state exceeds size limit")
         self._atomic_replace(encoded)
 
     def load(self) -> ProjectExecutionState | None:
@@ -326,8 +336,6 @@ class ProjectExecutionStateStore:
             "current_phase_id": state.current_phase_id,
             "current_batch_id": state.current_batch_id,
             "active_task_id": state.active_task_id,
-            "project_version": state.project_version,
-            "project_revision_id": state.project_revision_id,
             "project_version": state.project_version,
             "project_revision_id": state.project_revision_id,
             "tasks": [cls._encode_task(task) for task in state.tasks],
