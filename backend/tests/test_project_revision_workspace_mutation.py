@@ -4,6 +4,11 @@ import unittest
 from datetime import datetime, timezone
 
 from agent.actions.models import ActionRequest
+from agent.actions.executor import ActionExecutor
+from agent.actions.registry import ActionRegistry
+from agent.actions.write_file import WriteFileAction
+from agent.filesystem import FileSystemManager
+from agent.workspace import WorkspaceManager
 from agent.domain.models import Task, TaskStatus
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_execution_state import (
@@ -111,6 +116,120 @@ class ProjectRevisionWorkspaceMutationBoundaryTests(unittest.TestCase):
     def test_rejects_non_mutating_action(self):
         with self.assertRaises(ProjectRevisionWorkspaceMutationError):
             self._prepare(actions=[ActionRequest("read_file", {"path": "src/app.py"})])
+
+    def test_executes_admitted_revision_actions_then_reconciles_existing_task_graphs(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            registry = ActionRegistry()
+            registry.register(WriteFileAction(filesystem))
+            executor = ActionExecutor(
+                registry,
+                manager,
+            )
+
+            old_task = Task(
+                "task-1",
+                "mission-1",
+                "project-1",
+                "Old title",
+                "task",
+                ("ok",),
+            )
+            new_task = Task(
+                "task-1",
+                "mission-1",
+                "project-1",
+                "New title",
+                "task",
+                ("ok",),
+            )
+            old_graph = TaskGraph.from_tasks(
+                graph_id="old-graph",
+                mission_id="mission-1",
+                project_id="project-1",
+                tasks=(old_task,),
+            )
+            new_graph = TaskGraph.from_tasks(
+                graph_id="new-graph",
+                mission_id="mission-1",
+                project_id="project-1",
+                tasks=(new_task,),
+            )
+
+            plan = self._prepare()
+            result = ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
+                plan=plan,
+                action_executor=executor,
+                old_graph=old_graph,
+                new_graph=new_graph,
+            )
+
+            self.assertTrue(result.success)
+            self.assertEqual(
+                result.actions[0].request,
+                ActionRequest(
+                    "write_file",
+                    {"path": "src/app.py", "content": "new"},
+                ),
+            )
+            self.assertTrue(result.actions[0].result.success)
+            self.assertEqual(
+                filesystem.read_file("src/app.py")["content"],
+                "new",
+            )
+            self.assertIsNotNone(result.reconciliation)
+            self.assertEqual(
+                result.reconciliation.modified_task_ids,
+                ("task-1",),
+            )
+
+    def test_stops_before_reconciliation_when_existing_action_execution_fails(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace("project-1", "workspace-1")
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            registry = ActionRegistry()
+            executor = ActionExecutor(registry, manager)
+
+            task = Task(
+                "task-1",
+                "mission-1",
+                "project-1",
+                "task",
+                "task",
+                ("ok",),
+            )
+            graph = TaskGraph.from_tasks(
+                graph_id="graph-1",
+                mission_id="mission-1",
+                project_id="project-1",
+                tasks=(task,),
+            )
+
+            result = ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
+                plan=self._prepare(),
+                action_executor=executor,
+                old_graph=graph,
+                new_graph=graph,
+            )
+
+            self.assertFalse(result.success)
+            self.assertIsNone(result.reconciliation)
+            self.assertEqual(len(result.actions), 1)
+            self.assertFalse(result.actions[0].result.success)
 
     def test_rejects_malformed_action(self):
         with self.assertRaises(ProjectRevisionWorkspaceMutationError):
