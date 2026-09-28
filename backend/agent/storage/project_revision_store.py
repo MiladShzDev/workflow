@@ -147,7 +147,19 @@ class ProjectRevisionStore:
             raise ProjectRevisionStoreError("history entry does not match committed transaction")
 
     def _append_history(self, entry: RevisionHistoryEntry) -> None:
-        try:\n            self._history.append(entry)\n        except DuplicateRevisionError:\n            existing = self._history.get(project_id=entry.target.project_id, workspace_id=entry.target.workspace_id, revision_id=entry.revision_id)\n            if existing != entry:\n                raise ProjectRevisionStoreError("history revision conflicts with existing entry")\n\n    def load_staged(self, project_id: str, revision_id: str) -> ProjectRevisionTransaction | None:
+    def _append_history(self, entry: RevisionHistoryEntry) -> None:
+        try:
+            self._history.append(entry)
+        except DuplicateRevisionError:
+            existing = self._history.get(
+                project_id=entry.target.project_id,
+                workspace_id=entry.target.workspace_id,
+                revision_id=entry.revision_id,
+            )
+            if existing != entry:
+                raise ProjectRevisionStoreError(
+                    "history revision conflicts with existing entry"
+                )
         payload = self._read_json(self._staged_path(project_id, revision_id))
         if payload is None:
             return None
