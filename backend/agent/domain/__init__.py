@@ -170,7 +170,7 @@ from agent.domain.project_artifact import (
     ArtifactOrigin,
     ArtifactOwnershipMetadata,
 )
-from agent.domain.project_revision_control import (
+from agent.domain.project_revision_history import (\n    ConflictingRevisionError,\n    DuplicateRevisionError,\n    JsonlRevisionHistoryStore,\n    RevisionHistoryCorruptionError,\n    RevisionHistoryError,\n    RevisionHistoryStore,\n)\nfrom agent.domain.project_revision_control import (
     ArtifactMutationDecision,
     ConflictAnalysis,
     ConflictOutcome,
@@ -215,7 +215,7 @@ __all__ = [
     "MAX_INTEGRATION_ATTEMPT_INDEX", "ProviderRetryRequest", "RecoveryIntegrationBoundary", "RecoveryIntegrationDecision", "RecoveryIntegrationStrategy", "TaskReplanRequest",
     "MAX_ARTIFACT_ID_LENGTH", "MAX_ARTIFACT_PATH_LENGTH", "MAX_ARTIFACTS_PER_MANAGER", "ArtifactManager", "ProjectArtifact", "ProjectArtifactKind", "ArtifactOwnership", "ArtifactOrigin", "ArtifactOwnershipMetadata",
     "CanonicalProjectTargetCatalog", "CrossProjectTargetCatalog", "ProjectTargetCatalogRegistry", "ProjectDependencyEdge", "ProjectDependencyGraph", "ProjectDependencyRelationship",
-    "ProjectExecutionStateEffect", "ProjectImpact", "ProjectImpactAnalysis", "ProjectImpactAnalyzer", "ProjectImpactStatus", "ProjectRevisionScope", "RevisionPlan", "RevisionPlanBuilder", "RevisionPreview", "RevisionPreviewBuilder", "ProjectVersionedState", "RevisionVersionCandidate", "ProjectVersioningBoundary", "ArtifactMutationDecision", "UserOwnedArtifactPolicy", "ConflictOutcome", "RevisionStateFingerprint", "RevisionConflict", "ConflictAnalysis", "ProjectConflictDetector", "ConflictResolutionPolicy", "RevisionHistoryEntry",
+    "RevisionHistoryError", "DuplicateRevisionError", "ConflictingRevisionError", "RevisionHistoryCorruptionError", "RevisionHistoryStore", "JsonlRevisionHistoryStore", "ProjectExecutionStateEffect", "ProjectImpact", "ProjectImpactAnalysis", "ProjectImpactAnalyzer", "ProjectImpactStatus", "ProjectRevisionScope", "RevisionPlan", "RevisionPlanBuilder", "RevisionPreview", "RevisionPreviewBuilder", "ProjectVersionedState", "RevisionVersionCandidate", "ProjectVersioningBoundary", "ArtifactMutationDecision", "UserOwnedArtifactPolicy", "ConflictOutcome", "RevisionStateFingerprint", "RevisionConflict", "ConflictAnalysis", "ProjectConflictDetector", "ConflictResolutionPolicy", "RevisionHistoryEntry",
     "MAX_OPERATION_ID_LENGTH", "MAX_PROJECT_ID_LENGTH", "MAX_RESUME_TOKEN_LENGTH", "MAX_TOTAL_STEPS", "MAX_WORKSPACE_ID_LENGTH", "ProjectLifecycleCheckpoint", "ProjectLifecycleIdentity", "ProjectLifecycleOperation", "ProjectLifecycleStage", "ProjectLifecycleState",
 ]
 
