@@ -76,9 +76,9 @@ class ProjectRevisionExecutionOrchestrationTests(unittest.TestCase):
 
     def test_stale_parent_version_is_rejected(self):
         stale = ProjectExecutionState(
-            project_id=self.state.project_id, workspace_id=self.workspace_id, plan_id=self.state.plan_id,
+            project_id=self.state.project_id, workspace_id=self.state.workspace_id, plan_id=self.state.plan_id,
             status=ProjectExecutionStatus.PAUSED, current_phase_id="phase-1", current_batch_id="batch-1",
-            active_task_id=None, tasks=(ProjectTaskExecutionState("task-a", "pending"),),
+            active_task_id=None, tasks=(ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
             verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
             project_version="other-version", project_revision_id="revision-other",
         )
@@ -87,7 +87,7 @@ class ProjectRevisionExecutionOrchestrationTests(unittest.TestCase):
 
     def test_model_mismatch_is_rejected(self):
         other = Task("task-b", "mission-1", self.state.project_id, "B", "B", ("B",))
-        project = Project(id=self.state.project_id, name="Demo", workspace_id=self.workspace_id)
+        project = Project(id=self.state.project_id, name="Demo", workspace_id=self.state.workspace_id)
         mission = Mission(id="mission-1", project_id=project.id, title="Build", objective="Build", acceptance_criteria=("works",))
         plan = ProjectPlan.from_tasks(plan_id="plan-1", mission=mission, project=project, tasks=(other,))
         model = ProjectExecutionModel.from_project_plan(plan=plan, phases=(ProjectPhase("phase-1", 1, ("batch-1",)),), batches=(ProjectBatch("batch-1", "phase-1", 1, ("task-b",)),))
@@ -96,9 +96,9 @@ class ProjectRevisionExecutionOrchestrationTests(unittest.TestCase):
 
     def test_cross_identity_is_rejected(self):
         other = ProjectExecutionState(
-            project_id="project-2", workspace_id=self.workspace_id, plan_id="plan-1",
+            project_id="project-2", workspace_id=self.state.workspace_id, plan_id="plan-1",
             status=ProjectExecutionStatus.PAUSED, current_phase_id="phase-1", current_batch_id="batch-1",
-            active_task_id=None, tasks=(ProjectTaskExecutionState("task-a", "pending"),),
+            active_task_id=None, tasks=(ProjectTaskExecutionState("task-a", TaskStatus.PENDING),),
             verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
             project_version="v1", project_revision_id="revision-v1",
         )
