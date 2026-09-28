@@ -57,7 +57,9 @@ Workspace path containment, symlink protection and runtime mutation remain enfor
 - rejection of non-COMMITTED revision;
 - cross-project target rejection;
 - rejection of non-mutating actions;
-- malformed workspace-path rejection during canonical action admission.
+- rejection of structurally malformed actions during canonical admission, including unexpected action parameters.
+
+Path containment and traversal protection are intentionally not duplicated here; those remain runtime workspace-validation responsibilities of the existing `ActionValidator`/workspace authority.
 
 ## Out of scope for this slice
 
@@ -71,6 +73,14 @@ Workspace path containment, symlink protection and runtime mutation remain enfor
 
 ## Status
 
-Implementation slice complete; **Batch 24.5.3.6 remains OPEN pending developer-machine validation**.
+Implementation slice complete and developer-machine validated as part of the Phase 24.5.3.6 focused/regression suite.
 
-Required validation is the focused new test plus the existing Phase 24.5 regression suite, followed by compileall and git diff checks.
+Validation evidence:
+
+- **120/120 PASS**;
+- `python -m compileall agent tests` PASS;
+- `git diff --check` PASS;
+- `git diff main...HEAD --check` PASS;
+- unrelated pre-existing local working-tree changes preserved untouched.
+
+Batch 24.5.3.6 remains **OPEN** because this first slice establishes only the admission boundary; the existing workspace mutation/reconciliation execution path still needs integration proof.
