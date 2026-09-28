@@ -918,3 +918,38 @@ The composition seam receives canonical lifecycle/version/artifact/verification 
 
 **Validation:** 91/91 local tests PASS; compileall PASS; git diff checks PASS; focused activation-interruption and partial-commit recovery tests PASS.
 \n\n\n## ADR-043 — Generic Autonomous Project Orchestration & Provider-Backed Project Intake\n\n**Status:** Accepted as the Phase 25 architectural definition; implementation pending.\n\n**Context**\n\nPhases 23, 24 and 24.5 established durable, resumable, revisable Project execution and the Project Revision Control Plane. The remaining product-level gap is generic natural-language Project intake: a user should not need a domain-specific `project:` or `mission:` prefix, and the system must distinguish Project intent from ordinary task/chat/question traffic before constructing a Project.\n\nHistorical PR #230 contains partial evidence for this direction, but its branch predates the current `main` architecture and is not a merge source for Phase 25.\n\n**Decision**\n\nIntroduce a bounded orchestration layer with the following responsibilities:\n\n`User Request → Generic Intent Resolution → Provider-backed Project Planning → Plan Normalization/Validation → Durable Project Control Plane → Capability/Modality-aware Task Routing → Existing ProjectExecutionLoop`.\n\nIntent resolution admits exactly PROJECT, TASK, CHAT, QUESTION or AMBIGUOUS. Ambiguous or malformed provider output fails closed. Project planning is provider-backed but non-mutating. Materialization persists validated control-plane state without Workspace mutation. Task routing assigns provider capacity but does not execute Tasks.\n\nAll actual Project execution remains in the existing ProjectExecutionLoop. All Workspace mutation remains in `ActionProtocol → ActionValidator → ActionExecutor`. Existing verification, recovery/reconciliation and Project Revision Control Plane remain authoritative.\n\n**Rationale**\n\nThis closes the architectural gap without duplicating execution authority. Keeping semantic reasoning above deterministic execution preserves the established trust boundary: providers can reason and plan, while canonical local execution remains validated, auditable and bounded.\n\n**Consequences**\n\n- generic natural-language Project admission becomes a first-class contract;\n- Project planning becomes domain-independent and provider-backed;\n- Task routing can consume explicit capability/modality requirements;\n- existing durable execution/revision infrastructure is reused rather than replaced;\n- real Desktop E2E becomes the final product-level acceptance boundary;\n- no claim is made that Phase 25 is implemented until its Batches are locally validated and merged.\n\n**Implementation**\n\nPhase 25 — Batches 25.1–25.7. Definition: `docs/history/PHASE25_DEFINITION_2026-09-28.md`.\n
+
+## ADR-044 — Desktop Project-Orchestration Presentation Boundary
+
+**Status:** Accepted for Phase 25.8; implementation pending.
+
+**Context:**
+
+Phase 25 defines generic Project intent, provider-backed planning, durable Project materialization, capability/modality routing and canonical ProjectExecutionLoop execution. The current Desktop remains primarily task-oriented and does not expose the backend's Mission → Project → TaskGraph → Execution → Verification/Result hierarchy as a coherent product workflow. The existing Phase 19 UX audit already identified this presentation gap.
+
+**Decision:**
+
+Batch 25.8 introduces a presentation-only Desktop composition boundary:
+
+`Stable Backend/API Contracts → Read-only Presentation Projection → Desktop Screen Models → Design System → User Interaction`
+
+The Desktop may reshape canonical backend payloads for presentation and invoke already-supported user operations, but it must not create lifecycle semantics, execute Tasks, mutate Workspace, bypass Action validation, or become a provider/recovery/verification authority.
+
+Project requests will be presented through Mission, Project, Plan/TaskGraph, Execution, Verification/Result, Workspace and Activity surfaces. Provider routing/session information is secondary observational detail.
+
+**Rationale:**
+
+The product's current backend capabilities are materially broader than the task-centric Desktop information architecture. Making the Project lifecycle visible improves observability and user control without moving domain authority into Flutter.
+
+**Consequences:**
+
+- Mission/Project becomes a first-class Desktop context for Project requests.
+- Execution and verification remain visibly distinct.
+- TaskGraph, routing evidence and lifecycle state become inspectable through canonical read data.
+- Existing task/chat/question flows remain compatible.
+- The existing design system is reused and extended only with presentation primitives where necessary.
+- No second scheduler, ProjectExecutionLoop, Task executor, verifier, recovery engine or Workspace mutation boundary is introduced.
+
+**Implementation:**
+
+Phase 25 Batch 25.8 — Desktop Project-Orchestration UX & Lifecycle Observability.
