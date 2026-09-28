@@ -33,14 +33,19 @@ from agent.domain.project_execution_state import (
     ProjectExecutionVerificationStatus,
 )
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
-from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind, ProjectTarget
-from agent.domain.project_revision_control import ProjectVersionedState, ProjectVersioningBoundary
+from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind, ProjectTarget, TargetResolver
+from agent.domain.project_revision_control import ProjectVersionedState, ProjectVersioningBoundary, RevisionStateFingerprint
+from agent.domain.project_revision_impact import ProjectRevisionScope
+from agent.domain.project_revision_planning import ProjectRevisionPlanningComposition
+from agent.domain.project_revision_admission import ProjectRevisionAdmissionComposition
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionOrchestrationBoundary
 from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
 from agent.domain.project_revision_workspace_mutation import ProjectRevisionWorkspaceMutationBoundary, ProjectRevisionWorkspaceMutationExecutionBoundary
 from agent.domain.project_revision_verification import RevisionAwareVerificationBoundary, RevisionVerificationStatus
 from agent.domain.verification import VerificationEngine, VerificationEvidence, VerificationInput
 from agent.domain.task_graph import TaskGraph
+from agent.domain.project_dependency_graph import ProjectDependencyGraph
+from agent.domain.project_target_catalog import ProjectTargetCatalogRegistry
 from agent.domain.task_scheduler import TaskScheduleStatus
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
@@ -50,6 +55,7 @@ from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.project_revision_execution_activation import ProjectRevisionExecutionActivationPersistenceBoundary
+from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.filesystem import FileSystemManager
 from agent.workspace import WorkspaceManager
 
@@ -221,6 +227,222 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
                 recovery_policy=recovery_policy,
             )
             return result, executor, verifier
+
+    async def test_full_revision_lifecycle_acceptance(self):
+        model = self._model()
+        binding = self._binding(model)
+        requirements = self._requirements(model)
+        target = ProjectTarget(
+            project_id=model.project_id,
+            workspace_id="workspace-21-8",
+            kind=ProjectRevisionTargetKind.FILE,
+            reference="src/app.py",
+            project_version="v2",
+            relative_path="src/app.py",
+        )
+
+        class Catalog:
+            def lookup(self, *, project_id, kind, reference):
+                if project_id == model.project_id and kind is target.kind and reference == target.reference:
+                    return (target,)
+                return ()
+
+            def lookup_any_project(self, *, kind, reference):
+                return ()
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(
+                model.project_id,
+                "workspace-21-8",
+            )
+            store = ProjectExecutionStateStore(workspace)
+            paused = ProjectExecutionState(
+                project_id=model.project_id,
+                workspace_id="workspace-21-8",
+                plan_id=model.plan_id,
+                status=ProjectExecutionStatus.PAUSED,
+                current_phase_id="phase-1",
+                current_batch_id="batch-1",
+                active_task_id=None,
+                tasks=(
+                    ProjectTaskExecutionState("task-a", TaskStatus.READY),
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                project_version="v1",
+                project_revision_id="revision-v1",
+            )
+            store.save(paused, model=model, operation_binding=binding)
+
+            request = ProjectChangeRequest(
+                request_id="request-full-lifecycle",
+                project_id=model.project_id,
+                target_kind=ProjectRevisionTargetKind.FILE,
+                target_reference="src/app.py",
+                requested_change="change requested",
+                base_project_version="v1",
+                created_at=datetime.now(timezone.utc),
+                idempotency_key="idem-full-lifecycle",
+            )
+            graph = ProjectDependencyGraph.from_parts(nodes=(target,), edges=())
+            planning = ProjectRevisionPlanningComposition(
+                resolver=TargetResolver(ProjectTargetCatalogRegistry(catalogs=(Catalog(),))),
+                graph=graph,
+            ).prepare_preview(
+                request,
+                workspace_id="workspace-21-8",
+                current_project_version="v1",
+                resulting_project_version="v2",
+            )
+            self.assertEqual(planning.analysis.scope, ProjectRevisionScope.LOCAL)
+
+            revision_state = ProjectVersionedState(
+                project_id=model.project_id,
+                workspace_id="workspace-21-8",
+                project_version="v2",
+                parent_project_version="v1",
+                revision_id="revision-v2",
+                change_request_id=request.request_id,
+                created_at=datetime.now(timezone.utc),
+                state_snapshot=(("file:src/app.py", "revision-v2"),),
+                active_execution_lineage_id=paused.execution_lineage_id,
+            )
+            admission = ProjectRevisionAdmissionComposition(
+                store=ProjectRevisionStore(directory),
+            )
+            staged = admission.admit_and_stage(
+                planning=planning,
+                current_project_version="v1",
+                revision_id="revision-v2",
+                base_fingerprint=RevisionStateFingerprint(target, "base"),
+                current_fingerprint=RevisionStateFingerprint(target, "base"),
+                state_snapshot={"file:src/app.py": "revision-v2"},
+            ).transaction
+            applied = admission.apply(staged)
+            verified = admission.verify(applied)
+            committed = admission.commit(
+                verified,
+                current_project_version="v1",
+                target=target,
+                outcome=ConflictOutcome.ACCEPT_USER,
+                actor_id="user-1",
+            )
+            self.assertEqual(committed.stage, ProjectRevisionTransactionStage.COMMITTED)
+            revision_store = ProjectRevisionStore(directory)
+            self.assertEqual(revision_store.active_version(model.project_id), "v2")
+            history = revision_store._history.list(
+                project_id=model.project_id,
+                workspace_id="workspace-21-8",
+            )
+            self.assertEqual(tuple(entry.revision_id for entry in history), ("revision-v2",))
+
+            activation = ProjectRevisionExecutionOrchestrationBoundary().prepare(
+                committed=committed,
+                execution_state=paused,
+                execution_model=model,
+            )
+            ProjectRevisionExecutionActivationPersistenceBoundary().activate(
+                activation=activation,
+                state_store=store,
+                operation_binding=binding,
+            )
+
+            manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(manager)
+            action_registry = ActionRegistry()
+            action_registry.register(WriteFileAction(filesystem))
+            action_executor = ActionExecutor(action_registry, manager)
+            mutation_plan = ProjectRevisionWorkspaceMutationBoundary().prepare(
+                committed=committed,
+                activation=activation,
+                target=target,
+                actions=(
+                    ActionRequest(
+                        "write_file",
+                        {"path": "src/app.py", "content": "revision-v2"},
+                    ),
+                ),
+            )
+            mutation = ProjectRevisionWorkspaceMutationExecutionBoundary().execute(
+                plan=mutation_plan,
+                activation=activation,
+                state_store=store,
+                action_executor=action_executor,
+            )
+            self.assertTrue(mutation.success)
+            self.assertEqual(filesystem.read_file("src/app.py")["content"], "revision-v2")
+
+            class RevisionVerifier(RecordingVerifier):
+                def __init__(self):
+                    super().__init__()
+                    self.results = {}
+
+                async def verify(self, *, task, operation, execution):
+                    result = ProjectTaskVerificationResult(
+                        ProjectExecutionVerificationStatus.VERIFIED,
+                        verification=VerificationEngine().verify(
+                            task,
+                            VerificationInput(
+                                mission_id=task.mission_id,
+                                project_id=task.project_id,
+                                task_id=task.id,
+                                acceptance_criteria=task.acceptance_criteria,
+                                evidence=tuple(
+                                    VerificationEvidence(
+                                        criterion,
+                                        True,
+                                        "full-revision-lifecycle",
+                                    )
+                                    for criterion in task.acceptance_criteria
+                                ),
+                            ),
+                        ),
+                    )
+                    self.results[task.id] = result
+                    return result
+
+            registry, profiles, health, quota = self._providers()
+            verifier = RevisionVerifier()
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-21-8",
+                operation_binding=binding,
+                routing_requirements=requirements,
+                state_store=store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=RecordingExecutor(),
+                verifier=verifier,
+                request_id_prefix="request-full-lifecycle-loop",
+                plan_revision_id=activation.revision_id,
+                revision_activation=activation,
+            )
+            self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
+            self.assertEqual(result.state.project_version, "v2")
+            self.assertEqual(result.state.project_revision_id, "revision-v2")
+            self.assertEqual(verifier.calls, ["task-a", "task-b"])
+
+            revision_verification = RevisionAwareVerificationBoundary()
+            for task in model.task_graph.tasks:
+                verification = verifier.results[task.id].verification
+                record = revision_verification.admit_new_revision(
+                    target=ProjectTarget(
+                        project_id=model.project_id,
+                        workspace_id="workspace-21-8",
+                        kind=ProjectRevisionTargetKind.TASK,
+                        reference=task.id,
+                        project_version="v2",
+                    ),
+                    verification=verification,
+                    project_version="v2",
+                    revision_id="revision-v2",
+                )
+                self.assertIs(record.status, RevisionVerificationStatus.VERIFIED_NEW_REVISION)
 
     async def test_committed_revision_activation_is_durable_and_consumed_by_loop(self):
         model = self._model()
