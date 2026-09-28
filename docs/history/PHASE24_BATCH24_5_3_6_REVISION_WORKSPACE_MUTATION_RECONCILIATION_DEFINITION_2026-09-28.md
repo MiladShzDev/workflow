@@ -71,16 +71,20 @@ Path containment and traversal protection are intentionally not duplicated here;
 - verification execution;
 - new workspace persistence authority.
 
+## Execution integration
+
+The execution slice now composes the admitted revision mutation through the existing durable activation, `ActionExecutor` and `TaskGraphRevisionReconciliationBoundary`, and an end-to-end acceptance test proves the resulting workspace state is observed by the existing `ProjectExecutionLoop` before task execution. Durable operation intent/outcome retry protection and filesystem side-effect reconciliation remain delegated to the existing persistence/reconciliation authorities.
+
 ## Status
 
-Implementation slice complete and developer-machine validated as part of the Phase 24.5.3.6 focused/regression suite.
+**CLOSED** after developer-machine validation of the execution/reconciliation integration.
 
 Validation evidence:
 
-- **120/120 PASS**;
+- **65/65 PASS** for the final execution/reconciliation integration suite;\n- Earlier admission/durable mutation validation: **120/120 PASS**;
 - `python -m compileall agent tests` PASS;
 - `git diff --check` PASS;
 - `git diff main...HEAD --check` PASS;
 - unrelated pre-existing local working-tree changes preserved untouched.
 
-Batch 24.5.3.6 remains **OPEN** because this first slice establishes only the admission boundary; the existing workspace mutation/reconciliation execution path still needs integration proof.
+The final integration proof covers `COMMITTED Revision → Durable Revision Activation → Workspace Mutation → Existing ActionExecutor → TaskGraph Reconciliation → Existing ProjectExecutionLoop`. No second filesystem, execution or reconciliation authority was introduced.
