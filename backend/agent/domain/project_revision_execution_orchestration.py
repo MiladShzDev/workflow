@@ -21,6 +21,7 @@ class ProjectRevisionExecutionActivation:
     project_version: str
     execution_lineage_id: str
     plan_id: str
+    parent_project_version: str
     execution_state: ProjectExecutionState
     execution_model: ProjectExecutionModel
 
@@ -87,5 +88,6 @@ class ProjectRevisionExecutionOrchestrationBoundary:
             project_id=state.project_id, workspace_id=state.workspace_id,
             revision_id=state.revision_id, project_version=state.project_version,
             execution_lineage_id=execution_state.execution_lineage_id, plan_id=execution_state.plan_id,
+            parent_project_version=state.parent_project_version,
             execution_state=rebound, execution_model=execution_model,
         )
