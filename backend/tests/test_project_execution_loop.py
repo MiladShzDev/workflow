@@ -351,10 +351,16 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
                             ),
                         ),
                     )
-                    return ProjectTaskVerificationResult(
+                    result = ProjectTaskVerificationResult(
                         ProjectExecutionVerificationStatus.VERIFIED,
                         verification=verification,
                     )
+                    self.results[task.id] = result
+                    return result
+
+                def __init__(self):
+                    super().__init__()
+                    self.results = {}
 
             verifier = RevisionBoundVerifier()
             result = await ProjectExecutionLoop().run(
@@ -385,7 +391,7 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
 
             verification_boundary = RevisionAwareVerificationBoundary()
             for task in model.task_graph.tasks:
-                verification = result.verifications[task.id].verification
+                verification = verifier.results[task.id].verification
                 self.assertIsNotNone(verification)
                 record = verification_boundary.admit_new_revision(
                     target=ProjectTarget(
