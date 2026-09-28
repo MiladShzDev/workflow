@@ -103,6 +103,8 @@ class ProjectRevisionStore:
                 return ProjectRevisionTransaction(candidate=transaction.candidate, state=transaction.state, stage=ProjectRevisionTransactionStage.COMMITTED)
             if active != transaction.state.project_version:
                 raise ProjectRevisionStoreError("current project version is stale")
+            self._append_history(history_entry)
+            self._remove_if_exists(self._staged_path(project_id, transaction.state.revision_id))
             return ProjectRevisionTransaction(
                 candidate=transaction.candidate,
                 state=transaction.state,
