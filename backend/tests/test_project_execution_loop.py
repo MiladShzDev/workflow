@@ -23,6 +23,7 @@ from agent.domain.project_execution_loop import (
 )
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_execution_state import (
+    ProjectExecutionState,
     ProjectExecutionStatus,
     ProjectExecutionVerificationStatus,
 )
