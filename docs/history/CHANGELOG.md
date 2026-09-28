@@ -1,3 +1,17 @@
+## 2026-09-28 — Phase 24.5.3.5 Closed
+
+- Closed Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop after developer-machine validation.
+- Integrated committed-revision activation with the existing durable execution-state persistence path.
+- Enforced exact project/workspace/plan/model/version/revision/lineage and operation binding.
+- Added idempotent exact activation retry, conflicting pending-activation rejection, stale-version rejection and fresh-store pending recovery coverage.
+- Extended the existing ProjectExecutionLoop to consume the durable activation without introducing a second execution authority.
+- Local validation: **115/115 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**.
+- Validated implementation/test head: `0518c67a7b311bf0fe632899f085b516bfd53282`.
+- History: `docs/history/PHASE24_BATCH24_5_3_5_DURABLE_REVISION_ACTIVATION_EXECUTION_PERSISTENCE_DEFINITION_2026-09-28.md`.
+- Next bounded slice: **Batch 24.5.3.6 — Revision Workspace Mutation / Reconciliation Integration**.
+
+---
+
 ## 2026-09-28 — Phase 24.5.3.4 Closed
 
 - Closed Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract after developer-machine validation.
