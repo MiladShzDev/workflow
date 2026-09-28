@@ -7,7 +7,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
-from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate
+from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate, RevisionHistoryEntry
+from agent.domain.project_revision_history import DuplicateRevisionError, JsonlRevisionHistoryStore, RevisionHistoryStore
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransaction,
     ProjectRevisionTransactionStage,
@@ -105,7 +106,7 @@ class ProjectRevisionStore:
             stage=ProjectRevisionTransactionStage.COMMITTED,
         )
 
-    def load_staged(self, project_id: str, revision_id: str) -> ProjectRevisionTransaction | None:
+    def _append_history(self, entry: RevisionHistoryEntry) -> None:\n        try:\n            self._history.append(entry)\n        except DuplicateRevisionError:\n            existing = self._history.get(project_id=entry.target.project_id, workspace_id=entry.target.workspace_id, revision_id=entry.revision_id)\n            if existing != entry:\n                raise ProjectRevisionStoreError("history revision conflicts with existing entry")\n\n    def load_staged(self, project_id: str, revision_id: str) -> ProjectRevisionTransaction | None:
         payload = self._read_json(self._staged_path(project_id, revision_id))
         if payload is None:
             return None
