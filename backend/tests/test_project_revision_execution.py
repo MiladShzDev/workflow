@@ -168,6 +168,22 @@ class ProjectRevisionExecutionBoundaryTests(unittest.TestCase):
             self.boundary.recover(self.identity)
         self.revision_store.load_staged.assert_not_called()
 
+    def test_transaction_stage_is_durably_mirrored_in_checkpoint(self):
+        context = self.boundary.bind_staged_revision(
+            execution_state=self.state,
+            checkpoint=self.checkpoint,
+            transaction=self.staged,
+        )
+        updated = self.boundary.persist_transaction_stage(
+            context,
+            ProjectRevisionTransactionStage.APPLIED,
+        )
+        saved = self.checkpoint_store.save.call_args.args[0]
+        self.assertEqual(updated.transaction_stage, ProjectRevisionTransactionStage.APPLIED)
+        self.assertEqual(saved.revision_stage, ProjectRevisionTransactionStage.APPLIED)
+        self.assertEqual(saved.revision_id, "revision-v2")
+        self.assertEqual(saved.revision_project_version, "v2")
+
     def test_commit_rebinds_execution_state_to_exact_new_version(self):
         rebound = self.boundary.rebind_after_commit(
             execution_state=self.state,
