@@ -897,3 +897,23 @@ The composition seam receives canonical lifecycle/version/artifact/verification 
 - Batch 24.2 can consume a resolved canonical target and build the independent ProjectDependencyGraph.
 
 **Validation:** 71/71 local tests PASS; compileall PASS; diff checks PASS. Validated head: `cd966c3e7cbca05442365b4d90fad7dbfd56f5b4`.
+
+## ADR-042 — Transactional Project Revision Activation and Crash Recovery
+
+**Status:** Accepted
+
+**Context:** Batch 24.4 required project-level revision application to survive failures across staging, application, verification, commit and the separate execution-state activation window. A revision must not become active before durable commit, and a process interruption must not leave the project version and execution state ambiguously split.
+
+**Decision:** Use a durable revision transaction with explicit STAGED, APPLIED, VERIFIED and COMMITTED states. The previous active project version remains authoritative until commit. Project version snapshots are append-only. Commit is idempotent and can complete a partial active-pointer update when the exact new snapshot is already durable. After project commit, revised execution activation is represented by a durable pending marker and recovered only when exact project version, revision and execution lineage match. In-execution revision requires a pre-existing durable PAUSED lifecycle checkpoint; revision transaction stages are mirrored into that checkpoint. Existing TaskGraph reconciliation and ProjectExecutionLoop/replan authorities remain authoritative.
+
+**Rationale:** The project state and execution state cross two durable boundaries. Explicit transaction stages, a pending activation marker and exact identity checks make restart behavior deterministic without introducing a distributed transaction system or a second execution/recovery engine.
+
+**Consequences:**
+- failures before commit leave the old project version authoritative;
+- a crash after project commit but before execution activation is recoverable;
+- retry of a partially completed commit does not create a second project version;
+- revised execution cannot activate against a stale version, revision or lineage;
+- revision during execution cannot fabricate a pause and must start from a real durable PAUSED checkpoint;
+- existing task-level reconciliation and execution authorities are preserved.
+
+**Validation:** 91/91 local tests PASS; compileall PASS; git diff checks PASS; focused activation-interruption and partial-commit recovery tests PASS.
