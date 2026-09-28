@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping
 
-from agent.domain.project_revision import ProjectChangeRequest
+from agent.domain.project_revision import ProjectChangeRequest, ProjectTarget
 from agent.domain.project_revision_control import (
     ConflictAnalysis,
     ConflictOutcome,
@@ -13,6 +13,7 @@ from agent.domain.project_revision_control import (
     RevisionStateFingerprint,
 )
 from agent.domain.project_revision_planning import ProjectRevisionPlanningResult
+from agent.domain.project_revision_history import RevisionHistoryEntry
 from agent.domain.project_revision_transaction import (
     ProjectRevisionTransaction,
     ProjectRevisionTransactionBoundary,
@@ -179,12 +180,30 @@ class ProjectRevisionAdmissionComposition:
         transaction: ProjectRevisionTransaction,
         *,
         current_project_version: str,
+        target: ProjectTarget,
+        outcome: ConflictOutcome,
+        actor_id: str | None = None,
     ) -> ProjectRevisionTransaction:
         try:
+            if not isinstance(target, ProjectTarget):
+                raise ProjectRevisionAdmissionError("commit target must be ProjectTarget")
+            history_entry = RevisionHistoryEntry(
+                revision_id=transaction.state.revision_id,
+                change_request_id=transaction.state.change_request_id,
+                actor_id=actor_id,
+                target=target,
+                base_project_version=transaction.state.parent_project_version or "",
+                resulting_project_version=transaction.state.project_version,
+                outcome=outcome,
+                created_at=transaction.state.created_at,
+            )
             return self._store.commit(
                 transaction,
                 current_project_version=current_project_version,
+                history_entry=history_entry,
             )
+        except ProjectRevisionAdmissionError:
+            raise
         except (TypeError, ValueError, OSError) as exc:
             raise ProjectRevisionAdmissionError(
                 "revision commit admission failed"
