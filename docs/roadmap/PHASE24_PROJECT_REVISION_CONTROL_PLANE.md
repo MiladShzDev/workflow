@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — Batch 24.1 CLOSED; Batch 24.2 CLOSED. Next: Batch 24.3.**
+**ACTIVE — Batches 24.1–24.4 CLOSED; Next: Batch 24.5.**
 
 Phase 24 is the bounded follow-up to the original Phase 23 contract. Phase 23 established durable preparation, resumable execution, durable replan/revised execution state and crash-safe side-effect recovery. The remaining gap is the project-level, user-facing Revision Control Plane.
 
@@ -155,3 +155,33 @@ Validation: **73/73 PASS; compileall PASS; git diff checks PASS**.
 Final validated branch head: `3b95d222c14f41be42d0b9995b7aa281ec3e9857`.
 
 **Next: Batch 24.4 — Transactional Revision & In-Execution Revision.**
+
+
+## Batch 24.4 Closure
+
+Batch 24.4 — Transactional Revision & In-Execution Revision is **CLOSED** after developer-machine validation and final architecture audit.
+
+Validated:
+- durable staged/apply/verify/commit revision transaction with old-version authority preserved until commit;
+- durable active project-version snapshots with idempotent commit and partial-commit recovery;
+- crash-safe pending revised-execution activation;
+- durable lifecycle checkpoint integration for in-execution revision, requiring a pre-existing PAUSED checkpoint;
+- exact project version/revision binding across execution state and restart/resume;
+- integration with the existing TaskGraph reconciliation and ProjectExecutionLoop/replan authority without introducing parallel execution/recovery authorities;
+- selective task invalidation/replan composition for impacted tasks;
+- revision-aware activation carries the existing plan revision and execution lineage;
+- filesystem directory fsync hardening for atomic state replacement.
+
+Final local validation:
+- **91/91 PASS**;
+- `python -m compileall agent tests` PASS;
+- `git diff --check` PASS;
+- `git diff main...HEAD --check` PASS;
+- unrelated pre-existing local working-tree changes preserved untouched.
+
+Key crash-recovery acceptance:
+- activation interruption leaves durable pending revision recoverable;
+- partial project commit can complete the active pointer idempotently;
+- exact revised version/revision and execution lineage are preserved on recovery.
+
+**Next: Batch 24.5 — Revision Verification, History & Arbitrary Editing Acceptance.**
