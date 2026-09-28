@@ -630,7 +630,7 @@ class ProjectExecutionStateStore:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, path)
-            self._fsync_directory(path.parent)
+            ProjectExecutionStateStore._fsync_directory(path.parent)
         except OSError as exc:
             try:
                 os.unlink(temporary)
