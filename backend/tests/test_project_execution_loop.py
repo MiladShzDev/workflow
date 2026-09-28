@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import tempfile
+from datetime import datetime, timezone
 import unittest
 from pathlib import Path
 
@@ -26,6 +27,10 @@ from agent.domain.project_execution_state import (
     ProjectExecutionVerificationStatus,
 )
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.project_revision import ProjectChangeRequest, ProjectRevisionTargetKind
+from agent.domain.project_revision_control import ProjectVersionedState, ProjectVersioningBoundary
+from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionOrchestrationBoundary
+from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
 from agent.domain.task_graph import TaskGraph
 from agent.domain.task_scheduler import TaskScheduleStatus
 from agent.providers.health import ProviderHealthTracker
@@ -205,6 +210,99 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
                 recovery_policy=recovery_policy,
             )
             return result, executor, verifier
+
+    async def test_committed_revision_activation_is_durable_and_consumed_by_loop(self):
+        model = self._model()
+        binding = self._binding(model)
+        requirements = self._requirements(model)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(
+                "project-21-8",
+                "workspace-21-8",
+            )
+            store = ProjectExecutionStateStore(workspace)
+            paused = ProjectExecutionState(
+                project_id=model.project_id,
+                workspace_id="workspace-21-8",
+                plan_id=model.plan_id,
+                status=ProjectExecutionStatus.PAUSED,
+                current_phase_id="phase-1",
+                current_batch_id="batch-1",
+                active_task_id=None,
+                tasks=(
+                    ProjectTaskExecutionState("task-a", TaskStatus.READY),
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+                project_version="v1",
+                project_revision_id="revision-v1",
+            )
+            store.save(paused, model=model, operation_binding=binding)
+            request = ProjectChangeRequest(
+                request_id="request-activation-loop",
+                project_id=model.project_id,
+                target_kind=ProjectRevisionTargetKind.FILE,
+                target_reference="src/app.py",
+                requested_change="change",
+                base_project_version="v1",
+                created_at=datetime.now(timezone.utc),
+                idempotency_key="idem-activation-loop",
+            )
+            candidate = ProjectVersioningBoundary().prepare(
+                request,
+                current_project_version="v1",
+                revision_id="revision-v2",
+                resulting_project_version="v2",
+            )
+            revision_state = ProjectVersionedState(
+                project_id=model.project_id,
+                workspace_id="workspace-21-8",
+                project_version="v2",
+                parent_project_version="v1",
+                revision_id="revision-v2",
+                change_request_id=request.request_id,
+                created_at=datetime.now(timezone.utc),
+                state_snapshot=(("file:src/app.py", "new"),),
+                active_execution_lineage_id=paused.execution_lineage_id,
+            )
+            tx_boundary = ProjectRevisionTransactionBoundary()
+            committed = tx_boundary.commit(
+                tx_boundary.verify(tx_boundary.apply(tx_boundary.stage(candidate, revision_state)))
+            )
+            activation = ProjectRevisionExecutionOrchestrationBoundary().prepare(
+                committed=committed,
+                execution_state=paused,
+                execution_model=model,
+            )
+            registry, profiles, health, quota = self._providers()
+            executor = RecordingExecutor()
+            verifier = RecordingVerifier()
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-21-8",
+                operation_binding=binding,
+                routing_requirements=requirements,
+                state_store=store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=executor,
+                verifier=verifier,
+                request_id_prefix="request-activation-loop",
+                revision_activation=activation,
+                resume_task_id="task-a",
+            )
+
+            self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
+            self.assertEqual(result.state.project_version, "v2")
+            self.assertEqual(result.state.project_revision_id, "revision-v2")
+            self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
+            self.assertIsNone(store.load_pending_revision_activation())
+            self.assertEqual(store.load().project_version, "v2")
+            self.assertEqual(executor.calls[0][0], "task-a")
 
     async def test_runs_dependency_order_and_persists_verified_completion(self):
         result, executor, verifier = await self._run(model=self._model())
