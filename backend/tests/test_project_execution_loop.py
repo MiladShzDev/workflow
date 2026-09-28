@@ -438,6 +438,7 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
                 # execution-plan revision carried by the activated state.
                 plan_revision_id=activation.execution_state.plan_revision_id,
                 revision_activation=activation,
+                resume_task_id="task-a",
             )
             self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
             self.assertEqual(result.state.project_version, "v2")
