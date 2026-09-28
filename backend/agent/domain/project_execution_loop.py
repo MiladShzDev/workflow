@@ -46,6 +46,10 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import RoutingPolicy
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionActivation
+from agent.project.project_revision_execution_activation import (
+    ProjectRevisionExecutionActivationPersistenceBoundary,
+)
 from agent.domain.side_effect_reconciliation import EffectClassification
 
 
@@ -193,6 +197,7 @@ class ProjectExecutionLoop:
         resume_task_id: str | None = None,
         plan_revision_id: str | None = None,
         replan_handler: ProjectExecutionReplanHandler | None = None,
+        revision_activation: ProjectRevisionExecutionActivation | None = None,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -220,7 +225,31 @@ class ProjectExecutionLoop:
             raise ValueError("routing requirements do not match project model")
 
         state = state_store.load()
-        if state is None:
+        if revision_activation is not None:
+            if not isinstance(revision_activation, ProjectRevisionExecutionActivation):
+                raise ValueError("revision_activation must be ProjectRevisionExecutionActivation")
+            if (
+                revision_activation.project_id != model.project_id
+                or revision_activation.workspace_id != workspace_id
+                or revision_activation.plan_id != model.plan_id
+            ):
+                raise ValueError("revision activation identity does not match execution invocation")
+            if revision_activation.execution_model != model:
+                raise ValueError("revision activation model does not match execution invocation")
+            if state is None:
+                raise ValueError("revision activation requires an existing paused execution checkpoint")
+            activation_boundary = ProjectRevisionExecutionActivationPersistenceBoundary()
+            activated = activation_boundary.activate(
+                activation=revision_activation,
+                state_store=state_store,
+                operation_binding=operation_binding,
+            )
+            state = activated.state
+            model = activated.model
+            operation_binding = activated.operation_binding
+            if not state.matches_model(model, workspace_id=workspace_id, plan_revision_id=plan_revision_id):
+                raise ValueError("durably activated execution state does not match project model")
+        elif state is None:
             state = ProjectExecutionState.initial(model, workspace_id=workspace_id)
             if plan_revision_id is not None and state.plan_revision_id != plan_revision_id:
                 raise ValueError("initial execution state revision does not match requested revision")
