@@ -1,3 +1,18 @@
+## 2026-09-30 — Phase 25.7.x Defined — Evidence-Based Provider Capability Discovery & Routing Readiness
+
+Batch 25.7.x is **DEFINED — IMPLEMENTATION NOT STARTED** as the bounded routing-readiness prerequisite for Batch 25.7 Real Desktop E2E.
+
+- Definition: `docs/history/PHASE25_BATCH25_7X_CAPABILITY_DISCOVERY_DEFINITION_2026-09-30.md`.
+- Contract: `docs/backend/PHASE25_BATCH25_7X_CAPABILITY_DISCOVERY_CONTRACT.md`.
+- Discovery boundary: Provider Registration → Capability Discovery → CapabilityEvidence → CapabilityProfileBuilder → persisted profile → existing TaskRouter.
+- Discovery sources are provider-native metadata/self-description, trusted official provider metadata and bounded controlled runtime probe.
+- Manual capability entry is not required; Provider Definition capabilities are supplemental metadata, not unconditional runtime truth.
+- Unknown/no-trusted-evidence providers fail closed for capability-constrained routing.
+- No new scheduler/router/executor/verifier/recovery/Workspace mutation authority is introduced by the definition.
+- No local implementation validation is claimed yet.
+
+Phase 25 remains OPEN. Batch 25.7 Real Desktop E2E remains outstanding, and Phase 26 remains undefined.
+
 ## 2026-09-29 — Phase 25 Reconciliation Batch R1 — Locally Validated
 
 R1 — Generic Project Production Composition reconciliation — is **LOCALLY VALIDATED** on the developer machine.
