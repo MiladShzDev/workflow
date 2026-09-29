@@ -59,7 +59,7 @@ void main() {
     expect(find.text('Example Project'), findsWidgets);
     expect(find.text('Build example'), findsOneWidget);
     expect(find.text('Create files'), findsOneWidget);
-    expect(find.textContaining('Verification is shown only when canonical verification evidence is available'), findsOneWidget);
+    expect(find.text('Verification evidence is unavailable from the canonical project payload.'), findsOneWidget);
     expect(client.requests.map((r) => r.url.path).toList(), ['/api/v1/project', '/api/v1/project/project-1']);
   });
 }
