@@ -1,3 +1,10 @@
+## 2026-09-29 — Phase 25.2 Reconciliation / Batch 25.3 Definition
+
+- Reconciled Phase 25.2 closure after merging provider-backed planning slices 25.2A and 25.2B.
+- Confirmed PR #264 and PR #265 are merged to main.
+- Defined Batch 25.3 — Generic Project Materialization & Durable Control Plane under Issue #266.
+- Established the Batch 25.3 boundary and acceptance requirements without changing implementation authority.
+
 ## 2026-09-29 — Phase 25 Batch 25.1A: Canonical Five-Class Intent Resolution — Local Validation PASS
 
 - Implemented the bounded Phase 25 five-class intent boundary: PROJECT / TASK / CHAT / QUESTION / AMBIGUOUS.
