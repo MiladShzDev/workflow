@@ -617,8 +617,16 @@ class _ProjectTaskDispatcher:
             ):
                 return TaskExecutionOutcome(task.id, TaskStatus.COMPLETED)
 
-            is_resumed_task = self.resume_task_id == task.id
-            if self.resume_task_id is not None and self.state.status is ProjectExecutionStatus.PAUSED and not is_resumed_task:
+            is_explicit_resume_task = self.resume_task_id == task.id
+            is_crash_recovery_task = (
+                is_explicit_resume_task
+                and self.state.status is ProjectExecutionStatus.RUNNING
+            )
+            if (
+                self.resume_task_id is not None
+                and self.state.status is ProjectExecutionStatus.PAUSED
+                and not is_explicit_resume_task
+            ):
                 raise ValueError("paused execution attempted to dispatch a task other than the explicit resume task")
 
             operation = None
@@ -638,7 +646,7 @@ class _ProjectTaskDispatcher:
                             raise ValueError("reconciliation result revision identity mismatch")
                         if pre_reconciliation.identity.execution_lineage_id != self.state.execution_lineage_id:
                             raise ValueError("reconciliation result lineage identity mismatch")
-                        is_resumed_task = True
+                        is_crash_recovery_task = True
 
             attempt_count = (
                 current.attempt_count
@@ -650,7 +658,7 @@ class _ProjectTaskDispatcher:
                 retry_attempts=min(current.attempt_count, self.state.recovery_attempts),
                 replan_attempts=self.state.replan_attempts,
             )
-            if not is_resumed_task:
+            if not is_crash_recovery_task:
                 self.state = self._replace_task(
                     task.id, status=TaskStatus.RUNNING, attempt_count=attempt_count,
                     last_error=None, verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
@@ -732,7 +740,7 @@ class _ProjectTaskDispatcher:
                 try:
                     execution = await self.executor.execute(task=task, operation=operation, routing=routing)
                 except Exception as exc:
-                    if is_resumed_task:
+                    if is_crash_recovery_task:
                         raise
                     reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
                     recovered = await self._recover_or_stop(
@@ -743,7 +751,7 @@ class _ProjectTaskDispatcher:
                         return recovered
                     continue
 
-            if is_resumed_task:
+            if is_crash_recovery_task:
                 refreshed = self.state_store.load()
                 if refreshed is None:
                     raise ValueError("resumed execution state disappeared after lifecycle resume")
