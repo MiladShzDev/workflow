@@ -36,7 +36,7 @@ void main() {
     expect(find.byIcon(Icons.folder_special_outlined), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('projects-button')));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.byType(ProjectOverviewScreen), findsOneWidget);
   });
 
