@@ -1,6 +1,6 @@
 import asyncio
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import Mock, patch
 
 from agent.provider_manager import ProviderManager
 from agent.providers.dynamic import DynamicWebProvider
@@ -135,8 +135,8 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
         )
         provider = DynamicHTTPProvider(definition)
 
-        response = AsyncMock()
-        response.raise_for_status = AsyncMock()
+        response = Mock()
+        response.raise_for_status = Mock()
         response.json = lambda: {"result": "done", "actions": []}
 
         client = AsyncMock()
