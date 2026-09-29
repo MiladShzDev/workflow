@@ -66,7 +66,7 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
                     child: ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: projects.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final project = projects[index];
                         final id = project['id']?.toString() ?? '';
@@ -107,7 +107,7 @@ class _ProjectDetail extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(name == null || name.isEmpty ? 'Project' : name, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        Text('Project ID: ' + (project['project_id']?.toString() ?? 'unknown'), style: const TextStyle(color: Colors.white54)),
+        Text('Project ID: ${project['project_id']?.toString() ?? 'unknown'}', style: const TextStyle(color: Colors.white54)),
         const SizedBox(height: 24),
         _Section(title: 'MISSION / INTENT', child: Text(objective == null || objective.isEmpty ? 'Unavailable from canonical project context.' : objective)),
         const SizedBox(height: 16),
