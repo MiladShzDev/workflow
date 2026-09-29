@@ -74,6 +74,13 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
                 "phase23611-generation-one",
                 initial_state.execution_lineage_id,
             )
+            Phase2369ProductionRevisedExecutionAcceptanceTests.bind_execution_state_to_project_version(
+                root,
+                initial_model,
+                initial_state.workspace_id,
+                "project-version-initial",
+                "project-revision-initial",
+            )
 
             # Generation 1 is admitted and durably activated by the real
             # production application boundary. No revision object is seeded.
