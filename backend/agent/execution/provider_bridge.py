@@ -4,7 +4,6 @@ import httpx
 
 from agent.events.event_manager import event_manager
 from agent.providers.credential_resolver import ProviderCredentialResolutionError, ProviderCredentialResolver
-from agent.providers.models import ProviderType
 from agent.providers.registry import ProviderRegistry as DefinitionRegistry
 from agent.router.provider_registry import get_provider
 from agent.response.pipeline import ResponsePipeline
