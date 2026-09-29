@@ -14,23 +14,50 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
   List<Map<String, dynamic>> projects = const [];
   String? selectedProjectId;
   ProjectPresentationModel? selectedProject;
+  String? listError;
+  String? detailError;
 
   @override void initState() { super.initState(); _loadProjects(); }
 
   Future<void> _loadProjects() async {
-    setState(() => loading = true);
-    final loaded = await ProjectService.getProjects();
-    if (!mounted) return;
-    setState(() { projects = loaded; loading = false; });
-    if (selectedProjectId == null && loaded.isNotEmpty) await _selectProject(loaded.first['id']?.toString());
+    setState(() {
+      loading = true;
+      listError = null;
+      detailError = null;
+    });
+    try {
+      final loaded = await ProjectService.getProjects();
+      if (!mounted) return;
+      setState(() { projects = loaded; loading = false; });
+      if (selectedProjectId == null && loaded.isNotEmpty) {
+        await _selectProject(loaded.first['id']?.toString());
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        projects = const [];
+        selectedProject = null;
+        loading = false;
+        listError = error.toString();
+      });
+    }
   }
 
   Future<void> _selectProject(String? projectId) async {
     if (projectId == null || projectId.isEmpty) return;
-    setState(() { selectedProjectId = projectId; selectedProject = null; });
-    final detail = await ProjectService.getProject(projectId);
-    if (!mounted || selectedProjectId != projectId) return;
-    setState(() => selectedProject = detail == null ? null : ProjectPresentationModel.fromPayload(detail));
+    setState(() {
+      selectedProjectId = projectId;
+      selectedProject = null;
+      detailError = null;
+    });
+    try {
+      final detail = await ProjectService.getProject(projectId);
+      if (!mounted || selectedProjectId != projectId) return;
+      setState(() => selectedProject = ProjectPresentationModel.fromPayload(detail));
+    } catch (error) {
+      if (!mounted || selectedProjectId != projectId) return;
+      setState(() => detailError = error.toString());
+    }
   }
 
   @override Widget build(BuildContext context) => Scaffold(
@@ -40,24 +67,34 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
     ]),
     body: loading && projects.isEmpty
         ? const Center(child: CircularProgressIndicator())
-        : projects.isEmpty ? const _EmptyProjects() : Row(children: [
-            SizedBox(width: 300, child: ListView.separated(
-              padding: const EdgeInsets.all(16), itemCount: projects.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final project = projects[index]; final id = project['id']?.toString() ?? '';
-                final name = project['name']?.toString();
-                return ListTile(
-                  selected: id == selectedProjectId, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  leading: const Icon(Icons.folder_special_outlined),
-                  title: Text(name == null || name.isEmpty ? id : name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(id, maxLines: 1, overflow: TextOverflow.ellipsis), onTap: () => _selectProject(id),
-                );
-              },
-            )),
-            const VerticalDivider(width: 1),
-            Expanded(child: selectedProject == null ? const Center(child: Text('Loading project context…')) : _ProjectDetail(project: selectedProject!)),
-          ]),
+        : listError != null
+            ? _ErrorState(message: listError!, onRetry: _loadProjects)
+            : projects.isEmpty
+                ? const _EmptyProjects()
+                : Row(children: [
+                    SizedBox(width: 300, child: ListView.separated(
+                      padding: const EdgeInsets.all(16), itemCount: projects.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final project = projects[index]; final id = project['id']?.toString() ?? '';
+                        final name = project['name']?.toString();
+                        return ListTile(
+                          selected: id == selectedProjectId, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          leading: const Icon(Icons.folder_special_outlined),
+                          title: Text(name == null || name.isEmpty ? id : name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          subtitle: Text(id, maxLines: 1, overflow: TextOverflow.ellipsis), onTap: () => _selectProject(id),
+                        );
+                      },
+                    )),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: selectedProject != null
+                          ? _ProjectDetail(project: selectedProject!)
+                          : detailError != null
+                              ? _ErrorState(message: detailError!, onRetry: () => _selectProject(selectedProjectId))
+                              : const Center(child: Text('Loading project context…')),
+                    ),
+                  ]),
   );
 }
 
@@ -131,23 +168,15 @@ class _ObservabilitySection extends StatelessWidget {
 class _EvidenceLine extends StatelessWidget {
   final String label; final bool available;
   const _EvidenceLine({required this.label, required this.available});
-  @override
-  Widget build(BuildContext context) {
+  @override Widget build(BuildContext context) {
     final state = available ? 'available' : 'unavailable';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(
-            available ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-            size: 18,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text('$label: $state'),
-          ),
-        ],
-      ),
+      child: Row(children: [
+        Icon(available ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
+        const SizedBox(width: 8),
+        Expanded(child: Text('$label: $state')),
+      ]),
     );
   }
 }
@@ -165,6 +194,24 @@ class _MetadataChip extends StatelessWidget {
     final text = value == null || value.toString().isEmpty ? 'Unavailable' : value.toString();
     return Container(constraints: const BoxConstraints(maxWidth: 360), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), decoration: BoxDecoration(color: MyAgentTokens.surfaceRaised, borderRadius: BorderRadius.circular(10)), child: RichText(text: TextSpan(children: [TextSpan(text: '$label  ', style: const TextStyle(color: Colors.white54, fontSize: 11)), TextSpan(text: text, style: const TextStyle(fontSize: 12))])));
   }
+}
+
+class _ErrorState extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  const _ErrorState({required this.message, required this.onRetry});
+
+  @override Widget build(BuildContext context) => Center(
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      const Icon(Icons.cloud_off_rounded, size: 48),
+      const SizedBox(height: 14),
+      const Text('Project data is unavailable'),
+      const SizedBox(height: 6),
+      Text(message, textAlign: TextAlign.center),
+      const SizedBox(height: 14),
+      OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: const Text('Retry')),
+    ]),
+  );
 }
 
 class _EmptyProjects extends StatelessWidget {
