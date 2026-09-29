@@ -143,7 +143,9 @@ class _EvidenceLine extends StatelessWidget {
             size: 18,
           ),
           const SizedBox(width: 8),
-          Text('$label: $state'),
+          Expanded(
+            child: Text('$label: $state'),
+          ),
         ],
       ),
     );
