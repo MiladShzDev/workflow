@@ -1,14 +1,18 @@
-## 2026-09-30 — Phase 25.7.x AC-3 Implementation — Trusted Official Metadata Adapter
+## 2026-09-30 — Phase 25.7.x AC-3 — Trusted Official Metadata Adapter — Locally Validated
 
-AC-3 implementation is now present but not locally validated.
+AC-3 is **LOCALLY VALIDATED** on the developer machine.
 
 - Added `TrustedOfficialMetadataAdapter` as a bounded official-source evidence ingress.
 - The adapter requires explicit Provider identity, exact HTTPS domain and exact configured URL; rejects identity/domain mismatch and cross-domain redirects.
 - The adapter sends no credentials/cookies/tokens, accepts JSON only, bounds timeout/response size, and emits provenance-bearing METADATA evidence.
 - `CapabilityDiscovery` and production `AgentContainer` are wired to the adapter.
-- Focused tests for identity/domain validation and normalized official evidence were added.
-- **Local validation is pending; Batch 25.7.x remains open.**
-- The previously recorded readiness audit remains historical; the next gate is developer-machine validation of the AC-3 implementation.
+- Local focused validation: **51/51 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Provider-definition lifecycle regression was corrected in commit `ccefe8166ddf9eae821c39e9d0a8172af90c2014` and the complete focused suite is now green.
+- Pre-existing/runtime-generated request/provider data and unrelated Desktop changes remain untouched and are not part of the milestone.
+- **Batch 25.7.x remains open** pending the remaining readiness gate before the real Desktop E2E.
 
 ## 2026-09-30 — Phase 25.7.x Defined — Evidence-Based Provider Capability Discovery & Routing Readiness
 
