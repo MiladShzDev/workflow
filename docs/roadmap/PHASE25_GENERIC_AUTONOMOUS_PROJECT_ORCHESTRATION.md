@@ -425,6 +425,24 @@ Focused tests: `backend/tests/test_phase25_batch25_6_domain_admission.py`
 
 ---
 
+### Phase 25.7 prerequisite remediation — Definition-driven Provider Runtime
+
+**Status: IN PROGRESS — blocks Phase 25.7 real Desktop acceptance**
+
+Issue #279 addresses a concrete architecture gap discovered before the first real E2E run:
+
+- `AgentContainer` must not seed vendor-specific Provider instances.
+- A fresh installation must expose zero runtime Providers until the user creates one.
+- Runtime adapters must be created from user-managed `ProviderDefinition` records through a vendor-neutral factory.
+- Web uses the existing generic Web adapter.
+- API/Local use the bounded generic HTTP adapter.
+- Custom runtime is fail-closed unless a supported trusted adapter manifest is selected.
+- Provider CRUD must synchronize runtime state immediately and idempotently.
+
+Definition: `docs/history/PHASE25_7_PROVIDER_RUNTIME_PREREQUISITE_DEFINITION_2026-09-29.md`.
+
+Phase 25.7 remains open. After this remediation is locally validated and merged, the existing Phase 25.7 Desktop acceptance contract resumes unchanged.
+
 ### Batch 25.7 — Real Desktop E2E & Product Acceptance
 
 **Status: OPEN — READY TO START**

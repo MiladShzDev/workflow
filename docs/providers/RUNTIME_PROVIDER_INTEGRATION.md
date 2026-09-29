@@ -2,41 +2,70 @@
 
 ## Boundary
 
-`ProviderRegistry` is the source of truth for user-configured provider definitions. `ProviderManager` remains the runtime adapter registry. `AgentContainer` synchronizes enabled Web definitions into runtime adapters at startup and after provider-definition CRUD mutations.
+`ProviderDefinition → ProviderRegistry → ProviderRuntimeAdapterFactory → ProviderManager → ProviderBridge`
+
+`ProviderRegistry` منبع حقیقت Providerهای کاربر است. `ProviderManager` فقط registry runtime است.
+
+## Startup
+
+Composition root هیچ vendor Provider را ثبت نمی‌کند. اگر store خالی یا فاقد فایل باشد، runtime نیز خالی است.
+
+بنابراین نصب تازه:
 
 ```text
-ProviderDefinition
-      ↓
-ProviderRegistry
-      ↓ sync
-ProviderManager
-      ↓
-DynamicWebProvider
-      ↓
-ProviderBridge
-      ↓
-Desktop WebView Bridge
+Provider Registry = {}
+Provider Manager = {}
 ```
 
-## Runtime rules
+است.
 
-- Provider IDs are the runtime identity; no hard-coded provider ID is required for dynamic Web instances.
-- Multiple enabled Web definitions may coexist, including multiple instances of the same provider type.
-- Disabled definitions are removed from the runtime adapter registry and fail closed at execution.
-- API, Local, and Custom definitions are persisted but do not receive a runtime adapter until a dedicated adapter contract is implemented.
-- A dynamic definition cannot shadow an existing static provider ID. Such a definition remains configured but unavailable for dynamic execution.
-- Static built-in providers remain compatible while the runtime boundary is migrated incrementally.
+## Synchronization
+
+پس از Provider-definition CRUD:
+
+1. Definition در Registry به‌صورت durable ثبت می‌شود.
+2. `ProviderManager.sync_dynamic()` اجرا می‌شود.
+3. Factory بر اساس ProviderDefinition adapter مناسب را می‌سازد.
+4. runtime identity برابر Provider ID کاربر است.
+5. disabled/deleted definition از runtime حذف می‌شود.
+6. update همان Provider ID adapter را با definition جدید جایگزین می‌کند.
+
+## Adapter mapping
+
+- `web` → `DynamicWebProvider`
+- `api` → `DynamicHTTPProvider`
+- `local` → `DynamicHTTPProvider`
+- `custom` → فقط `configuration.adapter == "http_json"` در این slice
+
+این mapping vendor-neutral است. هیچ Provider ID خاصی در factory وجود ندارد.
+
+## Declarative HTTP runtime
+
+API/Local runtime با یک قرارداد bounded HTTP کار می‌کند:
+
+- endpoint از Definition می‌آید.
+- method برای این slice POST است.
+- body شامل prompt و request identity است.
+- `prompt_field` و `request_id_field` قابل تنظیم‌اند.
+- `configuration.body` فقط metadata غیرحساس را برای body پایه می‌دهد.
+- secret_refs از credential resolver خوانده و به‌صورت ephemeral به request header تبدیل می‌شوند.
+- timeout محدود و validate می‌شود.
+- JSON response بدون اعتماد به schema vendor-specific به ResponsePipeline سپرده می‌شود.
+
+برای providerهای API متفاوت، declarative configuration باید قرارداد endpoint را صریح کند؛ MYAGENT نباید vendor-specific parser را حدس بزند.
+
+## Custom
+
+Custom provider فقط وقتی runtime می‌گیرد که یک adapter manifest پشتیبانی‌شده انتخاب شده باشد. اجرای arbitrary code یا نصب plugin از طریق Provider CRUD مجاز نیست.
 
 ## Credential boundary
 
-`ProviderCredentialResolver` remains the only runtime credential lookup boundary. `DynamicWebProvider` resolves declared credentials immediately before provider use when references exist. Resolved values are ephemeral and are never inserted into provider metadata, execution results, events, or history.
+`ProviderCredentialResolver` تنها مرز runtime credential lookup است. مقدار credential هرگز در ProviderDefinition، log، event یا execution evidence ذخیره نمی‌شود.
 
-On platforms without a supported native secret store, credential resolution fails closed; no plaintext or environment fallback is used.
+## Bridge
 
-## Lifecycle
-
-Provider-definition create/update/enable/disable/delete operations persist metadata first and then synchronize the runtime adapter set. Deleting a provider definition does not delete execution history; task execution evidence remains owned by the existing task/history subsystem.
+`ProviderBridge` برای Definitionهای کاربر فقط وجود یک runtime adapter dynamic را بررسی می‌کند و دیگر ProviderType را به `web` محدود نمی‌کند.
 
 ## Compatibility
 
-The existing static Web providers and `ProviderManager` API remain available. `ProviderBridge` now prefers the configured dynamic runtime boundary when a matching persisted definition exists, and otherwise preserves the existing static-provider path.
+کلاس‌های static vendor-specific برای compatibility/test می‌توانند در repository باقی بمانند، اما runtime production از آن‌ها seed نمی‌شود. Provider routing همچنان بر اساس Provider ID، capability profile، health و quota انجام می‌شود.

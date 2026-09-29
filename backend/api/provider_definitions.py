@@ -100,6 +100,7 @@ async def list_provider_definitions(include_disabled: bool = True):
 async def create_provider_definition(request: ProviderDefinitionRequest):
     try:
         definition = request.to_definition()
+        container.provider_manager.validate_definition(definition)
         registry.add(definition)
         container.sync_provider_runtime()
     except ValueError as exc:
@@ -124,6 +125,7 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
         secret_refs=values.get("secret_refs", current.secret_refs),
     )
     try:
+        container.provider_manager.validate_definition(updated)
         registry.upsert(updated)
         container.sync_provider_runtime()
     except ValueError as exc:

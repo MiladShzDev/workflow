@@ -8,85 +8,82 @@ MYAGENT باید پس از نصب بدون Provider پیش‌فرض قابل ا�
 
 - Providerها نباید به‌صورت ثابت در UI یا Agent Core ثبت شوند.
 - تعریف Provider از پیاده‌سازی Adapter جدا است.
+- `ProviderRegistry` تنها منبع حقیقت برای Providerهای کاربر است.
+- `ProviderManager` فقط registry runtime است و نباید منبع ایجاد Providerهای vendor-specific باشد.
+- runtime adapter باید بر اساس `ProviderDefinition` و قرارداد declarative ساخته شود.
+- افزودن Provider نباید کد دلخواه کاربر را اجرا یا generate کند.
 - حذف یا ویرایش Provider نباید execution evidence غیرقابل‌تغییر را حذف یا تغییر دهد.
 - اطلاعات حساس مانند رمز، cookie و token در manifest یا log ذخیره نمی‌شوند.
-- افزودن Provider داده‌ای به معنای اجرای کد دلخواه نیست.
-- Providerهای اجرایی آینده فقط با manifest، مجوزهای صریح، اعتمادسنجی و sandbox مجاز خواهند بود.
 
 ## انواع Provider
 
 - `web`: نمایش Provider در WebView با login تعاملی کاربر.
-- `api`: اتصال از طریق Adapter معتبر API.
-- `local`: اتصال به runtime مدل محلی.
-- `custom`: تعریف داده‌ای یا Adapter نصب‌شده و مورد اعتماد.
+- `api`: اتصال از طریق runtime HTTP declarative.
+- `local`: اتصال به endpoint/runtime محلی از طریق همان قرارداد HTTP declarative.
+- `custom`: فقط در صورت انتخاب یک adapter manifest معتبر و مورد اعتماد؛ در غیر این صورت fail-closed.
 
 ## مدل مفهومی
 
 ```text
-Provider Definition → Provider Registry → Provider Adapter → Runtime
-                                      └→ Dynamic Desktop UI
+Provider Definition
+      ↓
+Provider Registry
+      ↓
+Runtime Adapter Factory
+      ↓
+Provider Manager
+      ↓
+Provider Bridge
+      ↓
+Provider Runtime
 ```
 
-هر نمونه Provider دارای شناسه مستقل است؛ بنابراین چند حساب یا چند پیکربندی از یک سرویس قابل پشتیبانی است.
+هیچ vendor ID یا endpoint مشخصی در composition root لازم نیست. Provider ID تعریف‌شده توسط کاربر، runtime identity است.
+
+## Runtime Adapter Factory
+
+Factory تنها از قراردادهای runtime پشتیبانی‌شده استفاده می‌کند:
+
+| Provider Type | Runtime |
+|---|---|
+| web | `DynamicWebProvider` |
+| api | `DynamicHTTPProvider` |
+| local | `DynamicHTTPProvider` |
+| custom | فقط adapter manifest پشتیبانی‌شده مانند `http_json` |
+
+Providerهای custom که manifest پشتیبانی‌شده ندارند هرگز به runtime executable تبدیل نمی‌شوند.
+
+## Lifecycle
+
+پس از create/update/enable، Registry بلافاصله با `ProviderManager` synchronize می‌شود و adapter مناسب همان لحظه ساخته یا بازسازی می‌شود. پس از disable/delete، runtime instance حذف می‌شود.
+
+برای Web Provider:
+
+```text
+idle → loading → authRequired → ready
+```
+
+login توسط کاربر و داخل WebView انجام می‌شود. MYAGENT credential را استخراج یا ذخیره نمی‌کند.
+
+برای API/Local runtime، readiness بر اساس endpoint و adapter contract است و وابسته به WebView نیست.
+
+## امنیت
+
+- secretها در macOS Keychain یا Windows Credential Manager نگهداری می‌شوند.
+- Provider configuration محل credential نیست.
+- credential resolver تنها مرز دسترسی به secretهاست.
+- افزودن Provider به معنای اجرای کد دلخواه نیست.
+- custom executable/plugin آینده فقط با manifest معتبر، trust verification و sandbox مجاز خواهد بود.
+- همه Provider outputها untrusted هستند و از Semantic Layer و ActionValidator عبور می‌کنند.
 
 ## Persistence و API
 
-تعریف‌های Provider در یک store نسخه‌دار JSON نگهداری می‌شوند. نبودن فایل store معادل نصب تازه و بدون Provider است. نوشتن store به‌صورت atomic انجام می‌شود تا قطع فرآیند در میانه write فایل قبلی را خراب نکند.
+تعریف‌های Provider در store نسخه‌دار JSON نگهداری می‌شوند. نبودن فایل store معادل نصب تازه و بدون Provider است. API مدیریتی `/api/v1/provider-definitions` عملیات list/create/update/enable/disable/reorder/delete را ارائه می‌کند.
 
-API مدیریتی در `/api/v1/provider-definitions` عملیات زیر را ارائه می‌کند:
+## Compatibility
 
-- list با امکان حذف Providerهای disabled از نتیجه
-- create
-- update
-- enable / disable
-- reorder
-- delete
+کلاس‌های vendor-specific قدیمی می‌توانند برای compatibility یا test fixtures باقی بمانند، اما composition root آن‌ها را seed نمی‌کند و `GET /api/v1/providers` نباید آن‌ها را به‌عنوان Provider کاربر نمایش دهد.
 
-فیلدهای metadata و configuration از secretها جدا هستند و `ProviderDefinition` کلیدهای secret-like را رد می‌کند. این store محل نگهداری credential نیست؛ credentialها از طریق abstraction مربوط به Secret Store مدیریت می‌شوند.
+## محدوده
 
-## چرخه‌حیات Web Provider
-
-برای Web Provider در Desktop:
-
-```text
-idle
-  ↓
-loading
-  ↓
-authRequired
-  ↓
-ready
-```
-
-مسیرهای failure/disconnect نیز وجود دارند:
-
-```text
-loading → error
-ready/authRequired → disconnected
-```
-
-پس از ثبت موفق runtime، Provider در وضعیت `authRequired` قرار می‌گیرد. کاربر login را مستقیماً داخل WebView انجام می‌دهد و MYAGENT credential را مشاهده یا استخراج نمی‌کند. سپس کاربر صریحاً وضعیت login را تأیید می‌کند و runtime به `ready` می‌رود. ارسال prompt از UI فقط در `ready` مجاز است.
-
-`markAuthenticated` بدون runtime registration اجازه transition به `ready` نمی‌دهد. این guard مانع از آن می‌شود که صرفاً با کلیک UI، یک runtime ثبت‌نشده usable فرض شود.
-
-تشخیص خودکار login از DOM/cookie و login automation provider-specific در این slice وجود ندارد. Session persistence به قابلیت WebView و سیستم‌عامل واگذار می‌شود.
-
-## امنیت و پلتفرم
-
-- secretها باید در macOS Keychain یا Windows Credential Manager نگهداری شوند.
-- WebView login باید user-driven باشد و MYAGENT نباید credential را استخراج کند.
-- همه Provider outputها untrusted هستند و از Semantic Layer و ActionValidator عبور می‌کنند.
-- طراحی باید مستقل از macOS و Windows باشد.
-- Provider status یک presentation/runtime boundary است و نباید credential یا execution evidence را تغییر دهد.
-
-## محدوده فعلی
-
-تعریف‌های dynamic، persistence، API، runtime Web adapter و Desktop lifecycle management پیاده‌سازی شده‌اند. این slice authentication state را به‌صورت صریح به Desktop runtime اضافه می‌کند: `authRequired` پس از registration و `ready` فقط پس از تأیید صریح کاربر.
-
-موارد خارج از این slice:
-
-- تشخیص خودکار login بر اساس محتوای Provider.
-- استخراج credential/cookie/token.
-- login automation provider-specific.
-- runtime adapter کامل برای `api`، `local` و `custom`.
-- executable provider plugins.
+Dynamic Provider platform اکنون definition-driven است و runtime adapterهای generic برای Web و HTTP API/Local را ایجاد می‌کند. custom runtime بدون manifest معتبر fail-closed است.

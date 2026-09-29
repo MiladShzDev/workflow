@@ -23,14 +23,25 @@ class DynamicProviderRuntimeTests(unittest.TestCase):
         self.assertEqual(self.manager.get("provider-a").capabilities(), ["coding"])
         self.assertEqual(self.manager.get("provider-b").capabilities(), ["research"])
 
-    def test_disabled_and_non_web_definitions_are_not_runtime_adapters(self):
+    def test_disabled_definition_is_not_a_runtime_adapter(self):
         disabled = ProviderDefinition("disabled", "Disabled", ProviderType.WEB, enabled=False)
-        api = ProviderDefinition("api", "API", ProviderType.API)
 
-        self.manager.sync_dynamic((disabled, api), self.resolver)
+        self.manager.sync_dynamic((disabled,), self.resolver)
 
         self.assertIsNone(self.manager.get("disabled"))
-        self.assertIsNone(self.manager.get("api"))
+
+    def test_api_definition_receives_generic_runtime_adapter(self):
+        api = ProviderDefinition(
+            "api",
+            "API",
+            ProviderType.API,
+            endpoint="https://example.test/inference",
+        )
+
+        self.manager.sync_dynamic((api,), self.resolver)
+
+        self.assertEqual(self.manager.get("api").name, "api")
+        self.assertEqual(self.manager.get("api").capabilities(), [])
 
     def test_dynamic_id_cannot_replace_static_provider(self):
         from agent.providers.chatgpt_web import ChatGPTWebProvider

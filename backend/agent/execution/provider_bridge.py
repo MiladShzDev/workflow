@@ -4,7 +4,6 @@ import httpx
 
 from agent.events.event_manager import event_manager
 from agent.providers.credential_resolver import ProviderCredentialResolutionError, ProviderCredentialResolver
-from agent.providers.models import ProviderType
 from agent.providers.registry import ProviderRegistry as DefinitionRegistry
 from agent.router.provider_registry import get_provider
 from agent.response.pipeline import ResponsePipeline
@@ -39,8 +38,6 @@ class ProviderBridge:
             if definition is not None:
                 if not definition.enabled:
                     raise LookupError("Provider is disabled")
-                if definition.provider_type is not ProviderType.WEB:
-                    raise LookupError("Provider runtime adapter is not available")
                 provider = self._provider_manager.get(provider_name) if self._provider_manager is not None else None
                 if provider is None or not self._provider_manager.is_dynamic(provider_name):
                     raise LookupError("Provider runtime adapter is not available")

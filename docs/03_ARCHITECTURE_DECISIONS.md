@@ -953,3 +953,46 @@ The product's current backend capabilities are materially broader than the task-
 **Implementation:**
 
 Phase 25 Batch 25.8 — Desktop Project-Orchestration UX & Lifecycle Observability.
+
+
+## ADR-044 — Definition-driven Provider Runtime Adapters
+
+**Status:** Accepted
+
+**Context**
+
+The Dynamic Provider architecture requires a fresh installation to contain no implicit vendor Provider instances. The previous composition root still seeded vendor-specific Web adapters, which made `ProviderManager` a second source of runtime Provider identity and caused the runtime list to contain Providers that the user had never configured.
+
+The Provider Definition Registry is already the durable source of truth for user-managed Providers. Runtime registration must therefore be derived from those definitions rather than from a hard-coded vendor list.
+
+**Decision**
+
+The canonical runtime composition is:
+
+`ProviderDefinition → ProviderRegistry → ProviderRuntimeAdapterFactory → ProviderManager → ProviderBridge`
+
+The composition root does not register vendor-specific Providers.
+
+The adapter factory selects a bounded runtime adapter from the declarative Provider type and validated configuration:
+
+- `web` → existing generic `DynamicWebProvider`;
+- `api` / `local` → generic declarative HTTP runtime;
+- `custom` → only an explicitly supported trusted adapter manifest; unsupported custom execution fails closed.
+
+Adding a Provider never executes arbitrary user code and never generates executable source code. A supported runtime adapter is instantiated immediately during Provider Registry synchronization after create/update/enable and removed after disable/delete.
+
+Runtime identity is the user-defined Provider ID. Display names, vendor names and endpoint hostnames are not runtime selection keys.
+
+**Consequences**
+
+- A fresh installation has no implicit runtime Providers.
+- Arbitrary user-managed Provider IDs can participate in routing without adding vendor-specific code.
+- Multiple instances of the same service remain independently addressable.
+- API/local Providers can use the generic HTTP runtime when their declarative contract is valid.
+- Unsupported custom runtimes fail closed instead of loading arbitrary code.
+- Existing Provider routing, health/quota and Bridge boundaries remain authoritative.
+- Static vendor adapter classes may remain only as compatibility implementation artifacts; they are not production runtime registrations.
+
+**Security**
+
+Provider configuration remains non-secret. Credentials are resolved only through the existing credential resolver and are injected ephemerally into runtime requests. No arbitrary plugin/code execution is introduced by Provider creation.

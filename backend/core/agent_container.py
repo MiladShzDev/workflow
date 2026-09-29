@@ -97,14 +97,9 @@ from agent.planner.planner import ActionPlanner
 from agent.semantic.action_mapper import ActionMapper
 from agent.process_manager import ProcessManager
 from agent.provider_manager import ProviderManager
-from agent.providers.chatgpt_web import ChatGPTWebProvider
-from agent.providers.claude_web import ClaudeWebProvider
-from agent.providers.copilot_web import CopilotWebProvider
 from agent.providers.credential_resolver import ProviderCredentialResolver
-from agent.providers.gemini_web import GeminiWebProvider
 from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
 from agent.providers.persistence import ProviderStore
-from agent.providers.perplexity_web import PerplexityWebProvider
 from agent.providers.registry import ProviderRegistry
 from agent.router.provider_registry import init_registry
 from agent.workspace import WorkspaceManager
@@ -183,17 +178,9 @@ class AgentContainer:
         self.context_listener = ContextEventListener(self.context_tracker)
         event_manager.subscribe_global(self.context_listener)
 
+        # Runtime providers are created exclusively from user-managed definitions.
+        # A fresh installation therefore has no implicit vendor providers.
         self.provider_manager = ProviderManager()
-        self.providers = {
-            "chatgpt_web": ChatGPTWebProvider(),
-            "claude_web": ClaudeWebProvider(),
-            "gemini_web": GeminiWebProvider(),
-            "copilot_web": CopilotWebProvider(),
-            "perplexity_web": PerplexityWebProvider(),
-        }
-        for provider in self.providers.values():
-            self.provider_manager.register(provider)
-        init_registry(self.provider_manager)
 
         provider_store = ProviderStore(Path(__file__).resolve().parent.parent / "data" / "providers.json")
         self.provider_registry = ProviderRegistry(provider_store)

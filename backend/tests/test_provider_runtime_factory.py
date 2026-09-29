@@ -1,0 +1,179 @@
+import asyncio
+import unittest
+from unittest.mock import AsyncMock, Mock, patch
+
+from agent.provider_manager import ProviderManager
+from agent.providers.dynamic import DynamicWebProvider
+from agent.providers.factory import ProviderRuntimeAdapterFactory
+from agent.providers.http import DynamicHTTPProvider
+from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.secrets import InMemorySecretStore
+from agent.providers.credential_resolver import ProviderCredentialResolver
+
+
+class ProviderRuntimeFactoryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.resolver = ProviderCredentialResolver(InMemorySecretStore())
+        self.factory = ProviderRuntimeAdapterFactory()
+
+    def test_web_definition_creates_generic_web_adapter(self):
+        definition = ProviderDefinition(
+            id="my-chat",
+            display_name="My Chat",
+            provider_type=ProviderType.WEB,
+            endpoint="https://example.test/login",
+        )
+        adapter = self.factory.create(definition, self.resolver)
+        self.assertIsInstance(adapter, DynamicWebProvider)
+        self.assertEqual(adapter.name, "my-chat")
+
+    def test_api_and_local_definitions_create_generic_http_adapter(self):
+        for provider_type in (ProviderType.API, ProviderType.LOCAL):
+            definition = ProviderDefinition(
+                id=f"provider-{provider_type.value}",
+                display_name="User Provider",
+                provider_type=provider_type,
+                endpoint="https://example.test/inference",
+            )
+            adapter = self.factory.create(definition, self.resolver)
+            self.assertIsInstance(adapter, DynamicHTTPProvider)
+
+    def test_custom_requires_trusted_declarative_adapter_manifest(self):
+        definition = ProviderDefinition(
+            id="custom",
+            display_name="Custom",
+            provider_type=ProviderType.CUSTOM,
+            endpoint="https://example.test/inference",
+        )
+        with self.assertRaisesRegex(ValueError, "supported runtime adapter manifest"):
+            self.factory.create(definition, self.resolver)
+
+    def test_custom_http_manifest_uses_generic_adapter(self):
+        definition = ProviderDefinition(
+            id="custom-http",
+            display_name="Custom HTTP",
+            provider_type=ProviderType.CUSTOM,
+            endpoint="https://example.test/inference",
+            configuration={"adapter": "http_json"},
+        )
+        self.assertIsInstance(
+            self.factory.create(definition, self.resolver),
+            DynamicHTTPProvider,
+        )
+
+
+class ProviderManagerDefinitionDrivenTests(unittest.TestCase):
+    def test_empty_manager_has_no_implicit_providers(self):
+        manager = ProviderManager()
+        self.assertEqual(manager.list_providers(), [])
+
+    def test_sync_creates_and_updates_arbitrary_provider_instances(self):
+        manager = ProviderManager()
+        first = ProviderDefinition(
+            id="user-provider",
+            display_name="First",
+            provider_type=ProviderType.WEB,
+            endpoint="https://example.test/one",
+            capabilities=("coding",),
+        )
+        second = ProviderDefinition(
+            id="user-provider",
+            display_name="Updated",
+            provider_type=ProviderType.API,
+            endpoint="https://example.test/two",
+            capabilities=("research",),
+        )
+
+        manager.sync_dynamic((first,))
+        self.assertTrue(manager.is_dynamic("user-provider"))
+        self.assertIsInstance(manager.get("user-provider"), DynamicWebProvider)
+
+        manager.sync_dynamic((second,))
+        self.assertIsInstance(manager.get("user-provider"), DynamicHTTPProvider)
+        self.assertEqual(manager.get("user-provider").capabilities(), ["research"])
+
+    def test_invalid_runtime_update_removes_old_adapter_and_fails_closed(self):
+        manager = ProviderManager()
+        web = ProviderDefinition(
+            id="user-provider",
+            display_name="Provider",
+            provider_type=ProviderType.WEB,
+            endpoint="https://example.test",
+        )
+        invalid_custom = ProviderDefinition(
+            id="user-provider",
+            display_name="Provider",
+            provider_type=ProviderType.CUSTOM,
+            endpoint="https://example.test",
+        )
+        manager.sync_dynamic((web,))
+        with self.assertRaisesRegex(ValueError, "supported runtime adapter manifest"):
+            manager.sync_dynamic((invalid_custom,))
+        self.assertIsNone(manager.get("user-provider"))
+        self.assertFalse(manager.is_dynamic("user-provider"))
+
+    def test_disabled_definition_is_removed_from_runtime(self):
+        manager = ProviderManager()
+        enabled = ProviderDefinition(
+            id="user-provider",
+            display_name="Provider",
+            provider_type=ProviderType.API,
+            endpoint="https://example.test",
+        )
+        manager.sync_dynamic((enabled,))
+        manager.sync_dynamic(())
+        self.assertIsNone(manager.get("user-provider"))
+
+    def test_static_registration_conflict_remains_fail_closed(self):
+        from agent.providers.chatgpt_web import ChatGPTWebProvider
+
+        manager = ProviderManager()
+        manager.register(ChatGPTWebProvider())
+        with self.assertRaisesRegex(ValueError, "already reserved"):
+            manager.register_dynamic(
+                ProviderDefinition(
+                    id="chatgpt_web",
+                    display_name="User Chat",
+                    provider_type=ProviderType.WEB,
+                    endpoint="https://example.test",
+                )
+            )
+
+
+class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
+    async def test_send_uses_declarative_request_and_preserves_json_response(self):
+        definition = ProviderDefinition(
+            id="api-provider",
+            display_name="API Provider",
+            provider_type=ProviderType.API,
+            endpoint="https://example.test/infer",
+            configuration={
+                "prompt_field": "input",
+                "request_id_field": "trace_id",
+                "body": {"model": "default"},
+            },
+        )
+        provider = DynamicHTTPProvider(definition)
+
+        response = Mock()
+        response.raise_for_status = Mock()
+        response.json = lambda: {"result": "done", "actions": []}
+
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = False
+        client.post.return_value = response
+
+        with patch("agent.providers.http.httpx.AsyncClient", return_value=client):
+            result = await provider.send("hello", "request-1")
+
+        self.assertEqual(result, {"result": "done", "actions": []})
+        client.post.assert_awaited_once_with(
+            "https://example.test/infer",
+            headers={"Content-Type": "application/json"},
+            json={"model": "default", "input": "hello", "trace_id": "request-1"},
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
