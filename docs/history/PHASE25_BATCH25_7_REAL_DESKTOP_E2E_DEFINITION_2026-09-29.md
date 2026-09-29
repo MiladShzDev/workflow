@@ -1,6 +1,6 @@
 # Phase 25.7 — Real Desktop E2E & Product Acceptance
 
-**Issue:** #277  
+**Issue:** #277
 **Branch:** `phase25-batch25-7-real-desktop-e2e-acceptance`
 
 ## Objective
