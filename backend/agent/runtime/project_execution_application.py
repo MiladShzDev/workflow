@@ -51,6 +51,7 @@ from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery import MAX_RECOVERY_ATTEMPTS, RecoveryPolicy
 from agent.domain.verification import VerificationEngine, VerificationEvidence, VerificationInput
 from agent.providers.health import ProviderHealthTracker
+from agent.providers.capability_persistence import CapabilityProfileStore
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.quota import ProviderQuotaTracker
 from agent.process_manager import ProcessManager
@@ -260,6 +261,7 @@ class ProjectExecutionApplicationBoundary:
         workspace_manager: WorkspaceManager,
         process_manager: ProcessManager,
         provider_registry: ProviderRegistry,
+        capability_profile_store: CapabilityProfileStore | None = None,
         replan_planner: SemanticPlanner | None = None,
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
         filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
@@ -275,6 +277,9 @@ class ProjectExecutionApplicationBoundary:
         self._workspace_manager = workspace_manager
         self._process_manager = process_manager
         self._provider_registry = provider_registry
+        if capability_profile_store is not None and not isinstance(capability_profile_store, CapabilityProfileStore):
+            raise ValueError("capability_profile_store must be CapabilityProfileStore")
+        self._capability_profile_store = capability_profile_store
         if replan_planner is not None and not isinstance(replan_planner, SemanticPlanner):
             raise ValueError("replan_planner must implement SemanticPlanner")
         self._replan_planner = replan_planner
@@ -664,6 +669,13 @@ class ProjectExecutionApplicationBoundary:
     def _profiles(self) -> dict[str, CapabilityProfile]:
         profiles: dict[str, CapabilityProfile] = {}
         for provider in self._provider_registry.list(include_disabled=False):
+            if self._capability_profile_store is not None:
+                _, profile = self._capability_profile_store.load(provider.id)
+                if profile is not None:
+                    profiles[provider.id] = profile
+                continue
+            # Isolated composition tests may still supply their own provider
+            # metadata. Production wiring always supplies the durable store.
             profiles[provider.id] = CapabilityProfile(
                 provider_id=provider.id,
                 capabilities=tuple(provider.capabilities),
