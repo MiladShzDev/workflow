@@ -1,3 +1,12 @@
+## 2026-09-29 — Phase 25.1 Generic Intent Admission — CLOSED
+
+- Batch 25.1A: canonical PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS resolution and domain-neutral generic Project admission.
+- Batch 25.1B: production `TaskRunner` async-admission wiring and fail-closed explicit-classification evidence semantics.
+- Validated implementation head: `2627c54b831547e27e00cbe06e3ad7b944298ecf`.
+- Local validation: **23/23 focused/regression tests PASS; compileall PASS; diff checks PASS; clean working tree**.
+- History: `docs/history/PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md`.
+- Status: **Batch 25.1 CLOSED**.
+
 # Engineering Changelog
 
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
