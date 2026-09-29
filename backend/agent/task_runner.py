@@ -12,6 +12,7 @@ from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.generic_project_orchestration import GenericProjectOrchestrationBoundary
 
 
 class TaskRunner:
@@ -28,6 +29,7 @@ class TaskRunner:
         intent_integration: ApplicationIntentIntegrationBoundary | None = None,
         project_mission_initialization: ProjectMissionInitializationBoundary | None = None,
         project_execution_application: ProjectExecutionApplicationBoundary | None = None,
+        generic_project_orchestration: GenericProjectOrchestrationBoundary | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -39,6 +41,7 @@ class TaskRunner:
         self.intent_integration = intent_integration
         self.project_mission_initialization = project_mission_initialization
         self.project_execution_application = project_execution_application
+        self.generic_project_orchestration = generic_project_orchestration
 
     async def run(
         self,
@@ -78,6 +81,23 @@ class TaskRunner:
             else provider_name or "auto"
         )
         self.request_manager.create(request_id, request_provider, task)
+
+        if self.generic_project_orchestration is not None:
+            try:
+                generic = await self.generic_project_orchestration.run(request_id=request_id, text=task)
+            except (TypeError, ValueError, OSError, RuntimeError) as exc:
+                self.request_manager.set_response(request_id, {"success": False, "status": "failed", "reason": str(exc), "generic_project": True})
+                state = self.request_manager.get(request_id) or {}
+                return {"success": False, "id": request_id, "task": task, "status": "failed", "message": str(exc), "created_at": state.get("created_at", datetime.now().isoformat()), "data": state.get("response") if isinstance(state.get("response"), dict) else {}, "actions": []}
+            if generic.handled:
+                if generic.execution is None or generic.materialization is None:
+                    raise RuntimeError("generic Project orchestration returned incomplete execution evidence")
+                state = generic.execution.execution.state
+                materialization = generic.materialization.materialization
+                response={"success":state.status.value=="completed","status":state.status.value,"intent":{"kind":generic.intent.intent_kind.value if generic.intent else None,"confidence":generic.intent.confidence if generic.intent else None,"evidence":list(generic.intent.evidence) if generic.intent else [],"classifier_id":generic.intent.classifier_id if generic.intent else None},"project":{"id":materialization.project.id,"name":materialization.project.name,"workspace_id":materialization.project.workspace_id,"mission_id":materialization.mission.id},"project_plan":{"id":materialization.plan.plan_id,"task_graph_id":materialization.plan.task_graph.id,"task_ids":list(materialization.plan.task_graph.task_ids)},"execution":{"plan_id":state.plan_id,"project_id":state.project_id,"workspace_id":state.workspace_id,"status":state.status.value,"verification_status":state.verification_status.value,"verification_reason":state.verification_reason,"recovery_attempts":state.recovery_attempts,"replan_attempts":state.replan_attempts,"tasks":[{"task_id":t.task_id,"status":t.status.value,"attempt_count":t.attempt_count,"last_error":t.last_error,"verification_status":t.verification_status.value,"verification_reason":t.verification_reason} for t in state.tasks]}}
+                self.request_manager.set_response(request_id,response)
+                saved=self.request_manager.get(request_id) or {}
+                return {"success":response["success"],"id":request_id,"task":task,"status":response["status"],"message":"Generic Project execution completed and verified" if response["success"] else response.get("execution",{}).get("verification_reason") or "Generic Project execution failed","created_at":saved.get("created_at",datetime.now().isoformat()),"data":response,"actions":[]}
 
         if self.intent_integration is not None:
             evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
