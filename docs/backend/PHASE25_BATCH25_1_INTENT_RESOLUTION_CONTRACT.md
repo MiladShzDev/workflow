@@ -2,7 +2,7 @@
 
 ## Status
 
-**IMPLEMENTATION COMPLETE — LOCAL VALIDATION PENDING**
+**IMPLEMENTATION COMPLETE — LOCAL VALIDATION PASS**
 
 This bounded slice implements the Phase 25 admission contract without creating a second execution authority.
 
@@ -76,7 +76,7 @@ This contract does not introduce:
 
 ## Validation
 
-Local developer-machine validation is required before this slice can be marked closed:
+Developer-machine validation recorded in `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md` is PASS:
 
 - focused Batch 25.1 tests;
 - existing application-intent integration regressions;
