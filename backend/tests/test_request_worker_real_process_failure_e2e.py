@@ -50,16 +50,17 @@ class RequestWorkerRealProcessFailureE2ETests(unittest.IsolatedAsyncioTestCase):
             engine.context = context
             engine.context_tracker = ContextTracker(context)
             async def build_local_actions_async(task, request_id):
-                [
-                    ActionRequest(
-                        "process",
-                        {
-                            "executable": "flutter",
-                            "arguments": ["--definitely-invalid-myagent-flag"],
-                            "cwd": "demo",
-                            "timeout": 30,
-                        },
-                    )
+                return (
+                    [
+                        ActionRequest(
+                            "process",
+                            {
+                                "executable": "flutter",
+                                "arguments": ["--definitely-invalid-myagent-flag"],
+                                "cwd": "demo",
+                                "timeout": 30,
+                            },
+                        )
                     ],
                     {"requires_execution": True},
                 )
