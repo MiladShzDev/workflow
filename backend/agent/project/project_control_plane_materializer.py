@@ -1,0 +1,315 @@
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass
+from typing import Any
+
+from agent.domain.models import Mission, MissionStatus, Project, ProjectStatus, Task, TaskStatus
+from agent.domain.planner import ProjectPlan, ProjectPlanRequest, ReplanPolicy
+from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
+from agent.providers.routing import TaskRoutingRequirements
+from agent.project.project_manager import ProjectManager
+
+
+PROJECT_CONTROL_PLANE_SCHEMA_VERSION = 1
+_CONTROL_PLANE_KEY = "control_plane"
+
+
+class ProjectMaterializationConflict(ValueError):
+    """Raised when durable Project identity or plan state conflicts with admission."""
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectMaterializationResult:
+    materialized: ValidatedProviderProjectPlan
+    created: bool
+
+
+class ProjectControlPlaneMaterializer:
+    """Persist one validated Project plan through the canonical ProjectManager seam.
+
+    This boundary owns admission persistence only. It never creates a Workspace,
+    executes a Task, routes a provider, or invokes the ProjectExecutionLoop.
+    """
+
+    def __init__(self, project_manager: ProjectManager) -> None:
+        if not isinstance(project_manager, ProjectManager):
+            raise TypeError("project_manager must be ProjectManager")
+        self._project_manager = project_manager
+
+    def load(
+        self,
+        *,
+        project_id: str,
+    ) -> ValidatedProviderProjectPlan | None:
+        """Reconstruct the admitted Project plan from durable control-plane state."""
+        payload = self._project_manager.load_control_plane(project_id)
+        if payload is None:
+            return None
+        return self._decode(payload)
+
+    def materialize(
+        self,
+        *,
+        validated_plan: ValidatedProviderProjectPlan,
+    ) -> ProjectMaterializationResult:
+        if not isinstance(validated_plan, ValidatedProviderProjectPlan):
+            raise TypeError("validated_plan must be ValidatedProviderProjectPlan")
+
+        payload = self._encode(validated_plan)
+        existing = self._project_manager.load_control_plane(
+            validated_plan.plan.project.id,
+        )
+        if existing is not None:
+            if existing != payload:
+                raise ProjectMaterializationConflict(
+                    "project already has a conflicting durable control-plane plan"
+                )
+            return ProjectMaterializationResult(
+                materialized=self._decode(payload),
+                created=False,
+            )
+
+        snapshot = self._project_manager.snapshot_project(
+            validated_plan.plan.project.id,
+        )
+        self._validate_existing_project_identity(
+            snapshot,
+            validated_plan,
+        )
+        self._project_manager.persist_control_plane(
+            validated_plan.plan.project.id,
+            workspace_id=validated_plan.plan.project.workspace_id,
+            mission_id=validated_plan.plan.mission.id,
+            objective=validated_plan.plan.mission.objective,
+            control_plane=payload,
+        )
+        return ProjectMaterializationResult(
+            materialized=self._decode(payload),
+            created=True,
+        )
+
+    @staticmethod
+    def _validate_existing_project_identity(
+        snapshot: dict[str, Any] | None,
+        validated_plan: ValidatedProviderProjectPlan,
+    ) -> None:
+        if snapshot is None:
+            return
+        project = snapshot.get("project")
+        if not isinstance(project, dict):
+            raise ProjectMaterializationConflict("existing Project metadata is malformed")
+        expected = validated_plan.plan.project
+        existing_workspace = project.get("workspace_id")
+        existing_mission = project.get("mission_id")
+        if existing_workspace is not None and existing_workspace != expected.workspace_id:
+            raise ProjectMaterializationConflict("existing workspace identity conflicts")
+        if existing_mission is not None and existing_mission != validated_plan.plan.mission.id:
+            raise ProjectMaterializationConflict("existing mission identity conflicts")
+
+    @classmethod
+    def _encode(cls, validated: ValidatedProviderProjectPlan) -> dict[str, Any]:
+        plan = validated.plan
+        graph = plan.task_graph
+        model = validated.execution_model
+        routing = validated.routing_requirements
+
+        if model.plan_id != plan.plan_id or model.project_id != plan.project.id:
+            raise ValueError("validated execution model identity mismatch")
+        if not routing.matches_model(model, plan.project.workspace_id):
+            raise ValueError("validated routing requirements do not match execution model")
+
+        return {
+            "schema_version": PROJECT_CONTROL_PLANE_SCHEMA_VERSION,
+            "plan_id": plan.plan_id,
+            "project_intent": validated.project_intent,
+            "mission_objective": validated.mission_objective,
+            "architecture_intent": list(validated.architecture_intent),
+            "execution_constraints": list(validated.execution_constraints),
+            "verification_intent": list(validated.verification_intent),
+            "project": {
+                "id": plan.project.id,
+                "name": plan.project.name,
+                "workspace_id": plan.project.workspace_id,
+                "status": plan.project.status.value,
+            },
+            "mission": {
+                "id": plan.mission.id,
+                "project_id": plan.mission.project_id,
+                "title": plan.mission.title,
+                "objective": plan.mission.objective,
+                "acceptance_criteria": list(plan.mission.acceptance_criteria),
+                "status": plan.mission.status.value,
+            },
+            "task_graph": {
+                "id": graph.id,
+                "mission_id": graph.mission_id,
+                "project_id": graph.project_id,
+                "max_parallelism": graph.max_parallelism,
+                "max_tasks": graph.max_tasks,
+                "max_dependencies_per_task": graph.max_dependencies_per_task,
+                "tasks": [
+                    {
+                        "id": task.id,
+                        "mission_id": task.mission_id,
+                        "project_id": task.project_id,
+                        "title": task.title,
+                        "description": task.description,
+                        "acceptance_criteria": list(task.acceptance_criteria),
+                        "depends_on": list(task.depends_on),
+                        "status": task.status.value,
+                    }
+                    for task in graph.tasks
+                ],
+            },
+            "phases": [
+                {"id": phase.id, "order": phase.order, "batch_ids": list(phase.batch_ids)}
+                for phase in model.phases
+            ],
+            "batches": [
+                {
+                    "id": batch.id,
+                    "phase_id": batch.phase_id,
+                    "order": batch.order,
+                    "task_ids": list(batch.task_ids),
+                }
+                for batch in model.batches
+            ],
+            "routing_requirements": [
+                {
+                    "task_id": item.task_id,
+                    "required_capabilities": list(item.required_capabilities),
+                    "modality": item.modality,
+                    "min_context_capacity": item.min_context_capacity,
+                    "complexity": item.complexity,
+                    "min_reliability": item.min_reliability,
+                    "max_latency_ms": item.max_latency_ms,
+                }
+                for item in routing.requirements
+            ],
+            "replan_policy": {
+                "max_attempts": plan.replan_policy.max_attempts,
+                "max_task_additions": plan.replan_policy.max_task_additions,
+            },
+        }
+
+    @classmethod
+    def _decode(cls, payload: dict[str, Any]) -> ValidatedProviderProjectPlan:
+        if not isinstance(payload, dict) or payload.get("schema_version") != PROJECT_CONTROL_PLANE_SCHEMA_VERSION:
+            raise ProjectMaterializationConflict("durable Project control-plane schema is invalid")
+
+        project_payload = payload["project"]
+        mission_payload = payload["mission"]
+        graph_payload = payload["task_graph"]
+
+        project = Project(
+            id=project_payload["id"],
+            name=project_payload["name"],
+            workspace_id=project_payload["workspace_id"],
+            status=ProjectStatus(project_payload["status"]),
+        )
+        mission = Mission(
+            id=mission_payload["id"],
+            project_id=mission_payload["project_id"],
+            title=mission_payload["title"],
+            objective=mission_payload["objective"],
+            acceptance_criteria=tuple(mission_payload["acceptance_criteria"]),
+            status=MissionStatus(mission_payload["status"]),
+        )
+        specs = tuple(
+            PlannedTaskSpec(
+                id=item["id"],
+                title=item["title"],
+                description=item["description"],
+                acceptance_criteria=tuple(item["acceptance_criteria"]),
+                depends_on=tuple(item["depends_on"]),
+            )
+            for item in graph_payload["tasks"]
+        )
+        request_max_tasks = graph_payload["max_tasks"]
+        plan = ProjectPlanBuilder.build(
+            plan_id=payload["plan_id"],
+            request=ProjectPlanRequest(
+                mission=mission,
+                project=project,
+                max_parallelism=graph_payload["max_parallelism"],
+                max_tasks=request_max_tasks,
+                max_dependencies_per_task=graph_payload["max_dependencies_per_task"],
+                replan_policy=ReplanPolicy(**payload["replan_policy"]),
+            ),
+            tasks=specs,
+        )
+        if any(task.status is not TaskStatus.PENDING for task in plan.task_graph.tasks):
+            plan = ProjectPlan.from_tasks(
+                plan_id=plan.plan_id,
+                mission=mission,
+                project=project,
+                tasks=tuple(
+                    Task(
+                        id=item["id"],
+                        mission_id=item["mission_id"],
+                        project_id=item["project_id"],
+                        title=item["title"],
+                        description=item["description"],
+                        acceptance_criteria=tuple(item["acceptance_criteria"]),
+                        depends_on=tuple(item["depends_on"]),
+                        status=TaskStatus(item["status"]),
+                    )
+                    for item in graph_payload["tasks"]
+                ),
+                max_parallelism=graph_payload["max_parallelism"],
+                max_tasks=request_max_tasks,
+                max_dependencies_per_task=graph_payload["max_dependencies_per_task"],
+                replan_policy=ReplanPolicy(**payload["replan_policy"]),
+            )
+
+        model = ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=tuple(
+                ProjectPhase(
+                    id=item["id"],
+                    order=item["order"],
+                    batch_ids=tuple(item["batch_ids"]),
+                )
+                for item in payload["phases"]
+            ),
+            batches=tuple(
+                ProjectBatch(
+                    id=item["id"],
+                    phase_id=item["phase_id"],
+                    order=item["order"],
+                    task_ids=tuple(item["task_ids"]),
+                )
+                for item in payload["batches"]
+            ),
+        )
+        routing = ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=project.workspace_id,
+            requirements={
+                item["task_id"]: TaskRoutingRequirements(
+                    task_id=item["task_id"],
+                    required_capabilities=tuple(item["required_capabilities"]),
+                    modality=item["modality"],
+                    min_context_capacity=item["min_context_capacity"],
+                    complexity=item["complexity"],
+                    min_reliability=item["min_reliability"],
+                    max_latency_ms=item["max_latency_ms"],
+                )
+                for item in payload["routing_requirements"]
+            },
+        )
+        return ValidatedProviderProjectPlan(
+            plan=plan,
+            execution_model=model,
+            routing_requirements=routing,
+            project_intent=payload["project_intent"],
+            mission_objective=payload["mission_objective"],
+            architecture_intent=tuple(payload["architecture_intent"]),
+            execution_constraints=tuple(payload["execution_constraints"]),
+            verification_intent=tuple(payload["verification_intent"]),
+            schema_version=str(payload["schema_version"]),
+        )

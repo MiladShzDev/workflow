@@ -285,7 +285,21 @@ Batch 25.2 is closed through the combined 25.2A + 25.2B slices. Provider-backed 
 
 ### Batch 25.3 — Generic Project Materialization & Durable Control Plane
 
-**Status: DEFINED — READY TO START**
+**Status: CLOSED — LOCALLY VALIDATED**
+
+Issue: #266
+Definition: `docs/history/PHASE25_BATCH25_3_MATERIALIZATION_DEFINITION_2026-09-29.md`
+Validation: `docs/history/PHASE25_BATCH25_3_VALIDATION_2026-09-29.md`
+
+Developer-machine evidence:
+- focused Batch 25.3: **5/5 PASS**;
+- Project lifecycle/preparation/restart-resume regressions: **36/36 PASS**;
+- `python -m compileall agent tests`: PASS;
+- `git diff --check`: PASS;
+- `git diff main...HEAD --check`: PASS;
+- working tree: clean.
+
+The initial attempted regression command referenced a nonexistent `tests.test_project_execution_state_persistence` module; repository inspection and the subsequent command used the actual `tests.test_project_execution_state.py` / `tests.test_project_execution_restart_resume.py` naming. No implementation failure was indicated by that command-name correction.
 
 Issue: #266
 Definition: `docs/history/PHASE25_BATCH25_3_MATERIALIZATION_DEFINITION_2026-09-29.md`
