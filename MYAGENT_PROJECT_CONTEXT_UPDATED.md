@@ -1,3 +1,19 @@
+## 2026-09-29 — Phase 25.4 Closed — Batch 25.5 Ready
+
+Batch 25.4 is now **CLOSED — LOCALLY VALIDATED** after developer-machine acceptance.
+
+- PR #269 implements the generic Project-plan-to-routing composition seam and is ready for merge after documentation synchronization.
+- Validated implementation/test head: `e235b8e539ed62b5e532393d8f268f597989ed8f`.
+- Focused + relevant routing/provider/Project execution validation: **91/91 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Working tree: clean on the developer machine.
+- Validation record: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
+- Canonical routing path remains `ValidatedProviderProjectPlan → GenericProjectTaskRoutingBoundary → Existing ProjectTaskCapabilityRoutingBoundary → Existing ProviderRoutingCoordinator / TaskRouter`.
+- No second routing authority, scheduler, executor, ProjectExecutionLoop, ActionExecutor path or Workspace mutation authority was introduced.
+- Batch 25.5 — Generic Project Execution Composition — is now the next bounded Phase 25 slice.
+
 ## 2026-09-29 — Phase 25.3 Closed — Batch 25.4 Ready
 
 Batch 25.3 is now **CLOSED — LOCALLY VALIDATED** after developer-machine acceptance.
@@ -32,7 +48,7 @@ Batch 25.2 is now **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B.
 
 ## Phase 25 — Generic Autonomous Project Orchestration
 
-**Current milestone: Phase 25 Final Acceptance & Closure Audit — BLOCKED pending batch-level evidence recovery and real unprefixed Desktop E2E.**
+**Current milestone: Batch 25.5 — Generic Project Execution Composition — READY TO START.**
 
 - Main merge commit containing Batch 25.8: `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
 - PR #258: merged on 2026-09-29.
@@ -40,7 +56,7 @@ Batch 25.2 is now **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B.
 - Local validation: **53/53 backend + 11/11 Desktop PASS (64/64 targeted tests total)**.
 - Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
 - Batch 25.8 is CLOSED and is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
-- Phase 25 final closure is currently BLOCKED because Batches 25.1–25.7 do not yet have independently auditable canonical closure records, and the required real unprefixed Desktop PROJECT E2E evidence is not recorded in the canonical Phase 25 history.
+- Phase 25 remains OPEN because Batches 25.5–25.7 are not yet closed and the required real unprefixed Desktop PROJECT E2E evidence is not recorded in the canonical Phase 25 history.
 - Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.
 - Historical sections below remain historical records and are superseded by this canonical current-state section.
 - Audit: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
