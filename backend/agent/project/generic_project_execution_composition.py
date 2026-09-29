@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from agent.domain.generic_project_task_routing import GenericProjectTaskRoutingBoundary
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding
 from agent.domain.project_execution_loop import (
     ProjectExecutionLoop,
@@ -18,10 +17,6 @@ from agent.domain.project_execution_loop import (
     ProjectTaskExecutor,
     ProjectTaskVerifier,
 )
-from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
-from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
-from agent.domain.project_execution_model import ProjectExecutionModel
-from agent.domain.project_revised_execution_context_activation import ProjectRevisedExecutionContext
 from agent.domain.project_revision_execution_orchestration import ProjectRevisionExecutionActivation
 from agent.domain.recovery import RecoveryPolicy
 from agent.providers.health import ProviderHealthTracker
