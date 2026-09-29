@@ -399,7 +399,7 @@ Focused tests: `backend/tests/test_generic_project_execution_composition.py`
 
 ### Batch 25.6 — Removal of Domain-specific Production Admission Dependencies
 
-**Status: IMPLEMENTED — LOCAL VALIDATION PENDING**
+**Status: CLOSED — LOCALLY VALIDATED**
 
 Issue: #275
 Definition: `docs/history/PHASE25_BATCH25_6_DOMAIN_ADMISSION_DEFINITION_2026-09-29.md`
