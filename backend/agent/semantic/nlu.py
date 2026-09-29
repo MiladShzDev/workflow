@@ -257,7 +257,7 @@ class NaturalLanguageIntentResolver:
                 requirements=tuple(requirements),
                 constraints=dict(constraints),
                 phase25_kind=phase25_kind or Phase25IntentKind.TASK,
-                evidence=tuple(item.strip() for item in evidence),
+                evidence=tuple(item.strip() for item in evidence) or ("legacy file operation",),
             )
 
         if first_kind == IntentKind.CREATE_PROJECT:
@@ -277,7 +277,7 @@ class NaturalLanguageIntentResolver:
                 requirements=tuple(requirements),
                 constraints=dict(constraints),
                 phase25_kind=phase25_kind or Phase25IntentKind.PROJECT,
-                evidence=tuple(item.strip() for item in evidence),
+                evidence=tuple(item.strip() for item in evidence) or ("legacy project operation",),
             )
 
         return NaturalLanguageIntent(
