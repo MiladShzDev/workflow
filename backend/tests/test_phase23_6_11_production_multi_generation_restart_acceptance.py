@@ -62,6 +62,17 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
                 "workspace-production-replan",
             )
             parent_plan = self.make_plan()
+            initial_model = ProjectExecutionApplicationBoundary._model_from_plan(parent_plan)
+            initial_state = ProjectExecutionState.initial(
+                initial_model,
+                workspace_id="workspace-production-replan",
+            )
+            Phase2369ProductionRevisedExecutionAcceptanceTests.seed_paused_checkpoint(
+                root,
+                parent_plan.project,
+                "phase23611-generation-one",
+                initial_state.execution_lineage_id,
+            )
 
             # Generation 1 is admitted and durably activated by the real
             # production application boundary. No revision object is seeded.
