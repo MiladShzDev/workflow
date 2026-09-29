@@ -12,8 +12,9 @@ from agent.actions.create_file import CreateFileAction
 from agent.actions.command import CommandAction
 from agent.actions.models import ActionRequest
 from agent.domain.planner import ProjectPlan
-from agent.domain.project_executable_operation import ProjectExecutableOperationKind
+from agent.domain.project_executable_operation import ProjectExecutableOperationBinding, ProjectExecutableOperationKind
 from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
@@ -301,8 +302,25 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                 process_manager=second_process_manager,
                 provider_registry=registry,
             )
+            execution_model = ProjectExecutionApplicationBoundary._model_from_plan(plan)
+            operation_binding = ProjectExecutableOperationBinding.from_model(
+                model=execution_model,
+                workspace_id=plan.project.workspace_id,
+                operation_kinds=ProjectExecutionApplicationBoundary._operation_kinds(execution_model),
+            )
+            routing_requirements = ProjectTaskRoutingRequirements.from_model(
+                model=execution_model,
+                workspace_id=plan.project.workspace_id,
+                requirements={},
+            )
             second = asyncio.run(
-                second_boundary.run(plan=plan, request_id="production-crash-2")
+                second_boundary.run(
+                    plan=plan,
+                    request_id="production-crash-2",
+                    execution_model=execution_model,
+                    operation_binding=operation_binding,
+                    routing_requirements=routing_requirements,
+                )
             )
             self.assertEqual(second.execution.scheduling.status.value, "blocked")
             self.assertEqual(second.execution.state.status.value, "blocked")
