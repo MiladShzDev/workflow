@@ -1,3 +1,17 @@
+## 2026-09-29 — Phase 25 Reconciliation Batch R1 — Locally Validated
+
+R1 — Generic Project Production Composition reconciliation — is **LOCALLY VALIDATED** on the developer machine.
+
+- Branch: `phase25-reconciliation-2026-09-29`.
+- Focused reconciliation suite: **50/50 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- R1 keeps `ProjectExecutionLoop` as the sole Project execution authority and reuses the existing ActionProtocol → ActionValidator → ActionExecutor Workspace mutation boundary.
+- Generic orchestration is composed through the canonical application boundary rather than introducing a second scheduler/executor/recovery authority.
+- The final production-recovery test fixture was aligned with the existing legacy compatibility resolver; production fail-closed recovery behavior remains intact.
+- Documentation closure is the remaining R1 activity before merge/cleanup.
+
 ## 2026-09-29 — Phase 25.6 Closed — Batch 25.7 Ready
 
 Batch 25.7 is **CLOSED — LOCALLY VALIDATED**. The domain-specific Flutter/Android Studio/counter recognizer is no longer a production generic Project admission dependency. Validation: 54 tests passed; compileall PASS; diff checks PASS; clean tree. Batch 25.7 — Real Desktop E2E Acceptance — is now the next implementation batch.
