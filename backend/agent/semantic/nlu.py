@@ -66,6 +66,8 @@ Return ONLY valid JSON with this exact top-level shape:
 {{
   "language": "language tag or unknown",
   "confidence": 0.0,
+  "intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS",
+  "evidence": ["short factual evidence for the classification"],
   "goal": "canonical goal or empty",
   "entities": {{}},
   "requirements": [],
@@ -96,6 +98,16 @@ class IntentKind:
     AMBIGUOUS = "ambiguous"
 
 
+class Phase25IntentKind:
+    PROJECT = "PROJECT"
+    TASK = "TASK"
+    CHAT = "CHAT"
+    QUESTION = "QUESTION"
+    AMBIGUOUS = "AMBIGUOUS"
+
+    ALL = frozenset({PROJECT, TASK, CHAT, QUESTION, AMBIGUOUS})
+
+
 @dataclass(frozen=True, slots=True)
 class NaturalLanguageIntent:
     kind: str
@@ -107,6 +119,8 @@ class NaturalLanguageIntent:
     entities: dict[str, Any] | None = None
     requirements: tuple[Any, ...] = ()
     constraints: dict[str, Any] | None = None
+    phase25_kind: str = Phase25IntentKind.AMBIGUOUS
+    evidence: tuple[str, ...] = ()
 
 
 class NaturalLanguageIntentResolver:
@@ -155,6 +169,20 @@ class NaturalLanguageIntentResolver:
 
         language = data.get("language", "unknown")
         confidence = data.get("confidence", 0.0)
+        phase25_kind = data.get("intent_class", data.get("intent_kind"))
+        evidence = data.get("evidence", [])
+        if phase25_kind is not None:
+            if not isinstance(phase25_kind, str):
+                return None
+            phase25_kind = phase25_kind.strip().upper()
+            if phase25_kind not in Phase25IntentKind.ALL:
+                return None
+        if evidence is None:
+            evidence = []
+        if not isinstance(evidence, list) or any(
+            not isinstance(item, str) or not item.strip() for item in evidence
+        ):
+            return None
         goal = data.get("goal", "")
         entities = data.get("entities", {})
         requirements = data.get("requirements", [])
@@ -228,6 +256,8 @@ class NaturalLanguageIntentResolver:
                 entities=dict(entities),
                 requirements=tuple(requirements),
                 constraints=dict(constraints),
+                phase25_kind=phase25_kind or Phase25IntentKind.TASK,
+                evidence=tuple(item.strip() for item in evidence),
             )
 
         if first_kind == IntentKind.CREATE_PROJECT:
@@ -246,6 +276,8 @@ class NaturalLanguageIntentResolver:
                 entities=dict(entities),
                 requirements=tuple(requirements),
                 constraints=dict(constraints),
+                phase25_kind=phase25_kind or Phase25IntentKind.PROJECT,
+                evidence=tuple(item.strip() for item in evidence),
             )
 
         return NaturalLanguageIntent(
@@ -258,6 +290,8 @@ class NaturalLanguageIntentResolver:
             entities=dict(entities),
             requirements=tuple(requirements),
             constraints=dict(constraints),
+            phase25_kind=phase25_kind or Phase25IntentKind.AMBIGUOUS,
+            evidence=tuple(item.strip() for item in evidence),
         )
 
     @staticmethod
