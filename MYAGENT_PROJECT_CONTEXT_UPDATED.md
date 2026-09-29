@@ -1,3 +1,20 @@
+## 2026-09-29 — Phase 25.3 Closed — Batch 25.4 Ready
+
+Batch 25.3 is now **CLOSED — LOCALLY VALIDATED** after developer-machine acceptance.
+
+- PR #268 merged to `main` at `85167d3c4d75349aab1bae76fa51d70fd5d25c45`.
+- Issue #266 is closed as completed.
+- Focused Batch 25.3 validation: **5/5 PASS**.
+- Project lifecycle/preparation/restart-resume regressions: **36/36 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Working tree: clean.
+- Validation record: `docs/history/PHASE25_BATCH25_3_VALIDATION_2026-09-29.md`.
+- Batch 25.4 is now **DEFINED — READY TO START** under Issue #269.
+- Batch 25.4 boundary: Validated TaskGraph → Existing Task Routing → Provider Assignment.
+- Phase 25 remains OPEN until Batches 25.4–25.7 are closed with local evidence and the required real unprefixed Desktop PROJECT E2E is recorded.
+
 ## 2026-09-29 — Phase 25.2 Reconciled — Batch 25.3 Ready
 
 Batch 25.2 is now **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B.
