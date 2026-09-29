@@ -27,15 +27,15 @@ async def list_projects():
 
 @router.get("/{project_id}")
 async def get_project(project_id: str):
-    if not project_manager.exists(project_id):
-        return {
-            "success": False,
-            "status": "not_found",
-            "project_id": project_id,
-            "message": "Project not found",
-        }
-
     try:
+        if not project_manager.exists(project_id):
+            return {
+                "success": False,
+                "status": "not_found",
+                "project_id": project_id,
+                "message": "Project not found",
+            }
+
         project = project_manager.get_project(project_id)
     except ValueError as exc:
         return {
