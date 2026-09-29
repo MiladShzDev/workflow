@@ -267,7 +267,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             )
             self.seed_active_project_version(root, self.make_plan().project, "project-version-initial", "project-revision-initial")
             self.bind_execution_state_to_project_version(
-                root, initial_model, initial_model.workspace_id,
+                root, initial_model, initial_state.workspace_id,
                 "project-version-initial", "project-revision-initial",
             )
             self.seed_paused_checkpoint(root, self.make_plan().project, "production-replan-acceptance", initial_state.execution_lineage_id)
@@ -604,7 +604,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             )
             self.seed_active_project_version(root, self.make_plan().project, "project-version-initial", "project-revision-initial")
             self.bind_execution_state_to_project_version(
-                root, initial_model, initial_model.workspace_id,
+                root, initial_model, initial_state.workspace_id,
                 "project-version-initial", "project-revision-initial",
             )
             self.seed_paused_checkpoint(root, self.make_plan().project, "production-replan-failure-acceptance", initial_state.execution_lineage_id)
