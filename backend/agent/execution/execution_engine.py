@@ -71,9 +71,62 @@ class ExecutionEngine:
                     task,
                     request_id,
                 )
-            except ProviderRequiredError as exc:
-                reason = str(exc)
-                context.update_task(task_index, "blocked", reason, {"reason": reason}, [])
+            except ProviderRequiredError:
+                # Preserve the deterministic local semantic pipeline when no
+                # external provider is configured. Provider-backed NLU remains
+                # the async primary path; the legacy analyzer is a bounded
+                # local fallback and still maps through IntentConverter and
+                # ActionMapper before reaching the executor.
+                try:
+                    local_actions, semantic_intent = self._build_local_actions(task)
+                except Exception as exc:
+                    reason = str(exc)
+                    context.update_task(
+                        task_index,
+                        "failed",
+                        "natural-language understanding failed",
+                        {"reason": reason},
+                        [],
+                    )
+                    return {
+                        "success": False,
+                        "project": project_id,
+                        "task": task,
+                        "status": "semantic_resolution_failed",
+                        "reason": reason,
+                        "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                        "context": context.get_context(),
+                    }
+                if local_actions and self._is_canonical_local_intent(semantic_intent):
+                    return await self._execute_actions(
+                        project_id,
+                        task,
+                        request_id,
+                        "local",
+                        {"provider": "local", "reason": "Handled by Semantic Layer"},
+                        local_actions,
+                        task_index,
+                        context,
+                        {
+                            "result": "",
+                            "metadata": {},
+                            "raw": None,
+                            "semantic": semantic_intent,
+                        },
+                        "action_executed",
+                        "local_execution_started",
+                        "local execution completed",
+                        "local action execution failed",
+                        capability=capability,
+                    )
+                reason = "ابتدا یک Provider اضافه و فعال کنید."
+                context.update_task(
+                    task_index,
+                    "blocked",
+                    reason,
+                    {"reason": reason},
+                    [],
+                )
                 return {
                     "success": False,
                     "project": project_id,
