@@ -1,6 +1,6 @@
 ## 2026-09-29 — Phase 25.6 Closed — Batch 25.7 Ready
 
-Batch 25.6 is **CLOSED — LOCALLY VALIDATED**. The domain-specific Flutter/Android Studio/counter recognizer is no longer a production generic Project admission dependency. Validation: 54 tests passed; compileall PASS; diff checks PASS; clean tree. Batch 25.7 — Real Desktop E2E Acceptance — is now the next implementation batch.
+Batch 25.7 is **CLOSED — LOCALLY VALIDATED**. The domain-specific Flutter/Android Studio/counter recognizer is no longer a production generic Project admission dependency. Validation: 54 tests passed; compileall PASS; diff checks PASS; clean tree. Batch 25.7 — Real Desktop E2E Acceptance — is now the next implementation batch.
 
 ## 2026-09-29 — Phase 25.6 Implementation Started
 
