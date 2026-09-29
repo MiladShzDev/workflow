@@ -80,10 +80,17 @@ class TaskRunner:
         self.request_manager.create(request_id, request_provider, task)
 
         if self.intent_integration is not None:
-            intent_result = self.intent_integration.evaluate(
-                request_id=request_id,
-                task=task,
-            )
+            evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
+            if evaluate_async is not None:
+                intent_result = await evaluate_async(
+                    request_id=request_id,
+                    task=task,
+                )
+            else:
+                intent_result = self.intent_integration.evaluate(
+                    request_id=request_id,
+                    task=task,
+                )
             if intent_result.handled:
                 summary = self.intent_integration.summarize(intent_result)
                 decision_kind = intent_result.kind
