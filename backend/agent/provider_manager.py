@@ -16,6 +16,7 @@ class ProviderManager:
     ):
         self.providers: dict[str, BaseAIProvider] = {}
         self._dynamic_provider_ids: set[str] = set()
+        self._dynamic_definitions: dict[str, ProviderDefinition] = {}
         self._adapter_factory = adapter_factory or ProviderRuntimeAdapterFactory()
 
     def register(self, provider: BaseAIProvider):
@@ -36,12 +37,14 @@ class ProviderManager:
         adapter = self._adapter_factory.create(definition, credential_resolver)
         self.providers[definition.id] = adapter
         self._dynamic_provider_ids.add(definition.id)
+        self._dynamic_definitions[definition.id] = definition
 
     def unregister_dynamic(self, provider_id: str) -> bool:
         if provider_id not in self._dynamic_provider_ids:
             return False
         self.providers.pop(provider_id, None)
         self._dynamic_provider_ids.discard(provider_id)
+        self._dynamic_definitions.pop(provider_id, None)
         return True
 
     def is_dynamic(self, provider_id: str) -> bool:
@@ -64,6 +67,13 @@ class ProviderManager:
                 continue
             if definition.id in self.providers and definition.id not in self._dynamic_provider_ids:
                 continue
+            if (
+                definition.id in self._dynamic_provider_ids
+                and self._dynamic_definitions.get(definition.id) == definition
+            ):
+                continue
+            if definition.id in self._dynamic_provider_ids:
+                self.unregister_dynamic(definition.id)
             self.register_dynamic(definition, credential_resolver)
 
     def list_providers(self):
