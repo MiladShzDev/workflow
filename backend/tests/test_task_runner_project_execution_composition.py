@@ -21,6 +21,8 @@ from agent.process_manager import ProcessManager
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationResult
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.generic_project_orchestration import GenericProjectOrchestrationResult
+from agent.runtime.project_execution_legacy_compatibility import LegacyProjectExecutionCompatibilityAdapter
 from agent.task_runner import TaskRunner
 from agent.workspace import WorkspaceManager
 from agent.core.request_state import RequestStateManager
@@ -85,6 +87,13 @@ class _FakeInitialization:
             failure_reason=None,
             lifecycle_state=SimpleNamespace(stage=SimpleNamespace(value="ready")),
         )
+
+
+class _FakeGenericProjectOrchestration:
+    def __init__(self,state,materialization): self.calls=[]; self._state=state; self._materialization=materialization
+    async def run(self,*,request_id,text):
+        self.calls.append((request_id,text))
+        return GenericProjectOrchestrationResult(handled=True,request_id=request_id,intent=SimpleNamespace(intent_kind=SimpleNamespace(value="PROJECT"),confidence=0.95,evidence=("goal",),classifier_id="test"),materialization=SimpleNamespace(materialization=self._materialization),execution=SimpleNamespace(execution=SimpleNamespace(state=self._state)))
 
 
 class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
@@ -168,6 +177,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                 workspace_manager=workspace_manager,
                 process_manager=ProcessManager(),
                 provider_registry=ProviderRegistry(),
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
             runner = TaskRunner(
                 workspace_manager=workspace_manager,
@@ -250,3 +260,21 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GenericProjectTaskRunnerReconciliationTests(unittest.TestCase):
+    def test_generic_project_is_routed_before_legacy_intent_path(self):
+        from agent.domain.models import Mission, MissionStatus, Project, Task
+        from agent.domain.planner import ProjectPlan
+        from agent.domain.project_execution_state import ProjectExecutionStatus, ProjectExecutionVerificationStatus
+        mission=Mission(id="mission-r1",project_id="project-r1",title="Generic",objective="Create artifact",acceptance_criteria=("complete",),status=MissionStatus.ACTIVE)
+        project=Project(id="project-r1",name="generic",workspace_id="workspace-r1")
+        task=Task(id="task-r1",mission_id=mission.id,project_id=project.id,title="Create artifact",description="Create artifact",acceptance_criteria=("complete",))
+        plan=ProjectPlan.from_tasks(plan_id="plan-r1",mission=mission,project=project,tasks=(task,))
+        state=SimpleNamespace(status=ProjectExecutionStatus.COMPLETED,plan_id=plan.plan_id,project_id=project.id,workspace_id=project.workspace_id,verification_status=ProjectExecutionVerificationStatus.VERIFIED,verification_reason=None,recovery_attempts=0,replan_attempts=0,tasks=())
+        materialization=SimpleNamespace(project=project,mission=mission,plan=plan,execution_model=SimpleNamespace(plan_id=plan.plan_id,project_id=project.id))
+        generic=_FakeGenericProjectOrchestration(state,materialization)
+        request_manager=__import__("agent.core.request_state",fromlist=["RequestStateManager"]).RequestStateManager()
+        runner=TaskRunner(workspace_manager=None,orchestrator=None,planner=None,request_worker=None,context=None,request_manager=request_manager,generic_project_orchestration=generic)
+        result=__import__("asyncio").run(runner.run("Create a generic artifact project."))
+        self.assertTrue(result["success"],result); self.assertEqual(result["status"],"completed"); self.assertEqual(generic.calls[0][1],"Create a generic artifact project."); self.assertEqual(result["data"]["project"]["id"],project.id); self.assertEqual(result["data"]["project_plan"]["id"],plan.plan_id)
