@@ -103,6 +103,7 @@ from agent.providers.capability_persistence import CapabilityProfileStore
 from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.discovery import CapabilityDiscovery
 from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
+from agent.providers.official_metadata import TrustedOfficialMetadataAdapter
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
 from agent.router.provider_registry import init_registry
@@ -214,6 +215,7 @@ class AgentContainer:
         self.capability_discovery = CapabilityDiscovery(
             store=self.capability_profile_store,
             probe=self.provider_bridge.execute,
+            official_metadata_adapter=TrustedOfficialMetadataAdapter(),
         )
 
         self.computer_use_engine = ComputerUseEngine(
