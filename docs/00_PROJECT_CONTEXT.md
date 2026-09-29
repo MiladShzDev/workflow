@@ -1,3 +1,14 @@
+## 2026-09-30 — Phase 25.7.x Routing Readiness Definition
+
+Batch 25.7.x is now **DEFINED — IMPLEMENTATION NOT STARTED**. It is the bounded prerequisite between dynamic Provider registration and the existing evidence-based capability/routing architecture.
+
+Canonical boundary: `Provider Registration → Capability Discovery → CapabilityEvidence → CapabilityProfileBuilder → persisted CapabilityProfile → TaskRouter`.
+
+Definition: `docs/history/PHASE25_BATCH25_7X_CAPABILITY_DISCOVERY_DEFINITION_2026-09-30.md`.
+Contract: `docs/backend/PHASE25_BATCH25_7X_CAPABILITY_DISCOVERY_CONTRACT.md`.
+
+This slice does not close Batch 25.7 or Phase 25. No local implementation validation is claimed.
+
 # Canonical Current State — 2026-09-29
 
 ## Phase 25 — Generic Autonomous Project Orchestration
