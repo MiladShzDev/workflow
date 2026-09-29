@@ -869,7 +869,7 @@ class _ProjectTaskDispatcher:
                 replan_attempts=consumption.replan_attempts,
             )
             self.state_store.save(self.state)
-            if is_resumed_task:
+            if is_explicit_resume_task or is_crash_recovery_task:
                 self.resume_task_id = None
             return TaskExecutionOutcome(task.id, TaskStatus.COMPLETED)
 
