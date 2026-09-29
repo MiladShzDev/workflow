@@ -2,7 +2,7 @@
 
 ## Status
 
-**OPEN — Batch 25.5 READY TO START**
+**OPEN — Batch 25.6 READY TO START**
 
 Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed and merged to `main`. Final Phase 25 closure remains blocked until the earlier batches have independently auditable closure evidence and the required real unprefixed Desktop PROJECT E2E is executed and recorded locally.
 
@@ -362,6 +362,17 @@ Validation: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`
 ---
 
 ### Batch 25.5 — Generic Project Execution Composition
+
+**Status: CLOSED — LOCALLY VALIDATED**
+
+Issue: #273
+Definition: `docs/history/PHASE25_BATCH25_5_EXECUTION_COMPOSITION_DEFINITION_2026-09-29.md`
+Validation: `docs/history/PHASE25_BATCH25_5_VALIDATION_2026-09-29.md`
+
+Developer-machine evidence: **91/91 PASS; compileall PASS; diff checks PASS; clean working tree**
+
+Implementation: `backend/agent/project/generic_project_execution_composition.py`
+Focused tests: `backend/tests/test_generic_project_execution_composition.py`
 
 **Scope**
 

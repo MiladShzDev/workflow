@@ -1,3 +1,26 @@
+## 2026-09-29 — Phase 25.5 Closed — Batch 25.6 Ready
+
+Batch 25.5 is **CLOSED — LOCALLY VALIDATED** under Issue #273 / PR #274.
+
+- Developer-machine validation: **91/91 tests PASS** across focused execution composition plus Project execution, restart/resume, materialization and routing regressions.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Working tree: clean.
+- `GenericProjectExecutionComposition` now connects the durable generic Project plan to the existing `ProjectExecutionLoop` without introducing duplicate execution/scheduling/verification/recovery/mutation authority.
+- Validation evidence: `docs/history/PHASE25_BATCH25_5_VALIDATION_2026-09-29.md`.
+- Batch 25.6 is now the next bounded slice: remove/isolate remaining domain-specific production admission dependencies without removing generic capability.
+
+## 2026-09-29 — Phase 25.5 Implementation Started
+
+Batch 25.5 is now **IMPLEMENTED — LOCAL VALIDATION PENDING** under Issue #273 / PR #274.
+
+- Added `GenericProjectExecutionComposition` as a thin durable Project → existing `ProjectExecutionLoop` composition seam.
+- The seam loads the already-materialized plan through `ProjectControlPlaneMaterializer`, validates exact Project/Workspace/Plan identity and explicit `ProjectExecutableOperationBinding`, then delegates directly to the existing loop.
+- Added focused acceptance coverage for successful execution, terminal re-entry protection, identity fail-closed behavior and missing durable Project behavior.
+- No second scheduler, ProjectExecutionLoop, Task executor/verifier, recovery engine or Workspace mutation authority was introduced.
+- Local validation is pending and has not been claimed.
+
 ## 2026-09-29 — Phase 25.4 Closed — Batch 25.5 Ready
 
 Batch 25.4 is now **CLOSED — LOCALLY VALIDATED** after developer-machine acceptance.
@@ -50,7 +73,7 @@ Batch 25.2 is now **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B.
 
 ## Phase 25 — Generic Autonomous Project Orchestration
 
-**Current milestone: Batch 25.5 — Generic Project Execution Composition — READY TO START.**
+**Current milestone: Batch 25.6 — Removal of Domain-specific Production Admission Dependencies — READY TO START.**
 
 - Main merge commit containing Batch 25.8: `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
 - PR #258: merged on 2026-09-29.
