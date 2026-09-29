@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from agent.domain.models import Mission, MissionStatus, Project, ProjectStatus, Task, TaskStatus
-from agent.domain.planner import ProjectPlan, ReplanPolicy
+from agent.domain.planner import ProjectPlan, ProjectPlanRequest, ReplanPolicy
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
@@ -39,6 +39,17 @@ class ProjectControlPlaneMaterializer:
         if not isinstance(project_manager, ProjectManager):
             raise TypeError("project_manager must be ProjectManager")
         self._project_manager = project_manager
+
+    def load(
+        self,
+        *,
+        project_id: str,
+    ) -> ValidatedProviderProjectPlan | None:
+        """Reconstruct the admitted Project plan from durable control-plane state."""
+        payload = self._project_manager.load_control_plane(project_id)
+        if payload is None:
+            return None
+        return self._decode(payload)
 
     def materialize(
         self,
@@ -221,7 +232,7 @@ class ProjectControlPlaneMaterializer:
         request_max_tasks = graph_payload["max_tasks"]
         plan = ProjectPlanBuilder.build(
             plan_id=payload["plan_id"],
-            request=__import__("agent.domain.planner", fromlist=["ProjectPlanRequest"]).ProjectPlanRequest(
+            request=ProjectPlanRequest(
                 mission=mission,
                 project=project,
                 max_parallelism=graph_payload["max_parallelism"],
