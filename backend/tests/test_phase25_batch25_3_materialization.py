@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from agent.domain.models import Mission, MissionStatus, Project, Task
-from agent.domain.planner import ProjectPlan
+from agent.domain.planner import ProjectPlan, ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
@@ -50,7 +50,7 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
     )
     plan = ProjectPlanBuilder.build(
         plan_id="plan-25-3",
-        request=__import__("agent.domain.planner", fromlist=["ProjectPlanRequest"]).ProjectPlanRequest(
+        request=ProjectPlanRequest(
             mission=mission,
             project=project,
             max_parallelism=1,
@@ -212,18 +212,18 @@ class Phase25Batch25_3MaterializationTests(unittest.TestCase):
     def test_reload_reconstructs_same_canonical_state(self) -> None:
         self.materializer.materialize(validated_plan=self.plan)
         reloaded_manager = ProjectManager(base_path=str(self.root / "projects"))
-        reloaded = ProjectControlPlaneMaterializer(reloaded_manager).materialize(
-            validated_plan=self.plan
-        )
+        reloaded_materializer = ProjectControlPlaneMaterializer(reloaded_manager)
+        reloaded = reloaded_materializer.load(project_id="project-25-3")
 
-        self.assertFalse(reloaded.created)
-        self.assertEqual(reloaded.materialized.plan, self.plan.plan)
+        self.assertIsNotNone(reloaded)
+        assert reloaded is not None
+        self.assertEqual(reloaded.plan, self.plan.plan)
         self.assertEqual(
-            reloaded.materialized.execution_model,
+            reloaded.execution_model,
             self.plan.execution_model,
         )
         self.assertEqual(
-            reloaded.materialized.routing_requirements,
+            reloaded.routing_requirements,
             self.plan.routing_requirements,
         )
 
