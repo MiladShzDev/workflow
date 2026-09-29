@@ -119,7 +119,7 @@ async def create_provider_definition(request: ProviderDefinitionRequest):
         container.provider_manager.validate_definition(definition)
         registry.add(definition)
         container.sync_provider_runtime()
-        await container.discover_provider_capabilities(definition.id)
+        await container.discover_provider_definition(definition)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(registry.get(request.id))
@@ -145,7 +145,7 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
         container.provider_manager.validate_definition(updated)
         registry.upsert(updated)
         container.sync_provider_runtime()
-        await container.discover_provider_capabilities(updated.id)
+        await container.discover_provider_definition(updated)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(updated)
@@ -178,7 +178,7 @@ async def _set_enabled(provider_id: str, enabled: bool):
     registry.upsert(updated)
     container.sync_provider_runtime()
     if enabled:
-        await container.discover_provider_capabilities(updated.id)
+        await container.discover_provider_definition(updated)
     else:
         container.invalidate_provider_capabilities(updated.id)
     return serialize(updated)
@@ -187,7 +187,10 @@ async def _set_enabled(provider_id: str, enabled: bool):
 @router.post("/{provider_id}/discover")
 async def discover_provider_capabilities(provider_id: str):
     try:
-        profile = await container.discover_provider_capabilities(provider_id)
+        definition = registry.get(provider_id)
+        if definition is None:
+            raise ValueError(f"Provider not found: {provider_id}")
+        profile = await container.discover_provider_definition(definition)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return {"profile": serialize_profile(profile)}

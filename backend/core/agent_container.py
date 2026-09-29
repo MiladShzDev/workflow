@@ -426,17 +426,22 @@ class AgentContainer:
             self.provider_credential_resolver,
         )
 
+    async def discover_provider_definition(self, definition):
+        if definition is None:
+            raise ValueError("Provider definition is required")
+        if not definition.enabled:
+            self.capability_profile_store.remove(definition.id)
+            return None
+        return await self.capability_discovery.discover(
+            definition,
+            request_id=f"capability-discovery:{definition.id}",
+        )
+
     async def discover_provider_capabilities(self, provider_id: str):
         definition = self.provider_registry.get(provider_id)
         if definition is None:
             raise ValueError(f"Provider not found: {provider_id}")
-        if not definition.enabled:
-            self.capability_profile_store.remove(provider_id)
-            return None
-        return await self.capability_discovery.discover(
-            definition,
-            request_id=f"capability-discovery:{provider_id}",
-        )
+        return await self.discover_provider_definition(definition)
 
     def invalidate_provider_capabilities(self, provider_id: str) -> None:
         self.capability_discovery.invalidate(provider_id)
