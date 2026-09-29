@@ -1,3 +1,9 @@
+## 2026-09-29 — Phase 25.7: Real Desktop E2E & Product Acceptance — Started
+
+- Defined Issue #277 and the real developer-machine Desktop acceptance boundary.
+- Required an unprefixed generic PROJECT request to traverse intent resolution, provider planning, durable materialization, routing, the existing ProjectExecutionLoop, canonical Action mutation, Workspace and verification.
+- Defined exact local evidence requirements and preserved the rule that Phase 26 remains undefined until Phase 25 closes.
+
 ## 2026-09-29 — Phase 25.6: Domain-specific Admission Dependency Removed — Closed
 
 - Removed the Flutter/Android Studio/counter recognizer from generic Project production admission.
