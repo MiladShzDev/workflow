@@ -1,3 +1,14 @@
+## 2026-09-29 — Phase 25 Batch 25.1A: Canonical Five-Class Intent Resolution — Local Validation PASS
+
+- Implemented the bounded Phase 25 five-class intent boundary: PROJECT / TASK / CHAT / QUESTION / AMBIGUOUS.
+- Added provider `intent_class` / evidence normalization and fail-closed confidence handling at the Phase 25 admission boundary.
+- Removed the legacy Flutter/Android Studio/counter recognizer as a prerequisite for generic unprefixed Project admission.
+- Preserved explicit `project:` / `mission:` compatibility and existing downstream authorities.
+- Added focused Batch 25.1A acceptance coverage.
+- Developer-machine validation on `c2cfe9594bd412e0bce7d38d5a6b2c59751d010a`: **20/20 PASS; compileall PASS; git diff checks PASS; clean working tree**.
+- Validation evidence: `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md`.
+- Batch 25.1 remains open until its canonical closure evidence is finalized; Phase 25 remains open.
+
 
 ## 2026-09-29 — Phase 25 Final Acceptance Audit — BLOCKED
 
