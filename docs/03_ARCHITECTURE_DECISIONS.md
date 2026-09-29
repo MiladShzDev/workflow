@@ -996,3 +996,38 @@ Runtime identity is the user-defined Provider ID. Display names, vendor names an
 **Security**
 
 Provider configuration remains non-secret. Credentials are resolved only through the existing credential resolver and are injected ephemerally into runtime requests. No arbitrary plugin/code execution is introduced by Provider creation.
+
+
+## ADR-017 Addendum — Provider Capability Discovery as the Evidence Ingress
+
+**Status:** Accepted — Phase 25.7.x contract definition; implementation pending.
+
+**Context**
+
+ADR-017 established evidence-based dynamic Provider capability intelligence, but the current production composition does not yet provide a complete discovery ingress and currently constructs the production routing profile directly from Provider Definition capability metadata. A newly registered/authenticated Provider can therefore remain non-routable without a supported evidence lifecycle.
+
+**Decision**
+
+Capability discovery is a bounded evidence-ingress layer feeding the existing `CapabilityEvidence` → `CapabilityProfileBuilder` → `TaskRouter` architecture.
+
+The discovery boundary may consume provider-native metadata/self-description, trusted official-provider metadata and bounded runtime probes through the existing Provider boundary. These sources are evidence, not direct truth. Evidence remains provenance-bearing, credential-free and non-mutating. The existing profile builder remains the sole evidence-to-profile authority and the existing TaskRouter remains the sole provider-selection authority.
+
+Provider Definition capability metadata is supplemental metadata and legacy compatibility input; it must not bypass discovered-profile validation when capability-constrained routing is evaluated.
+
+**Rationale**
+
+Users should not need to know Provider specialties in advance, while MYAGENT must avoid hard-coded vendor mappings and arbitrary external web sources. Separating discovery, evidence, profile construction and routing preserves trust boundaries and permits capability knowledge to improve from verified runtime observations.
+
+**Consequences**
+
+- Registration can initiate bounded capability discovery without adding execution authority.
+- Provider self-description and official metadata remain auditable evidence.
+- Controlled probes can establish evidence without granting Workspace access.
+- Unknown providers fail closed for capability-constrained routing.
+- Capability and performance dimensions remain separate.
+- Persisted evidence/profile state can survive restart.
+- Existing routing, health/quota and ProjectExecutionLoop authorities remain unchanged.
+
+**Implementation**
+
+Phase 25.7.x — Evidence-Based Provider Capability Discovery & Routing Readiness.
