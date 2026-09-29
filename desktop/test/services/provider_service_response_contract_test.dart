@@ -83,7 +83,7 @@ void main() {
       ProviderService.setHttpClient(
         MockClient(
           (_) async => http.Response(
-            '{"success":true,"request":{"id":"request-1","status":"$status"}}',
+            '{"success":true,"request":{"request_id":"request-1","status":"$status"}}',
             200,
           ),
         ),
