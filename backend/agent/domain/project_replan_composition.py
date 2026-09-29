@@ -39,7 +39,8 @@ from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery_integration import TaskReplanRequest
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_plan_revision import ProjectPlanRevision
-from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarget\nfrom agent.domain.project_revision_control import (
+from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarget
+from agent.domain.project_revision_control import (
     ConflictOutcome,
     ProjectVersionedState,
     RevisionHistoryEntry,
@@ -418,7 +419,3 @@ class ExistingRoutingRequirementsComposer:
                     modality="text",
                 )
         return ProjectTaskRoutingRequirements.from_model(
-            model=model,
-            workspace_id=workspace_id,
-            requirements=requirements,
-        )
