@@ -83,3 +83,16 @@ state such as `ProjectExecutionApplicationBoundary._workspace_manager`.
 - No Phase 26 definition.
 - No deletion of preserved local capabilities.
 - No blind cherry-pick of the local Phase 25.7 commit sequence.
+## Local validation — 2026-09-29
+
+Focused R1 reconciliation validation completed on the developer machine.
+
+- Focused suite: **50/50 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Validation covered generic intent resolution, provider-backed planning, durable materialization, capability/modality routing, generic execution composition, production Project execution application/recovery, TaskRunner composition and R1 authority reconciliation.
+- The final recovery test correction aligned the second-process recovery fixture with the existing legacy compatibility resolver; production fail-closed recovery behavior was preserved.
+- No local validation result was claimed before this developer-machine run.
+
+Status: **R1 implementation validated locally; documentation closure pending final commit.**
