@@ -168,7 +168,7 @@ class _MetadataChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(color: MyAgentTokens.surfaceRaised, borderRadius: BorderRadius.circular(10)),
       child: RichText(text: TextSpan(children: [
-        TextSpan(text: label + '  ', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+        TextSpan(text: '$label  ', style: const TextStyle(color: Colors.white54, fontSize: 11)),
         TextSpan(text: text, style: const TextStyle(fontSize: 12)),
       ])),
     );
