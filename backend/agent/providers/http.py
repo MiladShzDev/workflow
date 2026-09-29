@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+
+from agent.providers.core.base_provider import BaseAIProvider
+from agent.providers.credential_resolver import ProviderCredentialResolver
+from agent.providers.models import ProviderDefinition
+
+
+class DynamicHTTPProvider(BaseAIProvider):
+    """Declarative HTTP runtime for API/local providers and trusted custom HTTP manifests."""
+
+    def __init__(
+        self,
+        definition: ProviderDefinition,
+        credential_resolver: ProviderCredentialResolver | None = None,
+    ) -> None:
+        if definition.endpoint is None:
+            raise ValueError("HTTP provider requires an endpoint")
+        super().__init__(definition.id)
+        self.definition = definition
+        self._credential_resolver = credential_resolver
+        self._validate_configuration()
+
+    def capabilities(self) -> list[str]:
+        return list(self.definition.capabilities)
+
+    def status(self) -> dict[str, Any]:
+        base = super().status()
+        base["connected"] = self.definition.enabled and self.definition.endpoint is not None
+        return base
+
+    async def send(self, message: str, request_id: str) -> Any:
+        if not isinstance(message, str):
+            raise ValueError("message must be a string")
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("request_id must be a non-empty string")
+
+        headers = {"Content-Type": "application/json"}
+        if self._credential_resolver is not None and self.definition.secret_refs:
+            credentials = self._credential_resolver.resolve(self.definition)
+            for logical_name, value in credentials.values.items():
+                headers[logical_name] = value
+
+        configuration = self.definition.configuration
+        prompt_field = str(configuration.get("prompt_field", "prompt"))
+        request_id_field = str(configuration.get("request_id_field", "request_id"))
+        body: dict[str, Any] = {}
+        static_body = configuration.get("body")
+        if static_body is not None:
+            if not isinstance(static_body, dict):
+                raise ValueError("configuration.body must be an object")
+            body.update(static_body)
+        body[prompt_field] = message
+        body[request_id_field] = request_id
+
+        timeout = float(configuration.get("timeout_seconds", 60.0))
+        if timeout <= 0 or timeout > 300:
+            raise ValueError("configuration.timeout_seconds must be between 0 and 300")
+
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            response = await client.post(
+                self.definition.endpoint,
+                headers=headers,
+                json=body,
+            )
+            response.raise_for_status()
+
+        try:
+            payload = response.json()
+        except ValueError:
+            return {"result": response.text}
+
+        if isinstance(payload, dict):
+            return payload
+        if isinstance(payload, str):
+            return {"result": payload}
+        return {"result": str(payload)}
+
+    def _validate_configuration(self) -> None:
+        configuration = self.definition.configuration
+        for field_name in ("prompt_field", "request_id_field"):
+            value = configuration.get(field_name)
+            if value is not None and (
+                not isinstance(value, str) or not value.strip()
+            ):
+                raise ValueError(f"configuration.{field_name} must be a non-empty string")
+        body = configuration.get("body")
+        if body is not None and not isinstance(body, dict):
+            raise ValueError("configuration.body must be an object")
