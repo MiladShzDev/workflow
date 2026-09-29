@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from agent.domain.intelligence import IntelligenceDecisionKind
+from agent.domain.provider_project_planning import ProviderProjectPlanningAdapter
 from agent.runtime.application_intent_integration import (
     ApplicationIntentIntegrationBoundary,
 )
@@ -203,6 +204,45 @@ if __name__ == "__main__":
 from agent.semantic.nlu import NaturalLanguageIntentResolver
 
 
+class _SemanticPlanningTransport:
+    async def plan(self, *, prompt, request_id):
+        import json
+        payload = json.loads(prompt)
+        mission_id = payload["mission_id"]
+        project_id = payload["project_id"]
+        workspace_id = payload["workspace_id"]
+        return {
+            "schema_version": "1",
+            "plan_id": f"provider-plan-{request_id}",
+            "mission_id": mission_id,
+            "project_id": project_id,
+            "workspace_id": workspace_id,
+            "project_intent": payload["project_intent"],
+            "mission_objective": payload["mission_objective"],
+            "architecture_intent": ["Generic application architecture"],
+            "phases": [{"id": "phase-provider", "order": 1, "batch_ids": ["batch-provider"]}],
+            "batches": [{"id": "batch-provider", "phase_id": "phase-provider", "order": 1, "task_ids": ["task-provider"]}],
+            "tasks": [{
+                "id": "task-provider",
+                "title": payload["project_name"],
+                "description": payload["mission_objective"],
+                "acceptance_criteria": payload["mission_acceptance_criteria"],
+                "depends_on": [],
+            }],
+            "routing_requirements": [{
+                "task_id": "task-provider",
+                "required_capabilities": ["coding"],
+                "modality": "text",
+                "min_context_capacity": 1000,
+                "complexity": 0.5,
+                "min_reliability": 0.8,
+                "max_latency_ms": 5000,
+            }],
+            "execution_constraints": ["Planning is non-mutating."],
+            "verification_intent": ["Verify the planned acceptance criteria."],
+        }
+
+
 class _SemanticInterpreter:
     def __init__(self, payload):
         self.payload = payload
@@ -233,9 +273,13 @@ def _project_payload(language="en", project_name="inventory", goal="Create an in
 class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncioTestCase):
     async def _boundary(self, payload, intelligence=None):
         resolver = NaturalLanguageIntentResolver(_SemanticInterpreter(payload))
+        planner = ProviderProjectPlanningAdapter(
+            transport=_SemanticPlanningTransport()
+        )
         return ApplicationIntentIntegrationBoundary(
             semantic_resolver=resolver,
             intelligence=intelligence,
+            project_planner=planner,
         )
 
     async def test_generic_project_is_admitted_without_counter_workflow(self):
