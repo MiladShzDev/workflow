@@ -164,6 +164,16 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
             # receives only the original parent plan and the durable Revision 1
             # identity; the active revised plan/model must be rehydrated.
             second_planner = _ReplanPlanner(second_generation=True)
+            # Replanning is admitted only from a durable lifecycle PAUSED
+            # checkpoint. The first revision activation consumes the original
+            # checkpoint, so the simulated process recreation must persist the
+            # new paused frontier before requesting Revision 2.
+            Phase2369ProductionRevisedExecutionAcceptanceTests.seed_paused_checkpoint(
+                root,
+                parent_plan.project,
+                "phase23611-generation-two-after-restart",
+                first_state.execution_lineage_id,
+            )
             second_process_manager = _SecondGenerationProcessManager()
             second_boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
