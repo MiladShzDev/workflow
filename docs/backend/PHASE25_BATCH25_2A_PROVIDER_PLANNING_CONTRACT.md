@@ -2,7 +2,7 @@
 
 ## Status
 
-**DEFINED — IMPLEMENTATION PENDING**
+**CLOSED — LOCALLY VALIDATED**
 
 Batch 25.2 audit found a real implementation gap. The repository has deterministic ProjectPlan/TaskGraph contracts and semantic planner trust-boundary types, but the production generic Project admission path still uses a deterministic local runtime and a domain-specific Flutter/Android Studio/counter recognizer.
 
