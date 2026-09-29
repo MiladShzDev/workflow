@@ -86,7 +86,11 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
         workspace.set_workspace(str(root))
         (root / "report.xml").write_text("report", encoding="utf-8")
         composer = ProjectLifecycleComposer(
-            ProjectLifecycleExecutor(ActionExecutor(ActionRegistry()), ProcessManager()),
+            ProjectLifecycleExecutor(
+                ActionExecutor(ActionRegistry()),
+                ProcessManager(),
+                ProjectLifecycleCheckpointStore(Path(workspace_path) / "checkpoints.json"),
+            ),
             ProjectLifecycleCheckpointStore(Path(tempfile.mkdtemp()) / "checkpoints.json"),
             ProjectVerificationIntegrator(),
         )
