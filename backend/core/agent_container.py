@@ -77,6 +77,8 @@ from agent.runtime.software_factory_application_preparation import SoftwareFacto
 from agent.runtime.software_factory_application_preparation_invocation import SoftwareFactoryApplicationPreparationInvocationBoundary
 from agent.runtime.software_factory_application_submission import SoftwareFactoryApplicationSubmissionBoundary
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
+from agent.runtime.generic_project_orchestration import GenericProjectOrchestrationBoundary
+from agent.project.generic_project_execution_composition import GenericProjectExecutionApplicationAdapter
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.engine import ComputerUseEngine
@@ -290,6 +292,13 @@ class AgentContainer:
             workspace_manager=self.workspace_manager,
             process_manager=self.process_manager,
             provider_registry=self.provider_registry,
+        )
+        self.generic_project_execution_service = GenericProjectExecutionApplicationAdapter(self.project_execution_application)
+        self.generic_project_orchestration = GenericProjectOrchestrationBoundary(
+            workspace_manager=self.workspace_manager,
+            project_manager=self.project_manager,
+            bootstrap_integrator=self.project_bootstrap_integrator,
+            execution_service=self.generic_project_execution_service,
         )
 
         self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(
