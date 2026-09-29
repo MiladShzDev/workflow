@@ -22,6 +22,10 @@ class ProviderManager:
     def register(self, provider: BaseAIProvider):
         self.providers[provider.name] = provider
 
+    def validate_definition(self, definition: ProviderDefinition) -> None:
+        """Validate that a user definition has a supported runtime adapter."""
+        self._adapter_factory.create(definition)
+
     def register_dynamic(
         self,
         definition: ProviderDefinition,
