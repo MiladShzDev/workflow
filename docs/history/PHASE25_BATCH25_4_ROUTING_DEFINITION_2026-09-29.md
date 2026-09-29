@@ -2,7 +2,7 @@
 
 ## Status
 
-**DEFINED — READY TO START**
+**CLOSED — LOCALLY VALIDATED**
 
 - Issue: #269
 - Phase: 25 — Generic Autonomous Project Orchestration
@@ -88,7 +88,7 @@ Required evidence:
 - `git diff main...HEAD --check`;
 - clean working tree.
 
-The validation record SHALL be stored in `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md` after implementation validation succeeds.
+The validation record is stored in `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`. Developer-machine validation is the acceptance basis; GitHub Actions is not acceptance evidence.
 
 ## Non-Goals
 
@@ -99,4 +99,4 @@ The validation record SHALL be stored in `docs/history/PHASE25_BATCH25_4_VALIDAT
 
 ## Completion Rule
 
-Batch 25.4 may be marked CLOSED — LOCALLY VALIDATED only after implementation, focused/regression validation, documentation synchronization and a real developer-machine evidence record are complete.
+Batch 25.4 is CLOSED — LOCALLY VALIDATED after implementation, focused/regression validation, documentation synchronization and the developer-machine evidence record were completed.

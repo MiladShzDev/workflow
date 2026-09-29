@@ -2,7 +2,7 @@
 
 ## Status
 
-**OPEN — Batch 25.3 READY TO START**
+**OPEN — Batch 25.5 READY TO START**
 
 Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed and merged to `main`. Final Phase 25 closure remains blocked until the earlier batches have independently auditable closure evidence and the required real unprefixed Desktop PROJECT E2E is executed and recorded locally.
 
@@ -12,8 +12,9 @@ Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed 
 - Canonical final-acceptance audit: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
 - Batch 25.1 is **CLOSED**. Batch 25.1A established the canonical five-class intent contract; Batch 25.1B closed the live production-admission gaps. Evidence: `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md` and `docs/history/PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md`.
 - Batch 25.2 is **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B. PR #264 (25.2A) and PR #265 (25.2B) are both merged to `main`; 25.2B composes the provider-backed planner into generic PROJECT admission.
-- Batch 25.3 is now **DEFINED — READY TO START** under Issue #266. Its implementation must materialize the validated Project plan through the existing durable Project control plane without introducing new execution or mutation authority.
-- Batches 25.4–25.7 remain not closed. Batch 25.8 is already closed and merged.
+- Batch 25.3 is **CLOSED — LOCALLY VALIDATED** through PR #268.
+- Batch 25.4 is **CLOSED — LOCALLY VALIDATED** through PR #269; evidence: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
+- Batch 25.5 is the next bounded implementation slice. Batches 25.6–25.7 remain open; Batch 25.8 is already closed and merged.
 - No Phase 26 is defined until Phase 25 closure is actually proven.
 
 Phase 25 is the next bounded architectural phase after the completed revision/execution foundation of Phases 23, 24 and 24.5.
@@ -324,6 +325,12 @@ Validation: `docs/history/PHASE25_BATCH25_3_VALIDATION_2026-09-29.md`
 
 ### Batch 25.4 — Capability / Modality-aware Task Routing Integration
 
+**Status: CLOSED — LOCALLY VALIDATED**
+
+Issue: #269
+Definition: `docs/history/PHASE25_BATCH25_4_ROUTING_DEFINITION_2026-09-29.md`
+Validation: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`
+
 **Scope**
 
 - Integrate task-scoped capability and modality requirements with existing Provider Intelligence.
@@ -336,13 +343,21 @@ Validation: `docs/history/PHASE25_BATCH25_3_VALIDATION_2026-09-29.md`
 
 `Validated TaskGraph → Task Routing → Provider Assignment`
 
+**Developer-machine evidence**
+
+- **91/91 tests PASS** across focused Batch 25.4 routing and relevant provider/project execution regressions;
+- `python -m compileall agent tests`: PASS;
+- `git diff --check`: PASS;
+- `git diff main...HEAD --check`: PASS;
+- working tree: clean.
+
 **Acceptance**
 
-- Capability mismatch prevents invalid provider selection.
-- Modality mismatch prevents invalid provider selection.
-- unavailable/rate-limited providers leave normal routing.
-- bounded failover works when a compatible provider exists.
-- routing produces no duplicate Task execution.
+- Capability mismatch prevents invalid provider selection — PASS.
+- Modality mismatch prevents invalid provider selection — PASS.
+- unavailable/rate-limited providers leave normal routing — PASS.
+- bounded failover works when a compatible provider exists — PASS.
+- routing produces no duplicate Task execution — PASS.
 
 ---
 

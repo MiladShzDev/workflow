@@ -2,7 +2,7 @@
 
 ## Status
 
-**IMPLEMENTED — LOCAL VALIDATION PENDING**
+**CLOSED — LOCALLY VALIDATED**
 
 - Issue: #269
 - Branch: `phase25-batch25-4-capability-modality-routing`
@@ -65,7 +65,55 @@ No execution or Workspace mutation occurs at this boundary.
 
 ## Validation
 
-Developer-machine validation is **pending**. No local PASS is claimed by this record yet.
+Developer-machine validation was supplied on the implementation branch and is the acceptance basis for this batch.
+
+### Focused + Regression Validation
+
+```bash
+python -m unittest \
+  tests.test_generic_project_task_routing \
+  tests.test_project_task_routing \
+  tests.test_provider_routing \
+  tests.test_provider_routing_integration \
+  tests.test_provider_intelligence_health_quota \
+  tests.test_provider_session_orchestration \
+  tests.test_project_execution_model \
+  tests.test_project_execution_state \
+  tests.test_project_execution_loop
+```
+
+Result: **91/91 tests PASS**.
+
+### Repository Integrity
+
+```bash
+python -m compileall agent tests
+
+git diff --check
+git diff main...HEAD --check
+
+git status --short
+```
+
+Results:
+
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+
+### Acceptance Mapping
+
+- AC-1 Capability Matching: **PASS**.
+- AC-2 Modality Matching: **PASS**.
+- AC-3 Availability / Rate-limit Handling: **PASS**.
+- AC-4 Bounded Compatible Failover: **PASS**.
+- AC-5 Deterministic Assignment: **PASS**.
+- AC-6 Identity Continuity: **PASS**.
+- AC-7 Execution Separation: **PASS**.
+- AC-8 Regression Safety: **PASS** — 91/91 relevant tests passed.
+
+Validation record: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
 
 Required commands are defined by:
 

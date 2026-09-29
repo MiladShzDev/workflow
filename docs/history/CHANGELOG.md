@@ -1,3 +1,12 @@
+## 2026-09-29 — Phase 25.4: Capability / Modality-aware Task Routing — Closed
+
+- Closed Batch 25.4 after developer-machine validation.
+- PR #269 adds the generic Project-plan-to-existing-routing composition seam without introducing a second routing authority.
+- Existing `TaskRouter`, `ProviderRoutingCoordinator`, `ProviderHealthTracker`, `ProviderQuotaTracker` and `ProjectTaskCapabilityRoutingBoundary` remain authoritative.
+- Local validation: **91/91 PASS; compileall PASS; git diff checks PASS; working tree clean**.
+- Validation record: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
+- Batch 25.5 — Generic Project Execution Composition — is the next bounded Phase 25 slice.
+
 ## 2026-09-29 — Phase 25.3: Generic Project Materialization — Closed
 
 - Closed Batch 25.3 after developer-machine validation.
