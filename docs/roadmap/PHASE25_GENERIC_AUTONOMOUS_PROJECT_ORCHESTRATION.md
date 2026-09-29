@@ -234,6 +234,21 @@ The Batch 25.2 audit identified a real production gap: deterministic planning co
 
 ---
 
+
+### Batch 25.2B — Provider Planner Production Composition
+
+**Status: DEFINED — IMPLEMENTATION PENDING**
+
+The 25.2 reconciliation audit confirmed that Batch 25.2A establishes the provider-planning trust boundary but the production generic PROJECT path still defaults to `DeterministicLocalIntelligenceRuntime`. Batch 25.2B wires the existing provider planner into that production composition without absorbing materialization, routing, execution, or domain-recognizer removal.
+
+- Issue: #265
+- Definition: `docs/history/PHASE25_BATCH25_2B_DEFINITION_2026-09-29.md`
+- Reconciliation audit: `docs/history/PHASE25_BATCH25_2_RECONCILIATION_AUDIT_2026-09-29.md`
+- Boundary: `Canonical PROJECT Intent → Canonical Planning Request → ProviderProjectPlanningAdapter → Deterministic Normalization/Validation → Validated ProjectPlan`
+- Non-goals: durable materialization (25.3), routing integration (25.4), generic execution composition (25.5), recognizer removal (25.6), Desktop E2E (25.7).
+
+---
+
 ### Batch 25.2 — Provider-backed Generic Project Planning
 
 **Scope**
