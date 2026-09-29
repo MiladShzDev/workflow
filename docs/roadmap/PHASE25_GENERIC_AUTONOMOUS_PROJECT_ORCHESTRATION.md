@@ -217,6 +217,21 @@ Batch 25.1 is closed through the combined 25.1A + 25.1B bounded slices. The cano
 
 ---
 
+### Batch 25.2A — Provider-backed Generic Project Planning Boundary
+
+**Status: DEFINED — IMPLEMENTATION PENDING**
+
+The Batch 25.2 audit identified a real production gap: deterministic planning contracts exist, but the generic Project admission path is still backed by `DeterministicLocalIntelligenceRuntime` and its Flutter/Android Studio/counter-specific workflow recognizer. Batch 25.2A establishes the provider-backed, versioned, fail-closed planning boundary required before Batch 25.2 can close.
+
+- Issue: #263
+- Branch: `phase25-batch25-2a-provider-backed-project-planning`
+- Definition: `docs/history/PHASE25_BATCH25_2A_DEFINITION_2026-09-29.md`
+- Contract: `docs/backend/PHASE25_BATCH25_2A_PROVIDER_PLANNING_CONTRACT.md`
+- Boundary: `Canonical PROJECT Intent → Provider Planning Adapter → Untrusted Plan → Deterministic Normalization/Validation → Validated Project Plan`
+- No Workspace mutation, durable materialization, Task routing or Project execution is included.
+
+---
+
 ### Batch 25.2 — Provider-backed Generic Project Planning
 
 **Scope**
