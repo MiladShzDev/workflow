@@ -1,6 +1,6 @@
 import asyncio
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.provider_manager import ProviderManager
 from agent.providers.dynamic import DynamicWebProvider
