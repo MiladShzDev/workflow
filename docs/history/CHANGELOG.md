@@ -1,3 +1,12 @@
+
+## 2026-09-29 — Phase 25 Final Acceptance Audit — BLOCKED
+
+- Post-Batch-25.8 audit recorded in `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
+- PR #258 is confirmed merged to `main` at `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
+- Batch 25.8 remains individually closed with its recorded local targeted validation.
+- Batches 25.1–25.7 are not marked closed because independently auditable canonical closure evidence is not currently recorded.
+- Required real Desktop E2E for an unprefixed PROJECT request remains an explicit Phase 25 closure blocker.
+- No Phase 26 is defined by this audit.
 ## 2026-09-29 — Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — CLOSED
 
 - Implemented the bounded Desktop project-orchestration presentation slice defined by Issue #257 / PR #258.
