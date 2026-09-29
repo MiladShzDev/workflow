@@ -2,16 +2,18 @@
 
 ## Phase 25 — Generic Autonomous Project Orchestration
 
-**Current milestone: Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — IMPLEMENTED, LOCALLY VALIDATED, DOCUMENTATION-CLOSED.**
+**Current milestone: Phase 25 Final Acceptance & Closure Audit — BLOCKED pending batch-level evidence recovery and real unprefixed Desktop E2E.**
 
-- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
-- PR #258: open, mergeable, not merged.
-- Validated head: `55ba58e9f649736690b9b1e53481bd4e5057bff7`.
+- Main merge commit containing Batch 25.8: `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
+- PR #258: merged on 2026-09-29.
+- Batch 25.8 implementation head before merge: `e51eda88b217c20438d44fe9b973529ffcff54c7`.
 - Local validation: **53/53 backend + 11/11 Desktop PASS (64/64 targeted tests total)**.
 - Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
-- Batch 25.8 is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
+- Batch 25.8 is CLOSED and is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
+- Phase 25 final closure is currently BLOCKED because Batches 25.1–25.7 do not yet have independently auditable canonical closure records, and the required real unprefixed Desktop PROJECT E2E evidence is not recorded in the canonical Phase 25 history.
 - Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.
 - Historical sections below remain historical records and are superseded by this canonical current-state section.
+- Audit: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
 
 ## 2026-09-28 — Phase 25 Batch 25.8 Defined — Desktop Project-Orchestration UX & Lifecycle Observability
 
