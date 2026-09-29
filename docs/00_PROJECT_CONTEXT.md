@@ -6,8 +6,8 @@
 
 - Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
 - PR #258: open, mergeable, not merged.
-- Validated head: `76063c3dc3f5039e4b144ccb73120da5d3257c78`.
-- Local validation: **70/70 backend + 11/11 Desktop PASS**.
+- Validated head: `55ba58e9f649736690b9b1e53481bd4e5057bff7`.
+- Local validation: **53/53 backend + 11/11 Desktop PASS (64/64 targeted tests total)**.
 - Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
 - Batch 25.8 is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
 - Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.

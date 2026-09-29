@@ -3,7 +3,7 @@
 - Implemented the bounded Desktop project-orchestration presentation slice defined by Issue #257 / PR #258.
 - Added read-only Project API list/detail access, Desktop Project navigation, ProjectOverview, and a read-only ProjectPresentationModel.
 - Preserved the canonical `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result` presentation model without introducing a second execution or verification authority.
-- Final developer-machine validation: **70/70 backend tests + 11/11 Desktop tests PASS**.
+- Final developer-machine validation: **53/53 backend tests + 11/11 Desktop tests PASS (64/64 targeted tests total)**.
 - Repository integrity validation: compileall PASS; both diff checks PASS; working tree clean.
 - Status: **Batch 25.8 CLOSED on the implementation branch; PR #258 remains open pending merge.**
 
