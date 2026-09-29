@@ -87,6 +87,116 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
         self.assertFalse(result.handled)
 
 
+class _ProviderPlanningTransport:
+    def __init__(self):
+        self.calls = []
+
+    async def plan(self, *, prompt, request_id):
+        import json
+        payload = json.loads(prompt)
+        self.calls.append((request_id, payload))
+        mission_id = payload["mission_id"]
+        project_id = payload["project_id"]
+        workspace_id = payload["workspace_id"]
+        return {
+            "schema_version": "1",
+            "plan_id": f"provider-plan-{request_id}",
+            "mission_id": mission_id,
+            "project_id": project_id,
+            "workspace_id": workspace_id,
+            "project_intent": payload["project_intent"],
+            "mission_objective": "Provider-planned inventory application",
+            "architecture_intent": ["Layered application architecture"],
+            "phases": [{"id": "phase-provider", "order": 1, "batch_ids": ["batch-provider"]}],
+            "batches": [{"id": "batch-provider", "phase_id": "phase-provider", "order": 1, "task_ids": ["task-provider"]}],
+            "tasks": [{
+                "id": "task-provider",
+                "title": "Implement inventory domain",
+                "description": "Implement the provider-planned inventory domain.",
+                "acceptance_criteria": ["Inventory items can be created and listed."],
+                "depends_on": [],
+            }],
+            "routing_requirements": [{
+                "task_id": "task-provider",
+                "required_capabilities": ["coding"],
+                "modality": "text",
+                "min_context_capacity": 1000,
+                "complexity": 0.5,
+                "min_reliability": 0.8,
+                "max_latency_ms": 5000,
+            }],
+            "execution_constraints": ["Do not mutate workspace during planning."],
+            "verification_intent": ["Verify inventory creation and listing."],
+        }
+
+
+class _FailingIntelligence:
+    def decide(self, *, request):
+        raise AssertionError("generic provider-backed project planning must bypass local Intelligence")
+
+
+class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_generic_project_uses_provider_planner_instead_of_local_intelligence(self):
+        transport = _ProviderPlanningTransport()
+        planner = __import__(
+            "agent.domain.provider_project_planning",
+            fromlist=["ProviderProjectPlanningAdapter"],
+        ).ProviderProjectPlanningAdapter(transport=transport)
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(_project_payload())),
+            intelligence=_FailingIntelligence(),
+            project_planner=planner,
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-provider-planning",
+            task="Create an inventory application.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertIsNone(result.decision)
+        self.assertIsNotNone(result.provider_plan)
+        self.assertEqual(result.plan.task_graph.task_ids, ("task-provider",))
+        self.assertEqual(result.plan.mission.objective, "Create an inventory application")
+        self.assertEqual(result.provider_plan.mission_objective, "Provider-planned inventory application")
+        self.assertEqual(len(transport.calls), 1)
+        self.assertEqual(transport.calls[0][0], "request-provider-planning")
+        self.assertEqual(transport.calls[0][1]["project_intent"], "Create an inventory application.")
+        summary = boundary.summarize(result)
+        self.assertEqual(summary["decision"], "propose")
+        self.assertIn("planning", summary)
+        self.assertEqual(
+            summary["planning"]["verification_intent"],
+            ["Verify inventory creation and listing."],
+        )
+
+    async def test_provider_planning_failure_fails_closed_without_materialization(self):
+        class FailingTransport:
+            async def plan(self, *, prompt, request_id):
+                raise RuntimeError("provider unavailable")
+
+        planner = __import__(
+            "agent.domain.provider_project_planning",
+            fromlist=["ProviderProjectPlanningAdapter"],
+        ).ProviderProjectPlanningAdapter(transport=FailingTransport())
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(_project_payload())),
+            project_planner=planner,
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-provider-failure",
+            task="Create an inventory application.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.plan)
+        self.assertIsNone(result.provider_plan)
+        self.assertIn("provider unavailable", result.decision.reason)
+
+
 if __name__ == "__main__":
     unittest.main()
 
