@@ -369,6 +369,9 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         interpreter = _SemanticInterpreter(_project_payload())
         boundary = ApplicationIntentIntegrationBoundary(
             semantic_resolver=NaturalLanguageIntentResolver(interpreter),
+            project_planner=ProviderProjectPlanningAdapter(
+                transport=_SemanticPlanningTransport()
+            ),
         )
         result = await boundary.evaluate_async(
             request_id="request-id-preserved",
