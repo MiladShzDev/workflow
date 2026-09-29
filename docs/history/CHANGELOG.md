@@ -1,3 +1,13 @@
+## 2026-09-29 — Phase 25.3: Generic Project Materialization — Closed
+
+- Closed Batch 25.3 after developer-machine validation.
+- PR #268 merged to `main` at `85167d3c4d75349aab1bae76fa51d70fd5d25c45`.
+- Added canonical Project control-plane materialization through existing `ProjectManager` persistence.
+- Added exact identity preservation, idempotent retry, conflict-safe rejection and durable reload/reconstruction.
+- Focused validation: **5/5 PASS**; Project lifecycle/preparation/restart-resume regressions: **36/36 PASS**; compileall and diff checks PASS; working tree clean.
+- Validation record: `docs/history/PHASE25_BATCH25_3_VALIDATION_2026-09-29.md`.
+- Batch 25.4 is the next bounded slice: Capability / Modality-aware Task Routing Integration (Issue #269).
+
 ## 2026-09-29 — Phase 25.2 Reconciliation / Batch 25.3 Definition
 
 - Reconciled Phase 25.2 closure after merging provider-backed planning slices 25.2A and 25.2B.
