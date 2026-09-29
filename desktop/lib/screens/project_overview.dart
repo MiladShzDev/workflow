@@ -131,7 +131,23 @@ class _ObservabilitySection extends StatelessWidget {
 class _EvidenceLine extends StatelessWidget {
   final String label; final bool available;
   const _EvidenceLine({required this.label, required this.available});
-  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [Icon(available ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18), const SizedBox(width: 8), Text('$label: ${available ? 'available' : 'unavailable}')]));
+  @override
+  Widget build(BuildContext context) {
+    final state = available ? 'available' : 'unavailable';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(
+            available ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Text('$label: $state'),
+        ],
+      ),
+    );
+  }
 }
 
 class _Section extends StatelessWidget {
