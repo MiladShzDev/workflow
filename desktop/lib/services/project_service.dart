@@ -27,7 +27,7 @@ class ProjectService {
   static Future<Map<String, dynamic>?> getProject(String projectId) async {
     if (projectId.trim().isEmpty) return null;
     try {
-      final uri = Uri.parse(baseUrl + '/' + Uri.encodeComponent(projectId));
+      final uri = Uri.parse('$baseUrl/${Uri.encodeComponent(projectId)}');
       final response = await _client.get(uri).timeout(const Duration(seconds: 5));
       if (response.statusCode != 200) return null;
       final payload = jsonDecode(response.body);
