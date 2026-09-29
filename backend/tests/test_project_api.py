@@ -36,6 +36,17 @@ class ProjectApiTest(unittest.TestCase):
             mutation = client.post("/api/v1/project/project-1")
             self.assertEqual(mutation.status_code, 405)
 
+    def test_project_detail_rejects_invalid_id_without_raising_server_error(self):
+        from main import app
+
+        client = TestClient(app)
+        invalid_id = "p" * 129
+        response = client.get("/api/v1/project/" + invalid_id)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["success"], False)
+        self.assertEqual(response.json()["status"], "invalid_request")
+
 
 if __name__ == "__main__":
     unittest.main()
