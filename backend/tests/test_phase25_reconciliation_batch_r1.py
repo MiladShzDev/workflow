@@ -31,7 +31,7 @@ class Phase25ReconciliationBatchR1Tests(unittest.IsolatedAsyncioTestCase):
         project = Project(id="project-r1", name="generic", workspace_id="workspace-r1")
         task = Task(id="task-r1", mission_id=mission.id, project_id=project.id, title="artifact", description="artifact", acceptance_criteria=("complete",))
         plan = ProjectPlan.from_tasks(plan_id="plan-r1", mission=mission, project=project, tasks=(task,))
-        model = ProjectExecutionModel.from_project_plan(plan=plan, phases=(), batches=())
+        model = ProjectExecutionApplicationBoundary._model_from_plan(plan)
         binding = ProjectExecutableOperationBinding.from_model(model=model, workspace_id=project.workspace_id, operation_kinds={task.id: ProjectExecutableOperationKind.ACTION_EXECUTION})
         routing = ProjectTaskRoutingRequirements.from_model(model=model, workspace_id=project.workspace_id, requirements={})
         result = await adapter.run(plan=plan, request_id="request-r1", execution_model=model, operation_binding=binding, routing_requirements=routing)
