@@ -1,3 +1,10 @@
+## 2026-09-29 — Phase 25.6 — Domain Admission Independence
+
+- Status: **PASS — CLOSED — LOCALLY VALIDATED**
+- Evidence: 54 tests passed; compileall PASS; diff checks PASS; clean tree.
+- Scope: removed domain-specific recognizer dependency from generic Project production admission.
+- Canonical path: Phase25IntentResolutionBoundary → ProviderProjectPlanningAdapter.
+
 ## 2026-09-29 — Phase 25 Batch 25.5: Generic Project Execution Composition
 
 - Developer-machine validation: **91/91 PASS**.
