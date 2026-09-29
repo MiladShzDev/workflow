@@ -79,9 +79,19 @@
 
 ## Phase Closure
 
-- [ ] Batches 25.1–25.7 CLOSED.
+- [ ] Batches 25.1–25.8 CLOSED.
 - [ ] local validation evidence recorded.
 - [ ] architecture/context/roadmap synchronized.
 - [ ] changelog synchronized.
 - [ ] final acceptance document created.
 - [ ] implementation merged to main.
+
+## Post-Batch-25.8 Audit
+
+- [x] Batch 25.8 is merged to `main` via PR #258 at `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
+- [x] Batch 25.8 local targeted evidence is recorded: 53/53 backend + 11/11 Desktop.
+- [ ] Batches 25.1–25.7 have independently auditable canonical closure records.
+- [ ] Required real unprefixed Desktop PROJECT E2E evidence is recorded.
+- [ ] Phase 25 final acceptance document is complete and closure-ready.
+
+Audit record: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
