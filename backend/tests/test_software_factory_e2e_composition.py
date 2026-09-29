@@ -101,7 +101,11 @@ class SoftwareFactoryE2ECompositionBoundaryTests(unittest.IsolatedAsyncioTestCas
         action_registry.register(FakeAction())
 
         executor = ProjectLifecycleExecutor(
-            ActionExecutor(ActionRegistry()), ProcessManager()
+            ActionExecutor(ActionRegistry()),
+            ProcessManager(),
+            ProjectLifecycleCheckpointStore(
+                Path(tempfile.mkdtemp()) / "executor-checkpoints.json"
+            ),
         )
         composer = ProjectLifecycleComposer(
             executor,
