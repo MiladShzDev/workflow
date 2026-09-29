@@ -49,7 +49,7 @@ class RequestWorkerRealProcessFailureE2ETests(unittest.IsolatedAsyncioTestCase):
             engine.process_manager = process_manager
             engine.context = context
             engine.context_tracker = ContextTracker(context)
-            engine._build_local_actions = lambda task: (
+            async def build_local_actions_async(task, request_id):
                 [
                     ActionRequest(
                         "process",
@@ -60,9 +60,11 @@ class RequestWorkerRealProcessFailureE2ETests(unittest.IsolatedAsyncioTestCase):
                             "timeout": 30,
                         },
                     )
-                ],
-                {"requires_execution": True},
-            )
+                    ],
+                    {"requires_execution": True},
+                )
+
+            engine._build_local_actions_async = build_local_actions_async
 
             request_manager = RequestStateManager(
                 RequestStore(request_store_directory)
