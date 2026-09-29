@@ -227,6 +227,14 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
             self.assertEqual(
                 state.task_state("task-6").status,
                 TaskStatus.COMPLETED,
+                msg=(
+                    "second-generation execution did not complete task-6: "
+                    f"scheduling={second_result.execution.scheduling.status.value}, "
+                    f"task-5={state.task_state("task-5").status.value}/"
+                    f"{state.task_state("task-5").verification_status.value}, "
+                    f"task-6={state.task_state("task-6").status.value}/"
+                    f"{state.task_state("task-6").verification_status.value}"
+                ),
             )
             self.assertEqual(
                 state.task_state("task-6").verification_status,
