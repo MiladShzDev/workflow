@@ -1,3 +1,21 @@
+## 2026-09-29 — Phase 25 Batch 25.1B — Live Admission Closure
+
+- Branch: `phase25-batch25-1b-live-admission-closure`.
+- Validated implementation head: `2627c54b831547e27e00cbe06e3ad7b944298ecf`.
+- Local focused/regression validation: **23/23 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- Batch 25.1B closes the live production-admission gaps: `TaskRunner.run()` now reaches the canonical async Phase 25 admission boundary when available, and explicit Phase 25 classifications with empty evidence fail closed rather than receiving synthetic legacy evidence.
+- Combined 25.1A + 25.1B evidence proves the canonical PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS admission contract on the production path.
+- No second planner, scheduler, executor, Workspace mutation, verification, revision or recovery authority was introduced.
+- GitHub Actions is not acceptance evidence.
+- History: `docs/history/PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md`.
+- **Status: PASS — Batch 25.1 CLOSED.**
+
+---
+
 ## 2026-09-29 — Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — Final Local Validation
 
 - Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
