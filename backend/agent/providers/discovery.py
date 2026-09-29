@@ -86,9 +86,27 @@ class CapabilityDiscovery:
                 )
             )
 
-        if not evidence and self._probe is not None and definition.enabled:
+        if self._probe is not None and definition.enabled:
             probe_evidence = await self._run_probe(definition, request_id)
             evidence.extend(probe_evidence)
+            discovered = {item.capability for item in probe_evidence}
+            for index, capability in enumerate(definition.capabilities):
+                if capability.strip() not in discovered:
+                    evidence.append(
+                        CapabilityEvidence(
+                            provider_id=definition.id,
+                            capability=capability.strip(),
+                            source=EvidenceSource.PROBE,
+                            confidence=0.80,
+                            observed_at=datetime.now(timezone.utc),
+                            evidence_id=f"{request_id}:probe-negative:{index}",
+                            success=False,
+                            provenance={
+                                "kind": "controlled_runtime_probe",
+                                "request_id": request_id,
+                            },
+                        )
+                    )
 
         profile = self._builder.build(
             definition.id,
