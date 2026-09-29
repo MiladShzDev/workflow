@@ -18,7 +18,11 @@ class ProjectService {
       if (payload is! Map<String, dynamic> || payload['success'] != true) return [];
       final projects = payload['projects'];
       if (projects is! List) return [];
-      return projects.whereType<Map>().map((project) => Map<String, dynamic>.from(project)).take(limit).toList();
+      return projects
+          .whereType<Map>()
+          .map((project) => Map<String, dynamic>.from(project))
+          .take(limit)
+          .toList();
     } catch (_) {
       return [];
     }
