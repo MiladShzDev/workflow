@@ -90,7 +90,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
-from agent.execution.provider_bridge import configure_provider_runtime
+from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
 from agent.execution.request_worker import RequestWorker
 from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
@@ -99,7 +99,9 @@ from agent.planner.planner import ActionPlanner
 from agent.semantic.action_mapper import ActionMapper
 from agent.process_manager import ProcessManager
 from agent.provider_manager import ProviderManager
+from agent.providers.capability_persistence import CapabilityProfileStore
 from agent.providers.credential_resolver import ProviderCredentialResolver
+from agent.providers.discovery import CapabilityDiscovery
 from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
@@ -201,6 +203,18 @@ class AgentContainer:
             self.provider_registry,
             self.provider_credential_resolver,
         )
+        self.provider_bridge = ProviderBridge(
+            provider_manager=self.provider_manager,
+            definition_registry=self.provider_registry,
+            credential_resolver=self.provider_credential_resolver,
+        )
+        self.capability_profile_store = CapabilityProfileStore(
+            Path(__file__).resolve().parent.parent / "data" / "provider-capabilities.json"
+        )
+        self.capability_discovery = CapabilityDiscovery(
+            store=self.capability_profile_store,
+            probe=self.provider_bridge.execute,
+        )
 
         self.computer_use_engine = ComputerUseEngine(
             MacOSComputerAdapter(),
@@ -292,6 +306,7 @@ class AgentContainer:
             workspace_manager=self.workspace_manager,
             process_manager=self.process_manager,
             provider_registry=self.provider_registry,
+            capability_profile_store=self.capability_profile_store,
         )
         self.generic_project_execution_service = GenericProjectExecutionApplicationAdapter(self.project_execution_application)
         self.generic_project_orchestration = GenericProjectOrchestrationBoundary(
@@ -408,6 +423,21 @@ class AgentContainer:
             self.provider_registry.list(),
             self.provider_credential_resolver,
         )
+
+    async def discover_provider_capabilities(self, provider_id: str):
+        definition = self.provider_registry.get(provider_id)
+        if definition is None:
+            raise ValueError(f"Provider not found: {provider_id}")
+        if not definition.enabled:
+            self.capability_profile_store.remove(provider_id)
+            return None
+        return await self.capability_discovery.discover(
+            definition,
+            request_id=f"capability-discovery:{provider_id}",
+        )
+
+    def invalidate_provider_capabilities(self, provider_id: str) -> None:
+        self.capability_discovery.invalidate(provider_id)
 
 
 container = AgentContainer()
