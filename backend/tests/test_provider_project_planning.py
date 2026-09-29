@@ -36,6 +36,7 @@ def _payload(**overrides):
         "mission_id": "mission-1",
         "project_id": "project-1",
         "workspace_id": "workspace-1",
+        "project_intent": "Build a generic product with a verifiable workflow",
         "mission_objective": "Build a generic product",
         "architecture_intent": ["separate domain and infrastructure"],
         "phases": [
@@ -101,6 +102,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
             mission_objective="Create a document-processing service",
             architecture_intent=["separate ingestion, indexing, and retrieval"],
         ))
+        self.assertEqual(validated.project_intent, "Build a generic product with a verifiable workflow")
         self.assertEqual(validated.mission_objective, "Create a document-processing service")
 
     def test_accepts_existing_flutter_counter_content_as_content_only(self):
@@ -250,6 +252,27 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         ))
         with self.assertRaises(ValueError):
             ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_provider_prompt_contains_canonical_project_intent_and_planning_constraints(self):
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                self.prompt = prompt
+                self.request_id = request_id
+                return _payload()
+
+        import asyncio
+        transport = FakeTransport()
+        asyncio.run(
+            ProviderProjectPlanningAdapter(transport=transport).plan(
+                request=_request(),
+                user_request="Build a generic product with a verifiable workflow",
+                request_id="request-1",
+            )
+        )
+        self.assertIn('"project_intent": "Build a generic product with a verifiable workflow"', transport.prompt)
+        self.assertIn('"mission_acceptance_criteria": ["product is verifiable"]', transport.prompt)
+        self.assertIn('"max_tasks": 4', transport.prompt)
+        self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
         class FakeTransport:
