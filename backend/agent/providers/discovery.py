@@ -16,6 +16,7 @@ from agent.providers.intelligence import (
     EvidenceSource,
 )
 from agent.providers.models import ProviderDefinition
+from agent.providers.official_metadata import TrustedOfficialMetadataAdapter
 
 
 Probe = Callable[[str, str, str], Awaitable[dict[str, Any]]]
@@ -50,11 +51,13 @@ class CapabilityDiscovery:
         probe: Probe | None = None,
         policy: CapabilityDiscoveryPolicy | None = None,
         builder: CapabilityProfileBuilder | None = None,
+        official_metadata_adapter: TrustedOfficialMetadataAdapter | None = None,
     ) -> None:
         self._store = store
         self._probe = probe
         self._policy = policy or CapabilityDiscoveryPolicy()
         self._builder = builder or CapabilityProfileBuilder()
+        self._official_metadata_adapter = official_metadata_adapter or TrustedOfficialMetadataAdapter()
 
     async def discover(
         self,
@@ -85,6 +88,12 @@ class CapabilityDiscovery:
                     },
                 )
             )
+
+        official_evidence = await self._official_metadata_adapter.discover(
+            definition,
+            request_id=request_id,
+        )
+        evidence.extend(official_evidence)
 
         if self._probe is not None and definition.enabled:
             probe_evidence = await self._run_probe(definition, request_id)
