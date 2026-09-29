@@ -155,3 +155,52 @@ class ProjectManager:
             self.base_path /
             f"{project_id}.json"
         ).exists()
+
+    def load_control_plane(
+        self,
+        project_id: str,
+    ) -> dict[str, Any] | None:
+        snapshot = self.snapshot_project(project_id)
+        if snapshot is None:
+            return None
+        control_plane = snapshot.get("project", {}).get("control_plane")
+        if control_plane is None:
+            return None
+        return deepcopy(control_plane)
+
+    def persist_control_plane(
+        self,
+        project_id: str,
+        *,
+        workspace_id: str,
+        mission_id: str,
+        objective: str,
+        control_plane: dict[str, Any],
+    ) -> dict[str, Any]:
+        project_id = self._validate_project_id(project_id)
+        if not isinstance(workspace_id, str) or not workspace_id.strip():
+            raise ValueError("workspace_id must not be empty")
+        if not isinstance(mission_id, str) or not mission_id.strip():
+            raise ValueError("mission_id must not be empty")
+        if not isinstance(objective, str) or not objective.strip():
+            raise ValueError("objective must not be empty")
+        if not isinstance(control_plane, dict):
+            raise ValueError("control_plane must be a dict")
+
+        context = ProjectContext(project_id, storage_path=str(self.base_path))
+        existing = context.get_context()
+        project = existing.setdefault("project", {})
+        existing_workspace = project.get("workspace_id")
+        existing_mission = project.get("mission_id")
+        if existing_workspace is not None and existing_workspace != workspace_id:
+            raise ValueError("existing workspace identity conflicts")
+        if existing_mission is not None and existing_mission != mission_id:
+            raise ValueError("existing mission identity conflicts")
+        project.update({
+            "workspace_id": workspace_id,
+            "mission_id": mission_id,
+            "objective": objective,
+            "control_plane": deepcopy(control_plane),
+        })
+        context._save()
+        return deepcopy(existing)
