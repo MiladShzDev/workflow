@@ -399,6 +399,13 @@ Focused tests: `backend/tests/test_generic_project_execution_composition.py`
 
 ### Batch 25.6 — Removal of Domain-specific Production Admission Dependencies
 
+**Status: CLOSED — LOCALLY VALIDATED**
+
+Issue: #275
+Definition: `docs/history/PHASE25_BATCH25_6_DOMAIN_ADMISSION_DEFINITION_2026-09-29.md`
+Implementation: `backend/agent/runtime/application_intent_integration.py`
+Focused tests: `backend/tests/test_phase25_batch25_6_domain_admission.py`
+
 **Scope**
 
 - Audit production intake/orchestration for hard-coded Flutter/counter/Android Studio or other domain-specific Project recognizers.

@@ -1,3 +1,9 @@
+## 2026-09-29 — Phase 25.6: Domain-specific Admission Dependency Removed — Closed
+
+- Removed the Flutter/Android Studio/counter recognizer from generic Project production admission.
+- Preserved explicit legacy project/mission compatibility and provider-backed generic semantic admission.
+- Local validation: 54 tests passed; compileall, diff checks and clean tree passed.
+
 ## 2026-09-29 — Phase 25 Batch 25.5: Generic Project Execution Composition — Closed
 
 - Added `GenericProjectExecutionComposition` as the bounded durable generic Project → existing `ProjectExecutionLoop` composition seam.
@@ -7,7 +13,7 @@
 - Local validation: **91/91 PASS; compileall PASS; diff checks PASS; clean working tree**.
 - Validation history: `docs/history/PHASE25_BATCH25_5_VALIDATION_2026-09-29.md`.
 - Batch 25.5 is **CLOSED — LOCALLY VALIDATED**; Batch 25.6 is next.
- 
+
 ## 2026-09-29 — Phase 25.4: Capability / Modality-aware Task Routing — Closed
 
 - Closed Batch 25.4 after developer-machine validation.
@@ -44,6 +50,5 @@
 - Developer-machine validation on `c2cfe9594bd412e0bce7d38d5a6b2c59751d010a`: **20/20 PASS; compileall PASS; git diff checks PASS; clean working tree**.
 - Validation evidence: `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md`.
 - Batch 25.1 remains open until its canonical closure evidence is finalized; Phase 25 remains open.
-
 
 ## 2026-09-29 — Phase 25 Final Acceptance Audit — BLOCKED

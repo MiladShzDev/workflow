@@ -57,27 +57,13 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
         self.assertIsNone(result.decision)
         self.assertIsNone(result.plan)
 
-    def test_supported_natural_language_flutter_project_is_decomposed(self) -> None:
+    def test_domain_specific_natural_language_is_not_admitted_by_sync_legacy_path(self) -> None:
         result = self.boundary.evaluate(
             request_id="request-batch2-natural-project",
             task="یک پروژه counter با flutter بساز و آن را در android studio اجرا کن",
         )
 
-        self.assertTrue(result.handled)
-        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
-        self.assertIsNotNone(result.plan)
-        self.assertEqual(result.plan.project.name, "counter")
-        self.assertEqual(len(result.plan.task_graph.task_ids), 5)
-        self.assertEqual(
-            result.plan.task_graph.topological_order(),
-            result.plan.task_graph.task_ids,
-        )
-        self.assertEqual(
-            result.plan.task_graph.dependencies_of(
-                result.plan.task_graph.task_ids[-1]
-            ),
-            (result.plan.task_graph.task_ids[-2],),
-        )
+        self.assertFalse(result.handled)
 
     def test_unsupported_natural_language_project_remains_unhandled(self) -> None:
         result = self.boundary.evaluate(

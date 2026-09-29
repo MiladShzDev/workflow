@@ -1,3 +1,10 @@
+## 2026-09-29 — Phase 25.6 — Domain Admission Independence
+
+- Status: **PASS — CLOSED — LOCALLY VALIDATED**
+- Evidence: 54 tests passed; compileall PASS; diff checks PASS; clean tree.
+- Scope: removed domain-specific recognizer dependency from generic Project production admission.
+- Canonical path: Phase25IntentResolutionBoundary → ProviderProjectPlanningAdapter.
+
 ## 2026-09-29 — Phase 25 Batch 25.5: Generic Project Execution Composition
 
 - Developer-machine validation: **91/91 PASS**.
@@ -7,7 +14,7 @@
 - Working tree: clean.
 - Validation: `docs/history/PHASE25_BATCH25_5_VALIDATION_2026-09-29.md`.
 - Status: **PASS — Batch 25.5 validated locally; implementation/documentation ready for merge.**
- 
+
 ## 2026-09-29 — Phase 25 Batch 25.4 — Capability / Modality-aware Task Routing — PASS
 
 - Branch: `phase25-batch25-4-capability-modality-routing`.
