@@ -1,3 +1,14 @@
+## 2026-09-30 — Phase 25.7.x AC-3 — Trusted Official Metadata Adapter Implementation
+
+- Scope: bounded official-source capability metadata adapter associated explicitly with a Provider definition.
+- Implementation: `backend/agent/providers/official_metadata.py`.
+- Integration: `CapabilityDiscovery` now consumes the adapter before the controlled runtime probe; production composition wires the adapter from `AgentContainer`.
+- Trust boundary: HTTPS only, exact configured domain, exact Provider identity, no credential headers/cookies/tokens, no redirects to another domain, bounded response size/time, exact configured URL only, normalized evidence with provenance.
+- No vendor capability map, arbitrary crawling/scraping, Workspace mutation, scheduler or execution authority introduced.
+- Local validation of this new implementation is **PENDING** and must be performed on the developer machine before AC-3 or Batch 25.7.x is marked closed.
+
+Status: **IMPLEMENTED — LOCAL VALIDATION PENDING.**
+
 ## 2026-09-29 — Phase 25 Reconciliation Batch R1 — Generic Project Production Composition
 
 - Branch: `phase25-reconciliation-2026-09-29`.
