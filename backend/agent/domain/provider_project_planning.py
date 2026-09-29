@@ -57,6 +57,7 @@ class ProviderProjectPlanningResponse:
     mission_id: str
     project_id: str
     workspace_id: str
+    project_intent: str
     mission_objective: str
     architecture_intent: tuple[str, ...]
     phases: tuple[ProjectPhase, ...]
@@ -72,6 +73,7 @@ class ValidatedProviderProjectPlan:
     plan: ProjectPlan
     execution_model: ProjectExecutionModel
     routing_requirements: ProjectTaskRoutingRequirements
+    project_intent: str
     mission_objective: str
     architecture_intent: tuple[str, ...]
     execution_constraints: tuple[str, ...]
@@ -139,11 +141,17 @@ class ProviderProjectPlanningAdapter:
                 "mission_id": request.mission.id,
                 "project_id": request.project.id,
                 "workspace_id": request.project.workspace_id,
+                "project_intent": envelope.user_request,
+                "project_name": request.project.name,
+                "mission_title": request.mission.title,
+                "mission_objective": request.mission.objective,
+                "mission_acceptance_criteria": list(request.mission.acceptance_criteria),
                 "max_tasks": request.max_tasks,
                 "max_parallelism": request.max_parallelism,
                 "max_dependencies_per_task": request.max_dependencies_per_task,
                 "architecture_rules": list(request.architecture_rules),
                 "required_shape": {
+                    "project_intent": "string",
                     "mission_objective": "string",
                     "architecture_intent": ["string"],
                     "phases": [{"id": "string", "order": 1, "batch_ids": ["string"]}],
@@ -181,7 +189,7 @@ class ProviderProjectPlanningAdapter:
 
         required = (
             "plan_id", "mission_id", "project_id", "workspace_id",
-            "mission_objective", "architecture_intent", "phases", "batches",
+            "project_intent", "mission_objective", "architecture_intent", "phases", "batches",
             "tasks", "routing_requirements", "execution_constraints", "verification_intent",
         )
         if any(key not in data for key in required):
@@ -191,6 +199,7 @@ class ProviderProjectPlanningAdapter:
         mission_id = cls._text(data["mission_id"], "mission_id")
         project_id = cls._text(data["project_id"], "project_id")
         workspace_id = cls._text(data["workspace_id"], "workspace_id")
+        project_intent = cls._text(data["project_intent"], "project_intent")
         objective = cls._text(data["mission_objective"], "mission_objective")
         architecture_intent = cls._texts(data["architecture_intent"], "architecture_intent")
         execution_constraints = cls._texts(data["execution_constraints"], "execution_constraints", MAX_EXECUTION_CONSTRAINT_ITEMS)
@@ -248,6 +257,7 @@ class ProviderProjectPlanningAdapter:
             mission_id=mission_id,
             project_id=project_id,
             workspace_id=workspace_id,
+            project_intent=project_intent,
             mission_objective=objective,
             architecture_intent=architecture_intent,
             phases=phases,
@@ -299,6 +309,7 @@ class ProviderProjectPlanningAdapter:
             plan=plan,
             execution_model=model,
             routing_requirements=routing,
+            project_intent=response.project_intent,
             mission_objective=response.mission_objective,
             architecture_intent=response.architecture_intent,
             execution_constraints=response.execution_constraints,
