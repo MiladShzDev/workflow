@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import unittest
+
+from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBoundary
+from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
+from agent.semantic.nlu import NaturalLanguageIntentResolver, Phase25IntentKind
+
+
+class _Interpreter:
+    def __init__(self, payload):
+        self.payload = payload
+
+    async def interpret(self, *, text: str, request_id: str):
+        return self.payload
+
+
+def _payload(kind: str, confidence: float = 0.95):
+    return {
+        "language": "en",
+        "confidence": confidence,
+        "intent_class": kind,
+        "evidence": [f"provider classified the request as {kind}"],
+        "goal": "Build an inventory application" if kind == "PROJECT" else "Handle the user request",
+        "entities": {"project_name": "inventory"} if kind == "PROJECT" else {},
+        "requirements": ["items can be created"] if kind == "PROJECT" else [],
+        "constraints": {},
+        "operations": (
+            [{
+                "kind": "create_project",
+                "parameters": {"project_name": "inventory"},
+                "constraints": {},
+                "depends_on": [],
+            }]
+            if kind == "PROJECT"
+            else []
+        ),
+    }
+
+
+class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_all_five_classes_are_preserved(self):
+        for kind in (
+            Phase25IntentKind.PROJECT,
+            Phase25IntentKind.TASK,
+            Phase25IntentKind.CHAT,
+            Phase25IntentKind.QUESTION,
+            Phase25IntentKind.AMBIGUOUS,
+        ):
+            resolved = await NaturalLanguageIntentResolver(
+                _Interpreter(_payload(kind))
+            ).resolve_async("request", f"request-{kind}")
+            classification = Phase25IntentResolutionBoundary.resolve(resolved)
+            self.assertEqual(classification.kind, kind)
+
+    async def test_low_confidence_fails_closed_to_ambiguous(self):
+        resolved = await NaturalLanguageIntentResolver(
+            _Interpreter(_payload(Phase25IntentKind.PROJECT, confidence=0.59))
+        ).resolve_async("request", "request-low-confidence")
+        classification = Phase25IntentResolutionBoundary.resolve(resolved)
+        self.assertEqual(classification.kind, Phase25IntentKind.AMBIGUOUS)
+
+    async def test_malformed_provider_classification_is_rejected(self):
+        payload = _payload(Phase25IntentKind.PROJECT)
+        payload["intent_class"] = "NOT_A_PHASE25_CLASS"
+        with self.assertRaises(ValueError):
+            await NaturalLanguageIntentResolver(
+                _Interpreter(payload)
+            ).resolve_async("request", "request-malformed")
+
+    async def test_non_ambiguous_class_requires_evidence(self):
+        payload = _payload(Phase25IntentKind.TASK)
+        payload["evidence"] = []
+        resolved = await NaturalLanguageIntentResolver(
+            _Interpreter(payload)
+        ).resolve_async("request", "request-no-evidence")
+        classification = Phase25IntentResolutionBoundary.resolve(resolved)
+        self.assertEqual(classification.kind, Phase25IntentKind.AMBIGUOUS)
+
+    async def test_explicit_project_prefix_remains_compatible(self):
+        boundary = ApplicationIntentIntegrationBoundary()
+        result = boundary.evaluate(
+            request_id="request-explicit-project",
+            task="project: Build a counter acceptance: project exists",
+        )
+        self.assertTrue(result.handled)
+
+    async def test_generic_project_does_not_require_domain_recognizer(self):
+        class ExplodingRecognizer:
+            def recognize(self, text):
+                raise AssertionError("domain recognizer must not be consulted")
+
+        boundary = ApplicationIntentIntegrationBoundary(
+            project_workflow=ExplodingRecognizer(),
+            semantic_resolver=NaturalLanguageIntentResolver(
+                _Interpreter(_payload(Phase25IntentKind.PROJECT))
+            ),
+        )
+        result = await boundary.evaluate_async(
+            request_id="request-domain-neutral",
+            task="Build an inventory application",
+        )
+        self.assertTrue(result.handled)
+        self.assertIsNotNone(result.plan)
+
+    async def test_chat_question_and_task_remain_on_existing_non_project_path(self):
+        for kind in (
+            Phase25IntentKind.TASK,
+            Phase25IntentKind.CHAT,
+            Phase25IntentKind.QUESTION,
+        ):
+            boundary = ApplicationIntentIntegrationBoundary(
+                semantic_resolver=NaturalLanguageIntentResolver(
+                    _Interpreter(_payload(kind))
+                )
+            )
+            result = await boundary.evaluate_async(
+                request_id=f"request-{kind.lower()}",
+                task="Handle this request",
+            )
+            self.assertFalse(result.handled)
+
+
+if __name__ == "__main__":
+    unittest.main()

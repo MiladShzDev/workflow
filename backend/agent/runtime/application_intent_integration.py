@@ -16,6 +16,8 @@ from agent.domain.materialization import MissionProjectPlanMaterializationBounda
 from agent.domain.project_workflow_intent import (
     DeterministicProjectWorkflowIntent,
 )
+from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBoundary
+from agent.semantic.nlu import Phase25IntentKind
 from agent.semantic.nlu import NaturalLanguageIntentResolver, ProviderRequiredError
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 
@@ -138,10 +140,7 @@ class ApplicationIntentIntegrationBoundary:
 
         normalized = task.strip()
         is_explicit = normalized.casefold().startswith(self._EXPLICIT_PREFIXES)
-        is_supported_project_workflow = (
-            self._project_workflow.recognize(normalized) is not None
-        )
-        if is_explicit or is_supported_project_workflow:
+        if is_explicit:
             return self.evaluate(request_id=request_id, task=normalized)
 
         try:
@@ -149,12 +148,29 @@ class ApplicationIntentIntegrationBoundary:
                 normalized,
                 request_id,
             )
+            phase25 = Phase25IntentResolutionBoundary.resolve(resolved)
         except (ValueError, ProviderRequiredError) as exc:
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
                     kind=IntelligenceDecisionKind.REJECT,
                     reason=f"Natural-language intent admission failed: {exc}",
+                ),
+            )
+
+        if phase25.kind in {
+            Phase25IntentKind.TASK,
+            Phase25IntentKind.CHAT,
+            Phase25IntentKind.QUESTION,
+        }:
+            return ApplicationIntentIntegrationResult(handled=False)
+
+        if phase25.kind == Phase25IntentKind.AMBIGUOUS:
+            return ApplicationIntentIntegrationResult(
+                handled=True,
+                decision=IntelligenceDecision(
+                    kind=IntelligenceDecisionKind.REJECT,
+                    reason="Natural-language intent is ambiguous or below the admission confidence threshold.",
                 ),
             )
 

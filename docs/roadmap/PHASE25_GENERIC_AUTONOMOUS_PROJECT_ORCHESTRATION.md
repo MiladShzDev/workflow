@@ -10,7 +10,8 @@ Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed 
 - Batch 25.8 implementation head before merge: `e51eda88b217c20438d44fe9b973529ffcff54c7`.
 - Batch 25.8 recorded local targeted validation: **53/53 backend + 11/11 Desktop PASS (64/64)**.
 - Canonical final-acceptance audit: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
-- Batches 25.1–25.7 are **not yet marked CLOSED** because their independently auditable canonical closure evidence has not yet been recovered/recorded.
+- Batch 25.1A implementation validation is **PASS** and its evidence is recorded in `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md`; Batch 25.1 remains open until the canonical batch closure record is synchronized.
+- Batches 25.2–25.7 are **not yet marked CLOSED** because their independently auditable canonical closure evidence has not yet been recovered/recorded.
 - No Phase 26 is defined until Phase 25 closure is actually proven.
 
 Phase 25 is the next bounded architectural phase after the completed revision/execution foundation of Phases 23, 24 and 24.5.
