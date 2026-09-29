@@ -1,3 +1,18 @@
+## 2026-09-29 — Phase 25 Batch 25.4 — Capability / Modality-aware Task Routing — PASS
+
+- Branch: `phase25-batch25-4-capability-modality-routing`.
+- Validated implementation/test head: `e235b8e539ed62b5e532393d8f268f597989ed8f`.
+- Local focused + relevant routing/provider/Project execution validation: **91/91 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- Acceptance covers capability matching, modality matching, availability/rate-limit handling, bounded compatible failover, deterministic assignment/audit evidence, exact identity continuity and routing/execution separation.
+- No second routing authority, scheduler, executor, ProjectExecutionLoop, ActionExecutor path or Workspace mutation authority introduced.
+- Validation was performed locally on the developer machine; GitHub Actions is not acceptance evidence.
+- History: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
+- **Status: PASS — Batch 25.4 CLOSED.**
+
 ## 2026-09-29 — Phase 25.2 Reconciliation / Batch 25.3 Definition
 
 - Repository reconciliation confirmed Batch 25.2 is implemented through the combined 25.2A + 25.2B slices.
