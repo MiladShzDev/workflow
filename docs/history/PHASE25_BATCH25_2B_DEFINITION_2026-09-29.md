@@ -53,3 +53,18 @@ Wire the already-validated Batch 25.2A provider planning boundary into the real 
 - Generic ProjectExecutionLoop composition (25.5).
 - Removal/isolation of domain-specific recognizers (25.6).
 - Desktop E2E (25.7).
+
+
+## Implementation checkpoint — 2026-09-29
+
+The production composition slice is now implemented on the Batch 25.2B branch.
+
+Implemented boundary:
+
+`Canonical PROJECT Intent → Canonical ProjectPlanRequest → ProviderProjectPlanningAdapter → ValidatedProviderProjectPlan → existing TaskRunner Project path`
+
+The generic natural-language PROJECT path no longer invokes the deterministic local Intelligence runtime for planning. The existing deterministic local Intelligence path remains available for explicit legacy `mission:` / `project:` compatibility and the later Batch 25.6 recognizer-removal work.
+
+The composition remains planning-only. Durable Project materialization, routing integration, execution composition and legacy domain-recognizer removal remain outside this batch.
+
+Local validation has not yet been claimed; developer-machine validation is the next acceptance step.
