@@ -58,6 +58,19 @@ class ProviderDefinitionApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 204)
         self.assertEqual(self.client.get(base).json(), {"providers": []})
 
+    def test_unsupported_custom_runtime_is_rejected_before_persistence(self) -> None:
+        response = self.client.post("/api/v1/provider-definitions", json={
+            "id": "custom-provider",
+            "display_name": "Custom Provider",
+            "provider_type": "custom",
+            "endpoint": "https://example.test/inference",
+        })
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            self.client.get("/api/v1/provider-definitions").json(),
+            {"providers": []},
+        )
+
     def test_secret_like_configuration_is_rejected(self) -> None:
         response = self.client.post("/api/v1/provider-definitions", json={
             "id": "secret-provider",
