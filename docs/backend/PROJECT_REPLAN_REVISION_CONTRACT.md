@@ -255,6 +255,8 @@ No revision may be admitted when the configured replan budget is exhausted.
 
 A successful revision must consume exactly one bounded replan attempt and persist that consumption before resumed execution.
 
+Recovery budget is generation-local: successful durable activation of a new revision resets `recovery_attempts` to zero before canonical execution resumes. The monotonic `replan_attempts` counter is preserved, so revision admission remains globally bounded while each active revision receives its own bounded retry/recovery window. This reset is performed only after the new revision is validated and durably materialized; it does not erase historical recovery events.
+
 ## Failure Semantics
 
 The boundary must fail closed for:
