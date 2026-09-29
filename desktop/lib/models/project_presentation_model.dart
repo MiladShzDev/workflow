@@ -39,7 +39,7 @@ class ProjectPresentationModel {
 
     List<Map<String, dynamic>> maps(dynamic value) {
       if (value is! List) return const [];
-      return value.whereType<Map>().map(Map<String, dynamic>.from).toList();
+      return value.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
     }
 
     List<dynamic> values(dynamic value) =>
