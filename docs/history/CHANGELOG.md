@@ -1,3 +1,9 @@
+## 2026-09-29 — Phase 25.6: Domain-specific Admission Dependency Removed — Closed
+
+- Removed the Flutter/Android Studio/counter recognizer from generic Project production admission.
+- Preserved explicit legacy project/mission compatibility and provider-backed generic semantic admission.
+- Local validation: 54 tests passed; compileall, diff checks and clean tree passed.
+
 ## 2026-09-29 — Phase 25 Batch 25.5: Generic Project Execution Composition — Closed
 
 - Added `GenericProjectExecutionComposition` as the bounded durable generic Project → existing `ProjectExecutionLoop` composition seam.
