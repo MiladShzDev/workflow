@@ -8,7 +8,12 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
-from agent.providers.intelligence import CapabilityEvidence, CapabilityProfile, EvidenceSource
+from agent.providers.intelligence import (
+    CapabilityEvidence,
+    CapabilityProfile,
+    CapabilityProfileBuilder,
+    EvidenceSource,
+)
 
 
 class CapabilityProfileStore:
@@ -50,6 +55,9 @@ class CapabilityProfileStore:
             raise ValueError("profile provider_id does not match")
         if any(item.provider_id != provider_id for item in evidence):
             raise ValueError("all evidence must belong to provider_id")
+        expected = CapabilityProfileBuilder().build(provider_id, evidence)
+        if profile != expected:
+            raise ValueError("capability profile does not match its evidence")
         with self._lock:
             payload: dict[str, Any]
             if self.path.exists():
@@ -169,6 +177,9 @@ class CapabilityProfileStore:
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError("Invalid capability profile record") from exc
+        expected = CapabilityProfileBuilder().build(provider_id, tuple(evidence))
+        if profile != expected:
+            raise ValueError("persisted capability profile does not match its evidence")
         return tuple(evidence), profile
 
     def _atomic_write(self, payload: dict[str, Any]) -> None:
