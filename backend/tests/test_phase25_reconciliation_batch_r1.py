@@ -9,6 +9,7 @@ from agent.domain.planner import ProjectPlan
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding, ProjectExecutableOperationKind
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.providers.routing import TaskRoutingRequirements
 from agent.project.generic_project_execution_composition import GenericProjectExecutionApplicationAdapter
 from agent.runtime.generic_project_orchestration import GenericProjectOrchestrationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
@@ -33,7 +34,13 @@ class Phase25ReconciliationBatchR1Tests(unittest.IsolatedAsyncioTestCase):
         plan = ProjectPlan.from_tasks(plan_id="plan-r1", mission=mission, project=project, tasks=(task,))
         model = ProjectExecutionApplicationBoundary._model_from_plan(plan)
         binding = ProjectExecutableOperationBinding.from_model(model=model, workspace_id=project.workspace_id, operation_kinds={task.id: ProjectExecutableOperationKind.ACTION_EXECUTION})
-        routing = ProjectTaskRoutingRequirements.from_model(model=model, workspace_id=project.workspace_id, requirements={})
+        routing = ProjectTaskRoutingRequirements.from_model(model=model, workspace_id=project.workspace_id, requirements={
+            task.id: TaskRoutingRequirements(
+                task_id=task.id,
+                required_capabilities=("coding",),
+                modality="text",
+            )
+        })
         result = await adapter.run(plan=plan, request_id="request-r1", execution_model=model, operation_binding=binding, routing_requirements=routing)
         self.assertIs(result, expected)
         application.run.assert_awaited_once_with(plan=plan, request_id="request-r1", resume_plan_revision_id=None, execution_model=model, operation_binding=binding, routing_requirements=routing)
