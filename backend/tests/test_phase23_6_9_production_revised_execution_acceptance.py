@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,7 +11,12 @@ from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatu
 from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.planner_proposal import SemanticPlannerProposal
 from agent.domain.planner_builder import PlannedTaskSpec
-from agent.domain.project_execution_state import ProjectExecutionStatus, ProjectExecutionVerificationStatus, ProjectTaskExecutionState
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding, ProjectExecutableOperationKind
 from agent.domain.project_plan_revision import ProjectPlanRevision
