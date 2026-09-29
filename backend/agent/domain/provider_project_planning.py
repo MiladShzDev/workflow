@@ -275,7 +275,10 @@ class ProviderProjectPlanningAdapter:
         task_ids = {task.id for task in response.tasks}
         if len(task_ids) != len(response.tasks):
             raise ValueError("provider plan task ids must be unique")
-        if {item.task_id for item in response.routing_requirements} != task_ids:
+        routing_task_ids = [item.task_id for item in response.routing_requirements]
+        if len(set(routing_task_ids)) != len(routing_task_ids):
+            raise ValueError("routing requirement task ids must be unique")
+        if set(routing_task_ids) != task_ids:
             raise ValueError("routing requirements must cover every task exactly once")
         plan = ProjectPlanBuilder.build(
             plan_id=response.plan_id,
