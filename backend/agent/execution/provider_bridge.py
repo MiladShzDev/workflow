@@ -39,8 +39,6 @@ class ProviderBridge:
             if definition is not None:
                 if not definition.enabled:
                     raise LookupError("Provider is disabled")
-                if definition.provider_type is not ProviderType.WEB:
-                    raise LookupError("Provider runtime adapter is not available")
                 provider = self._provider_manager.get(provider_name) if self._provider_manager is not None else None
                 if provider is None or not self._provider_manager.is_dynamic(provider_name):
                     raise LookupError("Provider runtime adapter is not available")
