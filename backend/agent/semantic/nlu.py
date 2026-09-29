@@ -138,6 +138,14 @@ class NaturalLanguageIntentResolver:
         normalized = self._normalize(text)
         if not normalized:
             return None
+
+        # Structured JSON is a protocol-shaped payload, not natural-language
+        # intent. Leave it to the SemanticAnalyzer's dedicated structured/
+        # computer-use parsing so arbitrary JSON cannot be promoted to execution
+        # by the legacy filename/content heuristic.
+        if normalized.startswith("{") or normalized.startswith("```"):
+            return None
+
         return self._resolve_legacy_literal_file(normalized)
 
     def _canonicalize(self, payload: Any) -> NaturalLanguageIntent | None:
