@@ -1,0 +1,177 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+from agent.providers.capability_persistence import CapabilityProfileStore
+from agent.providers.intelligence import (
+    CapabilityEvidence,
+    CapabilityProfile,
+    CapabilityProfileBuilder,
+    EvidenceSource,
+)
+from agent.providers.models import ProviderDefinition
+
+
+Probe = Callable[[str, str, str], Awaitable[dict[str, Any]]]
+
+
+@dataclass(frozen=True, slots=True)
+class CapabilityDiscoveryPolicy:
+    timeout_seconds: float = 15.0
+    max_response_chars: int = 8000
+
+    def __post_init__(self) -> None:
+        if self.timeout_seconds <= 0:
+            raise ValueError("timeout_seconds must be positive")
+        if self.max_response_chars < 256:
+            raise ValueError("max_response_chars must be at least 256")
+
+
+class CapabilityDiscovery:
+    """Bounded evidence ingress; never executes workspace actions."""
+
+    PROBE_PROMPT = (
+        "Capability discovery probe. Do not perform any task or action. "
+        "Return ONLY JSON with this shape: "
+        '{"capabilities":["..."],"modality":"text","context_capacity":null}. '
+        "List only capabilities you can reliably perform."
+    )
+
+    def __init__(
+        self,
+        *,
+        store: CapabilityProfileStore,
+        probe: Probe | None = None,
+        policy: CapabilityDiscoveryPolicy | None = None,
+        builder: CapabilityProfileBuilder | None = None,
+    ) -> None:
+        self._store = store
+        self._probe = probe
+        self._policy = policy or CapabilityDiscoveryPolicy()
+        self._builder = builder or CapabilityProfileBuilder()
+
+    async def discover(
+        self,
+        definition: ProviderDefinition,
+        *,
+        request_id: str,
+    ) -> CapabilityProfile:
+        if not isinstance(definition, ProviderDefinition):
+            raise ValueError("definition must be a ProviderDefinition")
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("request_id is required")
+
+        evidence: list[CapabilityEvidence] = []
+        observed_at = datetime.now(timezone.utc)
+
+        for index, capability in enumerate(definition.capabilities):
+            evidence.append(
+                CapabilityEvidence(
+                    provider_id=definition.id,
+                    capability=capability.strip(),
+                    source=EvidenceSource.METADATA,
+                    confidence=0.50,
+                    observed_at=observed_at,
+                    evidence_id=f"{request_id}:metadata:{index}",
+                    provenance={
+                        "kind": "provider_definition",
+                        "provider_type": definition.provider_type.value,
+                    },
+                )
+            )
+
+        if not evidence and self._probe is not None and definition.enabled:
+            probe_evidence = await self._run_probe(definition, request_id)
+            evidence.extend(probe_evidence)
+
+        profile = self._builder.build(
+            definition.id,
+            tuple(evidence),
+        )
+        self._store.save(definition.id, tuple(evidence), profile)
+        return profile
+
+    def load(self, provider_id: str) -> CapabilityProfile | None:
+        _, profile = self._store.load(provider_id)
+        return profile
+
+    def load_evidence(self, provider_id: str) -> tuple[CapabilityEvidence, ...]:
+        evidence, _ = self._store.load(provider_id)
+        return evidence
+
+    def invalidate(self, provider_id: str) -> bool:
+        return self._store.remove(provider_id)
+
+    async def _run_probe(
+        self,
+        definition: ProviderDefinition,
+        request_id: str,
+    ) -> tuple[CapabilityEvidence, ...]:
+        probe_id = f"{request_id}:probe"
+        started = time.monotonic()
+        try:
+            response = await asyncio.wait_for(
+                self._probe(definition.id, self.PROBE_PROMPT, probe_id),
+                timeout=self._policy.timeout_seconds,
+            )
+        except Exception:
+            return ()
+        if not isinstance(response, dict) or response.get("success") is not True:
+            return ()
+
+        actions = response.get("actions")
+        if actions not in (None, []):
+            return ()
+
+        raw = response.get("result")
+        if not isinstance(raw, str) or len(raw) > self._policy.max_response_chars:
+            return ()
+        try:
+            payload = json.loads(raw)
+        except (TypeError, ValueError):
+            return ()
+        if not isinstance(payload, dict):
+            return ()
+
+        capabilities = payload.get("capabilities")
+        if not isinstance(capabilities, list):
+            return ()
+        modality = payload.get("modality")
+        if modality is not None and not isinstance(modality, str):
+            return ()
+        context_capacity = payload.get("context_capacity")
+        if context_capacity is not None and (
+            not isinstance(context_capacity, int) or isinstance(context_capacity, bool) or context_capacity < 1
+        ):
+            return ()
+
+        latency_ms = (time.monotonic() - started) * 1000.0
+        evidence: list[CapabilityEvidence] = []
+        for index, capability in enumerate(capabilities[:32]):
+            if not isinstance(capability, str) or not capability.strip():
+                continue
+            evidence.append(
+                CapabilityEvidence(
+                    provider_id=definition.id,
+                    capability=capability.strip(),
+                    source=EvidenceSource.PROBE,
+                    confidence=0.80,
+                    observed_at=datetime.now(timezone.utc),
+                    evidence_id=f"{probe_id}:{index}",
+                    success=True,
+                    latency_ms=latency_ms,
+                    modality=modality.strip() if isinstance(modality, str) and modality.strip() else None,
+                    context_capacity=context_capacity,
+                    provenance={
+                        "kind": "controlled_runtime_probe",
+                        "request_id": probe_id,
+                    },
+                )
+            )
+        return tuple(evidence)
