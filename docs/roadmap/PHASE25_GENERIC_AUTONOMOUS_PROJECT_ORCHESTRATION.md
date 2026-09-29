@@ -10,7 +10,7 @@ Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed 
 - Batch 25.8 implementation head before merge: `e51eda88b217c20438d44fe9b973529ffcff54c7`.
 - Batch 25.8 recorded local targeted validation: **53/53 backend + 11/11 Desktop PASS (64/64)**.
 - Canonical final-acceptance audit: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
-- Batch 25.1A implementation validation is **PASS** and its evidence is recorded in `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md`; Batch 25.1 remains open until the canonical batch closure record is synchronized.
+- Batch 25.1 is **CLOSED**. Batch 25.1A established the canonical five-class intent contract; Batch 25.1B closed the live production-admission gaps. Evidence: `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md` and `docs/history/PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md`.
 - Batches 25.2–25.7 are **not yet marked CLOSED** because their independently auditable canonical closure evidence has not yet been recovered/recorded.
 - No Phase 26 is defined until Phase 25 closure is actually proven.
 
@@ -200,6 +200,20 @@ Project execution, Workspace mutation, TaskGraph execution, or new scheduler.
 - Provider malformed output is rejected deterministically.
 - Generic requests are not classified by domain allowlists.
 - Existing explicit-prefix behavior regresses cleanly.
+
+---
+
+### Batch 25.1 — Generic Intent Resolution Contract & Admission
+
+**Status: CLOSED — locally validated and documentation-closed**
+
+Batch 25.1 is closed through the combined 25.1A + 25.1B bounded slices. The canonical five-class contract is enforced on the production admission path, with fail-closed confidence/evidence semantics and no domain-specific recognizer dependency for generic Project admission.
+
+- 25.1A validated the canonical semantic boundary.
+- 25.1B validated live `TaskRunner` admission through the async boundary and preserved explicit empty evidence as fail-closed.
+- Final 25.1B head: `2627c54b831547e27e00cbe06e3ad7b944298ecf`.
+- Local validation: **23/23 PASS; compileall PASS; diff checks PASS; clean working tree**.
+- History: `docs/history/PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md`.
 
 ---
 
