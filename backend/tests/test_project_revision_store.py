@@ -101,12 +101,12 @@ class ProjectRevisionStoreTests(unittest.TestCase):
     def test_commit_preserves_parent_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ProjectRevisionStore(directory)
-            boundary, verified = self._transaction()
+            boundary, verified, history_entry = self._transaction()
             self._seed_active_v1(store)
             store.stage(boundary.stage(verified.candidate, verified.state))
 
             committed = store.commit(verified, current_project_version="v1", history_entry=history_entry)
-            repeated = store.commit(verified, current_project_version="v1")
+            repeated = store.commit(verified, current_project_version="v1", history_entry=history_entry)
 
             self.assertEqual(committed.stage.value, "committed")
             self.assertEqual(repeated.stage.value, "committed")
@@ -119,14 +119,14 @@ class ProjectRevisionStoreTests(unittest.TestCase):
     def test_existing_version_with_different_state_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ProjectRevisionStore(directory)
-            boundary, verified = self._transaction()
+            boundary, verified, history_entry = self._transaction()
             self._seed_active_v1(store)
             store._write_json(
                 store._version_path("project-1", "v2"),
                 {"project_id": "project-1", "project_version": "v2", "different": True},
             )
             with self.assertRaises(ProjectRevisionStoreError):
-                store.commit(verified, current_project_version="v1")
+                store.commit(verified, current_project_version="v1", history_entry=history_entry)
 
 
 if __name__ == "__main__":
