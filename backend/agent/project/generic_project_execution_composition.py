@@ -135,3 +135,22 @@ class GenericProjectExecutionComposition:
             replan_handler=replan_handler,
             revision_activation=revision_activation,
         )
+
+
+from typing import Protocol
+
+
+class GenericProjectExecutionService(Protocol):
+    """Explicit execution service boundary consumed by generic orchestration."""
+    async def run(self, *, plan: ProjectPlan, request_id: str, resume_plan_revision_id: str | None = None, execution_model: ProjectExecutionModel | None = None, operation_binding: ProjectExecutableOperationBinding | None = None, routing_requirements: ProjectTaskRoutingRequirements | None = None) -> ProjectExecutionApplicationResult: ...
+
+
+class GenericProjectExecutionApplicationAdapter:
+    """Composition-only adapter over the existing ProjectExecutionApplicationBoundary."""
+    def __init__(self, application) -> None:
+        from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+        if not isinstance(application, ProjectExecutionApplicationBoundary):
+            raise TypeError("application must be ProjectExecutionApplicationBoundary")
+        self._application=application
+    async def run(self, *, plan, request_id, resume_plan_revision_id=None, execution_model=None, operation_binding=None, routing_requirements=None):
+        return await self._application.run(plan=plan,request_id=request_id,resume_plan_revision_id=resume_plan_revision_id,execution_model=execution_model,operation_binding=operation_binding,routing_requirements=routing_requirements)
