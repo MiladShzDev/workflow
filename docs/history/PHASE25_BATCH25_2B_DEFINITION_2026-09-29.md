@@ -2,7 +2,7 @@
 
 ## Status
 
-**DEFINED — IMPLEMENTATION PENDING**
+**CLOSED — LOCALLY VALIDATED**
 
 ## Parent
 
@@ -68,3 +68,39 @@ The generic natural-language PROJECT path no longer invokes the deterministic lo
 The composition remains planning-only. Durable Project materialization, routing integration, execution composition and legacy domain-recognizer removal remain outside this batch.
 
 Local validation has not yet been claimed; developer-machine validation is the next acceptance step.
+
+
+## Closure Evidence — 2026-09-29
+
+Batch 25.2B is closed after developer-machine validation of the production composition and its Phase 25.1 regressions.
+
+### Local validation command
+
+```bash
+python -m unittest \
+  tests.test_provider_project_planning \
+  tests.test_phase25_batch25_1_intent_resolution \
+  tests.test_natural_language_intent_resolver \
+  tests.test_application_intent_integration
+
+python -m compileall agent tests
+
+git diff --check
+git diff main...HEAD --check
+
+git status --short
+```
+
+### Result
+
+- **50/50 tests PASS**
+- `compileall`: PASS
+- `git diff --check`: PASS
+- `git diff main...HEAD --check`: PASS
+- `git status --short`: clean (no output)
+
+The two initial compatibility-test failures were caused by tests using the production planner default and therefore depending on the connected-provider registry. The tests were corrected to inject deterministic provider-planning transports; production generic PROJECT composition remains provider-backed.
+
+### Closure conclusion
+
+The production generic PROJECT path is provider-planner composed, fail-closed on planning failure, and remains planning-only. Existing Phase 25.1 intent-resolution coverage remains green. Durable materialization, routing integration, generic execution composition, recognizer removal, and Desktop E2E remain later bounded batches.
