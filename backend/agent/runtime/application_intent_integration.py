@@ -14,9 +14,6 @@ from agent.domain.intelligence import (
 )
 from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
-from agent.domain.project_workflow_intent import (
-    DeterministicProjectWorkflowIntent,
-)
 from agent.domain.models import Mission, MissionStatus, Project
 from agent.domain.planner import ProjectPlanRequest
 from agent.domain.provider_project_planning import (
@@ -59,9 +56,10 @@ class _PassthroughIntentIntake:
 class ApplicationIntentIntegrationBoundary:
     """Connect bounded Phase 19/20 intent and intelligence into task submission.
 
-    Ordinary coding/file requests remain on the existing path. In addition to
-    explicit mission/project contracts, Slice 2.2 admits only the allowlisted
-    Flutter + Android Studio counter project workflow.
+    Ordinary coding/file requests remain on the existing path. Explicit
+    mission/project contracts remain compatible; generic natural-language
+    Projects are admitted only through the canonical async semantic/provider
+    path.
     """
 
     _EXPLICIT_PREFIXES = ("mission:", "project:")
@@ -83,9 +81,6 @@ class ApplicationIntentIntegrationBoundary:
         self._materialization = (
             materialization or MissionProjectPlanMaterializationBoundary()
         )
-        self._project_workflow = (
-            project_workflow or DeterministicProjectWorkflowIntent()
-        )
         self._semantic_resolver = semantic_resolver or NaturalLanguageIntentResolver()
         self._project_planner = project_planner or ProviderProjectPlanningAdapter()
 
@@ -102,10 +97,10 @@ class ApplicationIntentIntegrationBoundary:
 
         normalized = task.strip()
         is_explicit = normalized.casefold().startswith(self._EXPLICIT_PREFIXES)
-        is_supported_project_workflow = (
-            self._project_workflow.recognize(normalized) is not None
-        )
-        if not is_explicit and not is_supported_project_workflow:
+        # Generic natural-language Project admission is intentionally async-only:
+        # the canonical provider-backed semantic boundary lives in evaluate_async().
+        # The former Flutter/Android Studio/counter recognizer is not consulted.
+        if not is_explicit:
             return ApplicationIntentIntegrationResult(handled=False)
 
         request = MissionIntakeRequest(
