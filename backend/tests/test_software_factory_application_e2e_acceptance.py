@@ -133,9 +133,13 @@ class SoftwareFactoryApplicationE2EAcceptanceTests(unittest.IsolatedAsyncioTestC
         action_registry = ActionRegistry()
         action_registry.register(_FakeAction())
 
+        checkpoint_store = ProjectLifecycleCheckpointStore(
+            Path(tempfile.mkdtemp()) / "checkpoints.json"
+        )
         executor = ProjectLifecycleExecutor(
             ActionExecutor(ActionRegistry()),
             ProcessManager(),
+            checkpoint_store,
         )
         composer = ProjectLifecycleComposer(
             executor,
