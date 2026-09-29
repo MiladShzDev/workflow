@@ -74,6 +74,12 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
                 "phase23611-generation-one",
                 initial_state.execution_lineage_id,
             )
+            Phase2369ProductionRevisedExecutionAcceptanceTests.seed_active_project_version(
+                root,
+                parent_plan.project,
+                "project-version-initial",
+                "project-revision-initial",
+            )
             Phase2369ProductionRevisedExecutionAcceptanceTests.bind_execution_state_to_project_version(
                 root,
                 initial_model,
