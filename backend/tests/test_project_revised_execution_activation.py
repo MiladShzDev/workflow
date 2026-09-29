@@ -8,6 +8,7 @@ from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.planner_builder import PlannedTaskSpec
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.recovery import RecoveryBudgetConsumption
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -166,6 +167,8 @@ class ProjectRevisedExecutionActivationTests(unittest.TestCase):
         )
         self.assertEqual(activation.state.replan_attempts, 1)
         self.assertEqual(activation.state.recovery_attempts, 0)
+        # Replan attempts are lineage-global; recovery attempts reset per generation.
+        RecoveryBudgetConsumption(recovery_attempts=0, replan_attempts=1)
         self.assertEqual(activation.state.status, ProjectExecutionStatus.READY)
         self.assertEqual(activation.preserved_task_ids, ("task-a",))
         self.assertEqual(
