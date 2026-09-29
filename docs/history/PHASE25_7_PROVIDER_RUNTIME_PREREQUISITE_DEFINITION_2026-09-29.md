@@ -1,7 +1,7 @@
 # Phase 25.7 Prerequisite Remediation — Definition-driven Provider Runtime
 
-**Issue:** #279  
-**Branch:** `phase25-batch25-9-provider-runtime-generalization`  
+**Issue:** #279
+**Branch:** `phase25-batch25-9-provider-runtime-generalization`
 **Status:** IMPLEMENTATION IN PROGRESS — local validation pending
 
 ## Why this remediation exists
