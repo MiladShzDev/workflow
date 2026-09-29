@@ -62,7 +62,7 @@ class RequestWorkerRealProcessCancellationE2ETests(unittest.IsolatedAsyncioTestC
                             "process",
                             {
                                 "executable": "dart",
-                                "arguments": ["run", "sleeper.dart"],
+                                "arguments": ["sleeper.dart"],
                                 "cwd": "demo",
                                 "timeout": 120,
                             },
