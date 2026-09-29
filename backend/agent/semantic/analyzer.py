@@ -101,6 +101,7 @@ class SemanticAnalyzer:
                 requires_execution=True,
                 commands=[command],
                 explanation=text,
+                metadata={"intent_resolution": "natural_language"},
             )
 
         if operations:
@@ -109,6 +110,7 @@ class SemanticAnalyzer:
                 requires_execution=True,
                 operations=operations,
                 explanation=text,
+                metadata={"intent_resolution": "natural_language"},
             )
 
         return ProviderIntent(
