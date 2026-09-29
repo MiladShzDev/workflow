@@ -163,7 +163,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
     @staticmethod
     def seed_paused_checkpoint(root: Path, project: Project, request_id: str, execution_lineage_id: str):
         checkpoint_store = ProjectLifecycleCheckpointStore(
-            root / "workspaces" / project.id / ".myagent" / "project-lifecycle-checkpoints.json"
+            root / "workspaces" / project.id / ".myagent" / "state" / "project-lifecycle-checkpoints.json"
         )
         checkpoint_store.save(
             ProjectLifecycleCheckpoint(
