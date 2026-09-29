@@ -156,7 +156,11 @@ class SoftwareFactoryVerificationBoundaryTests(unittest.IsolatedAsyncioTestCase)
         ).execute_task(provider_execution=provider_execution)
 
         executor = ProjectLifecycleExecutor(
-            ActionExecutor(ActionRegistry()), ProcessManager()
+            ActionExecutor(ActionRegistry()),
+            ProcessManager(),
+            ProjectLifecycleCheckpointStore(
+                Path(tempfile.mkdtemp()) / "executor-checkpoints.json"
+            ),
         )
         composer = ProjectLifecycleComposer(
             executor,
