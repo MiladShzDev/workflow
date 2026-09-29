@@ -56,51 +56,53 @@ class ExecutionEngine:
         if provider_names is not None:
             return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
 
-        # Canonical natural-language intents must be resolved before coding
-        # decomposition. A safe deterministic local intent must not be routed to
-        # an untrusted provider merely because the caller supplied provider_name.
-        try:
-            local_actions, semantic_intent = await self._build_local_actions_async(
-                task,
-                request_id,
-            )
-        except ProviderRequiredError as exc:
-            reason = str(exc)
-            context.update_task(task_index, "blocked", reason, {"reason": reason}, [])
-            return {
-                "success": False,
-                "project": project_id,
-                "task": task,
-                "status": "provider_required",
-                "reason": reason,
-                "route": {"provider": None, "reason": "provider_required"},
-                "context": context.get_context(),
-            }
-        except Exception as exc:
-            context.update_task(
-                task_index,
-                "failed",
-                "natural-language understanding failed",
-                {"reason": str(exc)},
-                [],
-            )
-            return {
-                "success": False,
-                "project": project_id,
-                "task": task,
-                "status": "semantic_resolution_failed",
-                "reason": str(exc),
-                "route": {"provider": None, "reason": "semantic_resolution_failed"},
-                "context": context.get_context(),
-            }
-        if local_actions and self._is_canonical_local_intent(semantic_intent):
-            return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
-
+        # Explicit provider routes and coding-artifact plans have their own
+        # canonical execution paths. They must not be blocked by the local NLU
+        # provider requirement before the selected/provider-bound path runs.
         coding_plan = (
             self.coding_task_decomposer.decompose(task)
             if capability == "coding"
             else None
         )
+
+        if coding_plan is None and provider_name is None:
+            try:
+                local_actions, semantic_intent = await self._build_local_actions_async(
+                    task,
+                    request_id,
+                )
+            except ProviderRequiredError as exc:
+                reason = str(exc)
+                context.update_task(task_index, "blocked", reason, {"reason": reason}, [])
+                return {
+                    "success": False,
+                    "project": project_id,
+                    "task": task,
+                    "status": "provider_required",
+                    "reason": reason,
+                    "route": {"provider": None, "reason": "provider_required"},
+                    "context": context.get_context(),
+                }
+            except Exception as exc:
+                context.update_task(
+                    task_index,
+                    "failed",
+                    "natural-language understanding failed",
+                    {"reason": str(exc)},
+                    [],
+                )
+                return {
+                    "success": False,
+                    "project": project_id,
+                    "task": task,
+                    "status": "semantic_resolution_failed",
+                    "reason": str(exc),
+                    "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                    "context": context.get_context(),
+                }
+            if local_actions and self._is_canonical_local_intent(semantic_intent):
+                return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
+
         provider_task = (
             coding_plan.provider_prompt
             if coding_plan is not None
