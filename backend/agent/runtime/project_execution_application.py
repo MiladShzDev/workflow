@@ -62,6 +62,7 @@ from agent.project.operation_outcome_persistence import OperationOutcomeStore
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.workspace import WorkspaceManager
 from agent.filesystem import FileSystemManager
+from agent.runtime.project_execution_legacy_compatibility import LegacyProjectExecutionCompatibilityAdapter
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,10 +81,12 @@ class _ProductionTaskExecutor:
         action_executor: ActionExecutor,
         workspace_manager: WorkspaceManager,
         action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
+        legacy_compatibility: LegacyProjectExecutionCompatibilityAdapter | None = None,
     ) -> None:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
         self._action_request_resolver = action_request_resolver
+        self._legacy_compatibility = legacy_compatibility
         self._last_results: dict[str, ActionResult] = {}
         self._application_run_succeeded = False
 
@@ -121,45 +124,6 @@ class _ProductionTaskExecutor:
         return self._application_run_succeeded
 
     def _request_for(self, task: Task, operation: ProjectExecutableOperation) -> ActionRequest | None:
-        if operation.kind is ProjectExecutableOperationKind.PROJECT_BOOTSTRAP:
-            return ActionRequest(
-                "process",
-                {
-                    "executable": "flutter",
-                    "arguments": ["create", self._project_name()],
-                    "cwd": ".",
-                    "timeout": 180,
-                },
-            )
-        if operation.kind is ProjectExecutableOperationKind.PROJECT_VERIFICATION:
-            return ActionRequest(
-                "process",
-                {
-                    "executable": "flutter",
-                    "arguments": ["analyze"],
-                    "cwd": self._project_name(),
-                    "timeout": 120,
-                },
-            )
-        if operation.kind is ProjectExecutableOperationKind.IDE_OPEN:
-            return ActionRequest(
-                "ide",
-                {
-                    "ide": "android_studio",
-                    "project_path": self._project_name(),
-                    "timeout": 30,
-                },
-            )
-        if operation.kind is ProjectExecutableOperationKind.APPLICATION_RUN:
-            return ActionRequest(
-                "process",
-                {
-                    "executable": "flutter",
-                    "arguments": ["run", "--device-id", "macos", "--no-resident"],
-                    "cwd": self._project_name(),
-                    "timeout": 120,
-                },
-            )
         if operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
             if operation.action_request is not None:
                 normalized = ActionProtocol.normalize(operation.action_request)
@@ -173,23 +137,15 @@ class _ProductionTaskExecutor:
             if normalized is None:
                 return None
             return normalized
-        if operation.kind is ProjectExecutableOperationKind.TEST_VERIFICATION:
-            return ActionRequest(
-                "process",
-                {
-                    "executable": "flutter",
-                    "arguments": ["test"],
-                    "cwd": self._project_name(),
-                    "timeout": 120,
-                },
-            )
-        raise ValueError(f"unsupported production project operation: {operation.kind.value}")
+        if self._legacy_compatibility is None:
+            return None
+        request=self._legacy_compatibility.request_for(task=task,operation=operation)
+        return None if request is None else ActionProtocol.normalize(request)
 
     def _project_name(self) -> str:
-        workspace = self._workspace_manager.get_workspace()
-        if workspace is None:
-            raise ValueError("project workspace is not configured")
-        return "counter"
+        if self._legacy_compatibility is None:
+            raise ValueError("legacy project compatibility is not configured")
+        return self._legacy_compatibility.project_name()
 
 
 class _ProductionTaskVerifier:
@@ -199,15 +155,19 @@ class _ProductionTaskVerifier:
         self,
         workspace_manager: WorkspaceManager,
         executor: _ProductionTaskExecutor,
+        legacy_compatibility: LegacyProjectExecutionCompatibilityAdapter | None = None,
     ) -> None:
         self._workspace_manager = workspace_manager
         self._executor = executor
+        self._legacy_compatibility = legacy_compatibility
         self._filesystem = FileSystemManager(workspace_manager)
         self._engine = VerificationEngine()
 
     async def verify(self, *, task: Task, operation: ProjectExecutableOperation, execution: ProjectTaskExecutionResult) -> ProjectTaskVerificationResult:
         workspace = self._workspace_manager.get_workspace()
-        project_root = workspace / "counter"
+        project_root = workspace
+        if operation.kind is not ProjectExecutableOperationKind.ACTION_EXECUTION and self._legacy_compatibility is not None:
+            project_root = workspace / self._legacy_compatibility.project_name()
         evidence = self._evidence(task, operation, project_root)
         result = self._engine.verify(
             task,
@@ -275,44 +235,19 @@ class _ProductionTaskVerifier:
 
     def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
         action_result = self._executor.result_for(task.id)
-        if operation.kind is ProjectExecutableOperationKind.PROJECT_BOOTSTRAP:
-            satisfied = (
-                action_result is not None
-                and action_result.success
-                and (project_root / "pubspec.yaml").is_file()
-                and (project_root / "lib" / "main.dart").is_file()
-            )
-        elif operation.kind is ProjectExecutableOperationKind.PROJECT_VERIFICATION:
-            satisfied = action_result is not None and action_result.success
-        elif operation.kind is ProjectExecutableOperationKind.TEST_VERIFICATION:
-            satisfied = (
-                action_result is not None
-                and action_result.success
-                and self._executor.application_run_succeeded
-            )
-        elif operation.kind is ProjectExecutableOperationKind.IDE_OPEN:
-            satisfied = (
-                action_result is not None
-                and action_result.success
-                and project_root.is_dir()
-            )
-        elif operation.kind is ProjectExecutableOperationKind.APPLICATION_RUN:
-            satisfied = action_result is not None and action_result.success
-        elif operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
+        if operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION:
             satisfied = action_result is not None and action_result.success
             if action_result is None and operation.action_request is not None:
                 satisfied = self._filesystem_action_evidence(operation.action_request)
+        elif self._legacy_compatibility is not None:
+            satisfied=self._legacy_compatibility.evidence_satisfied(operation=operation,action_result=action_result,project_root=project_root,application_run_succeeded=self._executor.application_run_succeeded)
         else:
-            satisfied = False
+            satisfied=False
         return VerificationEvidence(
             criterion=task.acceptance_criteria[0],
             satisfied=satisfied,
             source=f"project.execution.{operation.kind.value}",
-            detail=(
-                str(project_root.relative_to(project_root.parent))
-                if project_root.exists()
-                else "counter"
-            ),
+            detail="workspace" if operation.kind is ProjectExecutableOperationKind.ACTION_EXECUTION else str(project_root),
         )
 
 
@@ -329,6 +264,7 @@ class ProjectExecutionApplicationBoundary:
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
         filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
         action_overrides: tuple[Action, ...] = (),
+        legacy_compatibility: LegacyProjectExecutionCompatibilityAdapter | None = None,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise ValueError("workspace_manager must be WorkspaceManager")
@@ -349,6 +285,9 @@ class ProjectExecutionApplicationBoundary:
         if not isinstance(action_overrides, tuple) or any(not isinstance(action, Action) for action in action_overrides):
             raise ValueError("action_overrides must be a tuple of Action instances")
         self._action_overrides = action_overrides
+        if legacy_compatibility is not None and not isinstance(legacy_compatibility, LegacyProjectExecutionCompatibilityAdapter):
+            raise ValueError("legacy_compatibility must be LegacyProjectExecutionCompatibilityAdapter")
+        self._legacy_compatibility = legacy_compatibility
 
     async def run(
         self,
@@ -356,6 +295,9 @@ class ProjectExecutionApplicationBoundary:
         plan: ProjectPlan,
         request_id: str,
         resume_plan_revision_id: str | None = None,
+        execution_model: ProjectExecutionModel | None = None,
+        operation_binding: ProjectExecutableOperationBinding | None = None,
+        routing_requirements: ProjectTaskRoutingRequirements | None = None,
     ) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
             raise ValueError("plan must be ProjectPlan")
@@ -365,6 +307,22 @@ class ProjectExecutionApplicationBoundary:
             not isinstance(resume_plan_revision_id, str) or not resume_plan_revision_id.strip()
         ):
             raise ValueError("resume_plan_revision_id must not be empty")
+        supplied_execution_context=any(v is not None for v in (execution_model,operation_binding,routing_requirements))
+        if not supplied_execution_context and self._legacy_compatibility is None:
+            raise ValueError("canonical execution context is required for generic production execution")
+        if supplied_execution_context and not all(v is not None for v in (execution_model,operation_binding,routing_requirements)):
+            raise ValueError("execution_model, operation_binding and routing_requirements must be supplied together")
+        if execution_model is not None:
+            if not isinstance(execution_model, ProjectExecutionModel):
+                raise ValueError("execution_model must be ProjectExecutionModel")
+            if execution_model.project_id != plan.project.id or execution_model.plan_id != plan.plan_id:
+                raise ValueError("execution model does not match plan identity")
+            if not operation_binding.matches_model(execution_model,plan.project.workspace_id):
+                raise ValueError("operation binding does not match execution model/workspace")
+            if not routing_requirements.matches_model(execution_model,plan.project.workspace_id):
+                raise ValueError("routing requirements do not match execution model/workspace")
+            if set(execution_model.task_graph.task_ids) != set(plan.task_graph.task_ids):
+                raise ValueError("execution model and plan task identities do not match")
 
         workspace = self._workspace_manager.get_project_workspace(
             plan.project.id,
@@ -436,46 +394,35 @@ class ProjectExecutionApplicationBoundary:
                 active_model=model,
             )
         else:
-            model = self._execution_model_from_plan(plan)
-            operation_kinds = self._operation_kinds(model)
-            action_requests = {}
-            if self._revised_action_request_resolver is not None:
-                for task in model.task_graph.tasks:
-                    if operation_kinds[task.id] is ProjectExecutableOperationKind.ACTION_EXECUTION:
-                        request = self._revised_action_request_resolver(task)
-                        if request is None:
-                            raise ValueError(
-                                f"action execution task has no executable request: {task.id}"
-                            )
-                        action_requests[task.id] = ActionProtocol.normalize(request)
-                        if action_requests[task.id] is None:
-                            raise ValueError(
-                                f"action execution task has an invalid executable request: {task.id}"
-                            )
-            binding = ProjectExecutableOperationBinding.from_model(
-                model=model,
-                workspace_id=plan.project.workspace_id,
-                operation_kinds=operation_kinds,
-                action_requests=action_requests,
-            )
-            current_plan = plan
+            model=execution_model or self._execution_model_from_plan(plan)
+            if operation_binding is not None:
+                binding=operation_binding
+            else:
+                operation_kinds=self._operation_kinds(model)
+                action_requests={}
+                if self._revised_action_request_resolver is not None:
+                    for task in model.task_graph.tasks:
+                        if operation_kinds[task.id] is ProjectExecutableOperationKind.ACTION_EXECUTION:
+                            request=self._revised_action_request_resolver(task)
+                            if request is None:
+                                raise ValueError(f"action execution task has no executable request: {task.id}")
+                            action_requests[task.id]=ActionProtocol.normalize(request)
+                            if action_requests[task.id] is None:
+                                raise ValueError(f"action execution task has an invalid executable request: {task.id}")
+                binding=ProjectExecutableOperationBinding.from_model(model=model,workspace_id=plan.project.workspace_id,operation_kinds=operation_kinds,action_requests=action_requests)
+            current_plan=plan
 
-        routing = ProjectTaskRoutingRequirements.from_model(
-            model=model,
-            workspace_id=plan.project.workspace_id,
-            requirements={
-                task.id: TaskRoutingRequirements(
-                    task_id=task.id,
-                    required_capabilities=("coding",),
-                    modality="text",
-                )
-                for task in model.task_graph.tasks
-            },
-        )
+        if routing_requirements is not None:
+            routing=routing_requirements
+        elif self._legacy_compatibility is not None:
+            routing=self._legacy_compatibility.routing_requirements(model=model,workspace_id=plan.project.workspace_id)
+        else:
+            raise ValueError("canonical routing requirements are required for generic production execution")
         executor = _ProductionTaskExecutor(
             action_executor,
             execution_workspace,
             action_request_resolver=self._revised_action_request_resolver,
+            legacy_compatibility=self._legacy_compatibility,
         )
         intent_store = OperationIntentStore(
             workspace.state_path / "operation-intents.json"
@@ -581,7 +528,7 @@ class ProjectExecutionApplicationBoundary:
             reconciliation_handler=reconcile_unknown,
             filesystem_precondition_resolver=filesystem_precondition_resolver,
         )
-        verifier = _ProductionTaskVerifier(execution_workspace, executor)
+        verifier = _ProductionTaskVerifier(execution_workspace, executor, legacy_compatibility=self._legacy_compatibility)
         profiles = self._profiles()
 
         replan_handler = None
@@ -712,16 +659,7 @@ class ProjectExecutionApplicationBoundary:
 
     @staticmethod
     def _operation_kinds(model: ProjectExecutionModel) -> dict[str, ProjectExecutableOperationKind]:
-        kinds = (
-            ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
-            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
-            ProjectExecutableOperationKind.IDE_OPEN,
-            ProjectExecutableOperationKind.APPLICATION_RUN,
-            ProjectExecutableOperationKind.TEST_VERIFICATION,
-        )
-        if len(model.task_graph.task_ids) != len(kinds):
-            raise ValueError("production execution model requires the canonical five-task workflow parent plan")
-        return dict(zip(model.task_graph.task_ids, kinds))
+        return LegacyProjectExecutionCompatibilityAdapter().operation_kinds(model)
 
     def _profiles(self) -> dict[str, CapabilityProfile]:
         profiles: dict[str, CapabilityProfile] = {}
@@ -768,15 +706,4 @@ class ProjectExecutionApplicationBoundary:
 
     @staticmethod
     def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
-        task_ids = plan.task_graph.task_ids
-        if len(task_ids) != 5:
-            raise ValueError("production execution model requires the canonical five-task parent plan")
-        phases = tuple(
-            ProjectPhase(f"phase-{index}", index, (f"batch-{index}",))
-            for index in range(1, 6)
-        )
-        batches = tuple(
-            ProjectBatch(f"batch-{index}", f"phase-{index}", 1, (task_id,))
-            for index, task_id in enumerate(task_ids, 1)
-        )
-        return ProjectExecutionModel.from_project_plan(plan=plan, phases=phases, batches=batches)
+        return ProjectExecutionApplicationBoundary._model_from_plan(plan)
