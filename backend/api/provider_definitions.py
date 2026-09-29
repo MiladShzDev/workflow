@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.intelligence import CapabilityProfile
 from core.agent_container import container
 
 
@@ -78,6 +79,21 @@ class ProviderReorderRequest(BaseModel):
     provider_ids: list[str]
 
 
+def serialize_profile(profile: CapabilityProfile | None) -> dict[str, Any] | None:
+    if profile is None:
+        return None
+    return {
+        "provider_id": profile.provider_id,
+        "capabilities": list(profile.capabilities),
+        "specialization_confidence": dict(profile.specialization_confidence),
+        "modalities": list(profile.modalities),
+        "context_capacity": profile.context_capacity,
+        "reliability": profile.reliability,
+        "latency_p50_ms": profile.latency_p50_ms,
+        "evidence_count": profile.evidence_count,
+    }
+
+
 def serialize(provider: ProviderDefinition) -> dict[str, Any]:
     return {
         "id": provider.id,
@@ -103,6 +119,7 @@ async def create_provider_definition(request: ProviderDefinitionRequest):
         container.provider_manager.validate_definition(definition)
         registry.add(definition)
         container.sync_provider_runtime()
+        await container.discover_provider_capabilities(definition.id)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(registry.get(request.id))
@@ -128,6 +145,7 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
         container.provider_manager.validate_definition(updated)
         registry.upsert(updated)
         container.sync_provider_runtime()
+        await container.discover_provider_capabilities(updated.id)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(updated)
@@ -159,7 +177,28 @@ async def _set_enabled(provider_id: str, enabled: bool):
     )
     registry.upsert(updated)
     container.sync_provider_runtime()
+    if enabled:
+        await container.discover_provider_capabilities(updated.id)
+    else:
+        container.invalidate_provider_capabilities(updated.id)
     return serialize(updated)
+
+
+@router.post("/{provider_id}/discover")
+async def discover_provider_capabilities(provider_id: str):
+    try:
+        profile = await container.discover_provider_capabilities(provider_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"profile": serialize_profile(profile)}
+
+
+@router.get("/{provider_id}/capability-profile")
+async def get_capability_profile(provider_id: str):
+    if registry.get(provider_id) is None:
+        raise HTTPException(status_code=404, detail="Provider not found")
+    profile = container.capability_discovery.load(provider_id)
+    return {"profile": serialize_profile(profile)}
 
 
 @router.post("/reorder")
@@ -175,4 +214,5 @@ async def reorder_provider_definitions(request: ProviderReorderRequest):
 async def delete_provider_definition(provider_id: str):
     if not registry.remove(provider_id):
         raise HTTPException(status_code=404, detail="Provider not found")
+    container.invalidate_provider_capabilities(provider_id)
     container.sync_provider_runtime()
