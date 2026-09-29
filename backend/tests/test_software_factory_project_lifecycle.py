@@ -92,7 +92,11 @@ class SoftwareFactoryProjectLifecycleBoundaryTests(unittest.IsolatedAsyncioTestC
         return project, task, action_execution
 
     def _boundary(self, *, success):
-        executor = ProjectLifecycleExecutor(ActionExecutor(ActionRegistry()), ProcessManager())
+        executor = ProjectLifecycleExecutor(
+            ActionExecutor(ActionRegistry()),
+            ProcessManager(),
+            ProjectLifecycleCheckpointStore(Path(tempfile.mkdtemp()) / "executor-checkpoints.json"),
+        )
         composer = ProjectLifecycleComposer(
             executor,
             ProjectLifecycleCheckpointStore(Path(tempfile.mkdtemp()) / "checkpoints.json"),
