@@ -882,5 +882,75 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(result.recovery_events, ())
 
+    async def test_paused_resume_persists_running_state_before_executor(self):
+        model = self._model()
+        binding = self._binding(model)
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(
+                "project-21-8",
+                "workspace-21-8",
+            )
+            store = ProjectExecutionStateStore(workspace)
+            paused = ProjectExecutionState(
+                project_id=model.project_id,
+                workspace_id="workspace-21-8",
+                plan_id=model.plan_id,
+                status=ProjectExecutionStatus.PAUSED,
+                current_phase_id="phase-1",
+                current_batch_id="batch-1",
+                active_task_id=None,
+                tasks=(
+                    ProjectTaskExecutionState("task-a", TaskStatus.READY),
+                    ProjectTaskExecutionState("task-b", TaskStatus.PENDING),
+                ),
+                verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
+            )
+            store.save(paused, model=model, operation_binding=binding)
+
+            observed = []
+
+            class ObservingExecutor:
+                async def execute(self, *, task, operation, routing):
+                    persisted = store.load()
+                    observed.append(
+                        (
+                            persisted.status,
+                            persisted.active_task_id,
+                            persisted.task_state(task.id).status,
+                        )
+                    )
+                    return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+            registry, profiles, health, quota = self._providers()
+            result = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id="workspace-21-8",
+                operation_binding=binding,
+                routing_requirements=self._requirements(model),
+                state_store=store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=ObservingExecutor(),
+                verifier=RecordingVerifier(),
+                request_id_prefix="paused-resume-running-state",
+                resume_task_id="task-a",
+            )
+
+            self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
+            self.assertEqual(
+                observed,
+                [(
+                    ProjectExecutionStatus.RUNNING,
+                    "task-a",
+                    TaskStatus.RUNNING,
+                )],
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
