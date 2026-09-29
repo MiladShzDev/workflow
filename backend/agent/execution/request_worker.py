@@ -130,7 +130,11 @@ class RequestWorker:
             state = request_manager.get(request_id)
             if state is not None and state.get("status") == "cancelled":
                 return state.get("response") or {"success": False, "status": "cancelled", "reason": "Request cancelled"}
-            result = {"success": False, "error": str(exc)}
+            result = {
+                "success": False,
+                "status": "failed",
+                "error": str(exc),
+            }
             return self._store_response(request_id, result, request_manager)
 
         finally:
