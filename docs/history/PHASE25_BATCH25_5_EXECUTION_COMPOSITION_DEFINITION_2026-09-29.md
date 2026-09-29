@@ -2,7 +2,7 @@
 
 ## Status
 
-**IMPLEMENTED — LOCAL VALIDATION PENDING**
+**CLOSED — LOCALLY VALIDATED**
 
 - Issue: #273
 - Branch: `phase25-batch25-5-generic-project-execution-composition`
@@ -52,7 +52,9 @@ Arbitrary natural-language Task text is never converted here into a privileged `
 
 ## Validation
 
-Local validation is pending. Closure requires focused + relevant regression tests, compileall, diff checks and a clean working tree supplied from the developer machine.
+Validation evidence: `docs/history/PHASE25_BATCH25_5_VALIDATION_2026-09-29.md`.
+
+Developer-machine evidence: **91/91 tests PASS; compileall PASS; diff checks PASS; clean working tree**.
 
 ## Non-goals
 
