@@ -15,6 +15,13 @@ from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding, ProjectExecutableOperationKind
 from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+)
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
@@ -154,6 +161,23 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
         return registry
 
     @staticmethod
+    def seed_paused_checkpoint(root: Path, project: Project, request_id: str, execution_lineage_id: str):
+        checkpoint_store = ProjectLifecycleCheckpointStore(
+            root / "workspaces" / project.id / ".myagent" / "project-lifecycle-checkpoints.json"
+        )
+        checkpoint_store.save(
+            ProjectLifecycleCheckpoint(
+                identity=ProjectLifecycleIdentity(project.id, project.workspace_id),
+                operation=ProjectLifecycleOperation.BUILD,
+                operation_id=request_id,
+                stage=ProjectLifecycleStage.PAUSED,
+                step_index=0,
+                total_steps=1,
+                resume_token=f"resume-{execution_lineage_id}-{request_id}",
+            )
+        )
+
+    @staticmethod
     def revised_action_request(task) -> ActionRequest | None:
         if task.id not in {"task-5", "task-6"}:
             return None
@@ -177,6 +201,11 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             )
             process_manager = _ProductionProcessManager()
             planner = _ReplanPlanner()
+            initial_model = ProjectExecutionApplicationBoundary._model_from_plan(self.make_plan())
+            initial_state = __import__("agent.domain.project_execution_state", fromlist=["ProjectExecutionState"]).ProjectExecutionState.initial(
+                initial_model, workspace_id="workspace-production-replan"
+            )
+            self.seed_paused_checkpoint(root, self.make_plan().project, "production-replan-acceptance", initial_state.execution_lineage_id)
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=process_manager,
@@ -433,6 +462,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             store.save(paused, model=model, operation_binding=binding)
 
             planner = _ReplanPlanner(second_generation=True)
+            self.seed_paused_checkpoint(root, parent_plan.project, "production-second-generation-restart", revision.execution_lineage_id)
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=_SecondGenerationProcessManager(),
@@ -483,6 +513,11 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             )
             process_manager = _ProductionProcessManager()
             planner = _ReplanPlanner()
+            initial_model = ProjectExecutionApplicationBoundary._model_from_plan(self.make_plan())
+            initial_state = __import__("agent.domain.project_execution_state", fromlist=["ProjectExecutionState"]).ProjectExecutionState.initial(
+                initial_model, workspace_id="workspace-production-replan"
+            )
+            self.seed_paused_checkpoint(root, self.make_plan().project, "production-replan-failure-acceptance", initial_state.execution_lineage_id)
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=process_manager,
