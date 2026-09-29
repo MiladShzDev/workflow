@@ -547,3 +547,22 @@ Phase 25 is CLOSED only when all of the following are true:
 
 PR #230 is treated as historical implementation evidence only. Its branch is not the Phase 25 base and SHALL NOT be merged blindly because it predates the current `main` architecture and is materially behind current main.
 
+
+
+### Batch 25.7.x — Evidence-Based Provider Capability Discovery & Routing Readiness
+
+**Status: DEFINED — IMPLEMENTATION NOT STARTED**
+
+Batch 25.7.x is a bounded prerequisite slice for the real Desktop acceptance of Batch 25.7. It closes the gap between dynamic Provider registration and the existing evidence-based capability/routing architecture.
+
+- Definition: `docs/history/PHASE25_BATCH25_7X_CAPABILITY_DISCOVERY_DEFINITION_2026-09-30.md`
+- Contract: `docs/backend/PHASE25_BATCH25_7X_CAPABILITY_DISCOVERY_CONTRACT.md`
+- Boundary: Provider Registration → Capability Discovery → CapabilityEvidence → CapabilityProfileBuilder → persisted profile → existing TaskRouter.
+- Discovery sources: provider-native metadata/self-description, trusted official provider metadata, bounded controlled runtime probe.
+- No manual capability entry is required for routing readiness.
+- Provider definition capabilities are supplemental metadata, not unconditional runtime truth.
+- Unknown/no-trusted-evidence providers fail closed for capability-constrained routing.
+- No new scheduler, router, executor, verifier, recovery engine or Workspace mutation authority.
+- Batch 25.7 real Desktop acceptance remains OPEN and is not satisfied by this definition.
+
+The batch must be locally validated before closure. Phase 25 remains OPEN and Phase 26 remains undefined.
