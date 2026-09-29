@@ -27,12 +27,20 @@ class ProviderBridgeDynamicRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(LookupError, "Provider is disabled"):
             self.bridge._resolve_provider("disabled")
 
-    def test_api_provider_definition_has_no_web_runtime_adapter(self):
-        provider = ProviderDefinition("api", "API", ProviderType.API)
+    def test_api_provider_definition_resolves_generic_runtime_adapter(self):
+        provider = ProviderDefinition(
+            "api",
+            "API",
+            ProviderType.API,
+            endpoint="https://example.test/inference",
+        )
         self.registry.add(provider)
+        self.manager.sync_dynamic((provider,), self.resolver)
 
-        with self.assertRaisesRegex(LookupError, "runtime adapter"):
-            self.bridge._resolve_provider("api")
+        resolved = self.bridge._resolve_provider("api")
+
+        self.assertEqual(resolved.name, "api")
+        self.assertTrue(self.manager.is_dynamic("api"))
 
 
 if __name__ == "__main__":
