@@ -27,6 +27,7 @@ class CapabilityEvidence:
     latency_ms: float | None = None
     modality: str | None = None
     context_capacity: int | None = None
+    provenance: Mapping[str, str] = MappingProxyType({})
 
     def __post_init__(self) -> None:
         if not self.provider_id.strip():
@@ -45,6 +46,14 @@ class CapabilityEvidence:
             raise ValueError("context_capacity must be positive")
         if self.modality is not None and not self.modality.strip():
             raise ValueError("modality must not be empty")
+        if not isinstance(self.provenance, Mapping):
+            raise ValueError("provenance must be a mapping")
+        if any(
+            not isinstance(key, str) or not key.strip()
+            or not isinstance(value, str)
+            for key, value in self.provenance.items()
+        ):
+            raise ValueError("provenance must contain string keys and values")
 
 
 @dataclass(frozen=True, slots=True)
