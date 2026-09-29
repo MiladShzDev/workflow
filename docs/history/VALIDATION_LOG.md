@@ -1,3 +1,15 @@
+## 2026-09-29 — Phase 25.2 Reconciliation / Batch 25.3 Definition
+
+- Repository reconciliation confirmed Batch 25.2 is implemented through the combined 25.2A + 25.2B slices.
+- PR #264 (25.2A) and PR #265 (25.2B) are merged to main.
+- 25.2A local evidence: 48/48 PASS; compileall PASS; diff checks PASS; clean working tree.
+- 25.2B local evidence: 50/50 PASS; compileall PASS; diff checks PASS; clean working tree.
+- No new local test run was claimed by this documentation-only reconciliation; the evidence above is the developer-machine evidence already recorded in the canonical batch validation documents.
+- Batch 25.3 Issue #266 and definition were created with a bounded durable materialization/control-plane scope.
+- Batch 25.3 acceptance remains pending implementation and developer-machine validation.
+
+Status: **RECONCILED — Batch 25.3 READY TO START**
+
 ## 2026-09-29 — Phase 25 Batch 25.1B — Live Admission Closure
 
 - Branch: `phase25-batch25-1b-live-admission-closure`.

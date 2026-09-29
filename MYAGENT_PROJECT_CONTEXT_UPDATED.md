@@ -1,3 +1,16 @@
+## 2026-09-29 — Phase 25.2 Reconciled — Batch 25.3 Ready
+
+Batch 25.2 is now **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B.
+
+- PR #264 (25.2A) is merged to main and contains the provider-planning boundary.
+- PR #265 (25.2B) is merged to main and composes the provider-backed planner into generic PROJECT production admission.
+- 25.2A must not be treated as a separate pending merge or implementation branch for Phase 25 progression.
+- Batch 25.3 is now **DEFINED — READY TO START** under Issue #266.
+- Definition: docs/history/PHASE25_BATCH25_3_MATERIALIZATION_DEFINITION_2026-09-29.md
+- Boundary: Validated Project Plan → Existing Project Control Plane → Durable Project State.
+- Batch 25.3 must reuse existing durable Project/control-plane and execution-state authorities and must not introduce new execution, routing, verification, recovery or Workspace mutation authority.
+- Phase 25 remains OPEN until Batches 25.3–25.7 are closed with local evidence and the required real unprefixed Desktop PROJECT E2E is recorded.
+
 # Canonical Current State — 2026-09-29
 
 ## Phase 25 — Generic Autonomous Project Orchestration

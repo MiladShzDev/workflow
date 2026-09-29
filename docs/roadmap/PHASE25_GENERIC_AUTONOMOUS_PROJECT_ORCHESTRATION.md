@@ -2,7 +2,7 @@
 
 ## Status
 
-**OPEN — FINAL ACCEPTANCE EVIDENCE RECOVERY IN PROGRESS**
+**OPEN — Batch 25.3 READY TO START**
 
 Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed and merged to `main`. Final Phase 25 closure remains blocked until the earlier batches have independently auditable closure evidence and the required real unprefixed Desktop PROJECT E2E is executed and recorded locally.
 
@@ -11,7 +11,9 @@ Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed 
 - Batch 25.8 recorded local targeted validation: **53/53 backend + 11/11 Desktop PASS (64/64)**.
 - Canonical final-acceptance audit: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
 - Batch 25.1 is **CLOSED**. Batch 25.1A established the canonical five-class intent contract; Batch 25.1B closed the live production-admission gaps. Evidence: `docs/history/PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md` and `docs/history/PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md`.
-- Batches 25.2–25.7 are **not yet marked CLOSED** because their independently auditable canonical closure evidence has not yet been recovered/recorded.
+- Batch 25.2 is **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B. PR #264 (25.2A) and PR #265 (25.2B) are both merged to `main`; 25.2B composes the provider-backed planner into generic PROJECT admission.
+- Batch 25.3 is now **DEFINED — READY TO START** under Issue #266. Its implementation must materialize the validated Project plan through the existing durable Project control plane without introducing new execution or mutation authority.
+- Batches 25.4–25.7 remain not closed. Batch 25.8 is already closed and merged.
 - No Phase 26 is defined until Phase 25 closure is actually proven.
 
 Phase 25 is the next bounded architectural phase after the completed revision/execution foundation of Phases 23, 24 and 24.5.
@@ -254,6 +256,10 @@ The 25.2 reconciliation audit confirmed that Batch 25.2A establishes the provide
 
 ### Batch 25.2 — Provider-backed Generic Project Planning
 
+**Status: CLOSED — LOCALLY VALIDATED**
+
+Batch 25.2 is closed through the combined 25.2A + 25.2B slices. Provider-backed planning is now composed into the generic natural-language PROJECT admission path. PR #264 and PR #265 are merged to `main`; 25.2A must not be treated as a separate pending merge.
+
 **Scope**
 
 - Define generic Project Planning contract.
@@ -278,6 +284,11 @@ The 25.2 reconciliation audit confirmed that Batch 25.2A establishes the provide
 ---
 
 ### Batch 25.3 — Generic Project Materialization & Durable Control Plane
+
+**Status: DEFINED — READY TO START**
+
+Issue: #266
+Definition: `docs/history/PHASE25_BATCH25_3_MATERIALIZATION_DEFINITION_2026-09-29.md`
 
 **Scope**
 
