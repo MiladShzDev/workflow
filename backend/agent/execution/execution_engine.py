@@ -346,6 +346,11 @@ class ExecutionEngine:
 
     @staticmethod
     def _is_canonical_local_intent(intent) -> bool:
+        if isinstance(intent, dict):
+            # Test/integration seams may provide the already-resolved local
+            # semantic contract as a plain mapping. The actual action list is
+            # validated separately by ActionProtocol and _execute_actions.
+            return intent.get("requires_execution") is True
         metadata = getattr(intent, "metadata", {})
         return (
             isinstance(metadata, dict)
