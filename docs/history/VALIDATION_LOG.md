@@ -1,3 +1,17 @@
+## 2026-09-29 — Phase 25 Reconciliation Batch R1 — Generic Project Production Composition
+
+- Branch: `phase25-reconciliation-2026-09-29`.
+- Local focused validation: **50/50 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- R1 reconciles generic Project orchestration with the provider-runtime baseline while retaining `ProjectExecutionLoop` as the sole Project execution authority and ActionProtocol → ActionValidator → ActionExecutor as the Workspace mutation boundary.
+- Validation covered generic intent, planning, materialization, routing, execution composition, production execution application/recovery, TaskRunner composition and R1 authority-reconciliation tests.
+- Developer-machine validation is the acceptance evidence; GitHub Actions is not used as acceptance evidence.
+- Final working-tree cleanup remains pending removal of test-generated request artifacts before the documentation-closure commit.
+
+Status: **PASS — R1 locally validated; documentation closure in progress.**
+
 ## 2026-09-29 — Phase 25.6 — Domain Admission Independence
 
 - Status: **PASS — CLOSED — LOCALLY VALIDATED**
