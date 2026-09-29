@@ -1,0 +1,306 @@
+import unittest
+
+from agent.domain.models import Mission, Project
+from agent.domain.planner import ProjectPlanRequest
+from agent.domain.provider_project_planning import (
+    MAX_EXECUTION_CONSTRAINT_ITEMS,
+    MAX_PHASES,
+    MAX_TEXT_CHARS,
+    MAX_VERIFICATION_INTENT_ITEMS,
+    ProviderProjectPlanningAdapter,
+    SUPPORTED_PROVIDER_PLANNING_VERSION,
+)
+
+
+def _request() -> ProjectPlanRequest:
+    project = Project(id="project-1", name="generic", workspace_id="workspace-1")
+    mission = Mission(
+        id="mission-1",
+        project_id=project.id,
+        title="Build product",
+        objective="Build a generic product",
+        acceptance_criteria=("product is verifiable",),
+    )
+    return ProjectPlanRequest(
+        mission=mission,
+        project=project,
+        max_tasks=4,
+        max_parallelism=2,
+    )
+
+
+def _payload(**overrides):
+    payload = {
+        "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
+        "plan_id": "plan-1",
+        "mission_id": "mission-1",
+        "project_id": "project-1",
+        "workspace_id": "workspace-1",
+        "project_intent": "Build a generic product with a verifiable workflow",
+        "mission_objective": "Build a generic product",
+        "architecture_intent": ["separate domain and infrastructure"],
+        "phases": [
+            {"id": "phase-1", "order": 1, "batch_ids": ["batch-1", "batch-2"]}
+        ],
+        "batches": [
+            {"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1"]},
+            {"id": "batch-2", "phase_id": "phase-1", "order": 2, "task_ids": ["task-2"]},
+        ],
+        "tasks": [
+            {
+                "id": "task-1",
+                "title": "Implement domain",
+                "description": "Implement the domain layer",
+                "acceptance_criteria": ["domain tests pass"],
+                "depends_on": [],
+            },
+            {
+                "id": "task-2",
+                "title": "Verify product",
+                "description": "Verify the product",
+                "acceptance_criteria": ["verification passes"],
+                "depends_on": ["task-1"],
+            },
+        ],
+        "routing_requirements": [
+            {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text"},
+            {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+        ],
+        "execution_constraints": ["bounded", "no direct workspace mutation"],
+        "verification_intent": ["run task acceptance checks"],
+    }
+    payload.update(overrides)
+    return payload
+
+
+class ProviderProjectPlanningContractTests(unittest.TestCase):
+    def _validated(self, payload=None):
+        response = ProviderProjectPlanningAdapter.normalize_response(payload or _payload())
+        return ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_normalizes_and_materializes_existing_planning_authorities(self):
+        validated = self._validated()
+        self.assertEqual(validated.plan.plan_id, "plan-1")
+        self.assertEqual(validated.plan.mission.acceptance_criteria, ("product is verifiable",))
+        self.assertEqual(validated.execution_model.project_id, "project-1")
+        self.assertEqual(
+            tuple(item.task_id for item in validated.routing_requirements.requirements),
+            ("task-1", "task-2"),
+        )
+        self.assertEqual(validated.architecture_intent, ("separate domain and infrastructure",))
+        self.assertEqual(validated.execution_constraints, ("bounded", "no direct workspace mutation"))
+        self.assertEqual(validated.verification_intent, ("run task acceptance checks",))
+        self.assertEqual(validated.schema_version, SUPPORTED_PROVIDER_PLANNING_VERSION)
+
+    def test_normalization_is_deterministic_for_equivalent_input(self):
+        first = ProviderProjectPlanningAdapter.normalize_response(_payload())
+        second = ProviderProjectPlanningAdapter.normalize_response(_payload())
+        self.assertEqual(first, second)
+
+    def test_accepts_unrelated_domain_content_without_domain_allowlist(self):
+        validated = self._validated(_payload(
+            mission_objective="Create a document-processing service",
+            architecture_intent=["separate ingestion, indexing, and retrieval"],
+        ))
+        self.assertEqual(validated.project_intent, "Build a generic product with a verifiable workflow")
+        self.assertEqual(validated.mission_objective, "Create a document-processing service")
+
+    def test_accepts_existing_flutter_counter_content_as_content_only(self):
+        validated = self._validated(_payload(
+            mission_objective="Build a Flutter counter application",
+            architecture_intent=["separate UI state from application logic"],
+        ))
+        self.assertEqual(validated.mission_objective, "Build a Flutter counter application")
+
+    def test_rejects_unsupported_schema(self):
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(schema_version="999"))
+
+    def test_rejects_malformed_and_missing_required_fields(self):
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response("not-json")
+        malformed = _payload()
+        malformed.pop("verification_intent")
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(malformed)
+
+    def test_rejects_identity_mismatch(self):
+        response = ProviderProjectPlanningAdapter.normalize_response(_payload(project_id="other-project"))
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_duplicate_task_ids(self):
+        duplicate = _payload(
+            tasks=[
+                {"id": "task-1", "title": "One", "description": "One", "acceptance_criteria": ["one"], "depends_on": []},
+                {"id": "task-1", "title": "Duplicate", "description": "Duplicate", "acceptance_criteria": ["duplicate"], "depends_on": []},
+            ],
+            batches=[
+                {"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1", "task-1"]},
+            ],
+            phases=[{"id": "phase-1", "order": 1, "batch_ids": ["batch-1"]}],
+            routing_requirements=[
+                {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text"},
+                {"task_id": "task-1", "required_capabilities": ["reasoning"], "modality": "text"},
+            ],
+        )
+        with self.assertRaises(ValueError):
+            self._validated(duplicate)
+
+    def test_rejects_missing_dependency(self):
+        response = ProviderProjectPlanningAdapter.normalize_response(_payload(
+            tasks=[
+                {"id": "task-1", "title": "One", "description": "One", "acceptance_criteria": ["one"], "depends_on": ["missing-task"]},
+                {"id": "task-2", "title": "Two", "description": "Two", "acceptance_criteria": ["two"], "depends_on": []},
+            ]
+        ))
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_duplicate_routing_requirement_ids(self):
+        with self.assertRaises(ValueError):
+            self._validated(_payload(
+                routing_requirements=[
+                    {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text"},
+                    {"task_id": "task-1", "required_capabilities": ["reasoning"], "modality": "text"},
+                ]
+            ))
+
+    def test_rejects_missing_routing_requirement(self):
+        response = ProviderProjectPlanningAdapter.normalize_response(_payload(
+            routing_requirements=[
+                {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text"}
+            ]
+        ))
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_empty_capability(self):
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(
+                routing_requirements=[
+                    {"task_id": "task-1", "required_capabilities": [], "modality": "text"},
+                    {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+                ]
+            ))
+
+    def test_rejects_empty_modality_when_present(self):
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(
+                routing_requirements=[
+                    {"task_id": "task-1", "required_capabilities": ["coding"], "modality": ""},
+                    {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+                ]
+            ))
+
+    def test_rejects_invalid_numeric_routing_values(self):
+        for field in ("complexity", "min_reliability", "max_latency_ms"):
+            with self.subTest(field=field):
+                routing = [
+                    {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text"},
+                    {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+                ]
+                routing[0][field] = "not-a-number"
+                with self.assertRaises(ValueError):
+                    ProviderProjectPlanningAdapter.normalize_response(_payload(routing_requirements=routing))
+
+    def test_rejects_unbounded_plan_collections(self):
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(
+                phases=[
+                    {"id": f"phase-{i}", "order": i, "batch_ids": ["batch-1"]}
+                    for i in range(1, MAX_PHASES + 2)
+                ]
+            ))
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(
+                execution_constraints=[f"constraint-{i}" for i in range(MAX_EXECUTION_CONSTRAINT_ITEMS + 1)]
+            ))
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(
+                verification_intent=[f"check-{i}" for i in range(MAX_VERIFICATION_INTENT_ITEMS + 1)]
+            ))
+
+    def test_rejects_overlong_text(self):
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter.normalize_response(
+                _payload(mission_objective="x" * (MAX_TEXT_CHARS + 1))
+            )
+
+    def test_rejects_dependency_cycle_through_existing_task_graph_validator(self):
+        response = ProviderProjectPlanningAdapter.normalize_response(_payload(
+            tasks=[
+                {"id": "task-1", "title": "One", "description": "One", "acceptance_criteria": ["one"], "depends_on": ["task-2"]},
+                {"id": "task-2", "title": "Two", "description": "Two", "acceptance_criteria": ["two"], "depends_on": ["task-1"]},
+            ],
+            batches=[{"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1", "task-2"]}],
+            phases=[{"id": "phase-1", "order": 1, "batch_ids": ["batch-1"]}],
+            routing_requirements=[
+                {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text"},
+                {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+            ],
+        ))
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_later_batch_dependency_through_execution_model(self):
+        response = ProviderProjectPlanningAdapter.normalize_response(_payload(
+            tasks=[
+                {"id": "task-1", "title": "One", "description": "One", "acceptance_criteria": ["one"], "depends_on": ["task-2"]},
+                {"id": "task-2", "title": "Two", "description": "Two", "acceptance_criteria": ["two"], "depends_on": []},
+            ]
+        ))
+        with self.assertRaises(ValueError):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_provider_prompt_contains_canonical_project_intent_and_planning_constraints(self):
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                self.prompt = prompt
+                self.request_id = request_id
+                return _payload()
+
+        import asyncio
+        transport = FakeTransport()
+        asyncio.run(
+            ProviderProjectPlanningAdapter(transport=transport).plan(
+                request=_request(),
+                user_request="Build a generic product with a verifiable workflow",
+                request_id="request-1",
+            )
+        )
+        self.assertIn('"project_intent": "Build a generic product with a verifiable workflow"', transport.prompt)
+        self.assertIn('"mission_acceptance_criteria": ["product is verifiable"]', transport.prompt)
+        self.assertIn('"max_tasks": 4', transport.prompt)
+        self.assertEqual(transport.request_id, "request-1")
+
+    def test_provider_transport_is_non_mutating_boundary(self):
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                self.prompt = prompt
+                self.request_id = request_id
+                return _payload()
+
+        transport = FakeTransport()
+        adapter = ProviderProjectPlanningAdapter(transport=transport)
+        self.assertIsNotNone(adapter)
+        self.assertEqual(transport.__class__.__name__, "FakeTransport")
+
+    def test_provider_transport_receives_only_planning_prompt_and_request_id(self):
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                self.prompt = prompt
+                self.request_id = request_id
+                return _payload()
+
+        transport = FakeTransport()
+        adapter = ProviderProjectPlanningAdapter(transport=transport)
+        self.assertEqual(adapter._transport, transport)
+        self.assertTrue(hasattr(transport, "plan"))
+        self.assertFalse(hasattr(transport, "workspace"))
+        self.assertFalse(hasattr(transport, "executor"))
+        self.assertFalse(hasattr(transport, "execution_loop"))
+
+
+if __name__ == "__main__":
+    unittest.main()

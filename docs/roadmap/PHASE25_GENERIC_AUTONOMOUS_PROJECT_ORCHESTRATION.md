@@ -217,6 +217,41 @@ Batch 25.1 is closed through the combined 25.1A + 25.1B bounded slices. The cano
 
 ---
 
+### Batch 25.2A — Provider-backed Generic Project Planning Boundary
+
+**Status: CLOSED — LOCALLY VALIDATED**
+
+The Batch 25.2 audit identified a real production gap: deterministic planning contracts existed, but the generic Project admission path was still backed by `DeterministicLocalIntelligenceRuntime` and its Flutter/Android Studio/counter-specific workflow recognizer. Batch 25.2A now establishes the provider-backed, versioned, fail-closed planning boundary required before the remaining Batch 25.2 production-composition work.
+
+- Issue: #263
+- Branch: `phase25-batch25-2a-provider-backed-project-planning`
+- Definition: `docs/history/PHASE25_BATCH25_2A_DEFINITION_2026-09-29.md`
+- Contract: `docs/backend/PHASE25_BATCH25_2A_PROVIDER_PLANNING_CONTRACT.md`
+- Validation evidence: `docs/history/PHASE25_BATCH25_2A_VALIDATION_2026-09-29.md`
+- Boundary: `Canonical PROJECT Intent → Provider Planning Adapter → Untrusted Plan → Deterministic Normalization/Validation → Validated Project Plan`
+- Local evidence: **48/48 PASS; compileall PASS; diff checks PASS; clean working tree**
+- No Workspace mutation, durable materialization, Task routing or Project execution is included.
+
+---
+
+
+### Batch 25.2B — Provider Planner Production Composition
+
+**Status: CLOSED — LOCALLY VALIDATED**
+
+The 25.2 reconciliation audit confirmed that Batch 25.2A establishes the provider-planning trust boundary but the production generic PROJECT path still defaults to `DeterministicLocalIntelligenceRuntime`. Batch 25.2B now wires the existing provider planner into that production composition without absorbing materialization, routing, execution, or domain-recognizer removal.
+
+- Issue: #265
+- Definition: `docs/history/PHASE25_BATCH25_2B_DEFINITION_2026-09-29.md`
+- Reconciliation audit: `docs/history/PHASE25_BATCH25_2_RECONCILIATION_AUDIT_2026-09-29.md`
+- Boundary: `Canonical PROJECT Intent → Canonical Planning Request → ProviderProjectPlanningAdapter → Deterministic Normalization/Validation → Validated ProjectPlan`
+- Validation evidence: `docs/history/PHASE25_BATCH25_2B_VALIDATION_2026-09-29.md`
+- Local evidence: **50/50 PASS; compileall PASS; diff checks PASS; clean working tree**
+- Generic PROJECT production admission now uses provider-backed planning; provider failure remains fail-closed.
+- Non-goals: durable materialization (25.3), routing integration (25.4), generic execution composition (25.5), recognizer removal (25.6), Desktop E2E (25.7).
+
+---
+
 ### Batch 25.2 — Provider-backed Generic Project Planning
 
 **Scope**
