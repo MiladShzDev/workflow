@@ -2,7 +2,7 @@
 
 Batch 25.4 is now **CLOSED — LOCALLY VALIDATED** after developer-machine acceptance.
 
-- PR #269 implements the generic Project-plan-to-routing composition seam and is ready for merge after documentation synchronization.
+- PR #269 implements the generic Project-plan-to-routing composition seam and is merged to `main` at `b9ea264112a356e2d2c34ed0ff26e9422e258f4c`.
 - Validated implementation/test head: `e235b8e539ed62b5e532393d8f268f597989ed8f`.
 - Focused + relevant routing/provider/Project execution validation: **91/91 PASS**.
 - `python -m compileall agent tests`: PASS.
@@ -12,6 +12,8 @@ Batch 25.4 is now **CLOSED — LOCALLY VALIDATED** after developer-machine accep
 - Validation record: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
 - Canonical routing path remains `ValidatedProviderProjectPlan → GenericProjectTaskRoutingBoundary → Existing ProjectTaskCapabilityRoutingBoundary → Existing ProviderRoutingCoordinator / TaskRouter`.
 - No second routing authority, scheduler, executor, ProjectExecutionLoop, ActionExecutor path or Workspace mutation authority was introduced.
+- Documentation closure merged in PR #271 at `f69d04db6f0d7f4019db9b8c8cf5c222373667bd`.
+- Issue #269 is closed as completed.
 - Batch 25.5 — Generic Project Execution Composition — is now the next bounded Phase 25 slice.
 
 ## 2026-09-29 — Phase 25.3 Closed — Batch 25.4 Ready
