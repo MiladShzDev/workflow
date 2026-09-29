@@ -20,7 +20,9 @@ class ProjectService {
   static Future<List<Map<String, dynamic>>> getProjects({int limit = 50}) async {
     final response = await _client.get(Uri.parse(baseUrl)).timeout(const Duration(seconds: 5));
     if (response.statusCode != 200) {
-      throw ProjectServiceException('Project list request failed (' + response.statusCode.toString() + ').');
+      throw ProjectServiceException(
+        'Project list request failed (${response.statusCode}).',
+      );
     }
     final payload = jsonDecode(response.body);
     if (payload is! Map<String, dynamic> || payload['success'] != true) {
@@ -41,21 +43,27 @@ class ProjectService {
     if (projectId.trim().isEmpty) {
       throw const ProjectServiceException('Project ID must not be empty.');
     }
-    final uri = Uri.parse(baseUrl + '/' + Uri.encodeComponent(projectId));
+    final uri = Uri.parse('$baseUrl/${Uri.encodeComponent(projectId)}');
     final response = await _client.get(uri).timeout(const Duration(seconds: 5));
     if (response.statusCode != 200) {
-      throw ProjectServiceException('Project detail request failed (' + response.statusCode.toString() + ').');
+      throw ProjectServiceException(
+        'Project detail request failed (${response.statusCode}).',
+      );
     }
     final payload = jsonDecode(response.body);
     if (payload is! Map<String, dynamic> || payload['success'] != true) {
       final status = payload is Map ? payload['status']?.toString() : null;
       throw ProjectServiceException(
-        status == 'not_found' ? 'Project was not found.' : 'Project detail response was invalid.',
+        status == 'not_found'
+            ? 'Project was not found.'
+            : 'Project detail response was invalid.',
       );
     }
     final project = payload['project'];
     if (project is! Map) {
-      throw const ProjectServiceException('Project detail response did not contain project data.');
+      throw const ProjectServiceException(
+        'Project detail response did not contain project data.',
+      );
     }
     return {
       ...Map<String, dynamic>.from(project),
