@@ -1,13 +1,17 @@
-## 2026-09-30 — Phase 25.7.x AC-3 — Trusted Official Metadata Adapter Implementation
+## 2026-09-30 — Phase 25.7.x AC-3 — Trusted Official Metadata Adapter — Local Validation
 
 - Scope: bounded official-source capability metadata adapter associated explicitly with a Provider definition.
 - Implementation: `backend/agent/providers/official_metadata.py`.
-- Integration: `CapabilityDiscovery` now consumes the adapter before the controlled runtime probe; production composition wires the adapter from `AgentContainer`.
-- Trust boundary: HTTPS only, exact configured domain, exact Provider identity, no credential headers/cookies/tokens, no redirects to another domain, bounded response size/time, exact configured URL only, normalized evidence with provenance.
+- Integration: `CapabilityDiscovery` consumes the adapter before the controlled runtime probe; production `AgentContainer` wires the adapter explicitly.
+- Local focused validation: **51/51 PASS** across capability discovery, provider-definition API, provider persistence, dynamic routing/runtime, routing integration and production execution application.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- The 51-test suite includes trusted official metadata identity/domain/provenance tests, persistence/reload tests, production durable-profile loading and the provider-definition lifecycle regression fixed in commit `ccefe8166ddf9eae821c39e9d0a8172af90c2014`.
+- Working tree contains pre-existing/runtime-generated request artifacts plus provider capability/provider data and unrelated Desktop files; these were not reset or included in the capability-discovery milestone.
 - No vendor capability map, arbitrary crawling/scraping, Workspace mutation, scheduler or execution authority introduced.
-- Local validation of this new implementation is **PENDING** and must be performed on the developer machine before AC-3 or Batch 25.7.x is marked closed.
 
-Status: **IMPLEMENTED — LOCAL VALIDATION PENDING.**
+Status: **PASS — AC-3 locally validated; Batch 25.7.x implementation remains open pending the remaining readiness/acceptance gates.**
 
 ## 2026-09-29 — Phase 25 Reconciliation Batch R1 — Generic Project Production Composition
 
