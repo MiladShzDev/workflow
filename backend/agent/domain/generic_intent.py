@@ -193,7 +193,7 @@ class GenericIntentResolver:
         if not isinstance(semantic, NaturalLanguageIntent):
             raise ValueError("semantic resolver returned an invalid intent")
 
-        raw_kind = getattr(semantic, "intent_kind", None)
+        raw_kind = getattr(semantic, "intent_kind", None) or getattr(semantic, "phase25_kind", None)
         confidence = float(semantic.confidence)
         objective = semantic.goal.strip() or request.text
         evidence = GenericIntentResolver._evidence(semantic)
