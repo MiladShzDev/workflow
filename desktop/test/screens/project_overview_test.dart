@@ -40,7 +40,7 @@ void main() {
     expect(find.byType(ProjectOverviewScreen), findsOneWidget);
   });
 
-  testWidgets('project overview renders canonical project metadata without inferring verification', (tester) async {
+  testWidgets('project overview preserves canonical project id and does not infer verification', (tester) async {
     final client = _FakeClient([
       _json({'success': true, 'projects': [
         {'id': 'project-1', 'name': 'Example Project', 'workspace_id': 'workspace-1', 'mission_id': 'mission-1', 'objective': 'Build example'},
@@ -57,9 +57,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Example Project'), findsWidgets);
+    expect(find.text('Project ID: project-1'), findsOneWidget);
     expect(find.text('Build example'), findsOneWidget);
     expect(find.text('Create files'), findsOneWidget);
     expect(find.text('Verification evidence is unavailable from the canonical project payload.'), findsOneWidget);
     expect(client.requests.map((r) => r.url.path).toList(), ['/api/v1/project', '/api/v1/project/project-1']);
+  });
+
+  testWidgets('project overview distinguishes backend failure from an empty project list', (tester) async {
+    ProjectService.setHttpClient(_FakeClient([
+      _json({'success': false, 'status': 'unavailable'}, statusCode: 503),
+    ]));
+
+    await tester.pumpWidget(const MaterialApp(home: ProjectOverviewScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Project data is unavailable'), findsOneWidget);
+    expect(find.text('No projects available'), findsNothing);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('project overview does not leave detail pane in loading state after failure', (tester) async {
+    ProjectService.setHttpClient(_FakeClient([
+      _json({'success': true, 'projects': [
+        {'id': 'project-1', 'name': 'Example Project'},
+      ]}),
+      _json({'success': false, 'status': 'not_found', 'project_id': 'project-1'}),
+    ]));
+
+    await tester.pumpWidget(const MaterialApp(home: ProjectOverviewScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Project data is unavailable'), findsOneWidget);
+    expect(find.text('Loading project context…'), findsNothing);
+    expect(find.text('Retry'), findsOneWidget);
   });
 }
