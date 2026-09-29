@@ -10,20 +10,19 @@ here.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+import math
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
-from agent.domain.architecture_plan import ProjectArchitecturePlan
 from agent.providers.routing import TaskRoutingRequirements
 from agent.router.provider_registry import get_all_providers
 
 
 SUPPORTED_PROVIDER_PLANNING_VERSION = "1"
-MAX_PROVIDER_RESPONSE_CHARS = 200_000
 MAX_PHASES = 32
 MAX_BATCHES = 256
 MAX_VERIFICATION_INTENT_ITEMS = 32
@@ -278,9 +277,6 @@ class ProviderProjectPlanningAdapter:
             raise ValueError("provider plan task ids must be unique")
         if {item.task_id for item in response.routing_requirements} != task_ids:
             raise ValueError("routing requirements must cover every task exactly once")
-        if {item.task_id for item in response.batches for _ in (0,)} != set():
-            pass
-
         plan = ProjectPlanBuilder.build(
             plan_id=response.plan_id,
             request=request,
@@ -365,12 +361,26 @@ class ProviderProjectPlanningAdapter:
         min_context = item.get("min_context_capacity")
         if min_context is not None:
             min_context = cls._positive_int(min_context, "routing requirement min_context_capacity")
+        try:
+            complexity = float(item.get("complexity", 0.5))
+            min_reliability = float(item.get("min_reliability", 0.0))
+            max_latency_ms = (
+                float(item["max_latency_ms"])
+                if item.get("max_latency_ms") is not None
+                else None
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError("routing requirement numeric values are invalid") from exc
+        if not math.isfinite(complexity) or not math.isfinite(min_reliability):
+            raise ValueError("routing requirement numeric values must be finite")
+        if max_latency_ms is not None and not math.isfinite(max_latency_ms):
+            raise ValueError("routing requirement max_latency_ms must be finite")
         return TaskRoutingRequirements(
             task_id=cls._text(item.get("task_id"), "routing requirement task_id"),
             required_capabilities=tuple(cls._text(value, "routing capability") for value in capabilities),
             modality=modality,
             min_context_capacity=min_context,
-            complexity=float(item.get("complexity", 0.5)),
-            min_reliability=float(item.get("min_reliability", 0.0)),
-            max_latency_ms=(float(item["max_latency_ms"]) if item.get("max_latency_ms") is not None else None),
+            complexity=complexity,
+            min_reliability=min_reliability,
+            max_latency_ms=max_latency_ms,
         )
