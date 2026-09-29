@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from agent.domain.provider_project_planning import ProviderProjectPlanningAdapter
 from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBoundary
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.semantic.nlu import NaturalLanguageIntentResolver, Phase25IntentKind
@@ -99,10 +100,48 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
             def recognize(self, text):
                 raise AssertionError("domain recognizer must not be consulted")
 
+        class _PlanningTransport:
+            async def plan(self, *, prompt, request_id):
+                import json
+                payload = json.loads(prompt)
+                return {
+                    "schema_version": "1",
+                    "plan_id": f"plan-{request_id}",
+                    "mission_id": payload["mission_id"],
+                    "project_id": payload["project_id"],
+                    "workspace_id": payload["workspace_id"],
+                    "project_intent": payload["project_intent"],
+                    "mission_objective": payload["mission_objective"],
+                    "architecture_intent": ["Generic application architecture"],
+                    "phases": [{"id": "phase-1", "order": 1, "batch_ids": ["batch-1"]}],
+                    "batches": [{"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1"]}],
+                    "tasks": [{
+                        "id": "task-1",
+                        "title": "Build inventory",
+                        "description": "Build the inventory application.",
+                        "acceptance_criteria": payload["mission_acceptance_criteria"],
+                        "depends_on": [],
+                    }],
+                    "routing_requirements": [{
+                        "task_id": "task-1",
+                        "required_capabilities": ["coding"],
+                        "modality": "text",
+                        "min_context_capacity": 1000,
+                        "complexity": 0.5,
+                        "min_reliability": 0.8,
+                        "max_latency_ms": 5000,
+                    }],
+                    "execution_constraints": ["Planning is non-mutating."],
+                    "verification_intent": ["Verify the inventory application."],
+                }
+
         boundary = ApplicationIntentIntegrationBoundary(
             project_workflow=ExplodingRecognizer(),
             semantic_resolver=NaturalLanguageIntentResolver(
                 _Interpreter(_payload(Phase25IntentKind.PROJECT))
+            ),
+            project_planner=ProviderProjectPlanningAdapter(
+                transport=_PlanningTransport()
             ),
         )
         result = await boundary.evaluate_async(
