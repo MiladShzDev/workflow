@@ -165,6 +165,7 @@ class ProjectRevisedExecutionActivationTests(unittest.TestCase):
             current_state.execution_lineage_id,
         )
         self.assertEqual(activation.state.replan_attempts, 1)
+        self.assertEqual(activation.state.recovery_attempts, 0)
         self.assertEqual(activation.state.status, ProjectExecutionStatus.READY)
         self.assertEqual(activation.preserved_task_ids, ("task-a",))
         self.assertEqual(
