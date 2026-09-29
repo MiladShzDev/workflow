@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+
+import '../design_system/myagent_tokens.dart';
+import '../models/project_presentation_model.dart';
+import '../services/project_service.dart';
+
+class ProjectOverviewScreen extends StatefulWidget {
+  const ProjectOverviewScreen({super.key});
+  @override State<ProjectOverviewScreen> createState() => _ProjectOverviewScreenState();
+}
+
+class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
+  bool loading = true;
+  List<Map<String, dynamic>> projects = const [];
+  String? selectedProjectId;
+  ProjectPresentationModel? selectedProject;
+  String? listError;
+  String? detailError;
+
+  @override void initState() { super.initState(); _loadProjects(); }
+
+  Future<void> _loadProjects() async {
+    setState(() {
+      loading = true;
+      listError = null;
+      detailError = null;
+    });
+    try {
+      final loaded = await ProjectService.getProjects();
+      if (!mounted) return;
+      setState(() { projects = loaded; loading = false; });
+      if (selectedProjectId == null && loaded.isNotEmpty) {
+        await _selectProject(loaded.first['id']?.toString());
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        projects = const [];
+        selectedProject = null;
+        loading = false;
+        listError = error.toString();
+      });
+    }
+  }
+
+  Future<void> _selectProject(String? projectId) async {
+    if (projectId == null || projectId.isEmpty) return;
+    setState(() {
+      selectedProjectId = projectId;
+      selectedProject = null;
+      detailError = null;
+    });
+    try {
+      final detail = await ProjectService.getProject(projectId);
+      if (!mounted || selectedProjectId != projectId) return;
+      setState(() => selectedProject = ProjectPresentationModel.fromPayload(detail));
+    } catch (error) {
+      if (!mounted || selectedProjectId != projectId) return;
+      setState(() => detailError = error.toString());
+    }
+  }
+
+  @override Widget build(BuildContext context) => Scaffold(
+    backgroundColor: MyAgentTokens.background,
+    appBar: AppBar(title: const Text('Projects'), actions: [
+      IconButton(tooltip: 'Refresh projects', onPressed: loading ? null : _loadProjects, icon: const Icon(Icons.refresh_rounded)),
+    ]),
+    body: loading && projects.isEmpty
+        ? const Center(child: CircularProgressIndicator())
+        : listError != null
+            ? _ErrorState(message: listError!, onRetry: _loadProjects)
+            : projects.isEmpty
+                ? const _EmptyProjects()
+                : Row(children: [
+                    SizedBox(width: 300, child: ListView.separated(
+                      padding: const EdgeInsets.all(16), itemCount: projects.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final project = projects[index]; final id = project['id']?.toString() ?? '';
+                        final name = project['name']?.toString();
+                        return ListTile(
+                          selected: id == selectedProjectId, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          leading: const Icon(Icons.folder_special_outlined),
+                          title: Text(name == null || name.isEmpty ? id : name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          subtitle: Text(id, maxLines: 1, overflow: TextOverflow.ellipsis), onTap: () => _selectProject(id),
+                        );
+                      },
+                    )),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: selectedProject != null
+                          ? _ProjectDetail(project: selectedProject!)
+                          : detailError != null
+                              ? _ErrorState(message: detailError!, onRetry: () => _selectProject(selectedProjectId))
+                              : const Center(child: Text('Loading project context…')),
+                    ),
+                  ]),
+  );
+}
+
+class _ProjectDetail extends StatelessWidget {
+  final ProjectPresentationModel project;
+  const _ProjectDetail({required this.project});
+  @override Widget build(BuildContext context) {
+    final name = project.project['name']?.toString();
+    final objective = project.project['objective']?.toString();
+    return SingleChildScrollView(padding: const EdgeInsets.fromLTRB(28, 24, 28, 32), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(name == null || name.isEmpty ? 'Project' : name, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8), Text('Project ID: ${project.projectId.isEmpty ? 'unknown' : project.projectId}', style: const TextStyle(color: Colors.white54)),
+      const SizedBox(height: 24),
+      _Section(title: 'MISSION / INTENT', child: Text(objective == null || objective.isEmpty ? 'Unavailable from canonical project context.' : objective)),
+      const SizedBox(height: 16),
+      _Section(title: 'PROJECT CONTEXT', child: Wrap(spacing: 10, runSpacing: 10, children: [
+        _MetadataChip(label: 'Workspace', value: project.project['workspace_id']),
+        _MetadataChip(label: 'Mission', value: project.project['mission_id']),
+        _MetadataChip(label: 'Workspace path', value: project.project['workspace_path']),
+      ])),
+      const SizedBox(height: 16), _PlanSection(project: project),
+      const SizedBox(height: 16), _ExecutionSection(tasks: project.tasks),
+      const SizedBox(height: 16), _VerificationSection(project: project),
+      const SizedBox(height: 16), _ObservabilitySection(project: project),
+    ]));
+  }
+}
+
+class _PlanSection extends StatelessWidget {
+  final ProjectPresentationModel project;
+  const _PlanSection({required this.project});
+  @override Widget build(BuildContext context) {
+    if (!project.hasPlanEvidence) return const _Section(title: 'PLAN / TASK GRAPH', child: Text('Plan and TaskGraph evidence is unavailable from the canonical project payload.'));
+    return _Section(title: 'PLAN / TASK GRAPH', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (project.plan != null) Text(project.plan.toString()),
+      if (project.taskGraph != null) ...[if (project.plan != null) const SizedBox(height: 10), Text(project.taskGraph.toString())],
+    ]));
+  }
+}
+
+class _ExecutionSection extends StatelessWidget {
+  final List<Map<String, dynamic>> tasks;
+  const _ExecutionSection({required this.tasks});
+  @override Widget build(BuildContext context) => _Section(title: 'EXECUTION', child: tasks.isEmpty
+      ? const Text('No task execution evidence is stored in the project context.')
+      : Column(children: tasks.map((task) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.task_alt_rounded), title: Text(task['task']?.toString() ?? 'Untitled task'), subtitle: Text(task['message']?.toString() ?? ''), trailing: Text(task['status']?.toString() ?? 'unknown'))).toList()));
+}
+
+class _VerificationSection extends StatelessWidget {
+  final ProjectPresentationModel project;
+  const _VerificationSection({required this.project});
+  @override Widget build(BuildContext context) => _Section(title: 'VERIFICATION / RESULT', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(project.hasVerificationEvidence ? 'Verification evidence: ${project.verification}' : 'Verification evidence is unavailable from the canonical project payload.'),
+    const SizedBox(height: 10),
+    Text(project.hasResultEvidence ? 'Result evidence: ${project.result}' : 'Result evidence is unavailable from the canonical project payload.'),
+    const SizedBox(height: 10), const Text('Execution completion is not treated as verification success.'),
+  ]));
+}
+
+class _ObservabilitySection extends StatelessWidget {
+  final ProjectPresentationModel project;
+  const _ObservabilitySection({required this.project});
+  @override Widget build(BuildContext context) => _Section(title: 'LIFECYCLE / REVISION / ACTIVITY', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    _EvidenceLine(label: 'Lifecycle', available: project.hasLifecycleEvidence),
+    _EvidenceLine(label: 'Revision / version', available: project.hasRevisionEvidence),
+    _EvidenceLine(label: 'Provider routing/session', available: project.hasProviderEvidence),
+    _EvidenceLine(label: 'Activity/history', available: project.hasActivityEvidence),
+  ]));
+}
+
+class _EvidenceLine extends StatelessWidget {
+  final String label; final bool available;
+  const _EvidenceLine({required this.label, required this.available});
+  @override Widget build(BuildContext context) {
+    final state = available ? 'available' : 'unavailable';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(children: [
+        Icon(available ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
+        const SizedBox(width: 8),
+        Expanded(child: Text('$label: $state')),
+      ]),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  final String title; final Widget child;
+  const _Section({required this.title, required this.child});
+  @override Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: MyAgentTokens.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: MyAgentTokens.border)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: Colors.white54)), const SizedBox(height: 12), child]));
+}
+
+class _MetadataChip extends StatelessWidget {
+  final String label; final dynamic value;
+  const _MetadataChip({required this.label, required this.value});
+  @override Widget build(BuildContext context) {
+    final text = value == null || value.toString().isEmpty ? 'Unavailable' : value.toString();
+    return Container(constraints: const BoxConstraints(maxWidth: 360), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), decoration: BoxDecoration(color: MyAgentTokens.surfaceRaised, borderRadius: BorderRadius.circular(10)), child: RichText(text: TextSpan(children: [TextSpan(text: '$label  ', style: const TextStyle(color: Colors.white54, fontSize: 11)), TextSpan(text: text, style: const TextStyle(fontSize: 12))])));
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  const _ErrorState({required this.message, required this.onRetry});
+
+  @override Widget build(BuildContext context) => Center(
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      const Icon(Icons.cloud_off_rounded, size: 48),
+      const SizedBox(height: 14),
+      const Text('Project data is unavailable'),
+      const SizedBox(height: 6),
+      Text(message, textAlign: TextAlign.center),
+      const SizedBox(height: 14),
+      OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: const Text('Retry')),
+    ]),
+  );
+}
+
+class _EmptyProjects extends StatelessWidget {
+  const _EmptyProjects();
+  @override Widget build(BuildContext context) => const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.folder_open_rounded, size: 48, color: Colors.white38), SizedBox(height: 14), Text('No projects available'), SizedBox(height: 6), Text('Projects appear here when canonical project context has been initialized.', style: TextStyle(color: Colors.white54))]));
+}

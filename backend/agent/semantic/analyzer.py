@@ -29,6 +29,29 @@ class SemanticAnalyzer:
                 requires_execution=False,
             )
 
+        # Structured JSON is parsed by the canonical structured-action
+        # path below. It must not be reinterpreted by the natural-language
+        # resolver (for example, write_file JSON must not become an implicit
+        # executable intent before the structured contract is classified).
+        computer_use = self._extract_computer_use_operation(text)
+        if not computer_use:
+            computer_use = self._extract_natural_language_computer_use_operation(text)
+
+        if computer_use:
+            return ProviderIntent(
+                intent="computer_use",
+                requires_execution=True,
+                operations=[computer_use],
+                explanation=text,
+            )
+
+        if self._is_structured_json_object(text):
+            return ProviderIntent(
+                intent="explanation_only",
+                requires_execution=False,
+                explanation=text,
+            )
+
         resolved = NaturalLanguageIntentResolver().resolve(text)
         if resolved is not None and resolved.operations:
             operations = []
@@ -64,30 +87,6 @@ class SemanticAnalyzer:
                     },
                 )
 
-        computer_use = self._extract_computer_use_operation(
-            text
-        )
-
-        if not computer_use:
-            computer_use = self._extract_natural_language_computer_use_operation(
-                text
-            )
-
-        if computer_use:
-            return ProviderIntent(
-                intent="computer_use",
-                requires_execution=True,
-                operations=[computer_use],
-                explanation=text,
-            )
-
-        if self._is_structured_json_object(text):
-            return ProviderIntent(
-                intent="explanation_only",
-                requires_execution=False,
-                explanation=text,
-            )
-
         operations = self._extract_file_operations(
             text
         )
@@ -102,6 +101,7 @@ class SemanticAnalyzer:
                 requires_execution=True,
                 commands=[command],
                 explanation=text,
+                metadata={"intent_resolution": "natural_language"},
             )
 
         if operations:
@@ -110,6 +110,7 @@ class SemanticAnalyzer:
                 requires_execution=True,
                 operations=operations,
                 explanation=text,
+                metadata={"intent_resolution": "natural_language"},
             )
 
         return ProviderIntent(

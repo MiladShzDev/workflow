@@ -1,3 +1,18 @@
+## 2026-09-29 — Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — Final Local Validation
+
+- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
+- Validated implementation/test head: `55ba58e9f649736690b9b1e53481bd4e5057bff7`.
+- Local backend targeted acceptance: **53/53 PASS**.
+- Local Desktop targeted acceptance: **11/11 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- Final integrity gate: **42 changed files, 1654 insertions, 131 deletions** against `main`.
+- Validation was performed locally on the developer machine; GitHub Actions was not used as acceptance evidence.
+- Scope remains read-only Desktop presentation/observability; existing execution, verification, revision, workspace mutation, scheduler, and provider-routing authorities remain unchanged.
+- Status: **PASS — Batch 25.8 locally validated and documentation-closed.**
+
 ## 2026-09-28 — Phase 24.5 Final End-to-End Lifecycle Acceptance — CLOSED
 
 - Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`.

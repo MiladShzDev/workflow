@@ -346,13 +346,15 @@ class AgentContainer:
         if not isinstance(project, Project):
             raise ValueError("project must be a Project")
 
+        checkpoint_store = _InMemoryCheckpointStore()
         lifecycle_executor = ProjectLifecycleExecutor(
             self.action_executor,
             self.process_manager,
+            checkpoint_store,
         )
         lifecycle_composer = ProjectLifecycleComposer(
             lifecycle_executor,
-            _InMemoryCheckpointStore(),
+            checkpoint_store,
             ProjectVerificationIntegrator(),
         )
         lifecycle = SoftwareFactoryProjectLifecycleBoundary(lifecycle_composer)

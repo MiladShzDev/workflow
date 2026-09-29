@@ -9,6 +9,7 @@ from unittest.mock import patch
 from agent.domain.models import TaskStatus
 from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.project_execution_state import (
+    ProjectExecutionState,
     ProjectExecutionStatus,
     ProjectExecutionVerificationStatus,
     ProjectTaskExecutionState,
@@ -62,6 +63,30 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
                 "workspace-production-replan",
             )
             parent_plan = self.make_plan()
+            initial_model = ProjectExecutionApplicationBoundary._model_from_plan(parent_plan)
+            initial_state = ProjectExecutionState.initial(
+                initial_model,
+                workspace_id="workspace-production-replan",
+            )
+            Phase2369ProductionRevisedExecutionAcceptanceTests.seed_paused_checkpoint(
+                root,
+                parent_plan.project,
+                "phase23611-generation-one",
+                initial_state.execution_lineage_id,
+            )
+            Phase2369ProductionRevisedExecutionAcceptanceTests.seed_active_project_version(
+                root,
+                parent_plan.project,
+                "project-version-initial",
+                "project-revision-initial",
+            )
+            Phase2369ProductionRevisedExecutionAcceptanceTests.bind_execution_state_to_project_version(
+                root,
+                initial_model,
+                initial_state.workspace_id,
+                "project-version-initial",
+                "project-revision-initial",
+            )
 
             # Generation 1 is admitted and durably activated by the real
             # production application boundary. No revision object is seeded.
@@ -139,6 +164,16 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
             # receives only the original parent plan and the durable Revision 1
             # identity; the active revised plan/model must be rehydrated.
             second_planner = _ReplanPlanner(second_generation=True)
+            # Replanning is admitted only from a durable lifecycle PAUSED
+            # checkpoint. The first revision activation consumes the original
+            # checkpoint, so the simulated process recreation must persist the
+            # new paused frontier before requesting Revision 2.
+            Phase2369ProductionRevisedExecutionAcceptanceTests.seed_paused_checkpoint(
+                root,
+                parent_plan.project,
+                "phase23611-generation-two-after-restart",
+                first_state.execution_lineage_id,
+            )
             second_process_manager = _SecondGenerationProcessManager()
             second_boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
@@ -192,6 +227,16 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
             self.assertEqual(
                 state.task_state("task-6").status,
                 TaskStatus.COMPLETED,
+                msg=(
+                    "second-generation execution did not complete task-6: "
+                    f"scheduling={second_result.execution.scheduling.status.value}, "
+                    f"task-5={state.task_state('task-5').status.value}/"
+                    f"{state.task_state('task-5').verification_status.value}, "
+                    f"task-6={state.task_state('task-6').status.value}/"
+                    f"{state.task_state('task-6').verification_status.value}, "
+                    f"dart_calls={second_process_manager.dart_calls}, "
+                    f"events={[f"{event.task_id}:{event.status.value}:{event.recovery.strategy.value}:{event.recovery.budget_consumption.recovery_attempts}/{event.recovery.budget_consumption.retry_attempts}/{event.recovery.budget_consumption.replan_attempts}" for event in second_result.execution.recovery_events]}"
+                ),
             )
             self.assertEqual(
                 state.task_state("task-6").verification_status,

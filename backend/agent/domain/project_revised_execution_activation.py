@@ -224,7 +224,10 @@ class ProjectRevisedExecutionStateMaterializer:
             tasks=tuple(task_states),
             verification_status=ProjectExecutionVerificationStatus.NOT_STARTED,
             verification_reason=None,
-            recovery_attempts=current_state.recovery_attempts,
+            # Recovery attempts are generation-local. A successfully activated
+            # revision starts a fresh recovery budget while the durable replan
+            # counter remains monotonic across the project lineage.
+            recovery_attempts=0,
             replan_attempts=revision.replan_attempt,
             plan_revision_id=revision.revision_id,
             execution_lineage_id=revision.execution_lineage_id,

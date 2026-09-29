@@ -39,7 +39,13 @@ from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery_integration import TaskReplanRequest
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_plan_revision import ProjectPlanRevision
-from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate
+from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarget
+from agent.domain.project_revision_control import (
+    ConflictOutcome,
+    ProjectVersionedState,
+    RevisionHistoryEntry,
+    RevisionVersionCandidate,
+)
 from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
 from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.routing import TaskRoutingRequirements
@@ -249,9 +255,26 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             revision_execution,
             transaction.stage,
         )
+        history_entry = RevisionHistoryEntry(
+            revision_id=transaction.state.revision_id,
+            change_request_id=transaction.state.change_request_id,
+            actor_id=None,
+            target=ProjectTarget(
+                project_id=transaction.state.project_id,
+                workspace_id=transaction.state.workspace_id,
+                kind=ProjectRevisionTargetKind.PROJECT,
+                reference=transaction.state.project_id,
+                project_version=transaction.state.project_version,
+            ),
+            base_project_version=transaction.state.parent_project_version or "",
+            resulting_project_version=transaction.state.project_version,
+            outcome=ConflictOutcome.ACCEPT_AGENT,
+            created_at=transaction.state.created_at,
+        )
         transaction = self._revision_store.commit(
             transaction,
             current_project_version=state.project_version,
+            history_entry=history_entry,
         )
 
         self._revision_execution_boundary.rebind_after_commit(

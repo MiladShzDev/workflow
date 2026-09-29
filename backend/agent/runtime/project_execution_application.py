@@ -42,6 +42,8 @@ from agent.domain.project_replan_composition import (
     ExistingRoutingRequirementsComposer,
     ProjectProductionReplanComposition,
 )
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
@@ -584,6 +586,12 @@ class ProjectExecutionApplicationBoundary:
 
         replan_handler = None
         if self._replan_planner is not None:
+            revision_store = ProjectRevisionStore(
+                workspace.state_path / "project-revisions"
+            )
+            checkpoint_store = ProjectLifecycleCheckpointStore(
+                workspace.state_path / "project-lifecycle-checkpoints.json"
+            )
             replan_handler = ProjectProductionReplanComposition(
                 planner=self._replan_planner,
                 state_store=state_store,
@@ -593,6 +601,8 @@ class ProjectExecutionApplicationBoundary:
                 ),
                 routing_requirements_composer=ExistingRoutingRequirementsComposer(routing),
                 current_plan=current_plan,
+                revision_store=revision_store,
+                checkpoint_store=checkpoint_store,
             )
 
         execution = await ProjectExecutionLoop().run(

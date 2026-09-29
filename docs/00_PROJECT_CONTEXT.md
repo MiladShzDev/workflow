@@ -1,3 +1,38 @@
+# Canonical Current State — 2026-09-29
+
+## Phase 25 — Generic Autonomous Project Orchestration
+
+**Current milestone: Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — IMPLEMENTED, LOCALLY VALIDATED, DOCUMENTATION-CLOSED.**
+
+- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
+- PR #258: open, mergeable, not merged.
+- Validated head: `55ba58e9f649736690b9b1e53481bd4e5057bff7`.
+- Local validation: **53/53 backend + 11/11 Desktop PASS (64/64 targeted tests total)**.
+- Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
+- Batch 25.8 is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
+- Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.
+- Historical sections below remain historical records and are superseded by this canonical current-state section.
+
+## 2026-09-28 — Phase 25 Batch 25.8 Defined — Desktop Project-Orchestration UX & Lifecycle Observability
+
+A fresh repository/code/UX audit after Phase 24.5 and the Phase 25 definition identified a bounded presentation gap: the backend now has generic Project intent/planning/materialization/routing/execution concepts, while the Desktop remains primarily task-oriented.
+
+Batch 25.8 is now **DEFINED — READY TO IMPLEMENT**.
+
+- Issue: #257
+- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`
+- Definition: `docs/history/PHASE25_BATCH25_8_DEFINITION_2026-09-28.md`
+- Presentation contract: `docs/desktop/PHASE25_BATCH25_8_PROJECT_ORCHESTRATION_UX_CONTRACT.md`
+- ADR: ADR-044 in `docs/03_ARCHITECTURE_DECISIONS.md`
+- Scope: Mission → Project → Plan/TaskGraph → Execution → Verification/Result presentation, provider/session observability, project-aware activity, adaptive/accessibility states and read-only presentation adapters.
+- Boundary: Stable backend/API contracts → read-only presentation projection → Desktop screen models → design system → user interaction.
+- No new ProjectExecutionLoop, scheduler, executor, verifier, recovery engine, Workspace mutation authority or provider authority.
+- Local implementation validation has **not** yet been performed or claimed.
+
+Phase 25 now contains Batches 25.1–25.8. Batch 25.8 is presentation-only and does not imply Phase 25 closure.
+
+---
+
 ## 2026-09-28 — Canonical Current State — Phase 24.5.3.5
 
 Phase 24 — **Project Revision Control Plane** remains active.

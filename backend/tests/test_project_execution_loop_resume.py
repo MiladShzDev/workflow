@@ -62,8 +62,8 @@ class _ResumeExecutor:
         state = self.state_store.load()
         if state is None:
             raise AssertionError("state missing before resumed execution")
-        if state.status is not ProjectExecutionStatus.PAUSED:
-            raise AssertionError("resumed executor must observe PAUSED before execution")
+        if state.status is not ProjectExecutionStatus.RUNNING:
+            raise AssertionError("resumed executor must observe RUNNING before execution")
         selected = state.task_state(task.id)
         tasks = tuple(
             ProjectTaskExecutionState(

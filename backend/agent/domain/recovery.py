@@ -84,8 +84,6 @@ class RecoveryBudgetConsumption:
                 raise ValueError(f"{field_name} must be non-negative")
         if self.retry_attempts > self.recovery_attempts:
             raise ValueError("retry_attempts cannot exceed recovery_attempts")
-        if self.replan_attempts > self.recovery_attempts:
-            raise ValueError("replan_attempts cannot exceed recovery_attempts")
 
 
 @dataclass(frozen=True, slots=True)

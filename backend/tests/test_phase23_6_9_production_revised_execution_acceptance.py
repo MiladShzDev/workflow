@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,11 +11,24 @@ from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatu
 from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.planner_proposal import SemanticPlannerProposal
 from agent.domain.planner_builder import PlannedTaskSpec
-from agent.domain.project_execution_state import ProjectExecutionStatus, ProjectExecutionVerificationStatus, ProjectTaskExecutionState
+from agent.domain.project_execution_state import (
+    ProjectExecutionState,
+    ProjectExecutionStatus,
+    ProjectExecutionVerificationStatus,
+    ProjectTaskExecutionState,
+)
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding, ProjectExecutableOperationKind
 from agent.domain.project_plan_revision import ProjectPlanRevision
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.storage.project_revision_store import ProjectRevisionStore
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+)
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
@@ -154,6 +168,76 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
         return registry
 
     @staticmethod
+    def seed_active_project_version(root: Path, project: Project, project_version: str, revision_id: str):
+        revision_root = root / "workspaces" / project.id / ".myagent" / "state" / "project-revisions"
+        store = ProjectRevisionStore(revision_root)
+        store._write_json(
+            store._version_path(project.id, project_version),
+            {
+                "project_id": project.id,
+                "workspace_id": project.workspace_id,
+                "project_version": project_version,
+                "parent_project_version": None,
+                "revision_id": revision_id,
+                "change_request_id": "initial",
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "state_snapshot": [["project", "initial"]],
+                "active_execution_lineage_id": None,
+            },
+        )
+        store._write_json(store._active_path(project.id), {"project_version": project_version})
+
+    @staticmethod
+    def bind_execution_state_to_project_version(
+        root: Path,
+        model: ProjectExecutionModel,
+        workspace_id: str,
+        project_version: str,
+        project_revision_id: str,
+    ):
+        workspace_manager = WorkspaceManager(project_workspaces_root=root / "workspaces")
+        workspace = workspace_manager.get_project_workspace(model.project_id, workspace_id)
+        state_store = ProjectExecutionStateStore(workspace)
+        initial = ProjectExecutionState.initial(model, workspace_id=workspace_id)
+        bound = ProjectExecutionState(
+            project_id=initial.project_id,
+            workspace_id=initial.workspace_id,
+            plan_id=initial.plan_id,
+            status=initial.status,
+            current_phase_id=initial.current_phase_id,
+            current_batch_id=initial.current_batch_id,
+            active_task_id=initial.active_task_id,
+            tasks=initial.tasks,
+            verification_status=initial.verification_status,
+            verification_reason=initial.verification_reason,
+            recovery_attempts=initial.recovery_attempts,
+            replan_attempts=initial.replan_attempts,
+            plan_revision_id=initial.plan_revision_id,
+            execution_lineage_id=initial.execution_lineage_id,
+            active_revision=initial.active_revision,
+            project_version=project_version,
+            project_revision_id=project_revision_id,
+        )
+        state_store.save(bound)
+
+    @staticmethod
+    def seed_paused_checkpoint(root: Path, project: Project, request_id: str, execution_lineage_id: str):
+        checkpoint_store = ProjectLifecycleCheckpointStore(
+            root / "workspaces" / project.id / ".myagent" / "state" / "project-lifecycle-checkpoints.json"
+        )
+        checkpoint_store.save(
+            ProjectLifecycleCheckpoint(
+                identity=ProjectLifecycleIdentity(project.id, project.workspace_id),
+                operation=ProjectLifecycleOperation.BUILD,
+                operation_id=request_id,
+                stage=ProjectLifecycleStage.PAUSED,
+                step_index=0,
+                total_steps=1,
+                resume_token=f"resume-{execution_lineage_id}-{request_id}",
+            )
+        )
+
+    @staticmethod
     def revised_action_request(task) -> ActionRequest | None:
         if task.id not in {"task-5", "task-6"}:
             return None
@@ -177,6 +261,16 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             )
             process_manager = _ProductionProcessManager()
             planner = _ReplanPlanner()
+            initial_model = ProjectExecutionApplicationBoundary._model_from_plan(self.make_plan())
+            initial_state = __import__("agent.domain.project_execution_state", fromlist=["ProjectExecutionState"]).ProjectExecutionState.initial(
+                initial_model, workspace_id="workspace-production-replan"
+            )
+            self.seed_active_project_version(root, self.make_plan().project, "project-version-initial", "project-revision-initial")
+            self.bind_execution_state_to_project_version(
+                root, initial_model, initial_state.workspace_id,
+                "project-version-initial", "project-revision-initial",
+            )
+            self.seed_paused_checkpoint(root, self.make_plan().project, "production-replan-acceptance", initial_state.execution_lineage_id)
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=process_manager,
@@ -430,9 +524,30 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                     parent_plan.project.workspace_id,
                 )
             )
+            self.seed_active_project_version(root, parent_plan.project, "project-version-revision-1", revision.revision_id)
+            paused = ProjectExecutionState(
+                project_id=paused.project_id,
+                workspace_id=paused.workspace_id,
+                plan_id=paused.plan_id,
+                status=paused.status,
+                current_phase_id=paused.current_phase_id,
+                current_batch_id=paused.current_batch_id,
+                active_task_id=paused.active_task_id,
+                tasks=paused.tasks,
+                verification_status=paused.verification_status,
+                verification_reason=paused.verification_reason,
+                recovery_attempts=paused.recovery_attempts,
+                replan_attempts=paused.replan_attempts,
+                plan_revision_id=paused.plan_revision_id,
+                execution_lineage_id=paused.execution_lineage_id,
+                active_revision=paused.active_revision,
+                project_version="project-version-revision-1",
+                project_revision_id=revision.revision_id,
+            )
             store.save(paused, model=model, operation_binding=binding)
 
             planner = _ReplanPlanner(second_generation=True)
+            self.seed_paused_checkpoint(root, parent_plan.project, "production-second-generation-restart", revision.execution_lineage_id)
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=_SecondGenerationProcessManager(),
@@ -483,6 +598,16 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
             )
             process_manager = _ProductionProcessManager()
             planner = _ReplanPlanner()
+            initial_model = ProjectExecutionApplicationBoundary._model_from_plan(self.make_plan())
+            initial_state = __import__("agent.domain.project_execution_state", fromlist=["ProjectExecutionState"]).ProjectExecutionState.initial(
+                initial_model, workspace_id="workspace-production-replan"
+            )
+            self.seed_active_project_version(root, self.make_plan().project, "project-version-initial", "project-revision-initial")
+            self.bind_execution_state_to_project_version(
+                root, initial_model, initial_state.workspace_id,
+                "project-version-initial", "project-revision-initial",
+            )
+            self.seed_paused_checkpoint(root, self.make_plan().project, "production-replan-failure-acceptance", initial_state.execution_lineage_id)
             boundary = ProjectExecutionApplicationBoundary(
                 workspace_manager=workspace_manager,
                 process_manager=process_manager,

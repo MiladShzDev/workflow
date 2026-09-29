@@ -49,20 +49,23 @@ class RequestWorkerRealProcessFailureE2ETests(unittest.IsolatedAsyncioTestCase):
             engine.process_manager = process_manager
             engine.context = context
             engine.context_tracker = ContextTracker(context)
-            engine._build_local_actions = lambda task: (
-                [
-                    ActionRequest(
-                        "process",
-                        {
-                            "executable": "flutter",
-                            "arguments": ["--definitely-invalid-myagent-flag"],
-                            "cwd": "demo",
-                            "timeout": 30,
-                        },
-                    )
-                ],
-                {"requires_execution": True},
-            )
+            async def build_local_actions_async(task, request_id):
+                return (
+                    [
+                        ActionRequest(
+                            "process",
+                            {
+                                "executable": "flutter",
+                                "arguments": ["--definitely-invalid-myagent-flag"],
+                                "cwd": "demo",
+                                "timeout": 30,
+                            },
+                        )
+                    ],
+                    {"requires_execution": True},
+                )
+
+            engine._build_local_actions_async = build_local_actions_async
 
             request_manager = RequestStateManager(
                 RequestStore(request_store_directory)
@@ -83,7 +86,7 @@ class RequestWorkerRealProcessFailureE2ETests(unittest.IsolatedAsyncioTestCase):
             submitted = await worker.submit(
                 request_id=request_id,
                 project_id="default",
-                capability="coding",
+                capability="local_execution",
                 task="real process failure e2e",
                 request_manager=request_manager,
             )
