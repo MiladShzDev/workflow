@@ -39,7 +39,13 @@ from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery_integration import TaskReplanRequest
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_plan_revision import ProjectPlanRevision
-from agent.domain.project_revision_control import ProjectVersionedState, RevisionVersionCandidate
+from agent.domain.project_revision import ProjectRevisionTargetKind, ProjectTarget
+from agent.domain.project_revision_control import (
+    ConflictOutcome,
+    ProjectVersionedState,
+    RevisionHistoryEntry,
+    RevisionVersionCandidate,
+)
 from agent.domain.project_revision_transaction import ProjectRevisionTransactionBoundary
 from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.providers.routing import TaskRoutingRequirements
@@ -249,9 +255,26 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
             revision_execution,
             transaction.stage,
         )
+        history_entry = RevisionHistoryEntry(
+            revision_id=transaction.state.revision_id,
+            change_request_id=transaction.state.change_request_id,
+            actor_id=None,
+            target=ProjectTarget(
+                project_id=transaction.state.project_id,
+                workspace_id=transaction.state.workspace_id,
+                kind=ProjectRevisionTargetKind.PROJECT,
+                reference=transaction.state.project_id,
+                project_version=transaction.state.project_version,
+            ),
+            base_project_version=transaction.state.parent_project_version or "",
+            resulting_project_version=transaction.state.project_version,
+            outcome=ConflictOutcome.ACCEPT_AGENT,
+            created_at=transaction.state.created_at,
+        )
         transaction = self._revision_store.commit(
             transaction,
             current_project_version=state.project_version,
+            history_entry=history_entry,
         )
 
         self._revision_execution_boundary.rebind_after_commit(
@@ -318,85 +341,3 @@ class ProjectProductionReplanComposition(ProjectExecutionReplanHandler):
                 max_tasks=context.model.task_graph.max_tasks,
                 max_dependencies_per_task=context.model.task_graph.max_dependencies_per_task,
                 replan_policy=self._current_plan.replan_policy,
-            )
-            return context
-        if active_version == state.project_version:
-            self._state_store.clear_pending_revision_activation()
-            return None
-        raise ValueError("pending revision is inconsistent with the active project version")
-
-
-class ExistingOperationBindingComposer:
-    """Reuse current operation kinds and use ACTION_EXECUTION for genuinely added tasks."""
-
-    def __init__(
-        self,
-        binding: ProjectExecutableOperationBinding,
-        *,
-        action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
-    ) -> None:
-        if not isinstance(binding, ProjectExecutableOperationBinding):
-            raise ValueError("binding must be ProjectExecutableOperationBinding")
-        self._binding = binding
-        self._action_request_resolver = action_request_resolver
-
-    def compose(
-        self,
-        *,
-        model: ProjectExecutionModel,
-        workspace_id: str,
-    ) -> ProjectExecutableOperationBinding:
-        kinds: dict[str, ProjectExecutableOperationKind] = {}
-        action_requests: dict[str, ActionRequest] = {}
-        for task in model.task_graph.tasks:
-            try:
-                operation = self._binding.resolve(task)
-                kinds[task.id] = operation.kind
-            except ValueError:
-                kinds[task.id] = ProjectExecutableOperationKind.ACTION_EXECUTION
-            if (
-                kinds[task.id] is ProjectExecutableOperationKind.ACTION_EXECUTION
-                and self._action_request_resolver is not None
-            ):
-                request = self._action_request_resolver(task)
-                normalized = ActionProtocol.normalize(request)
-                if normalized is None:
-                    raise ValueError(f"no valid Action binding for revised task: {task.id}")
-                action_requests[task.id] = normalized
-        return ProjectExecutableOperationBinding.from_model(
-            model=model,
-            workspace_id=workspace_id,
-            operation_kinds=kinds,
-            action_requests=action_requests,
-        )
-
-
-class ExistingRoutingRequirementsComposer:
-    """Reuse current task capabilities and give added tasks the existing coding/text contract."""
-
-    def __init__(self, requirements: ProjectTaskRoutingRequirements) -> None:
-        if not isinstance(requirements, ProjectTaskRoutingRequirements):
-            raise ValueError("requirements must be ProjectTaskRoutingRequirements")
-        self._requirements = requirements
-
-    def compose(
-        self,
-        *,
-        model: ProjectExecutionModel,
-        workspace_id: str,
-    ) -> ProjectTaskRoutingRequirements:
-        requirements: dict[str, TaskRoutingRequirements] = {}
-        for task in model.task_graph.tasks:
-            try:
-                requirements[task.id] = self._requirements.for_task(task)
-            except ValueError:
-                requirements[task.id] = TaskRoutingRequirements(
-                    task_id=task.id,
-                    required_capabilities=("coding",),
-                    modality="text",
-                )
-        return ProjectTaskRoutingRequirements.from_model(
-            model=model,
-            workspace_id=workspace_id,
-            requirements=requirements,
-        )
