@@ -92,7 +92,7 @@ class RequestWorkerRealProcessCancellationE2ETests(unittest.IsolatedAsyncioTestC
             submitted = await worker.submit(
                 request_id=request_id,
                 project_id="default",
-                capability="coding",
+                capability="local_execution",
                 task="real process cancellation e2e",
                 request_manager=request_manager,
             )
