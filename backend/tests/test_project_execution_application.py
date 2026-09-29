@@ -15,6 +15,7 @@ from agent.domain.planner import ProjectPlan
 from agent.domain.project_executable_operation import ProjectExecutableOperationBinding, ProjectExecutableOperationKind
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.providers.routing import TaskRoutingRequirements
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
@@ -311,7 +312,14 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             routing_requirements = ProjectTaskRoutingRequirements.from_model(
                 model=execution_model,
                 workspace_id=plan.project.workspace_id,
-                requirements={},
+                requirements={
+                    task.id: TaskRoutingRequirements(
+                        task_id=task.id,
+                        required_capabilities=("coding",),
+                        modality="text",
+                    )
+                    for task in execution_model.task_graph.tasks
+                },
             )
             second = asyncio.run(
                 second_boundary.run(
