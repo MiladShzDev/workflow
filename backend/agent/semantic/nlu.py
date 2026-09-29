@@ -66,6 +66,7 @@ Return ONLY valid JSON with this exact top-level shape:
 {{
   "language": "language tag or unknown",
   "confidence": 0.0,
+  "intent_kind": "PROJECT|TASK|CHAT|QUESTION|AMBIGUOUS",
   "intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS",
   "evidence": ["short factual evidence for the classification"],
   "goal": "canonical goal or empty",
@@ -95,7 +96,11 @@ USER REQUEST:
 class IntentKind:
     CREATE_FILE = "create_file"
     CREATE_PROJECT = "create_project"
-    AMBIGUOUS = "ambiguous"
+    PROJECT = "PROJECT"
+    TASK = "TASK"
+    CHAT = "CHAT"
+    QUESTION = "QUESTION"
+    AMBIGUOUS = "AMBIGUOUS"
 
 
 class Phase25IntentKind:
@@ -119,6 +124,7 @@ class NaturalLanguageIntent:
     entities: dict[str, Any] | None = None
     requirements: tuple[Any, ...] = ()
     constraints: dict[str, Any] | None = None
+    intent_kind: str | None = None
     phase25_kind: str = Phase25IntentKind.AMBIGUOUS
     evidence: tuple[str, ...] = ()
 
@@ -187,6 +193,9 @@ class NaturalLanguageIntentResolver:
         entities = data.get("entities", {})
         requirements = data.get("requirements", [])
         constraints = data.get("constraints", {})
+        intent_kind = data.get("intent_kind")
+        if intent_kind is not None and intent_kind not in {"PROJECT", "TASK", "CHAT", "QUESTION", "AMBIGUOUS"}:
+            return None
         raw_operations = data.get("operations", [])
 
         if not isinstance(language, str) or not language.strip():
@@ -243,6 +252,9 @@ class NaturalLanguageIntentResolver:
             "parameters": {},
         }
         first_kind = first["kind"]
+
+        if intent_kind in {"CHAT", "QUESTION", "AMBIGUOUS"}:
+            return NaturalLanguageIntent(kind=intent_kind, language=language.strip(), confidence=confidence, parameters={}, operations=tuple(operations), goal=goal.strip(), entities=dict(entities), requirements=tuple(requirements), constraints=dict(constraints), intent_kind=intent_kind)
 
         if first_kind == IntentKind.CREATE_FILE:
             parameters = first["parameters"]
