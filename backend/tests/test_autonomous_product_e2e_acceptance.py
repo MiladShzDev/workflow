@@ -89,7 +89,7 @@ class AutonomousProductE2EAcceptanceBoundaryTests(unittest.IsolatedAsyncioTestCa
             ProjectLifecycleExecutor(
                 ActionExecutor(ActionRegistry()),
                 ProcessManager(),
-                ProjectLifecycleCheckpointStore(Path(workspace_path) / "checkpoints.json"),
+                ProjectLifecycleCheckpointStore(root / "executor-checkpoints.json"),
             ),
             ProjectLifecycleCheckpointStore(Path(tempfile.mkdtemp()) / "checkpoints.json"),
             ProjectVerificationIntegrator(),
