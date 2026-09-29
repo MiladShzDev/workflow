@@ -233,7 +233,9 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
                     f"task-5={state.task_state('task-5').status.value}/"
                     f"{state.task_state('task-5').verification_status.value}, "
                     f"task-6={state.task_state('task-6').status.value}/"
-                    f"{state.task_state('task-6').verification_status.value}"
+                    f"{state.task_state('task-6').verification_status.value}, "
+                    f"dart_calls={second_process_manager.dart_calls}, "
+                    f"events={[f"{event.task_id}:{event.status.value}:{event.recovery.strategy.value}:{event.recovery.budget_consumption.recovery_attempts}/{event.recovery.budget_consumption.retry_attempts}/{event.recovery.budget_consumption.replan_attempts}" for event in second_result.execution.recovery_events]}"
                 ),
             )
             self.assertEqual(
