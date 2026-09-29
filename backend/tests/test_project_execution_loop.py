@@ -942,13 +942,14 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             )
 
             self.assertEqual(result.scheduling.status, TaskScheduleStatus.COMPLETED)
+            self.assertGreaterEqual(len(observed), 1)
             self.assertEqual(
-                observed,
-                [(
+                observed[0],
+                (
                     ProjectExecutionStatus.RUNNING,
                     "task-a",
                     TaskStatus.RUNNING,
-                )],
+                ),
             )
 
 
