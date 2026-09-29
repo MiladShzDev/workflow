@@ -68,6 +68,15 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
                 _Interpreter(payload)
             ).resolve_async("request", "request-malformed")
 
+    async def test_explicit_non_ambiguous_classification_with_empty_evidence_fails_closed(self):
+        payload = _payload(Phase25IntentKind.PROJECT)
+        payload["evidence"] = []
+        resolved = await NaturalLanguageIntentResolver(
+            _Interpreter(payload)
+        ).resolve_async("request", "request-explicit-no-evidence")
+        classification = Phase25IntentResolutionBoundary.resolve(resolved)
+        self.assertEqual(classification.kind, Phase25IntentKind.AMBIGUOUS)
+
     async def test_non_ambiguous_class_requires_evidence(self):
         payload = _payload(Phase25IntentKind.TASK)
         payload["evidence"] = []
