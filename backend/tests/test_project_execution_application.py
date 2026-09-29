@@ -302,6 +302,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                 workspace_manager=workspace_manager,
                 process_manager=second_process_manager,
                 provider_registry=registry,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
             execution_model = ProjectExecutionApplicationBoundary._model_from_plan(plan)
             operation_binding = ProjectExecutableOperationBinding.from_model(
