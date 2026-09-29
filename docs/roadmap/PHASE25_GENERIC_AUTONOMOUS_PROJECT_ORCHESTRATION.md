@@ -551,7 +551,7 @@ PR #230 is treated as historical implementation evidence only. Its branch is not
 
 ### Batch 25.7.x — Evidence-Based Provider Capability Discovery & Routing Readiness
 
-**Status: DEFINED — IMPLEMENTATION NOT STARTED**
+**Status: AC-3 IMPLEMENTED + LOCALLY VALIDATED — BATCH OPEN**
 
 Batch 25.7.x is a bounded prerequisite slice for the real Desktop acceptance of Batch 25.7. It closes the gap between dynamic Provider registration and the existing evidence-based capability/routing architecture.
 
@@ -563,6 +563,9 @@ Batch 25.7.x is a bounded prerequisite slice for the real Desktop acceptance of 
 - Provider definition capabilities are supplemental metadata, not unconditional runtime truth.
 - Unknown/no-trusted-evidence providers fail closed for capability-constrained routing.
 - No new scheduler, router, executor, verifier, recovery engine or Workspace mutation authority.
-- Batch 25.7 real Desktop acceptance remains OPEN and is not satisfied by this definition.
+- AC-3 trusted official metadata adapter is implemented and locally validated.
+- Local evidence: **51/51 PASS**; compileall PASS; diff checks PASS.
+- Provider-definition API discovery composition regression fixed at `ccefe8166ddf9eae821c39e9d0a8172af90c2014` and covered by the green suite.
+- Batch 25.7 real Desktop acceptance remains OPEN and is not satisfied by AC-3 alone.
 
-The batch must be locally validated before closure. Phase 25 remains OPEN and Phase 26 remains undefined.
+The batch remains open for the remaining routing-readiness gate(s) before closure. Phase 25 remains OPEN and Phase 26 remains undefined.
