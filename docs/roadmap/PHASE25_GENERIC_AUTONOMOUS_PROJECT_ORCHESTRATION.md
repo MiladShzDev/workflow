@@ -363,6 +363,14 @@ Validation: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`
 
 ### Batch 25.5 — Generic Project Execution Composition
 
+**Status: IMPLEMENTED — LOCAL VALIDATION PENDING**
+
+Issue: #273
+Definition: `docs/history/PHASE25_BATCH25_5_EXECUTION_COMPOSITION_DEFINITION_2026-09-29.md`
+
+Implementation: `backend/agent/project/generic_project_execution_composition.py`
+Focused tests: `backend/tests/test_generic_project_execution_composition.py`
+
 **Scope**
 
 - Connect materialized generic Project TaskGraph to the existing ProjectExecutionLoop.
