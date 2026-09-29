@@ -1,3 +1,12 @@
+## 2026-09-30 — Phase 25.7.x: Capability Discovery & Routing Readiness — Defined
+
+- Defined the bounded capability-discovery prerequisite for the real Desktop acceptance batch.
+- Added the discovery contract for provider-native metadata, trusted official metadata and bounded runtime probes.
+- Reaffirmed ADR-017 as the capability-intelligence authority and refined its evidence ingress.
+- Manual capability declaration is not required; unknown providers fail closed for capability-constrained routing.
+- No implementation or local validation is claimed by this documentation milestone.
+- Batch 25.7 Real Desktop E2E and Phase 25 remain OPEN; Phase 26 remains undefined.
+
 ## 2026-09-29 — Phase 25.7: Real Desktop E2E & Product Acceptance — Started
 
 - Defined Issue #277 and the real developer-machine Desktop acceptance boundary.
