@@ -139,10 +139,7 @@ class _FailingIntelligence:
 class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestCase):
     async def test_generic_project_uses_provider_planner_instead_of_local_intelligence(self):
         transport = _ProviderPlanningTransport()
-        planner = __import__(
-            "agent.domain.provider_project_planning",
-            fromlist=["ProviderProjectPlanningAdapter"],
-        ).ProviderProjectPlanningAdapter(transport=transport)
+        planner = ProviderProjectPlanningAdapter(transport=transport)
         boundary = ApplicationIntentIntegrationBoundary(
             semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(_project_payload())),
             intelligence=_FailingIntelligence(),
@@ -177,10 +174,7 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
             async def plan(self, *, prompt, request_id):
                 raise RuntimeError("provider unavailable")
 
-        planner = __import__(
-            "agent.domain.provider_project_planning",
-            fromlist=["ProviderProjectPlanningAdapter"],
-        ).ProviderProjectPlanningAdapter(transport=FailingTransport())
+        planner = ProviderProjectPlanningAdapter(transport=FailingTransport())
         boundary = ApplicationIntentIntegrationBoundary(
             semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(_project_payload())),
             project_planner=planner,
