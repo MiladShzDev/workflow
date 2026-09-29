@@ -86,3 +86,31 @@ Developer-machine validation recorded in `docs/history/PHASE25_BATCH25_1A_VALIDA
 - clean working tree.
 
 No GitHub Actions result is part of acceptance.
+
+
+## Batch 25.1B — Live Admission Closure
+
+**Status: CLOSED — locally validated and implementation-ready for merge**
+
+Batch 25.1B closes the production admission gaps identified during the Batch 25.1 acceptance audit:
+
+- `TaskRunner.run()` uses the canonical asynchronous Phase 25 admission boundary when available, so production task submission cannot bypass canonical intent resolution through the synchronous compatibility path.
+- Explicit Phase 25 `intent_class` values with empty `evidence` remain empty; legacy synthetic evidence is only derived when `intent_class` is absent. Therefore the Phase 25 evidence rule remains fail-closed.
+- Regression coverage proves both boundaries.
+
+### Batch 25.1B local acceptance
+
+Validated implementation head: `2627c54b831547e27e00cbe06e3ad7b944298ecf`
+
+- Focused/regression tests: **23/23 PASS**
+- `python -m compileall agent tests`: **PASS**
+- `git diff --check`: **PASS**
+- `git diff main...HEAD --check`: **PASS**
+- `git status --short`: **clean**
+- GitHub Actions is not acceptance evidence.
+
+### Batch 25.1 closure
+
+With 25.1A canonical intent resolution and 25.1B live-admission integration both validated, **Batch 25.1 is CLOSED**. The canonical five-class contract is enforced on the production admission path without introducing a second execution, planning, mutation, verification, scheduler, or recovery authority.
+
+History: `docs/history/PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md`.

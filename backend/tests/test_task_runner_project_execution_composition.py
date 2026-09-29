@@ -46,6 +46,25 @@ class _FakeIntentIntegration:
         }
 
 
+class _FakeAsyncIntentIntegration(_FakeIntentIntegration):
+    def __init__(self, plan: ProjectPlan) -> None:
+        super().__init__(plan)
+        self.async_called = False
+        self.sync_called = False
+
+    def evaluate(self, *, request_id: str, task: str):
+        self.sync_called = True
+        raise AssertionError("TaskRunner must use the async admission path")
+
+    async def evaluate_async(self, *, request_id: str, task: str):
+        self.async_called = True
+        return ApplicationIntentIntegrationResult(
+            handled=True,
+            decision=SimpleNamespace(kind=IntelligenceDecisionKind.PROPOSE),
+            plan=self._plan,
+        )
+
+
 class _FakeInitialization:
     def __init__(self, workspace_manager: WorkspaceManager, plan: ProjectPlan) -> None:
         self._workspace_manager = workspace_manager
@@ -111,6 +130,30 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             project=project,
             tasks=tuple(tasks),
         )
+
+    def test_task_runner_uses_async_phase25_admission_path(self):
+        plan = self.make_plan()
+        intent = _FakeAsyncIntentIntegration(plan)
+        runner = TaskRunner(
+            workspace_manager=None,
+            orchestrator=None,
+            planner=None,
+            request_worker=None,
+            context=None,
+            request_manager=RequestStateManager(),
+            intent_integration=intent,
+            project_mission_initialization=None,
+            project_execution_application=None,
+        )
+
+        result = asyncio.run(
+            runner.run("Build an unprefixed inventory application.")
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "intelligence_proposed")
+        self.assertTrue(intent.async_called)
+        self.assertFalse(intent.sync_called)
 
     def test_task_runner_reaches_production_execution_boundary_and_persists_state(self):
         plan = self.make_plan()
