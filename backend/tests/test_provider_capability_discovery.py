@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from agent.providers.intelligence import (
     EvidenceSource,
 )
 from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.official_metadata import TrustedOfficialMetadataAdapter
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.workspace import WorkspaceManager
@@ -138,6 +140,115 @@ class ProviderCapabilityDiscoveryTests(unittest.TestCase):
             )
             self.assertEqual(boundary._profiles()["provider-4"], profile)
 
+
+    def test_trusted_official_metadata_requires_provider_identity_and_exact_domain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+            discovery = CapabilityDiscovery(
+                store=store,
+                official_metadata_adapter=TrustedOfficialMetadataAdapter(),
+            )
+            profile = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-official",
+                        display_name="Provider Official",
+                        provider_type=ProviderType.WEB,
+                        configuration={
+                            "official_metadata": {
+                                "provider_id": "different-provider",
+                                "domain": "official.example",
+                                "url": "https://official.example/capabilities.json",
+                            }
+                        },
+                    ),
+                    request_id="discovery-official-invalid",
+                )
+            )
+            self.assertEqual(profile.capabilities, ())
+
+    def test_trusted_official_metadata_rejects_unexpected_domain_before_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+            discovery = CapabilityDiscovery(
+                store=store,
+                official_metadata_adapter=TrustedOfficialMetadataAdapter(),
+            )
+            profile = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-domain",
+                        display_name="Provider Domain",
+                        provider_type=ProviderType.WEB,
+                        configuration={
+                            "official_metadata": {
+                                "provider_id": "provider-domain",
+                                "domain": "official.example",
+                                "url": "https://unexpected.example/capabilities.json",
+                            }
+                        },
+                    ),
+                    request_id="discovery-official-domain",
+                )
+            )
+            self.assertEqual(profile.capabilities, ())
+
+    def test_trusted_official_metadata_is_normalized_as_provenance_bearing_evidence(self):
+        class FakeResponse:
+            status_code = 200
+            text = '{"provider_id":"provider-official","capabilities":["coding"],"modality":"text","context_capacity":1000}'
+            headers = {"date": "Wed, 30 Sep 2026 00:00:00 GMT"}
+
+            def json(self):
+                return {
+                    "provider_id": "provider-official",
+                    "capabilities": ["coding"],
+                    "modality": "text",
+                    "context_capacity": 1000,
+                }
+
+            class URL:
+                hostname = "official.example"
+
+            url = URL()
+
+        class FakeClient:
+            def __init__(self, *args, **kwargs):
+                self.kwargs = kwargs
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, exc_type, exc, tb):
+                return False
+
+            async def get(self, url):
+                return FakeResponse()
+
+        with mock.patch("httpx.AsyncClient", FakeClient):
+            adapter = TrustedOfficialMetadataAdapter()
+            evidence = asyncio.run(
+                adapter.discover(
+                    ProviderDefinition(
+                        id="provider-official",
+                        display_name="Provider Official",
+                        provider_type=ProviderType.WEB,
+                        configuration={
+                            "official_metadata": {
+                                "provider_id": "provider-official",
+                                "domain": "official.example",
+                                "url": "https://official.example/capabilities.json",
+                            }
+                        },
+                    ),
+                    request_id="discovery-official-valid",
+                )
+            )
+
+        self.assertEqual(len(evidence), 1)
+        self.assertEqual(evidence[0].capability, "coding")
+        self.assertEqual(evidence[0].source, EvidenceSource.METADATA)
+        self.assertEqual(evidence[0].provenance["kind"], "trusted_official_metadata")
 
 if __name__ == "__main__":
     unittest.main()
