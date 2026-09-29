@@ -1,3 +1,18 @@
+# Canonical Current State — 2026-09-29
+
+## Phase 25 — Generic Autonomous Project Orchestration
+
+**Current milestone: Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — IMPLEMENTED, LOCALLY VALIDATED, DOCUMENTATION-CLOSED.**
+
+- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
+- PR #258: open, mergeable, not merged.
+- Validated head: `76063c3dc3f5039e4b144ccb73120da5d3257c78`.
+- Local validation: **70/70 backend + 11/11 Desktop PASS**.
+- Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
+- Batch 25.8 is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
+- Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.
+- Historical sections below remain historical records and are superseded by this canonical current-state section.
+
 ## 2026-09-28 — Phase 25 Batch 25.8 Defined — Desktop Project-Orchestration UX & Lifecycle Observability
 
 A fresh repository/code/UX audit after Phase 24.5 and the Phase 25 definition identified a bounded presentation gap: the backend now has generic Project intent/planning/materialization/routing/execution concepts, while the Desktop remains primarily task-oriented.
@@ -498,169 +513,3 @@ Final validation after PR #190:
 - `python -m compileall -q agent api core main.py`: **PASS**
 - `git diff --check`: **PASS**
 - PR #175 squash-merged at `ae23386291cab65953dfdd7b8d67cb14c491cc70`
-- PR #190 merged at `87b694b9f78e75a7c42c35b4c507dfab8dd3ce73`
-- Validation history: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
-
-No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
-
-Current state: **Phase 18 is formally CLOSED. Batch 33 remains the final defined implementation/acceptance batch.**
-
-Closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
-## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
-
-Batch 32 adds the first integrated acceptance evidence that traverses the canonical Software Factory application submission path from admitted Mission / Project / ProjectPlan / TaskGraph through terminal completion using the existing application/runtime/domain E2E composition. The batch is test-only and introduces no new production authority.
-
-Acceptance path:
-`Mission / Project / ProjectPlan / TaskGraph → TaskInputBinding → ApplicationSubmission → Preparation / Invocation / UseCase / Caller / EntryPoint → Runtime → Project E2E → Mission E2E → TaskGraph E2E → Routing → Provider Execution → Action Execution → Project Lifecycle → Verification → Artifact → Completion`.
-
-Validation:
-- Local integrated application regression: **47/47 PASS**.
-- `python -m compileall -q agent api core main.py`: **PASS**.
-- `git diff --check`: **PASS**.
-- PR #173 squash-merged at `0750f4fcb6775212effcb687505495176e612047`.
-- Validated implementation head: `11fc1bbb0f360de35281eccf0126cd32c788f54`.
-- History: `docs/history/PHASE18_BATCH32_INTEGRATED_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
-
-The acceptance verifies Mission / ProjectPlan / task identity preservation, the ordered terminal stages, and final `completed` status. External provider transport and deterministic lifecycle execution are test doubles; the application/domain composition remains real.
-
-The initial acceptance-test mismatch against `TaskRoutingRequirements` was corrected from `capabilities` to the actual `required_capabilities` field. No production code changed for the correction.
-
-No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
-
-Current state: **Phase 18 remains active; Batch 32 is closed after implementation merge and local validation. The next batch must be selected only after fresh repository/code/contract inspection.**
-
-## Phase 18 — Batch 31: Application TaskGraph Input Binding — Completed
-
-Batch 31 closes the application-to-runtime input binding gap by introducing one bounded Software Factory boundary that deterministically binds admitted TaskGraph tasks to canonical application runtime inputs before the existing submission path.
-
-Implemented:
-- `SoftwareFactoryApplicationTaskInputBindingBoundary`
-- deterministic TaskGraph topological traversal
-- exactly-once invocation of the supplied per-task input factory
-- Mission / Project / ProjectPlan / Task identity preservation checks
-- exact TaskGraph task-id coverage
-- `SoftwareFactoryApplicationSubmissionBoundary.submit_project(...)`
-- AgentContainer composition-root wiring
-- focused binding, submission, and composition-root regression coverage
-
-Canonical application path:
-`Mission / Project / ProjectPlan / TaskGraph → SoftwareFactoryApplicationTaskInputBindingBoundary → SoftwareFactoryApplicationSubmissionBoundary.submit_project(...) → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → existing application invocation chain → SoftwareFactoryRuntimeBoundary → Project E2E`.
-
-Validation:
-- Focused Batch 31 + related Phase 18 application regression: **35/35 PASS**
-- `python -m compileall -q agent api core main.py`: **PASS; no errors reported**
-- `git diff --check`: **PASS; no errors reported**
-- GitHub combined status for the implementation head had no registered status checks; local developer validation is the authoritative evidence.
-
-Contract:
-- `docs/backend/SOFTWARE_FACTORY_APPLICATION_TASK_INPUT_BINDING_CONTRACT.md`
-
-History:
-- `docs/history/PHASE18_BATCH31_APPLICATION_TASK_INPUT_BINDING_2026-09-21.md`
-
-Status: **implementation merged via PR #170 at `33b46435accb7861ad2a71b3fb0d8c93c3acbb79`. Documentation closure follows this implementation merge.**
-
-The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
-
-Current state: Phase 18 remains active. Batch 31 is closed. The next batch must be selected only after fresh repository/code/contract inspection.
-
-## Phase 18 — Batch 30: Application Submission Boundary — Completed
-
-Batch 30 closes the remaining application-facing consumer gap by exposing the existing Batch 29 preparation-to-invocation composition through one bounded Software Factory submission boundary.
-
-Implemented:
-- `SoftwareFactoryApplicationSubmissionBoundary`
-- exactly-once delegation to the existing Batch 29 preparation/invocation composition
-- preservation of Mission / Project / ProjectPlan and task-input propagation
-- exact `SoftwareFactoryApplicationResult` identity preservation
-- AgentContainer composition-root wiring
-- focused submission and composition-root regression coverage
-
-Canonical application path:
-`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationSubmissionBoundary → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
-
-Validation:
-- Focused Batch 30 + related Phase 18 regression: **30/30 PASS**
-- `python -m compileall -q agent api core main.py`: **no errors reported in supplied local validation output**
-- `git diff --check`: **no errors reported in supplied local validation output**
-- The supplied shell output included a harmless `cd backend` error because validation was already running from `backend`; the test suite then executed successfully.
-
-Contract:
-- `docs/backend/SOFTWARE_FACTORY_APPLICATION_SUBMISSION_CONTRACT.md`
-
-History:
-- `docs/history/PHASE18_BATCH30_APPLICATION_SUBMISSION_2026-09-21.md`
-
-Status: **merged via PR #168 at `c87094daad76a80d1156109848e7bc07d82d5d9b`.**
-
-The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
-
-Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
-## Phase 18 — Batch 29: Preparation-to-Invocation Composition Boundary — Completed
-
-Batch 29 adds the bounded composition seam that canonically composes Batch 28 evidence preparation with the existing Batch 27 application invocation adapter.
-
-Implemented:
-- `SoftwareFactoryApplicationPreparationInvocationBoundary`
-- exactly-once preparation delegation
-- fail-closed short-circuit when preparation fails
-- canonical `SoftwareFactoryApplicationUseCaseInput` type enforcement
-- exact prepared-input identity preservation into the invocation adapter
-- exact invocation-result identity preservation
-- AgentContainer composition-root wiring
-- focused composition-boundary and composition-root regression coverage
-
-Canonical path:
-`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
-
-Validation:
-- Batch 29 focused + composition-root + preparation/invocation regression: **27/27 PASS**
-- `python -m compileall -q agent api core main.py`: **PASS**
-- `git diff --check`: **PASS**
-
-Contract:
-- `docs/backend/SOFTWARE_FACTORY_APPLICATION_PREPARATION_INVOCATION_CONTRACT.md`
-
-History:
-- `docs/history/PHASE18_BATCH29_PREPARATION_INVOCATION_2026-09-21.md`
-
-Status: **merged via PR #166 at `9ac77edf53deb01aaf5ef0103f48a232306543cb`.**
-
-The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
-
-Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
-
-## Phase 18 — Batch 28 Current Validated State — 2026-09-21
-
-Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented, locally validated and merged to main.
-
-- PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
-- Focused Batch 28 tests: **7/7 PASS**.
-- Phase 18 application preparation/invocation regression: **23/23 PASS**.
-- `python -m compileall -q agent api core main.py`: **PASS**.
-- `git diff --check`: **PASS**.
-- Contract: `docs/backend/SOFTWARE_FACTORY_APPLICATION_INPUT_PREPARATION_CONTRACT.md`.
-- Validation record: `docs/history/PHASE18_BATCH28_APPLICATION_INPUT_PREPARATION_2026-09-21.md`.
-
-Canonical application preparation path:`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
-
-Batch 28 adds only the bounded preparation/admission boundary. It validates Mission, Project, ProjectPlan, their identity relationships, TaskGraph/task-input coherence and `run_id_prefix`, then constructs the canonical `SoftwareFactoryApplicationUseCaseInput` while preserving the supplied evidence identities. It performs no execution, planning, raw-task interpretation, Workspace mutation, provider routing/execution, persistence or new orchestration authority.
-
-The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. Generated `backend/data/` runtime changes are not implementation artifacts.
-
-Current state: Phase 18 remains active. The next batch is not predefined and must be selected only after fresh repository/code/contract inspection.
-
-## Phase 18 — Batch 26 Current Validated State — 2026-09-21
-
-## 2026-09-27 — Phase 24 Batch 24.3: Versioning, Ownership & Conflict Control — Closed
-
-- Developer-machine validation: **73/73 PASS**.
-- `python -m compileall agent tests`: PASS.
-- `git diff --check`: PASS.
-- `git diff main...HEAD --check`: PASS.
-- Implemented immutable versioned project-state/revision-lineage admission, stale-version and idempotency guards, user-owned artifact metadata/protection, deterministic conflict detection/resolution, and explicit production artifact ownership registration.
-- Durable persistence and transactional activation remain Batch 24.4 scope.
-- Final validated implementation head: `3b95d222c14f41be42d0b9995b7aa281ec3e9857`.
-- History: `docs/history/PHASE24_BATCH24_3_VERSIONING_OWNERSHIP_CONFLICT_2026-09-27.md`.
-- Batch 24.3 is closed and will be merged to `main` before Batch 24.4 starts.
-\n\n\n## Phase 25 — Generic Autonomous Project Orchestration\n\n**Status: DEFINED — READY TO START**\n\nPhase 25 defines the next implementation phase for generic natural-language Project intake and orchestration. It adds the semantic admission and provider-backed planning composition above the already-established Project execution/revision authorities.\n\nThe canonical path is:\n\n`User Request → Generic Intent → Provider-backed Planning → Durable Project Control Plane → Capability/Modality Routing → Existing ProjectExecutionLoop → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification/Recovery/Revision`\n\nThe phase is explicitly bounded: it does not introduce a second scheduler, ProjectExecutionLoop, Task executor, Workspace mutation authority, verification engine or recovery/reconciliation engine.\n\nCanonical Phase 25 roadmap: `docs/roadmap/PHASE25_GENERIC_AUTONOMOUS_PROJECT_ORCHESTRATION.md`.\n
