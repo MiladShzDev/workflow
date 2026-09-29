@@ -419,3 +419,7 @@ class ExistingRoutingRequirementsComposer:
                     modality="text",
                 )
         return ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=workspace_id,
+            requirements=requirements,
+        )
