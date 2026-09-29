@@ -93,3 +93,40 @@ class GenericProjectTaskRoutingBoundary:
             excluded_provider_ids=excluded_provider_ids,
             attempt_index=attempt_index,
         )
+
+
+from dataclasses import dataclass
+from agent.domain.generic_project_plan import ValidatedGenericProjectPlan
+from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.providers.routing import TaskRoutingRequirements
+
+
+@dataclass(frozen=True, slots=True)
+class GenericProjectTaskRoutingAdapter:
+    """Translate validated generic-plan capability/modality metadata into canonical routing requirements."""
+    @staticmethod
+    def requirements_for(*, validated_plan: ValidatedGenericProjectPlan, model: ProjectExecutionModel, workspace_id: str) -> ProjectTaskRoutingRequirements:
+        if not isinstance(validated_plan, ValidatedGenericProjectPlan):
+            raise ValueError("validated_plan must be a ValidatedGenericProjectPlan")
+        if not isinstance(model, ProjectExecutionModel):
+            raise ValueError("model must be a ProjectExecutionModel")
+        if not isinstance(workspace_id, str) or not workspace_id.strip():
+            raise ValueError("workspace_id must not be empty")
+        proposal=validated_plan.proposal
+        if len(proposal.tasks) != len(model.task_graph.tasks):
+            raise ValueError("generic plan and execution model task counts differ")
+        planned_by_id={item.id:item for item in proposal.tasks}
+        if set(model.task_graph.task_ids) != set(planned_by_id):
+            raise ValueError("generic plan and execution model task identities differ")
+        requirements={}
+        for task in model.task_graph.tasks:
+            planned=planned_by_id.get(task.id)
+            if planned is None:
+                raise ValueError(f"missing generic routing metadata for task: {task.id}")
+            requirements[task.id]=TaskRoutingRequirements(task_id=task.id,required_capabilities=planned.capabilities,modality=planned.modality)
+        return ProjectTaskRoutingRequirements.from_model(model=model,workspace_id=workspace_id,requirements=requirements)
+    @staticmethod
+    def requirements_for_task(*, validated_plan: ValidatedGenericProjectPlan, model: ProjectExecutionModel, task: Task, workspace_id: str) -> TaskRoutingRequirements:
+        if not isinstance(task, Task):
+            raise ValueError("task must be a Task")
+        return GenericProjectTaskRoutingAdapter.requirements_for(validated_plan=validated_plan,model=model,workspace_id=workspace_id).for_task(task)
