@@ -116,7 +116,7 @@ class GenericProjectTaskRoutingBoundaryTests(unittest.TestCase):
 
     def _provider_state(self):
         registry = ProviderRegistry()
-        for provider_id in ("provider-a", "provider-b", "provider-image"):
+        for provider_id in ("provider-a", "provider-b", "provider-image", "provider-research"):
             registry.add(
                 ProviderDefinition(
                     id=provider_id,
@@ -143,6 +143,15 @@ class GenericProjectTaskRoutingBoundaryTests(unittest.TestCase):
                 context_capacity=10_000,
                 reliability=0.90,
                 latency_p50_ms=120.0,
+            ),
+            "provider-research": CapabilityProfile(
+                provider_id="provider-research",
+                capabilities=("research",),
+                specialization_confidence={"research": 0.99},
+                modalities=("text",),
+                context_capacity=10_000,
+                reliability=0.99,
+                latency_p50_ms=50.0,
             ),
             "provider-image": CapabilityProfile(
                 provider_id="provider-image",
@@ -181,6 +190,7 @@ class GenericProjectTaskRoutingBoundaryTests(unittest.TestCase):
         self.assertTrue(result.routable)
         self.assertEqual(result.selected_provider_id, "provider-a")
         self.assertNotEqual(result.selected_provider_id, "provider-image")
+        self.assertNotEqual(result.selected_provider_id, "provider-research")
 
     def test_rate_limited_primary_fails_over_to_compatible_provider(self):
         validated = self._validated_plan()
@@ -208,6 +218,32 @@ class GenericProjectTaskRoutingBoundaryTests(unittest.TestCase):
         self.assertTrue(result.routable)
         self.assertEqual(result.selected_provider_id, "provider-b")
         self.assertNotIn("provider-a", result.outcome.routing_decision.candidates)
+
+
+    def test_unavailable_provider_is_excluded_from_routing(self):
+        validated = self._validated_plan()
+        binding = self._binding(validated)
+        registry, profiles, health, quota = self._provider_state()
+        health.mark_unavailable("provider-a", now=self.NOW)
+
+        result = GenericProjectTaskRoutingBoundary().route_task(
+            validated_plan=validated,
+            operation_binding=binding,
+            task=validated.execution_model.task_graph.get_task("task-25-4-a"),
+            registry=registry,
+            profiles=profiles,
+            health=health,
+            quota=quota,
+            request_id="request-25-4-unavailable",
+            now=self.NOW,
+        )
+
+        self.assertTrue(result.routable)
+        self.assertEqual(result.selected_provider_id, "provider-b")
+        self.assertNotIn(
+            "provider-a",
+            tuple(candidate.provider_id for candidate in result.outcome.routing_decision.candidates),
+        )
 
     def test_quota_exhaustion_and_modality_mismatch_are_excluded(self):
         validated = self._validated_plan()
@@ -277,6 +313,7 @@ class GenericProjectTaskRoutingBoundaryTests(unittest.TestCase):
         self.assertEqual(first.outcome.task_id, task.id)
         self.assertEqual(first.outcome.session.request_id, "request-25-4-deterministic")
         self.assertEqual(first.outcome.session.task_id, task.id)
+        self.assertEqual(first.outcome.session.state.value, "created")
         self.assertEqual(
             first.outcome.session_manager.routing_evidence.candidate_provider_ids,
             tuple(
