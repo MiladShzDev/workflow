@@ -17,6 +17,7 @@ from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.project_execution_legacy_compatibility import LegacyProjectExecutionCompatibilityAdapter
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
@@ -173,6 +174,9 @@ class _DuplicateExecutionForbiddenCreateFileAction(CreateFileAction):
 
 
 class _FilesystemProductionCrashBoundary(ProjectExecutionApplicationBoundary):
+    def __init__(self, **kwargs):
+        kwargs.setdefault("legacy_compatibility", LegacyProjectExecutionCompatibilityAdapter())
+        super().__init__(**kwargs)
     @staticmethod
     def _operation_kinds(model):
         return {
@@ -283,6 +287,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                 workspace_manager=workspace_manager,
                 process_manager=first_process_manager,
                 provider_registry=registry,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
             with self.assertRaises(KeyboardInterrupt):
                 asyncio.run(
