@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 
 from agent.domain.canonical_application_intent import CanonicalApplicationIntentAdapter
 from agent.domain.intake import MissionIntakeRequest
@@ -16,6 +17,12 @@ from agent.domain.materialization import MissionProjectPlanMaterializationBounda
 from agent.domain.project_workflow_intent import (
     DeterministicProjectWorkflowIntent,
 )
+from agent.domain.models import Mission, MissionStatus, Project
+from agent.domain.planner import ProjectPlanRequest
+from agent.domain.provider_project_planning import (
+    ProviderProjectPlanningAdapter,
+    ValidatedProviderProjectPlan,
+)
 from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBoundary
 from agent.semantic.nlu import Phase25IntentKind
 from agent.semantic.nlu import NaturalLanguageIntentResolver, ProviderRequiredError
@@ -29,10 +36,15 @@ class ApplicationIntentIntegrationResult:
     handled: bool
     decision: IntelligenceDecision | None = None
     plan: object | None = None
+    provider_plan: ValidatedProviderProjectPlan | None = None
 
     @property
     def kind(self) -> str | None:
-        return self.decision.kind.value if self.decision is not None else None
+        if self.decision is not None:
+            return self.decision.kind.value
+        if self.provider_plan is not None:
+            return IntelligenceDecisionKind.PROPOSE.value
+        return None
 
 
 class _PassthroughIntentIntake:
@@ -62,6 +74,7 @@ class ApplicationIntentIntegrationBoundary:
         materialization=None,
         project_workflow=None,
         semantic_resolver=None,
+        project_planner=None,
     ) -> None:
         self._intake = intake or _PassthroughIntentIntake()
         self._intelligence = intelligence or RuntimeIntelligenceAdapter(
@@ -74,6 +87,7 @@ class ApplicationIntentIntegrationBoundary:
             project_workflow or DeterministicProjectWorkflowIntent()
         )
         self._semantic_resolver = semantic_resolver or NaturalLanguageIntentResolver()
+        self._project_planner = project_planner or ProviderProjectPlanningAdapter()
 
     def evaluate(
         self,
@@ -186,29 +200,63 @@ class ApplicationIntentIntegrationBoundary:
                 ),
             )
 
-        request = MissionIntakeRequest(
-            request_id=request_id,
-            text=normalized,
-        )
-        admitted = IntentIntakeBoundary.intake(
-            intake=self._intake,
-            request=request,
-        )
-        decision = IntelligenceBoundary.decide(
-            intelligence=self._intelligence,
-            request=IntelligenceRequest(
+        try:
+            planning_request = self._canonical_project_plan_request(
                 request_id=request_id,
-                intent=admitted,
-                application_intent=application_intent,
-            ),
-        )
-        plan = None
-        if decision.kind is IntelligenceDecisionKind.PROPOSE:
-            plan = self._materialization.materialize(proposal=decision.proposal)
+                intent=application_intent,
+            )
+            provider_plan = await self._project_planner.plan(
+                request=planning_request,
+                user_request=normalized,
+                request_id=request_id,
+            )
+        except (TypeError, ValueError, RuntimeError) as exc:
+            return ApplicationIntentIntegrationResult(
+                handled=True,
+                decision=IntelligenceDecision(
+                    kind=IntelligenceDecisionKind.REJECT,
+                    reason=f"Provider-backed project planning failed: {exc}",
+                ),
+            )
+
         return ApplicationIntentIntegrationResult(
             handled=True,
-            decision=decision,
-            plan=plan,
+            plan=provider_plan.plan,
+            provider_plan=provider_plan,
+        )
+
+    @staticmethod
+    def _canonical_project_plan_request(
+        *,
+        request_id: str,
+        intent,
+    ) -> ProjectPlanRequest:
+        suffix = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:16]
+        mission_id = f"mission-nlu-{suffix}"
+        project_id = f"project-nlu-{suffix}"
+        workspace_id = f"workspace-nlu-{suffix}"
+        criteria = intent.requirements
+        if not criteria:
+            raise ValueError("canonical project intent requires at least one requirement")
+
+        mission = Mission(
+            id=mission_id,
+            project_id=project_id,
+            title=intent.project_name,
+            objective=intent.goal,
+            acceptance_criteria=criteria,
+            status=MissionStatus.ACTIVE,
+        )
+        project = Project(
+            id=project_id,
+            name=intent.project_name,
+            workspace_id=workspace_id,
+        )
+        return ProjectPlanRequest(
+            mission=mission,
+            project=project,
+            max_parallelism=1,
+            max_tasks=64,
         )
 
     @staticmethod
@@ -221,15 +269,28 @@ class ApplicationIntentIntegrationBoundary:
             return {"handled": False}
 
         decision = result.decision
-        if decision is None:
-            raise ValueError("handled result must contain a decision")
+        if decision is None and result.provider_plan is None:
+            raise ValueError("handled result must contain a decision or provider plan")
 
         payload: dict[str, object] = {
             "handled": True,
-            "decision": decision.kind.value,
+            "decision": (
+                decision.kind.value
+                if decision is not None
+                else IntelligenceDecisionKind.PROPOSE.value
+            ),
         }
-        if decision.reason:
+        if decision is not None and decision.reason:
             payload["reason"] = decision.reason
+        if result.provider_plan is not None:
+            payload["planning"] = {
+                "schema_version": result.provider_plan.schema_version,
+                "project_intent": result.provider_plan.project_intent,
+                "mission_objective": result.provider_plan.mission_objective,
+                "architecture_intent": list(result.provider_plan.architecture_intent),
+                "execution_constraints": list(result.provider_plan.execution_constraints),
+                "verification_intent": list(result.provider_plan.verification_intent),
+            }
 
         if result.plan is not None:
             payload["mission"] = {
