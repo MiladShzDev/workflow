@@ -92,6 +92,26 @@ class ProviderManagerDefinitionDrivenTests(unittest.TestCase):
         self.assertIsInstance(manager.get("user-provider"), DynamicHTTPProvider)
         self.assertEqual(manager.get("user-provider").capabilities(), ["research"])
 
+    def test_invalid_runtime_update_removes_old_adapter_and_fails_closed(self):
+        manager = ProviderManager()
+        web = ProviderDefinition(
+            id="user-provider",
+            display_name="Provider",
+            provider_type=ProviderType.WEB,
+            endpoint="https://example.test",
+        )
+        invalid_custom = ProviderDefinition(
+            id="user-provider",
+            display_name="Provider",
+            provider_type=ProviderType.CUSTOM,
+            endpoint="https://example.test",
+        )
+        manager.sync_dynamic((web,))
+        with self.assertRaisesRegex(ValueError, "supported runtime adapter manifest"):
+            manager.sync_dynamic((invalid_custom,))
+        self.assertIsNone(manager.get("user-provider"))
+        self.assertFalse(manager.is_dynamic("user-provider"))
+
     def test_disabled_definition_is_removed_from_runtime(self):
         manager = ProviderManager()
         enabled = ProviderDefinition(
