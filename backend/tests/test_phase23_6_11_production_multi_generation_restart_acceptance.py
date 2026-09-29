@@ -9,6 +9,7 @@ from unittest.mock import patch
 from agent.domain.models import TaskStatus
 from agent.domain.planner import ProjectPlan, ReplanPolicy
 from agent.domain.project_execution_state import (
+    ProjectExecutionState,
     ProjectExecutionStatus,
     ProjectExecutionVerificationStatus,
     ProjectTaskExecutionState,
