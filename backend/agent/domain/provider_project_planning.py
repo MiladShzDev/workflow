@@ -1,0 +1,376 @@
+"""Provider-backed generic Project planning boundary for Phase 25.2A.
+
+This module is deliberately limited to semantic planning. Provider output is
+untrusted data; normalization is deterministic and the resulting objects are
+fed into the repository's existing ProjectPlan/ProjectExecutionModel/routing
+contracts. No persistence, scheduling, execution, or Workspace access exists
+here.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from agent.domain.planner import ProjectPlan, ProjectPlanRequest
+from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.architecture_plan import ProjectArchitecturePlan
+from agent.providers.routing import TaskRoutingRequirements
+from agent.router.provider_registry import get_all_providers
+
+
+SUPPORTED_PROVIDER_PLANNING_VERSION = "1"
+MAX_PROVIDER_RESPONSE_CHARS = 200_000
+MAX_PHASES = 32
+MAX_BATCHES = 256
+MAX_VERIFICATION_INTENT_ITEMS = 32
+MAX_EXECUTION_CONSTRAINT_ITEMS = 32
+MAX_TEXT_CHARS = 400
+
+
+class ProviderProjectPlanningTransport(Protocol):
+    async def plan(self, *, prompt: str, request_id: str) -> Any:
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderProjectPlanningRequest:
+    request: ProjectPlanRequest
+    user_request: str
+    request_id: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.request, ProjectPlanRequest):
+            raise ValueError("planning request must be a ProjectPlanRequest")
+        if not isinstance(self.user_request, str) or not self.user_request.strip():
+            raise ValueError("user_request must not be empty")
+        if not isinstance(self.request_id, str) or not self.request_id.strip():
+            raise ValueError("request_id must not be empty")
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderProjectPlanningResponse:
+    schema_version: str
+    plan_id: str
+    mission_id: str
+    project_id: str
+    workspace_id: str
+    mission_objective: str
+    architecture_intent: tuple[str, ...]
+    phases: tuple[ProjectPhase, ...]
+    batches: tuple[ProjectBatch, ...]
+    tasks: tuple[PlannedTaskSpec, ...]
+    routing_requirements: tuple[TaskRoutingRequirements, ...]
+    execution_constraints: tuple[str, ...]
+    verification_intent: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ValidatedProviderProjectPlan:
+    plan: ProjectPlan
+    execution_model: ProjectExecutionModel
+    routing_requirements: ProjectTaskRoutingRequirements
+    mission_objective: str
+    architecture_intent: tuple[str, ...]
+    execution_constraints: tuple[str, ...]
+    verification_intent: tuple[str, ...]
+    schema_version: str
+
+
+class ProviderProjectPlanningAdapter:
+    """Provider-backed semantic planning adapter with deterministic normalization."""
+
+    _CAPABILITY_PREFERENCE = ("reasoning", "architecture", "coding", "long_context")
+
+    def __init__(self, transport: ProviderProjectPlanningTransport | None = None) -> None:
+        self._transport = transport
+
+    async def plan(
+        self,
+        *,
+        request: ProjectPlanRequest,
+        user_request: str,
+        request_id: str,
+    ) -> ValidatedProviderProjectPlan:
+        envelope = ProviderProjectPlanningRequest(
+            request=request,
+            user_request=user_request,
+            request_id=request_id,
+        )
+        raw = await self._request_provider(envelope)
+        response = self.normalize_response(raw)
+        return self._materialize(envelope.request, response)
+
+    async def _request_provider(self, envelope: ProviderProjectPlanningRequest) -> Any:
+        prompt = self._build_prompt(envelope)
+        if self._transport is not None:
+            return await self._transport.plan(prompt=prompt, request_id=envelope.request_id)
+
+        providers = [
+            provider for provider in get_all_providers()
+            if isinstance(provider.status(), dict)
+            and provider.status().get("connected") is True
+        ]
+        if not providers:
+            raise RuntimeError("no connected provider is available for project planning")
+
+        def rank(provider: Any) -> tuple[int, str]:
+            capabilities = set(provider.capabilities())
+            index = next(
+                (i for i, capability in enumerate(self._CAPABILITY_PREFERENCE) if capability in capabilities),
+                len(self._CAPABILITY_PREFERENCE),
+            )
+            return index, provider.name
+
+        provider = sorted(providers, key=rank)[0]
+        return await provider.send(prompt, envelope.request_id)
+
+    @staticmethod
+    def _build_prompt(envelope: ProviderProjectPlanningRequest) -> str:
+        request = envelope.request
+        return json.dumps(
+            {
+                "system": "MYAGENT generic Project planner. Return planning data only; never execute.",
+                "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
+                "request_id": envelope.request_id,
+                "user_request": envelope.user_request,
+                "mission_id": request.mission.id,
+                "project_id": request.project.id,
+                "workspace_id": request.project.workspace_id,
+                "max_tasks": request.max_tasks,
+                "max_parallelism": request.max_parallelism,
+                "max_dependencies_per_task": request.max_dependencies_per_task,
+                "architecture_rules": list(request.architecture_rules),
+                "required_shape": {
+                    "mission_objective": "string",
+                    "architecture_intent": ["string"],
+                    "phases": [{"id": "string", "order": 1, "batch_ids": ["string"]}],
+                    "batches": [{"id": "string", "phase_id": "string", "order": 1, "task_ids": ["string"]}],
+                    "tasks": [{
+                        "id": "string",
+                        "title": "string",
+                        "description": "string",
+                        "acceptance_criteria": ["string"],
+                        "depends_on": ["task-id"]
+                    }],
+                    "routing_requirements": [{
+                        "task_id": "string",
+                        "required_capabilities": ["string"],
+                        "modality": "string|null",
+                        "min_context_capacity": "integer|null",
+                        "complexity": 0.5,
+                        "min_reliability": 0.0,
+                        "max_latency_ms": "number|null"
+                    }],
+                    "execution_constraints": ["string"],
+                    "verification_intent": ["string"]
+                },
+            },
+            ensure_ascii=False,
+        )
+
+    @classmethod
+    def normalize_response(cls, raw: Any) -> ProviderProjectPlanningResponse:
+        data = cls._unwrap(raw)
+        if not isinstance(data, dict):
+            raise ValueError("provider planning response must be an object")
+        if data.get("schema_version") != SUPPORTED_PROVIDER_PLANNING_VERSION:
+            raise ValueError("unsupported provider planning schema_version")
+
+        required = (
+            "plan_id", "mission_id", "project_id", "workspace_id",
+            "mission_objective", "architecture_intent", "phases", "batches",
+            "tasks", "routing_requirements", "execution_constraints", "verification_intent",
+        )
+        if any(key not in data for key in required):
+            raise ValueError("provider planning response is missing required fields")
+
+        plan_id = cls._text(data["plan_id"], "plan_id")
+        mission_id = cls._text(data["mission_id"], "mission_id")
+        project_id = cls._text(data["project_id"], "project_id")
+        workspace_id = cls._text(data["workspace_id"], "workspace_id")
+        objective = cls._text(data["mission_objective"], "mission_objective")
+        architecture_intent = cls._texts(data["architecture_intent"], "architecture_intent")
+        execution_constraints = cls._texts(data["execution_constraints"], "execution_constraints", MAX_EXECUTION_CONSTRAINT_ITEMS)
+        verification_intent = cls._texts(data["verification_intent"], "verification_intent", MAX_VERIFICATION_INTENT_ITEMS)
+
+        phases_raw = data["phases"]
+        batches_raw = data["batches"]
+        tasks_raw = data["tasks"]
+        routing_raw = data["routing_requirements"]
+        if not isinstance(phases_raw, list) or not isinstance(batches_raw, list):
+            raise ValueError("phases and batches must be arrays")
+        if not isinstance(tasks_raw, list) or not isinstance(routing_raw, list):
+            raise ValueError("tasks and routing_requirements must be arrays")
+        if not phases_raw or len(phases_raw) > MAX_PHASES:
+            raise ValueError("invalid phase count")
+        if not batches_raw or len(batches_raw) > MAX_BATCHES:
+            raise ValueError("invalid batch count")
+        if not tasks_raw:
+            raise ValueError("tasks must not be empty")
+
+        phases = tuple(ProjectPhase(
+            id=cls._text(item.get("id"), "phase.id"),
+            order=cls._positive_int(item.get("order"), "phase.order"),
+            batch_ids=cls._text_tuple(item.get("batch_ids"), "phase.batch_ids"),
+        ) for item in phases_raw if isinstance(item, dict))
+        if len(phases) != len(phases_raw):
+            raise ValueError("phase entries must be objects")
+
+        batches = tuple(ProjectBatch(
+            id=cls._text(item.get("id"), "batch.id"),
+            phase_id=cls._text(item.get("phase_id"), "batch.phase_id"),
+            order=cls._positive_int(item.get("order"), "batch.order"),
+            task_ids=cls._text_tuple(item.get("task_ids"), "batch.task_ids"),
+        ) for item in batches_raw if isinstance(item, dict))
+        if len(batches) != len(batches_raw):
+            raise ValueError("batch entries must be objects")
+
+        tasks = tuple(PlannedTaskSpec(
+            id=cls._text(item.get("id"), "task.id"),
+            title=cls._text(item.get("title"), "task.title"),
+            description=cls._text(item.get("description"), "task.description"),
+            acceptance_criteria=cls._text_tuple(item.get("acceptance_criteria"), "task.acceptance_criteria"),
+            depends_on=cls._text_tuple(item.get("depends_on", []), "task.depends_on", allow_empty=True),
+        ) for item in tasks_raw if isinstance(item, dict))
+        if len(tasks) != len(tasks_raw):
+            raise ValueError("task entries must be objects")
+
+        routing = tuple(cls._routing(item) for item in routing_raw if isinstance(item, dict))
+        if len(routing) != len(routing_raw):
+            raise ValueError("routing requirement entries must be objects")
+
+        return ProviderProjectPlanningResponse(
+            schema_version=SUPPORTED_PROVIDER_PLANNING_VERSION,
+            plan_id=plan_id,
+            mission_id=mission_id,
+            project_id=project_id,
+            workspace_id=workspace_id,
+            mission_objective=objective,
+            architecture_intent=architecture_intent,
+            phases=phases,
+            batches=batches,
+            tasks=tasks,
+            routing_requirements=routing,
+            execution_constraints=execution_constraints,
+            verification_intent=verification_intent,
+        )
+
+    @classmethod
+    def _materialize(
+        cls,
+        request: ProjectPlanRequest,
+        response: ProviderProjectPlanningResponse,
+    ) -> ValidatedProviderProjectPlan:
+        if response.mission_id != request.mission.id:
+            raise ValueError("provider plan mission identity mismatch")
+        if response.project_id != request.project.id:
+            raise ValueError("provider plan project identity mismatch")
+        if response.workspace_id != request.project.workspace_id:
+            raise ValueError("provider plan workspace identity mismatch")
+        if len(response.tasks) > request.max_tasks:
+            raise ValueError("provider plan exceeds max_tasks")
+        task_ids = {task.id for task in response.tasks}
+        if len(task_ids) != len(response.tasks):
+            raise ValueError("provider plan task ids must be unique")
+        if {item.task_id for item in response.routing_requirements} != task_ids:
+            raise ValueError("routing requirements must cover every task exactly once")
+        if {item.task_id for item in response.batches for _ in (0,)} != set():
+            pass
+
+        plan = ProjectPlanBuilder.build(
+            plan_id=response.plan_id,
+            request=request,
+            tasks=response.tasks,
+        )
+        model = ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=response.phases,
+            batches=response.batches,
+        )
+        routing = ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=request.project.workspace_id,
+            requirements={item.task_id: item for item in response.routing_requirements},
+        )
+        return ValidatedProviderProjectPlan(
+            plan=plan,
+            execution_model=model,
+            routing_requirements=routing,
+            mission_objective=response.mission_objective,
+            architecture_intent=response.architecture_intent,
+            execution_constraints=response.execution_constraints,
+            verification_intent=response.verification_intent,
+            schema_version=response.schema_version,
+        )
+
+    @staticmethod
+    def _unwrap(raw: Any) -> Any:
+        if isinstance(raw, dict) and "response" in raw:
+            if raw.get("success") is not True:
+                return None
+            raw = raw.get("response")
+        if isinstance(raw, dict):
+            return raw
+        if isinstance(raw, str):
+            try:
+                return json.loads(raw.strip())
+            except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise ValueError("provider planning response is not valid JSON") from exc
+        raise ValueError("provider planning response has unsupported type")
+
+    @staticmethod
+    def _text(value: Any, field_name: str) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field_name} must not be empty")
+        value = value.strip()
+        if len(value) > MAX_TEXT_CHARS:
+            raise ValueError(f"{field_name} exceeds maximum length")
+        return value
+
+    @classmethod
+    def _texts(cls, value: Any, field_name: str, maximum: int = MAX_PHASES) -> tuple[str, ...]:
+        values = cls._text_tuple(value, field_name)
+        if len(values) > maximum:
+            raise ValueError(f"{field_name} exceeds maximum size")
+        if len(set(values)) != len(values):
+            raise ValueError(f"{field_name} must not contain duplicates")
+        return values
+
+    @classmethod
+    def _text_tuple(cls, value: Any, field_name: str, allow_empty: bool = False) -> tuple[str, ...]:
+        if not isinstance(value, list):
+            raise ValueError(f"{field_name} must be an array")
+        if not allow_empty and not value:
+            raise ValueError(f"{field_name} must not be empty")
+        return tuple(cls._text(item, field_name) for item in value)
+
+    @staticmethod
+    def _positive_int(value: Any, field_name: str) -> int:
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            raise ValueError(f"{field_name} must be a positive integer")
+        return value
+
+    @classmethod
+    def _routing(cls, item: dict[str, Any]) -> TaskRoutingRequirements:
+        capabilities = item.get("required_capabilities")
+        if not isinstance(capabilities, list) or not capabilities:
+            raise ValueError("routing requirement required_capabilities must not be empty")
+        modality = item.get("modality")
+        if modality is not None:
+            modality = cls._text(modality, "routing requirement modality")
+        min_context = item.get("min_context_capacity")
+        if min_context is not None:
+            min_context = cls._positive_int(min_context, "routing requirement min_context_capacity")
+        return TaskRoutingRequirements(
+            task_id=cls._text(item.get("task_id"), "routing requirement task_id"),
+            required_capabilities=tuple(cls._text(value, "routing capability") for value in capabilities),
+            modality=modality,
+            min_context_capacity=min_context,
+            complexity=float(item.get("complexity", 0.5)),
+            min_reliability=float(item.get("min_reliability", 0.0)),
+            max_latency_ms=(float(item["max_latency_ms"]) if item.get("max_latency_ms") is not None else None),
+        )
