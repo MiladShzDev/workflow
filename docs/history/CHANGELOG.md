@@ -1,11 +1,12 @@
-## 2026-09-30 — Phase 25.7.x: Capability Discovery & Routing Readiness — Defined
+## 2026-09-30 — Phase 25.7.x: Capability Discovery & Routing Readiness — AC-3 Validated
 
-- Defined the bounded capability-discovery prerequisite for the real Desktop acceptance batch.
-- Added the discovery contract for provider-native metadata, trusted official metadata and bounded runtime probes.
-- Reaffirmed ADR-017 as the capability-intelligence authority and refined its evidence ingress.
-- Manual capability declaration is not required; unknown providers fail closed for capability-constrained routing.
-- No implementation or local validation is claimed by this documentation milestone.
-- Batch 25.7 Real Desktop E2E and Phase 25 remain OPEN; Phase 26 remains undefined.
+- Implemented and locally validated the bounded `TrustedOfficialMetadataAdapter` for explicit Provider identity/domain-bound official metadata.
+- `CapabilityDiscovery` and production `AgentContainer` now use the adapter as a trusted, bounded evidence ingress before controlled runtime probing.
+- Local validation: **51/51 PASS** across discovery, provider-definition lifecycle, persistence, dynamic routing/runtime, routing integration and production execution application.
+- `python -m compileall agent tests`, `git diff --check` and `git diff main...HEAD --check`: **PASS**.
+- Fixed the provider-definition API composition regression in `ccefe8166ddf9eae821c39e9d0a8172af90c2014` so API-owned provider definitions are passed directly into discovery without an implicit second-registry lookup.
+- Pre-existing/runtime-generated request artifacts, provider data and unrelated Desktop changes remain outside this milestone.
+- Batch 25.7.x remains open for the remaining routing-readiness gate; Batch 25.7 Real Desktop E2E and Phase 25 remain OPEN.
 
 ## 2026-09-29 — Phase 25.7: Real Desktop E2E & Product Acceptance — Started
 
