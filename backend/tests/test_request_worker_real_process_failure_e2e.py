@@ -86,7 +86,7 @@ class RequestWorkerRealProcessFailureE2ETests(unittest.IsolatedAsyncioTestCase):
             submitted = await worker.submit(
                 request_id=request_id,
                 project_id="default",
-                capability="coding",
+                capability="local_execution",
                 task="real process failure e2e",
                 request_manager=request_manager,
             )
