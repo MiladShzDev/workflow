@@ -84,4 +84,6 @@ Architecture/contract status:
 - No new Workspace mutation boundary introduced.
 - No ADR or protocol change required; implementation now conforms to the existing Provider trust boundary and canonical Action execution contract.
 
-Status: **PASS — regression correction validated locally; documentation synchronization ready for commit.**
+Validated implementation commit: `3ec956c936139d27d9962a1e18b183190702af7a`.
+
+Status: **PASS — regression correction validated locally; implementation commit recorded.**
