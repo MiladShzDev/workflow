@@ -271,7 +271,7 @@ class WebViewBridgeService {
         debugPrint('RESPONSE STABILITY: $stableCount/$requiredStableSamples');
         if (stableCount < requiredStableSamples) continue;
 
-        final finalResponse = lastResponse?.trim();
+        final finalResponse = _normalizeMachineReadableResponse(lastResponse?.trim());
         if (finalResponse == null || finalResponse.isEmpty) continue;
         if (_isInvalidResponseCandidate(finalResponse, prompt, initialSignature)) continue;
 
@@ -432,6 +432,31 @@ class WebViewBridgeService {
       return decoded.toString();
     } catch (_) {
       return raw;
+    }
+  }
+
+  @visibleForTesting
+  static String? normalizeMachineReadableResponseForTesting(String? response) {
+    return _normalizeMachineReadableResponse(response);
+  }
+
+  static String? _normalizeMachineReadableResponse(String? response) {
+    if (response == null || response.trim().isEmpty) return response;
+
+    final candidate = response.trim();
+    try {
+      jsonDecode(candidate);
+      return candidate;
+    } catch (_) {
+      if (!candidate.endsWith('_')) return candidate;
+    }
+
+    final repaired = candidate.substring(0, candidate.length - 1).trim();
+    try {
+      jsonDecode(repaired);
+      return repaired;
+    } catch (_) {
+      return candidate;
     }
   }
 
