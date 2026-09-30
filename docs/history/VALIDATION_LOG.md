@@ -59,3 +59,29 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 ## 2026-09-29 — Phase 25 Batch 25.1B — Live Admission Closure
 
 - Branch: `phase25-batch25-1b-live-admission-closure`.
+## 2026-09-29 — Phase 25 Reconciliation R1 — Baseline Regression Correction & ExecutionEngine Provider/NLU Routing
+
+- Scope: bounded regression cleanup discovered during Phase 25 reconciliation.
+- Corrected the ExecutionEngine semantic/NLU routing so provider selection does not implicitly force an already-resolved executable semantic intent through `ProviderBridge.execute()`.
+- Preserved the canonical execution boundary: Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace.
+- Updated Phase 21 async test fixtures to use the canonical `evaluate_async()` contract.
+- Updated Phase 23 production acceptance fixtures to explicitly select `LegacyProjectExecutionCompatibilityAdapter` where those tests exercise legacy execution compatibility.
+- Updated RequestWorker engine-failure expectation to match the canonical response contract including `status=failed`.
+
+Local validation evidence:
+- ExecutionEngine regression suite: **36/36 PASS**.
+- Full backend baseline: **1499/1499 PASS; 4 skipped**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Generated test request artifacts were removed/restored after validation.
+- Working tree contains only the five intended source/test modifications.
+
+Architecture/contract status:
+- No new execution authority introduced.
+- No new Provider mutation authority introduced.
+- No new ProjectExecutionLoop introduced.
+- No new Workspace mutation boundary introduced.
+- No ADR or protocol change required; implementation now conforms to the existing Provider trust boundary and canonical Action execution contract.
+
+Status: **PASS — regression correction validated locally; documentation synchronization ready for commit.**

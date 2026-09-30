@@ -72,7 +72,14 @@ class RequestWorkerEngineFailureTests(unittest.IsolatedAsyncioTestCase):
 
         state = manager.get(request_id)
         self.assertEqual(state["status"], "failed")
-        self.assertEqual(state["response"], {"success": False, "error": "engine failure"})
+        self.assertEqual(
+            state["response"],
+            {
+                "success": False,
+                "status": "failed",
+                "error": "engine failure",
+            },
+        )
         self.assertEqual(engine.calls, [request_id])
         self.assertFalse(worker.is_running(request_id))
 

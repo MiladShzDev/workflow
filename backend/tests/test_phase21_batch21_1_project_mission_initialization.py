@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
@@ -87,7 +87,7 @@ class TaskRunnerProjectInitializationTests(unittest.IsolatedAsyncioTestCase):
     async def test_admitted_project_is_initialized_before_execution_is_pending(self):
         plan = make_plan()
         integration = Mock()
-        integration.evaluate.return_value = Mock(handled=True, kind='propose', plan=plan)
+        integration.evaluate_async = AsyncMock(return_value=Mock(handled=True, kind='propose', plan=plan))
         integration.summarize.return_value = {'handled': True, 'decision': 'propose', 'project': {'id': plan.project.id}}
         initialization = Mock()
         initialization.initialize.return_value = Mock(succeeded=True, project_id=plan.project.id, workspace_id=plan.project.workspace_id, project_initialized=True, lifecycle_state=Mock(stage=ProjectLifecycleStage.READY))
@@ -104,7 +104,7 @@ class TaskRunnerProjectInitializationTests(unittest.IsolatedAsyncioTestCase):
     async def test_initialization_failure_is_terminal_for_submission(self):
         plan = make_plan()
         integration = Mock()
-        integration.evaluate.return_value = Mock(handled=True, kind='propose', plan=plan)
+        integration.evaluate_async = AsyncMock(return_value=Mock(handled=True, kind='propose', plan=plan))
         integration.summarize.return_value = {'handled': True, 'decision': 'propose'}
         initialization = Mock()
         initialization.initialize.return_value = Mock(succeeded=False, project_id=plan.project.id, workspace_id=plan.project.workspace_id, project_initialized=False, failure_reason='metadata persistence failed', lifecycle_state=Mock(stage=ProjectLifecycleStage.FAILED))

@@ -17,6 +17,7 @@ from agent.domain.project_execution_state import (
 from agent.domain.project_executable_operation import ProjectExecutableOperationKind
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.project_execution_legacy_compatibility import LegacyProjectExecutionCompatibilityAdapter
 from agent.workspace import WorkspaceManager
 
 from tests.test_phase23_6_9_production_revised_execution_acceptance import (
@@ -97,6 +98,7 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
                 provider_registry=self.registry(),
                 replan_planner=first_planner,
                 revised_action_request_resolver=self.revised_action_request,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
             with patch("agent.actions.ide.platform.system", return_value="Darwin"):
                 first_result = await first_boundary.run(
@@ -181,6 +183,7 @@ class Phase23611ProductionMultiGenerationRestartAcceptanceTests(
                 provider_registry=self.registry(),
                 replan_planner=second_planner,
                 revised_action_request_resolver=self.revised_action_request,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
             with patch("agent.actions.ide.platform.system", return_value="Darwin"):
                 second_result = await second_boundary.run(

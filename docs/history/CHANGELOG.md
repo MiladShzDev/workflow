@@ -58,3 +58,11 @@
 - Batch 25.1 remains open until its canonical closure evidence is finalized; Phase 25 remains open.
 
 ## 2026-09-29 — Phase 25 Final Acceptance Audit — BLOCKED
+
+## 2026-09-29 — Phase 25 Reconciliation R1 — Regression Correction Validated
+
+- Corrected ExecutionEngine routing so explicit Provider selection may participate in semantic/NLU interpretation without implicitly routing an already-resolved executable intent through ProviderBridge execution.
+- Preserved canonical ActionProtocol → ActionValidator → ActionExecutor → Workspace mutation flow.
+- Synchronized affected legacy/async test fixtures with the current production contracts.
+- Local validation: **36/36 ExecutionEngine regression tests PASS; 1499/1499 full backend tests PASS; 4 skipped; compileall PASS; diff checks PASS**.
+- Phase 25 remains **OPEN** pending the required real unprefixed Desktop PROJECT E2E acceptance of Batch 25.7.

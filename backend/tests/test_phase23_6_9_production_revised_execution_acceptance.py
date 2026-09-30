@@ -32,6 +32,7 @@ from agent.domain.project_lifecycle import (
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.project_execution_legacy_compatibility import LegacyProjectExecutionCompatibilityAdapter
 from agent.process_manager import ProcessManager, ProcessResult
 from agent.workspace import WorkspaceManager
 
@@ -277,6 +278,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 provider_registry=self.registry(),
                 replan_planner=planner,
                 revised_action_request_resolver=self.revised_action_request,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
 
             with patch("agent.actions.ide.platform.system", return_value="Darwin"):
@@ -399,6 +401,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 process_manager=_ProductionProcessManager(),
                 provider_registry=self.registry(),
                 revised_action_request_resolver=self.revised_action_request,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
             with patch("agent.actions.ide.platform.system", return_value="Darwin"):
                 result = await boundary.run(
@@ -554,6 +557,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 provider_registry=self.registry(),
                 replan_planner=planner,
                 revised_action_request_resolver=self.revised_action_request,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
 
             with patch("agent.actions.ide.platform.system", return_value="Darwin"):
@@ -614,6 +618,7 @@ class Phase2369ProductionRevisedExecutionAcceptanceTests(unittest.IsolatedAsynci
                 provider_registry=self.registry(),
                 replan_planner=planner,
                 revised_action_request_resolver=lambda task: None,
+                legacy_compatibility=LegacyProjectExecutionCompatibilityAdapter(),
             )
 
             with patch("agent.actions.ide.platform.system", return_value="Darwin"):

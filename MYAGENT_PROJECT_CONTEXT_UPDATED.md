@@ -4,17 +4,31 @@ R1 — Generic Project Production Composition reconciliation — is **LOCALLY VA
 
 - Branch: `phase25-reconciliation-2026-09-29`.
 - Focused reconciliation suite: **50/50 PASS**.
+- ExecutionEngine regression suite: **36/36 PASS**.
+- Full backend baseline: **1499/1499 PASS; 4 skipped**.
 - `python -m compileall agent tests`: PASS.
 - `git diff --check`: PASS.
 - `git diff main...HEAD --check`: PASS.
 - R1 keeps `ProjectExecutionLoop` as the sole Project execution authority and reuses the existing ActionProtocol → ActionValidator → ActionExecutor Workspace mutation boundary.
 - Generic orchestration is composed through the canonical application boundary rather than introducing a second scheduler/executor/recovery authority.
-- The final production-recovery test fixture was aligned with the existing legacy compatibility resolver; production fail-closed recovery behavior remains intact.
-- Documentation closure is the remaining R1 activity before merge/cleanup.
+- Provider-backed semantic/NLU interpretation does not implicitly become ProviderBridge execution; resolved executable intents continue through the canonical local Action execution boundary.
+- The final production-recovery test fixtures were aligned with the existing legacy compatibility resolver; production fail-closed recovery behavior remains intact.
+- Documentation synchronization is complete for the locally validated regression correction.
+- **Phase 25 remains OPEN. Batch 25.7 — Real Desktop E2E Acceptance — remains the outstanding acceptance gate.**
 
 ## 2026-09-29 — Phase 25.6 Closed — Batch 25.7 Ready
 
-Batch 25.7 is **CLOSED — LOCALLY VALIDATED**. The domain-specific Flutter/Android Studio/counter recognizer is no longer a production generic Project admission dependency. Validation: 54 tests passed; compileall PASS; diff checks PASS; clean tree. Batch 25.7 — Real Desktop E2E Acceptance — is now the next implementation batch.
+Batch 25.6 is **CLOSED — LOCALLY VALIDATED**. The domain-specific Flutter/Android Studio/counter recognizer is no longer a production generic Project admission dependency.
+
+Validation:
+- 54 tests passed.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- Clean tree at Batch 25.6 closure.
+
+Batch 25.7 — Real Desktop E2E Acceptance — is the next and currently open Phase 25 acceptance batch.
+
+The required Batch 25.7 acceptance must prove the complete unprefixed generic Project path from the real Desktop UI through generic intent resolution, provider-backed planning, materialization, capability/modality routing, the canonical ProjectExecutionLoop, ActionProtocol validation/execution, Workspace mutation, and durable verification evidence.
 
 ## 2026-09-29 — Phase 25.6 Implementation Started
 
