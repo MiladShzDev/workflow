@@ -130,14 +130,46 @@ class WebViewBridgeService {
     data: text
   }));
   setTimeout(() => {
-    const buttons = Array.from(document.querySelectorAll("button"));
-    const send = buttons.find((b) => {
-      const label = (b.getAttribute("aria-label") || "").toLowerCase();
-      const title = (b.getAttribute("title") || "").toLowerCase();
-      const textContent = (b.textContent || "").trim().toLowerCase();
-      return label.includes("send") || title.includes("send") || textContent === "send";
+    const candidates = [
+      ...document.querySelectorAll('button[type="submit"]'),
+      ...document.querySelectorAll("button"),
+      ...document.querySelectorAll('[role="button"]')
+    ];
+
+    const send = candidates.find((element) => {
+      const label = (
+        element.getAttribute("aria-label") || ""
+      ).toLowerCase();
+
+      const title = (
+        element.getAttribute("title") || ""
+      ).toLowerCase();
+
+      const text = (
+        element.textContent || ""
+      ).trim().toLowerCase();
+
+      return (
+        label.includes("send") ||
+        label.includes("submit") ||
+        title.includes("send") ||
+        title.includes("submit") ||
+        text === "send" ||
+        text === "submit"
+      );
     });
-    if (send) send.click();
+
+    if (send) {
+      send.click();
+      return;
+    }
+
+    input.dispatchEvent(new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "Enter",
+      code: "Enter"
+    }));
   }, 800);
   return JSON.stringify({success: true, value: text, length: text.length});
 })();
