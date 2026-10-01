@@ -39,34 +39,55 @@ void main() {
       response,
     );
   });
-  test('Claude response adapter is selected by endpoint for arbitrary provider id', () {
+  test('provider interaction metadata is stored by arbitrary provider id', () {
+    const configuration = <String, dynamic>{
+      'web_interaction': <String, dynamic>{
+        'version': 1,
+        'input_selectors': ['textarea[data-composer]'],
+        'submit_selectors': ['button[data-send]'],
+        'submit_action': 'click',
+        'response_selectors': ['article[data-response]'],
+        'response_mode': 'last_visible_text',
+      },
+    };
+
+    WebViewBridgeService.registerProviderMetadata(
+      'north-star',
+      configuration,
+    );
+
     expect(
-      WebViewBridgeService.responseAdapterForTesting(
-        'claudeai',
-        'https://claude.ai/',
-      ),
-      'claude',
+      WebViewBridgeService.providerConfigurationForTesting('north-star'),
+      configuration,
+    );
+
+    WebViewBridgeService.unregister('north-star');
+    expect(
+      WebViewBridgeService.providerConfigurationForTesting('north-star'),
+      isNull,
     );
   });
 
-  test('ChatGPT response adapter is selected by endpoint for arbitrary provider id', () {
-    expect(
-      WebViewBridgeService.responseAdapterForTesting(
-        'my-chat-provider',
-        'https://chatgpt.com/',
-      ),
-      'chatgpt',
-    );
-  });
+  test('submit script contains only declarative interaction selectors for configured provider', () {
+    const configuration = <String, dynamic>{
+      'version': 1,
+      'input_selectors': ['[data-composer-id="editor"]'],
+      'submit_selectors': ['button[data-action="send"]'],
+      'submit_action': 'click',
+      'response_selectors': ['[data-message-role="assistant"]'],
+      'response_mode': 'last_visible_text',
+    };
 
-  test('unknown provider endpoint uses generic response adapter', () {
-    expect(
-      WebViewBridgeService.responseAdapterForTesting(
-        'custom-provider',
-        'https://example.com/',
-      ),
-      'generic',
+    final script = WebViewBridgeService.submitStrategyScriptForTesting(
+      'hello',
+      'request-1',
+      webInteractionConfiguration: configuration,
     );
+
+    expect(script, contains('[data-composer-id="editor"]'));
+    expect(script, contains('button[data-action="send"]'));
+    expect(script, isNot(contains('claude.ai')));
+    expect(script, isNot(contains('chatgpt.com')));
   });
 
 }
