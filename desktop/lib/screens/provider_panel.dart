@@ -51,7 +51,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
   }
 
   void _onRuntimeChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    final provider = selected;
+    if (provider != null &&
+        manager.status(provider) == ProviderRuntimeStatus.ready) {
+      unawaited(_calibrateProviderIfNeeded(provider));
+    }
   }
 
   Future<void> loadProviders() async {
@@ -90,6 +96,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Future<void> selectProvider(Map<String, dynamic> provider) async {
     final id = provider['id'] as String?;
     if (id == null || id.isEmpty) return;
+
+    final previousProvider = selected;
+    if (previousProvider != null && previousProvider != id) {
+      unawaited(
+        WebViewBridgeService.stopInteractionCalibration(previousProvider),
+      );
+    }
 
     setState(() {
       selected = id;
@@ -215,7 +228,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
         prompt.isEmpty ||
         sending ||
         definition?['enabled'] != true ||
-        manager.status(provider) != ProviderRuntimeStatus.ready) {
+        manager.status(provider) != ProviderRuntimeStatus.ready ||
+        !WebViewBridgeService.isInteractionCalibrated(provider)) {
       return;
     }
 
@@ -370,7 +384,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Color _runtimeColor(String id) {
     switch (manager.status(id)) {
       case ProviderRuntimeStatus.ready:
-        return Colors.greenAccent;
+        return WebViewBridgeService.isInteractionCalibrated(id)
+            ? Colors.greenAccent
+            : Colors.amberAccent;
       case ProviderRuntimeStatus.error:
         return Colors.redAccent;
       case ProviderRuntimeStatus.loading:
@@ -483,7 +499,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
               child: Text(
                 calibrationError ??
                     (calibrationPhase == 'waiting_for_user'
-                        ? 'برای تکمیل راه‌اندازی، یک پیام را مستقیماً داخل Provider در WebView بنویسید و با روش معمول خود Provider ارسال کنید.'
+                        ? 'برای تکمیل راه‌اندازی، یک پیام را مستقیماً داخل Provider در WebView بنویسید و با روش معمول خود Provider ارسال کنید. MYAGENT ورود به حساب را اجباری نمی‌کند.'
                         : 'در حال شناسایی خودکار composer، دکمه ارسال و ناحیه پاسخ هستیم…'),
                 style: const TextStyle(color: Colors.lightBlueAccent),
               ),
