@@ -68,11 +68,12 @@ class WebViewBridgeService {
 
     final sessionId =
         '${provider.hashCode}_${DateTime.now().microsecondsSinceEpoch}';
+    _calibrationSessions[provider] = sessionId;
     try {
       await WebInteractionDiscoveryService.start(controller, sessionId);
-      _calibrationSessions[provider] = sessionId;
       return true;
     } catch (error) {
+      _calibrationSessions.remove(provider);
       debugPrint('WEB INTERACTION CALIBRATION START ERROR: $error');
       return false;
     }
