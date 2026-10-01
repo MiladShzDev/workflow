@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import re
 from enum import StrEnum
+import re
 from types import MappingProxyType
 from typing import Mapping
 
