@@ -91,11 +91,11 @@ class WebViewBridgeService {
 
       Object? result;
       try {
-        result = await controller
-            .runJavaScriptReturningResult(
-              _buildSubmitScript(prompt, requestId),
-            )
-            .timeout(javascriptTimeout);
+        result = await _runSubmitScriptWithComposerRetry(
+          controller,
+          prompt,
+          requestId,
+        );
       } on TimeoutException {
         return _failure(provider, requestId, 'javascript_timeout');
       } catch (error) {
@@ -180,6 +180,34 @@ class WebViewBridgeService {
   }
 
   static const Duration submitSettleDelay = Duration(milliseconds: 900);
+  static const Duration composerDiscoveryRetryDelay = Duration(milliseconds: 500);
+  static const int composerDiscoveryMaxAttempts = 6;
+
+  static Future<Object?> _runSubmitScriptWithComposerRetry(
+    WebViewController controller,
+    String prompt,
+    String requestId,
+  ) async {
+    Object? result;
+    for (var attempt = 1; attempt <= composerDiscoveryMaxAttempts; attempt++) {
+      result = await controller
+          .runJavaScriptReturningResult(
+            _buildSubmitScript(prompt, requestId),
+          )
+          .timeout(javascriptTimeout);
+
+      if (result.toString() != 'NO_INPUT' ||
+          attempt == composerDiscoveryMaxAttempts) {
+        return result;
+      }
+
+      debugPrint(
+        'COMPOSER DISCOVERY RETRY: $attempt/$composerDiscoveryMaxAttempts',
+      );
+      await Future.delayed(composerDiscoveryRetryDelay);
+    }
+    return result;
+  }
 
   static String _buildSubmitScript(String prompt, String requestId) {
     final encodedPrompt = jsonEncode(prompt);
@@ -309,7 +337,7 @@ class WebViewBridgeService {
   const inputCandidates = [
     ...document.querySelectorAll("textarea"),
     ...document.querySelectorAll('input[type="text"]'),
-    ...document.querySelectorAll('[contenteditable="true"]')
+    ...document.querySelectorAll('[contenteditable]:not([contenteditable="false"])')
   ];
 
   const input = inputCandidates
