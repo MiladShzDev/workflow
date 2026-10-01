@@ -107,6 +107,7 @@ class WebViewBridgeService {
       Object? result;
       try {
         result = await _runSubmitScriptWithComposerRetry(
+          provider,
           controller,
           prompt,
           requestId,
@@ -199,6 +200,7 @@ class WebViewBridgeService {
   static const int composerDiscoveryMaxAttempts = 6;
 
   static Future<Object?> _runSubmitScriptWithComposerRetry(
+    String provider,
     WebViewController controller,
     String prompt,
     String requestId,
@@ -207,7 +209,11 @@ class WebViewBridgeService {
     for (var attempt = 1; attempt <= composerDiscoveryMaxAttempts; attempt++) {
       result = await controller
           .runJavaScriptReturningResult(
-            _buildSubmitScript(prompt, requestId),
+            _buildSubmitScript(
+              prompt,
+              requestId,
+              _providerConfigurations[provider]?['web_interaction'],
+            ),
           )
           .timeout(javascriptTimeout);
 
@@ -224,9 +230,18 @@ class WebViewBridgeService {
     return result;
   }
 
-  static String _buildSubmitScript(String prompt, String requestId) {
+  static String _buildSubmitScript(
+    String prompt,
+    String requestId,
+    dynamic webInteractionConfiguration,
+  ) {
     final encodedPrompt = jsonEncode(prompt);
     final encodedRequestId = jsonEncode(requestId);
+    final encodedInteraction = jsonEncode(
+      webInteractionConfiguration is Map
+          ? Map<String, dynamic>.from(webInteractionConfiguration)
+          : null,
+    );
 
     return '''
 (() => {
