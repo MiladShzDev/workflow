@@ -99,4 +99,32 @@ void main() {
       isTrue,
     );
   });
+
+  test('response observation extracts a new response appended to the baseline', () {
+    const baseline = 'welcome composer page';
+    const candidate = 'welcome composer page {"capabilities":["text"]}';
+
+    expect(
+      WebViewBridgeService.baselineDeltaForTesting(candidate, baseline),
+      '{"capabilities":["text"]}',
+    );
+    expect(
+      WebViewBridgeService.baselineEchoForTesting(candidate, baseline),
+      isFalse,
+    );
+  });
+
+  test('response observation rejects a stable baseline page without a delta', () {
+    const baseline = 'welcome composer page';
+    const candidate = 'welcome composer page';
+
+    expect(
+      WebViewBridgeService.baselineDeltaForTesting(candidate, baseline),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.baselineEchoForTesting(candidate, baseline),
+      isTrue,
+    );
+  });
 }
