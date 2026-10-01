@@ -45,10 +45,7 @@ void main() {
     );
 
     final noInput = script.indexOf('if (!input) return "NO_INPUT";');
-    final strategy = script.indexOf(
-      'dispatchStrategy(
-        "button[type=submit]"',
-    );
+    final strategy = script.indexOf('dispatchStrategy(\n        "button[type=submit]"');
 
     expect(noInput, greaterThanOrEqualTo(0));
     expect(strategy, greaterThan(noInput));
