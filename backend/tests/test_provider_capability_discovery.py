@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from agent.providers.capability_persistence import CapabilityProfileStore
-from agent.providers.discovery import CapabilityDiscovery
+from agent.providers.discovery import CapabilityDiscovery, CapabilityDiscoveryPolicy
 from agent.providers.intelligence import (
     CapabilityEvidence,
     CapabilityProfileBuilder,
@@ -79,6 +79,12 @@ class ProviderCapabilityDiscoveryTests(unittest.TestCase):
             )
             self.assertEqual(profile.capabilities, ())
             self.assertEqual(discovery.load_evidence("provider-2"), ())
+
+    def test_default_probe_timeout_exceeds_desktop_observation_budget(self):
+        self.assertEqual(
+            CapabilityDiscoveryPolicy().timeout_seconds,
+            65.0,
+        )
 
     def test_profile_and_evidence_survive_restart(self):
         with tempfile.TemporaryDirectory() as directory:
