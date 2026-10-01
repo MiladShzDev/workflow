@@ -127,4 +127,15 @@ void main() {
       isTrue,
     );
   });
+
+  test('response observation detects a large near-baseline page echo', () {
+    final baseline = 'x' * 4096;
+    final candidate =
+        baseline.substring(0, 4000) + 'y' + baseline.substring(4001);
+
+    expect(
+      WebViewBridgeService.baselineEchoForTesting(candidate, baseline),
+      isTrue,
+    );
+  });
 }
