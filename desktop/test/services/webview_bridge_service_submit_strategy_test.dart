@@ -83,7 +83,20 @@ void main() {
       ),
     );
     expect(script, contains('getBoundingClientRect'));
-    expect(script, contains('CLAUDE RESPONSE FALLBACK: generic-page-observation'));
-    expect(script, contains('return _readPageText(controller);'));
+  });
+
+  test('Claude response observation falls back only when provider-specific text is unusable', () {
+    expect(
+      WebViewBridgeService.claudeResponseFallbackNeededForTesting('Hello'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.claudeResponseFallbackNeededForTesting('   '),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.claudeResponseFallbackNeededForTesting(null),
+      isTrue,
+    );
   });
 }
