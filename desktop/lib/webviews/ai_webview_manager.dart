@@ -20,7 +20,6 @@ class AIWebViewManager extends ChangeNotifier {
   final Map<String, ProviderRuntimeStatus> _statuses = {};
   final Set<String> _createdProviders = {};
   final Set<String> _disconnectedProviders = {};
-  final Map<String, Map<String, dynamic>> _interactionConfigurations = {};
   final Map<String, int> _lifecycleGenerations = {};
   bool _disposed = false;
 
@@ -56,12 +55,6 @@ class AIWebViewManager extends ChangeNotifier {
       provider,
       interactionConfiguration,
     );
-    if (interactionConfiguration != null) {
-      _interactionConfigurations[provider] =
-          Map<String, dynamic>.from(interactionConfiguration);
-    } else {
-      _interactionConfigurations.remove(provider);
-    }
     final existingController = _controllers[provider];
     if (existingController != null && !_disconnectedProviders.contains(provider)) {
       return WebViewWidget(controller: existingController);
@@ -229,7 +222,6 @@ class AIWebViewManager extends ChangeNotifier {
     _registered.remove(provider);
     _controllers.remove(provider);
     _createdProviders.remove(provider);
-    _interactionConfigurations.remove(provider);
     _statuses[provider] = ProviderRuntimeStatus.disconnected;
     WebViewBridgeService.unregister(provider);
     notifyListeners();
@@ -252,7 +244,6 @@ class AIWebViewManager extends ChangeNotifier {
     _statuses.clear();
     _createdProviders.clear();
     _disconnectedProviders.clear();
-    _interactionConfigurations.clear();
     _lifecycleGenerations.clear();
     super.dispose();
   }
