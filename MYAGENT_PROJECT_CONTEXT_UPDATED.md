@@ -1,3 +1,20 @@
+## 2026-10-01 — Phase 25.7.0.17 — Developer-machine validation failure recorded
+
+PR #288 is **NOT VALIDATED** yet.
+
+Developer-machine evidence:
+- Backend focused suite: **30/31 PASS; 1 FAIL**.
+- Failing test: `test_invalid_web_interaction_configuration_fails_closed` expected HTTP 422 but API returned HTTP 409.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: no reported errors.
+- Flutter analyze: **5 issues** caused by stale test/helper contracts after removal of vendor-specific response helpers and addition of `interactionConfiguration` to `AIWebViewManager.buildView()`.
+- Real Desktop smoke has not been accepted.
+
+Canonical handoff:
+`docs/history/PHASE25_BATCH25_7_0_17_VALIDATION_HANDOFF_2026-10-01.md`
+
+Do not mark Batch 25.7.0.17 validated or exit DRAFT until the API error mapping, stale Desktop tests, Flutter analyze/tests and arbitrary-provider real smoke are green.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Truly Dynamic User-Defined Web Provider Interaction
 
 Batch #287 is now **IMPLEMENTED — DEVELOPER-MACHINE VALIDATION PENDING** on the dedicated branch.
