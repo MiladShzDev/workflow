@@ -6,7 +6,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from agent.providers.models import ProviderDefinition, ProviderType
-from agent.providers.web_interaction import (\n    WebInteractionValidationError,\n    normalize_web_interaction_configuration,\n    validate_provider_configuration,\n)
+from agent.providers.web_interaction import (
+    WebInteractionValidationError,
+    normalize_web_interaction_configuration,
+    validate_provider_configuration,
+)
 from agent.providers.intelligence import CapabilityProfile
 from core.agent_container import container
 
@@ -31,6 +35,24 @@ def validate_secret_refs(value: dict[str, str]) -> dict[str, str]:
     return value
 
 
+def _validate_web_interaction_request(
+    provider_type: ProviderType | None,
+    configuration: dict[str, Any] | None,
+) -> None:
+    if configuration is None or "web_interaction" not in configuration:
+        return
+
+    try:
+        if provider_type is None:
+            normalize_web_interaction_configuration(configuration["web_interaction"])
+        else:
+            validate_provider_configuration(provider_type.value, configuration)
+    except WebInteractionValidationError as exc:
+        # Invalid declarative interaction is an API contract error. Keep it
+        # distinct from runtime-adapter conflicts, which remain HTTP 409.
+        raise ValueError(str(exc)) from exc
+
+
 class ProviderDefinitionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -45,6 +67,11 @@ class ProviderDefinitionRequest(BaseModel):
 
     _validate_configuration = field_validator("configuration")(validate_configuration)
     _validate_secret_refs = field_validator("secret_refs")(validate_secret_refs)
+
+    @model_validator(mode="after")
+    def _validate_web_interaction(self):
+        _validate_web_interaction_request(self.provider_type, self.configuration)
+        return self
 
     def to_definition(self) -> ProviderDefinition:
         return ProviderDefinition(
@@ -72,6 +99,11 @@ class ProviderUpdateRequest(BaseModel):
 
     _validate_configuration = field_validator("configuration")(validate_configuration)
     _validate_secret_refs = field_validator("secret_refs")(validate_secret_refs)
+
+    @model_validator(mode="after")
+    def _validate_web_interaction(self):
+        _validate_web_interaction_request(self.provider_type, self.configuration)
+        return self
 
 
 class ProviderReorderRequest(BaseModel):
