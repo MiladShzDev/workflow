@@ -1,3 +1,11 @@
+## 2026-10-02 — Phase 25.7.0.17 — Real Desktop calibration bootstrap hardening
+
+- First real Desktop smoke reached WebView navigation but calibration failed with a WebKit `FWFEvaluateJavaScriptError`.
+- Reworked the generated behavioral-calibration script for a conservative WebKit runtime surface.
+- Added explicit DOM root selection, guarded observer/listener installation and calibration error-state exposure.
+- Internal syntax and mock-DOM initial execution checks PASS.
+- PR #288 remains DRAFT pending developer-machine rerun and real arbitrary-provider smoke.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop focused validation PASS
 
 - `flutter analyze`: **PASS — No issues found**.
