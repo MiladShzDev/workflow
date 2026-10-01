@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.web_interaction import WebInteractionValidationError
 from agent.providers.intelligence import CapabilityProfile
 from core.agent_container import container
 
@@ -121,6 +122,8 @@ async def create_provider_definition(request: ProviderDefinitionRequest):
         container.sync_provider_runtime()
         container.ensure_provider_capability_profile(definition)
         container.schedule_provider_capability_discovery(definition)
+    except WebInteractionValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(registry.get(request.id))
@@ -148,6 +151,8 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
         container.sync_provider_runtime()
         container.ensure_provider_capability_profile(updated)
         container.schedule_provider_capability_discovery(updated)
+    except WebInteractionValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(updated)
