@@ -83,5 +83,7 @@ void main() {
       ),
     );
     expect(script, contains('getBoundingClientRect'));
+    expect(script, contains('CLAUDE RESPONSE FALLBACK: generic-page-observation'));
+    expect(script, contains('return _readPageText(controller);'));
   });
 }
