@@ -111,20 +111,20 @@ class CapabilityDiscovery:
                 if normalized_capability is None or normalized_capability in discovered:
                     continue
                 evidence.append(
-                        CapabilityEvidence(
-                            provider_id=definition.id,
-                            capability=normalized_capability,
-                            source=EvidenceSource.PROBE,
-                            confidence=0.80,
-                            observed_at=datetime.now(timezone.utc),
-                            evidence_id=f"{request_id}:probe-negative:{index}",
-                            success=False,
-                            provenance={
-                                "kind": "controlled_runtime_probe",
-                                "request_id": request_id,
-                            },
-                        )
+                    CapabilityEvidence(
+                        provider_id=definition.id,
+                        capability=normalized_capability,
+                        source=EvidenceSource.PROBE,
+                        confidence=0.80,
+                        observed_at=datetime.now(timezone.utc),
+                        evidence_id=f"{request_id}:probe-negative:{index}",
+                        success=False,
+                        provenance={
+                            "kind": "controlled_runtime_probe",
+                            "request_id": request_id,
+                        },
                     )
+                )
 
         profile = self._builder.build(
             definition.id,
