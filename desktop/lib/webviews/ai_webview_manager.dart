@@ -8,7 +8,6 @@ import 'ai_webview.dart';
 enum ProviderRuntimeStatus {
   idle,
   loading,
-  authRequired,
   ready,
   error,
   disconnected,
@@ -28,9 +27,6 @@ class AIWebViewManager extends ChangeNotifier {
   ProviderRuntimeStatus status(String provider) =>
       _statuses[provider] ?? ProviderRuntimeStatus.idle;
 
-  bool requiresAuthentication(String provider) =>
-      status(provider) == ProviderRuntimeStatus.authRequired;
-
   void create(String provider, String url) {
     if (_disposed) return;
     _startLoading(provider);
@@ -48,7 +44,6 @@ class AIWebViewManager extends ChangeNotifier {
     String provider,
     String url, {
     bool hidden = false,
-    bool authenticated = false,
     Map<String, dynamic>? interactionConfiguration,
   }) {
     WebViewBridgeService.registerProviderMetadata(
@@ -87,7 +82,6 @@ class AIWebViewManager extends ChangeNotifier {
         await _handleControllerReady(
           provider,
           controller,
-          authenticated: authenticated,
         );
       },
     );
@@ -105,9 +99,8 @@ class AIWebViewManager extends ChangeNotifier {
 
   Future<void> _handleControllerReady(
     String provider,
-    WebViewController controller, {
-    required bool authenticated,
-  }) async {
+    WebViewController controller,
+  ) async {
     if (_disposed) return;
 
     final generation = _lifecycleGenerations[provider] ?? 0;
@@ -139,7 +132,6 @@ class AIWebViewManager extends ChangeNotifier {
       await _registerProvider(
         provider,
         generation,
-        authenticated: authenticated,
       );
     } else {
       _statuses[provider] = ProviderRuntimeStatus.error;
@@ -149,9 +141,8 @@ class AIWebViewManager extends ChangeNotifier {
 
   Future<void> _registerProvider(
     String provider,
-    int generation, {
-    required bool authenticated,
-  }) async {
+    int generation,
+  ) async {
     if (!_isCurrentGeneration(provider, generation) ||
         _registered[provider] == true ||
         _disconnectedProviders.contains(provider)) {
@@ -172,29 +163,6 @@ class AIWebViewManager extends ChangeNotifier {
     }
 
     _registered[provider] = true;
-    if (authenticated) {
-      _statuses[provider] = ProviderRuntimeStatus.ready;
-      notifyListeners();
-    } else {
-      markAuthenticationRequired(provider);
-    }
-  }
-
-  /// Marks the Web provider as waiting for user authentication in its WebView.
-  /// MYAGENT never reads, extracts, or persists provider credentials.
-  void markAuthenticationRequired(String provider) {
-    if (_disposed || !_isCurrentProvider(provider)) return;
-
-    _statuses[provider] = ProviderRuntimeStatus.authRequired;
-    notifyListeners();
-  }
-
-  /// Records the user's explicit confirmation that authentication completed
-  /// inside the provider WebView. Credential values are never read or stored.
-  void markAuthenticated(String provider) {
-    if (_disposed || !_isCurrentProvider(provider)) return;
-    if (_registered[provider] != true) return;
-
     _statuses[provider] = ProviderRuntimeStatus.ready;
     notifyListeners();
   }
