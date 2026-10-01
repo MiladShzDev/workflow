@@ -108,7 +108,7 @@ class DynamicProviderRuntimeTests(unittest.TestCase):
             "Provider A",
             ProviderType.WEB,
             capabilities=("coding", "research"),
-            configuration={"authenticated": True},
+            configuration={},
         )
         self.manager.sync_dynamic((refreshed,), self.resolver)
 
