@@ -14,15 +14,15 @@ void main() {
 
   test('authentication challenge is visible and confirmation is guarded', () {
     final manager = AIWebViewManager();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
-    manager.markAuthenticationRequired('chatgpt_web');
-    expect(manager.requiresAuthentication('chatgpt_web'), isTrue);
-    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.authRequired);
+    manager.markAuthenticationRequired('north-star');
+    expect(manager.requiresAuthentication('north-star'), isTrue);
+    expect(manager.status('north-star'), ProviderRuntimeStatus.authRequired);
 
     // Authentication confirmation cannot promote an unregistered runtime.
-    manager.markAuthenticated('chatgpt_web');
-    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.authRequired);
+    manager.markAuthenticated('north-star');
+    expect(manager.status('north-star'), ProviderRuntimeStatus.authRequired);
 
     manager.dispose();
   });
@@ -32,18 +32,18 @@ void main() {
       if (request.url.path.endsWith('/controller')) {
         return http.Response(jsonEncode({'success': true}), 200);
       }
-      expect(request.url.path, '/api/v1/providers/chatgpt_web/register');
+      expect(request.url.path, '/api/v1/providers/north-star/register');
       return http.Response(jsonEncode({'success': true}), 200);
     });
     ProviderService.setHttpClient(client);
 
     final manager = AIWebViewManager();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
     // The full controller callback is intentionally not synthesized here;
     // the lifecycle guard is covered by the explicit transition API above.
-    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
-    expect(manager.isConnected('chatgpt_web'), isFalse);
+    expect(manager.status('north-star'), ProviderRuntimeStatus.loading);
+    expect(manager.isConnected('north-star'), isFalse);
 
     manager.dispose();
   });
@@ -54,14 +54,14 @@ void main() {
     manager.addListener(() => notifications++);
 
     final view = manager.buildView(
-      'chatgpt_web',
-      'https://chat.openai.com',
+      'north-star',
+      'https://provider.example/app',
       hidden: true,
     );
 
     expect(view, isNotNull);
-    expect(manager.exists('chatgpt_web'), isTrue);
-    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+    expect(manager.exists('north-star'), isTrue);
+    expect(manager.status('north-star'), ProviderRuntimeStatus.loading);
     expect(notifications, 0);
 
     manager.dispose();
@@ -69,23 +69,23 @@ void main() {
 
   test('disconnect clears provider runtime state and bridge controller', () async {
     final client = MockClient((request) async {
-      expect(request.url.path, '/api/v1/providers/chatgpt_web/disconnect');
+      expect(request.url.path, '/api/v1/providers/north-star/disconnect');
       return http.Response(jsonEncode({'success': true}), 200);
     });
     ProviderService.setHttpClient(client);
 
     final manager = AIWebViewManager();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
-    expect(manager.exists('chatgpt_web'), isTrue);
-    expect(manager.isConnected('chatgpt_web'), isFalse);
+    expect(manager.exists('north-star'), isTrue);
+    expect(manager.isConnected('north-star'), isFalse);
 
-    await manager.disconnect('chatgpt_web');
+    await manager.disconnect('north-star');
 
-    expect(manager.exists('chatgpt_web'), isFalse);
-    expect(manager.isConnected('chatgpt_web'), isFalse);
-    expect(manager.getController('chatgpt_web'), isNull);
-    expect(WebViewBridgeService.exists('chatgpt_web'), isFalse);
+    expect(manager.exists('north-star'), isFalse);
+    expect(manager.isConnected('north-star'), isFalse);
+    expect(manager.getController('north-star'), isNull);
+    expect(WebViewBridgeService.exists('north-star'), isFalse);
 
     manager.dispose();
   });
@@ -97,12 +97,12 @@ void main() {
     ProviderService.setHttpClient(client);
 
     final manager = AIWebViewManager();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
-    await manager.disconnect('chatgpt_web');
+    await manager.disconnect('north-star');
 
-    expect(manager.exists('chatgpt_web'), isTrue);
-    expect(manager.isConnected('chatgpt_web'), isFalse);
+    expect(manager.exists('north-star'), isTrue);
+    expect(manager.isConnected('north-star'), isFalse);
 
     manager.dispose();
   });
@@ -110,36 +110,36 @@ void main() {
   test('recreate during pending disconnect is not cleared by stale disconnect', () async {
     final response = Completer<http.Response>();
     final client = MockClient((request) async {
-      expect(request.url.path, '/api/v1/providers/chatgpt_web/disconnect');
+      expect(request.url.path, '/api/v1/providers/north-star/disconnect');
       return response.future;
     });
     ProviderService.setHttpClient(client);
 
     final manager = AIWebViewManager();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
-    final disconnectFuture = manager.disconnect('chatgpt_web');
+    final disconnectFuture = manager.disconnect('north-star');
     await Future<void>.delayed(Duration.zero);
 
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
     response.complete(http.Response(jsonEncode({'success': true}), 200));
 
     await disconnectFuture;
 
-    expect(manager.exists('chatgpt_web'), isTrue);
-    expect(manager.isConnected('chatgpt_web'), isFalse);
+    expect(manager.exists('north-star'), isTrue);
+    expect(manager.isConnected('north-star'), isFalse);
 
     manager.dispose();
   });
 
   test('disposed manager ignores later create operations', () {
     final manager = AIWebViewManager();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
     manager.dispose();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
-    expect(manager.exists('chatgpt_web'), isFalse);
+    expect(manager.exists('north-star'), isFalse);
     expect(manager.providers(), isEmpty);
   });
 
@@ -178,13 +178,13 @@ void main() {
 
   test('dispose is idempotent and unregisters provider bridge state', () {
     final manager = AIWebViewManager();
-    manager.create('chatgpt_web', 'https://chat.openai.com');
+    manager.create('north-star', 'https://provider.example/app');
 
     manager.dispose();
     manager.dispose();
 
-    expect(manager.exists('chatgpt_web'), isFalse);
+    expect(manager.exists('north-star'), isFalse);
     expect(manager.providers(), isEmpty);
-    expect(WebViewBridgeService.exists('chatgpt_web'), isFalse);
+    expect(WebViewBridgeService.exists('north-star'), isFalse);
   });
 }
