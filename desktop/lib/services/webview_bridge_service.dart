@@ -89,12 +89,6 @@ class WebViewBridgeService {
         return _failure(provider, requestId, 'cancelled');
       }
 
-      final escaped = prompt
-          .replaceAll('\\', '\\\\')
-          .replaceAll("'", "\\'")
-          .replaceAll('\n', '\\n')
-          .replaceAll('\r', '\\r');
-
       Object? result;
       try {
         result = await controller
@@ -255,21 +249,36 @@ class WebViewBridgeService {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 
   setTimeout(() => {
-    const submitButtons = [
-      ...document.querySelectorAll('button[type="submit"]')
-    ].filter(isUsable);
+    const form = input.closest("form");
+    const scopedSubmitButtons = form
+        ? [...form.querySelectorAll('button[type="submit"]')].filter(isUsable)
+        : [];
+    const submitButtons = scopedSubmitButtons.length > 0
+        ? scopedSubmitButtons
+        : [...document.querySelectorAll('button[type="submit"]')].filter(isUsable);
 
     if (submitButtons.length > 0) {
       try {
         submitButtons[0].click();
         record("button[type=submit]", null);
         return;
-      } catch (_) {}
+      } catch (_) {
+        try {
+          if (form && typeof form.requestSubmit === "function") {
+            form.requestSubmit(submitButtons[0]);
+            record("form.requestSubmit", null);
+            return;
+          }
+        } catch (_) {}
+      }
     }
 
-    const accessibleControls = [
-      ...document.querySelectorAll("button,[role=button]")
-    ].filter(isUsable);
+    const scopedControls = form
+        ? [...form.querySelectorAll("button,[role=button]")].filter(isUsable)
+        : [];
+    const accessibleControls = scopedControls.length > 0
+        ? scopedControls
+        : [...document.querySelectorAll("button,[role=button]")].filter(isUsable);
 
     const accessibleSubmit = accessibleControls.find((element) => {
       const label = (
