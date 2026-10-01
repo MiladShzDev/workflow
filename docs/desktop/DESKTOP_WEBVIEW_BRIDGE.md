@@ -52,3 +52,9 @@ Provider send() uses a provider-neutral submit strategy resolver after input inj
 The selected strategy is recorded per request_id in provider-session storage **before** the interaction is dispatched, so a navigation/re-render triggered by submission does not discard the bridge acknowledgement. The observer remains responsible for proving that a provider response was actually produced. Provider-specific selectors are not part of this resolver.
 
 This slice is implementation-complete but remains local-validation pending until the developer-machine Flutter suite and real Provider E2E confirm runtime behavior.
+
+
+Generic composer readiness:
+- composer discovery is provider-neutral and recognizes textarea, text input, and any non-false `contenteditable` mode;
+- `NO_INPUT` is retried within a bounded readiness window before the request is failed;
+- retry behavior does not select or activate any control and does not introduce provider-specific selectors.
