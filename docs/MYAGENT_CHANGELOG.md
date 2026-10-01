@@ -1,3 +1,12 @@
+## 2026-10-01 — Phase 25.7.0.17 — Desktop validation blocker fixes
+
+- Backend focused validation on the revised behavioral calibration architecture: **33/33 PASS**.
+- Fixed Desktop compile/analyze blockers from the architecture revision.
+- Provider runtime no longer passes or derives an `authenticated` lifecycle flag.
+- Calibration JavaScript no longer contains unnecessary Dart string escapes.
+- Obsolete provider lifecycle helper removed.
+- Status: **VALIDATION IN PROGRESS — Desktop rerun and real arbitrary-provider smoke pending**.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Behavioral Web Interaction Calibration
 
 - Replaced the manual Web Interaction configuration UI with behavioral calibration.
