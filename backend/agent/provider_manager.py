@@ -76,9 +76,21 @@ class ProviderManager:
                 and self._dynamic_definitions.get(definition.id) == definition
             ):
                 continue
+
+            preserved_controller = None
+            existing = self.providers.get(definition.id)
+            if (
+                existing is not None
+                and definition.id in self._dynamic_provider_ids
+            ):
+                preserved_controller = existing.connection.get_controller()
+
             if definition.id in self._dynamic_provider_ids:
                 self.unregister_dynamic(definition.id)
             self.register_dynamic(definition, credential_resolver)
+
+            if preserved_controller is not None:
+                self.providers[definition.id].attach(preserved_controller)
 
     def list_providers(self):
         return [
