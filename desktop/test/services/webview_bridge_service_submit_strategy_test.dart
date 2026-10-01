@@ -74,36 +74,25 @@ void main() {
     );
   });
 
-  test('Claude response observation targets assistant message content', () {
-    final script = WebViewBridgeService.claudeResponseScriptForTesting();
+  test('configured response observation contract is provider-neutral', () {
+    const configuration = <String, dynamic>{
+      'version': 1,
+      'input_selectors': ['textarea[data-composer]'],
+      'submit_selectors': ['button[data-send]'],
+      'submit_action': 'click',
+      'response_selectors': ['article[data-response]'],
+      'response_mode': 'last_visible_text',
+    };
 
-    expect(script, contains('.font-claude-response'));
-    expect(script, contains('[data-testid="ai-message"]'));
-    expect(script, contains('[data-testid="assistant-message"]'));
-    expect(script, contains('[data-testid="message-assistant"]'));
-    expect(script, contains('.assistant-message'));
-    expect(
-      script,
-      contains(
-        '.standard-markdown,.progressive-markdown,.markdown,.prose',
-      ),
+    final script = WebViewBridgeService.responseObservationScriptForTesting(
+      configuration,
     );
-    expect(script, contains('getBoundingClientRect'));
-  });
 
-  test('Claude response observation falls back only when provider-specific text is unusable', () {
-    expect(
-      WebViewBridgeService.claudeResponseFallbackNeededForTesting('Hello'),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.claudeResponseFallbackNeededForTesting('   '),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.claudeResponseFallbackNeededForTesting(null),
-      isTrue,
-    );
+    expect(script, contains('article[data-response]'));
+    expect(script, contains('last_visible_text'));
+    expect(script, isNot(contains('claude.ai')));
+    expect(script, isNot(contains('chatgpt.com')));
+    expect(script, isNot(contains('openai')));
   });
 
   test('response observation extracts a new response appended to the baseline', () {
