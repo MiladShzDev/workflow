@@ -186,11 +186,13 @@ class WebViewBridgeService {
   const text = $encodedPrompt;
   const requestId = $encodedRequestId;
   const storageKey = "__myagentSubmitResult_" + requestId;
+  const baselineKey = "__myagentResponseBaseline_" + requestId;
 
-  const record = (strategy, error) => {
+  const record = (strategy, error, confidence) => {
     const result = {
       submitted: strategy !== null,
       strategy,
+      confidence: confidence || null,
       error: error || null
     };
 
@@ -205,18 +207,28 @@ class WebViewBridgeService {
     } catch (_) {}
   };
 
-  const dispatchStrategy = (strategy, action) => {
-    record(strategy, null);
+  const visibleText = () => {
+    const clone = document.body.cloneNode(true);
+    clone.querySelectorAll(
+      "textarea,input,[contenteditable='true'],button,[role='button'],nav,header,footer"
+    ).forEach((element) => element.remove());
+    return (clone.innerText || clone.textContent || "").trim();
+  };
+
+  try {
+    sessionStorage.setItem(baselineKey, visibleText());
+  } catch (_) {}
+
+  const dispatchStrategy = (strategy, action, confidence) => {
+    record(strategy, null, confidence);
     try {
       action();
       return true;
     } catch (error) {
-      record(null, "dispatch_failed");
+      record(null, "dispatch_failed", null);
       return false;
     }
   };
-
-
 
   const isUsable = (element) => {
     if (!element) return false;
@@ -227,22 +239,84 @@ class WebViewBridgeService {
     if (rect.width <= 0 || rect.height <= 0) return false;
 
     const style = getComputedStyle(element);
-    return style.display !== "none" && style.visibility !== "hidden";
+    return style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        style.pointerEvents !== "none";
+  };
+
+  const attributeText = (element) => {
+    const values = [
+      element.getAttribute("aria-label"),
+      element.getAttribute("title"),
+      element.getAttribute("name"),
+      element.getAttribute("data-testid"),
+      element.getAttribute("data-test"),
+      element.getAttribute("data-action"),
+      element.getAttribute("data-state"),
+      element.getAttribute("data-tooltip"),
+      element.getAttribute("data-icon"),
+      element.getAttribute("value")
+    ];
+
+    try {
+      values.push(...[...element.querySelectorAll("[aria-label],[data-icon]")]
+          .map((child) =>
+            child.getAttribute("aria-label") ||
+            child.getAttribute("data-icon") ||
+            ""
+          ));
+    } catch (_) {}
+
+    return values.filter(Boolean).join(" ").trim().toLowerCase();
+  };
+
+  const textContent = (element) =>
+      (element.textContent || "").trim().toLowerCase();
+
+  const hasSendSemantics = (element) => {
+    const metadata = attributeText(element);
+    const text = textContent(element);
+    return (
+      /\b(send|submit|send\s+message|submit\s+message)\b/.test(metadata) ||
+      text === "send" ||
+      text === "submit" ||
+      text === "send message" ||
+      text === "submit message"
+    );
   };
 
   const inputCandidates = [
     ...document.querySelectorAll("textarea"),
+    ...document.querySelectorAll('input[type="text"]'),
     ...document.querySelectorAll('[contenteditable="true"]')
   ];
 
-  const input = inputCandidates.find((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 &&
-        rect.height > 0 &&
-        getComputedStyle(element).visibility !== "hidden";
-  });
+  const input = inputCandidates
+      .filter(isUsable)
+      .sort((a, b) => {
+        const ar = a.getBoundingClientRect();
+        const br = b.getBoundingClientRect();
+        return (br.width * br.height) - (ar.width * ar.height);
+      })[0];
 
   if (!input) return "NO_INPUT";
+
+  const composerForm = input.closest("form");
+  const controlsBefore = new Map();
+
+  const allControls = [
+    ...document.querySelectorAll("button,[role='button'],input[type='button'],input[type='submit']")
+  ];
+
+  allControls.forEach((element, index) => {
+    if (!isUsable(element)) return;
+    controlsBefore.set(element, {
+      index,
+      disabled: !!element.disabled ||
+          element.getAttribute("aria-disabled") === "true",
+      metadata: attributeText(element)
+    });
+  });
 
   input.focus();
 
@@ -256,8 +330,18 @@ class WebViewBridgeService {
     } else {
       input.value = text;
     }
-  } else {
+  } else if (input.isContentEditable) {
     input.textContent = text;
+  } else {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value"
+    );
+    if (descriptor && descriptor.set) {
+      descriptor.set.call(input, text);
+    } else {
+      input.value = text;
+    }
   }
 
   input.dispatchEvent(new InputEvent("input", {
@@ -268,164 +352,148 @@ class WebViewBridgeService {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 
   setTimeout(() => {
-    const form = input.closest("form");
-    const scopedSubmitButtons = form
-        ? [...form.querySelectorAll('button[type="submit"]')].filter(isUsable)
+    const form = input.closest("form") || composerForm;
+
+    const currentControls = [
+      ...document.querySelectorAll("button,[role='button'],input[type='button'],input[type='submit']")
+    ].filter(isUsable);
+
+    const formSubmitControls = form
+        ? currentControls.filter((element) =>
+            element.closest("form") === form &&
+            (
+              element.getAttribute("type") === "submit" ||
+              element.getAttribute("role") === "button"
+            )
+          )
         : [];
-    const submitButtons = scopedSubmitButtons.length > 0
-        ? scopedSubmitButtons
-        : [...document.querySelectorAll('button[type="submit"]')].filter(isUsable);
 
-    if (submitButtons.length > 0) {
-      if (
-        dispatchStrategy(
-          "button[type=submit]",
-          () => submitButtons[0].click(),
-        )
-      ) {
-        return;
-      }
+    const submitControls = currentControls.filter((element) =>
+      element.getAttribute("type") === "submit"
+    );
 
-      if (
-        form &&
-        typeof form.requestSubmit === "function" &&
-        dispatchStrategy(
-          "form.requestSubmit",
-          () => form.requestSubmit(submitButtons[0]),
-        )
-      ) {
+    const nativeSubmit = (formSubmitControls.length > 0
+            ? formSubmitControls
+            : submitControls)
+        .find(isUsable);
+
+    if (nativeSubmit) {
+      if (dispatchStrategy(
+        "button[type=submit]",
+        () => nativeSubmit.click(),
+        "high",
+      )) {
         return;
       }
     }
 
-    const scopedControls = form
-        ? [...form.querySelectorAll("button,[role=button]")].filter(isUsable)
-        : [];
-    const accessibleControls = scopedControls.length > 0
-        ? scopedControls
-        : [...document.querySelectorAll("button,[role=button]")].filter(isUsable);
-
-    const hasSubmitMetadata = (element) => {
-      const label = (
-        element.getAttribute("aria-label") || ""
-      ).trim().toLowerCase();
-      const title = (
-        element.getAttribute("title") || ""
-      ).trim().toLowerCase();
-      const name = (
-        element.getAttribute("name") || ""
-      ).trim().toLowerCase();
-      const textContent = (
-        element.textContent || ""
-      ).trim().toLowerCase();
-
-      return (
-        label.includes("send") ||
-        label.includes("submit") ||
-        title.includes("send") ||
-        title.includes("submit") ||
-        name.includes("send") ||
-        name.includes("submit") ||
-        textContent === "send" ||
-        textContent === "submit"
-      );
-    };
-
-    const accessibleSubmit = accessibleControls.find(hasSubmitMetadata);
-
-    if (accessibleSubmit) {
-      if (
-        dispatchStrategy(
-          "accessible-control",
-          () => accessibleSubmit.click(),
-        )
-      ) {
-        return;
-      }
-    }
-
-    const inputRect = input.getBoundingClientRect();
-    const inputCenterY = inputRect.top + inputRect.height / 2;
-
-    const nearbyControls = accessibleControls
+    const semanticCandidates = currentControls
+        .filter((element) => hasSendSemantics(element))
         .map((element) => {
-          const rect = element.getBoundingClientRect();
-          const controlCenterY = rect.top + rect.height / 2;
-          const horizontalDistance = Math.abs(
-            rect.left - inputRect.right,
-          );
-          const verticalDistance = Math.abs(
-            controlCenterY - inputCenterY,
-          );
-          const rightOfInput = rect.left >= inputRect.left;
-          const noText = (element.textContent || "").trim().length === 0;
-
+          const before = controlsBefore.get(element);
           let score = 0;
-          if (rightOfInput) score += 25;
-          if (noText) score += 10;
-          if (horizontalDistance <= 320) score += 25;
-          if (verticalDistance <= Math.max(inputRect.height * 1.5, 64)) {
-            score += 20;
+          if (attributeText(element)) score += 40;
+          if (element.closest("form") === form && form) score += 25;
+          if (before && before.disabled &&
+              !element.disabled &&
+              element.getAttribute("aria-disabled") !== "true") {
+            score += 35;
           }
-          if (form && element.closest("form") === form) score += 30;
-          if (element.querySelector("svg")) score += 10;
-          if (rightOfInput) {
-            score += Math.max(
-              0,
-              Math.min(rect.left - inputRect.left, 200),
-            ) / 5;
-          }
-
-          return {element, score, rect};
-        })
-        .filter((candidate) => {
-          const maxVerticalDistance = Math.max(inputRect.height * 1.5, 64);
-          const rect = candidate.rect;
-          const horizontalDistance = Math.abs(rect.left - inputRect.right);
-          const controlCenterY = rect.top + rect.height / 2;
-          const verticalDistance = Math.abs(controlCenterY - inputCenterY);
-
-          return (
-            horizontalDistance <= 320 &&
-            verticalDistance <= maxVerticalDistance
-          );
+          return {element, score};
         })
         .sort((a, b) => b.score - a.score);
 
-    if (nearbyControls.length > 0) {
-      if (
-        dispatchStrategy(
-          "near-input-control",
-          () => nearbyControls[0].element.click(),
-        )
-      ) {
+    if (semanticCandidates.length > 0 &&
+        semanticCandidates[0].score >= 40) {
+      if (dispatchStrategy(
+        "semantic-send-control",
+        () => semanticCandidates[0].element.click(),
+        "high",
+      )) {
         return;
       }
     }
 
-    try {
-      input.focus();
-      const eventInit = {
-        bubbles: true,
-        cancelable: true,
-        key: "Enter",
-        code: "Enter",
-        keyCode: 13,
-        which: 13
-      };
+    const enabledAfterTyping = currentControls
+        .map((element) => {
+          const before = controlsBefore.get(element);
+          if (!before) return null;
+          const enabledNow =
+              !element.disabled &&
+              element.getAttribute("aria-disabled") !== "true";
+          if (!before.disabled || !enabledNow) return null;
 
-      const dispatched = dispatchStrategy("enter-key", () => {
+          const rect = element.getBoundingClientRect();
+          const inputRect = input.getBoundingClientRect();
+          const centerY = rect.top + rect.height / 2;
+          const inputCenterY = inputRect.top + inputRect.height / 2;
+          const horizontalDistance = Math.abs(rect.left - inputRect.right);
+          const verticalDistance = Math.abs(centerY - inputCenterY);
+
+          if (horizontalDistance > 320 ||
+              verticalDistance > Math.max(inputRect.height * 1.5, 64)) {
+            return null;
+          }
+
+          let score = 0;
+          if (element.closest("form") === form && form) score += 30;
+          if (element.querySelector("svg")) score += 10;
+          if (!textContent(element)) score += 10;
+          score += Math.max(0, 30 - horizontalDistance / 10);
+          return {element, score};
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score);
+
+    if (enabledAfterTyping.length > 0 &&
+        enabledAfterTyping[0].score >= 45) {
+      if (dispatchStrategy(
+        "enabled-after-input",
+        () => enabledAfterTyping[0].element.click(),
+        "high",
+      )) {
+        return;
+      }
+    }
+
+    const isMultiline =
+        input.getAttribute("aria-multiline") === "true" ||
+        input.tagName === "TEXTAREA" ||
+        input.isContentEditable;
+
+    if (form && !isMultiline) {
+      if (dispatchStrategy(
+        "form-submit",
+        () => form.requestSubmit ? form.requestSubmit() : form.submit(),
+        "medium",
+      )) {
+        return;
+      }
+    }
+
+    input.focus();
+    const eventInit = {
+      bubbles: true,
+      cancelable: true,
+      key: "Enter",
+      code: "Enter",
+      keyCode: 13,
+      which: 13
+    };
+
+    if (dispatchStrategy(
+      "enter-key",
+      () => {
         input.dispatchEvent(new KeyboardEvent("keydown", eventInit));
         input.dispatchEvent(new KeyboardEvent("keypress", eventInit));
         input.dispatchEvent(new KeyboardEvent("keyup", eventInit));
-      });
-
-      if (!dispatched) {
-        record(null, "enter_key_failed");
-      }
-    } catch (error) {
-      record(null, "enter_key_failed");
+      },
+      "medium",
+    )) {
+      return;
     }
+
+    record(null, "no_safe_submit_action", null);
   }, 800);
 
   return JSON.stringify({
