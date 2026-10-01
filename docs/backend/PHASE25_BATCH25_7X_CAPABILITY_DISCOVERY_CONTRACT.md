@@ -131,9 +131,9 @@ Register / Update / Enable
         ↓
 Materialize durable CapabilityProfile record
         ↓
-Schedule bounded discovery (non-blocking CRUD path)
+Profile-aware bounded discovery (non-blocking CRUD path)
         ↓
-Runtime-ready/authenticated lifecycle may re-trigger discovery
+Runtime-ready/authenticated lifecycle re-triggers only when profile is missing/empty
         ↓
 Collect zero-or-more evidence
         ↓
@@ -142,7 +142,7 @@ Build / persist profile
 Expose routing readiness
 ```
 
-A failed discovery attempt MUST leave the Provider in an explicitly non-ready/unknown capability state rather than inventing capabilities. A transient empty retry MUST NOT erase a previously valid non-empty persisted profile.
+A failed discovery attempt MUST leave the Provider in an explicitly non-ready/unknown capability state rather than inventing capabilities. A transient empty retry MUST NOT erase a previously valid non-empty persisted profile. A non-empty durable profile is the idempotency boundary: application restart/runtime registration MUST NOT re-run discovery merely because the Provider WebView was restored.
 
 ## 10. Failure Semantics
 
