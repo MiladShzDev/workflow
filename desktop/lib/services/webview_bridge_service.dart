@@ -571,10 +571,13 @@ class WebViewBridgeService {
   ) async {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
+    final baselineText = await _readResponseBaseline(controller, requestId);
     final initialText = await _readProviderResponse(controller, provider);
-    final initialSignature = initialText == null
-        ? null
-        : _normalize(initialText);
+    final initialSignature = baselineText != null
+        ? _normalize(baselineText)
+        : initialText == null
+            ? null
+            : _normalize(initialText);
     final deadline = DateTime.now().add(responseTimeout);
 
     String? lastSignature;
@@ -765,10 +768,59 @@ class WebViewBridgeService {
     }
   }
 
+  static Future<String?> _readResponseBaseline(
+    WebViewController controller,
+    String requestId,
+  ) async {
+    final encodedRequestId = jsonEncode(requestId);
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const requestId = $encodedRequestId;
+  const key = "__myagentResponseBaseline_" + requestId;
+  let value = null;
+  try {
+    value = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
+  } catch (_) {}
+  return JSON.stringify(value);
+})();
+''');
+      return _decodeJavaScriptString(result);
+    } catch (error) {
+      debugPrint('READ RESPONSE BASELINE ERROR: $error');
+      return null;
+    }
+  }
+
   static Future<String?> _readPageText(WebViewController controller) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
-(() => document.body.innerText || "")();
+(() => {
+  const clone = document.body.cloneNode(true);
+  clone.querySelectorAll(
+    "textarea,input,[contenteditable='true'],button,[role='button'],nav,header,footer"
+  ).forEach((element) => element.remove());
+
+  const blocks = [...clone.querySelectorAll(
+    "main,article,[role='main'],[role='log'],[role='article'],section"
+  )];
+
+  const visibleBlocks = blocks.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return rect.width > 0 &&
+        rect.height > 0 &&
+        style.visibility !== "hidden" &&
+        style.display !== "none";
+  });
+
+  const text = (visibleBlocks.length > 0
+      ? visibleBlocks[visibleBlocks.length - 1]
+      : clone).innerText || "";
+
+  return JSON.stringify(text.trim());
+})();
 ''');
       final text = _decodeJavaScriptString(result);
       if (text == null || text.trim().isEmpty) return null;
