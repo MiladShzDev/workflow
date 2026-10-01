@@ -39,6 +39,13 @@ The bounded correction strengthens provider-neutral semantic evidence to 35 poin
 ### Latest Real Desktop E2E finding — composer readiness
 
 The next E2E run reached the Claude page but the submit script returned `NO_INPUT` before any activation attempt. This indicates that the generic composer discovery boundary can race the Provider UI's composer readiness. The bounded correction adds a provider-neutral discovery retry window (6 attempts / 500 ms) and recognizes any non-false `contenteditable` mode, including variants such as `plaintext-only`. No provider-specific selector was introduced.
+
+### Latest Real Desktop E2E finding — JavaScript evaluation failure
+
+The next E2E run failed before `SEND RESULT` with a WebKit JavaScript evaluation error. Repository inspection showed that the generic `contenteditable` selector had been inserted inside a double-quoted JavaScript selector string without escaping its inner double quotes. This made the injected script syntactically invalid.
+
+The bounded correction moves the selector to a compatible JavaScript string form in both baseline/page observation paths and adds a regression assertion for the exact selector form. No provider-specific behavior was introduced.
+
 ## Acceptance Criteria
 
 1. Stable baseline page content cannot satisfy response stability by itself.
