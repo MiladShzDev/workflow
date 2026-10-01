@@ -1,3 +1,20 @@
+## 2026-10-01 — Desktop focused validation resolved
+
+The previous Desktop validation failures are resolved.
+
+Developer-machine evidence:
+- `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop suite: **22/22 PASS**.
+- `git pull --ff-only` advanced the branch to `ffe65cb40ee2e81f140dcf5d037a5bb975ddc270`.
+
+The two test regressions were corrected at the test-contract layer:
+- generic submit strategy ordering assertions are anchored to the generic fallback section;
+- declarative interaction assertions validate the JSON-encoded `web_interaction` configuration embedded into the script.
+
+No vendor-specific production runtime behavior was restored.
+
+Remaining steps are backend validation and the required real arbitrary-provider Desktop smoke before Batch validation / PR readiness.
+
 # Phase 25.7.0.17 — Handoff وضعیت validation — 2026-10-01
 
 ## هدف
