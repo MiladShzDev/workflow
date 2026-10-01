@@ -490,6 +490,7 @@ class WebInteractionDiscoveryService {
     active: !!state.active,
     complete: !!state.complete,
     phase: state.phase || "unknown",
+    error: state.error || null,
     input: state.input || null,
     submit: state.submit || null,
     response: state.response || null,
