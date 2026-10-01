@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
@@ -84,8 +85,11 @@ void main() {
       webInteractionConfiguration: configuration,
     );
 
-    expect(script, contains('[data-composer-id="editor"]'));
-    expect(script, contains('button[data-action="send"]'));
+    final encodedConfiguration = jsonEncode(configuration);
+    expect(
+      script,
+      contains('const interaction = $encodedConfiguration;'),
+    );
     expect(script, isNot(contains('claude.ai')));
     expect(script, isNot(contains('chatgpt.com')));
   });
