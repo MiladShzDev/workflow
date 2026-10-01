@@ -744,12 +744,10 @@ class WebViewBridgeService {
     return _readPageText(controller);
   }
 
-  static Future<String?> _readClaudeResponse(
-    WebViewController controller,
-  ) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult(
-        r'''
+  @visibleForTesting
+  static String claudeResponseScriptForTesting() => _claudeResponseScript();
+
+  static String _claudeResponseScript() => r'''
 (() => {
   const selectors = [
     '.font-claude-response',
@@ -779,7 +777,14 @@ class WebViewBridgeService {
   const text = (content?.innerText || last.innerText || last.textContent || '').trim();
   return JSON.stringify({found: text.length > 0, count: candidates.length, text});
 })();
-'''
+''';
+
+  static Future<String?> _readClaudeResponse(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult(
+        _claudeResponseScript(),
       );
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
