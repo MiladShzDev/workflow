@@ -282,7 +282,7 @@ class WebViewBridgeService {
     const metadata = attributeText(element);
     const text = textContent(element);
     return (
-      /\b(send|submit|send\s+message|submit\s+message)\b/.test(metadata) ||
+      /\\b(send|submit|send\\s+message|submit\\s+message)\\b/.test(metadata) ||
       text === "send" ||
       text === "submit" ||
       text === "send message" ||
