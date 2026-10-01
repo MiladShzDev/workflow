@@ -1096,21 +1096,17 @@ class WebViewBridgeService {
     return _readPageText(controller);
   }
 
-  static Future<String?> _readConfiguredResponse(
-    WebViewController controller,
+  static String _buildConfiguredResponseScript(
     Map<String, dynamic> interaction,
-  ) async {
+  ) {
     final selectors = interaction['response_selectors'];
-    if (selectors is! List || selectors.isEmpty) return null;
-
     final encodedSelectors = jsonEncode(
-      selectors.whereType<String>().toList(),
+      selectors is List ? selectors.whereType<String>().toList() : <String>[],
     );
     final responseMode =
         interaction['response_mode']?.toString() ?? 'last_visible_text';
 
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
+    return '''
 (() => {
   const selectors = $encodedSelectors;
   const responseMode = ${jsonEncode(responseMode)};
@@ -1151,7 +1147,20 @@ class WebViewBridgeService {
     text: responseText
   });
 })();
-''');
+''';
+  }
+
+  static Future<String?> _readConfiguredResponse(
+    WebViewController controller,
+    Map<String, dynamic> interaction,
+  ) async {
+    final selectors = interaction['response_selectors'];
+    if (selectors is! List || selectors.isEmpty) return null;
+
+    try {
+      final result = await controller.runJavaScriptReturningResult(
+        _buildConfiguredResponseScript(interaction),
+      );
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
         final textValue = decoded['text'];
@@ -1165,6 +1174,11 @@ class WebViewBridgeService {
       return null;
     }
   }
+
+  @visibleForTesting
+  static String responseObservationScriptForTesting(
+    Map<String, dynamic> interaction,
+  ) => _buildConfiguredResponseScript(interaction);
 
   @visibleForTesting
   static Map<String, dynamic>? providerConfigurationForTesting(
