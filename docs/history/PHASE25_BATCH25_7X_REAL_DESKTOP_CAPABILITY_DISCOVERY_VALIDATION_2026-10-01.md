@@ -1,7 +1,7 @@
 # Phase 25.7.x — Real Desktop Capability Discovery Validation
 
-Date: 2026-10-01  
-Branch: `phase25-batch25-7-0-12-baseline-delta-response-observation-2026-10-01`  
+Date: 2026-10-01
+Branch: `phase25-batch25-7-0-12-baseline-delta-response-observation-2026-10-01`
 Validated implementation head at acceptance: `9d7b62be894792c915a8cbf6aff716824d595277`
 
 ## Scope
