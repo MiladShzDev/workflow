@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 
 from agent.actions.command import CommandAction
@@ -217,6 +218,7 @@ class AgentContainer:
             probe=self.provider_bridge.execute,
             official_metadata_adapter=TrustedOfficialMetadataAdapter(),
         )
+        self._capability_discovery_tasks: dict[str, asyncio.Task[None]] = {}
 
         self.computer_use_engine = ComputerUseEngine(
             MacOSComputerAdapter(),
@@ -425,6 +427,44 @@ class AgentContainer:
             self.provider_registry.list(),
             self.provider_credential_resolver,
         )
+
+    def ensure_provider_capability_profile(self, definition):
+        if definition is None:
+            raise ValueError("Provider definition is required")
+        if not definition.enabled:
+            self.capability_profile_store.remove(definition.id)
+            return None
+        return self.capability_discovery.ensure_profile(definition.id)
+
+    def schedule_provider_capability_discovery(self, definition) -> bool:
+        if definition is None or not definition.enabled:
+            return False
+
+        existing = self._capability_discovery_tasks.get(definition.id)
+        if existing is not None and not existing.done():
+            return False
+
+        async def run() -> None:
+            try:
+                await self.discover_provider_definition(definition)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                await event_manager.publish({
+                    "type": "provider_capability_discovery_failed",
+                    "provider": definition.id,
+                    "reason": "discovery_failed",
+                })
+
+        task = asyncio.create_task(run())
+        self._capability_discovery_tasks[definition.id] = task
+
+        def cleanup(completed: asyncio.Task[None]) -> None:
+            if self._capability_discovery_tasks.get(definition.id) is completed:
+                self._capability_discovery_tasks.pop(definition.id, None)
+
+        task.add_done_callback(cleanup)
+        return True
 
     async def discover_provider_definition(self, definition):
         if definition is None:

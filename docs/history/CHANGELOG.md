@@ -1,3 +1,12 @@
+## 2026-10-01 — Phase 25.7.0.13 Provider Capability Profile Lifecycle Initialization
+
+- Fixed the dynamic Provider lifecycle gap where capability discovery could run before a new Web Provider runtime was connected and leave a durable empty profile without a later retry.
+- Enabled immediate durable profile initialization, non-blocking bounded discovery scheduling, authenticated runtime re-triggering, and empty-retry preservation of the last valid profile.
+- Issue: #283.
+- Validation: pending developer-machine execution.
+
+---
+
 ## 2026-10-01 — Future Phase Registry: Cross-Platform + UI/UX
 
 - Reserved **Phase 26 — Cross-Platform Product Architecture & macOS/Windows Parity** as the project-wide cross-platform audit/implementation phase.

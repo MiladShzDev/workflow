@@ -80,6 +80,16 @@ Verification / Recovery / Revision Control Plane
 9. No domain-specific recognizer may be required for generic Project admission.
 10. Android Studio/Flutter/counter is an acceptance scenario, never the architecture.
 
+### Batch 25.7.0.13 — Provider Capability Profile Lifecycle Initialization
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+Issue: #283
+
+This bounded slice closes the Provider capability-profile lifecycle gap exposed after a new user-managed Provider was added with an empty persisted profile. Provider creation/update/enable now materializes the profile record immediately and schedules bounded discovery asynchronously; authenticated Web runtime registration and the existing Desktop authentication confirmation re-trigger discovery without blocking Provider CRUD. A transient empty retry preserves an existing valid non-empty profile.
+
+---
+
 ## Phase 25 Contract
 
 ### C1 — Generic Natural-Language Intake

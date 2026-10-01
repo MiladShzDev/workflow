@@ -119,7 +119,8 @@ async def create_provider_definition(request: ProviderDefinitionRequest):
         container.provider_manager.validate_definition(definition)
         registry.add(definition)
         container.sync_provider_runtime()
-        await container.discover_provider_definition(definition)
+        container.ensure_provider_capability_profile(definition)
+        container.schedule_provider_capability_discovery(definition)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(registry.get(request.id))
@@ -145,7 +146,8 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
         container.provider_manager.validate_definition(updated)
         registry.upsert(updated)
         container.sync_provider_runtime()
-        await container.discover_provider_definition(updated)
+        container.ensure_provider_capability_profile(updated)
+        container.schedule_provider_capability_discovery(updated)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return serialize(updated)
@@ -178,7 +180,8 @@ async def _set_enabled(provider_id: str, enabled: bool):
     registry.upsert(updated)
     container.sync_provider_runtime()
     if enabled:
-        await container.discover_provider_definition(updated)
+        container.ensure_provider_capability_profile(updated)
+        container.schedule_provider_capability_discovery(updated)
     else:
         container.invalidate_provider_capabilities(updated.id)
     return serialize(updated)
@@ -200,7 +203,14 @@ async def discover_provider_capabilities(provider_id: str):
 async def get_capability_profile(provider_id: str):
     if registry.get(provider_id) is None:
         raise HTTPException(status_code=404, detail="Provider not found")
+    definition = registry.get(provider_id)
     profile = container.capability_discovery.load(provider_id)
+    if definition is not None and definition.enabled and (
+        profile is None or profile.evidence_count == 0
+    ):
+        container.ensure_provider_capability_profile(definition)
+        container.schedule_provider_capability_discovery(definition)
+        profile = container.capability_discovery.load(provider_id)
     return {"profile": serialize_profile(profile)}
 
 

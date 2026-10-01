@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -57,6 +58,38 @@ class ProviderDefinitionApiTests(unittest.TestCase):
         response = self.client.delete(f"{base}/google_ai_studio")
         self.assertEqual(response.status_code, 204)
         self.assertEqual(self.client.get(base).json(), {"providers": []})
+
+    def test_create_initializes_profile_and_schedules_discovery(self) -> None:
+        base = "/api/v1/provider-definitions"
+        with mock.patch.object(provider_api.container, "ensure_provider_capability_profile") as ensure_profile,              mock.patch.object(provider_api.container, "schedule_provider_capability_discovery") as schedule:
+            response = self.client.post(base, json={
+                "id": "new-provider",
+                "display_name": "New Provider",
+                "provider_type": "api",
+                "endpoint": "https://example.test/inference",
+            })
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ensure_profile.call_args.args[0].id, "new-provider")
+        self.assertEqual(schedule.call_args.args[0].id, "new-provider")
+
+    def test_capability_profile_endpoint_retries_when_profile_is_empty(self) -> None:
+        base = "/api/v1/provider-definitions"
+        with mock.patch.object(provider_api.container, "ensure_provider_capability_profile"),              mock.patch.object(provider_api.container, "schedule_provider_capability_discovery"):
+            response = self.client.post(base, json={
+                "id": "profile-provider",
+                "display_name": "Profile Provider",
+                "provider_type": "api",
+                "endpoint": "https://example.test/inference",
+            })
+        self.assertEqual(response.status_code, 201)
+
+        with mock.patch.object(provider_api.container, "schedule_provider_capability_discovery") as schedule:
+            response = self.client.get(f"{base}/profile-provider/capability-profile")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(response.json()["profile"])
+        schedule.assert_called_once()
 
     def test_unsupported_custom_runtime_is_rejected_before_persistence(self) -> None:
         response = self.client.post("/api/v1/provider-definitions", json={

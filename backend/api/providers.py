@@ -104,6 +104,12 @@ async def register_provider(provider: str):
         create_controller(provider),
     )
 
+    definition = container.provider_registry.get(provider)
+    if definition is not None and definition.enabled:
+        container.ensure_provider_capability_profile(definition)
+        if definition.configuration.get("authenticated") is True:
+            container.schedule_provider_capability_discovery(definition)
+
     return {
         "success": True,
         "provider": provider,

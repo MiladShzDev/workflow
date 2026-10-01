@@ -129,7 +129,11 @@ The intended lifecycle is:
 ```
 Register / Update / Enable
         ↓
-Schedule bounded discovery
+Materialize durable CapabilityProfile record
+        ↓
+Schedule bounded discovery (non-blocking CRUD path)
+        ↓
+Runtime-ready/authenticated lifecycle may re-trigger discovery
         ↓
 Collect zero-or-more evidence
         ↓
@@ -138,7 +142,7 @@ Build / persist profile
 Expose routing readiness
 ```
 
-A failed discovery attempt MUST leave the Provider in an explicitly non-ready/unknown capability state rather than inventing capabilities.
+A failed discovery attempt MUST leave the Provider in an explicitly non-ready/unknown capability state rather than inventing capabilities. A transient empty retry MUST NOT erase a previously valid non-empty persisted profile.
 
 ## 10. Failure Semantics
 

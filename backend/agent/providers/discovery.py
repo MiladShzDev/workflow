@@ -124,7 +124,22 @@ class CapabilityDiscovery:
             definition.id,
             tuple(evidence),
         )
+        _, existing_profile = self._store.load(definition.id)
+        if not evidence and existing_profile is not None and existing_profile.evidence_count > 0:
+            # A transient runtime/authentication failure must not erase the last
+            # valid capability profile.
+            return existing_profile
         self._store.save(definition.id, tuple(evidence), profile)
+        return profile
+
+    def ensure_profile(self, provider_id: str) -> CapabilityProfile:
+        if not isinstance(provider_id, str) or not provider_id.strip():
+            raise ValueError("provider_id is required")
+        existing = self.load(provider_id)
+        if existing is not None:
+            return existing
+        profile = self._builder.build(provider_id, ())
+        self._store.save(provider_id, (), profile)
         return profile
 
     def load(self, provider_id: str) -> CapabilityProfile | None:

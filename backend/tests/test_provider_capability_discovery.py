@@ -55,6 +55,55 @@ class ProviderCapabilityDiscoveryTests(unittest.TestCase):
             })
             self.assertTrue(all(item.provenance for item in evidence))
 
+    def test_ensure_profile_creates_durable_empty_profile_without_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+            discovery = CapabilityDiscovery(store=store)
+
+            profile = discovery.ensure_profile("provider-initial")
+
+            self.assertEqual(profile.provider_id, "provider-initial")
+            self.assertEqual(profile.capabilities, ())
+            self.assertEqual(profile.evidence_count, 0)
+            self.assertEqual(discovery.load("provider-initial"), profile)
+
+    def test_empty_retry_does_not_erase_existing_valid_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+            evidence = (
+                CapabilityEvidence(
+                    provider_id="provider-stable",
+                    capability="coding",
+                    source=EvidenceSource.PROBE,
+                    confidence=0.80,
+                    observed_at=datetime.now(timezone.utc),
+                    evidence_id="stable-evidence",
+                    success=True,
+                    provenance={"kind": "test"},
+                ),
+            )
+            existing = CapabilityProfileBuilder().build("provider-stable", evidence)
+            store.save("provider-stable", evidence, existing)
+
+            async def no_probe(provider_id, prompt, request_id):
+                return {"success": False, "result": "", "actions": []}
+
+            discovery = CapabilityDiscovery(store=store, probe=no_probe)
+            refreshed = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-stable",
+                        display_name="Provider Stable",
+                        provider_type=ProviderType.API,
+                        endpoint="https://example.test/inference",
+                    ),
+                    request_id="retry-empty",
+                )
+            )
+
+            self.assertEqual(refreshed, existing)
+            self.assertEqual(discovery.load("provider-stable"), existing)
+
     def test_probe_actions_are_rejected_without_capability_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             store = CapabilityProfileStore(Path(directory) / "capabilities.json")
