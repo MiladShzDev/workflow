@@ -128,6 +128,66 @@ class ProviderDefinitionApiTests(unittest.TestCase):
         ensure_profile.assert_called_once()
         schedule.assert_called_once()
 
+    def test_web_interaction_configuration_round_trips_for_arbitrary_provider(self) -> None:
+        base = "/api/v1/provider-definitions"
+        configuration = {
+            "web_interaction": {
+                "version": 1,
+                "input_selectors": ["textarea[data-composer]"],
+                "submit_selectors": ["button[data-send]"],
+                "submit_action": "click",
+                "response_selectors": ["article[data-response]"],
+                "response_mode": "last_visible_text",
+            }
+        }
+        response = self.client.post(
+            base,
+            json={
+                "id": "north-star",
+                "display_name": "North Star",
+                "provider_type": "web",
+                "endpoint": "https://provider.example/chat",
+                "configuration": configuration,
+            },
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.json()["configuration"]["web_interaction"],
+            configuration["web_interaction"],
+        )
+
+        listed = self.client.get(base).json()["providers"]
+        self.assertEqual(
+            listed[0]["configuration"]["web_interaction"],
+            configuration["web_interaction"],
+        )
+
+    def test_invalid_web_interaction_configuration_fails_closed(self) -> None:
+        response = self.client.post(
+            "/api/v1/provider-definitions",
+            json={
+                "id": "invalid-web",
+                "display_name": "Invalid Web",
+                "provider_type": "web",
+                "endpoint": "https://provider.example/chat",
+                "configuration": {
+                    "web_interaction": {
+                        "version": 1,
+                        "input_selectors": [],
+                        "submit_selectors": ["button[data-send]"],
+                        "submit_action": "click",
+                        "response_selectors": ["article[data-response]"],
+                        "response_mode": "last_visible_text",
+                    }
+                },
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            self.client.get("/api/v1/provider-definitions").json(),
+            {"providers": []},
+        )
+
     def test_unsupported_custom_runtime_is_rejected_before_persistence(self) -> None:
         response = self.client.post("/api/v1/provider-definitions", json={
             "id": "custom-provider",
