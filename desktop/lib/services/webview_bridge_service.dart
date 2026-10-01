@@ -185,18 +185,24 @@ class WebViewBridgeService {
 (() => {
   const text = $encodedPrompt;
   const requestId = $encodedRequestId;
-  const store = window.__myagentSubmitResults ||
-      (window.__myagentSubmitResults = {});
+  const storageKey = "__myagentSubmitResult_" + requestId;
 
   const record = (strategy, error) => {
-    store[requestId] = {
+    const result = {
       submitted: strategy !== null,
       strategy,
       error: error || null
     };
-    setTimeout(() => {
-      delete store[requestId];
-    }, 30000);
+
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(result));
+    } catch (_) {}
+
+    try {
+      window.__myagentSubmitResults =
+          window.__myagentSubmitResults || {};
+      window.__myagentSubmitResults[requestId] = result;
+    } catch (_) {}
   };
 
   const verifySubmissionState = (strategy, error) => {
@@ -427,14 +433,29 @@ class WebViewBridgeService {
     return '''
 (() => {
   const requestId = $encodedRequestId;
-  const store = window.__myagentSubmitResults || {};
-  const result = store[requestId] || {
+  const storageKey = "__myagentSubmitResult_" + requestId;
+
+  let result = null;
+
+  try {
+    const stored = sessionStorage.getItem(storageKey);
+    if (stored) result = JSON.parse(stored);
+    sessionStorage.removeItem(storageKey);
+  } catch (_) {}
+
+  if (!result) {
+    try {
+      const store = window.__myagentSubmitResults || {};
+      result = store[requestId] || null;
+      delete store[requestId];
+    } catch (_) {}
+  }
+
+  return JSON.stringify(result || {
     submitted: false,
     strategy: null,
     error: "submit_result_missing"
-  };
-  delete store[requestId];
-  return JSON.stringify(result);
+  });
 })();
 ''';
   }

@@ -19,6 +19,8 @@ void main() {
     expect(accessibleControl, greaterThan(nativeSubmit));
     expect(nearInput, greaterThan(accessibleControl));
     expect(enterKey, greaterThan(nearInput));
+    expect(script, contains('sessionStorage.setItem'));
+    expect(script, contains('sessionStorage.getItem'));
     expect(script, contains('__myagentSubmitResults'));
     expect(script, contains('requestId'));
     expect(script, contains('submission_not_observed'));
