@@ -8,17 +8,21 @@ void main() {
       'request-123',
     );
 
-    final nativeSubmit = script.indexOf('button[type="submit"]');
+    final nativeSubmit = script.indexOf('button[type=submit]');
     final accessibleControl = script.indexOf('aria-label');
-    final nearInput = script.indexOf('near-input-control');
+    final semanticControl = script.indexOf('semantic-send-control');
+    final enabledAfterInput = script.indexOf('enabled-after-input');
+    final formSubmit = script.indexOf('form-submit');
     final enterKey = script.indexOf(
       'new KeyboardEvent("keydown"',
     );
 
     expect(nativeSubmit, greaterThanOrEqualTo(0));
     expect(accessibleControl, greaterThan(nativeSubmit));
-    expect(nearInput, greaterThan(accessibleControl));
-    expect(enterKey, greaterThan(nearInput));
+    expect(semanticControl, greaterThan(accessibleControl));
+    expect(enabledAfterInput, greaterThan(semanticControl));
+    expect(formSubmit, greaterThan(enabledAfterInput));
+    expect(enterKey, greaterThan(formSubmit));
     expect(script, contains('sessionStorage.setItem'));
     expect(script, contains('__myagentSubmitResults'));
     expect(script, contains('__myagentResponseBaseline_'));
@@ -26,10 +30,6 @@ void main() {
     expect(script, contains('dispatchStrategy'));
     expect(script, contains('record(strategy, null, confidence)'));
     expect(script, contains('const isVisible = (element) =>'));
-    expect(script, contains('no_safe_submit_action'));
-    expect(script, contains('enabled-after-input'));
-    expect(script, contains('semantic-send-control'));
-    expect(script, contains('form-submit'));
     expect(script, contains('no_safe_submit_action'));
     expect(script, isNot(contains('near-input-control')));
     expect(script, isNot(contains('claude')));
@@ -44,7 +44,10 @@ void main() {
     );
 
     final noInput = script.indexOf('if (!input) return "NO_INPUT";');
-    final strategy = script.indexOf('dispatchStrategy(\n          "button[type=submit]"');
+    final strategy = script.indexOf(
+      'dispatchStrategy(
+        "button[type=submit]"',
+    );
 
     expect(noInput, greaterThanOrEqualTo(0));
     expect(strategy, greaterThan(noInput));
