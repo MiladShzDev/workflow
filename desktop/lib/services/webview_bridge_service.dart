@@ -230,10 +230,8 @@ class WebViewBridgeService {
     }
   };
 
-  const isUsable = (element) => {
+  const isVisible = (element) => {
     if (!element) return false;
-    if (element.disabled) return false;
-    if (element.getAttribute("aria-disabled") === "true") return false;
 
     const rect = element.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
@@ -242,6 +240,13 @@ class WebViewBridgeService {
     return style.display !== "none" &&
         style.visibility !== "hidden" &&
         style.pointerEvents !== "none";
+  };
+
+  const isUsable = (element) => {
+    if (!isVisible(element)) return false;
+    if (element.disabled) return false;
+    if (element.getAttribute("aria-disabled") === "true") return false;
+    return true;
   };
 
   const attributeText = (element) => {
@@ -309,7 +314,7 @@ class WebViewBridgeService {
   ];
 
   allControls.forEach((element, index) => {
-    if (!isUsable(element)) return;
+    if (!isVisible(element)) return;
     controlsBefore.set(element, {
       index,
       disabled: !!element.disabled ||
@@ -361,10 +366,7 @@ class WebViewBridgeService {
     const formSubmitControls = form
         ? currentControls.filter((element) =>
             element.closest("form") === form &&
-            (
-              element.getAttribute("type") === "submit" ||
-              element.getAttribute("role") === "button"
-            )
+            element.getAttribute("type") === "submit"
           )
         : [];
 
