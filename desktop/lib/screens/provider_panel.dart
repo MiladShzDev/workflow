@@ -127,10 +127,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
 
     setState(() {
+      final configuration = provider['configuration'];
       currentView = manager.buildView(
         id,
         endpoint,
         authenticated: _isPersistedAuthenticated(provider),
+        interactionConfiguration:
+            configuration is Map
+                ? Map<String, dynamic>.from(configuration)
+                : null,
       );
     });
   }
@@ -144,6 +149,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
         displayName: data['display_name']!,
         providerType: data['provider_type']!,
         endpoint: data['endpoint'],
+        configuration: data['configuration'],
       );
       await loadProviders();
       final created = _definition(data['id']!);
@@ -157,12 +163,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final data = await _showProviderDialog(context, initial: provider);
     if (!mounted || data == null) return;
     try {
+      final providerId = provider['id'] as String;
       await ProviderDefinitionService.update(
-        provider['id'] as String,
+        providerId,
         displayName: data['display_name'],
         endpoint: data['endpoint'],
+        configuration: data['configuration'],
       );
       await loadProviders();
+      final updated = _definition(providerId);
+      if (mounted && updated != null && selected == providerId) {
+        await manager.disconnect(providerId);
+        if (mounted) await selectProvider(updated);
+      }
     } catch (error) {
       if (mounted) _showError(error.toString());
     }
@@ -425,13 +438,31 @@ class _ProviderPanelState extends State<ProviderPanel> {
   }
 }
 
-Future<Map<String, String>?> _showProviderDialog(
+Future<Map<String, dynamic>?> _showProviderDialog(
   BuildContext context, {
   Map<String, dynamic>? initial,
 }) async {
   final idController = TextEditingController(text: initial?['id'] as String? ?? '');
   final nameController = TextEditingController(text: initial?['display_name'] as String? ?? '');
   final endpointController = TextEditingController(text: initial?['endpoint'] as String? ?? '');
+  final configuration = initial?['configuration'];
+  final existingInteraction =
+      configuration is Map && configuration['web_interaction'] is Map
+          ? Map<String, dynamic>.from(configuration['web_interaction'] as Map)
+          : <String, dynamic>{};
+  final inputSelectorsController = TextEditingController(
+    text: _selectorText(existingInteraction['input_selectors']),
+  );
+  final submitSelectorsController = TextEditingController(
+    text: _selectorText(existingInteraction['submit_selectors']),
+  );
+  final responseSelectorsController = TextEditingController(
+    text: _selectorText(existingInteraction['response_selectors']),
+  );
+  var submitAction =
+      existingInteraction['submit_action'] as String? ?? 'click';
+  var responseMode =
+      existingInteraction['response_mode'] as String? ?? 'last_visible_text';
   var type = initial?['provider_type'] as String? ?? 'web';
   final editing = initial != null;
 
@@ -440,23 +471,103 @@ Future<Map<String, String>?> _showProviderDialog(
     builder: (_) => StatefulBuilder(builder: (context, setState) => AlertDialog(
       title: Text(editing ? 'Edit provider' : 'Add provider'),
       content: SizedBox(
-        width: 480,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: idController, enabled: !editing, decoration: const InputDecoration(labelText: 'Provider ID')),
-          TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Display name')),
-          DropdownButtonFormField<String>(
-            initialValue: type,
-            decoration: const InputDecoration(labelText: 'Type'),
-            items: const [
-              DropdownMenuItem(value: 'web', child: Text('Web')),
-              DropdownMenuItem(value: 'api', child: Text('API')),
-              DropdownMenuItem(value: 'local', child: Text('Local model')),
-              DropdownMenuItem(value: 'custom', child: Text('Custom')),
+        width: 560,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: idController,
+              enabled: !editing,
+              decoration: const InputDecoration(labelText: 'Provider ID'),
+            ),
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Display name'),
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: type,
+              decoration: const InputDecoration(labelText: 'Type'),
+              items: const [
+                DropdownMenuItem(value: 'web', child: Text('Web')),
+                DropdownMenuItem(value: 'api', child: Text('API')),
+                DropdownMenuItem(value: 'local', child: Text('Local model')),
+                DropdownMenuItem(value: 'custom', child: Text('Custom')),
+              ],
+              onChanged: editing
+                  ? null
+                  : (value) => setState(() => type = value ?? 'web'),
+            ),
+            TextField(
+              controller: endpointController,
+              decoration: const InputDecoration(
+                labelText: 'Endpoint / login URL',
+              ),
+            ),
+            if (type == 'web') ...[
+              const SizedBox(height: 16),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Web interaction',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Enter one CSS selector per line. These selectors are the runtime interaction contract for this provider.',
+                  style: TextStyle(fontSize: 12, color: Colors.white54),
+                ),
+              ),
+              TextField(
+                controller: inputSelectorsController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Composer / input selectors',
+                  hintText: 'textarea\n[contenteditable="true"]',
+                ),
+              ),
+              TextField(
+                controller: submitSelectorsController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Submit button selectors',
+                  hintText: 'button[type="submit"]',
+                ),
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: submitAction,
+                decoration: const InputDecoration(labelText: 'Submit action'),
+                items: const [
+                  DropdownMenuItem(value: 'click', child: Text('Click selected submit control')),
+                  DropdownMenuItem(value: 'enter', child: Text('Press Enter in composer')),
+                ],
+                onChanged: (value) =>
+                    setState(() => submitAction = value ?? 'click'),
+              ),
+              TextField(
+                controller: responseSelectorsController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Response selectors',
+                  hintText: '[data-role="assistant"]',
+                ),
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: responseMode,
+                decoration: const InputDecoration(labelText: 'Response mode'),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'last_visible_text',
+                    child: Text('Last visible text'),
+                  ),
+                ],
+                onChanged: (value) =>
+                    setState(() => responseMode = value ?? 'last_visible_text'),
+              ),
             ],
-            onChanged: editing ? null : (value) => setState(() => type = value ?? 'web'),
-          ),
-          TextField(controller: endpointController, decoration: const InputDecoration(labelText: 'Endpoint / login URL')),
-        ]),
+          ]),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
@@ -466,11 +577,36 @@ Future<Map<String, String>?> _showProviderDialog(
             final name = nameController.text.trim();
             final endpoint = endpointController.text.trim();
             if (id.isEmpty || name.isEmpty) return;
+            final nextConfiguration = <String, dynamic>{};
+            if (initial?['configuration'] is Map) {
+              nextConfiguration.addAll(
+                Map<String, dynamic>.from(initial!['configuration'] as Map),
+              );
+            }
+            if (type == 'web') {
+              nextConfiguration['web_interaction'] = {
+                'version': 1,
+                'input_selectors': _selectorsFromText(
+                  inputSelectorsController.text,
+                ),
+                'submit_selectors': _selectorsFromText(
+                  submitSelectorsController.text,
+                ),
+                'submit_action': submitAction,
+                'response_selectors': _selectorsFromText(
+                  responseSelectorsController.text,
+                ),
+                'response_mode': responseMode,
+              };
+            } else {
+              nextConfiguration.remove('web_interaction');
+            }
             Navigator.pop(context, {
               'id': id,
               'display_name': name,
               'provider_type': type,
               'endpoint': endpoint,
+              'configuration': nextConfiguration,
             });
           },
           child: Text(editing ? 'Save' : 'Add'),
@@ -481,8 +617,23 @@ Future<Map<String, String>?> _showProviderDialog(
   idController.dispose();
   nameController.dispose();
   endpointController.dispose();
+  inputSelectorsController.dispose();
+  submitSelectorsController.dispose();
+  responseSelectorsController.dispose();
   return result;
 }
+
+List<String> _selectorsFromText(String value) =>
+    value
+        .split(RegExp(r'\r?\n'))
+        .map((item) => item.trim())
+        .where((item) => item.isNotEmpty)
+        .toList();
+
+String _selectorText(dynamic value) =>
+    value is List
+        ? value.whereType<String>().join('\n')
+        : '';
 
 class _RequestLifecyclePanel extends StatefulWidget {
   final String? provider;
