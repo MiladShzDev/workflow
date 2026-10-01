@@ -63,6 +63,20 @@ The correction keeps the WebView mounted and non-interactive but gives it a desk
 7. Real capability discovery reaches the actual probe response, not page content.
 8. Capability profile reload returns non-empty persisted evidence.
 
+## Final Real Desktop Acceptance
+
+The validated 2026-10-01 macOS run reached the intended generic interaction boundary and persisted capability evidence:
+
+- generic composer discovery succeeded on the real Provider WebView;
+- nearby non-semantic controls were rejected;
+- a semantic send control reached score **60** and was selected as `discovered-submit-control`;
+- response observation converged at **3/3 stable samples**;
+- the provider returned valid machine-readable capability JSON;
+- `POST /api/v1/provider-definitions/claude/discover` persisted **14** capability evidence records;
+- the subsequent capability-profile read returned the same non-empty profile.
+
+The separate full Project E2E acceptance tracked by Issue #277 is not closed by this evidence.
+
 ## Status
 
-IMPLEMENTED — LOCAL VALIDATION PENDING; REAL E2E/PERSISTENCE VERIFICATION PENDING
+**CLOSED — Phase 25.7.x capability discovery / real Desktop interaction acceptance validated.**
