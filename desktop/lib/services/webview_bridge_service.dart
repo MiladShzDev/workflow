@@ -738,7 +738,62 @@ class WebViewBridgeService {
     if (provider == 'openai' || provider == 'chatgpt_web') {
       return _readChatGPTResponse(controller);
     }
+    if (provider == 'claude') {
+      return _readClaudeResponse(controller);
+    }
     return _readPageText(controller);
+  }
+
+  static Future<String?> _readClaudeResponse(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult(
+        r'''
+(() => {
+  const selectors = [
+    '.font-claude-response',
+    '[data-testid="ai-message"]',
+    '[data-testid="assistant-message"]',
+    '[data-testid="message-assistant"]',
+    '.assistant-message'
+  ];
+  const messages = [];
+  for (const selector of selectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!messages.includes(element)) messages.push(element);
+    }
+  }
+  const visible = messages.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return rect.width > 0 && rect.height > 0 &&
+        style.display !== 'none' && style.visibility !== 'hidden';
+  });
+  const candidates = visible.length > 0 ? visible : messages;
+  const last = candidates[candidates.length - 1];
+  if (!last) return JSON.stringify({found: false, count: 0, text: ''});
+  const content = last.querySelector(
+    '.standard-markdown,.progressive-markdown,.markdown,.prose'
+  );
+  const text = (content?.innerText || last.innerText || last.textContent || '').trim();
+  return JSON.stringify({found: text.length > 0, count: candidates.length, text});
+})();
+'''
+      );
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        final text = decoded['text'];
+        if (text is String && text.trim().isNotEmpty) {
+          debugPrint('CLAUDE RESPONSE FOUND: ${text.trim().length}');
+          return text.trim();
+        }
+      }
+      return null;
+    } catch (error) {
+      debugPrint('CLAUDE RESPONSE READ ERROR: $error');
+      return null;
+    }
   }
 
   static Future<String?> _readChatGPTResponse(
