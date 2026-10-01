@@ -1,3 +1,13 @@
+## 2026-10-02 — Phase 25.7.0.17 — Desktop validation PASS after WebKit hardening
+
+- Developer-machine `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop tests: **26/26 PASS**.
+- Validation ran after `git pull --ff-only` at branch head `2367e0a21fb7696f0ec52777f17e331c936a6133`.
+- The WebKit calibration hardening remains in place; the prior lint blocker is resolved.
+- Real arbitrary-provider Desktop smoke must now be repeated against this validated head.
+
+Status: **PASS — Desktop focused validation complete; real arbitrary-provider Desktop smoke remains the only acceptance gate.**
+
 ## 2026-10-02 — Phase 25.7.0.17 — Calibration script lint correction
 
 - Developer-machine `flutter analyze` after WebKit hardening reported one remaining `unnecessary_string_escapes` diagnostic in the generated calibration script.
