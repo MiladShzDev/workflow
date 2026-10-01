@@ -51,7 +51,7 @@ Provider send() uses a provider-neutral submit strategy resolver after input inj
 
 The selected strategy is recorded per request_id in provider-session storage **before** the interaction is dispatched, so a navigation/re-render triggered by submission does not discard the bridge acknowledgement. The observer remains responsible for proving that a provider response was actually produced. Provider-specific selectors are not part of this resolver.
 
-This slice is implementation-complete but remains local-validation pending until the developer-machine Flutter suite and real Provider E2E confirm runtime behavior.
+The generic interaction slice is locally validated and has passed real Claude macOS E2E for capability discovery; the separate full Project E2E remains a distinct acceptance boundary.
 
 
 Generic composer readiness:
