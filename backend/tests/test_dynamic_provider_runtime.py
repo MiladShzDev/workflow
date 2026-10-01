@@ -52,6 +52,34 @@ class DynamicProviderRuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.manager.register_dynamic(definition, self.resolver)
 
+    def test_definition_refresh_preserves_attached_webview_controller(self):
+        definition = ProviderDefinition(
+            "provider-a",
+            "Provider A",
+            ProviderType.WEB,
+            capabilities=("coding",),
+        )
+        self.manager.sync_dynamic((definition,), self.resolver)
+
+        controller = object()
+        self.assertTrue(self.manager.attach("provider-a", controller))
+        self.assertTrue(self.manager.get("provider-a").status()["connected"])
+
+        refreshed = ProviderDefinition(
+            "provider-a",
+            "Provider A",
+            ProviderType.WEB,
+            capabilities=("coding", "research"),
+            configuration={"authenticated": True},
+        )
+        self.manager.sync_dynamic((refreshed,), self.resolver)
+
+        runtime = self.manager.get("provider-a")
+        self.assertIsNotNone(runtime)
+        self.assertIs(runtime.connection.get_controller(), controller)
+        self.assertTrue(runtime.status()["connected"])
+        self.assertEqual(runtime.capabilities(), ["coding", "research"])
+
     def test_removed_dynamic_instance_is_unregistered(self):
         definition = ProviderDefinition("provider-a", "Provider A", ProviderType.WEB)
         self.manager.sync_dynamic((definition,), self.resolver)
