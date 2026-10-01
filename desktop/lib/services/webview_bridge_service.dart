@@ -828,6 +828,8 @@ class WebViewBridgeService {
       }
       return response;
     }
+    return _readPageText(controller);
+  }
 
   static bool _hasUsableClaudeResponse(String? response) {
     return response != null && response.trim().isNotEmpty;
@@ -836,8 +838,6 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool claudeResponseFallbackNeededForTesting(String? response) {
     return !_hasUsableClaudeResponse(response);
-  }
-    return _readPageText(controller);
   }
 
   @visibleForTesting
