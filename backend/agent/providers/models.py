@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Mapping
 
+from agent.providers.web_interaction import validate_provider_configuration
+
 
 class ProviderType(StrEnum):
     WEB = "web"
@@ -36,6 +38,7 @@ class ProviderDefinition:
             raise ValueError("Provider capabilities must be non-empty strings")
         if any(not isinstance(key, str) or key.lower() in {"password", "token", "secret", "cookie", "api_key"} for key in self.configuration):
             raise ValueError("Provider secrets must not be stored in configuration")
+        validate_provider_configuration(self.provider_type.value, self.configuration)
         if not isinstance(self.secret_refs, Mapping):
             raise ValueError("Provider secret references must be an object")
         if any(
