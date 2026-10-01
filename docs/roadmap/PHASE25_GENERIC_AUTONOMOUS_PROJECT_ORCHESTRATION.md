@@ -551,7 +551,7 @@ PR #230 is treated as historical implementation evidence only. Its branch is not
 
 ### Batch 25.7.x — Evidence-Based Provider Capability Discovery & Routing Readiness
 
-**Status: AC-3 IMPLEMENTED + LOCALLY VALIDATED — BATCH OPEN**
+**Status: CLOSED — REAL DESKTOP CAPABILITY DISCOVERY ACCEPTED**
 
 Batch 25.7.x is a bounded prerequisite slice for the real Desktop acceptance of Batch 25.7. It closes the gap between dynamic Provider registration and the existing evidence-based capability/routing architecture.
 
@@ -568,4 +568,11 @@ Batch 25.7.x is a bounded prerequisite slice for the real Desktop acceptance of 
 - Provider-definition API discovery composition regression fixed at `ccefe8166ddf9eae821c39e9d0a8172af90c2014` and covered by the green suite.
 - Batch 25.7 real Desktop acceptance remains OPEN and is not satisfied by AC-3 alone.
 
-The batch remains open for the remaining routing-readiness gate(s) before closure. Phase 25 remains OPEN and Phase 26 remains undefined.
+Real Desktop acceptance evidence is recorded in `docs/history/PHASE25_BATCH25_7X_REAL_DESKTOP_CAPABILITY_DISCOVERY_VALIDATION_2026-10-01.md`.
+
+- Local Desktop validation: **192/192 PASS; flutter analyze PASS; diff checks PASS**.
+- Real Claude macOS E2E: **PASS**.
+- Generic semantic submit control selected without provider-specific selectors.
+- Persisted capability profile: **14 evidence records / 14 capabilities**.
+
+This closes the bounded 25.7.x capability-discovery prerequisite. The separate Issue #277 full Project E2E acceptance remains open; Phase 26 remains undefined.
