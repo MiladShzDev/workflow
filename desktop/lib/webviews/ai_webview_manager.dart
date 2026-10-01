@@ -50,6 +50,7 @@ class AIWebViewManager extends ChangeNotifier {
     bool hidden = false,
     bool authenticated = false,
   }) {
+    WebViewBridgeService.registerProviderMetadata(provider, url);
     final existingController = _controllers[provider];
     if (existingController != null && !_disconnectedProviders.contains(provider)) {
       return WebViewWidget(controller: existingController);
