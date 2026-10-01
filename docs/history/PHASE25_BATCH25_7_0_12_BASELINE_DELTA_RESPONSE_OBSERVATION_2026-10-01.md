@@ -35,6 +35,10 @@ The observed payload contained Claude localization/welcome-page content rather t
 The first E2E run after the baseline-delta change showed that Claude exposed a nearby semantic send control, but the generic resolver assigned `semanticScore=25`, producing a total score of 50 and rejecting it below the existing 60-point activation threshold. The probe therefore fell through to the synthetic Enter fallback and no provider response was observed before timeout.
 
 The bounded correction strengthens provider-neutral semantic evidence to 35 points for explicit send/submit metadata and exact send/submit text. This preserves the 60-point activation threshold while allowing a semantic control plus its already-required composer relationship (same form or nearby) to qualify without provider-specific selectors.
+
+### Latest Real Desktop E2E finding — composer readiness
+
+The next E2E run reached the Claude page but the submit script returned `NO_INPUT` before any activation attempt. This indicates that the generic composer discovery boundary can race the Provider UI's composer readiness. The bounded correction adds a provider-neutral discovery retry window (6 attempts / 500 ms) and recognizes any non-false `contenteditable` mode, including variants such as `plaintext-only`. No provider-specific selector was introduced.
 ## Acceptance Criteria
 
 1. Stable baseline page content cannot satisfy response stability by itself.
