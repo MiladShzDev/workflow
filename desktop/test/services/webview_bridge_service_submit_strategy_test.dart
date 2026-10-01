@@ -10,7 +10,7 @@ void main() {
 
     final nativeSubmit = script.indexOf('button[type=submit]');
     final attributeDiscovery = script.indexOf('const attributeText =');
-    final semanticControl = script.indexOf('semantic-send-control');
+    final discoveredControl = script.indexOf('discovered-submit-control');
     final enabledAfterInput = script.indexOf('enabled-after-input');
     final formSubmit = script.indexOf('form-submit');
     final enterKey = script.indexOf(
@@ -20,8 +20,8 @@ void main() {
     expect(nativeSubmit, greaterThanOrEqualTo(0));
     expect(attributeDiscovery, greaterThanOrEqualTo(0));
     expect(nativeSubmit, greaterThan(attributeDiscovery));
-    expect(semanticControl, greaterThan(nativeSubmit));
-    expect(enabledAfterInput, greaterThan(semanticControl));
+    expect(discoveredControl, greaterThan(nativeSubmit));
+    expect(enabledAfterInput, greaterThan(discoveredControl));
     expect(formSubmit, greaterThan(enabledAfterInput));
     expect(enterKey, greaterThan(formSubmit));
     expect(script, contains('sessionStorage.setItem'));
@@ -31,6 +31,11 @@ void main() {
     expect(script, contains('dispatchStrategy'));
     expect(script, contains('record(strategy, null, confidence)'));
     expect(script, contains('const isVisible = (element) =>'));
+    expect(script, contains('const semanticScore = (element) =>'));
+    expect(script, contains('const transitionedToEnabled = before'));
+    expect(script, contains('hasActionableShape'));
+    expect(script, contains('score >= 60'));
+    expect(script, isNot(contains('semantic-send-control')));
     expect(script, contains('no_safe_submit_action'));
     expect(script, isNot(contains('near-input-control')));
     expect(script, isNot(contains('claude')));
