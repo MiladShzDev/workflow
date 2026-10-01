@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -9,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from agent.providers.capability_persistence import CapabilityProfileStore
+from agent.response.json_repair import JsonRepair
 from agent.providers.intelligence import (
     CapabilityEvidence,
     CapabilityProfile,
@@ -159,6 +161,59 @@ class CapabilityDiscovery:
     def invalidate(self, provider_id: str) -> bool:
         return self._store.remove(provider_id)
 
+    @staticmethod
+    def _parse_probe_payload(raw: str) -> dict[str, Any] | None:
+        candidate = raw.strip()
+        if not candidate:
+            return None
+
+        fenced_pattern = re.compile(
+            r"\\x60\\x60\\x60(?:json)?\\s*([\\s\\S]*?)\\x60\\x60\\x60",
+            flags=re.IGNORECASE,
+        )
+        values = [candidate, *fenced_pattern.findall(candidate)]
+
+        for value in values:
+            try:
+                parsed = json.loads(value)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                parsed = JsonRepair.parse(value)
+            if isinstance(parsed, dict):
+                return parsed
+
+        start = candidate.find("{")
+        if start < 0:
+            return None
+
+        depth = 0
+        in_string = False
+        escaped = False
+        for index in range(start, len(candidate)):
+            char = candidate[index]
+            if escaped:
+                escaped = False
+                continue
+            if char == "\\\\":
+                escaped = True
+                continue
+            if char == '"':
+                in_string = not in_string
+                continue
+            if in_string:
+                continue
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    extracted = candidate[start:index + 1]
+                    try:
+                        parsed = json.loads(extracted)
+                    except (TypeError, ValueError, json.JSONDecodeError):
+                        parsed = JsonRepair.parse(extracted)
+                    return parsed if isinstance(parsed, dict) else None
+        return None
+
     async def _run_probe(
         self,
         definition: ProviderDefinition,
@@ -181,11 +236,15 @@ class CapabilityDiscovery:
             return ()
 
         raw = response.get("result")
-        if not isinstance(raw, str) or len(raw) > self._policy.max_response_chars:
-            return ()
-        try:
-            payload = json.loads(raw)
-        except (TypeError, ValueError):
+        if raw is None:
+            raw = response.get("response")
+        if isinstance(raw, dict):
+            payload = raw
+        elif isinstance(raw, str):
+            if len(raw) > self._policy.max_response_chars:
+                return ()
+            payload = self._parse_probe_payload(raw)
+        else:
             return ()
         if not isinstance(payload, dict):
             return ()
