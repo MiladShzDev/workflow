@@ -1,3 +1,12 @@
+## 2026-10-01 — Phase 25.7.0.17 — Truly Dynamic User-Defined Web Provider Interaction
+
+- قرارداد declarative `web_interaction` برای Web Providerها اضافه شد.
+- composer، submit و response در Desktop از configuration خود Provider استفاده می‌کنند و دیگر از Provider ID یا domain برای انتخاب adapter استفاده نمی‌شود.
+- adapterهای vendor-specific قدیمی از runtime codebase حذف شدند.
+- UI امکان تعریف و ویرایش selectorها و submit action را فراهم می‌کند.
+- Issue: #287.
+- وضعیت: **IMPLEMENTED — developer-machine validation pending**.
+
 ## 2026-09-29 — Phase 25.1 Generic Intent Admission — CLOSED
 
 - Batch 25.1A: canonical PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS resolution and domain-neutral generic Project admission.
