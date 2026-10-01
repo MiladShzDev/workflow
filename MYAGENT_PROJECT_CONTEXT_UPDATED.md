@@ -1,3 +1,45 @@
+## 2026-10-01 — Phase 25.7.0.17 — Desktop validation blocker fixes applied
+
+
+
+PR #288 remains **DRAFT / NOT VALIDATED**.
+
+
+
+Developer-machine evidence on the revised behavioral-calibration architecture:
+
+- Backend focused suite: **33/33 PASS**.
+
+- `python -m compileall agent tests`: **PASS**.
+
+- `git diff --check`: **PASS**.
+
+- baseline-to-HEAD diff check: **PASS**.
+
+- Flutter analyze exposed 6 Desktop issues after the architectural revision; all reported code issues were corrected on the branch:
+
+  - removed obsolete `authenticated` argument from `ProviderRuntime`;
+
+  - removed obsolete `_isCurrentProvider` helper;
+
+  - removed unnecessary calibration-script string escapes;
+
+  - preserved provider configuration propagation into `AIWebViewManager` without an authentication gate.
+
+- The developer machine must rerun `flutter analyze` and the focused Desktop suite against the latest head.
+
+
+
+Remaining acceptance gate after Desktop rerun: real Desktop smoke with a completely arbitrary, non-vendor-named Provider ID/domain, one real user calibration message, generated `configuration.web_interaction` v2 profile, and a second automated request.
+
+
+
+Do not mark Batch validated or exit DRAFT until the revised Desktop validation and real smoke pass.
+
+
+
+Latest known branch head after the fixes: `d22cd25d0b20996e924944a7c32ff0443acf1067` plus subsequent Desktop fixes may advance the head; always read the branch ref before recording final acceptance.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Behavioral calibration architecture revision
 
 PR #288 remains **DRAFT / NOT VALIDATED**.
