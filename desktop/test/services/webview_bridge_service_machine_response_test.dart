@@ -39,4 +39,34 @@ void main() {
       response,
     );
   });
+  test('Claude response adapter is selected by endpoint for arbitrary provider id', () {
+    expect(
+      WebViewBridgeService.responseAdapterForTesting(
+        'claudeai',
+        'https://claude.ai/',
+      ),
+      'claude',
+    );
+  });
+
+  test('ChatGPT response adapter is selected by endpoint for arbitrary provider id', () {
+    expect(
+      WebViewBridgeService.responseAdapterForTesting(
+        'my-chat-provider',
+        'https://chatgpt.com/',
+      ),
+      'chatgpt',
+    );
+  });
+
+  test('unknown provider endpoint uses generic response adapter', () {
+    expect(
+      WebViewBridgeService.responseAdapterForTesting(
+        'custom-provider',
+        'https://example.com/',
+      ),
+      'generic',
+    );
+  });
+
 }
