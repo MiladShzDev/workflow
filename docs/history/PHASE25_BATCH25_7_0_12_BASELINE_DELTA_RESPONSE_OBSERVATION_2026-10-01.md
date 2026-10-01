@@ -29,6 +29,12 @@ The observed payload contained Claude localization/welcome-page content rather t
 - Preserve existing transient-state checks, stability sampling and machine-readable normalization.
 - Emit only delta length diagnostics; do not log page or response contents.
 
+
+### Latest Real Desktop E2E finding
+
+The first E2E run after the baseline-delta change showed that Claude exposed a nearby semantic send control, but the generic resolver assigned `semanticScore=25`, producing a total score of 50 and rejecting it below the existing 60-point activation threshold. The probe therefore fell through to the synthetic Enter fallback and no provider response was observed before timeout.
+
+The bounded correction strengthens provider-neutral semantic evidence to 35 points for explicit send/submit metadata and exact send/submit text. This preserves the 60-point activation threshold while allowing a semantic control plus its already-required composer relationship (same form or nearby) to qualify without provider-specific selectors.
 ## Acceptance Criteria
 
 1. Stable baseline page content cannot satisfy response stability by itself.
