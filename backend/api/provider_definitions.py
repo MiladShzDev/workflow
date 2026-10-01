@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from agent.providers.models import ProviderDefinition, ProviderType
-from agent.providers.web_interaction import WebInteractionValidationError
+from agent.providers.web_interaction import (\n    WebInteractionValidationError,\n    normalize_web_interaction_configuration,\n    validate_provider_configuration,\n)
 from agent.providers.intelligence import CapabilityProfile
 from core.agent_container import container
 
