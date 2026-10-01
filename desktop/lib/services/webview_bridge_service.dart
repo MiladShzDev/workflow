@@ -800,7 +800,7 @@ class WebViewBridgeService {
   }
 
   static String _collapseWhitespace(String value) {
-    return value.replaceAll(RegExp(r'\\s+'), ' ').trim();
+    return value.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   static String? _extractBaselineDelta(
