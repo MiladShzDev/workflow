@@ -17,6 +17,9 @@ class ProviderRuntime extends StatefulWidget {
 }
 
 class _ProviderRuntimeState extends State<ProviderRuntime> {
+  static const double _providerViewportWidth = 1280;
+  static const double _providerViewportHeight = 900;
+
   List<Map<String, dynamic>> _providers = const [];
   bool _loading = true;
 
@@ -54,6 +57,7 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
     final manager = context.read<AIWebViewManager>();
 
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         widget.child,
         if (!_loading)
@@ -65,16 +69,16 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
                 configuration['authenticated'] == true;
 
             return Positioned(
-              left: 0,
-              top: 0,
+              left: -_providerViewportWidth,
+              top: -_providerViewportHeight,
               child: IgnorePointer(
                 child: SizedBox(
-                  width: 1,
-                  height: 1,
+                  width: _providerViewportWidth,
+                  height: _providerViewportHeight,
                   child: manager.buildView(
                     id,
                     endpoint,
-                    hidden: true,
+                    hidden: false,
                     authenticated: authenticated,
                   ),
                 ),
