@@ -143,6 +143,31 @@ void main() {
     expect(manager.providers(), isEmpty);
   });
 
+
+  test('buildView registers endpoint metadata independently of provider id', () {
+    final manager = AIWebViewManager();
+
+    manager.buildView(
+      'claudeai',
+      'https://claude.ai/',
+      hidden: true,
+    );
+
+    expect(
+      WebViewBridgeService.providerEndpointForTesting('claudeai'),
+      'https://claude.ai/',
+    );
+    expect(
+      WebViewBridgeService.responseAdapterForTesting(
+        'claudeai',
+        WebViewBridgeService.providerEndpointForTesting('claudeai')!,
+      ),
+      'claude',
+    );
+
+    manager.dispose();
+  });
+
   test('dispose is idempotent and unregisters provider bridge state', () {
     final manager = AIWebViewManager();
     manager.create('chatgpt_web', 'https://chat.openai.com');
