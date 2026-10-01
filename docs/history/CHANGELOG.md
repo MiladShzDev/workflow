@@ -1,3 +1,14 @@
+## 2026-10-01 — Phase 25.7.x — Real Desktop Capability Discovery Accepted
+
+- Closed the bounded real Desktop capability-discovery acceptance after a developer-machine macOS E2E.
+- Generic composer discovery succeeded without provider-specific selectors.
+- Evidence-ranked submit discovery rejected an arbitrary nearby control and selected the semantic send control at score 60 via `discovered-submit-control`.
+- Provider response observation reached the actual capability probe JSON at 3/3 stability and emitted the completion event.
+- Persisted Claude capability evidence contains **14** evidence records; a subsequent profile read returned the same non-empty profile.
+- Root cause resolved for the acceptance path: Provider WebViews now preserve a real 1280×900 responsive viewport while remaining off-canvas and non-interactive.
+- Local Desktop validation: **192/192 tests PASS; flutter analyze PASS; diff checks PASS**.
+- This does not close the separate full Project E2E acceptance in Issue #277.
+
 ## 2026-10-01 — Phase 25.7.0.6 — Behavioral Submit Discovery Implemented
 
 - Reworked Desktop WebView submit discovery so the final generic control is selected from DOM behavior: form association, composer proximity, disabled→enabled transition, actionable control shape and generic submit semantics.
