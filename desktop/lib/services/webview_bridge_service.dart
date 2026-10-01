@@ -822,12 +822,21 @@ class WebViewBridgeService {
     }
     if (provider == 'claude') {
       final response = await _readClaudeResponse(controller);
-      if (response != null && response.trim().isNotEmpty) {
-        return response;
+      if (!_hasUsableClaudeResponse(response)) {
+        debugPrint('CLAUDE RESPONSE FALLBACK: generic-page-observation');
+        return _readPageText(controller);
       }
-      debugPrint('CLAUDE RESPONSE FALLBACK: generic-page-observation');
-      return _readPageText(controller);
+      return response;
     }
+
+  static bool _hasUsableClaudeResponse(String? response) {
+    return response != null && response.trim().isNotEmpty;
+  }
+
+  @visibleForTesting
+  static bool claudeResponseFallbackNeededForTesting(String? response) {
+    return !_hasUsableClaudeResponse(response);
+  }
     return _readPageText(controller);
   }
 
