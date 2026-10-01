@@ -147,6 +147,10 @@ class WebViewBridgeService {
       debugPrint(
         'SUBMIT STRATEGY: ${decodedSubmitResult['strategy']}',
       );
+      final diagnostics = decodedSubmitResult['diagnostics'];
+      if (diagnostics is List) {
+        debugPrint('SUBMIT DIAGNOSTICS: ${jsonEncode(diagnostics)}');
+      }
 
       final observation = await _observeResponse(
         provider,
