@@ -14,11 +14,6 @@ from agent.providers.native_secrets import (
 )
 from agent.providers.registry import ProviderRegistry
 from agent.providers.secrets import InMemorySecretStore, SecretReference, SecretStore
-from agent.providers.capabilities import (
-    get_capabilities,
-    has_capability,
-    providers_for_capability,
-)
 from agent.providers.intelligence import (
     CapabilityEvidence,
     CapabilityProfile,
@@ -71,7 +66,4 @@ __all__ = [
     "RoutingPolicy",
     "TaskRouter",
     "TaskRoutingRequirements",
-    "get_capabilities",
-    "has_capability",
-    "providers_for_capability",
 ]
