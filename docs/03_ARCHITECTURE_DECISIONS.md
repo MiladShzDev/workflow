@@ -1031,3 +1031,53 @@ Users should not need to know Provider specialties in advance, while MYAGENT mus
 **Implementation**
 
 Phase 25.7.x — Evidence-Based Provider Capability Discovery & Routing Readiness.
+
+
+## ADR-045 — Dynamic Provider UI Interaction Discovery and Safe Activation
+
+**Status:** Accepted — Phase 25.7.0.6 implementation pending local validation
+
+**Context**
+
+The first real Desktop capability-discovery run exposed a correctness gap in the generic Provider WebView submit resolver. A nearby icon-only control was treated as a send action solely from geometry/content heuristics. In Claude this could activate an unrelated control while leaving the composer text unsent. The same run also exposed that generic page-text observation can mistake composer/UI state for a Provider response.
+
+**Decision**
+
+Provider UI interaction discovery is a two-stage boundary:
+
+`DOM discovery → evidence-ranked action candidate → safe activation → response observation`
+
+The submit resolver MUST NOT click an arbitrary nearby control merely because it is visually close to the composer.
+
+Candidate evidence is evaluated in this order:
+
+1. native `button[type=submit]` / `input[type=submit]` associated with the composer;
+2. explicit send/submit semantics from accessible or declarative metadata;
+3. a control that transitions from disabled to enabled after composer input and is spatially associated with the composer;
+4. form submission where the composer/form semantics make it safe;
+5. Enter-key activation as a generic keyboard fallback.
+
+Icon-only controls without semantic or state-transition evidence MUST NOT be activated merely from proximity.
+
+Discovery MUST capture a pre-interaction response baseline and generic response observation MUST exclude composer/interactive chrome before treating page text as Provider response evidence.
+
+No provider-specific branch such as `if provider == claude` is permitted. Provider-specific manifests may later provide optional stronger evidence, but the generic resolver remains the safety baseline.
+
+**Rationale**
+
+Provider UIs are dynamic and may change button text, iconography, DOM structure or enabled state after text entry. Geometry alone cannot distinguish a send control from adjacent controls such as mode, privacy, attachment or settings controls. Evidence-ranked activation reduces false-positive UI actions while preserving support for arbitrary icon/text presentations.
+
+Separating discovery evidence from activation also provides the foundation for future read-only Provider UI capability discovery, including project/workspace/conversation navigation, without granting arbitrary click authority.
+
+**Consequences**
+
+- accidental activation of unrelated nearby controls is fail-closed rather than accepted as a successful submit;
+- icon-only send controls can still be supported when semantic or state-transition evidence identifies them;
+- the resolver remains provider-neutral;
+- response observation cannot treat the composer itself as a Provider response source;
+- future Provider UI discovery can reuse the same evidence model without introducing a second execution authority;
+- real Desktop E2E remains required for acceptance.
+
+**Implementation**
+
+Phase 25.7.0.6 — Dynamic Provider UI Interaction Discovery & Safe Activation.
