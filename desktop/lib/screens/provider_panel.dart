@@ -524,7 +524,6 @@ class _RequestLifecyclePanelState extends State<_RequestLifecyclePanel> {
   );
 
   @override
-  @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: const BoxDecoration(color: Color(0xFF121214), border: Border(top: BorderSide(color: Color(0xFF2A2A2E)))),
