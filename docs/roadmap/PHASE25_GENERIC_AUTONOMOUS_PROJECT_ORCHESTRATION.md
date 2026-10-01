@@ -82,7 +82,7 @@ Verification / Recovery / Revision Control Plane
 
 ### Batch 25.7.0.13 — Provider Capability Profile Lifecycle Initialization
 
-**Status: IMPLEMENTED — FOCUSED VALIDATION PASS; DIFF RECHECK PENDING**
+**Status: CLOSED — LOCALLY VALIDATED**
 
 Issue: #283
 
