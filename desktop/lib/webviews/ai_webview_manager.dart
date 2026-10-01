@@ -228,7 +228,11 @@ class AIWebViewManager extends ChangeNotifier {
     if (_disposed) return;
 
     _disposed = true;
-    for (final provider in _controllers.keys) {
+    final registeredProviders = <String>{
+      ..._controllers.keys,
+      ..._createdProviders,
+    };
+    for (final provider in registeredProviders) {
       WebViewBridgeService.unregister(provider);
     }
     _controllers.clear();
