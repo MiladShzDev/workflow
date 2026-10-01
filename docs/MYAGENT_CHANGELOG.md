@@ -1,3 +1,11 @@
+## 2026-10-01 — Phase 25.7.0.17 — Validation failure recorded
+
+- Developer-machine backend suite: **30/31 PASS**; API error-mapping test expected **422** but received **409**.
+- `python -m compileall agent tests`: **PASS**.
+- Flutter analyze reports **5 issues** from stale test contracts after removal of vendor-specific helpers and addition of `interactionConfiguration`.
+- Batch remains **NOT VALIDATED** and PR #288 remains **DRAFT**.
+- Handoff: `docs/history/PHASE25_BATCH25_7_0_17_VALIDATION_HANDOFF_2026-10-01.md`.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Truly Dynamic User-Defined Web Provider Interaction
 
 - قرارداد declarative `web_interaction` برای Web Providerها اضافه شد.
