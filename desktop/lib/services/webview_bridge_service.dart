@@ -67,7 +67,7 @@ class WebViewBridgeService {
     if (existing != null) return true;
 
     final sessionId =
-        '\${provider.hashCode}_\${DateTime.now().microsecondsSinceEpoch}';
+        '${provider.hashCode}_${DateTime.now().microsecondsSinceEpoch}';
     try {
       await WebInteractionDiscoveryService.start(controller, sessionId);
       _calibrationSessions[provider] = sessionId;
