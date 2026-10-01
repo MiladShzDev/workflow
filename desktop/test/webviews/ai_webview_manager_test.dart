@@ -12,17 +12,12 @@ import 'package:desktop/webviews/ai_webview_manager.dart';
 void main() {
   tearDown(ProviderService.resetHttpClient);
 
-  test('authentication challenge is visible and confirmation is guarded', () {
+  test('provider runtime starts without an authentication gate', () {
     final manager = AIWebViewManager();
     manager.create('north-star', 'https://provider.example/app');
 
-    manager.markAuthenticationRequired('north-star');
-    expect(manager.requiresAuthentication('north-star'), isTrue);
-    expect(manager.status('north-star'), ProviderRuntimeStatus.authRequired);
-
-    // Authentication confirmation cannot promote an unregistered runtime.
-    manager.markAuthenticated('north-star');
-    expect(manager.status('north-star'), ProviderRuntimeStatus.authRequired);
+    expect(manager.status('north-star'), ProviderRuntimeStatus.loading);
+    expect(manager.exists('north-star'), isTrue);
 
     manager.dispose();
   });
@@ -148,12 +143,15 @@ void main() {
     final manager = AIWebViewManager();
     const configuration = <String, dynamic>{
       'web_interaction': <String, dynamic>{
-        'version': 1,
+        'version': 2,
+        'discovery': 'behavioral',
         'input_selectors': ['textarea[data-composer]'],
         'submit_selectors': ['button[data-send]'],
         'submit_action': 'click',
         'response_selectors': ['article[data-response]'],
         'response_mode': 'last_visible_text',
+        'confidence': 1.0,
+        'evidence': <String, dynamic>{'user_action_observed': true},
       },
     };
 
