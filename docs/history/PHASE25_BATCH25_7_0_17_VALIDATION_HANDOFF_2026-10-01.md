@@ -1,3 +1,24 @@
+## 2026-10-02 — Phase 25.7.0.17 — First real Desktop smoke blocked at calibration bootstrap
+
+The first developer-machine real Desktop smoke reached the WebView and completed navigation, but calibration never started successfully. `WebInteractionDiscoveryService.start()` raised:
+
+`PlatformException(FWFEvaluateJavaScriptError, Failed evaluating JavaScript., Instance of 'NSError', null)`.
+
+Observed against the current WebView path before the hardening commit. No profile or second automated request was accepted.
+
+Hardening applied in the calibration script:
+- conservative JavaScript/DOM surface for macOS WebKit;
+- `document.body || document.documentElement` as observer root;
+- guarded listener/observer installation;
+- runtime error capture in calibration state;
+- no vendor-specific behavior introduced.
+
+Internal generated-script checks after the fix:
+- JavaScript syntax parse: **PASS**;
+- initial execution against a mock DOM: **PASS**.
+
+Next acceptance step: developer-machine `flutter analyze` + focused Desktop tests on the new head, then repeat the real arbitrary-provider smoke.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop validation PASS
 
 Developer-machine evidence now includes:
