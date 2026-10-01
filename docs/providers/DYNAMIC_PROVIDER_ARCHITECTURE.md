@@ -84,6 +84,12 @@ login توسط کاربر و داخل WebView انجام می‌شود. MYAGENT 
 
 کلاس‌های vendor-specific قدیمی می‌توانند برای compatibility یا test fixtures باقی بمانند، اما composition root آن‌ها را seed نمی‌کند و `GET /api/v1/providers` نباید آن‌ها را به‌عنوان Provider کاربر نمایش دهد.
 
+## تعامل Declarative Web
+
+Web Provider علاوه بر endpoint و metadata می‌تواند `configuration.web_interaction` داشته باشد. این قرارداد selectorهای composer، selectorهای submit، action ارسال و selectorهای response را تعریف می‌کند و Desktop یک interaction runtime عمومی را بر اساس آن اجرا می‌کند.
+
+برای جزئیات: `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
+
 ## محدوده
 
-Dynamic Provider platform اکنون definition-driven است و runtime adapterهای generic برای Web و HTTP API/Local را ایجاد می‌کند. custom runtime بدون manifest معتبر fail-closed است.
+Dynamic Provider platform definition-driven است و runtime adapterهای generic برای Web و HTTP API/Local را ایجاد می‌کند. custom runtime بدون manifest معتبر fail-closed است. هیچ vendor ID، domain یا adapter class مشخصی منبع runtime interaction نیست.
