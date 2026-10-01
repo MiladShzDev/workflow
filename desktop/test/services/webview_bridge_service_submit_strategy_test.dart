@@ -9,7 +9,7 @@ void main() {
     );
 
     final nativeSubmit = script.indexOf('button[type=submit]');
-    final accessibleControl = script.indexOf('aria-label');
+    final attributeDiscovery = script.indexOf('const attributeText =');
     final semanticControl = script.indexOf('semantic-send-control');
     final enabledAfterInput = script.indexOf('enabled-after-input');
     final formSubmit = script.indexOf('form-submit');
@@ -18,8 +18,9 @@ void main() {
     );
 
     expect(nativeSubmit, greaterThanOrEqualTo(0));
-    expect(accessibleControl, greaterThan(nativeSubmit));
-    expect(semanticControl, greaterThan(accessibleControl));
+    expect(attributeDiscovery, greaterThanOrEqualTo(0));
+    expect(nativeSubmit, greaterThan(attributeDiscovery));
+    expect(semanticControl, greaterThan(nativeSubmit));
     expect(enabledAfterInput, greaterThan(semanticControl));
     expect(formSubmit, greaterThan(enabledAfterInput));
     expect(enterKey, greaterThan(formSubmit));
