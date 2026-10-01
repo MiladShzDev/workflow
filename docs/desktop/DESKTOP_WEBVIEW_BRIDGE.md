@@ -49,6 +49,6 @@ Provider send() uses a provider-neutral submit strategy resolver after input inj
 3. visible icon/button controls spatially adjacent to the discovered input, preferring the provider composer context and the trailing/right-hand control;
 4. an Enter-key event sequence as the final fallback, with submission state verification.
 
-The selected strategy is recorded per request_id in provider-session storage so a navigation/re-render triggered by submission does not discard the bridge acknowledgement. Response observation starts only after a submit strategy has been dispatched. Provider-specific selectors are not part of this resolver.
+The selected strategy is recorded per request_id in provider-session storage **before** the interaction is dispatched, so a navigation/re-render triggered by submission does not discard the bridge acknowledgement. The observer remains responsible for proving that a provider response was actually produced. Provider-specific selectors are not part of this resolver.
 
 This slice is implementation-complete but remains local-validation pending until the developer-machine Flutter suite and real Provider E2E confirm runtime behavior.

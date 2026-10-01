@@ -23,8 +23,9 @@ void main() {
     expect(script, contains('sessionStorage.getItem'));
     expect(script, contains('__myagentSubmitResults'));
     expect(script, contains('requestId'));
-    expect(script, contains('submission_not_observed'));
-    expect(script, contains('inputCleared'));
+    expect(script, contains('dispatchStrategy'));
+    expect(script, contains('record(strategy, null)'));
+    expect(script, contains('dispatch_failed'));
     expect(script, isNot(contains('.isEmpty')));
     expect(script, isNot(contains('claude')));
     expect(script, isNot(contains('openai')));
@@ -42,5 +43,9 @@ void main() {
 
     expect(noInput, greaterThanOrEqualTo(0));
     expect(strategy, greaterThan(noInput));
+    expect(
+      script.indexOf('record(strategy, null)'),
+      lessThan(script.indexOf('action();')),
+    );
   });
 }

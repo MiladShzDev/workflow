@@ -205,25 +205,18 @@ class WebViewBridgeService {
     } catch (_) {}
   };
 
-  const verifySubmissionState = (strategy, error) => {
-    const readInputValue = () => {
-      if (input.tagName === "TEXTAREA") {
-        return input.value || "";
-      }
-      return (input.innerText || input.textContent || "").trim();
-    };
-
-    setTimeout(() => {
-      const currentValue = readInputValue().trim();
-      const inputCleared = currentValue.length === 0;
-      const inputDetached = !document.contains(input);
-
-      record(
-        inputCleared || inputDetached ? strategy : null,
-        inputCleared || inputDetached ? null : "submission_not_observed"
-      );
-    }, 350);
+  const dispatchStrategy = (strategy, action) => {
+    record(strategy, null);
+    try {
+      action();
+      return true;
+    } catch (error) {
+      record(null, "dispatch_failed");
+      return false;
+    }
   };
+
+
 
   const isUsable = (element) => {
     if (!element) return false;
@@ -284,18 +277,24 @@ class WebViewBridgeService {
         : [...document.querySelectorAll('button[type="submit"]')].filter(isUsable);
 
     if (submitButtons.length > 0) {
-      try {
-        submitButtons[0].click();
-        record("button[type=submit]", null);
+      if (
+        dispatchStrategy(
+          "button[type=submit]",
+          () => submitButtons[0].click(),
+        )
+      ) {
         return;
-      } catch (_) {
-        try {
-          if (form && typeof form.requestSubmit === "function") {
-            form.requestSubmit(submitButtons[0]);
-            record("form.requestSubmit", null);
-            return;
-          }
-        } catch (_) {}
+      }
+
+      if (
+        form &&
+        typeof form.requestSubmit === "function" &&
+        dispatchStrategy(
+          "form.requestSubmit",
+          () => form.requestSubmit(submitButtons[0]),
+        )
+      ) {
+        return;
       }
     }
 
@@ -335,11 +334,14 @@ class WebViewBridgeService {
     const accessibleSubmit = accessibleControls.find(hasSubmitMetadata);
 
     if (accessibleSubmit) {
-      try {
-        accessibleSubmit.click();
-        verifySubmissionState("accessible-control", null);
+      if (
+        dispatchStrategy(
+          "accessible-control",
+          () => accessibleSubmit.click(),
+        )
+      ) {
         return;
-      } catch (_) {}
+      }
     }
 
     const inputRect = input.getBoundingClientRect();
@@ -391,11 +393,14 @@ class WebViewBridgeService {
         .sort((a, b) => b.score - a.score);
 
     if (nearbyControls.length > 0) {
-      try {
-        nearbyControls[0].element.click();
-        verifySubmissionState("near-input-control", null);
+      if (
+        dispatchStrategy(
+          "near-input-control",
+          () => nearbyControls[0].element.click(),
+        )
+      ) {
         return;
-      } catch (_) {}
+      }
     }
 
     try {
@@ -409,10 +414,15 @@ class WebViewBridgeService {
         which: 13
       };
 
-      input.dispatchEvent(new KeyboardEvent("keydown", eventInit));
-      input.dispatchEvent(new KeyboardEvent("keypress", eventInit));
-      input.dispatchEvent(new KeyboardEvent("keyup", eventInit));
-      verifySubmissionState("enter-key", null);
+      const dispatched = dispatchStrategy("enter-key", () => {
+        input.dispatchEvent(new KeyboardEvent("keydown", eventInit));
+        input.dispatchEvent(new KeyboardEvent("keypress", eventInit));
+        input.dispatchEvent(new KeyboardEvent("keyup", eventInit));
+      });
+
+      if (!dispatched) {
+        record(null, "enter_key_failed");
+      }
     } catch (error) {
       record(null, "enter_key_failed");
     }
