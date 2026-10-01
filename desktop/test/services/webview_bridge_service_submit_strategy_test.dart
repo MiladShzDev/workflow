@@ -30,6 +30,12 @@ void main() {
     expect(script, contains('requestId'));
     expect(script, contains('dispatchStrategy'));
     expect(script, contains('record(strategy, null, confidence)'));
+    expect(script, contains('const submitDiagnostics = []'));
+    expect(script, contains('addDiagnostic("candidate-rejected"'));
+    expect(script, contains('addDiagnostic("candidate-eligible"'));
+    expect(script, contains('discovered-submit-summary'));
+    expect(script, contains('enabled-after-input-summary'));
+    expect(script, contains('diagnostics: submitDiagnostics'));
     expect(script, contains('const isVisible = (element) =>'));
     expect(script, contains('const semanticScore = (element) =>'));
     expect(script, contains('const transitionedToEnabled = before'));
