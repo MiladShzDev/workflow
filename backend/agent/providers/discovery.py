@@ -24,7 +24,10 @@ Probe = Callable[[str, str, str], Awaitable[dict[str, Any]]]
 
 @dataclass(frozen=True, slots=True)
 class CapabilityDiscoveryPolicy:
-    timeout_seconds: float = 15.0
+    # Desktop WebView response observation permits up to 60 seconds. Keep a
+    # small margin so discovery does not persist an empty profile while the
+    # provider request is still within its execution budget.
+    timeout_seconds: float = 65.0
     max_response_chars: int = 8000
 
     def __post_init__(self) -> None:
