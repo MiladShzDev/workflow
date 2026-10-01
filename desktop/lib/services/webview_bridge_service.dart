@@ -794,9 +794,14 @@ class WebViewBridgeService {
   @visibleForTesting
   static String submitStrategyScriptForTesting(
     String prompt,
-    String requestId,
-  ) {
-    return _buildSubmitScript(prompt, requestId);
+    String requestId, {
+    Map<String, dynamic>? webInteractionConfiguration,
+  }) {
+    return _buildSubmitScript(
+      prompt,
+      requestId,
+      webInteractionConfiguration,
+    );
   }
 
   static Future<String?> observeResponse(
