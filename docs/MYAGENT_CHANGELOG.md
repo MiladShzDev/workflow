@@ -1,3 +1,8 @@
+## 2026-10-02 — Phase 25.7.0.17 — Calibration script lint correction
+
+- Corrected the generated JavaScript whitespace regex so Dart analyzer no longer reports an unnecessary escape.
+- Preserves the intended `\\s+` behavior inside the WebView calibration script.
+- `flutter analyze` must be rerun; focused Desktop tests were already 26/26 PASS before this lint-only correction.
 ## 2026-10-02 — Phase 25.7.0.17 — Real Desktop calibration bootstrap hardening
 
 - First real Desktop smoke reached WebView navigation but calibration failed with a WebKit `FWFEvaluateJavaScriptError`.
