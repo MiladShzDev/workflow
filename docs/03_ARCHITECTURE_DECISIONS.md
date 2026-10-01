@@ -1081,3 +1081,48 @@ Separating discovery evidence from activation also provides the foundation for f
 **Implementation**
 
 Phase 25.7.0.6 — Dynamic Provider UI Interaction Discovery & Safe Activation.
+
+## ADR-046 — Behavioral Web Provider Interaction Calibration
+
+**Status:** Accepted for Phase 25.7.0.17
+
+**Context**
+
+A manual selector-based `web_interaction` configuration creates a per-Provider setup burden and still requires users to know DOM structure. Generic heuristic discovery can identify common submit controls but cannot guarantee the exact control when Provider UIs use icon-only buttons, dynamic DOM, framework-specific structure or non-standard submission behavior. A Web Provider also does not require MYAGENT to impose an internal login confirmation gate.
+
+**Decision**
+
+Replace manual Web Interaction configuration in the Desktop Provider UI with a bounded behavioral calibration flow.
+
+`Add Provider → WebView → User sends one real message → DOM/event observation → Generated interaction profile → Persisted ProviderDefinition → Normal runtime`
+
+The calibration observer captures:
+
+- composer/input interaction;
+- actual submit click target or Enter action;
+- post-submit DOM response transition.
+
+The discovered interaction profile is persisted as `configuration.web_interaction` version 2 with bounded selectors, action, response observation contract, confidence and provenance-bearing evidence.
+
+A newly created Web Provider is not allowed to execute automatic requests before a valid behavioral profile exists. Provider runtime remains fail-closed until calibration succeeds.
+
+Generic heuristic discovery remains an internal supporting signal, but vendor-specific branches, Provider ID routing, endpoint-domain routing and manual per-vendor selectors are not allowed.
+
+MYAGENT does not require authentication for Web Provider runtime readiness. Provider login, when imposed by the remote site itself, is outside MYAGENT's readiness contract and credentials remain outside Provider configuration.
+
+**Rationale**
+
+A real user interaction provides stronger evidence than static DOM guessing because the exact input, actual submit action and resulting response transition are observed from the live Provider page. This removes manual DOM configuration while preserving vendor neutrality and avoids hard-coded vendor adapters.
+
+**Consequences**
+
+- Add/Edit Provider no longer exposes Web Interaction selector fields.
+- New Web Providers require one real calibration message before automatic requests are enabled.
+- Generated interaction profiles can be regenerated when a Provider UI changes.
+- Stale profiles fail closed instead of falling back to vendor-specific behavior.
+- Login is no longer a MYAGENT-controlled lifecycle state.
+- The existing ProviderRuntime, RequestWorker, ProviderBridge and Workspace boundaries remain unchanged.
+
+**Implementation**
+
+Phase 25.7.0.17 behavioral interaction discovery/calibration slice.
