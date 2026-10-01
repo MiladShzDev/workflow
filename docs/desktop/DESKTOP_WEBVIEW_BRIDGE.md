@@ -39,3 +39,15 @@ Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → W
 
 ## Validation Evidence
 Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعتبارسنجی شده‌اند. آخرین validation محلی Slice 9.3 شامل `flutter analyze` موفق و **16/16** تست Flutter موفق است.
+
+## Generic Provider Submit Resolution
+
+Provider send() uses a provider-neutral submit strategy resolver after input injection:
+
+1. visible/enabled button[type=submit];
+2. visible/enabled accessibility controls (button / role=button) whose accessible, name, title or text metadata indicates send or submit;
+3. an Enter-key event sequence on the discovered input.
+
+The selected strategy is recorded per request_id, and response observation starts only after a submit strategy has been dispatched. Provider-specific selectors are not part of this resolver.
+
+This slice is implementation-complete but remains local-validation pending until the developer-machine Flutter suite and real Provider E2E confirm runtime behavior.

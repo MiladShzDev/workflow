@@ -98,82 +98,9 @@ class WebViewBridgeService {
       Object? result;
       try {
         result = await controller
-            .runJavaScriptReturningResult('''
-(() => {
-  const text = '$escaped';
-  const inputs = [
-    ...document.querySelectorAll("textarea"),
-    ...document.querySelectorAll('[contenteditable="true"]')
-  ];
-  const input = inputs.find((el) => {
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  });
-  if (!input) return "NO_INPUT";
-  input.focus();
-  if (input.tagName === "TEXTAREA") {
-    const descriptor = Object.getOwnPropertyDescriptor(
-      HTMLTextAreaElement.prototype,
-      "value"
-    );
-    if (descriptor && descriptor.set) {
-      descriptor.set.call(input, text);
-    } else {
-      input.value = text;
-    }
-  } else {
-    input.textContent = text;
-  }
-  input.dispatchEvent(new InputEvent("input", {
-    bubbles: true,
-    inputType: "insertText",
-    data: text
-  }));
-  setTimeout(() => {
-    const candidates = [
-      ...document.querySelectorAll('button[type="submit"]'),
-      ...document.querySelectorAll("button"),
-      ...document.querySelectorAll('[role="button"]')
-    ];
-
-    const send = candidates.find((element) => {
-      const label = (
-        element.getAttribute("aria-label") || ""
-      ).toLowerCase();
-
-      const title = (
-        element.getAttribute("title") || ""
-      ).toLowerCase();
-
-      const text = (
-        element.textContent || ""
-      ).trim().toLowerCase();
-
-      return (
-        label.includes("send") ||
-        label.includes("submit") ||
-        title.includes("send") ||
-        title.includes("submit") ||
-        text === "send" ||
-        text === "submit"
-      );
-    });
-
-    if (send) {
-      send.click();
-      return;
-    }
-
-    input.dispatchEvent(new KeyboardEvent("keydown", {
-      bubbles: true,
-      cancelable: true,
-      key: "Enter",
-      code: "Enter"
-    }));
-  }, 800);
-  return JSON.stringify({success: true, value: text, length: text.length});
-})();
-''')
+            .runJavaScriptReturningResult(
+              _buildSubmitScript(prompt, requestId),
+            )
             .timeout(javascriptTimeout);
       } on TimeoutException {
         return _failure(provider, requestId, 'javascript_timeout');
@@ -195,6 +122,37 @@ class WebViewBridgeService {
       if (!result.toString().contains('"success":true')) {
         return _failure(provider, requestId, 'prompt_injection_failed');
       }
+
+      await Future.delayed(submitSettleDelay);
+
+      if (_isCancelled(requestId)) {
+        return _failure(provider, requestId, 'cancelled');
+      }
+
+      Object? submitResult;
+      try {
+        submitResult = await controller
+            .runJavaScriptReturningResult(
+              _readSubmitResultScript(requestId),
+            )
+            .timeout(javascriptTimeout);
+      } on TimeoutException {
+        return _failure(provider, requestId, 'javascript_timeout');
+      } catch (error) {
+        debugPrint('SUBMIT RESULT READ ERROR: $error');
+        return _failure(provider, requestId, 'provider_disconnected');
+      }
+
+      final decodedSubmitResult = _decodeJavaScriptResult(submitResult);
+      if (decodedSubmitResult is! Map<String, dynamic> ||
+          decodedSubmitResult['submitted'] != true) {
+        debugPrint('SUBMIT FAILED: $decodedSubmitResult');
+        return _failure(provider, requestId, 'submit_not_found');
+      }
+
+      debugPrint(
+        'SUBMIT STRATEGY: ${decodedSubmitResult['strategy']}',
+      );
 
       final observation = await _observeResponse(
         provider,
@@ -221,6 +179,185 @@ class WebViewBridgeService {
     } finally {
       _finishRequest(requestId);
     }
+  }
+
+  static const Duration submitSettleDelay = Duration(milliseconds: 900);
+
+  static String _buildSubmitScript(String prompt, String requestId) {
+    final encodedPrompt = jsonEncode(prompt);
+    final encodedRequestId = jsonEncode(requestId);
+
+    return '''
+(() => {
+  const text = $encodedPrompt;
+  const requestId = $encodedRequestId;
+  const store = window.__myagentSubmitResults ||
+      (window.__myagentSubmitResults = {});
+
+  const record = (strategy, error) => {
+    store[requestId] = {
+      submitted: strategy !== null,
+      strategy,
+      error: error || null
+    };
+    setTimeout(() => {
+      delete store[requestId];
+    }, 30000);
+  };
+
+  const isUsable = (element) => {
+    if (!element) return false;
+    if (element.disabled) return false;
+    if (element.getAttribute("aria-disabled") === "true") return false;
+
+    const rect = element.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+
+    const style = getComputedStyle(element);
+    return style.display !== "none" && style.visibility !== "hidden";
+  };
+
+  const inputCandidates = [
+    ...document.querySelectorAll("textarea"),
+    ...document.querySelectorAll('[contenteditable="true"]')
+  ];
+
+  const input = inputCandidates.find((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 &&
+        rect.height > 0 &&
+        getComputedStyle(element).visibility !== "hidden";
+  });
+
+  if (!input) return "NO_INPUT";
+
+  input.focus();
+
+  if (input.tagName === "TEXTAREA") {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value"
+    );
+    if (descriptor && descriptor.set) {
+      descriptor.set.call(input, text);
+    } else {
+      input.value = text;
+    }
+  } else {
+    input.textContent = text;
+  }
+
+  input.dispatchEvent(new InputEvent("input", {
+    bubbles: true,
+    inputType: "insertText",
+    data: text
+  }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+
+  setTimeout(() => {
+    const submitButtons = [
+      ...document.querySelectorAll('button[type="submit"]')
+    ].filter(isUsable);
+
+    if (submitButtons.length > 0) {
+      try {
+        submitButtons[0].click();
+        record("button[type=submit]", null);
+        return;
+      } catch (_) {}
+    }
+
+    const accessibleControls = [
+      ...document.querySelectorAll("button,[role=button]")
+    ].filter(isUsable);
+
+    const accessibleSubmit = accessibleControls.find((element) => {
+      const label = (
+        element.getAttribute("aria-label") || ""
+      ).trim().toLowerCase();
+      const title = (
+        element.getAttribute("title") || ""
+      ).trim().toLowerCase();
+      const name = (
+        element.getAttribute("name") || ""
+      ).trim().toLowerCase();
+      const textContent = (
+        element.textContent || ""
+      ).trim().toLowerCase();
+
+      return (
+        label.includes("send") ||
+        label.includes("submit") ||
+        title.includes("send") ||
+        title.includes("submit") ||
+        name.includes("send") ||
+        name.includes("submit") ||
+        textContent === "send" ||
+        textContent === "submit"
+      );
+    });
+
+    if (accessibleSubmit) {
+      try {
+        accessibleSubmit.click();
+        record("accessible-control", null);
+        return;
+      } catch (_) {}
+    }
+
+    try {
+      input.focus();
+      const eventInit = {
+        bubbles: true,
+        cancelable: true,
+        key: "Enter",
+        code: "Enter",
+        keyCode: 13,
+        which: 13
+      };
+
+      input.dispatchEvent(new KeyboardEvent("keydown", eventInit));
+      input.dispatchEvent(new KeyboardEvent("keypress", eventInit));
+      input.dispatchEvent(new KeyboardEvent("keyup", eventInit));
+      record("enter-key", null);
+    } catch (error) {
+      record(null, "enter_key_failed");
+    }
+  }, 800);
+
+  return JSON.stringify({
+    success: true,
+    value: text,
+    length: text.length
+  });
+})();
+''';
+  }
+
+  static String _readSubmitResultScript(String requestId) {
+    final encodedRequestId = jsonEncode(requestId);
+
+    return '''
+(() => {
+  const requestId = $encodedRequestId;
+  const store = window.__myagentSubmitResults || {};
+  const result = store[requestId] || {
+    submitted: false,
+    strategy: null,
+    error: "submit_result_missing"
+  };
+  delete store[requestId];
+  return JSON.stringify(result);
+})();
+''';
+  }
+
+  @visibleForTesting
+  static String submitStrategyScriptForTesting(
+    String prompt,
+    String requestId,
+  ) {
+    return _buildSubmitScript(prompt, requestId);
   }
 
   static Future<String?> observeResponse(
