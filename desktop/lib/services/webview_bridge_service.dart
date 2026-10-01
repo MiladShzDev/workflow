@@ -821,7 +821,12 @@ class WebViewBridgeService {
       return _readChatGPTResponse(controller);
     }
     if (provider == 'claude') {
-      return _readClaudeResponse(controller);
+      final response = await _readClaudeResponse(controller);
+      if (response != null && response.trim().isNotEmpty) {
+        return response;
+      }
+      debugPrint('CLAUDE RESPONSE FALLBACK: generic-page-observation');
+      return _readPageText(controller);
     }
     return _readPageText(controller);
   }
