@@ -1,3 +1,19 @@
+## 2026-10-01 — Phase 25.7.x — Real Desktop Capability Discovery Acceptance
+
+- Branch: `phase25-batch25-7-0-12-baseline-delta-response-observation-2026-10-01`.
+- Validated head: `9d7b62be894792c915a8cbf6aff716824d595277`.
+- `flutter test`: **192/192 PASS**.
+- `flutter analyze`: **PASS — No issues found**.
+- `git diff --check`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- Real Desktop macOS E2E: **PASS**.
+- Submit resolver: nearby non-semantic control rejected; semantic send control scored 60 and `discovered-submit-control` was selected.
+- Response observer: actual machine-readable capability JSON reached 3/3 stable samples and emitted `EXECUTION COMPLETED EVENT SENT`.
+- Capability discovery API persisted **14** evidence records and the subsequent profile read returned the same non-empty capability profile.
+- The separate Issue #277 full Project E2E acceptance remains open.
+
+Status: **PASS — Phase 25.7.x real Desktop capability discovery acceptance closed.**
+
 ## 2026-10-01 — Phase 25.7.0.6 — Behavioral Submit Discovery Rework
 
 - Branch: phase25-reconciliation-2026-09-29.
