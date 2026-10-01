@@ -54,6 +54,14 @@ API/Local runtime با یک قرارداد bounded HTTP کار می‌کند:
 
 برای providerهای API متفاوت، declarative configuration باید قرارداد endpoint را صریح کند؛ MYAGENT نباید vendor-specific parser را حدس بزند.
 
+## Web interaction
+
+Web Provider از `configuration.web_interaction` برای interaction در Desktop استفاده می‌کند. این configuration شامل selectorهای composer، submit، response و action ارسال است. وقتی قرارداد وجود دارد، Bridge فقط همان selector/action را اعمال می‌کند و fallback vendor-specific ندارد.
+
+Provider ID و endpoint domain فقط identity/navigation هستند و هیچ‌کدام adapter انتخاب نمی‌کنند.
+
+برای جزئیات قرارداد: `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
+
 ## Custom
 
 Custom provider فقط وقتی runtime می‌گیرد که یک adapter manifest پشتیبانی‌شده انتخاب شده باشد. اجرای arbitrary code یا نصب plugin از طریق Provider CRUD مجاز نیست.
@@ -68,4 +76,4 @@ Custom provider فقط وقتی runtime می‌گیرد که یک adapter manife
 
 ## Compatibility
 
-کلاس‌های static vendor-specific برای compatibility/test می‌توانند در repository باقی بمانند، اما runtime production از آن‌ها seed نمی‌شود. Provider routing همچنان بر اساس Provider ID، capability profile، health و quota انجام می‌شود.
+runtime production به کلاس‌های vendor-specific وابسته نیست. Provider routing همچنان بر اساس Provider ID، capability profile، health و quota انجام می‌شود.
