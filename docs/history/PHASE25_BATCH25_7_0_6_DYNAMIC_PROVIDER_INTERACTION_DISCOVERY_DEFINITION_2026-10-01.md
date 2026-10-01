@@ -3,7 +3,7 @@
 **Date:** 2026-10-01
 **Parent batch:** Phase 25.7 — Real Desktop E2E & Product Acceptance
 **Branch:** `phase25-reconciliation-2026-09-29`
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** IMPLEMENTED — LOCAL VALIDATION PASS; REAL E2E PENDING
 
 ## 1. Problem
 
@@ -124,7 +124,9 @@ Required developer-machine validation:
 - API response with non-empty capabilities/evidence after a genuinely submitted probe;
 - no accidental mode/settings/privacy control activation.
 
-**No local validation is claimed by this definition.**
+**Local validation is complete: dedicated tests 2/2 PASS, full Flutter suite 187/187 PASS, and `flutter analyze` reports no issues.**
+
+**Real Claude Desktop E2E remains pending for AC-10.**
 
 ## 8. Completion
 
