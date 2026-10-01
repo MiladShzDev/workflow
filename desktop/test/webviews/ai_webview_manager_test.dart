@@ -144,30 +144,34 @@ void main() {
   });
 
 
-  test('buildView registers endpoint metadata independently of provider id', () {
+  test('buildView registers declarative interaction metadata independently of provider id', () {
     final manager = AIWebViewManager();
+    const configuration = <String, dynamic>{
+      'web_interaction': <String, dynamic>{
+        'version': 1,
+        'input_selectors': ['textarea[data-composer]'],
+        'submit_selectors': ['button[data-send]'],
+        'submit_action': 'click',
+        'response_selectors': ['article[data-response]'],
+        'response_mode': 'last_visible_text',
+      },
+    };
 
     manager.buildView(
-      'claudeai',
-      'https://claude.ai/',
+      'north-star',
+      'https://arbitrary.example/app',
       hidden: true,
+      interactionConfiguration: configuration,
     );
 
     expect(
-      WebViewBridgeService.providerEndpointForTesting('claudeai'),
-      'https://claude.ai/',
-    );
-    expect(
-      WebViewBridgeService.responseAdapterForTesting(
-        'claudeai',
-        WebViewBridgeService.providerEndpointForTesting('claudeai')!,
-      ),
-      'claude',
+      WebViewBridgeService.providerConfigurationForTesting('north-star'),
+      configuration,
     );
 
     manager.dispose();
     expect(
-      WebViewBridgeService.providerEndpointForTesting('claudeai'),
+      WebViewBridgeService.providerConfigurationForTesting('north-star'),
       isNull,
     );
   });
