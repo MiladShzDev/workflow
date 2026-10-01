@@ -166,6 +166,10 @@ void main() {
     );
 
     manager.dispose();
+    expect(
+      WebViewBridgeService.providerEndpointForTesting('claudeai'),
+      isNull,
+    );
   });
 
   test('dispose is idempotent and unregisters provider bridge state', () {
