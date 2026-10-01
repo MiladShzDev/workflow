@@ -722,7 +722,7 @@ class WebViewBridgeService {
           baselineText,
         );
         if (baselineDelta != null && baselineDelta.isNotEmpty) {
-          debugPrint('RESPONSE BASELINE DELTA: \${baselineDelta.length}');
+          debugPrint('RESPONSE BASELINE DELTA: ${baselineDelta.length}');
         }
 
         if (baselineDelta == null &&
