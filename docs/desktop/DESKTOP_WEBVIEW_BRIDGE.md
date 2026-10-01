@@ -40,25 +40,25 @@ Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → W
 ## Validation Evidence
 Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعتبارسنجی شده‌اند. آخرین validation محلی Slice 9.3 شامل `flutter analyze` موفق و **16/16** تست Flutter موفق است.
 
-## Declarative Web Provider Interaction
+## Behavioral Web Provider Interaction Discovery
 
-Web Provider interaction is driven by `ProviderDefinition.configuration.web_interaction`.
+Web Provider interaction is discovered from the live WebView by observing one real user calibration message.
 
-When the contract is present:
+Calibration:
 
-1. input/composer discovery uses only the configured `input_selectors`;
-2. `submit_action=click` uses only the configured `submit_selectors`;
-3. `submit_action=enter` dispatches Enter on the configured composer;
-4. response observation uses only the configured `response_selectors` and `response_mode`.
+1. The WebView installs bounded capture listeners for composer input, click and Enter actions.
+2. A MutationObserver watches the post-submit DOM transition.
+3. The runtime generates bounded selectors/fingerprints for the observed composer, submit action and response element.
+4. The generated version-2 `web_interaction` profile is persisted in the Provider definition.
+5. Automatic requests remain blocked until the profile is valid.
 
-A configured provider therefore never selects an interaction strategy from Provider ID, endpoint host, vendor name or a vendor-specific adapter.
+The discovery is provider-neutral and never selects behavior from Provider ID, endpoint host, domain or vendor name.
 
-If the contract is absent for a legacy Web Provider, the existing generic provider-neutral submit/read fallback remains available. This fallback does not classify the vendor or endpoint.
+Login is not part of MYAGENT runtime readiness. A remote Provider may require its own login flow, but MYAGENT does not require confirmation or store credentials.
 
-For the complete declarative contract see `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
+If a generated profile becomes stale, the runtime must fail closed and re-enter calibration rather than restoring vendor-specific or manual selector heuristics.
 
-The separate full Project E2E remains a distinct acceptance boundary.
-
+For the complete contract see `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
 
 Generic composer readiness:
 - composer discovery is provider-neutral and recognizes textarea, text input, and any non-false `contenteditable` mode;
