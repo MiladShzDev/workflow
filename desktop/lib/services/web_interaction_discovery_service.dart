@@ -347,7 +347,12 @@ class WebInteractionDiscoveryService {
 
   const candidateElements = (mutation) => {
     const values = [];
-    if (mutation.target instanceof Element) values.push(mutation.target);
+
+    if (mutation.target instanceof Element) {
+      values.push(mutation.target);
+    } else if (mutation.target && mutation.target.parentElement) {
+      values.push(mutation.target.parentElement);
+    }
 
     for (const node of mutation.addedNodes || []) {
       if (node instanceof Element) {
@@ -459,7 +464,7 @@ class WebInteractionDiscoveryService {
   }
 
   static String _stateKey(String sessionId) =>
-      '__myagentWebInteractionCalibration_\${sessionId.replaceAll(RegExp(r'[^A-Za-z0-9_]'), '_')}';
+      '__myagentWebInteractionCalibration_${sessionId.replaceAll(RegExp(r'[^A-Za-z0-9_]'), '_')}';
 
   static dynamic _decode(Object? value) {
     if (value == null) return null;
