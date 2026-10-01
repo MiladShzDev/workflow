@@ -217,7 +217,9 @@ class WebViewBridgeService {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
     final initialText = await _readProviderResponse(controller, provider);
-    final initialSignature = initialText == null ? null : _normalize(initialText);
+    final initialSignature = initialText == null
+        ? null
+        : _normalize(initialText);
     final deadline = DateTime.now().add(responseTimeout);
 
     String? lastSignature;
@@ -251,7 +253,11 @@ class WebViewBridgeService {
         if (response == null || response.trim().isEmpty) continue;
 
         final finalCandidate = response.trim();
-        if (_isInvalidResponseCandidate(finalCandidate, prompt, initialSignature)) {
+        if (_isInvalidResponseCandidate(
+          finalCandidate,
+          prompt,
+          initialSignature,
+        )) {
           continue;
         }
 
@@ -271,9 +277,21 @@ class WebViewBridgeService {
         debugPrint('RESPONSE STABILITY: $stableCount/$requiredStableSamples');
         if (stableCount < requiredStableSamples) continue;
 
-        final finalResponse = _normalizeMachineReadableResponse(lastResponse?.trim());
+        final extractedResponse = _extractMachineReadablePayload(
+          lastResponse?.trim(),
+        );
+
+        final finalResponse = _normalizeMachineReadableResponse(
+          extractedResponse,
+        );
+
         if (finalResponse == null || finalResponse.isEmpty) continue;
-        if (_isInvalidResponseCandidate(finalResponse, prompt, initialSignature)) continue;
+        if (_isInvalidResponseCandidate(
+          finalResponse,
+          prompt,
+          initialSignature,
+        ))
+          continue;
 
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
@@ -340,7 +358,9 @@ class WebViewBridgeService {
     return _readPageText(controller);
   }
 
-  static Future<String?> _readChatGPTResponse(WebViewController controller) async {
+  static Future<String?> _readChatGPTResponse(
+    WebViewController controller,
+  ) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
@@ -433,6 +453,80 @@ class WebViewBridgeService {
     } catch (_) {
       return raw;
     }
+  }
+
+  static String? _extractMachineReadablePayload(String? response) {
+    if (response == null || response.trim().isEmpty) return response;
+
+    final candidate = response.trim();
+
+    // Direct JSON
+    try {
+      jsonDecode(candidate);
+      return candidate;
+    } catch (_) {}
+
+    // Fenced JSON block
+    final fenced = RegExp(
+      r'```(?:json)?\s*([\s\S]*?)```',
+      caseSensitive: false,
+    ).firstMatch(candidate);
+
+    if (fenced != null) {
+      final content = fenced.group(1)?.trim();
+      if (content != null && content.isNotEmpty) {
+        try {
+          jsonDecode(content);
+          return content;
+        } catch (_) {}
+      }
+    }
+
+    // First balanced JSON object
+    final start = candidate.indexOf('{');
+
+    if (start >= 0) {
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+
+      for (var i = start; i < candidate.length; i++) {
+        final char = candidate[i];
+
+        if (escaped) {
+          escaped = false;
+          continue;
+        }
+
+        if (char == '\\') {
+          escaped = true;
+          continue;
+        }
+
+        if (char == '"') {
+          inString = !inString;
+          continue;
+        }
+
+        if (inString) continue;
+
+        if (char == '{') depth++;
+        if (char == '}') depth--;
+
+        if (depth == 0) {
+          final extracted = candidate.substring(start, i + 1);
+
+          try {
+            jsonDecode(extracted);
+            return extracted;
+          } catch (_) {
+            break;
+          }
+        }
+      }
+    }
+
+    return candidate;
   }
 
   @visibleForTesting
