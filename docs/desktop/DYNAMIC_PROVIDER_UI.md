@@ -28,10 +28,11 @@ The Desktop UI supports:
 
 - list configured providers
 - add provider definition
-- edit display name and endpoint
+- edit display name, endpoint and Web interaction contract
 - enable/disable
 - remove provider definition
 - open a Web provider in an embedded WebView
+- configure composer/input selectors, submit action/selectors and response selectors for Web providers
 - execute a prompt through the existing Provider API/request lifecycle
 
 Removing a provider definition does not delete immutable execution history.
@@ -47,5 +48,7 @@ Provider definitions remain data; they do not introduce executable plugin code.
 - Provider metadata contains no secret values.
 - Credential references remain under the existing SecretStore boundary.
 - Provider output continues through the canonical ProviderBridge/ResponsePipeline/Action validation path.
+- Web interaction configuration is persisted with the Provider definition and is passed unchanged to `AIWebViewManager`/`WebViewBridgeService`.
+- Provider ID and endpoint domain are never used to select a Web interaction adapter.
 - WebView registration remains owned by `AIWebViewManager`.
 - Hard-coded built-in provider runtime creation is removed.
