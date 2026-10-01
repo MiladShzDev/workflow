@@ -278,16 +278,21 @@ class WebViewBridgeService {
   const textContent = (element) =>
       (element.textContent || "").trim().toLowerCase();
 
-  const hasSendSemantics = (element) => {
+  const semanticScore = (element) => {
     const metadata = attributeText(element);
     const text = textContent(element);
-    return (
-      /\\b(send|submit|send\\s+message|submit\\s+message)\\b/.test(metadata) ||
+    if (/\\b(send|submit|send\\s+message|submit\\s+message)\\b/.test(metadata)) {
+      return 25;
+    }
+    if (
       text === "send" ||
       text === "submit" ||
       text === "send message" ||
       text === "submit message"
-    );
+    ) {
+      return 20;
+    }
+    return 0;
   };
 
   const inputCandidates = [
@@ -392,8 +397,7 @@ class WebViewBridgeService {
     const inputRect = input.getBoundingClientRect();
     const inputCenterY = inputRect.top + inputRect.height / 2;
 
-    const semanticCandidates = currentControls
-        .filter((element) => hasSendSemantics(element))
+    const discoveredCandidates = currentControls
         .map((element) => {
           const before = controlsBefore.get(element);
           const rect = element.getBoundingClientRect();
@@ -403,36 +407,46 @@ class WebViewBridgeService {
             rect.left - inputRect.right,
           );
           const verticalDistance = Math.abs(centerY - inputCenterY);
+          const nearby = horizontalDistance <= 320 &&
+              verticalDistance <= Math.max(inputRect.height * 1.5, 64);
 
-          if (!sameForm &&
-              (horizontalDistance > 320 ||
-                  verticalDistance > Math.max(inputRect.height * 1.5, 64))) {
-            return null;
-          }
+          if (!sameForm && !nearby) return null;
 
-          let score = 40;
-          if (sameForm) score += 25;
-          if (before && before.disabled &&
+          const enabledNow =
               !element.disabled &&
-              element.getAttribute("aria-disabled") !== "true") {
-            score += 35;
-          }
-          if (horizontalDistance <= 320 &&
-              verticalDistance <= Math.max(inputRect.height * 1.5, 64)) {
-            score += 20;
-          }
+              element.getAttribute("aria-disabled") !== "true";
+          const transitionedToEnabled = before &&
+              before.disabled &&
+              enabledNow;
+
+          let score = 0;
+          if (sameForm) score += 35;
+          if (nearby) score += 25;
+          if (transitionedToEnabled) score += 30;
+          if (element.getAttribute("type") === "submit") score += 20;
+          score += semanticScore(element);
+
+          const hasActionableShape =
+              element.tagName === "BUTTON" ||
+              element.getAttribute("role") === "button" ||
+              element.getAttribute("type") === "button" ||
+              element.getAttribute("type") === "submit";
+
+          if (!hasActionableShape) return null;
 
           return {element, score};
         })
         .filter(Boolean)
         .sort((a, b) => b.score - a.score);
 
-    if (semanticCandidates.length > 0 &&
-        semanticCandidates[0].score >= 40) {
+    if (discoveredCandidates.length > 0 &&
+        discoveredCandidates[0].score >= 60) {
+      const confidence =
+          discoveredCandidates[0].score >= 85 ? "high" : "medium";
       if (dispatchStrategy(
-        "semantic-send-control",
-        () => semanticCandidates[0].element.click(),
-        "high",
+        "discovered-submit-control",
+        () => discoveredCandidates[0].element.click(),
+        confidence,
       )) {
         return;
       }
