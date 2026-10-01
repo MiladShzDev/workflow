@@ -17,7 +17,7 @@ MYAGENT باید پس از نصب بدون Provider پیش‌فرض قابل ا�
 
 ## انواع Provider
 
-- `web`: نمایش Provider در WebView با login تعاملی کاربر.
+- `web`: نمایش Provider در WebView با interaction discovery رفتاری. MYAGENT login را اجباری نمی‌کند.
 - `api`: اتصال از طریق runtime HTTP declarative.
 - `local`: اتصال به endpoint/runtime محلی از طریق همان قرارداد HTTP declarative.
 - `custom`: فقط در صورت انتخاب یک adapter manifest معتبر و مورد اعتماد؛ در غیر این صورت fail-closed.
@@ -60,12 +60,19 @@ Providerهای custom که manifest پشتیبانی‌شده ندارند هر�
 برای Web Provider:
 
 ```text
-idle → loading → authRequired → ready
+idle → loading → ready
+             ↓
+      behavioral calibration
+             ↓
+      interaction-ready
 ```
 
-login توسط کاربر و داخل WebView انجام می‌شود. MYAGENT credential را استخراج یا ذخیره نمی‌کند.
+`ready` فقط به معنی آماده بودن controller و Provider bridge است. اجرای خودکار request تا زمانی که یک behavioral interaction profile معتبر ساخته نشده باشد مجاز نیست.
+
+کاربر بعد از باز شدن WebView یک پیام واقعی را داخل Provider ارسال می‌کند. runtime با input/click/Enter و DOM mutation profile interaction را تولید می‌کند. Login بخشی از lifecycle MYAGENT نیست.
 
 برای API/Local runtime، readiness بر اساس endpoint و adapter contract است و وابسته به WebView نیست.
+
 
 ## امنیت
 
