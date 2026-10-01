@@ -440,6 +440,10 @@ class AgentContainer:
         if definition is None or not definition.enabled:
             return False
 
+        profile = self.capability_discovery.load(definition.id)
+        if profile is not None and profile.evidence_count > 0:
+            return False
+
         existing = self._capability_discovery_tasks.get(definition.id)
         if existing is not None and not existing.done():
             return False
