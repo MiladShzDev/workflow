@@ -43,12 +43,18 @@ void main() {
   test('provider interaction metadata is stored by arbitrary provider id', () {
     const configuration = <String, dynamic>{
       'web_interaction': <String, dynamic>{
-        'version': 1,
+        'version': 2,
+        'discovery': 'behavioral',
         'input_selectors': ['textarea[data-composer]'],
         'submit_selectors': ['button[data-send]'],
         'submit_action': 'click',
         'response_selectors': ['article[data-response]'],
         'response_mode': 'last_visible_text',
+        'confidence': 1.0,
+        'evidence': <String, dynamic>{
+          'user_action_observed': true,
+          'response_transition_observed': true,
+        },
       },
     };
 
@@ -69,14 +75,51 @@ void main() {
     );
   });
 
+  test('behavioral interaction profile is recognized as calibrated', () {
+    const configuration = <String, dynamic>{
+      'web_interaction': <String, dynamic>{
+        'version': 2,
+        'discovery': 'behavioral',
+        'input_selectors': ['[data-composer-id="editor"]'],
+        'submit_selectors': ['button[data-action="send"]'],
+        'submit_action': 'click',
+        'response_selectors': ['[data-message-role="assistant"]'],
+        'response_mode': 'last_visible_text',
+        'confidence': 1.0,
+        'evidence': <String, dynamic>{
+          'user_action_observed': true,
+          'response_transition_observed': true,
+        },
+      },
+    };
+
+    WebViewBridgeService.registerProviderMetadata(
+      'calibrated-provider',
+      configuration,
+    );
+
+    expect(
+      WebViewBridgeService.isInteractionCalibrated('calibrated-provider'),
+      isTrue,
+    );
+
+    WebViewBridgeService.unregister('calibrated-provider');
+  });
+
   test('submit script contains only declarative interaction selectors for configured provider', () {
     const configuration = <String, dynamic>{
-      'version': 1,
+      'version': 2,
+      'discovery': 'behavioral',
       'input_selectors': ['[data-composer-id="editor"]'],
       'submit_selectors': ['button[data-action="send"]'],
       'submit_action': 'click',
       'response_selectors': ['[data-message-role="assistant"]'],
       'response_mode': 'last_visible_text',
+      'confidence': 1.0,
+      'evidence': <String, dynamic>{
+        'user_action_observed': true,
+        'response_transition_observed': true,
+      },
     };
 
     final script = WebViewBridgeService.submitStrategyScriptForTesting(
