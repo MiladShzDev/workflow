@@ -466,7 +466,7 @@ Future<Map<String, dynamic>?> _showProviderDialog(
   var type = initial?['provider_type'] as String? ?? 'web';
   final editing = initial != null;
 
-  final result = await showDialog<Map<String, String>>(
+  final result = await showDialog<Map<String, dynamic>>(
     context: context,
     builder: (_) => StatefulBuilder(builder: (context, setState) => AlertDialog(
       title: Text(editing ? 'Edit provider' : 'Add provider'),
