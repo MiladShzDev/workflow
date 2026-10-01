@@ -17,6 +17,7 @@ class _FakeAIWebViewManager extends AIWebViewManager {
     String url, {
     bool hidden = false,
     bool authenticated = false,
+    Map<String, dynamic>? interactionConfiguration,
   }) {
     return const SizedBox(
       key: ValueKey<String>('fake-provider-webview'),
