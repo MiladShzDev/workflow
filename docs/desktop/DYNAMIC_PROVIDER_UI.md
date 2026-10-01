@@ -16,11 +16,11 @@ For Web providers, the Desktop creates a WebView only after the user selects the
 
 - `idle` — configured but not opened
 - `loading` — WebView/controller initialization in progress
-- `ready` — controller and provider bridge registration succeeded
+- `ready` — controller and provider bridge registration succeeded; Web interaction calibration is shown separately until a valid behavioral profile exists
 - `error` — controller or provider registration failed
 - `disconnected` — runtime was explicitly disconnected
 
-The WebView is the user-facing authentication surface. Login is intentionally user-driven inside the provider WebView; MYAGENT does not store credentials in provider metadata.
+The WebView is the Provider interaction surface. MYAGENT does not impose a login requirement; if the remote Provider itself requires login, the user may complete it inside the WebView. MYAGENT does not store credentials in provider metadata.
 
 ## Management
 
@@ -28,11 +28,11 @@ The Desktop UI supports:
 
 - list configured providers
 - add provider definition
-- edit display name, endpoint and Web interaction contract
+- edit display name and endpoint
 - enable/disable
 - remove provider definition
 - open a Web provider in an embedded WebView
-- configure composer/input selectors, submit action/selectors and response selectors for Web providers
+- calibrate Web Provider interaction by sending one real message inside the embedded WebView
 - execute a prompt through the existing Provider API/request lifecycle
 
 Removing a provider definition does not delete immutable execution history.
@@ -48,7 +48,8 @@ Provider definitions remain data; they do not introduce executable plugin code.
 - Provider metadata contains no secret values.
 - Credential references remain under the existing SecretStore boundary.
 - Provider output continues through the canonical ProviderBridge/ResponsePipeline/Action validation path.
-- Web interaction configuration is persisted with the Provider definition and is passed unchanged to `AIWebViewManager`/`WebViewBridgeService`.
+- A system-generated behavioral interaction profile is persisted with the Provider definition after calibration and passed to `AIWebViewManager`/`WebViewBridgeService`.
+- Newly created Web Providers cannot execute automatic requests until calibration succeeds; the runtime fails closed before a valid profile exists.
 - Provider ID and endpoint domain are never used to select a Web interaction adapter.
 - WebView registration remains owned by `AIWebViewManager`.
 - Hard-coded built-in provider runtime creation is removed.
