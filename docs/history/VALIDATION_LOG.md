@@ -1,3 +1,20 @@
+## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop focused validation PASS
+
+- Developer-machine `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop tests: **26/26 PASS**.
+- Included:
+  - `test/screens/provider_panel_lifecycle_test.dart`
+  - `test/services/web_interaction_discovery_service_test.dart`
+  - `test/services/webview_bridge_service_submit_strategy_test.dart`
+  - `test/services/webview_bridge_service_machine_response_test.dart`
+  - `test/webviews/ai_webview_manager_test.dart`
+- Validation was run after `git pull --ff-only` at the corrected head following commit `7610d3ceb77f9534bc4390555a3ebd5763f50125`.
+- Previous calibration-script lint and session-key test failures are resolved.
+- Backend focused validation on the same revised architecture remains **33/33 PASS**; compileall and diff checks are already recorded as PASS.
+- Real arbitrary-provider Desktop smoke remains the only outstanding acceptance gate.
+
+Status: **PASS — revised Desktop focused validation complete; Batch 25.7.0.17 remains open pending real arbitrary-provider Desktop smoke.**
+
 ## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop validation blocker fixes
 
 - Developer-machine backend focused suite on behavioral-calibration architecture: **33/33 PASS**.
