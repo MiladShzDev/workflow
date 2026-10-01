@@ -8,7 +8,7 @@ import 'event_client.dart';
 
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
-  static final Map<String, String> _providerEndpoints = {};
+  static final Map<String, Map<String, dynamic>> _providerConfigurations = {};
   static final Set<String> _activeRequests = {};
   static final Set<String> _cancelledRequests = {};
 
@@ -21,14 +21,22 @@ class WebViewBridgeService {
     _controllers[provider] = controller;
   }
 
-  static void registerProviderMetadata(String provider, String endpoint) {
-    if (provider.trim().isEmpty || endpoint.trim().isEmpty) return;
-    _providerEndpoints[provider] = endpoint.trim();
+  static void registerProviderMetadata(
+    String provider,
+    Map<String, dynamic>? configuration,
+  ) {
+    if (provider.trim().isEmpty) return;
+    if (configuration == null) {
+      _providerConfigurations.remove(provider);
+      return;
+    }
+    _providerConfigurations[provider] =
+        Map<String, dynamic>.from(configuration);
   }
 
   static void unregister(String provider) {
     _controllers.remove(provider);
-    _providerEndpoints.remove(provider);
+    _providerConfigurations.remove(provider);
   }
 
   static bool exists(String provider) {
