@@ -183,6 +183,84 @@ class ProviderCapabilityDiscoveryTests(unittest.TestCase):
             self.assertEqual(profile.capabilities, ())
             self.assertEqual(discovery.load_evidence("provider-2"), ())
 
+    def test_probe_accepts_fenced_json_response(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+
+            async def probe(provider_id, prompt, request_id):
+                return {
+                    "success": True,
+                    "response": 'Here is the requested JSON:\n\n```json\n{"capabilities":["reasoning","translation"],"modality":"text","context_capacity":null}\n```',
+                    "actions": [],
+                }
+
+            discovery = CapabilityDiscovery(store=store, probe=probe)
+            profile = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-fenced",
+                        display_name="Provider Fenced",
+                        provider_type=ProviderType.WEB,
+                    ),
+                    request_id="discovery-fenced",
+                )
+            )
+
+            self.assertEqual(profile.capabilities, ("reasoning", "translation"))
+            self.assertEqual(profile.evidence_count, 2)
+
+    def test_probe_repairs_trailing_comma_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+
+            async def probe(provider_id, prompt, request_id):
+                return {
+                    "success": True,
+                    "result": '{"capabilities":["reasoning",],"modality":"text",}',
+                    "actions": [],
+                }
+
+            discovery = CapabilityDiscovery(store=store, probe=probe)
+            profile = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-repair",
+                        display_name="Provider Repair",
+                        provider_type=ProviderType.WEB,
+                    ),
+                    request_id="discovery-repair",
+                )
+            )
+
+            self.assertEqual(profile.capabilities, ("reasoning",))
+            self.assertEqual(profile.evidence_count, 1)
+
+    def test_probe_accepts_response_alias_when_result_is_absent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+
+            async def probe(provider_id, prompt, request_id):
+                return {
+                    "success": True,
+                    "response": '{"capabilities":["analysis"],"modality":"text"}',
+                    "actions": [],
+                }
+
+            discovery = CapabilityDiscovery(store=store, probe=probe)
+            profile = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-response-alias",
+                        display_name="Provider Response Alias",
+                        provider_type=ProviderType.WEB,
+                    ),
+                    request_id="discovery-response-alias",
+                )
+            )
+
+            self.assertEqual(profile.capabilities, ("analysis",))
+            self.assertEqual(profile.evidence_count, 1)
+
     def test_default_probe_timeout_exceeds_desktop_observation_budget(self):
         self.assertEqual(
             CapabilityDiscoveryPolicy().timeout_seconds,
