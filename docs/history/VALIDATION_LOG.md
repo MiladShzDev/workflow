@@ -1,3 +1,11 @@
+## 2026-10-02 — Phase 25.7.0.17 — Calibration script lint correction
+
+- Developer-machine `flutter analyze` after WebKit hardening reported one remaining `unnecessary_string_escapes` diagnostic in the generated calibration script.
+- Corrected the JavaScript whitespace normalization to construct the `\\s+` expression at runtime, avoiding Dart string escape semantics while preserving JavaScript behavior.
+- Focused Desktop tests remain **26/26 PASS** from the same developer-machine run; `flutter analyze` must be rerun at the new head.
+- Real arbitrary-provider Desktop smoke remains blocked until the new Desktop validation is green.
+
+Status: **VALIDATION PENDING — one lint correction applied; smoke remains pending.**
 ## 2026-10-02 — Phase 25.7.0.17 — Real Desktop smoke calibration-start failure
 
 - Developer-machine real Desktop smoke attempted with the existing Web Provider WebViews.
