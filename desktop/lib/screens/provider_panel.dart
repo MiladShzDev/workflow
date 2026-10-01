@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
+import '../services/webview_bridge_service.dart';
 import '../webviews/ai_webview_manager.dart';
 
 class ProviderPanel extends StatefulWidget {
@@ -26,6 +29,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
   bool sending = false;
   bool loadingProviders = true;
   String? loadError;
+  String calibrationPhase = 'idle';
+  bool calibrationRunning = false;
+  String? calibrationError;
 
   @override
   void initState() {
@@ -37,6 +43,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
   @override
   void dispose() {
+    if (selected != null) {
+      unawaited(WebViewBridgeService.stopInteractionCalibration(selected!));
+    }
     manager.removeListener(_onRuntimeChanged);
     super.dispose();
   }
@@ -78,34 +87,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
     return null;
   }
 
-  bool _isPersistedAuthenticated(Map<String, dynamic> provider) {
-    final configuration = provider['configuration'];
-    return configuration is Map && configuration['authenticated'] == true;
-  }
-
-  Future<void> _markAuthenticated(String providerId) async {
-    final provider = _definition(providerId);
-    if (provider == null) return;
-
-    final existing = provider['configuration'];
-    final configuration = <String, dynamic>{
-      if (existing is Map) ...Map<String, dynamic>.from(existing),
-      'authenticated': true,
-    };
-
-    try {
-      await ProviderDefinitionService.update(
-        providerId,
-        configuration: configuration,
-      );
-      if (!mounted) return;
-      manager.markAuthenticated(providerId);
-      await loadProviders();
-    } catch (error) {
-      if (mounted) _showError(error.toString());
-    }
-  }
-
   Future<void> selectProvider(Map<String, dynamic> provider) async {
     final id = provider['id'] as String?;
     if (id == null || id.isEmpty) return;
@@ -131,13 +112,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
       currentView = manager.buildView(
         id,
         endpoint,
-        authenticated: _isPersistedAuthenticated(provider),
         interactionConfiguration:
             configuration is Map
                 ? Map<String, dynamic>.from(configuration)
                 : null,
       );
     });
+    unawaited(_calibrateProviderIfNeeded(id));
   }
 
   Future<void> addProvider() async {
@@ -277,6 +258,94 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
   }
 
+  Future<void> _calibrateProviderIfNeeded(String providerId) async {
+    if (!mounted || selected != providerId) return;
+    if (WebViewBridgeService.isInteractionCalibrated(providerId)) {
+      setState(() {
+        calibrationPhase = 'completed';
+        calibrationRunning = false;
+        calibrationError = null;
+      });
+      return;
+    }
+
+    if (!manager.isConnected(providerId) || calibrationRunning) return;
+
+    final started =
+        await WebViewBridgeService.startInteractionCalibration(providerId);
+    if (!mounted || selected != providerId) return;
+
+    if (!started) {
+      setState(() {
+        calibrationPhase = 'error';
+        calibrationError = 'WebView is not ready for interaction calibration.';
+      });
+      return;
+    }
+
+    setState(() {
+      calibrationRunning = true;
+      calibrationPhase = 'waiting_for_user';
+      calibrationError = null;
+    });
+
+    while (mounted &&
+        selected == providerId &&
+        calibrationRunning &&
+        !WebViewBridgeService.isInteractionCalibrated(providerId)) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+
+      if (!mounted || selected != providerId || !calibrationRunning) break;
+
+      final state =
+          await WebViewBridgeService.interactionCalibrationState(providerId);
+      if (state != null && mounted && selected == providerId) {
+        setState(() {
+          calibrationPhase =
+              state['phase']?.toString() ?? calibrationPhase;
+        });
+      }
+
+      final profile =
+          await WebViewBridgeService.readInteractionCalibration(providerId);
+      if (profile == null) continue;
+
+      final provider = _definition(providerId);
+      if (provider == null) break;
+
+      final existing = provider['configuration'];
+      final configuration = <String, dynamic>{
+        if (existing is Map) ...Map<String, dynamic>.from(existing),
+        'web_interaction': profile,
+      };
+
+      try {
+        await ProviderDefinitionService.update(
+          providerId,
+          configuration: configuration,
+        );
+        if (!mounted || selected != providerId) break;
+
+        setState(() {
+          calibrationRunning = false;
+          calibrationPhase = 'completed';
+          calibrationError = null;
+        });
+
+        await loadProviders();
+        return;
+      } catch (error) {
+        if (!mounted || selected != providerId) break;
+        setState(() {
+          calibrationRunning = false;
+          calibrationPhase = 'error';
+          calibrationError = error.toString();
+        });
+        return;
+      }
+    }
+  }
+
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
@@ -285,10 +354,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
     switch (manager.status(id)) {
       case ProviderRuntimeStatus.loading:
         return 'Loading';
-      case ProviderRuntimeStatus.authRequired:
-        return 'Login required';
       case ProviderRuntimeStatus.ready:
-        return 'Ready';
+        return WebViewBridgeService.isInteractionCalibrated(id)
+            ? 'Ready'
+            : 'Calibration required';
       case ProviderRuntimeStatus.error:
         return 'Error';
       case ProviderRuntimeStatus.disconnected:
@@ -305,7 +374,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
       case ProviderRuntimeStatus.error:
         return Colors.redAccent;
       case ProviderRuntimeStatus.loading:
-      case ProviderRuntimeStatus.authRequired:
         return Colors.amberAccent;
       default:
         return Colors.white38;
@@ -401,28 +469,33 @@ class _ProviderPanelState extends State<ProviderPanel> {
       return Center(child: Text('Runtime adapter for $type providers is not available in this slice.', style: const TextStyle(color: Colors.white54)));
     }
 
-    final runtimeStatus = manager.status(selected!);
-    final authRequired = runtimeStatus == ProviderRuntimeStatus.authRequired;
+    final calibrated =
+        WebViewBridgeService.isInteractionCalibrated(selected!);
 
     return Column(children: [
       Expanded(child: currentView ?? const Center(child: CircularProgressIndicator())),
-      if (authRequired)
+      if (!calibrated)
         Container(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-          color: const Color(0xFF24200E),
+          color: const Color(0xFF161B24),
           child: Row(children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'Sign in to this provider in the WebView above. MYAGENT does not read or store your credentials.',
-                style: TextStyle(color: Colors.amberAccent),
+                calibrationError ??
+                    (calibrationPhase == 'waiting_for_user'
+                        ? 'برای تکمیل راه‌اندازی، یک پیام را مستقیماً داخل Provider در WebView بنویسید و با روش معمول خود Provider ارسال کنید.'
+                        : 'در حال شناسایی خودکار composer، دکمه ارسال و ناحیه پاسخ هستیم…'),
+                style: const TextStyle(color: Colors.lightBlueAccent),
               ),
             ),
-            const SizedBox(width: 12),
-            FilledButton.icon(
-              onPressed: () => _markAuthenticated(selected!),
-              icon: const Icon(Icons.verified_user_outlined),
-              label: const Text('I am signed in'),
-            ),
+            if (!calibrationRunning && manager.isConnected(selected!))
+              const SizedBox(width: 12),
+            if (!calibrationRunning && manager.isConnected(selected!))
+              FilledButton.icon(
+                onPressed: () => _calibrateProviderIfNeeded(selected!),
+                icon: const Icon(Icons.radar_outlined),
+                label: const Text('Calibrate'),
+              ),
           ]),
         ),
       _RequestLifecyclePanel(
@@ -432,6 +505,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
         response: requestResponse,
         error: requestError,
         sending: sending,
+        interactionReady: calibrated,
         onSend: runPrompt,
       ),
     ]);
@@ -442,198 +516,128 @@ Future<Map<String, dynamic>?> _showProviderDialog(
   BuildContext context, {
   Map<String, dynamic>? initial,
 }) async {
-  final idController = TextEditingController(text: initial?['id'] as String? ?? '');
-  final nameController = TextEditingController(text: initial?['display_name'] as String? ?? '');
-  final endpointController = TextEditingController(text: initial?['endpoint'] as String? ?? '');
-  final configuration = initial?['configuration'];
-  final existingInteraction =
-      configuration is Map && configuration['web_interaction'] is Map
-          ? Map<String, dynamic>.from(configuration['web_interaction'] as Map)
-          : <String, dynamic>{};
-  final inputSelectorsController = TextEditingController(
-    text: _selectorText(existingInteraction['input_selectors']),
+  final idController =
+      TextEditingController(text: initial?['id'] as String? ?? '');
+  final nameController = TextEditingController(
+    text: initial?['display_name'] as String? ?? '',
   );
-  final submitSelectorsController = TextEditingController(
-    text: _selectorText(existingInteraction['submit_selectors']),
+  final endpointController = TextEditingController(
+    text: initial?['endpoint'] as String? ?? '',
   );
-  final responseSelectorsController = TextEditingController(
-    text: _selectorText(existingInteraction['response_selectors']),
-  );
-  var submitAction =
-      existingInteraction['submit_action'] as String? ?? 'click';
-  var responseMode =
-      existingInteraction['response_mode'] as String? ?? 'last_visible_text';
   var type = initial?['provider_type'] as String? ?? 'web';
   final editing = initial != null;
+  final initialEndpoint = initial?['endpoint'] as String?;
 
   final result = await showDialog<Map<String, dynamic>>(
     context: context,
-    builder: (_) => StatefulBuilder(builder: (context, setState) => AlertDialog(
-      title: Text(editing ? 'Edit provider' : 'Add provider'),
-      content: SizedBox(
-        width: 560,
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
-              controller: idController,
-              enabled: !editing,
-              decoration: const InputDecoration(labelText: 'Provider ID'),
-            ),
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'Display name'),
-            ),
-            DropdownButtonFormField<String>(
-              initialValue: type,
-              decoration: const InputDecoration(labelText: 'Type'),
-              items: const [
-                DropdownMenuItem(value: 'web', child: Text('Web')),
-                DropdownMenuItem(value: 'api', child: Text('API')),
-                DropdownMenuItem(value: 'local', child: Text('Local model')),
-                DropdownMenuItem(value: 'custom', child: Text('Custom')),
-              ],
-              onChanged: editing
-                  ? null
-                  : (value) => setState(() => type = value ?? 'web'),
-            ),
-            TextField(
-              controller: endpointController,
-              decoration: const InputDecoration(
-                labelText: 'Endpoint / login URL',
-              ),
-            ),
-            if (type == 'web') ...[
-              const SizedBox(height: 16),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Web interaction',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+    builder: (_) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(editing ? 'Edit provider' : 'Add provider'),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: idController,
+                  enabled: !editing,
+                  decoration: const InputDecoration(labelText: 'Provider ID'),
                 ),
-              ),
-              const SizedBox(height: 6),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Enter one CSS selector per line. These selectors are the runtime interaction contract for this provider.',
-                  style: TextStyle(fontSize: 12, color: Colors.white54),
+                TextField(
+                  controller: nameController,
+                  decoration:
+                      const InputDecoration(labelText: 'Display name'),
                 ),
-              ),
-              TextField(
-                controller: inputSelectorsController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Composer / input selectors',
-                  hintText: 'textarea\n[contenteditable="true"]',
+                DropdownButtonFormField<String>(
+                  initialValue: type,
+                  decoration: const InputDecoration(labelText: 'Type'),
+                  items: const [
+                    DropdownMenuItem(value: 'web', child: Text('Web')),
+                    DropdownMenuItem(value: 'api', child: Text('API')),
+                    DropdownMenuItem(
+                      value: 'local',
+                      child: Text('Local model'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'custom',
+                      child: Text('Custom'),
+                    ),
+                  ],
+                  onChanged: editing
+                      ? null
+                      : (value) => setState(() => type = value ?? 'web'),
                 ),
-              ),
-              TextField(
-                controller: submitSelectorsController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Submit button selectors',
-                  hintText: 'button[type="submit"]',
+                TextField(
+                  controller: endpointController,
+                  decoration: const InputDecoration(
+                    labelText: 'Endpoint / URL',
+                  ),
                 ),
-              ),
-              DropdownButtonFormField<String>(
-                initialValue: submitAction,
-                decoration: const InputDecoration(labelText: 'Submit action'),
-                items: const [
-                  DropdownMenuItem(value: 'click', child: Text('Click selected submit control')),
-                  DropdownMenuItem(value: 'enter', child: Text('Press Enter in composer')),
-                ],
-                onChanged: (value) =>
-                    setState(() => submitAction = value ?? 'click'),
-              ),
-              TextField(
-                controller: responseSelectorsController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Response selectors',
-                  hintText: '[data-role="assistant"]',
-                ),
-              ),
-              DropdownButtonFormField<String>(
-                initialValue: responseMode,
-                decoration: const InputDecoration(labelText: 'Response mode'),
-                items: const [
-                  DropdownMenuItem(
-                    value: 'last_visible_text',
-                    child: Text('Last visible text'),
+                if (type == 'web') ...[
+                  const SizedBox(height: 10),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Web Provider interaction is discovered automatically. '
+                      'After adding the provider, send one message inside '
+                      'the WebView so MYAGENT can learn the interaction.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white54,
+                      ),
+                    ),
                   ),
                 ],
-                onChanged: (value) =>
-                    setState(() => responseMode = value ?? 'last_visible_text'),
-              ),
-            ],
-          ]),
+              ],
+            ),
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final id = idController.text.trim();
+              final name = nameController.text.trim();
+              final endpoint = endpointController.text.trim();
+              if (id.isEmpty || name.isEmpty) return;
+
+              final nextConfiguration = <String, dynamic>{};
+              if (initial?['configuration'] is Map) {
+                nextConfiguration.addAll(
+                  Map<String, dynamic>.from(
+                    initial!['configuration'] as Map,
+                  ),
+                );
+              }
+
+              if (type != 'web' ||
+                  (editing && endpoint != initialEndpoint)) {
+                nextConfiguration.remove('web_interaction');
+              }
+
+              Navigator.pop(context, {
+                'id': id,
+                'display_name': name,
+                'provider_type': type,
+                'endpoint': endpoint,
+                'configuration': nextConfiguration,
+              });
+            },
+            child: Text(editing ? 'Save' : 'Add'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(
-          onPressed: () {
-            final id = idController.text.trim();
-            final name = nameController.text.trim();
-            final endpoint = endpointController.text.trim();
-            if (id.isEmpty || name.isEmpty) return;
-            final nextConfiguration = <String, dynamic>{};
-            if (initial?['configuration'] is Map) {
-              nextConfiguration.addAll(
-                Map<String, dynamic>.from(initial!['configuration'] as Map),
-              );
-            }
-            if (type == 'web') {
-              nextConfiguration['web_interaction'] = {
-                'version': 1,
-                'input_selectors': _selectorsFromText(
-                  inputSelectorsController.text,
-                ),
-                'submit_selectors': _selectorsFromText(
-                  submitSelectorsController.text,
-                ),
-                'submit_action': submitAction,
-                'response_selectors': _selectorsFromText(
-                  responseSelectorsController.text,
-                ),
-                'response_mode': responseMode,
-              };
-            } else {
-              nextConfiguration.remove('web_interaction');
-            }
-            Navigator.pop(context, {
-              'id': id,
-              'display_name': name,
-              'provider_type': type,
-              'endpoint': endpoint,
-              'configuration': nextConfiguration,
-            });
-          },
-          child: Text(editing ? 'Save' : 'Add'),
-        ),
-      ],
-    )),
+    ),
   );
   idController.dispose();
   nameController.dispose();
   endpointController.dispose();
-  inputSelectorsController.dispose();
-  submitSelectorsController.dispose();
-  responseSelectorsController.dispose();
   return result;
 }
-
-List<String> _selectorsFromText(String value) =>
-    value
-        .split(RegExp(r'\r?\n'))
-        .map((item) => item.trim())
-        .where((item) => item.isNotEmpty)
-        .toList();
-
-String _selectorText(dynamic value) =>
-    value is List
-        ? value.whereType<String>().join('\n')
-        : '';
 
 class _RequestLifecyclePanel extends StatefulWidget {
   final String? provider;
@@ -642,6 +646,7 @@ class _RequestLifecyclePanel extends StatefulWidget {
   final String response;
   final String? error;
   final bool sending;
+  final bool interactionReady;
   final ValueChanged<String> onSend;
 
   const _RequestLifecyclePanel({
@@ -651,6 +656,7 @@ class _RequestLifecyclePanel extends StatefulWidget {
     required this.response,
     required this.error,
     required this.sending,
+    required this.interactionReady,
     required this.onSend,
   });
 
@@ -682,9 +688,11 @@ class _RequestLifecyclePanelState extends State<_RequestLifecyclePanel> {
       Row(children: [const Text('Request lifecycle', style: TextStyle(fontWeight: FontWeight.w700)), const Spacer(), Text(widget.status)]),
       if (widget.requestId != null) Text('Request ID: ${widget.requestId}', style: const TextStyle(color: Colors.white38, fontSize: 11)),
       const SizedBox(height: 8),
-      TextField(controller: _controller, minLines: 2, maxLines: 4, enabled: !widget.sending && widget.provider != null, decoration: const InputDecoration(hintText: 'Send a prompt to the selected provider...', filled: true, fillColor: Color(0xFF18181B), border: OutlineInputBorder())),
+      TextField(controller: _controller, minLines: 2, maxLines: 4, enabled: !widget.sending && widget.provider != null && widget.interactionReady, decoration: const InputDecoration(hintText: 'Send a prompt to the selected provider...', filled: true, fillColor: Color(0xFF18181B), border: OutlineInputBorder())),
       const SizedBox(height: 8),
-      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: widget.sending || widget.provider == null ? null : () => widget.onSend(_controller.text), icon: widget.sending ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send), label: Text(widget.sending ? 'Running...' : 'Run request'))),
+      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: widget.sending || widget.provider == null || !widget.interactionReady
+          ? null
+          : () => widget.onSend(_controller.text), icon: widget.sending ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send), label: Text(widget.sending ? 'Running...' : 'Run request'))),
       if (widget.error != null) ...[const SizedBox(height: 8), _text(widget.error!)],
       if (widget.response.isNotEmpty && widget.status == 'completed') ...[const SizedBox(height: 8), const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 4), _text(widget.response)],
     ]),
