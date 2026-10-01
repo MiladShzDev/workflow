@@ -264,7 +264,7 @@ class WebInteractionDiscoveryService {
     if (!isVisible(element) || isInteractive(element)) return false;
 
     const text = (element.innerText || element.textContent || "")
-        .replace(/\s+/g, " ")
+        .replace(new RegExp(String.fromCharCode(92) + "s+", "g"), " ")
         .trim();
 
     if (text.length < 2 || text.length > 6000) return false;
