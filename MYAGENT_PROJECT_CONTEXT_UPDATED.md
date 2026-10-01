@@ -1,3 +1,23 @@
+## 2026-10-01 — Phase 25.7.0.17 — Desktop validation resolved
+
+PR #288 remains **NOT VALIDATED**.
+
+Developer-machine evidence now includes:
+- Desktop `flutter analyze`: **PASS**.
+- Focused Desktop tests: **22/22 PASS**.
+- Earlier stale Desktop test/helper failures are resolved without restoring vendor-specific runtime behavior.
+- API error-mapping correction is committed in `d05a3248f7a58e6b4b0a08a46eb51ae92cd818b6`.
+- Current PR head at the latest synchronized local validation point: `ffe65cb40ee2e81f140dcf5d037a5bb975ddc270`.
+
+Remaining acceptance gates:
+- Backend focused suite.
+- `python -m compileall agent tests`.
+- `git diff --check`.
+- `git diff phase25-batch25-7-0-12-baseline-delta-response-observation-2026-10-01...HEAD --check`.
+- Real Desktop smoke using an arbitrary non-vendor-named Provider ID/domain driven only by `ProviderDefinition.configuration.web_interaction`.
+
+Do not mark Batch validated or exit DRAFT until all remaining gates pass.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Developer-machine validation failure recorded
 
 PR #288 is **NOT VALIDATED** yet.
