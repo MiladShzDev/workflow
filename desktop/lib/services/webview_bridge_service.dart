@@ -193,7 +193,8 @@ class WebViewBridgeService {
       submitted: strategy !== null,
       strategy,
       confidence: confidence || null,
-      error: error || null
+      error: error || null,
+      diagnostics: submitDiagnostics
     };
 
     try {
@@ -218,6 +219,12 @@ class WebViewBridgeService {
   try {
     sessionStorage.setItem(baselineKey, visibleText());
   } catch (_) {}
+
+  const submitDiagnostics = [];
+
+  const addDiagnostic = (kind, details = {}) => {
+    submitDiagnostics.push({kind, ...details});
+  };
 
   const dispatchStrategy = (strategy, action, confidence) => {
     record(strategy, null, confidence);
@@ -384,6 +391,12 @@ class WebViewBridgeService {
             : submitControls)
         .find(isUsable);
 
+    addDiagnostic("native-submit-candidates", {
+      count: formSubmitControls.length > 0
+          ? formSubmitControls.length
+          : submitControls.length
+    });
+
     if (nativeSubmit) {
       if (dispatchStrategy(
         "button[type=submit]",
@@ -432,12 +445,50 @@ class WebViewBridgeService {
               element.getAttribute("type") === "button" ||
               element.getAttribute("type") === "submit";
 
-          if (!hasActionableShape) return null;
+          if (!hasActionableShape) {
+            addDiagnostic("candidate-rejected", {
+              tag: element.tagName,
+              type: element.getAttribute("type") || null,
+              role: element.getAttribute("role") || null,
+              sameForm: !!sameForm,
+              nearby,
+              transitionedToEnabled: !!transitionedToEnabled,
+              semanticScore: semanticScore(element),
+              reason: "non-actionable-shape"
+            });
+            return null;
+          }
+
+          const candidate = {
+            tag: element.tagName,
+            type: element.getAttribute("type") || null,
+            role: element.getAttribute("role") || null,
+            sameForm: !!sameForm,
+            nearby,
+            transitionedToEnabled: !!transitionedToEnabled,
+            semanticScore: semanticScore(element),
+            score
+          };
+
+          addDiagnostic(
+            score >= 60 ? "candidate-eligible" : "candidate-rejected",
+            {
+              ...candidate,
+              ...(score >= 60 ? {} : {reason: "score-below-threshold"})
+            }
+          );
 
           return {element, score};
         })
         .filter(Boolean)
         .sort((a, b) => b.score - a.score);
+
+    addDiagnostic("discovered-submit-summary", {
+      count: discoveredCandidates.length,
+      topScore: discoveredCandidates.length > 0
+          ? discoveredCandidates[0].score
+          : null
+    });
 
     if (discoveredCandidates.length > 0 &&
         discoveredCandidates[0].score >= 60) {
@@ -483,6 +534,13 @@ class WebViewBridgeService {
         .filter(Boolean)
         .sort((a, b) => b.score - a.score);
 
+    addDiagnostic("enabled-after-input-summary", {
+      count: enabledAfterTyping.length,
+      topScore: enabledAfterTyping.length > 0
+          ? enabledAfterTyping[0].score
+          : null
+    });
+
     if (enabledAfterTyping.length > 0 &&
         enabledAfterTyping[0].score >= 45) {
       if (dispatchStrategy(
@@ -498,6 +556,11 @@ class WebViewBridgeService {
         input.getAttribute("aria-multiline") === "true" ||
         input.tagName === "TEXTAREA" ||
         input.isContentEditable;
+
+    addDiagnostic("fallback", {
+      formAvailable: !!form,
+      multiline: isMultiline
+    });
 
     if (form && !isMultiline) {
       if (dispatchStrategy(
@@ -531,6 +594,7 @@ class WebViewBridgeService {
       return;
     }
 
+    addDiagnostic("submit-failed", {reason: "no-safe-submit-action"});
     record(null, "no_safe_submit_action", null);
   }, 800);
 
