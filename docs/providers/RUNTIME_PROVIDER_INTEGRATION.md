@@ -56,11 +56,23 @@ API/Local runtime با یک قرارداد bounded HTTP کار می‌کند:
 
 ## Web interaction
 
-Web Provider از `configuration.web_interaction` برای interaction در Desktop استفاده می‌کند. این configuration شامل selectorهای composer، submit، response و action ارسال است. وقتی قرارداد وجود دارد، Bridge فقط همان selector/action را اعمال می‌کند و fallback vendor-specific ندارد.
+Web Provider interaction در Desktop از یک profile behavioral تولیدشده توسط calibration استفاده می‌کند.
 
-Provider ID و endpoint domain فقط identity/navigation هستند و هیچ‌کدام adapter انتخاب نمی‌کنند.
+Provider جدید:
+1. WebView باز می‌شود.
+2. MYAGENT listenerهای bounded برای input، click/Enter و DOM mutation فعال می‌کند.
+3. کاربر یک پیام واقعی را داخل Provider ارسال می‌کند.
+4. runtime composer، submit action/control و response transition را مشاهده می‌کند.
+5. profile نسخه 2 در `configuration.web_interaction` ذخیره می‌شود.
+6. ارسال خودکار قبل از وجود profile معتبر fail-closed است.
 
-برای جزئیات قرارداد: `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
+این discovery کاملاً provider-neutral است. Provider ID، display name، endpoint domain و vendor name هیچ نقشی در adapter یا interaction selection ندارند.
+
+Login بخشی از runtime readiness نیست. Provider می‌تواند anonymous یا login-based باشد؛ MYAGENT در هر دو حالت login را اجباری یا credentialها را ذخیره نمی‌کند.
+
+Profile قدیمی نسخه 1 فقط برای compatibility داخلی قابل مصرف است و UI جدید آن را تولید نمی‌کند.
+
+برای قرارداد: `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
 
 ## Custom
 
