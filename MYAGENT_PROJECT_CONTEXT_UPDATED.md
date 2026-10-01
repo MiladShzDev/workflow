@@ -1,3 +1,20 @@
+## 2026-10-01 — Phase 25.7.0.17 — Backend validation resolved
+
+PR #288 remains **NOT VALIDATED** pending the final real Desktop smoke.
+
+Developer-machine evidence now includes:
+- Backend focused suite: **31/31 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- `git diff phase25-batch25-7-0-12-baseline-delta-response-observation-2026-10-01...HEAD --check`: **PASS**.
+- The only runtime diagnostic was a non-failing `datetime.utcnow()` deprecation warning in `backend/agent/providers/core/provider_connection.py`.
+
+Remaining acceptance gate:
+- Real Desktop smoke using an arbitrary non-vendor-named Provider ID/domain, with interaction driven only by `ProviderDefinition.configuration.web_interaction`.
+
+Do not mark Batch validated or exit DRAFT until that real smoke passes.
+
+
 ## 2026-10-01 — Phase 25.7.0.17 — Desktop validation resolved
 
 PR #288 remains **NOT VALIDATED**.
