@@ -364,19 +364,54 @@ class WebViewBridgeService {
     return 0;
   };
 
+  const interaction = $encodedInteraction;
+  const hasConfiguredInteraction =
+      interaction &&
+      Array.isArray(interaction.input_selectors) &&
+      interaction.input_selectors.length > 0;
+
+  const configuredElements = (selectors) => {
+    const elements = [];
+    for (const selector of selectors || []) {
+      try {
+        document.querySelectorAll(selector).forEach((element) => {
+          if (!elements.includes(element)) elements.push(element);
+        });
+      } catch (_) {}
+    }
+    return elements.filter(isUsable);
+  };
+
+  const configuredInputSelectors = hasConfiguredInteraction
+      ? interaction.input_selectors
+      : [];
+
   const inputCandidates = [
     ...document.querySelectorAll("textarea"),
     ...document.querySelectorAll('input[type="text"]'),
     ...document.querySelectorAll('[contenteditable]:not([contenteditable="false"])')
   ];
 
-  const input = inputCandidates
-      .filter(isUsable)
-      .sort((a, b) => {
-        const ar = a.getBoundingClientRect();
-        const br = b.getBoundingClientRect();
-        return (br.width * br.height) - (ar.width * ar.height);
-      })[0];
+  let input = null;
+
+  if (configuredInputSelectors.length > 0) {
+    input = configuredElements(configuredInputSelectors)[0] || null;
+    if (!input) {
+      addDiagnostic("configured-input-not-found", {
+        selectors: configuredInputSelectors
+      });
+      record(null, "configured_input_not_found", null);
+      return "NO_INPUT";
+    }
+  } else {
+    input = inputCandidates
+        .filter(isUsable)
+        .sort((a, b) => {
+          const ar = a.getBoundingClientRect();
+          const br = b.getBoundingClientRect();
+          return (br.width * br.height) - (ar.width * ar.height);
+        })[0];
+  }
 
   if (!input) return "NO_INPUT";
 
@@ -436,6 +471,60 @@ class WebViewBridgeService {
     const currentControls = [
       ...document.querySelectorAll("button,[role='button'],input[type='button'],input[type='submit']")
     ].filter(isUsable);
+
+    if (hasConfiguredInteraction) {
+      const submitAction = interaction.submit_action || "click";
+
+      if (submitAction === "enter") {
+        if (dispatchStrategy(
+          "configured-enter-key",
+          () => {
+            input.focus();
+            const eventInit = {
+              bubbles: true,
+              cancelable: true,
+              key: "Enter",
+              code: "Enter",
+              keyCode: 13,
+              which: 13
+            };
+            input.dispatchEvent(new KeyboardEvent("keydown", eventInit));
+            input.dispatchEvent(new KeyboardEvent("keypress", eventInit));
+            input.dispatchEvent(new KeyboardEvent("keyup", eventInit));
+          },
+          "high",
+        )) {
+          return;
+        }
+        record(null, "configured_enter_failed", null);
+        return;
+      }
+
+      const submitSelectors = Array.isArray(interaction.submit_selectors)
+          ? interaction.submit_selectors
+          : [];
+      const configuredSubmit = configuredElements(submitSelectors)[0] || null;
+
+      addDiagnostic("configured-submit-summary", {
+        selectors: submitSelectors,
+        found: configuredSubmit != null
+      });
+
+      if (!configuredSubmit) {
+        record(null, "configured_submit_not_found", null);
+        return;
+      }
+
+      if (dispatchStrategy(
+        "configured-submit-selector",
+        () => configuredSubmit.click(),
+        "high",
+      )) {
+        return;
+      }
+      record(null, "configured_submit_failed", null);
+      return;
+    }
 
     const formSubmitControls = form
         ? currentControls.filter((element) =>
