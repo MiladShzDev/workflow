@@ -133,4 +133,3 @@ Required developer-machine validation:
 This slice closes only after the implementation passes local validation and the real Claude E2E demonstrates:
 
 `composer populated → correct submit action activated → Provider response observed → capability evidence persisted`.
-
