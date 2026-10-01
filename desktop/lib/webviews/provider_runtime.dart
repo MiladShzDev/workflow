@@ -64,9 +64,6 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
           ..._providers.map((provider) {
             final id = provider['id'] as String;
             final endpoint = provider['endpoint'] as String;
-            final configuration = provider['configuration'];
-            final authenticated = configuration is Map &&
-                configuration['authenticated'] == true;
 
             return Positioned(
               left: -_providerViewportWidth,
@@ -79,7 +76,12 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
                     id,
                     endpoint,
                     hidden: false,
-                    authenticated: authenticated,
+                    interactionConfiguration:
+                        provider['configuration'] is Map
+                            ? Map<String, dynamic>.from(
+                                provider['configuration'] as Map,
+                              )
+                            : null,
                   ),
                 ),
               ),
