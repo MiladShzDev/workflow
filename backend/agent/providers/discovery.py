@@ -107,11 +107,13 @@ class CapabilityDiscovery:
             evidence.extend(probe_evidence)
             discovered = {item.capability for item in probe_evidence}
             for index, capability in enumerate(definition.capabilities):
-                if capability.strip() not in discovered:
-                    evidence.append(
+                normalized_capability = normalize_capability_identifier(capability)
+                if normalized_capability is None or normalized_capability in discovered:
+                    continue
+                evidence.append(
                         CapabilityEvidence(
                             provider_id=definition.id,
-                            capability=capability.strip(),
+                            capability=normalized_capability,
                             source=EvidenceSource.PROBE,
                             confidence=0.80,
                             observed_at=datetime.now(timezone.utc),
