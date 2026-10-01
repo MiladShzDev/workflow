@@ -1,3 +1,10 @@
+## 2026-10-01 — Phase 25.7.0.17 — Desktop focused validation PASS
+
+- Developer-machine `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop tests: **22/22 PASS** across provider panel lifecycle, submit strategy, machine response and AI WebView manager coverage.
+- Stale vendor-specific test helpers and the outdated `interactionConfiguration` fake-manager contract are resolved on the current branch.
+- Batch remains open pending backend focused validation, compile/diff checks and real arbitrary-provider Desktop smoke.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Validation failure recorded
 
 - Developer-machine backend suite: **30/31 PASS**; API error-mapping test expected **422** but received **409**.
