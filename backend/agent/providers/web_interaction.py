@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 WEB_INTERACTION_KEY = "web_interaction"
-WEB_INTERACTION_VERSION = 1
+WEB_INTERACTION_VERSION = 2
+SUPPORTED_WEB_INTERACTION_VERSIONS = frozenset({1, WEB_INTERACTION_VERSION})
 SUPPORTED_SUBMIT_ACTIONS = frozenset({"click", "enter"})
 SUPPORTED_RESPONSE_MODES = frozenset({"last_visible_text"})
 
@@ -28,6 +29,9 @@ def normalize_web_interaction_configuration(value: Any) -> dict[str, Any] | None
         "submit_action",
         "response_selectors",
         "response_mode",
+        "discovery",
+        "confidence",
+        "evidence",
     }
     unknown = set(value) - allowed
     if unknown:
@@ -35,11 +39,27 @@ def normalize_web_interaction_configuration(value: Any) -> dict[str, Any] | None
             f"Unsupported web_interaction fields: {sorted(unknown)}"
         )
 
-    version = value.get("version", WEB_INTERACTION_VERSION)
-    if version != WEB_INTERACTION_VERSION:
+    version = value.get("version", 1)
+    if version not in SUPPORTED_WEB_INTERACTION_VERSIONS:
         raise WebInteractionValidationError(
             f"Unsupported web_interaction version: {version}"
         )
+
+    if version == WEB_INTERACTION_VERSION:
+        if value.get("discovery") != "behavioral":
+            raise WebInteractionValidationError(
+                "web_interaction.version 2 requires behavioral discovery"
+            )
+        confidence = value.get("confidence")
+        if not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
+            raise WebInteractionValidationError(
+                "web_interaction.confidence must be a number between 0 and 1"
+            )
+        evidence = value.get("evidence")
+        if not isinstance(evidence, Mapping):
+            raise WebInteractionValidationError(
+                "web_interaction.evidence must be an object"
+            )
 
     input_selectors = _normalize_selectors(
         value.get("input_selectors", ()), "input_selectors"
@@ -76,14 +96,23 @@ def normalize_web_interaction_configuration(value: Any) -> dict[str, Any] | None
             "web_interaction.response_selectors must contain at least one selector"
         )
 
-    return {
-        "version": WEB_INTERACTION_VERSION,
+    normalized = {
+        "version": version,
         "input_selectors": input_selectors,
         "submit_selectors": submit_selectors,
         "submit_action": submit_action,
         "response_selectors": response_selectors,
         "response_mode": response_mode,
     }
+    if version == WEB_INTERACTION_VERSION:
+        normalized.update(
+            {
+                "discovery": "behavioral",
+                "confidence": float(value["confidence"]),
+                "evidence": dict(value["evidence"]),
+            }
+        )
+    return normalized
 
 
 def validate_provider_configuration(
