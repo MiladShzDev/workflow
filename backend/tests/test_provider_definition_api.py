@@ -61,7 +61,16 @@ class ProviderDefinitionApiTests(unittest.TestCase):
 
     def test_create_initializes_profile_and_schedules_discovery(self) -> None:
         base = "/api/v1/provider-definitions"
-        with mock.patch.object(provider_api.container, "ensure_provider_capability_profile") as ensure_profile,              mock.patch.object(provider_api.container, "schedule_provider_capability_discovery") as schedule:
+        with (
+            mock.patch.object(
+                provider_api.container,
+                "ensure_provider_capability_profile",
+            ) as ensure_profile,
+            mock.patch.object(
+                provider_api.container,
+                "schedule_provider_capability_discovery",
+            ) as schedule,
+        ):
             response = self.client.post(base, json={
                 "id": "new-provider",
                 "display_name": "New Provider",
@@ -75,7 +84,31 @@ class ProviderDefinitionApiTests(unittest.TestCase):
 
     def test_capability_profile_endpoint_retries_when_profile_is_empty(self) -> None:
         base = "/api/v1/provider-definitions"
-        with mock.patch.object(provider_api.container, "ensure_provider_capability_profile"),              mock.patch.object(provider_api.container, "schedule_provider_capability_discovery"):
+        empty_profile = provider_api.CapabilityProfile(
+            provider_id="profile-provider",
+            capabilities=(),
+            specialization_confidence={},
+            modalities=(),
+            context_capacity=None,
+            reliability=0.0,
+            latency_p50_ms=None,
+            evidence_count=0,
+        )
+        with (
+            mock.patch.object(
+                provider_api.container.capability_discovery,
+                "load",
+                side_effect=(empty_profile, empty_profile),
+            ),
+            mock.patch.object(
+                provider_api.container,
+                "ensure_provider_capability_profile",
+            ) as ensure_profile,
+            mock.patch.object(
+                provider_api.container,
+                "schedule_provider_capability_discovery",
+            ) as schedule,
+        ):
             response = self.client.post(base, json={
                 "id": "profile-provider",
                 "display_name": "Profile Provider",
@@ -88,7 +121,11 @@ class ProviderDefinitionApiTests(unittest.TestCase):
             response = self.client.get(f"{base}/profile-provider/capability-profile")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIsNotNone(response.json()["profile"])
+        self.assertEqual(
+            response.json()["profile"]["provider_id"],
+            "profile-provider",
+        )
+        ensure_profile.assert_called_once()
         schedule.assert_called_once()
 
     def test_unsupported_custom_runtime_is_rejected_before_persistence(self) -> None:

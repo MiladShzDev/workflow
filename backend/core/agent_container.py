@@ -452,6 +452,7 @@ class AgentContainer:
             except Exception:
                 await event_manager.publish({
                     "type": "provider_capability_discovery_failed",
+                    "request_id": f"capability-discovery:{definition.id}",
                     "provider": definition.id,
                     "reason": "discovery_failed",
                 })
