@@ -1,3 +1,13 @@
+## 2026-10-01 — Phase 25.7.0.6 — Behavioral Submit Discovery Rework
+
+- Branch: phase25-reconciliation-2026-09-29.
+- Repository structural validation: PASS — production resolver contains generic behavioral candidate discovery and no provider/vendor-specific identifiers.
+- Test-source validation: PASS — submit strategy regression coverage asserts the behavioral discovery markers and rejects provider-specific identifiers.
+- Local Flutter/Dart execution: NOT RUN in this environment.
+- Real Desktop E2E: NOT RUN in this environment.
+
+Status: IMPLEMENTED — local runtime validation and real Desktop E2E evidence pending.
+
 ## 2026-10-01 — Phase 25.7.0.6 — Dynamic Provider UI Interaction Discovery & Safe Activation — Local Validation
 
 - Branch: `phase25-reconciliation-2026-09-29`.
