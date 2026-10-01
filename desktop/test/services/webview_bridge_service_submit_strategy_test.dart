@@ -8,13 +8,31 @@ void main() {
       'request-123',
     );
 
-    final nativeSubmit = script.indexOf('button[type=submit]');
-    final attributeDiscovery = script.indexOf('const attributeText =');
-    final discoveredControl = script.indexOf('discovered-submit-control');
-    final enabledAfterInput = script.indexOf('enabled-after-input');
-    final formSubmit = script.indexOf('form-submit');
+    final genericFallback = script.indexOf('const formSubmitControls =');
+    expect(genericFallback, greaterThanOrEqualTo(0));
+
+    final nativeSubmit = script.indexOf(
+      'button[type=submit]',
+      genericFallback,
+    );
+    final attributeDiscovery = script.indexOf(
+      'const attributeText =',
+    );
+    final discoveredControl = script.indexOf(
+      'discovered-submit-control',
+      nativeSubmit,
+    );
+    final enabledAfterInput = script.indexOf(
+      'enabled-after-input',
+      discoveredControl,
+    );
+    final formSubmit = script.indexOf(
+      'form-submit',
+      enabledAfterInput,
+    );
     final enterKey = script.indexOf(
       'new KeyboardEvent("keydown"',
+      formSubmit,
     );
 
     expect(nativeSubmit, greaterThanOrEqualTo(0));
