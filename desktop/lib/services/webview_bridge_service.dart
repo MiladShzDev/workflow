@@ -716,7 +716,21 @@ class WebViewBridgeService {
         final response = await _readProviderResponse(controller, provider);
         if (response == null || response.trim().isEmpty) continue;
 
-        final finalCandidate = response.trim();
+        final rawCandidate = response.trim();
+        final baselineDelta = _extractBaselineDelta(
+          rawCandidate,
+          baselineText,
+        );
+        if (baselineDelta != null && baselineDelta.isNotEmpty) {
+          debugPrint('RESPONSE BASELINE DELTA: \${baselineDelta.length}');
+        }
+
+        if (baselineDelta == null &&
+            _looksLikeBaselineEcho(rawCandidate, baselineText)) {
+          continue;
+        }
+
+        final finalCandidate = (baselineDelta ?? rawCandidate).trim();
         if (_isInvalidResponseCandidate(
           finalCandidate,
           prompt,
@@ -783,6 +797,109 @@ class WebViewBridgeService {
 
     debugPrint('OBSERVER TIMEOUT FOR $provider REQUEST $requestId');
     return const _ObservationResult(reason: 'response_timeout');
+  }
+
+  static String _collapseWhitespace(String value) {
+    return value.replaceAll(RegExp(r'\\s+'), ' ').trim();
+  }
+
+  static String? _extractBaselineDelta(
+    String candidate,
+    String? baseline,
+  ) {
+    if (baseline == null || baseline.trim().isEmpty) return null;
+
+    final current = _collapseWhitespace(candidate);
+    final previous = _collapseWhitespace(baseline);
+    if (current.isEmpty || previous.isEmpty || current == previous) return null;
+    if (current.length <= previous.length) return null;
+
+    var prefixLength = 0;
+    final prefixLimit = current.length < previous.length
+        ? current.length
+        : previous.length;
+    while (prefixLength < prefixLimit &&
+        current.codeUnitAt(prefixLength) ==
+            previous.codeUnitAt(prefixLength)) {
+      prefixLength++;
+    }
+
+    var suffixLength = 0;
+    final remainingCurrent = current.length - prefixLength;
+    final remainingPrevious = previous.length - prefixLength;
+    final suffixLimit = remainingCurrent < remainingPrevious
+        ? remainingCurrent
+        : remainingPrevious;
+    while (suffixLength < suffixLimit &&
+        current.codeUnitAt(current.length - suffixLength - 1) ==
+            previous.codeUnitAt(previous.length - suffixLength - 1)) {
+      suffixLength++;
+    }
+
+    final previousMiddleLength =
+        previous.length - prefixLength - suffixLength;
+    final currentMiddleLength =
+        current.length - prefixLength - suffixLength;
+
+    if (previousMiddleLength != 0 || currentMiddleLength <= 0) {
+      return null;
+    }
+
+    return current.substring(
+      prefixLength,
+      current.length - suffixLength,
+    ).trim();
+  }
+
+  static bool _looksLikeBaselineEcho(
+    String response,
+    String? baseline,
+  ) {
+    if (baseline == null || baseline.trim().isEmpty) return false;
+
+    final current = _collapseWhitespace(response);
+    final previous = _collapseWhitespace(baseline);
+    if (current.isEmpty || previous.isEmpty || current == previous) {
+      return current == previous;
+    }
+
+    final shorterLength =
+        current.length < previous.length ? current.length : previous.length;
+    if (shorterLength == 0) return false;
+
+    var prefixLength = 0;
+    while (prefixLength < shorterLength &&
+        current.codeUnitAt(prefixLength) ==
+            previous.codeUnitAt(prefixLength)) {
+      prefixLength++;
+    }
+
+    var suffixLength = 0;
+    final suffixLimit = shorterLength - prefixLength;
+    while (suffixLength < suffixLimit &&
+        current.codeUnitAt(current.length - suffixLength - 1) ==
+            previous.codeUnitAt(previous.length - suffixLength - 1)) {
+      suffixLength++;
+    }
+
+    final sharedLength = prefixLength + suffixLength;
+    return sharedLength / shorterLength >= 0.90;
+  }
+
+  @visibleForTesting
+  static String? baselineDeltaForTesting(
+    String candidate,
+    String? baseline,
+  ) {
+    return _extractBaselineDelta(candidate, baseline);
+  }
+
+  @visibleForTesting
+  static bool baselineEchoForTesting(
+    String candidate,
+    String? baseline,
+  ) {
+    return _looksLikeBaselineEcho(candidate, baseline);
   }
 
   static bool _isInvalidResponseCandidate(
