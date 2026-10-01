@@ -43,14 +43,52 @@ class DynamicProviderRuntimeTests(unittest.TestCase):
         self.assertEqual(self.manager.get("api").name, "api")
         self.assertEqual(self.manager.get("api").capabilities(), [])
 
-    def test_dynamic_id_cannot_replace_static_provider(self):
-        from agent.providers.chatgpt_web import ChatGPTWebProvider
+    def test_arbitrary_web_ids_and_interaction_contracts_remain_dynamic(self):
+        first = ProviderDefinition(
+            "north-star",
+            "North Star",
+            ProviderType.WEB,
+            endpoint="https://example-one.test/chat",
+            configuration={
+                "web_interaction": {
+                    "version": 1,
+                    "input_selectors": ["textarea[data-composer]"],
+                    "submit_selectors": ["button[data-send]"],
+                    "submit_action": "click",
+                    "response_selectors": ["article[data-response]"],
+                    "response_mode": "last_visible_text",
+                }
+            },
+        )
+        second = ProviderDefinition(
+            "violet-lab",
+            "Violet Lab",
+            ProviderType.WEB,
+            endpoint="https://example-two.test/app",
+            configuration={
+                "web_interaction": {
+                    "version": 1,
+                    "input_selectors": ["[contenteditable=true]"],
+                    "submit_selectors": [],
+                    "submit_action": "enter",
+                    "response_selectors": [".answer"],
+                    "response_mode": "last_visible_text",
+                }
+            },
+        )
 
-        self.manager.register(ChatGPTWebProvider())
-        definition = ProviderDefinition("chatgpt_web", "Other", ProviderType.WEB)
+        self.manager.sync_dynamic((first, second), self.resolver)
 
-        with self.assertRaises(ValueError):
-            self.manager.register_dynamic(definition, self.resolver)
+        self.assertIsInstance(self.manager.get("north-star"), DynamicWebProvider)
+        self.assertIsInstance(self.manager.get("violet-lab"), DynamicWebProvider)
+        self.assertEqual(
+            self.manager.get("north-star").definition.configuration["web_interaction"]["submit_selectors"],
+            ["button[data-send]"],
+        )
+        self.assertEqual(
+            self.manager.get("violet-lab").definition.configuration["web_interaction"]["submit_action"],
+            "enter",
+        )
 
     def test_definition_refresh_preserves_attached_webview_controller(self):
         definition = ProviderDefinition(
