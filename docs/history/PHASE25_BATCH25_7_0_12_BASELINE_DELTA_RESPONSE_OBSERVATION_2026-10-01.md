@@ -1,0 +1,45 @@
+# Phase 25.7.0.12 — Baseline-relative Response Observation
+
+Date: 2026-10-01
+
+## Objective
+
+Prevent generic Claude response observation from accepting stable provider-page content as the provider response.
+
+## Evidence
+
+The 25.7.0.11 Real Desktop E2E reached:
+
+- prompt injection succeeded;
+- generic submit resolver correctly selected `enter-key`;
+- four nearby controls were rejected at score 25;
+- Claude-specific selectors produced no usable response;
+- generic page observation returned a stable **29,626-character** page payload;
+- that page payload reached stability 3/3 and was incorrectly emitted as `PROVIDER RESPONSE`;
+- capability persistence remained `evidence_count=0`.
+
+The observed payload contained Claude localization/welcome-page content rather than the requested capability probe JSON.
+
+## Change
+
+- Keep Claude-specific response extraction first.
+- When generic page observation is used, compare each candidate to the pre-interaction baseline.
+- If the candidate is the baseline with one newly inserted response segment, extract only that baseline-relative delta before stability sampling.
+- Treat a high-overlap baseline echo without a clean delta as invalid rather than accepting it as a response.
+- Preserve existing transient-state checks, stability sampling and machine-readable normalization.
+- Emit only delta length diagnostics; do not log page or response contents.
+
+## Acceptance Criteria
+
+1. Stable baseline page content cannot satisfy response stability by itself.
+2. A response appended to the baseline is reduced to the new response segment.
+3. Existing Claude-specific extraction remains preferred.
+4. Submit discovery behavior remains unchanged.
+5. Provider response content is not emitted by diagnostic logging.
+6. Desktop focused tests, full Flutter tests, analyzer and diff checks pass.
+7. Real capability discovery reaches the actual probe response, not page content.
+8. Capability profile reload returns non-empty persisted evidence.
+
+## Status
+
+IMPLEMENTED — LOCAL VALIDATION PENDING; REAL E2E/PERSISTENCE VERIFICATION PENDING
