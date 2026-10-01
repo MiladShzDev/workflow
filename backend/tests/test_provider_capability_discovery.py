@@ -104,6 +104,59 @@ class ProviderCapabilityDiscoveryTests(unittest.TestCase):
             self.assertEqual(refreshed, existing)
             self.assertEqual(discovery.load("provider-stable"), existing)
 
+    def test_probe_placeholder_capability_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+
+            async def probe(provider_id, prompt, request_id):
+                return {
+                    "success": True,
+                    "result": '{"capabilities":["..."]}',
+                    "actions": [],
+                }
+
+            discovery = CapabilityDiscovery(store=store, probe=probe)
+            profile = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-placeholder",
+                        display_name="Provider Placeholder",
+                        provider_type=ProviderType.WEB,
+                    ),
+                    request_id="discovery-placeholder",
+                )
+            )
+            self.assertEqual(profile.capabilities, ())
+            self.assertEqual(discovery.load_evidence("provider-placeholder"), ())
+
+    def test_probe_mixed_valid_and_placeholder_capabilities_keep_only_valid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = CapabilityProfileStore(Path(directory) / "capabilities.json")
+
+            async def probe(provider_id, prompt, request_id):
+                return {
+                    "success": True,
+                    "result": '{"capabilities":["code-generation","...","web research"]}',
+                    "actions": [],
+                }
+
+            discovery = CapabilityDiscovery(store=store, probe=probe)
+            profile = asyncio.run(
+                discovery.discover(
+                    ProviderDefinition(
+                        id="provider-mixed",
+                        display_name="Provider Mixed",
+                        provider_type=ProviderType.WEB,
+                    ),
+                    request_id="discovery-mixed",
+                )
+            )
+            self.assertEqual(profile.capabilities, ("code-generation", "web-research"))
+            self.assertEqual(
+                [item.capability for item in discovery.load_evidence("provider-mixed")],
+                ["code-generation", "web-research"],
+            )
+
     def test_probe_actions_are_rejected_without_capability_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             store = CapabilityProfileStore(Path(directory) / "capabilities.json")
