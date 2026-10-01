@@ -1,3 +1,16 @@
+## 2026-10-02 — Phase 25.7.0.17 — Desktop validation PASS after WebKit hardening
+
+Developer-machine evidence:
+- `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop tests: **26/26 PASS**.
+- Current synchronized validation head: `2367e0a21fb7696f0ec52777f17e331c936a6133`.
+
+The previous calibration-start WebKit failure has been addressed in the generated script and the follow-up lint correction is green.
+
+Remaining acceptance gate: repeat the real arbitrary-provider Desktop smoke from this head and prove behavioral calibration, persisted `web_interaction` v2, and a successful second automated request.
+
+PR #288 remains **DRAFT / NOT VALIDATED** until that smoke passes.
+
 ## 2026-10-02 — Phase 25.7.0.17 — Calibration script lint correction
 
 After the WebKit calibration bootstrap hardening, developer-machine `flutter analyze` reported one remaining `unnecessary_string_escapes` diagnostic in the generated calibration script. The JavaScript whitespace regex is now constructed at runtime so Dart no longer parses the backslash as a string escape, while the emitted JavaScript behavior remains `\\s+`.
