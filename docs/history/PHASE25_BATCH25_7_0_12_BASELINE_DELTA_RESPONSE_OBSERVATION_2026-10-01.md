@@ -25,7 +25,7 @@ The observed payload contained Claude localization/welcome-page content rather t
 - Keep Claude-specific response extraction first.
 - When generic page observation is used, compare each candidate to the pre-interaction baseline.
 - If the candidate is the baseline with one newly inserted response segment, extract only that baseline-relative delta before stability sampling.
-- Treat a high-overlap baseline echo without a clean delta as invalid rather than accepting it as a response.
+- Treat a large high-overlap baseline echo without a clean delta as invalid rather than accepting it as a response.
 - Preserve existing transient-state checks, stability sampling and machine-readable normalization.
 - Emit only delta length diagnostics; do not log page or response contents.
 
