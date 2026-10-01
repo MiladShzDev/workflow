@@ -21,13 +21,16 @@ void main() {
     expect(enterKey, greaterThan(nearInput));
     expect(script, contains('sessionStorage.setItem'));
     expect(script, contains('__myagentSubmitResults'));
+    expect(script, contains('__myagentResponseBaseline_'));
     expect(script, contains('requestId'));
     expect(script, contains('dispatchStrategy'));
     expect(script, contains('record(strategy, null, confidence)'));
+    expect(script, contains('const isVisible = (element) =>'));
     expect(script, contains('no_safe_submit_action'));
     expect(script, contains('enabled-after-input'));
     expect(script, contains('semantic-send-control'));
     expect(script, contains('form-submit'));
+    expect(script, contains('no_safe_submit_action'));
     expect(script, isNot(contains('near-input-control')));
     expect(script, isNot(contains('claude')));
     expect(script, isNot(contains('openai')));
