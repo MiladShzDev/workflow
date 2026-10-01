@@ -1,3 +1,12 @@
+## 2026-10-01 — Phase 25.7.0.17 — Backend focused validation PASS
+
+- Developer-machine focused backend suite: **31/31 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- Baseline-to-HEAD `git diff ... --check`: **PASS**.
+- Only a non-failing Python `datetime.utcnow()` deprecation warning was emitted.
+- Batch remains open only for the required real arbitrary-provider Desktop smoke.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Desktop focused validation PASS
 
 - Developer-machine `flutter analyze`: **PASS — No issues found**.
