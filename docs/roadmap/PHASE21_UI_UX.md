@@ -2,9 +2,9 @@
 
 ## Status
 
-**PLANNED — starts after Phase 20**
+**REFERENCE WORKSTREAM — future execution consolidated into Phase 27**
 
-Phase 21 contains the previously developed UI/UX work plus the remaining product presentation work, now explicitly scheduled after the autonomous runtime has been validated.
+The former Phase 21 planning remains the canonical historical source for the UI/UX workstream. Future execution is consolidated into reserved Phase 27, which expands the scope with contemporary product-wide visual excellence and cross-platform presentation requirements.
 
 ## Architectural boundary
 
@@ -30,3 +30,6 @@ The UI must not own provider authority, Workspace mutation, Action execution, ro
 8. Accessibility and interaction-quality hardening
 9. Visual regression / golden coverage where valuable
 10. Final real-desktop UX acceptance
+
+
+Future consolidated phase: docs/roadmap/PHASE27_UI_UX_PRODUCT_EXCELLENCE.md.

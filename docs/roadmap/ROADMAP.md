@@ -1,3 +1,35 @@
+# Future Phase Registry — Reserved Roadmap
+
+## Purpose
+
+This registry records future architectural phases before their activation so planned work cannot be forgotten.
+
+**Execution rule:** a reserved phase is not the active phase. No reserved phase may start until its predecessor's closure gate is satisfied.
+
+### Phase 26 — Cross-Platform Product Architecture & macOS/Windows Parity
+
+Status: **RESERVED — NOT ACTIVE**
+
+Scope: project-wide audit and implementation of macOS/Windows parity across Desktop, WebView/provider runtime, bridge, Computer Use, filesystem, process execution, secrets, permissions, persistence, packaging, release readiness and real-host E2E.
+
+Definition: docs/roadmap/PHASE26_CROSS_PLATFORM_PRODUCT_ARCHITECTURE.md
+
+### Phase 27 — Product UI/UX Excellence & Visual Experience
+
+Status: **RESERVED — NOT ACTIVE**
+
+Scope: product-wide specialist UX/UI audit, contemporary design research, design-system refinement, workflow redesign, accessibility, responsive behavior, provider/capability presentation and real-desktop visual acceptance.
+
+Definition: docs/roadmap/PHASE27_UI_UX_PRODUCT_EXCELLENCE.md
+
+Source workstream: former Phase 19 / Phase 21 UI/UX planning and Issue #75.
+
+### Activation order
+
+Phase 25 closure → Phase 26 → Phase 27
+
+Neither Phase 26 nor Phase 27 changes the current Phase 25 acceptance gate.
+
 ## 2026-09-27 — Phase 23.7.5 Defined
 
 Phase 23.7.5 is the active bounded slice: compose durable unresolved-operation reconciliation into the canonical `ProjectExecutionLoop` recovery path without introducing a parallel recovery authority.

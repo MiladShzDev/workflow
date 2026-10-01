@@ -575,4 +575,4 @@ Real Desktop acceptance evidence is recorded in `docs/history/PHASE25_BATCH25_7X
 - Generic semantic submit control selected without provider-specific selectors.
 - Persisted capability profile: **14 evidence records / 14 capabilities**.
 
-This closes the bounded 25.7.x capability-discovery prerequisite. The separate Issue #277 full Project E2E acceptance remains open; Phase 26 remains undefined.
+This closes the bounded 25.7.x capability-discovery prerequisite. The separate Issue #277 full Project E2E acceptance remains open; Phase 26 is reserved/pre-registered but remains non-active until Phase 25 is fully closed and merged to main.

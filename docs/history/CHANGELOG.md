@@ -1,3 +1,11 @@
+## 2026-10-01 — Future Phase Registry: Cross-Platform + UI/UX
+
+- Reserved **Phase 26 — Cross-Platform Product Architecture & macOS/Windows Parity** as the project-wide cross-platform audit/implementation phase.
+- Reserved **Phase 27 — Product UI/UX Excellence & Visual Experience**, consolidating the previously defined Phase 19 / Phase 21 UI/UX workstream.
+- Activation order is Phase 25 closure → Phase 26 → Phase 27.
+- Neither reserved phase changes the active Phase 25 acceptance gate.
+- Phase definitions are recorded in docs/roadmap/PHASE26_CROSS_PLATFORM_PRODUCT_ARCHITECTURE.md and docs/roadmap/PHASE27_UI_UX_PRODUCT_EXCELLENCE.md.
+
 ## 2026-10-01 — Phase 25.7.x — Real Desktop Capability Discovery Accepted
 
 - Closed the bounded real Desktop capability-discovery acceptance after a developer-machine macOS E2E.

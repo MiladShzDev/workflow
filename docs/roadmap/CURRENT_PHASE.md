@@ -1,3 +1,20 @@
+## Reserved Future Phases — 2026-10-01
+
+Phase 26 — Cross-Platform Product Architecture & macOS/Windows Parity — **RESERVED / NOT ACTIVE**.
+
+Phase 27 — Product UI/UX Excellence & Visual Experience — **RESERVED / NOT ACTIVE**.
+
+Activation order:
+Phase 25 closure → Phase 26 → Phase 27
+
+These reservations do not alter the current Phase 25 acceptance gate.
+
+Definition documents:
+- docs/roadmap/PHASE26_CROSS_PLATFORM_PRODUCT_ARCHITECTURE.md
+- docs/roadmap/PHASE27_UI_UX_PRODUCT_EXCELLENCE.md
+
+---
+
 ## 2026-10-01 — Phase 25.7.x Real Desktop Capability Discovery — CLOSED
 
 The bounded Phase 25.7.x capability-discovery prerequisite has now passed developer-machine validation and real Claude macOS E2E.
@@ -16,7 +33,7 @@ Validated head: `9d7b62be894792c915a8cbf6aff716824d595277`.
 
 History: `docs/history/PHASE25_BATCH25_7X_REAL_DESKTOP_CAPABILITY_DISCOVERY_VALIDATION_2026-10-01.md`.
 
-The separate full Project E2E acceptance tracked by Issue #277 remains open. Phase 26 remains undefined until the full Phase 25 acceptance is closed.
+The separate full Project E2E acceptance tracked by Issue #277 remains open. Phase 26 is reserved/pre-registered but remains non-active until the full Phase 25 acceptance is closed and merged to main.
 
 ---
 
