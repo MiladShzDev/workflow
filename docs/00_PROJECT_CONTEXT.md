@@ -1,3 +1,25 @@
+## 2026-10-01 — Phase 25.7.x Real Desktop Capability Discovery — CLOSED
+
+The bounded Phase 25.7.x capability-discovery prerequisite has now passed developer-machine validation and real Claude macOS E2E.
+
+Evidence:
+- `flutter test`: **192/192 PASS**
+- `flutter analyze`: **PASS**
+- `git diff --check`: **PASS**
+- `git diff main...HEAD --check`: **PASS**
+- generic composer discovery succeeded;
+- semantic send control selected as `discovered-submit-control` at score 60 while unrelated nearby controls were rejected;
+- provider response reached 3/3 stable samples and emitted completion;
+- capability discovery persisted **14** evidence records and the profile reload returned the same non-empty profile.
+
+Validated head: `9d7b62be894792c915a8cbf6aff716824d595277`.
+
+History: `docs/history/PHASE25_BATCH25_7X_REAL_DESKTOP_CAPABILITY_DISCOVERY_VALIDATION_2026-10-01.md`.
+
+The separate full Project E2E acceptance tracked by Issue #277 remains open. Phase 26 remains undefined until the full Phase 25 acceptance is closed.
+
+---
+
 ## 2026-09-30 — Phase 25.7.x Routing Readiness Definition
 
 Batch 25.7.x is now **DEFINED — IMPLEMENTATION NOT STARTED**. It is the bounded prerequisite between dynamic Provider registration and the existing evidence-based capability/routing architecture.
