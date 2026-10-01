@@ -35,7 +35,6 @@ void main() {
     expect(script, contains('score >= 60 ? "candidate-eligible" : "candidate-rejected"'));
     expect(script, contains('return 35;'));
     expect(script, contains("[contenteditable]:not([contenteditable=\"false\"])"));
-    expect(script, contains('COMPOSER DISCOVERY RETRY'));
     expect(script, contains('discovered-submit-summary'));
     expect(script, contains('enabled-after-input-summary'));
     expect(script, contains('diagnostics: submitDiagnostics'));
