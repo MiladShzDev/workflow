@@ -40,18 +40,24 @@ Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → W
 ## Validation Evidence
 Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعتبارسنجی شده‌اند. آخرین validation محلی Slice 9.3 شامل `flutter analyze` موفق و **16/16** تست Flutter موفق است.
 
-## Generic Provider Submit Resolution
+## Declarative Web Provider Interaction
 
-Provider send() uses a provider-neutral submit strategy resolver after input injection:
+Web Provider interaction is driven by `ProviderDefinition.configuration.web_interaction`.
 
-1. visible/enabled button[type=submit], scoped to the input form when available;
-2. visible/enabled accessibility controls (button / role=button) whose accessible, name, title or text metadata indicates send or submit;
-3. visible icon/button controls spatially adjacent to the discovered input, preferring the provider composer context and the trailing/right-hand control;
-4. an Enter-key event sequence as the final fallback, with submission state verification.
+When the contract is present:
 
-The selected strategy is recorded per request_id in provider-session storage **before** the interaction is dispatched, so a navigation/re-render triggered by submission does not discard the bridge acknowledgement. The observer remains responsible for proving that a provider response was actually produced. Provider-specific selectors are not part of this resolver.
+1. input/composer discovery uses only the configured `input_selectors`;
+2. `submit_action=click` uses only the configured `submit_selectors`;
+3. `submit_action=enter` dispatches Enter on the configured composer;
+4. response observation uses only the configured `response_selectors` and `response_mode`.
 
-The generic interaction slice is locally validated and has passed real Claude macOS E2E for capability discovery; the separate full Project E2E remains a distinct acceptance boundary.
+A configured provider therefore never selects an interaction strategy from Provider ID, endpoint host, vendor name or a vendor-specific adapter.
+
+If the contract is absent for a legacy Web Provider, the existing generic provider-neutral submit/read fallback remains available. This fallback does not classify the vendor or endpoint.
+
+For the complete declarative contract see `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
+
+The separate full Project E2E remains a distinct acceptance boundary.
 
 
 Generic composer readiness:
