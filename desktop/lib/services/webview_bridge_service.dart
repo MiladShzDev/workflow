@@ -389,20 +389,42 @@ class WebViewBridgeService {
       }
     }
 
+    const inputRect = input.getBoundingClientRect();
+    const inputCenterY = inputRect.top + inputRect.height / 2;
+
     const semanticCandidates = currentControls
         .filter((element) => hasSendSemantics(element))
         .map((element) => {
           const before = controlsBefore.get(element);
-          let score = 0;
-          if (attributeText(element)) score += 40;
-          if (element.closest("form") === form && form) score += 25;
+          const rect = element.getBoundingClientRect();
+          const centerY = rect.top + rect.height / 2;
+          const sameForm = form && element.closest("form") === form;
+          const horizontalDistance = Math.abs(
+            rect.left - inputRect.right,
+          );
+          const verticalDistance = Math.abs(centerY - inputCenterY);
+
+          if (!sameForm &&
+              (horizontalDistance > 320 ||
+                  verticalDistance > Math.max(inputRect.height * 1.5, 64))) {
+            return null;
+          }
+
+          let score = 40;
+          if (sameForm) score += 25;
           if (before && before.disabled &&
               !element.disabled &&
               element.getAttribute("aria-disabled") !== "true") {
             score += 35;
           }
+          if (horizontalDistance <= 320 &&
+              verticalDistance <= Math.max(inputRect.height * 1.5, 64)) {
+            score += 20;
+          }
+
           return {element, score};
         })
+        .filter(Boolean)
         .sort((a, b) => b.score - a.score);
 
     if (semanticCandidates.length > 0 &&
