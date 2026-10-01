@@ -1,3 +1,14 @@
+## 2026-10-01 — Phase 25.7.0.17 — Behavioral calibration implementation validation reset
+
+- Previous backend/Desktop PASS evidence is **superseded** because the interaction architecture was revised.
+- New implementation adds behavioral WebView calibration, generated version-2 interaction profiles, fail-closed pre-calibration sending, and removes the internal login gate.
+- No local validation is claimed yet for this revised implementation.
+- Required commands must be rerun on the developer machine after `git pull --ff-only`.
+- Final acceptance still requires a real Desktop smoke with a completely arbitrary, non-vendor-named Web Provider where the user sends the calibration message manually inside the WebView.
+
+Status: **IMPLEMENTED — VALIDATION PENDING / PR remains DRAFT.**
+
+
 ## 2026-10-01 — Phase 25.7.0.17 — Backend focused validation PASS
 
 - Developer-machine focused backend suite:
