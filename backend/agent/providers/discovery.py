@@ -14,6 +14,7 @@ from agent.providers.intelligence import (
     CapabilityProfile,
     CapabilityProfileBuilder,
     EvidenceSource,
+    normalize_capability_identifier,
 )
 from agent.providers.models import ProviderDefinition
 from agent.providers.official_metadata import TrustedOfficialMetadataAdapter
@@ -77,10 +78,13 @@ class CapabilityDiscovery:
         observed_at = datetime.now(timezone.utc)
 
         for index, capability in enumerate(definition.capabilities):
+            normalized_capability = normalize_capability_identifier(capability)
+            if normalized_capability is None:
+                continue
             evidence.append(
                 CapabilityEvidence(
                     provider_id=definition.id,
-                    capability=capability.strip(),
+                    capability=normalized_capability,
                     source=EvidenceSource.METADATA,
                     confidence=0.50,
                     observed_at=observed_at,
@@ -199,12 +203,13 @@ class CapabilityDiscovery:
         latency_ms = (time.monotonic() - started) * 1000.0
         evidence: list[CapabilityEvidence] = []
         for index, capability in enumerate(capabilities[:32]):
-            if not isinstance(capability, str) or not capability.strip():
+            normalized_capability = normalize_capability_identifier(capability)
+            if normalized_capability is None:
                 continue
             evidence.append(
                 CapabilityEvidence(
                     provider_id=definition.id,
-                    capability=capability.strip(),
+                    capability=normalized_capability,
                     source=EvidenceSource.PROBE,
                     confidence=0.80,
                     observed_at=datetime.now(timezone.utc),
