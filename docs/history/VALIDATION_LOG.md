@@ -1,3 +1,16 @@
+## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop validation blocker fixes
+
+- Developer-machine backend focused suite on behavioral-calibration architecture: **33/33 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- Baseline-to-HEAD diff check: **PASS**.
+- Revised Desktop `flutter analyze` initially exposed 6 issues.
+- Corrective commits removed the obsolete `authenticated` call, removed an unused lifecycle helper, eliminated unnecessary Dart string escapes in the calibration script, and preserved provider configuration propagation.
+- Desktop analyze/tests must be rerun on the developer machine against the latest head.
+- Real arbitrary-provider Desktop smoke remains pending.
+
+Status: **IMPLEMENTED — BACKEND PASS / DESKTOP RERUN PENDING / REAL SMOKE PENDING.**
+
 ## 2026-10-01 — Phase 25.7.0.17 — Behavioral calibration implementation validation reset
 
 - Previous backend/Desktop PASS evidence is **superseded** because the interaction architecture was revised.
