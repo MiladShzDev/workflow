@@ -1,3 +1,10 @@
+## 2026-10-02 — Phase 25.7.0.17 — Calibration script lint correction
+
+After the WebKit calibration bootstrap hardening, developer-machine `flutter analyze` reported one remaining `unnecessary_string_escapes` diagnostic in the generated calibration script. The JavaScript whitespace regex is now constructed at runtime so Dart no longer parses the backslash as a string escape, while the emitted JavaScript behavior remains `\\s+`.
+
+Current state: **Focused Desktop tests 26/26 PASS; Flutter analyze must be rerun; real Desktop smoke remains pending.**
+
+PR #288 remains **DRAFT / NOT VALIDATED**.
 ## 2026-10-02 — Phase 25.7.0.17 — Real Desktop smoke bootstrap failure and hardening
 
 The first real Desktop smoke reached the WebView successfully, but behavioral calibration failed immediately when `runJavaScript` attempted to install the calibration script:
