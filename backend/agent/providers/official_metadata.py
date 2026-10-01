@@ -5,7 +5,11 @@ from urllib.parse import urlparse
 
 import httpx
 
-from agent.providers.intelligence import CapabilityEvidence, EvidenceSource
+from agent.providers.intelligence import (
+    CapabilityEvidence,
+    EvidenceSource,
+    normalize_capability_identifier,
+)
 from agent.providers.models import ProviderDefinition
 
 
@@ -109,12 +113,13 @@ class TrustedOfficialMetadataAdapter:
         }
         evidence: list[CapabilityEvidence] = []
         for index, capability in enumerate(capabilities[:32]):
-            if not isinstance(capability, str) or not capability.strip():
+            normalized_capability = normalize_capability_identifier(capability)
+            if normalized_capability is None:
                 continue
             evidence.append(
                 CapabilityEvidence(
                     provider_id=definition.id,
-                    capability=capability.strip(),
+                    capability=normalized_capability,
                     source=EvidenceSource.METADATA,
                     confidence=0.50,
                     observed_at=self._observed_at(observed_at),
