@@ -14,7 +14,6 @@ class ProviderPanel extends StatefulWidget {
 
 class _ProviderPanelState extends State<ProviderPanel> {
   late final AIWebViewManager manager;
-  final TextEditingController promptController = TextEditingController();
 
   List<Map<String, dynamic>> providers = [];
   String? selected;
@@ -39,7 +38,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
   @override
   void dispose() {
     manager.removeListener(_onRuntimeChanged);
-    promptController.dispose();
     super.dispose();
   }
 
@@ -215,9 +213,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
   }
 
-  Future<void> runPrompt() async {
+  Future<void> runPrompt(String rawPrompt) async {
     final provider = selected;
-    final prompt = promptController.text.trim();
+    final prompt = rawPrompt.trim();
     final definition = provider == null ? null : _definition(provider);
     if (provider == null ||
         prompt.isEmpty ||
@@ -416,7 +414,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
         ),
       _RequestLifecyclePanel(
         provider: currentProvider,
-        controller: promptController,
         status: requestStatus,
         requestId: requestId,
         response: requestResponse,
@@ -487,19 +484,17 @@ Future<Map<String, String>?> _showProviderDialog(
   return result;
 }
 
-class _RequestLifecyclePanel extends StatelessWidget {
+class _RequestLifecyclePanel extends StatefulWidget {
   final String? provider;
-  final TextEditingController controller;
   final String status;
   final String? requestId;
   final String response;
   final String? error;
   final bool sending;
-  final VoidCallback onSend;
+  final ValueChanged<String> onSend;
 
   const _RequestLifecyclePanel({
     required this.provider,
-    required this.controller,
     required this.status,
     required this.requestId,
     required this.response,
@@ -507,6 +502,19 @@ class _RequestLifecyclePanel extends StatelessWidget {
     required this.sending,
     required this.onSend,
   });
+
+  @override
+  State<_RequestLifecyclePanel> createState() => _RequestLifecyclePanelState();
+}
+
+class _RequestLifecyclePanelState extends State<_RequestLifecyclePanel> {
+  late final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   Widget _text(String value) => Container(
     constraints: const BoxConstraints(maxHeight: 140),
@@ -516,18 +524,19 @@ class _RequestLifecyclePanel extends StatelessWidget {
   );
 
   @override
+  @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: const BoxDecoration(color: Color(0xFF121214), border: Border(top: BorderSide(color: Color(0xFF2A2A2E)))),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [const Text('Request lifecycle', style: TextStyle(fontWeight: FontWeight.w700)), const Spacer(), Text(status)]),
-      if (requestId != null) Text('Request ID: $requestId', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+      Row(children: [const Text('Request lifecycle', style: TextStyle(fontWeight: FontWeight.w700)), const Spacer(), Text(widget.status)]),
+      if (widget.requestId != null) Text('Request ID: ${widget.requestId}', style: const TextStyle(color: Colors.white38, fontSize: 11)),
       const SizedBox(height: 8),
-      TextField(controller: controller, minLines: 2, maxLines: 4, enabled: !sending && provider != null, decoration: const InputDecoration(hintText: 'Send a prompt to the selected provider...', filled: true, fillColor: Color(0xFF18181B), border: OutlineInputBorder())),
+      TextField(controller: _controller, minLines: 2, maxLines: 4, enabled: !widget.sending && widget.provider != null, decoration: const InputDecoration(hintText: 'Send a prompt to the selected provider...', filled: true, fillColor: Color(0xFF18181B), border: OutlineInputBorder())),
       const SizedBox(height: 8),
-      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: sending || provider == null ? null : onSend, icon: sending ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send), label: Text(sending ? 'Running...' : 'Run request'))),
-      if (error != null) ...[const SizedBox(height: 8), _text(error!)],
-      if (response.isNotEmpty && status == 'completed') ...[const SizedBox(height: 8), const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 4), _text(response)],
+      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: widget.sending || widget.provider == null ? null : () => widget.onSend(_controller.text), icon: widget.sending ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send), label: Text(widget.sending ? 'Running...' : 'Run request'))),
+      if (widget.error != null) ...[const SizedBox(height: 8), _text(widget.error!)],
+      if (widget.response.isNotEmpty && widget.status == 'completed') ...[const SizedBox(height: 8), const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 4), _text(widget.response)],
     ]),
   );
 }
