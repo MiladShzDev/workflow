@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'event_client.dart';
+import 'web_interaction_discovery_service.dart';
 
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
   static final Map<String, Map<String, dynamic>> _providerConfigurations = {};
   static final Set<String> _activeRequests = {};
   static final Set<String> _cancelledRequests = {};
+  static final Map<String, String> _calibrationSessions = {};
 
   static const Duration javascriptTimeout = Duration(seconds: 10);
   static const Duration responseTimeout = Duration(seconds: 60);
@@ -34,9 +36,86 @@ class WebViewBridgeService {
         Map<String, dynamic>.from(configuration);
   }
 
+
   static void unregister(String provider) {
+    final sessionId = _calibrationSessions.remove(provider);
+    final controller = _controllers[provider];
+    if (sessionId != null && controller != null) {
+      WebInteractionDiscoveryService.stop(controller, sessionId);
+    }
     _controllers.remove(provider);
     _providerConfigurations.remove(provider);
+  }
+
+  static bool isInteractionCalibrated(String provider) {
+    final interaction = _providerConfigurations[provider]?['web_interaction'];
+    if (interaction is! Map) return false;
+    return interaction['version'] == 2 &&
+        interaction['discovery'] == 'behavioral' &&
+        interaction['input_selectors'] is List &&
+        interaction['input_selectors'].isNotEmpty &&
+        interaction['response_selectors'] is List &&
+        interaction['response_selectors'].isNotEmpty &&
+        interaction['submit_action'] is String;
+  }
+
+  static Future<bool> startInteractionCalibration(String provider) async {
+    final controller = _controllers[provider];
+    if (controller == null) return false;
+
+    final existing = _calibrationSessions[provider];
+    if (existing != null) return true;
+
+    final sessionId =
+        '\${provider.hashCode}_\${DateTime.now().microsecondsSinceEpoch}';
+    try {
+      await WebInteractionDiscoveryService.start(controller, sessionId);
+      _calibrationSessions[provider] = sessionId;
+      return true;
+    } catch (error) {
+      debugPrint('WEB INTERACTION CALIBRATION START ERROR: $error');
+      return false;
+    }
+  }
+
+  static Future<Map<String, dynamic>?> readInteractionCalibration(
+    String provider,
+  ) async {
+    final controller = _controllers[provider];
+    final sessionId = _calibrationSessions[provider];
+    if (controller == null || sessionId == null) return null;
+
+    final profile = await WebInteractionDiscoveryService.read(
+      controller,
+      sessionId,
+    );
+    if (profile != null) {
+      await WebInteractionDiscoveryService.stop(controller, sessionId);
+      _calibrationSessions.remove(provider);
+      registerProviderMetadata(provider, {
+        ...?_providerConfigurations[provider],
+        'web_interaction': profile,
+      });
+      return profile;
+    }
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> interactionCalibrationState(
+    String provider,
+  ) async {
+    final controller = _controllers[provider];
+    final sessionId = _calibrationSessions[provider];
+    if (controller == null || sessionId == null) return null;
+    return WebInteractionDiscoveryService.readState(controller, sessionId);
+  }
+
+  static Future<void> stopInteractionCalibration(String provider) async {
+    final controller = _controllers[provider];
+    final sessionId = _calibrationSessions.remove(provider);
+    if (controller != null && sessionId != null) {
+      await WebInteractionDiscoveryService.stop(controller, sessionId);
+    }
   }
 
   static bool exists(String provider) {
@@ -95,6 +174,10 @@ class WebViewBridgeService {
     if (controller == null) {
       debugPrint('SEND FAILED: controller not found for $provider');
       return _failure(provider, requestId, 'controller_not_found');
+    }
+
+    if (!isInteractionCalibrated(provider)) {
+      return _failure(provider, requestId, 'interaction_not_calibrated');
     }
 
     _startRequest(requestId);
