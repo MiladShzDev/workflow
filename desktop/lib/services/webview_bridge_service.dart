@@ -1082,175 +1082,93 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
   ) async {
-    final endpoint = _providerEndpoints[provider];
-    final host = endpoint == null ? '' : (Uri.tryParse(endpoint)?.host.toLowerCase() ?? '');
-
-    final isChatGpt = host == 'chatgpt.com' ||
-        host.endsWith('.chatgpt.com') ||
-        host == 'chat.openai.com' ||
-        host.endsWith('.openai.com') ||
-        provider == 'openai' ||
-        provider == 'chatgpt_web';
-
-    final isClaude = host == 'claude.ai' ||
-        host.endsWith('.claude.ai') ||
-        provider == 'claude';
-
-    if (isChatGpt) {
-      return _readChatGPTResponse(controller);
+    final interaction = _providerConfigurations[provider]?['web_interaction'];
+    if (interaction is Map) {
+      return _readConfiguredResponse(
+        controller,
+        Map<String, dynamic>.from(interaction),
+      );
     }
-
-    if (isClaude) {
-      final response = await _readClaudeResponse(controller);
-      if (!_hasUsableClaudeResponse(response)) {
-        debugPrint('CLAUDE RESPONSE FALLBACK: generic-page-observation');
-        return _readPageText(controller);
-      }
-      return response;
-    }
-
     return _readPageText(controller);
   }
 
-  @visibleForTesting
-  static String? providerEndpointForTesting(String provider) =>
-      _providerEndpoints[provider];
-
-  @visibleForTesting
-  static String responseAdapterForTesting(
-    String provider,
-    String endpoint,
-  ) {
-    final host = Uri.tryParse(endpoint)?.host.toLowerCase() ?? '';
-    if (host == 'claude.ai' || host.endsWith('.claude.ai')) {
-      return 'claude';
-    }
-    if (host == 'chatgpt.com' ||
-        host.endsWith('.chatgpt.com') ||
-        host == 'chat.openai.com' ||
-        host.endsWith('.openai.com')) {
-      return 'chatgpt';
-    }
-    if (provider == 'claude') return 'claude';
-    if (provider == 'openai' || provider == 'chatgpt_web') return 'chatgpt';
-    return 'generic';
-  }
-
-  static bool _hasUsableClaudeResponse(String? response) {
-    return response != null && response.trim().isNotEmpty;
-  }
-
-  @visibleForTesting
-  static bool claudeResponseFallbackNeededForTesting(String? response) {
-    return !_hasUsableClaudeResponse(response);
-  }
-
-  @visibleForTesting
-  static String claudeResponseScriptForTesting() => _claudeResponseScript();
-
-  static String _claudeResponseScript() => r'''
-(() => {
-  const selectors = [
-    '.font-claude-response',
-    '[data-testid="ai-message"]',
-    '[data-testid="assistant-message"]',
-    '[data-testid="message-assistant"]',
-    '.assistant-message'
-  ];
-  const messages = [];
-  for (const selector of selectors) {
-    for (const element of document.querySelectorAll(selector)) {
-      if (!messages.includes(element)) messages.push(element);
-    }
-  }
-  const visible = messages.filter((element) => {
-    const rect = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    return rect.width > 0 && rect.height > 0 &&
-        style.display !== 'none' && style.visibility !== 'hidden';
-  });
-  const candidates = visible.length > 0 ? visible : messages;
-  const last = candidates[candidates.length - 1];
-  if (!last) return JSON.stringify({found: false, count: 0, text: ''});
-  const content = last.querySelector(
-    '.standard-markdown,.progressive-markdown,.markdown,.prose'
-  );
-  const text = (content?.innerText || last.innerText || last.textContent || '').trim();
-  return JSON.stringify({found: text.length > 0, count: candidates.length, text});
-})();
-''';
-
-  static Future<String?> _readClaudeResponse(
+  static Future<String?> _readConfiguredResponse(
     WebViewController controller,
+    Map<String, dynamic> interaction,
   ) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult(
-        _claudeResponseScript(),
-      );
-      final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic>) {
-        final text = decoded['text'];
-        if (text is String && text.trim().isNotEmpty) {
-          debugPrint('CLAUDE RESPONSE FOUND: ${text.trim().length}');
-          return text.trim();
-        }
-      }
-      return null;
-    } catch (error) {
-      debugPrint('CLAUDE RESPONSE READ ERROR: $error');
-      return null;
-    }
-  }
+    final selectors = interaction['response_selectors'];
+    if (selectors is! List || selectors.isEmpty) return null;
 
-  static Future<String?> _readChatGPTResponse(
-    WebViewController controller,
-  ) async {
+    final encodedSelectors = jsonEncode(
+      selectors.whereType<String>().toList(),
+    );
+    final responseMode =
+        interaction['response_mode']?.toString() ?? 'last_visible_text';
+
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
-  const selectors = [
-    "[data-message-author-role='assistant']",
-    "[data-role='assistant']",
-    "[data-message-author='assistant']",
-    "article[data-turn='assistant']",
-    "[data-testid^='conversation-turn-'][data-turn='assistant']"
-  ];
+  const selectors = $encodedSelectors;
+  const responseMode = ${jsonEncode(responseMode)};
   const messages = [];
+
   for (const selector of selectors) {
-    for (const element of document.querySelectorAll(selector)) {
-      if (!messages.includes(element)) messages.push(element);
-    }
+    try {
+      for (const element of document.querySelectorAll(selector)) {
+        if (!messages.includes(element)) messages.push(element);
+      }
+    } catch (_) {}
   }
-  if (messages.length === 0) {
-    return JSON.stringify({found: false, count: 0, text: ""});
-  }
-  const visibleMessages = messages.filter((element) => {
+
+  const visible = messages.filter((element) => {
     const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
+    const style = getComputedStyle(element);
+    return rect.width > 0 &&
+        rect.height > 0 &&
+        style.display !== 'none' &&
+        style.visibility !== 'hidden';
   });
-  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
-  const last = candidates[candidates.length - 1];
-  const markdown = last.querySelector('.markdown.prose');
-  const text = (markdown?.innerText || last.innerText || last.textContent || '').trim();
-  return JSON.stringify({found: true, count: candidates.length, text});
+
+  if (responseMode !== 'last_visible_text') {
+    return JSON.stringify({
+      found: false,
+      error: 'unsupported_response_mode'
+    });
+  }
+
+  const last = visible[visible.length - 1];
+  if (!last) {
+    return JSON.stringify({found: false, text: ''});
+  }
+
+  const responseText = (last.innerText || last.textContent || '').trim();
+  return JSON.stringify({
+    found: responseText.length > 0,
+    text: responseText
+  });
 })();
 ''');
-
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
-        final text = decoded['text'];
-        if (text is String && text.trim().isNotEmpty) {
-          debugPrint('CHATGPT RESPONSE FOUND: ${text.trim().length}');
-          return text.trim();
+        final textValue = decoded['text'];
+        if (textValue is String && textValue.trim().isNotEmpty) {
+          return textValue.trim();
         }
-        return null;
       }
-      if (decoded is String && decoded.trim().isNotEmpty) return decoded.trim();
       return null;
     } catch (error) {
-      debugPrint('CHATGPT RESPONSE READ ERROR: $error');
+      debugPrint('CONFIGURED RESPONSE READ ERROR: $error');
       return null;
     }
+  }
+
+  @visibleForTesting
+  static Map<String, dynamic>? providerConfigurationForTesting(
+    String provider,
+  ) {
+    final configuration = _providerConfigurations[provider];
+    if (configuration == null) return null;
+    return Map<String, dynamic>.from(configuration);
   }
 
   static Future<String?> _readResponseBaseline(
