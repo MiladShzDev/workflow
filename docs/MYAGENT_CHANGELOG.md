@@ -1,3 +1,12 @@
+## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop focused validation PASS
+
+- `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop tests: **26/26 PASS**.
+- Behavioral discovery, Provider panel lifecycle, submit strategy, machine response and AI WebView manager coverage all pass.
+- Backend focused validation remains **33/33 PASS** with compileall and diff checks PASS.
+- Remaining gate: real arbitrary-provider Desktop smoke with behavioral calibration and a second automated request.
+- PR #288 remains DRAFT pending that real smoke.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Desktop validation blocker fixes
 
 - Backend focused validation on the revised behavioral calibration architecture: **33/33 PASS**.
