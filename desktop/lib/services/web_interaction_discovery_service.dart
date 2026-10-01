@@ -229,7 +229,7 @@ class WebInteractionDiscoveryService {
     }
 
     const text = (element.innerText || element.textContent || "")
-        .replace(/\s+/g, " ")
+        .replace(/\\s+/g, " ")
         .trim();
 
     if (text.length < 2 || text.length > 6000) return false;
@@ -463,7 +463,7 @@ class WebInteractionDiscoveryService {
   }
 
   static String _stateKey(String sessionId) =>
-      '__myagentWebInteractionCalibration_${sessionId.replaceAll(RegExp(r'[^A-Za-z0-9_]'), '_')}';
+      '__myagentWebInteractionCalibration_$sessionId';
 
   static dynamic _decode(Object? value) {
     if (value == null) return null;
