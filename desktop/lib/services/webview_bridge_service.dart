@@ -1001,6 +1001,10 @@ class WebViewBridgeService {
   }
 
   @visibleForTesting
+  static String? providerEndpointForTesting(String provider) =>
+      _providerEndpoints[provider];
+
+  @visibleForTesting
   static String responseAdapterForTesting(
     String provider,
     String endpoint,
