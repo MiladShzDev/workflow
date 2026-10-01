@@ -23,6 +23,7 @@ void main() {
     expect(script, contains('requestId'));
     expect(script, contains('submission_not_observed'));
     expect(script, contains('inputCleared'));
+    expect(script, isNot(contains('.isEmpty')));
     expect(script, isNot(contains('claude')));
     expect(script, isNot(contains('openai')));
     expect(script, isNot(contains('chatgpt')));

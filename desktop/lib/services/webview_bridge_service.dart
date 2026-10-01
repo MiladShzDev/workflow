@@ -350,7 +350,7 @@ class WebViewBridgeService {
             controlCenterY - inputCenterY,
           );
           const rightOfInput = rect.left >= inputRect.left;
-          const noText = (element.textContent || "").trim().isEmpty;
+          const noText = (element.textContent || "").trim().length === 0;
 
           let score = 0;
           if (rightOfInput) score += 25;
@@ -361,6 +361,12 @@ class WebViewBridgeService {
           }
           if (form && element.closest("form") === form) score += 30;
           if (element.querySelector("svg")) score += 10;
+          if (rightOfInput) {
+            score += Math.max(
+              0,
+              Math.min(rect.left - inputRect.left, 200),
+            ) / 5;
+          }
 
           return {element, score, rect};
         })

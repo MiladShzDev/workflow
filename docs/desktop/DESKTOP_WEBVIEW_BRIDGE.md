@@ -44,9 +44,10 @@ Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعت�
 
 Provider send() uses a provider-neutral submit strategy resolver after input injection:
 
-1. visible/enabled button[type=submit];
+1. visible/enabled button[type=submit], scoped to the input form when available;
 2. visible/enabled accessibility controls (button / role=button) whose accessible, name, title or text metadata indicates send or submit;
-3. an Enter-key event sequence on the discovered input.
+3. visible icon/button controls spatially adjacent to the discovered input, preferring the provider composer context and the trailing/right-hand control;
+4. an Enter-key event sequence as the final fallback, with submission state verification.
 
 The selected strategy is recorded per request_id, and response observation starts only after a submit strategy has been dispatched. Provider-specific selectors are not part of this resolver.
 
