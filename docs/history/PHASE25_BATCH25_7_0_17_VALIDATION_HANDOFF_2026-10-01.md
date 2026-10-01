@@ -1,3 +1,23 @@
+## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop validation PASS
+
+Developer-machine evidence now includes:
+- Backend focused suite: **33/33 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- Baseline-to-HEAD diff check: **PASS**.
+- `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop suite: **26/26 PASS**.
+- Validation ran after `git pull --ff-only` against the corrected branch head following commit `7610d3ceb77f9534bc4390555a3ebd5763f50125`.
+- The prior Desktop lint and calibration-session-key test failures are resolved.
+
+Remaining acceptance gate:
+- real Desktop smoke with a completely arbitrary, non-vendor-named Provider ID/domain;
+- one real user calibration message inside the WebView;
+- generated and persisted `configuration.web_interaction` version 2 behavioral profile;
+- second automated request succeeding through that generated profile.
+
+PR #288 remains **DRAFT / OPEN**. Do not mark Batch validated, exit DRAFT, or merge until the real smoke passes.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Behavioral calibration architecture revision
 
 The Batch scope was expanded within the same Web interaction boundary after the manual-selector design was reviewed.
