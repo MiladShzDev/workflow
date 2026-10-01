@@ -73,12 +73,13 @@ class WebInteractionDiscoveryService {
     return '''
 (() => {
   const key = $key;
-  const existing = window[key];
-  if (existing && existing.active) {
+  let state = window[key];
+
+  if (state && state.active) {
     return;
   }
 
-  const state = {
+  state = {
     active: true,
     complete: false,
     phase: "waiting_for_user",
@@ -87,62 +88,85 @@ class WebInteractionDiscoveryService {
     submit: null,
     response: null,
     submitAction: null,
-    profile: null
+    profile: null,
+    error: null,
+    cleanup: null,
+    observer: null
   };
 
+  window[key] = state;
+
+  const isElement = (value) =>
+      value != null && value.nodeType === 1 && typeof value.tagName === "string";
+
   const isVisible = (element) => {
-    if (!element) return false;
+    if (!isElement(element)) return false;
     const rect = element.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
-    const style = getComputedStyle(element);
+    const style = window.getComputedStyle(element);
     return style.display !== "none" &&
         style.visibility !== "hidden" &&
         style.pointerEvents !== "none";
   };
 
   const isInteractive = (element) => {
-    if (!element) return true;
-    return [
-      "BUTTON",
-      "INPUT",
-      "TEXTAREA",
-      "SELECT",
-      "OPTION",
-      "NAV",
-      "HEADER",
-      "FOOTER"
-    ].includes(element.tagName) ||
-        element.getAttribute("role") === "button";
+    if (!isElement(element)) return true;
+    const tag = element.tagName;
+    return (
+      tag === "BUTTON" ||
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "SELECT" ||
+      tag === "OPTION" ||
+      tag === "NAV" ||
+      tag === "HEADER" ||
+      tag === "FOOTER" ||
+      element.getAttribute("role") === "button"
+    );
   };
 
-  const escapeAttribute = (value) =>
-      String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const uniqueAttributeSelector = (element, name, value) => {
+    if (!value) return null;
+    const selector =
+        element.tagName.toLowerCase() +
+        "[" + name + "=" + JSON.stringify(value) + "]";
+    try {
+      return document.querySelectorAll(selector).length === 1
+          ? selector
+          : null;
+    } catch (_) {
+      return null;
+    }
+  };
 
   const directSelector = (element) => {
-    if (!element || !element.tagName) return null;
+    if (!isElement(element)) return null;
 
     const id = element.getAttribute("id");
-    if (id && document.querySelectorAll("#" + CSS.escape(id)).length === 1) {
-      return "#" + CSS.escape(id);
+    if (id) {
+      const selector = "[id=" + JSON.stringify(id) + "]";
+      try {
+        if (document.querySelectorAll(selector).length === 1) {
+          return selector;
+        }
+      } catch (_) {}
     }
 
-    const stableAttributes = [
+    const attributes = [
       ["data-testid", element.getAttribute("data-testid")],
       ["data-test", element.getAttribute("data-test")],
       ["name", element.getAttribute("name")],
       ["aria-label", element.getAttribute("aria-label")]
     ];
 
-    for (const [name, value] of stableAttributes) {
-      if (!value) continue;
-      const selector =
-          element.tagName.toLowerCase() +
-          "[" + name + "=" + JSON.stringify(value) + "]";
-      try {
-        if (document.querySelectorAll(selector).length === 1) {
-          return selector;
-        }
-      } catch (_) {}
+    for (let index = 0; index < attributes.length; index++) {
+      const item = attributes[index];
+      const selector = uniqueAttributeSelector(
+        element,
+        item[0],
+        item[1],
+      );
+      if (selector) return selector;
     }
 
     return null;
@@ -153,7 +177,7 @@ class WebInteractionDiscoveryService {
     let current = element;
 
     for (let depth = 0; current && depth < 6; depth++) {
-      if (!current.tagName || current === document.body) break;
+      if (!isElement(current) || current === document.body) break;
 
       const direct = directSelector(current);
       if (direct) {
@@ -164,9 +188,11 @@ class WebInteractionDiscoveryService {
       const tag = current.tagName.toLowerCase();
       let index = 1;
       let sibling = current;
-      while ((sibling = sibling.previousElementSibling) != null) {
+      while (sibling && sibling.previousElementSibling) {
+        sibling = sibling.previousElementSibling;
         if (sibling.tagName === current.tagName) index++;
       }
+
       segments.unshift(tag + ":nth-of-type(" + index + ")");
       current = current.parentElement;
     }
@@ -175,19 +201,19 @@ class WebInteractionDiscoveryService {
     if (!selector || selector.length > 512) return null;
 
     try {
-      if (document.querySelectorAll(selector).length === 1) {
-        return selector;
-      }
-    } catch (_) {}
-
-    return null;
+      return document.querySelectorAll(selector).length === 1
+          ? selector
+          : null;
+    } catch (_) {
+      return null;
+    }
   };
 
   const selectorFor = (element) =>
       directSelector(element) || pathSelector(element);
 
   const fingerprintFor = (element) => {
-    if (!element) return null;
+    if (!isElement(element)) return null;
     const rect = element.getBoundingClientRect();
     const text = (element.innerText || element.textContent || "")
         .trim()
@@ -206,10 +232,9 @@ class WebInteractionDiscoveryService {
   };
 
   const describe = (element) => {
-    if (!element || !isVisible(element)) return null;
+    if (!isVisible(element)) return null;
     const selector = selectorFor(element);
     if (!selector) return null;
-
     return {
       selector,
       fingerprint: fingerprintFor(element)
@@ -217,19 +242,29 @@ class WebInteractionDiscoveryService {
   };
 
   const actionableTarget = (target) => {
-    if (!(target instanceof Element)) return null;
-    return target.closest(
-      "button,[role='button'],input[type='submit'],input[type='button']"
-    ) || target;
+    let current = isElement(target) ? target : null;
+    for (let depth = 0; current && depth < 6; depth++) {
+      const tag = current.tagName;
+      const role = current.getAttribute("role");
+      const type = current.getAttribute("type");
+      if (
+        tag === "BUTTON" ||
+        role === "button" ||
+        type === "submit" ||
+        type === "button"
+      ) {
+        return current;
+      }
+      current = current.parentElement;
+    }
+    return isElement(target) ? target : null;
   };
 
   const looksLikeResponse = (element) => {
-    if (!element || !isVisible(element) || isInteractive(element)) {
-      return false;
-    }
+    if (!isVisible(element) || isInteractive(element)) return false;
 
     const text = (element.innerText || element.textContent || "")
-        .replace(/\\s+/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
 
     if (text.length < 2 || text.length > 6000) return false;
@@ -240,31 +275,25 @@ class WebInteractionDiscoveryService {
       element.getAttribute("role"),
       element.getAttribute("data-role"),
       element.getAttribute("data-message-role"),
-      element.className
+      typeof element.className === "string" ? element.className : ""
     ].filter(Boolean).join(" ").toLowerCase();
 
     return (
-      metadata.includes("assistant") ||
-      metadata.includes("response") ||
-      metadata.includes("message") ||
-      metadata.includes("article") ||
-      metadata.includes("log") ||
+      metadata.indexOf("assistant") >= 0 ||
+      metadata.indexOf("response") >= 0 ||
+      metadata.indexOf("message") >= 0 ||
+      metadata.indexOf("article") >= 0 ||
+      metadata.indexOf("log") >= 0 ||
       Boolean(element.getAttribute("aria-live"))
     );
   };
 
   const chooseResponse = (startElement) => {
-    let current = startElement instanceof Element
-        ? startElement
-        : null;
-
+    let current = isElement(startElement) ? startElement : null;
     for (let depth = 0; current && depth < 6; depth++) {
-      if (looksLikeResponse(current)) {
-        return current;
-      }
+      if (looksLikeResponse(current)) return current;
       current = current.parentElement;
     }
-
     return null;
   };
 
@@ -294,17 +323,16 @@ class WebInteractionDiscoveryService {
   const finishIfPossible = () => {
     if (!state.input || !state.submit || !state.response) return;
     state.profile = buildProfile();
-    state.complete = state.profile != null;
+    state.complete = state.profile !== null;
     state.active = !state.complete;
     state.phase = state.complete ? "completed" : state.phase;
   };
 
   const onInput = (event) => {
     if (state.complete) return;
-    const element = event.target instanceof Element ? event.target : null;
+    const element = isElement(event.target) ? event.target : null;
     const description = describe(element);
     if (!description) return;
-
     state.input = description;
     state.phase = "input_observed";
   };
@@ -312,7 +340,7 @@ class WebInteractionDiscoveryService {
   const onKeyDown = (event) => {
     if (state.complete || event.key !== "Enter") return;
 
-    const element = event.target instanceof Element ? event.target : null;
+    const element = isElement(event.target) ? event.target : null;
     const description = describe(element);
     if (!description) return;
 
@@ -331,13 +359,17 @@ class WebInteractionDiscoveryService {
     const description = describe(element);
     if (!description) return;
 
-    const looksActionable =
-        element.tagName === "BUTTON" ||
-        element.getAttribute("role") === "button" ||
-        element.getAttribute("type") === "submit" ||
-        element.getAttribute("type") === "button";
-
-    if (!looksActionable) return;
+    const tag = element.tagName;
+    const role = element.getAttribute("role");
+    const type = element.getAttribute("type");
+    if (
+      tag !== "BUTTON" &&
+      role !== "button" &&
+      type !== "submit" &&
+      type !== "button"
+    ) {
+      return;
+    }
 
     state.submit = description;
     state.submitAction = "click";
@@ -346,29 +378,41 @@ class WebInteractionDiscoveryService {
 
   const candidateElements = (mutation) => {
     const values = [];
-
-    if (mutation.target instanceof Element) {
+    if (isElement(mutation.target)) {
       values.push(mutation.target);
-    } else if (mutation.target && mutation.target.parentElement) {
+    } else if (mutation.target && isElement(mutation.target.parentElement)) {
       values.push(mutation.target.parentElement);
     }
 
-    for (const node of mutation.addedNodes || []) {
-      if (node instanceof Element) {
-        values.push(node);
-        values.push(...Array.from(node.querySelectorAll("*")).slice(0, 40));
+    const addedNodes = mutation.addedNodes || [];
+    for (let index = 0; index < addedNodes.length; index++) {
+      const node = addedNodes[index];
+      if (!isElement(node)) continue;
+      values.push(node);
+
+      const descendants = node.querySelectorAll
+          ? node.querySelectorAll("*")
+          : [];
+      for (let childIndex = 0;
+          childIndex < descendants.length && childIndex < 40;
+          childIndex++) {
+        values.push(descendants[childIndex]);
       }
     }
-
     return values;
   };
 
   const onMutation = (records) => {
     if (state.complete || !state.submit) return;
 
-    for (const record of records) {
-      for (const element of candidateElements(record)) {
-        const candidate = chooseResponse(element);
+    for (let recordIndex = 0;
+        recordIndex < records.length;
+        recordIndex++) {
+      const values = candidateElements(records[recordIndex]);
+      for (let valueIndex = 0;
+          valueIndex < values.length;
+          valueIndex++) {
+        const candidate = chooseResponse(values[valueIndex]);
         if (!candidate) continue;
 
         const description = describe(candidate);
@@ -382,43 +426,49 @@ class WebInteractionDiscoveryService {
     }
   };
 
-  state.listeners = {
-    onInput,
-    onKeyDown,
-    onClick
-  };
-
-  document.addEventListener("input", onInput, true);
-  document.addEventListener("keydown", onKeyDown, true);
-  document.addEventListener("click", onClick, true);
-
-  state.observer = new MutationObserver(onMutation);
-  state.observer.observe(document.body, {
-    subtree: true,
-    childList: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: [
-      "aria-label",
-      "aria-live",
-      "role",
-      "data-role",
-      "data-message-role",
-      "class",
-      "disabled",
-      "aria-disabled"
-    ]
-  });
-
-  state.cleanup = () => {
-    document.removeEventListener("input", onInput, true);
-    document.removeEventListener("keydown", onKeyDown, true);
-    document.removeEventListener("click", onClick, true);
-    if (state.observer) state.observer.disconnect();
+  const root = document.body || document.documentElement;
+  if (!root) {
     state.active = false;
-  };
+    state.phase = "waiting_for_dom";
+    state.error = "document_root_unavailable";
+    return;
+  }
 
-  window[key] = state;
+  try {
+    document.addEventListener("input", onInput, true);
+    document.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("click", onClick, true);
+
+    state.observer = new MutationObserver(onMutation);
+    state.observer.observe(root, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: [
+        "aria-label",
+        "aria-live",
+        "role",
+        "data-role",
+        "data-message-role",
+        "class",
+        "disabled",
+        "aria-disabled"
+      ]
+    });
+
+    state.cleanup = () => {
+      document.removeEventListener("input", onInput, true);
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("click", onClick, true);
+      if (state.observer) state.observer.disconnect();
+      state.active = false;
+    };
+  } catch (error) {
+    state.active = false;
+    state.phase = "error";
+    state.error = String(error);
+  }
 })();
 ''';
   }
