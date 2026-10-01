@@ -46,6 +46,12 @@ The next E2E run failed before `SEND RESULT` with a WebKit JavaScript evaluation
 
 The bounded correction moves the selector to a compatible JavaScript string form in both baseline/page observation paths and adds a regression assertion for the exact selector form. No provider-specific behavior was introduced.
 
+
+### Latest Real Desktop E2E finding — provider WebView viewport
+
+`NO_INPUT` persisted after bounded composer retries. Repository inspection identified the ProviderRuntime mount itself as the next boundary: hidden provider WebViews were constrained to a 1×1 Flutter viewport. A responsive Provider UI can legitimately omit or collapse its composer at that viewport, so DOM-based interaction discovery was being asked to discover controls from an invalid rendering geometry.
+
+The correction keeps the WebView mounted and non-interactive but gives it a desktop-sized 1280×900 viewport, positioned entirely off-canvas. This preserves normal provider responsive layout without exposing the Provider WebView to the user or introducing provider-specific selectors.
 ## Acceptance Criteria
 
 1. Stable baseline page content cannot satisfy response stability by itself.
