@@ -8,6 +8,7 @@ import 'event_client.dart';
 
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
+  static final Map<String, String> _providerEndpoints = {};
   static final Set<String> _activeRequests = {};
   static final Set<String> _cancelledRequests = {};
 
@@ -20,8 +21,14 @@ class WebViewBridgeService {
     _controllers[provider] = controller;
   }
 
+  static void registerProviderMetadata(String provider, String endpoint) {
+    if (provider.trim().isEmpty || endpoint.trim().isEmpty) return;
+    _providerEndpoints[provider] = endpoint.trim();
+  }
+
   static void unregister(String provider) {
     _controllers.remove(provider);
+    _providerEndpoints.remove(provider);
   }
 
   static bool exists(String provider) {
@@ -963,10 +970,25 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
   ) async {
-    if (provider == 'openai' || provider == 'chatgpt_web') {
+    final endpoint = _providerEndpoints[provider];
+    final host = endpoint == null ? '' : (Uri.tryParse(endpoint)?.host.toLowerCase() ?? '');
+
+    final isChatGpt = host == 'chatgpt.com' ||
+        host.endsWith('.chatgpt.com') ||
+        host == 'chat.openai.com' ||
+        host.endsWith('.openai.com') ||
+        provider == 'openai' ||
+        provider == 'chatgpt_web';
+
+    final isClaude = host == 'claude.ai' ||
+        host.endsWith('.claude.ai') ||
+        provider == 'claude';
+
+    if (isChatGpt) {
       return _readChatGPTResponse(controller);
     }
-    if (provider == 'claude') {
+
+    if (isClaude) {
       final response = await _readClaudeResponse(controller);
       if (!_hasUsableClaudeResponse(response)) {
         debugPrint('CLAUDE RESPONSE FALLBACK: generic-page-observation');
@@ -974,7 +996,28 @@ class WebViewBridgeService {
       }
       return response;
     }
+
     return _readPageText(controller);
+  }
+
+  @visibleForTesting
+  static String responseAdapterForTesting(
+    String provider,
+    String endpoint,
+  ) {
+    final host = Uri.tryParse(endpoint)?.host.toLowerCase() ?? '';
+    if (host == 'claude.ai' || host.endsWith('.claude.ai')) {
+      return 'claude';
+    }
+    if (host == 'chatgpt.com' ||
+        host.endsWith('.chatgpt.com') ||
+        host == 'chat.openai.com' ||
+        host.endsWith('.openai.com')) {
+      return 'chatgpt';
+    }
+    if (provider == 'claude') return 'claude';
+    if (provider == 'openai' || provider == 'chatgpt_web') return 'chatgpt';
+    return 'generic';
   }
 
   static bool _hasUsableClaudeResponse(String? response) {
