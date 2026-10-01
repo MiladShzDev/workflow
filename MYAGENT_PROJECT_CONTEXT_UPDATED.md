@@ -1,3 +1,17 @@
+## 2026-10-01 — Phase 25.7.0.17 — Truly Dynamic User-Defined Web Provider Interaction
+
+Batch #287 is now **IMPLEMENTED — DEVELOPER-MACHINE VALIDATION PENDING** on the dedicated branch.
+
+- `ProviderDefinition.configuration.web_interaction` is the declarative source of truth for Web composer, submit and response interaction.
+- Desktop no longer selects a Web interaction adapter from Provider ID, endpoint host/domain or vendor identity.
+- Vendor-specific Web provider runtime classes/capability map were removed from the production codebase; Web runtime is generic and definition-driven.
+- Provider UI now persists and applies the Web interaction contract during create/edit/select.
+- Contract: `docs/providers/WEB_PROVIDER_INTERACTION_CONTRACT.md`.
+- Issue: #287.
+- Required developer-machine validation: focused backend tests, Flutter tests/analyze, compile/diff checks, then real smoke with an arbitrary non-vendor Provider ID/domain.
+
+---
+
 ## 2026-10-01 — Phase 25.7.0.13 — Capability Profile Lifecycle Validation
 
 Batch #283 is **CLOSED — LOCALLY VALIDATED** on the active Phase 25 branch.
