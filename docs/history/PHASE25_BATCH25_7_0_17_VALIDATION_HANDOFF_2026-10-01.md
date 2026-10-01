@@ -1,3 +1,22 @@
+## 2026-10-01 — Phase 25.7.0.17 — Behavioral calibration architecture revision
+
+The Batch scope was expanded within the same Web interaction boundary after the manual-selector design was reviewed.
+
+Current architecture:
+
+`Add Provider → WebView → behavioral calibration → generated interaction profile → persisted ProviderDefinition → automatic runtime`
+
+Key decisions:
+- Remove manual Web Interaction fields from Add/Edit Provider.
+- Require one real user message during initial calibration for every new Web Provider.
+- Observe input events, actual click/Enter submission and response DOM mutation inside the live WebView.
+- Persist the generated interaction as `configuration.web_interaction` version 2 with bounded selectors, action, response contract, confidence and evidence.
+- Fail closed before calibration and re-calibrate when a profile becomes stale.
+- Remove MYAGENT's internal login confirmation/readiness gate.
+
+The previously recorded 31/31 backend and 22/22 Desktop focused PASS results belong to the superseded manual-selector implementation and must be rerun.
+
+
 ## 2026-10-01 — Backend focused validation resolved
 
 The backend validation blockers are resolved.
