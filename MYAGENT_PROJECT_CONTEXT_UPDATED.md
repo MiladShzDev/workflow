@@ -1,3 +1,22 @@
+## 2026-10-01 — Phase 25.7.0.17 — Behavioral calibration architecture revision
+
+PR #288 remains **DRAFT / NOT VALIDATED**.
+
+The interaction architecture was deliberately revised after inspection of the manual `web_interaction` flow:
+
+- Add/Edit Provider no longer exposes manual Web Interaction selector fields.
+- New Web Providers enter a behavioral calibration lifecycle after the WebView opens.
+- The user must send one real message inside the Provider WebView so MYAGENT can observe the actual composer input, submit click/Enter action and response DOM transition.
+- A version-2 `configuration.web_interaction` profile is generated and persisted by the Desktop runtime.
+- Automatic Web requests fail closed before a valid behavioral profile exists.
+- MYAGENT no longer requires an internal login confirmation state; Web runtime becomes `ready` after controller/provider registration.
+- Backend Web Provider registration no longer gates capability discovery on `configuration.authenticated`.
+
+The previous developer-machine PASS evidence for the earlier manual-selector implementation is historical and **must not be used as acceptance evidence for this revised implementation**.
+
+Required validation must be rerun after the behavioral calibration changes.
+
+
 ## 2026-10-01 — Phase 25.7.0.17 — Backend validation resolved
 
 PR #288 remains **NOT VALIDATED** pending the final real Desktop smoke.
