@@ -18,6 +18,7 @@ from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.official_metadata import TrustedOfficialMetadataAdapter
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from core.agent_container import AgentContainer
 from agent.workspace import WorkspaceManager
 from agent.process_manager import ProcessManager
 
@@ -187,6 +188,61 @@ class ProviderCapabilityDiscoveryTests(unittest.TestCase):
             CapabilityDiscoveryPolicy().timeout_seconds,
             65.0,
         )
+
+    async def test_discovery_scheduler_skips_populated_profile(self):
+        container = object.__new__(AgentContainer)
+        container.capability_discovery = mock.Mock()
+        container.capability_discovery.load.return_value = CapabilityProfileBuilder().build(
+            "provider-ready",
+            (
+                CapabilityEvidence(
+                    provider_id="provider-ready",
+                    capability="coding",
+                    source=EvidenceSource.PROBE,
+                    confidence=0.80,
+                    observed_at=datetime.now(timezone.utc),
+                    evidence_id="ready-evidence",
+                    success=True,
+                    provenance={"kind": "test"},
+                ),
+            ),
+        )
+        container._capability_discovery_tasks = {}
+        definition = ProviderDefinition(
+            id="provider-ready",
+            display_name="Provider Ready",
+            provider_type=ProviderType.WEB,
+        )
+
+        scheduled = container.schedule_provider_capability_discovery(definition)
+
+        self.assertFalse(scheduled)
+        self.assertEqual(container._capability_discovery_tasks, {})
+
+    async def test_discovery_scheduler_accepts_empty_profile(self):
+        container = object.__new__(AgentContainer)
+        container.capability_discovery = mock.Mock()
+        container.capability_discovery.load.return_value = CapabilityProfileBuilder().build(
+            "provider-empty",
+            (),
+        )
+        container._capability_discovery_tasks = {}
+        async def discover(definition):
+            return None
+        container.discover_provider_definition = discover
+        definition = ProviderDefinition(
+            id="provider-empty",
+            display_name="Provider Empty",
+            provider_type=ProviderType.WEB,
+        )
+
+        scheduled = container.schedule_provider_capability_discovery(definition)
+        await asyncio.sleep(0)
+
+        self.assertTrue(scheduled)
+        self.assertEqual(len(container._capability_discovery_tasks), 1)
+        for task in tuple(container._capability_discovery_tasks.values()):
+            await task
 
     def test_profile_and_evidence_survive_restart(self):
         with tempfile.TemporaryDirectory() as directory:
