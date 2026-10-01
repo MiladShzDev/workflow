@@ -162,6 +162,73 @@ class ProviderDefinitionApiTests(unittest.TestCase):
             configuration["web_interaction"],
         )
 
+    def test_behavioral_web_interaction_profile_round_trips_for_calibrated_provider(self) -> None:
+        base = "/api/v1/provider-definitions"
+        configuration = {
+            "web_interaction": {
+                "version": 2,
+                "discovery": "behavioral",
+                "input_selectors": ["textarea[data-composer]"],
+                "submit_selectors": ["button[data-send]"],
+                "submit_action": "click",
+                "response_selectors": ["article[data-response]"],
+                "response_mode": "last_visible_text",
+                "confidence": 1.0,
+                "evidence": {
+                    "user_action_observed": True,
+                    "response_transition_observed": True,
+                },
+            }
+        }
+        response = self.client.post(
+            base,
+            json={
+                "id": "calibrated-provider",
+                "display_name": "Calibrated Provider",
+                "provider_type": "web",
+                "endpoint": "https://provider.example/chat",
+                "configuration": configuration,
+            },
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.json()["configuration"]["web_interaction"]["version"],
+            2,
+        )
+        self.assertEqual(
+            response.json()["configuration"]["web_interaction"]["discovery"],
+            "behavioral",
+        )
+
+    def test_invalid_behavioral_web_interaction_profile_fails_closed(self) -> None:
+        response = self.client.post(
+            "/api/v1/provider-definitions",
+            json={
+                "id": "invalid-calibration",
+                "display_name": "Invalid Calibration",
+                "provider_type": "web",
+                "endpoint": "https://provider.example/chat",
+                "configuration": {
+                    "web_interaction": {
+                        "version": 2,
+                        "discovery": "behavioral",
+                        "input_selectors": ["textarea[data-composer]"],
+                        "submit_selectors": ["button[data-send]"],
+                        "submit_action": "click",
+                        "response_selectors": ["article[data-response]"],
+                        "response_mode": "last_visible_text",
+                        "confidence": 1.5,
+                        "evidence": {},
+                    }
+                },
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            self.client.get("/api/v1/provider-definitions").json(),
+            {"providers": []},
+        )
+
     def test_invalid_web_interaction_configuration_fails_closed(self) -> None:
         response = self.client.post(
             "/api/v1/provider-definitions",
