@@ -243,7 +243,7 @@ class WebViewBridgeService {
   const visibleText = () => {
     const clone = document.body.cloneNode(true);
     clone.querySelectorAll(
-      "textarea,input,[contenteditable]:not([contenteditable="false"]),button,[role='button'],nav,header,footer"
+      'textarea,input,[contenteditable]:not([contenteditable="false"]),button,[role="button"],nav,header,footer'
     ).forEach((element) => element.remove());
     return (clone.innerText || clone.textContent || "").trim();
   };
@@ -1125,7 +1125,7 @@ class WebViewBridgeService {
 (() => {
   const clone = document.body.cloneNode(true);
   clone.querySelectorAll(
-    "textarea,input,[contenteditable]:not([contenteditable="false"]),button,[role='button'],nav,header,footer"
+    'textarea,input,[contenteditable]:not([contenteditable="false"]),button,[role="button"],nav,header,footer'
   ).forEach((element) => element.remove());
 
   const blocks = [...clone.querySelectorAll(
