@@ -12,6 +12,7 @@ void main() {
     expect(script, contains("document.addEventListener(\"click\""));
     expect(script, contains("document.addEventListener(\"keydown\""));
     expect(script, contains('new MutationObserver(onMutation)'));
+    expect(script, contains('mutation.target.parentElement'));
     expect(script, contains('user_action_observed'));
     expect(script, contains('response_transition_observed'));
     expect(script, contains('submitAction'));
@@ -24,23 +25,21 @@ void main() {
     expect(script, isNot(contains('openai')));
   });
 
-  test('calibration state key is deterministic per provider session', () {
+  test('calibration state key embeds the supplied session id', () {
     final first =
-        WebInteractionDiscoveryService.startScriptForTesting('north-star');
+        WebInteractionDiscoveryService.startScriptForTesting('session-alpha');
     final second =
-        WebInteractionDiscoveryService.startScriptForTesting('north-star');
+        WebInteractionDiscoveryService.startScriptForTesting('session-beta');
 
-    expect(first, contains('__myagentWebInteractionCalibration_'));
-    expect(second, contains('__myagentWebInteractionCalibration_'));
+    expect(first, contains('__myagentWebInteractionCalibration_session-alpha'));
+    expect(second, contains('__myagentWebInteractionCalibration_session-beta'));
     expect(
-      first.substring(
-        first.indexOf('__myagentWebInteractionCalibration_'),
-        first.indexOf('__myagentWebInteractionCalibration_') + 40,
-      ),
-      second.substring(
-        second.indexOf('__myagentWebInteractionCalibration_'),
-        second.indexOf('__myagentWebInteractionCalibration_') + 40,
-      ),
+      first,
+      isNot(contains('__myagentWebInteractionCalibration_session-beta')),
+    );
+    expect(
+      second,
+      isNot(contains('__myagentWebInteractionCalibration_session-alpha')),
     );
   });
 
