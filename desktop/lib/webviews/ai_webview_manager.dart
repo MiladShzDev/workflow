@@ -167,10 +167,6 @@ class AIWebViewManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool _isCurrentProvider(String provider) =>
-      _createdProviders.contains(provider) &&
-      !_disconnectedProviders.contains(provider);
-
   WebViewController? getController(String provider) => _controllers[provider];
 
   List<String> providers() => _createdProviders.toList();
