@@ -1073,7 +1073,6 @@ class WebViewBridgeService {
       'searching',
       'working',
       'just a moment',
-      'chatgpt said:',
     };
     return transientExactValues.contains(normalized);
   }
