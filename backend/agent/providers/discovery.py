@@ -168,7 +168,7 @@ class CapabilityDiscovery:
             return None
 
         fenced_pattern = re.compile(
-            r"\\x60\\x60\\x60(?:json)?\\s*([\\s\\S]*?)\\x60\\x60\\x60",
+            r"\x60\x60\x60(?:json)?\s*([\s\S]*?)\x60\x60\x60",
             flags=re.IGNORECASE,
         )
         values = [candidate, *fenced_pattern.findall(candidate)]
