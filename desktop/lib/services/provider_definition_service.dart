@@ -46,6 +46,7 @@ class ProviderDefinitionService {
     required String displayName,
     required String providerType,
     String? endpoint,
+    Map<String, dynamic>? configuration,
   }) async {
     final response = await _client.post(
       Uri.parse('$baseUrl/api/v1/provider-definitions'),
@@ -57,7 +58,7 @@ class ProviderDefinitionService {
         'endpoint': endpoint,
         'capabilities': <String>[],
         'enabled': true,
-        'configuration': <String, dynamic>{},
+        'configuration': configuration ?? <String, dynamic>{},
         'secret_refs': <String, String>{},
       }),
     ).timeout(requestTimeout);
