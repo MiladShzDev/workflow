@@ -3,7 +3,9 @@
 - Fixed the dynamic Provider lifecycle gap where capability discovery could run before a new Web Provider runtime was connected and leave a durable empty profile without a later retry.
 - Enabled immediate durable profile initialization, non-blocking bounded discovery scheduling, authenticated runtime re-triggering, and empty-retry preservation of the last valid profile.
 - Issue: #283.
-- Validation: pending developer-machine execution.
+- Focused developer-machine validation: **16/16 PASS**; `python -m compileall agent tests`: **PASS**.
+- Initial diff-check failure was isolated to two trailing-whitespace lines in the historical Phase 25.7 validation record; corrected in `9a183ce358b9ef44ce78f97d89e6cdc970a7987f`.
+- Final `git diff --check` / `git diff main...HEAD --check` recheck remains required after documentation cleanup.
 
 ---
 
