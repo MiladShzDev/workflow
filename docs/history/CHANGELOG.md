@@ -1,3 +1,11 @@
+## 2026-10-01 — Phase 25.7.0.6 — Behavioral Submit Discovery Implemented
+
+- Reworked Desktop WebView submit discovery so the final generic control is selected from DOM behavior: form association, composer proximity, disabled→enabled transition, actionable control shape and generic submit semantics.
+- Provider/vendor names, provider-specific selectors and icon identities are not used by the submit resolver.
+- Existing safe fallback order remains: native submit → discovered nearby/actionable control → enabled-after-input transition → form submit → Enter key.
+- Submit and response observation remain in the same WebViewBridgeService.send() lifecycle; successful dispatch is followed by submit-result verification and stable response observation.
+- Real developer-machine Desktop E2E has not been executed in this environment; that evidence remains the acceptance gate.
+
 ## 2026-09-30 — Phase 25.7.x: Capability Discovery & Routing Readiness — AC-3 Validated
 
 - Implemented and locally validated the bounded `TrustedOfficialMetadataAdapter` for explicit Provider identity/domain-bound official metadata.
