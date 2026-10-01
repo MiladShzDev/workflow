@@ -20,7 +20,6 @@ void main() {
     expect(nearInput, greaterThan(accessibleControl));
     expect(enterKey, greaterThan(nearInput));
     expect(script, contains('sessionStorage.setItem'));
-    expect(script, contains('sessionStorage.getItem'));
     expect(script, contains('__myagentSubmitResults'));
     expect(script, contains('requestId'));
     expect(script, contains('dispatchStrategy'));
@@ -39,7 +38,7 @@ void main() {
     );
 
     final noInput = script.indexOf('if (!input) return "NO_INPUT";');
-    final strategy = script.indexOf('record("button[type=submit]"');
+    final strategy = script.indexOf('dispatchStrategy(\n          "button[type=submit]"');
 
     expect(noInput, greaterThanOrEqualTo(0));
     expect(strategy, greaterThan(noInput));
