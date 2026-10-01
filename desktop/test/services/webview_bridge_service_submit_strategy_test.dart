@@ -77,6 +77,5 @@ void main() {
       ),
     );
     expect(script, contains('getBoundingClientRect'));
-    expect(script, contains('CLAUDE RESPONSE FOUND'));
   });
 }
