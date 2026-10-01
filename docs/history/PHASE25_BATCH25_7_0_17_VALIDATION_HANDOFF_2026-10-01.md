@@ -1,3 +1,20 @@
+## 2026-10-01 — Backend focused validation resolved
+
+The backend validation blockers are resolved.
+
+Developer-machine evidence:
+- Focused backend suite: **31/31 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff --check`: **PASS**.
+- Baseline-to-HEAD `git diff ... --check`: **PASS**.
+- Non-failing `datetime.utcnow()` deprecation warning observed in `provider_connection.py`.
+
+Current status:
+- PR #288: **DRAFT / OPEN**.
+- Batch 25.7.0.17: **implementation + focused local validation complete**.
+- Remaining acceptance gate: **real Desktop smoke with a completely arbitrary non-vendor Provider ID/domain using only the declarative `web_interaction` contract**.
+
+
 ## 2026-10-01 — Desktop focused validation resolved
 
 The previous Desktop validation failures are resolved.
