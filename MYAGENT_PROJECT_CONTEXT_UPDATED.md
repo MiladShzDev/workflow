@@ -1,3 +1,22 @@
+## 2026-10-01 — Phase 25.7.0.17 — Desktop validation PASS on revised behavioral-calibration architecture
+
+PR #288 remains **DRAFT / NOT VALIDATED** pending the required real Desktop smoke.
+
+Developer-machine evidence at branch head after commit `7610d3ceb77f9534bc4390555a3ebd5763f50125`:
+- `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop suite: **26/26 PASS**.
+- Coverage includes Provider panel lifecycle, behavioral discovery service, submit strategy, machine response and AI WebView manager.
+- The prior lint and calibration-session-key test failures are resolved.
+- Backend focused suite remains **33/33 PASS**, with compileall and diff checks already recorded as PASS.
+
+Remaining acceptance gate:
+- real Desktop smoke using a completely arbitrary, non-vendor-named Provider ID/domain;
+- one real user calibration message inside the WebView;
+- generated and persisted `configuration.web_interaction` v2 behavioral profile;
+- second automated request succeeding through that generated profile.
+
+Do not mark Batch validated, exit DRAFT, or merge until the real smoke passes.
+
 ## 2026-10-01 — Phase 25.7.0.17 — Desktop validation blocker fixes applied
 
 
