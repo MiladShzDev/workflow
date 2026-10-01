@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
-import re
 from types import MappingProxyType
 from typing import Mapping
 
@@ -14,7 +14,7 @@ CAPABILITY_IDENTIFIER_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def normalize_capability_identifier(value: object) -> str | None:
     if not isinstance(value, str):
         return None
-    normalized = re.sub(r"[\\s_]+", "-", value.strip().lower())
+    normalized = re.sub(r"[\s_]+", "-", value.strip().lower())
     normalized = normalized.strip("-")
     if not normalized or normalized in {"...", "…"}:
         return None
