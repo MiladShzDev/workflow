@@ -1,3 +1,14 @@
+## 2026-10-01 — Phase 25.7.0.17 — Behavioral Web Interaction Calibration
+
+- Replaced the manual Web Interaction configuration UI with behavioral calibration.
+- New Web Providers require one real user message in the WebView to discover composer, submit action and response transition.
+- Generated `configuration.web_interaction` version 2 profiles are persisted automatically.
+- Web execution fails closed before a valid interaction profile exists.
+- Removed the MYAGENT internal login-confirmation gate; Provider runtime readiness no longer depends on an `authenticated` configuration flag.
+- Added focused Desktop discovery-service and calibrated-profile regression coverage.
+- Status: **IMPLEMENTED — developer-machine validation pending**.
+
+
 ## 2026-10-01 — Phase 25.7.0.17 — Backend focused validation PASS
 
 - Developer-machine focused backend suite: **31/31 PASS**.
