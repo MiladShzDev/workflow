@@ -883,7 +883,8 @@ class WebViewBridgeService {
     }
 
     final sharedLength = prefixLength + suffixLength;
-    return sharedLength / shorterLength >= 0.90;
+    return shorterLength >= 4096 &&
+        sharedLength / shorterLength >= 0.80;
   }
 
   @visibleForTesting
