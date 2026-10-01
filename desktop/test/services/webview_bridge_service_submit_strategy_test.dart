@@ -10,15 +10,19 @@ void main() {
 
     final nativeSubmit = script.indexOf('button[type="submit"]');
     final accessibleControl = script.indexOf('aria-label');
+    final nearInput = script.indexOf('near-input-control');
     final enterKey = script.indexOf(
       'new KeyboardEvent("keydown"',
     );
 
     expect(nativeSubmit, greaterThanOrEqualTo(0));
     expect(accessibleControl, greaterThan(nativeSubmit));
-    expect(enterKey, greaterThan(accessibleControl));
+    expect(nearInput, greaterThan(accessibleControl));
+    expect(enterKey, greaterThan(nearInput));
     expect(script, contains('__myagentSubmitResults'));
     expect(script, contains('requestId'));
+    expect(script, contains('submission_not_observed'));
+    expect(script, contains('inputCleared'));
     expect(script, isNot(contains('claude')));
     expect(script, isNot(contains('openai')));
     expect(script, isNot(contains('chatgpt')));

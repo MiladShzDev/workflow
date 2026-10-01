@@ -199,6 +199,26 @@ class WebViewBridgeService {
     }, 30000);
   };
 
+  const verifySubmissionState = (strategy, error) => {
+    const readInputValue = () => {
+      if (input.tagName === "TEXTAREA") {
+        return input.value || "";
+      }
+      return (input.innerText || input.textContent || "").trim();
+    };
+
+    setTimeout(() => {
+      const currentValue = readInputValue().trim();
+      const inputCleared = currentValue.length === 0;
+      const inputDetached = !document.contains(input);
+
+      record(
+        inputCleared || inputDetached ? strategy : null,
+        inputCleared || inputDetached ? null : "submission_not_observed"
+      );
+    }, 350);
+  };
+
   const isUsable = (element) => {
     if (!element) return false;
     if (element.disabled) return false;
@@ -280,7 +300,7 @@ class WebViewBridgeService {
         ? scopedControls
         : [...document.querySelectorAll("button,[role=button]")].filter(isUsable);
 
-    const accessibleSubmit = accessibleControls.find((element) => {
+    const hasSubmitMetadata = (element) => {
       const label = (
         element.getAttribute("aria-label") || ""
       ).trim().toLowerCase();
@@ -304,12 +324,64 @@ class WebViewBridgeService {
         textContent === "send" ||
         textContent === "submit"
       );
-    });
+    };
+
+    const accessibleSubmit = accessibleControls.find(hasSubmitMetadata);
 
     if (accessibleSubmit) {
       try {
         accessibleSubmit.click();
-        record("accessible-control", null);
+        verifySubmissionState("accessible-control", null);
+        return;
+      } catch (_) {}
+    }
+
+    const inputRect = input.getBoundingClientRect();
+    const inputCenterY = inputRect.top + inputRect.height / 2;
+
+    const nearbyControls = accessibleControls
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          const controlCenterY = rect.top + rect.height / 2;
+          const horizontalDistance = Math.abs(
+            rect.left - inputRect.right,
+          );
+          const verticalDistance = Math.abs(
+            controlCenterY - inputCenterY,
+          );
+          const rightOfInput = rect.left >= inputRect.left;
+          const noText = (element.textContent || "").trim().isEmpty;
+
+          let score = 0;
+          if (rightOfInput) score += 25;
+          if (noText) score += 10;
+          if (horizontalDistance <= 320) score += 25;
+          if (verticalDistance <= Math.max(inputRect.height * 1.5, 64)) {
+            score += 20;
+          }
+          if (form && element.closest("form") === form) score += 30;
+          if (element.querySelector("svg")) score += 10;
+
+          return {element, score, rect};
+        })
+        .filter((candidate) => {
+          const maxVerticalDistance = Math.max(inputRect.height * 1.5, 64);
+          const rect = candidate.rect;
+          const horizontalDistance = Math.abs(rect.left - inputRect.right);
+          const controlCenterY = rect.top + rect.height / 2;
+          const verticalDistance = Math.abs(controlCenterY - inputCenterY);
+
+          return (
+            horizontalDistance <= 320 &&
+            verticalDistance <= maxVerticalDistance
+          );
+        })
+        .sort((a, b) => b.score - a.score);
+
+    if (nearbyControls.length > 0) {
+      try {
+        nearbyControls[0].element.click();
+        verifySubmissionState("near-input-control", null);
         return;
       } catch (_) {}
     }
@@ -328,7 +400,7 @@ class WebViewBridgeService {
       input.dispatchEvent(new KeyboardEvent("keydown", eventInit));
       input.dispatchEvent(new KeyboardEvent("keypress", eventInit));
       input.dispatchEvent(new KeyboardEvent("keyup", eventInit));
-      record("enter-key", null);
+      verifySubmissionState("enter-key", null);
     } catch (error) {
       record(null, "enter_key_failed");
     }
@@ -468,8 +540,9 @@ class WebViewBridgeService {
           finalResponse,
           prompt,
           initialSignature,
-        ))
+        )) {
           continue;
+        }
 
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
