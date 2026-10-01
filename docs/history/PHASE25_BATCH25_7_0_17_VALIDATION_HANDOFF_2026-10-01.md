@@ -1,3 +1,20 @@
+## 2026-10-02 — Phase 25.7.0.17 — Desktop validation PASS after WebKit hardening
+
+Latest developer-machine evidence:
+- `flutter analyze`: **PASS — No issues found**.
+- Focused Desktop tests: **26/26 PASS**.
+- Current branch head validated: `2367e0a21fb7696f0ec52777f17e331c936a6133`.
+
+The previous real-smoke calibration bootstrap failure remains a historical failure and is not accepted. The next real smoke must be run against this current validated head.
+
+Required proof:
+1. WebView calibration starts successfully.
+2. One real user message produces behavioral evidence.
+3. A version-2 `configuration.web_interaction` profile is persisted.
+4. A second automated MYAGENT request succeeds using that generated profile.
+
+PR #288 remains **DRAFT** until all four are proven.
+
 ## 2026-10-02 — Phase 25.7.0.17 — First real Desktop smoke blocked at calibration bootstrap
 
 The first developer-machine real Desktop smoke reached the WebView and completed navigation, but calibration never started successfully. `WebInteractionDiscoveryService.start()` raised:
