@@ -1,3 +1,15 @@
+## 2026-10-01 — Phase 25.7.0.13 — Provider Capability Profile Lifecycle Initialization
+
+- Branch: `phase25-batch25-7-0-12-baseline-delta-response-observation-2026-10-01`.
+- Focused backend validation: **16/16 PASS** (tests.test_provider_capability_discovery, tests.test_provider_definition_api).
+- `python -m compileall agent tests`: **PASS**.
+- Initial `git diff --check` failure was limited to two trailing-whitespace lines in the historical Phase 25.7 Desktop validation record; those lines were removed in commit `9a183ce358b9ef44ce78f97d89e6cdc970a7987f`.
+- `git diff main...HEAD --check`: **PENDING** one final recheck after the documentation-only whitespace cleanup.
+- Implementation commits: `83b82b157325bec07000520cdcbe33c5cd754bbd`, `d8eff9b36b5a8a4152343ae596f2c886c112439d`.
+- Capability lifecycle now materializes a durable profile immediately, schedules non-blocking discovery, re-triggers after authenticated Web runtime registration, and preserves an existing non-empty profile across transient empty discovery retries.
+
+Status: **PASS — Batch 25.7.0.13 locally validated; final diff recheck pending.**
+
 ## 2026-10-01 — Phase 25.7.x — Real Desktop Capability Discovery Acceptance
 
 - Branch: `phase25-batch25-7-0-12-baseline-delta-response-observation-2026-10-01`.
