@@ -137,7 +137,7 @@ class WebInteractionDiscoveryService {
       if (!value) continue;
       const selector =
           element.tagName.toLowerCase() +
-          "[" + name + "=\"" + escapeAttribute(value) + "\"]";
+          "[" + name + "=" + JSON.stringify(value) + "]";
       try {
         if (document.querySelectorAll(selector).length === 1) {
           return selector;
@@ -190,7 +190,6 @@ class WebInteractionDiscoveryService {
     if (!element) return null;
     const rect = element.getBoundingClientRect();
     const text = (element.innerText || element.textContent || "")
-        .replace(/\s+/g, " ")
         .trim()
         .slice(0, 160);
 
