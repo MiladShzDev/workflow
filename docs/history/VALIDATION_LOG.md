@@ -1,3 +1,17 @@
+## 2026-10-02 — Phase 25.7.0.17 — Real Desktop smoke calibration-start failure
+
+- Developer-machine real Desktop smoke attempted with the existing Web Provider WebViews.
+- WebView navigation completed, but behavioral calibration failed at `runJavaScript` with:
+  `PlatformException(FWFEvaluateJavaScriptError, Failed evaluating JavaScript., Instance of 'NSError', null)`.
+- The failure occurred before user interaction was observed, so no calibration profile was generated and no automated second request could be accepted.
+- This is a **runtime calibration bootstrap failure**, not evidence of a vendor-specific interaction mismatch.
+- Follow-up hardening commit replaces the calibration bootstrap script with a more WebKit-conservative implementation, uses `document.body || document.documentElement`, removes unnecessary DOM API assumptions, and exposes runtime error state.
+- Internal validation of the generated script: syntax PASS and initial execution against a mock DOM PASS.
+- Developer-machine `flutter analyze` / focused tests must be rerun after the hardening commit.
+- Real arbitrary-provider Desktop smoke remains pending.
+
+Status: **SMOKE BLOCKED — calibration bootstrap failure fixed in code; developer-machine rerun pending.**
+
 ## 2026-10-01 — Phase 25.7.0.17 — Revised Desktop focused validation PASS
 
 - Developer-machine `flutter analyze`: **PASS — No issues found**.
