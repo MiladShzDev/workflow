@@ -1,3 +1,18 @@
+## 2026-10-02 — Real smoke exposed stale submit selector and stale response acceptance
+
+The latest real smoke is **not accepted**. One provider received the capability probe in its composer but response observation selected the old UI text `You said: Say hello`. A second provider failed because its generated selector `[id="_r_6k_"]` had disappeared after a rerender.
+
+Code changes on the current branch:
+- stable semantic attributes are preferred over element IDs;
+- common generated React IDs are rejected;
+- calibration snapshots eligible response text before the observed submit;
+- calibration only accepts a new response node or changed text in an existing node;
+- attribute-only mutations do not establish response transition.
+
+The focused test file has assertions for these safeguards. Developer-machine validation has not yet been rerun on this head. Next: `flutter analyze`, focused Desktop tests, then repeat real smoke and inspect actual capability response plus persisted profile.
+
+PR #288 stays DRAFT.
+
 ## 2026-10-02 — Phase 25.7.0.17 — Desktop validation PASS after WebKit hardening
 
 Latest developer-machine evidence:
