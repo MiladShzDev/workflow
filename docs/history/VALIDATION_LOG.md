@@ -1,3 +1,20 @@
+## 2026-10-02 — Phase 25.7.0.17 — Real smoke exposed stale selector and response-transition false positive
+
+- Developer-machine real Desktop smoke reached the automated capability probe.
+- Provider `openaifx`: the probe text was injected and configured click strategy reported a target, but response observation returned an existing 19-character response (`You said: Say hello`) rather than evidence of a fresh answer. This run does **not** prove successful submission.
+- Claude WebView: configured selector `[id="_r_6k_"]` was no longer found, resulting in `configured_submit_not_found`.
+- Applied code changes:
+  - stable semantic selector attributes now take priority over element IDs;
+  - common generated React IDs such as `_r_6k_` are rejected as calibration selectors;
+  - calibration snapshots response-node text before the observed submit action;
+  - response calibration requires a new eligible response node or changed text in a pre-existing response node;
+  - unrelated attribute-only mutations no longer count as response evidence.
+- Added focused test assertions for stable-selector and fresh-response safeguards.
+- These code changes have **not** yet been validated on the developer machine; the previous 26/26 result applies to the prior head only.
+- Real arbitrary-provider smoke remains pending.
+
+Status: **FAIL — previous smoke exposed false-positive calibration/submission evidence; corrective code committed, validation and repeat smoke pending.**
+
 ## 2026-10-02 — Phase 25.7.0.17 — Desktop validation PASS after WebKit hardening
 
 - Developer-machine `flutter analyze`: **PASS — No issues found**.
