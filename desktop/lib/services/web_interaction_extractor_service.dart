@@ -153,7 +153,7 @@ class WebInteractionExtractorService {
 
   static Future<Map<String,dynamic>?> read(WebViewController c,String id) async {
     try {
-      final key=jsonEncode('__myagentWebInteractionExtractor_'+id);
+      final key=jsonEncode('__myagentWebInteractionExtractor_$id');
       final raw=await c.runJavaScriptReturningResult('JSON.stringify(window[$key]||{active:false,complete:false,phase:"not_started"})');
       final v=_decode(raw);
       if(v is! Map)return null;
@@ -172,7 +172,7 @@ class WebInteractionExtractorService {
 
   static Future<Map<String,dynamic>?> readState(WebViewController c,String id) async {
     try {
-      final key=jsonEncode('__myagentWebInteractionExtractor_'+id);
+      final key=jsonEncode('__myagentWebInteractionExtractor_$id');
       final raw=await c.runJavaScriptReturningResult('JSON.stringify(window[$key]||{active:false,complete:false,phase:"not_started"})');
       final v=_decode(raw);
       return v is Map?Map<String,dynamic>.from(v):null;
@@ -181,8 +181,8 @@ class WebInteractionExtractorService {
 
   static Future<void> stop(WebViewController c,String id) async {
     try {
-      final key=jsonEncode('__myagentWebInteractionExtractor_'+id);
-      await c.runJavaScript('(()=>{const s=window['+key+'];if(s?.cleanup)s.cleanup();delete window['+key']})()');
+      final key=jsonEncode('__myagentWebInteractionExtractor_$id');
+      await c.runJavaScript('(()=>{const s=window[$key];if(s?.cleanup)s.cleanup();delete window[$key]})()');
     } catch(e) { debugPrint('WEB INTERACTION CALIBRATION STOP ERROR: $e'); }
   }
 }
