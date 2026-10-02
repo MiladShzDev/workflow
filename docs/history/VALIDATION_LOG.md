@@ -1,3 +1,15 @@
+## 2026-10-02 — Phase 25.7.0.17 — Dart interpolation compile failure and correction
+
+Developer-machine validation evidence reported by the user at head `a59721e6fb15d6061a95509ddecbd7ad568c4526`:
+- `flutter analyze`: **FAIL** — two `missing_identifier` errors in `desktop/lib/services/web_interaction_discovery_service.dart` at lines 161–162.
+- Focused Flutter tests: **BLOCKED** — all five test files failed to compile because JavaScript regex end anchors (`$`) inside Dart's interpolated triple-quoted script were not escaped for Dart.
+- Root cause: Dart interpreted the JavaScript regex end-anchor dollar signs as interpolation syntax.
+- Correction committed in `b11ac6c905e95aef4a55fd126a20a3103f8af79b`: escaped the two end-anchor dollar signs in the Dart source so the generated JavaScript retains its regex semantics.
+- Validation at the corrected head is **PENDING**. Do not treat the earlier compile failure as resolved until local `flutter analyze` and the focused tests pass.
+- Real arbitrary-provider Desktop smoke remains pending; PR #288 remains **DRAFT / NOT VALIDATED**.
+
+Status: **FIX APPLIED — LOCAL REVALIDATION REQUIRED.**
+
 ## Follow-up — reject stale response text during automated requests
 
 - Added a runtime guard: if a configured response candidate of at least 12 normalized characters already appears in the pre-submit full-page baseline, the candidate is rejected as stale.
