@@ -1,3 +1,16 @@
+## 2026-10-02 — Calibration reliability corrections
+
+Real Desktop smoke exposed two false-positive modes: generated SPA IDs can become stale after a rerender, and a pre-existing response node can be mistaken for the response to the calibration message.
+
+The discovery implementation now:
+- prefers unique semantic attributes (`data-testid`, `data-test`, `name`, `aria-label`) before IDs;
+- rejects common generated React IDs such as `_r_6k_` rather than persisting them as stable selectors;
+- snapshots eligible response-node text before the observed submit action;
+- requires the selected response node to be new or its text to differ from the pre-submit baseline;
+- observes child/text mutations instead of treating unrelated attribute mutations as response evidence.
+
+These safeguards reduce stale-profile and stale-response acceptance. They do not yet constitute real-smoke acceptance; developer-machine validation and a fresh real Desktop run are required.
+
 # Behavioral Web Provider Interaction Discovery Contract
 
 ## هدف
