@@ -1,3 +1,15 @@
+## 2026-10-02 — Phase 25.7.0.18 — Developer-machine analyzer blocker and correction
+
+- Developer-machine evidence reported by the user after fetching PR #289 head:
+  - First dependency resolution attempt failed with Pub authentication HTTP 403; a subsequent `flutter analyze` resolved dependencies successfully.
+  - `flutter analyze` then reported a Dart syntax error at `desktop/lib/services/web_interaction_extractor_service.dart:185` (`Expected to find ','` / excess positional argument), plus analyzer lint diagnostics in the same file.
+- Corrected the malformed JavaScript cleanup expression and converted Dart string concatenation to interpolation in the affected paths.
+- Restored the escaped JavaScript whitespace regex so the runtime script retains its intended `/\\s+/g` expression.
+- Correction commits: `530cd5eba24cb1370ce81d71d5a09be9c5eba2f7`, `49133f547cf6ee284da4b1b326f95abbd2c2b626`.
+- No validation pass is claimed for these corrections yet. Developer-machine `flutter analyze`, focused tests, and real arbitrary-provider Desktop smoke must be rerun at the latest branch head.
+
+Status: **FIX APPLIED — REVALIDATION REQUIRED; PR remains DRAFT.**
+
 ## 2026-10-02 — Phase 25.7.0.18 — Vendor-SDK exclusion and bounded response selector hardening
 
 - Repository-wide code search on the current branch found no `anthropic`, OpenAI SDK, or Google Generative AI SDK references.
