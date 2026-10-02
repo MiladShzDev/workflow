@@ -1,3 +1,11 @@
+## Follow-up — reject stale response text during automated requests
+
+- Added a runtime guard: if a configured response candidate of at least 12 normalized characters already appears in the pre-submit full-page baseline, the candidate is rejected as stale.
+- Added a focused regression test for the observed `You said: Say hello` false positive.
+- This prevents the observer from accepting the old response as the new capability-probe result; it does not claim the Provider successfully submitted the prompt.
+- Developer-machine `flutter analyze` and focused tests remain pending at the current head.
+
+
 ## 2026-10-02 — Phase 25.7.0.17 — Real smoke exposed stale selector and response-transition false positive
 
 - Developer-machine real Desktop smoke reached the automated capability probe.
