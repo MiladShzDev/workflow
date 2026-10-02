@@ -1,3 +1,13 @@
+## 2026-10-02 — Phase 25.7.0.17 — Real smoke correction: stale selector and response false positive
+
+The latest real Desktop smoke did not pass acceptance:
+- The automated capability prompt was injected into the composer, but the observed 19-character response was the prior UI text `You said: Say hello`, not proof of a new answer.
+- Another WebView profile used a generated ID selector `[id="_r_6k_"]` that no longer existed when automation attempted to submit.
+
+Corrective changes now prefer stable semantic attributes over IDs, reject common generated React IDs, and require a post-submit response transition relative to a pre-submit text snapshot. Attribute-only DOM changes no longer qualify as response evidence.
+
+New head includes implementation and focused test assertions, but local Flutter validation has not yet been rerun. PR #288 remains **DRAFT / NOT VALIDATED**. Required next gates: local `flutter analyze`, focused tests, then repeat real smoke and verify a new response to the capability probe.
+
 ## 2026-10-02 — Phase 25.7.0.17 — Desktop validation PASS after WebKit hardening
 
 Developer-machine evidence:
