@@ -1,3 +1,15 @@
+## 2026-10-02 — Phase 25.7.0.18 — Vendor-SDK exclusion and bounded response selector hardening
+
+- Repository-wide code search on the current branch found no `anthropic`, OpenAI SDK, or Google Generative AI SDK references.
+- Backend dependency policy is unchanged: internal FastAPI/Starlette/Pydantic/Uvicorn ecosystem packages remain permitted; vendor model SDKs are not runtime dependencies of this feature.
+- The supplied prototype's `vision.py` / Anthropic path remains reference-only and is not copied into MYAGENT.
+- Hardened calibration profile generation so a response node without `role`, `aria-live`, or `aria-label` no longer falls back to a bare tag selector such as `article`; calibration now fails closed instead of persisting an overly broad response selector.
+- Response attribute values are serialized with `jsonEncode` before selector construction.
+- PR #289 CI at the previous head showed a new Desktop analyze failure, while the base commit's Desktop CI was green. The exact analyzer diagnostic was not available from the connector output; local developer-machine validation remains required before acceptance.
+- Backend CI failures observed on the PR head are pre-existing relative to base `64da313391a5c367e1529bcc2ac0125d174ac771` and are unrelated to this extractor change.
+
+Status: **IMPLEMENTATION CONTINUES — vendor dependency excluded; response selector hardened; Desktop validation still pending.**
+
 ## 2026-10-02 — Phase 25.7.0.18 — Web Interaction Extractor dependency audit and integration start
 
 - Audited the supplied `web_interaction` prototype before adoption.
