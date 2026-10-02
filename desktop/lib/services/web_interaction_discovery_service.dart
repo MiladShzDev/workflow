@@ -88,6 +88,7 @@ class WebInteractionDiscoveryService {
     submit: null,
     response: null,
     submitAction: null,
+    responseBaseline: null,
     profile: null,
     error: null,
     cleanup: null,
@@ -292,6 +293,31 @@ class WebInteractionDiscoveryService {
     return null;
   };
 
+  const responseText = (element) =>
+      (element.innerText || element.textContent || "").trim();
+
+  const captureResponseBaseline = () => {
+    const baseline = {};
+    const candidates = document.querySelectorAll(
+      "article,[role='log'],[aria-live],[data-message-role],[data-role]"
+    );
+    for (let index = 0; index < candidates.length; index++) {
+      const element = candidates[index];
+      if (!looksLikeResponse(element)) continue;
+      const selector = selectorFor(element);
+      if (selector) baseline[selector] = responseText(element);
+    }
+    return baseline;
+  };
+
+  const isNewResponseTransition = (element, selector) => {
+    const baseline = state.responseBaseline;
+    if (!baseline || !Object.prototype.hasOwnProperty.call(baseline, selector)) {
+      return true;
+    }
+    return responseText(element) !== baseline[selector];
+  };
+
   const buildProfile = () => {
     if (!state.input || !state.submit || !state.response) return null;
 
@@ -342,6 +368,7 @@ class WebInteractionDiscoveryService {
     state.input = state.input || description;
     state.submit = description;
     state.submitAction = "enter";
+    state.responseBaseline = captureResponseBaseline();
     state.phase = "submit_observed";
   };
 
@@ -368,6 +395,7 @@ class WebInteractionDiscoveryService {
 
     state.submit = description;
     state.submitAction = "click";
+    state.responseBaseline = captureResponseBaseline();
     state.phase = "submit_observed";
   };
 
@@ -412,6 +440,7 @@ class WebInteractionDiscoveryService {
 
         const description = describe(candidate);
         if (!description) continue;
+        if (!isNewResponseTransition(candidate, description.selector)) continue;
 
         state.response = description;
         state.phase = "response_observed";
@@ -438,18 +467,7 @@ class WebInteractionDiscoveryService {
     state.observer.observe(root, {
       subtree: true,
       childList: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: [
-        "aria-label",
-        "aria-live",
-        "role",
-        "data-role",
-        "data-message-role",
-        "class",
-        "disabled",
-        "aria-disabled"
-      ]
+      characterData: true
     });
 
     state.cleanup = () => {
