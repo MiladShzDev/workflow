@@ -1,3 +1,8 @@
+### Follow-up runtime response guard
+
+The automated response observer now rejects a configured response candidate (12+ normalized characters) that already appears in the pre-submit page baseline. A regression test covers the observed stale text `You said: Say hello`. This is a fail-closed guard against false success, not proof that the underlying submit action succeeded. Local validation and real smoke remain pending.
+
+
 ## 2026-10-02 — Phase 25.7.0.17 — Real smoke correction: stale selector and response false positive
 
 The latest real Desktop smoke did not pass acceptance:
