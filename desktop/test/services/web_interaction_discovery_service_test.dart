@@ -13,6 +13,12 @@ void main() {
     expect(script, contains("document.addEventListener(\"keydown\""));
     expect(script, contains('new MutationObserver(onMutation)'));
     expect(script, contains('mutation.target.parentElement'));
+    expect(script, contains('captureResponseBaseline'));
+    expect(script, contains('isNewResponseTransition'));
+    expect(script, contains('characterData: true'));
+    expect(script, isNot(contains('attributes: true')));
+    expect(script, contains('Prefer semantic attributes'));
+    expect(script, contains('generatedId'));
     expect(script, contains('user_action_observed'));
     expect(script, contains('response_transition_observed'));
     expect(script, contains('submitAction'));
