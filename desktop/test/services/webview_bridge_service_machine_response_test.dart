@@ -40,6 +40,17 @@ void main() {
       response,
     );
   });
+  test('stale response contained in the pre-submit page baseline is rejected', () {
+    expect(
+      WebViewBridgeService.invalidResponseCandidateForTesting(
+        'You said: Say hello',
+        prompt: 'Capability discovery probe',
+        baselineText: 'Previous conversation: You said: Say hello',
+      ),
+      isTrue,
+    );
+  });
+
   test('provider interaction metadata is stored by arbitrary provider id', () {
     const configuration = <String, dynamic>{
       'web_interaction': <String, dynamic>{
