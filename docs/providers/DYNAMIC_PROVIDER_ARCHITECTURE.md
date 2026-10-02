@@ -100,3 +100,26 @@ Web Provider علاوه بر endpoint و metadata می‌تواند `configurati
 ## محدوده
 
 Dynamic Provider platform definition-driven است و runtime adapterهای generic برای Web و HTTP API/Local را ایجاد می‌کند. custom runtime بدون manifest معتبر fail-closed است. هیچ vendor ID، domain یا adapter class مشخصی منبع runtime interaction نیست.
+
+
+## Web Interaction Extractor — dependency boundary
+
+The supplied Web Interaction prototype was audited before adoption. Its `extractor.js` is self-contained browser JavaScript and does not import or fetch external runtime packages. The prototype's Python wrapper is **not** adopted by Desktop runtime because it requires external packages including Playwright and Anthropic.
+
+MYAGENT therefore runs the extractor directly inside the already-authenticated Provider WebView and keeps classification/calibration logic in the Desktop process. No second browser, localhost analysis service, Playwright process, or vendor-specific SDK is introduced by this integration.
+
+The calibration path is:
+
+```text
+Live Provider WebView
+      ↓
+bundled extractor.js
+      ↓
+semantic DOM facts + stable locators
+      ↓
+behavioral input / submit / response observation
+      ↓
+Desktop classifier
+      ↓
+Interaction Profile v2
+```
