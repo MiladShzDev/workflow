@@ -158,8 +158,8 @@ class WebInteractionDiscoveryService {
     }
 
     const id = element.getAttribute("id");
-    const generatedId = id && (/^_r_[a-z0-9]+_$/i.test(id) ||
-        /^[a-f0-9]{8}-[a-f0-9-]{20,}$/i.test(id));
+    const generatedId = id && (/^_r_[a-z0-9]+_\$/i.test(id) ||
+        /^[a-f0-9]{8}-[a-f0-9-]{20,}\$/i.test(id));
     if (id && !generatedId) {
       const selector = "[id=" + JSON.stringify(id) + "]";
       try {
