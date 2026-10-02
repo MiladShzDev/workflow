@@ -132,7 +132,7 @@ class WebInteractionExtractorService {
     final r=Map<String,dynamic>.from(s['response'] as Map);
     final selector=_responseSelector(r);
     if(selector.isEmpty)return null;
-    final score=((_inputScore(i)+(b==null?.65:_sendScore(b))+.9)/3).clamp(.0,.99);
+    final score=((_inputScore(i)+(b==null ? .65 : _sendScore(b))+.9)/3).clamp(.0,.99);
     return {
       'version':2,'discovery':'extractor_behavioral',
       'input_selectors':[_locator(i)],
