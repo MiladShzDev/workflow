@@ -1,3 +1,8 @@
+### Runtime stale-response guard added
+
+The response observer now rejects a configured response candidate of at least 12 normalized characters if that text already exists in the pre-submit page baseline. A focused regression test covers the observed stale response `You said: Say hello`. This prevents false success but does not guarantee submit itself worked. Local Flutter validation and repeat real smoke remain pending.
+
+
 ## 2026-10-02 — Real smoke exposed stale submit selector and stale response acceptance
 
 The latest real smoke is **not accepted**. One provider received the capability probe in its composer but response observation selected the old UI text `You said: Say hello`. A second provider failed because its generated selector `[id="_r_6k_"]` had disappeared after a rerender.
