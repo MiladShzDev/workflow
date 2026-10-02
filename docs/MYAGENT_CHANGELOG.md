@@ -1,3 +1,10 @@
+## 2026-10-02 — Phase 25.7.0.17 — Behavioral calibration reliability
+
+- Real Desktop smoke exposed a generated React ID becoming stale and calibration accepting a pre-existing response as a fresh response.
+- Selector generation now prefers semantic attributes and rejects common generated React IDs.
+- Response calibration snapshots pre-submit content and requires a fresh/change transition; attribute-only mutations are ignored.
+- Focused test assertions added. Developer-machine validation and repeat real smoke are pending.
+
 ## 2026-10-02 — Phase 25.7.0.17 — Calibration script lint correction
 
 - Corrected the generated JavaScript whitespace regex so Dart analyzer no longer reports an unnecessary escape.
