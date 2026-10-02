@@ -1,3 +1,8 @@
+## Automated response freshness guard
+
+At runtime, a response candidate of at least 12 normalized characters that already appears in the pre-submit full-page baseline is rejected as stale. This prevents an existing response node from being accepted as the answer to the current request. It is a fail-closed guard: if no new response arrives, the request must fail/timeout rather than report the prior response as success.
+
+
 ## 2026-10-02 — Calibration reliability corrections
 
 Real Desktop smoke exposed two false-positive modes: generated SPA IDs can become stale after a rerender, and a pre-existing response node can be mistaken for the response to the calibration message.
