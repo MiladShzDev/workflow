@@ -27,18 +27,18 @@ class WebInteractionExtractorService {
     try {
       final js = await _load();
       final raw = await c.runJavaScriptReturningResult(
-        'JSON.stringify((' + js + ')({"maxElements":3000,"detectPointer":true}))',
+        'JSON.stringify(($js)({"maxElements":3000,"detectPointer":true}))',
       );
       final v = _decode(raw);
       return v is Map ? Map<String,dynamic>.from(v) : null;
     } catch (e) {
-      debugPrint('WEB INTERACTION EXTRACTOR ERROR: ' + e.toString());
+      debugPrint('WEB INTERACTION EXTRACTOR ERROR: $e');
       return null;
     }
   }
 
   static Future<void> start(WebViewController c, String id) async {
-    final key = jsonEncode('__myagentWebInteractionExtractor_' + id);
+    final key = jsonEncode('__myagentWebInteractionExtractor_$id');
     await c.runJavaScript('''
 (() => {
  const key=$key; if(window[key]?.active)return;
@@ -47,7 +47,7 @@ class WebInteractionExtractorService {
  const el=v=>v&&v.nodeType===1?v:null;
  const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),x=getComputedStyle(e);return r.width>0&&r.height>0&&x.display!=='none'&&x.visibility!=='hidden'&&parseFloat(x.opacity||'1')>.01};
  const d=e=>{if(!vis(e))return null;return {tag:e.localName||'',type:e.getAttribute('type')||'',role:e.getAttribute('role')||'',aria_label:e.getAttribute('aria-label')||'',placeholder:e.getAttribute('placeholder')||'',name:e.getAttribute('name')||'',dom_id:e.id||'',text:(e.innerText||e.textContent||e.value||'').trim().slice(0,160)}};
- const responses=()=>[...document.querySelectorAll('article,[role="log"],[aria-live],[data-message-role],[data-role]')].filter(vis).map(e=>({tag:e.localName||'',role:e.getAttribute('role')||'',aria_live:e.getAttribute('aria-live')||'',aria_label:e.getAttribute('aria-label')||'',text:(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim().slice(0,8000)})).filter(x=>x.text.length>1);
+ const responses=()=>[...document.querySelectorAll('article,[role="log"],[aria-live],[data-message-role],[data-role]')].filter(vis).map(e=>({tag:e.localName||'',role:e.getAttribute('role')||'',aria_live:e.getAttribute('aria-live')||'',aria_label:e.getAttribute('aria-label')||'',text:(e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim().slice(0,8000)})).filter(x=>x.text.length>1);
  const baseline=()=>{const o={};for(const x of responses())o[x.tag+'|'+x.role+'|'+x.aria_live+'|'+x.aria_label]=x.text;return o};
  const button=e=>e&&(e.tagName==='BUTTON'||e.getAttribute('role')==='button'||['submit','button'].includes(e.getAttribute('type')));
  const parentButton=t=>{let e=el(t);for(let i=0;e&&i<6;i++,e=e.parentElement)if(button(e))return e;return null};
@@ -154,7 +154,7 @@ class WebInteractionExtractorService {
   static Future<Map<String,dynamic>?> read(WebViewController c,String id) async {
     try {
       final key=jsonEncode('__myagentWebInteractionExtractor_'+id);
-      final raw=await c.runJavaScriptReturningResult('JSON.stringify(window['+key+']||{active:false,complete:false,phase:"not_started"})');
+      final raw=await c.runJavaScriptReturningResult('JSON.stringify(window[$key]||{active:false,complete:false,phase:"not_started"})');
       final v=_decode(raw);
       if(v is! Map)return null;
       final s=Map<String,dynamic>.from(v);
@@ -165,7 +165,7 @@ class WebInteractionExtractorService {
       if(p!=null)s['profile']=p;
       return s;
     } catch(e) {
-      debugPrint('WEB INTERACTION CALIBRATION READ ERROR: '+e.toString());
+      debugPrint('WEB INTERACTION CALIBRATION READ ERROR: $e');
       return null;
     }
   }
@@ -173,7 +173,7 @@ class WebInteractionExtractorService {
   static Future<Map<String,dynamic>?> readState(WebViewController c,String id) async {
     try {
       final key=jsonEncode('__myagentWebInteractionExtractor_'+id);
-      final raw=await c.runJavaScriptReturningResult('JSON.stringify(window['+key+']||{active:false,complete:false,phase:"not_started"})');
+      final raw=await c.runJavaScriptReturningResult('JSON.stringify(window[$key]||{active:false,complete:false,phase:"not_started"})');
       final v=_decode(raw);
       return v is Map?Map<String,dynamic>.from(v):null;
     } catch(e) { return null; }
@@ -183,6 +183,6 @@ class WebInteractionExtractorService {
     try {
       final key=jsonEncode('__myagentWebInteractionExtractor_'+id);
       await c.runJavaScript('(()=>{const s=window['+key+'];if(s?.cleanup)s.cleanup();delete window['+key']})()');
-    } catch(e) { debugPrint('WEB INTERACTION CALIBRATION STOP ERROR: '+e.toString()); }
+    } catch(e) { debugPrint('WEB INTERACTION CALIBRATION STOP ERROR: $e'); }
   }
 }
