@@ -971,6 +971,7 @@ class WebViewBridgeService {
           finalCandidate,
           prompt,
           initialSignature,
+          baselineText,
         )) {
           continue;
         }
@@ -1004,6 +1005,7 @@ class WebViewBridgeService {
           finalResponse,
           prompt,
           initialSignature,
+          baselineText,
         )) {
           continue;
         }
@@ -1143,13 +1145,38 @@ class WebViewBridgeService {
     String response,
     String prompt,
     String? initialSignature,
+    String? baselineText,
   ) {
     final signature = _normalize(response);
     if (signature.isEmpty) return true;
     if (initialSignature != null && signature == initialSignature) return true;
     if (signature == _normalize(prompt)) return true;
+
+    // A short configured response selector may return an old message that is
+    // only a small substring of the full-page baseline. Reject that stale text.
+    final baselineSignature = _normalize(baselineText ?? '');
+    if (signature.length >= 12 &&
+        baselineSignature.isNotEmpty &&
+        baselineSignature.contains(signature)) {
+      return true;
+    }
+
     return _looksLikeTransientProviderState(response);
   }
+
+  @visibleForTesting
+  static bool invalidResponseCandidateForTesting(
+    String response, {
+    required String prompt,
+    String? initialSignature,
+    String? baselineText,
+  }) =>
+      _isInvalidResponseCandidate(
+        response,
+        prompt,
+        initialSignature,
+        baselineText,
+      );
 
   static bool _looksLikeTransientProviderState(String response) {
     final normalized = _normalize(response);
