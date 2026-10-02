@@ -113,11 +113,23 @@ class WebInteractionExtractorService {
   }
 
   static String _responseSelector(Map r) {
-    final tag=_norm(r['tag']), role=_norm(r['role']), live=_norm(r['aria_live']), label=_norm(r['aria_label']);
-    if(role.isNotEmpty)return tag+'[role="' + role + '"]';
-    if(live.isNotEmpty)return tag+'[aria-live="' + live + '"]';
-    if(label.isNotEmpty)return tag+'[aria-label="' + label + '"]';
-    return tag;
+    final tag = _norm(r['tag']);
+    final role = _norm(r['role']);
+    final live = _norm(r['aria_live']);
+    final label = _norm(r['aria_label']);
+
+    if (tag.isEmpty) return '';
+    if (role.isNotEmpty) return '$tag[role="${_cssAttr(role)}"]';
+    if (live.isNotEmpty) return '$tag[aria-live="${_cssAttr(live)}"]';
+    if (label.isNotEmpty) return '$tag[aria-label="${_cssAttr(label)}"]';
+
+    // A bare tag selector (for example `article`) is too broad to persist as
+    // a response profile. Calibration must remain bounded and fail-closed.
+    return '';
+  }
+
+  static String _cssAttr(String value) {
+    return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
   }
 
   static Map<String,dynamic>? _profile(Map s, List<Map<String,dynamic>> es) {
