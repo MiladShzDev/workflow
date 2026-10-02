@@ -142,16 +142,7 @@ class WebInteractionDiscoveryService {
   const directSelector = (element) => {
     if (!isElement(element)) return null;
 
-    const id = element.getAttribute("id");
-    if (id) {
-      const selector = "[id=" + JSON.stringify(id) + "]";
-      try {
-        if (document.querySelectorAll(selector).length === 1) {
-          return selector;
-        }
-      } catch (_) {}
-    }
-
+    // Prefer semantic attributes because SPA-generated IDs can change after render.
     const attributes = [
       ["data-testid", element.getAttribute("data-testid")],
       ["data-test", element.getAttribute("data-test")],
@@ -161,17 +152,21 @@ class WebInteractionDiscoveryService {
 
     for (let index = 0; index < attributes.length; index++) {
       const item = attributes[index];
-      const selector = uniqueAttributeSelector(
-        element,
-        item[0],
-        item[1],
-      );
+      const selector = uniqueAttributeSelector(element, item[0], item[1]);
       if (selector) return selector;
     }
 
+    const id = element.getAttribute("id");
+    const generatedId = id && (/^_r_[a-z0-9]+_$/i.test(id) ||
+        /^[a-f0-9]{8}-[a-f0-9-]{20,}$/i.test(id));
+    if (id && !generatedId) {
+      const selector = "[id=" + JSON.stringify(id) + "]";
+      try {
+        if (document.querySelectorAll(selector).length === 1) return selector;
+      } catch (_) {}
+    }
     return null;
   };
-
   const pathSelector = (element) => {
     const segments = [];
     let current = element;
