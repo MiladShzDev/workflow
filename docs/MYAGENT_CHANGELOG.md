@@ -1,3 +1,10 @@
+### Runtime response freshness guard
+
+- Added a guard rejecting configured response text already present in the pre-submit page baseline (minimum normalized length 12).
+- Added a regression test for the stale `You said: Say hello` response.
+- Local validation and repeat real smoke are pending.
+
+
 ## 2026-10-02 — Phase 25.7.0.17 — Behavioral calibration reliability
 
 - Real Desktop smoke exposed a generated React ID becoming stale and calibration accepting a pre-existing response as a fresh response.
