@@ -56,12 +56,66 @@ class _ProviderPanelState extends State<ProviderPanel> {
         loadingCatalog = false;
         catalogError = null;
       });
+      await _reconcileBundledCatalog(entries);
     } catch (error) {
       if (!mounted) return;
       setState(() {
         loadingCatalog = false;
         catalogError = error.toString();
       });
+    }
+  }
+
+  Future<void> _reconcileBundledCatalog(
+    List<WebProviderCatalogEntry> entries,
+  ) async {
+    try {
+      final loaded = await ProviderDefinitionService.list();
+      for (final provider in loaded) {
+        if (provider['provider_type'] != 'web') continue;
+        final id = provider['id'];
+        if (id is! String || id.isEmpty) continue;
+
+        final configuration = provider['configuration'];
+        if (configuration is! Map) continue;
+        final catalogProviderId = configuration['catalog_provider_id'];
+        final schema = configuration['catalog_schema_version'];
+        if (catalogProviderId is! String ||
+            schema is! num ||
+            schema.toInt() >= 2) {
+          continue;
+        }
+
+        WebProviderCatalogEntry? entry;
+        for (final candidate in entries) {
+          if (candidate.id == catalogProviderId) {
+            entry = candidate;
+            break;
+          }
+        }
+        if (entry == null) continue;
+
+        final updatedConfiguration = Map<String, dynamic>.from(configuration);
+        updatedConfiguration['catalog_provider_id'] = entry.id;
+        updatedConfiguration['catalog_schema_version'] = 2;
+        updatedConfiguration['capability_profile'] = {
+          'source': 'bundled',
+          'version': 2,
+          'capabilities': entry.capabilities,
+        };
+
+        await ProviderDefinitionService.update(
+          id,
+          capabilities: entry.capabilities,
+          configuration: updatedConfiguration,
+        );
+      }
+
+      if (!mounted) return;
+      await loadProviders();
+    } catch (error) {
+      if (!mounted) return;
+      _showError('Could not reconcile bundled Web catalog: $error');
     }
   }
 
