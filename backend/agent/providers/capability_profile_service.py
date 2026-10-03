@@ -57,6 +57,9 @@ class CapabilityProfileService:
         self._registry.set_automatic_updates(provider_id, enabled)
         return self._registry.profile_for(provider_id)
 
+    def automatic_updates_for(self, provider_id: str) -> bool:
+        return self._registry.automatic_updates_for(provider_id)
+
     def remove(self, provider_id: str) -> None:
         self._registry.remove(provider_id)
 
