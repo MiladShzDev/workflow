@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
 import '../services/web_provider_catalog.dart';
+import 'capability_profile_screen.dart';
 import '../webviews/ai_webview_manager.dart';
 
 class ProviderPanel extends StatefulWidget {
@@ -548,6 +549,33 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Row(
+            children: [
+              Text(
+                provider['display_name'] as String,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              OutlinedButton.icon(
+                key: const ValueKey<String>('provider-capability-profile-button'),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => CapabilityProfileScreen(
+                        providerId: provider['id'] as String,
+                        providerName: provider['display_name'] as String,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('Capability Profile'),
+              ),
+            ],
+          ),
+        ),
         Expanded(
           child:
               currentView ?? const Center(child: CircularProgressIndicator()),
