@@ -17,7 +17,7 @@ void main() {
       'capabilities': capabilities,
       'capability_profile': {
         'source': 'bundled',
-        'version': 1,
+        'version': 2,
         'capabilities': profileCapabilities ?? capabilities,
       },
     };
