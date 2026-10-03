@@ -1,3 +1,23 @@
+## 2026-10-03 — Provider Management — Real Gemini Web E2E + text-generation Probe
+
+- PR: #292.
+- Validated implementation head: `f99b92053ad76a176aec3a62e23ca7ab2707ec97`.
+- Developer-machine regression command:
+  `flutter test test/webviews/ai_webview_manager_test.dart`
+  - Result: **PASS — 6/6 tests; `00:00 +6: All tests passed!`**.
+- Developer-machine manual command:
+  `flutter run -d macos`.
+- Gemini WebView loaded successfully at `https://gemini.google.com/` and finished at `https://gemini.google.com/app`.
+- Real normal request: `Say hello`.
+  - Result: **PASS — SEND RESULT success=true; response observer reached RESPONSE STABILITY 3/3; extracted response contained Gemini's `Hello! How can I help you today?`; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- Real runtime probe request: `Capability verification probe. Reply with exactly: CAPABILITY_PROBE_OK`.
+  - Result: **PASS for the real request/response path — SEND RESULT success=true; response observer reached RESPONSE STABILITY 3/3; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+  - The extracted Gemini response shown in the developer log did **not** contain the literal `CAPABILITY_PROBE_OK` token, so deterministic probe-token verification is **not** claimed for Gemini from this run.
+- This establishes real external-provider runtime evidence for Gemini WebView **text-generation**. Other catalog capabilities remain declaration-only unless exercised by capability-specific runtime probes.
+- The launch log included `Failed to foreground app; open returned 1`; the WebView subsequently loaded and both requests completed successfully, so this is not treated as a provider execution failure.
+- No broad provider operational/readiness claim is made, and no Phase 25 closure or Phase 26 definition/closure is claimed.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-10-03 — Provider Management — Real Claude Web E2E + text-generation Probe
 
 - PR: #292.
