@@ -60,10 +60,6 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
           ..._providers.map((provider) {
             final id = provider['id'] as String;
             final endpoint = provider['endpoint'] as String;
-            final configuration = provider['configuration'];
-            final authenticated = configuration is Map &&
-                configuration['authenticated'] == true;
-
             return Positioned(
               left: 0,
               top: 0,
@@ -75,7 +71,6 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
                     id,
                     endpoint,
                     hidden: true,
-                    authenticated: authenticated,
                   ),
                 ),
               ),
