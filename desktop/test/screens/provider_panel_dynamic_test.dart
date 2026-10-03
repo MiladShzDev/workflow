@@ -114,10 +114,23 @@ void main() {
     await tester.pumpWidget(_buildPanel());
     await tester.pumpAndSettle();
 
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
+    for (var attempt = 0; attempt < 20; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+
+      final button = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byTooltip('Add from bundled Web catalog'),
+          matching: find.byType(IconButton),
+        ),
+      );
+      if (button.onPressed != null) break;
+      if (attempt == 19) {
+        fail('Bundled Web catalog did not finish loading');
+      }
+    }
 
     final catalogButton = tester.widget<IconButton>(
       find.ancestor(
