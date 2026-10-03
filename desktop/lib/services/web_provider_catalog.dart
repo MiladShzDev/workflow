@@ -20,14 +20,16 @@ class WebProviderCatalogEntry {
     final name = json['display_name'];
     final url = json['url'];
     final type = json['provider_type'];
+    final topLevelCapabilities = json['capabilities'];
     final profile = json['capability_profile'];
 
     if (id is! String ||
-        id.isEmpty ||
+        id.trim().isEmpty ||
         name is! String ||
-        name.isEmpty ||
+        name.trim().isEmpty ||
         url is! String ||
         type != 'web' ||
+        topLevelCapabilities is! List ||
         profile is! Map ||
         profile['source'] != 'bundled' ||
         profile['version'] != 1 ||
@@ -40,11 +42,17 @@ class WebProviderCatalogEntry {
       throw const FormatException('Catalog provider URL must use HTTPS');
     }
 
-    final capabilities = (profile['capabilities'] as List)
-        .whereType<String>()
-        .toList(growable: false);
-    if (capabilities.isEmpty) {
+    final capabilities = _parseCapabilities(topLevelCapabilities);
+    final profileCapabilities = _parseCapabilities(
+      profile['capabilities'] as List,
+    );
+    if (capabilities.isEmpty || profileCapabilities.isEmpty) {
       throw const FormatException('Catalog capability profile cannot be empty');
+    }
+    if (!_sameCapabilities(capabilities, profileCapabilities)) {
+      throw const FormatException(
+        'Catalog capabilities must match the capability profile',
+      );
     }
 
     return WebProviderCatalogEntry(
@@ -53,6 +61,29 @@ class WebProviderCatalogEntry {
       uri: uri,
       capabilities: List.unmodifiable(capabilities),
     );
+  }
+
+  static List<String> _parseCapabilities(List values) {
+    if (values.any(
+      (value) => value is! String || value.trim().isEmpty,
+    )) {
+      throw const FormatException(
+        'Catalog capabilities must be non-empty strings',
+      );
+    }
+    final capabilities = values.cast<String>().toList(growable: false);
+    if (capabilities.toSet().length != capabilities.length) {
+      throw const FormatException('Catalog capabilities must be unique');
+    }
+    return capabilities;
+  }
+
+  static bool _sameCapabilities(List<String> left, List<String> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index] != right[index]) return false;
+    }
+    return true;
   }
 }
 
