@@ -1,3 +1,16 @@
+## 2026-10-03 — ChatGPT Web — Capability/Profile Focused Validation
+
+- PR: #292.
+- Validated implementation/test head: `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`.
+- Developer-machine command from `backend`:
+  `pytest -q tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`
+  - Result: **PASS — 14/14 tests** in `0.04s`.
+- Developer-machine command: `git diff --check`.
+  - Result: **PASS — no output/errors**.
+- The focused coverage validates the evidence-backed `text-generation` capability in the ChatGPT capability profile and its adapter/profile registry binding without requiring runtime readiness.
+- The registry test uses non-readiness lookup because `ProviderAdapterRegistry.require()` intentionally rejects adapters for which `ready() == false`; production readiness behavior is unchanged.
+- Combined with the previously recorded real ChatGPT WebView E2E evidence, this validates the bounded capability/profile test slice. It does **not** establish automatic runtime capability-evidence recording, provider operational readiness beyond the recorded manual E2E, or Phase 25/26 closure.
+
 ## 2026-10-03 — ChatGPT Web — Real text-generation E2E evidence
 
 - PR: #292.
