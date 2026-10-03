@@ -60,7 +60,41 @@ void main() {
     expect(result['id'], 'google_ai_studio');
   });
 
-  test('update can persist non-secret authentication confirmation', () async {
+  test('create preserves catalog capabilities and metadata', () async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['capabilities'], ['text-generation']);
+      expect(body['configuration'], {
+        'catalog_provider_id': 'chatgpt',
+        'catalog_schema_version': 1,
+        'capability_profile': {
+          'source': 'bundled',
+          'version': 1,
+          'capabilities': ['text-generation'],
+        },
+      });
+      return http.Response(jsonEncode(body), 201);
+    }));
+
+    await ProviderDefinitionService.create(
+      id: 'chatgpt',
+      displayName: 'ChatGPT',
+      providerType: 'web',
+      endpoint: 'https://chatgpt.com/',
+      capabilities: const ['text-generation'],
+      configuration: {
+        'catalog_provider_id': 'chatgpt',
+        'catalog_schema_version': 1,
+        'capability_profile': {
+          'source': 'bundled',
+          'version': 1,
+          'capabilities': ['text-generation'],
+        },
+      },
+    );
+  });
+
+  test('update can persist non-secret authentication confirmation', async) {
     ProviderDefinitionService.setHttpClient(MockClient((request) async {
       expect(request.method, 'PATCH');
       expect(request.url.path, '/api/v1/provider-definitions/google_ai_studio');
