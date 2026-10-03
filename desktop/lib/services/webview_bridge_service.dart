@@ -50,8 +50,11 @@ class WebViewBridgeService {
   static bool isInteractionCalibrated(String provider) {
     final interaction = _providerConfigurations[provider]?['web_interaction'];
     if (interaction is! Map) return false;
+    final discovery = interaction['discovery'];
+
     return interaction['version'] == 2 &&
-        interaction['discovery'] == 'extractor_behavioral' &&
+        (discovery == 'extractor_behavioral' ||
+            discovery == 'behavioral') &&
         interaction['input_selectors'] is List &&
         interaction['input_selectors'].isNotEmpty &&
         interaction['response_selectors'] is List &&
