@@ -99,7 +99,7 @@ class WebViewBridgeService {
       try {
         result = await controller
             .runJavaScriptReturningResult('''
-(async () => {
+(() => {
   const text = '$escaped';
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -210,7 +210,6 @@ class WebViewBridgeService {
     'button[data-testid="send-button"]',
     'button[type="submit"][aria-label="Submit"]',
     'button[aria-label="Send message"]',
-    'button[aria-label="Send"]',
     'button[aria-label="Send"]',
     'button[aria-label="提交"]',
     'button[type="submit"]'
