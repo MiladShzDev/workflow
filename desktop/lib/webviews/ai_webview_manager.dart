@@ -94,9 +94,8 @@ class AIWebViewManager extends ChangeNotifier {
 
   Future<void> _handleControllerReady(
     String provider,
-    WebViewController controller, {
-    required bool authenticated,
-  }) async {
+    WebViewController controller,
+  ) async {
     if (_disposed) return;
 
     final generation = _lifecycleGenerations[provider] ?? 0;
