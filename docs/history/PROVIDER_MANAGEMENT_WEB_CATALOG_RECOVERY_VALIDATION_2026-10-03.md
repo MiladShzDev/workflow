@@ -83,3 +83,30 @@ git diff --check
 Result: **PASS — no output/errors**.
 
 This follow-up validates the current PR head's Desktop test suite and repository diff hygiene. It does not establish provider operational/readiness status, real external-provider response acceptance, Phase 25 closure, or Phase 26 definition/closure.
+
+## Capability evidence recording — focused backend validation
+
+The implementation advanced to head `83b141dcdd110e2c5cb07c7363670a428c27329b`, including task-outcome capability evidence recording in `ProviderBridge` and runtime capability-profile state protection.
+
+Developer-machine command from `backend`:
+
+```bash
+pytest -q \
+  tests/test_provider_bridge.py \
+  tests/test_capability_profile_registry.py \
+  tests/test_provider_adapter_foundation.py \
+  tests/test_chatgpt_adapter.py \
+  tests/test_chatgpt_adapter_registry.py
+```
+
+Result: **PASS — 35 tests passed in 0.13s**.
+
+Repository hygiene:
+
+```bash
+git diff --check
+```
+
+Result: **PASS — no output/errors**.
+
+Acceptance boundary: this evidence validates the focused ProviderBridge task-outcome evidence path together with capability-profile persistence/registry and existing provider-adapter/ChatGPT regressions. It does not establish broad provider operational/readiness status, full-repository pytest success, Phase 25 closure, or Phase 26 definition/closure. GitHub Actions is not used as acceptance evidence.
