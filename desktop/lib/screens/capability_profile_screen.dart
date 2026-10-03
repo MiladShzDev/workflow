@@ -82,6 +82,38 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
     return 'manual';
   }
 
+  Future<void> _probeCapability(String capability) async {
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    final requestId = 'capability-probe-${DateTime.now().microsecondsSinceEpoch}';
+    try {
+      final updated = await CapabilityProfileService.probe(
+        widget.providerId,
+        capability: capability,
+        requestId: requestId,
+      );
+      if (!mounted) return;
+      setState(() {
+        profile = updated;
+        saving = false;
+      });
+      final probe = updated['probe'];
+      if (probe is Map && probe['verified'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$capability verified by runtime probe.')),
+        );
+      }
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() {
+        saving = false;
+        error = exception.toString();
+      });
+    }
+  }
+
   Future<void> _editCapabilities() async {
     final controller = TextEditingController(text: _capabilities().join(', '));
     final result = await showDialog<List<String>>(
@@ -322,6 +354,21 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                       ),
                   ],
                 ),
+                if (_capabilities().contains('text-generation')) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: saving
+                        ? null
+                        : () => _probeCapability('text-generation'),
+                    icon: const Icon(Icons.science_outlined),
+                    label: const Text('Run text-generation probe'),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'The probe sends a deterministic verification prompt through the real provider runtime.',
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Row(
                   children: [
