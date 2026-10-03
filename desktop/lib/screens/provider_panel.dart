@@ -174,34 +174,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
     return null;
   }
 
-  bool _isPersistedAuthenticated(Map<String, dynamic> provider) {
-    final configuration = provider['configuration'];
-    return configuration is Map && configuration['authenticated'] == true;
-  }
-
-  Future<void> _markAuthenticated(String providerId) async {
-    final provider = _definition(providerId);
-    if (provider == null) return;
-
-    final existing = provider['configuration'];
-    final configuration = <String, dynamic>{
-      if (existing is Map) ...Map<String, dynamic>.from(existing),
-      'authenticated': true,
-    };
-
-    try {
-      await ProviderDefinitionService.update(
-        providerId,
-        configuration: configuration,
-      );
-      if (!mounted) return;
-      manager.markAuthenticated(providerId);
-      await loadProviders();
-    } catch (error) {
-      if (mounted) _showError(error.toString());
-    }
-  }
-
   Future<void> selectProvider(Map<String, dynamic> provider) async {
     final id = provider['id'] as String?;
     if (id == null || id.isEmpty) return;
@@ -226,7 +198,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
       currentView = manager.buildView(
         id,
         endpoint,
-        authenticated: _isPersistedAuthenticated(provider),
       );
     });
   }
@@ -383,8 +354,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
     switch (manager.status(id)) {
       case ProviderRuntimeStatus.loading:
         return 'Loading';
-      case ProviderRuntimeStatus.authRequired:
-        return 'Login required';
       case ProviderRuntimeStatus.ready:
         return 'Ready';
       case ProviderRuntimeStatus.error:
@@ -403,7 +372,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
       case ProviderRuntimeStatus.error:
         return Colors.redAccent;
       case ProviderRuntimeStatus.loading:
-      case ProviderRuntimeStatus.authRequired:
         return Colors.amberAccent;
       default:
         return Colors.white38;
@@ -578,36 +546,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
       );
     }
 
-    final runtimeStatus = manager.status(selected!);
-    final authRequired = runtimeStatus == ProviderRuntimeStatus.authRequired;
-
     return Column(
       children: [
         Expanded(
           child:
               currentView ?? const Center(child: CircularProgressIndicator()),
         ),
-        if (authRequired)
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            color: const Color(0xFF24200E),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Sign in to this provider in the WebView above. MYAGENT does not read or store your credentials.',
-                    style: TextStyle(color: Colors.amberAccent),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                FilledButton.icon(
-                  onPressed: () => _markAuthenticated(selected!),
-                  icon: const Icon(Icons.verified_user_outlined),
-                  label: const Text('I am signed in'),
-                ),
-              ],
-            ),
-          ),
         _RequestLifecyclePanel(
           provider: currentProvider,
           controller: promptController,
