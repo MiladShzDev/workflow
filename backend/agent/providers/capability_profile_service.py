@@ -43,6 +43,10 @@ class CapabilityProfileService:
     def evidence_for(self, provider_id: str) -> tuple[CapabilityEvidence, ...]:
         return self._registry.evidence_for(provider_id)
 
+    def record(self, evidence: CapabilityEvidence) -> None:
+        with self._lock:
+            self._registry.record(evidence)
+
     def set_manual_capabilities(
         self,
         provider_id: str,
