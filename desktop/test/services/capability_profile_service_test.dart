@@ -58,6 +58,39 @@ void main() {
     expect(profile['capabilities'], ['coding', 'reasoning']);
   });
 
+  test('probe sends capability and request id', () async {
+    CapabilityProfileService.setHttpClient(
+      MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/provider-definitions/chatgpt/capability-profile/probe',
+        );
+        expect(jsonDecode(request.body), {
+          'capability': 'text-generation',
+          'request_id': 'probe-1',
+        });
+        return http.Response(
+          jsonEncode({
+            'provider_id': 'chatgpt',
+            'probe': {
+              'capability': 'text-generation',
+              'verified': true,
+            },
+          }),
+          200,
+        );
+      }),
+    );
+
+    final profile = await CapabilityProfileService.probe(
+      'chatgpt',
+      capability: 'text-generation',
+      requestId: 'probe-1',
+    );
+    expect(profile['probe']['verified'], true);
+  });
+
   test('refresh and reset manual override use dedicated endpoints', () async {
     var calls = 0;
     CapabilityProfileService.setHttpClient(
