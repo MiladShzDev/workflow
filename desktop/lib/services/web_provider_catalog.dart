@@ -32,7 +32,7 @@ class WebProviderCatalogEntry {
         topLevelCapabilities is! List ||
         profile is! Map ||
         profile['source'] != 'bundled' ||
-        profile['version'] != 1 ||
+        profile['version'] != 2 ||
         profile['capabilities'] is! List) {
       throw const FormatException('Invalid bundled web provider catalog entry');
     }
@@ -96,7 +96,7 @@ class WebProviderCatalog {
     final decoded = jsonDecode(source);
 
     if (decoded is! Map ||
-        decoded['schema_version'] != 1 ||
+        decoded['schema_version'] != 2 ||
         decoded['providers'] is! List) {
       throw const FormatException('Unsupported bundled web provider catalog');
     }
