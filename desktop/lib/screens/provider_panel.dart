@@ -86,17 +86,28 @@ class _ProviderPanelState extends State<ProviderPanel> {
         if (configuration is! Map) continue;
         final catalogProviderId = configuration['catalog_provider_id'];
         final schema = configuration['catalog_schema_version'];
-        if (catalogProviderId is! String ||
-            schema is! num ||
-            schema.toInt() >= 2) {
-          continue;
-        }
 
         WebProviderCatalogEntry? entry;
-        for (final candidate in entries) {
-          if (candidate.id == catalogProviderId) {
-            entry = candidate;
-            break;
+        if (catalogProviderId is String && schema is num && schema.toInt() < 2) {
+          for (final candidate in entries) {
+            if (candidate.id == catalogProviderId) {
+              entry = candidate;
+              break;
+            }
+          }
+        } else if (catalogProviderId == null || catalogProviderId is! String) {
+          // Recover providers created before catalog markers were introduced,
+          // but only when both the stable provider id and endpoint identify the
+          // bundled catalog entry.
+          final endpoint = provider['endpoint'];
+          if (endpoint is String) {
+            for (final candidate in entries) {
+              if (candidate.id == id &&
+                  endpoint == candidate.uri.toString()) {
+                entry = candidate;
+                break;
+              }
+            }
           }
         }
         if (entry == null) continue;
