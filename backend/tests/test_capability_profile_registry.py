@@ -9,10 +9,37 @@ from agent.providers.intelligence import (
     ProviderCapabilityRegistry,
 )
 from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.capability_profile_service import CapabilityProfileService
 from agent.providers.profile_persistence import CapabilityProfileStore
 
 
 class CapabilityProfileRegistryTests(unittest.TestCase):
+    def test_service_initializes_profile_only_after_activation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            service = CapabilityProfileService(
+                CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            )
+            disabled = ProviderDefinition(
+                id="chatgpt",
+                display_name="ChatGPT",
+                provider_type=ProviderType.WEB,
+                capabilities=("text-generation",),
+                enabled=False,
+            )
+            self.assertEqual(service.initialize(disabled).capabilities, ())
+
+            enabled = ProviderDefinition(
+                id=disabled.id,
+                display_name=disabled.display_name,
+                provider_type=disabled.provider_type,
+                capabilities=disabled.capabilities,
+                enabled=True,
+            )
+            self.assertEqual(
+                service.initialize(enabled).capabilities,
+                ("text-generation",),
+            )
+
     def test_activation_metadata_builds_and_persists_profile(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             store = CapabilityProfileStore(Path(tmp) / "capabilities.json")
