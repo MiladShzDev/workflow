@@ -57,6 +57,7 @@ class CapabilityProfile:
     reliability: float = 0.0
     latency_p50_ms: float | None = None
     evidence_count: int = 0
+    manual_capabilities: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
         if not self.provider_id.strip():
@@ -75,6 +76,11 @@ class CapabilityProfile:
             raise ValueError("latency_p50_ms must be non-negative")
         if self.evidence_count < 0:
             raise ValueError("evidence_count must be non-negative")
+        if self.manual_capabilities is not None:
+            if len(self.manual_capabilities) != len(set(self.manual_capabilities)):
+                raise ValueError("manual_capabilities must be unique")
+            if any(not value.strip() for value in self.manual_capabilities):
+                raise ValueError("manual_capabilities must be non-empty")
 
 
 class CapabilityProfileBuilder:
@@ -161,13 +167,43 @@ class CapabilityProfileBuilder:
 
 
 class ProviderCapabilityRegistry:
-    """Bounded in-memory evidence registry for dynamic provider profiles."""
+    """Bounded durable evidence registry for dynamic provider profiles."""
 
-    def __init__(self, *, max_evidence_per_provider: int = 256) -> None:
+    def __init__(self, *, max_evidence_per_provider: int = 256, store=None) -> None:
         if max_evidence_per_provider < 1:
             raise ValueError("max_evidence_per_provider must be positive")
         self._max_evidence = max_evidence_per_provider
         self._evidence: dict[str, list[CapabilityEvidence]] = {}
+        self._manual_capabilities: dict[str, tuple[str, ...] | None] = {}
+        self._automatic_updates: dict[str, bool] = {}
+        self._store = store
+        if self._store is not None:
+            for provider_id, state in self._store.load().items():
+                self._evidence[provider_id] = list(state.get("evidence", ()))
+                self._manual_capabilities[provider_id] = state.get("manual_capabilities")
+                self._automatic_updates[provider_id] = state.get("automatic_updates", True)
+
+    def _persist(self) -> None:
+        if self._store is None:
+            return
+        providers = {
+            provider_id: {
+                "evidence": tuple(self._evidence.get(provider_id, ())),
+                "manual_capabilities": self._manual_capabilities.get(provider_id),
+                "automatic_updates": self._automatic_updates.get(provider_id, True),
+            }
+            for provider_id in set(self._evidence)
+            | set(self._manual_capabilities)
+            | set(self._automatic_updates)
+        }
+        self._store.save(providers)
+
+    def ensure_provider(self, provider_id: str) -> None:
+        if not provider_id.strip():
+            raise ValueError("provider_id is required")
+        self._evidence.setdefault(provider_id, [])
+        self._automatic_updates.setdefault(provider_id, True)
+        self._persist()
 
     def record(self, evidence: CapabilityEvidence) -> None:
         items = self._evidence.setdefault(evidence.provider_id, [])
@@ -176,9 +212,72 @@ class ProviderCapabilityRegistry:
         items.append(evidence)
         if len(items) > self._max_evidence:
             del items[:-self._max_evidence]
+        self._automatic_updates.setdefault(evidence.provider_id, True)
+        self._persist()
+
+    def sync_metadata(
+        self,
+        provider_id: str,
+        capabilities: tuple[str, ...],
+        *,
+        force: bool = False,
+    ) -> None:
+        self.ensure_provider(provider_id)
+        if not force and not self._automatic_updates.get(provider_id, True):
+            return
+        retained = [
+            item for item in self._evidence.get(provider_id, ())
+            if item.source is not EvidenceSource.METADATA
+        ]
+        metadata = [
+            CapabilityEvidence(
+                provider_id=provider_id,
+                capability=capability,
+                source=EvidenceSource.METADATA,
+                confidence=1.0,
+                observed_at=utc_now(),
+                evidence_id=f"definition-metadata:{provider_id}:{capability}",
+                success=True,
+            )
+            for capability in sorted(set(capabilities))
+        ]
+        self._evidence[provider_id] = retained + metadata
+        self._persist()
 
     def evidence_for(self, provider_id: str) -> tuple[CapabilityEvidence, ...]:
         return tuple(self._evidence.get(provider_id, ()))
+
+    def set_manual_capabilities(
+        self,
+        provider_id: str,
+        capabilities: tuple[str, ...] | None,
+    ) -> None:
+        self.ensure_provider(provider_id)
+        if capabilities is not None:
+            normalized = tuple(sorted(set(value.strip() for value in capabilities)))
+            if any(not value for value in normalized):
+                raise ValueError("manual capabilities must be non-empty")
+            self._manual_capabilities[provider_id] = normalized
+        else:
+            self._manual_capabilities[provider_id] = None
+        self._persist()
+
+    def manual_capabilities_for(self, provider_id: str) -> tuple[str, ...] | None:
+        return self._manual_capabilities.get(provider_id)
+
+    def set_automatic_updates(self, provider_id: str, enabled: bool) -> None:
+        self.ensure_provider(provider_id)
+        self._automatic_updates[provider_id] = bool(enabled)
+        self._persist()
+
+    def automatic_updates_for(self, provider_id: str) -> bool:
+        return self._automatic_updates.get(provider_id, True)
+
+    def remove(self, provider_id: str) -> None:
+        self._evidence.pop(provider_id, None)
+        self._manual_capabilities.pop(provider_id, None)
+        self._automatic_updates.pop(provider_id, None)
+        self._persist()
 
     def profile_for(
         self,
@@ -186,10 +285,27 @@ class ProviderCapabilityRegistry:
         *,
         capability_threshold: float = 0.50,
     ) -> CapabilityProfile:
-        return CapabilityProfileBuilder().build(
+        profile = CapabilityProfileBuilder().build(
             provider_id,
             self.evidence_for(provider_id),
             capability_threshold=capability_threshold,
+        )
+        manual = self._manual_capabilities.get(provider_id)
+        if manual is None:
+            return profile
+        confidence = dict(profile.specialization_confidence)
+        for capability in manual:
+            confidence[capability] = 1.0
+        return CapabilityProfile(
+            provider_id=profile.provider_id,
+            capabilities=manual,
+            specialization_confidence=MappingProxyType(dict(sorted(confidence.items()))),
+            modalities=profile.modalities,
+            context_capacity=profile.context_capacity,
+            reliability=profile.reliability,
+            latency_p50_ms=profile.latency_p50_ms,
+            evidence_count=profile.evidence_count,
+            manual_capabilities=manual,
         )
 
 
