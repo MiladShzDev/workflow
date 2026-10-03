@@ -2,8 +2,10 @@
 
 - Restored backward compatibility for version-2 interaction profiles using either `behavioral` or `extractor_behavioral` discovery markers; the new extractor remains the source of newly generated profiles.
 - Added a focused test for extractor-native calibration while preserving regression coverage for existing behavioral profiles.
-- Recorded local validation and real arbitrary-provider Desktop smoke as pending. This change is not yet accepted as a validated batch.
+- Developer-machine validation at head `76278e9583bd7933714154be0077c26d2d8470cf`: `flutter analyze` PASS; focused `webview_bridge_service_machine_response_test.dart` PASS; full `flutter test` PASS.
+- Real arbitrary-provider Desktop smoke and repository-root `git diff --check` remain pending. PR #289 remains Draft until real smoke acceptance.
 
+Status: **LOCAL DESKTOP VALIDATION PASS — REAL DESKTOP SMOKE PENDING**
 ---
 
 ## 2026-10-01 — Phase 25.7.0.13 Provider Capability Profile Lifecycle Initialization
