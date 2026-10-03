@@ -6,9 +6,7 @@ from threading import RLock
 from agent.providers.intelligence import (
     CapabilityEvidence,
     CapabilityProfile,
-    EvidenceSource,
     ProviderCapabilityRegistry,
-    utc_now,
 )
 from agent.providers.models import ProviderDefinition
 from agent.providers.profile_persistence import CapabilityProfileStore
