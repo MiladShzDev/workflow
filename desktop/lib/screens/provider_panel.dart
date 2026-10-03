@@ -43,8 +43,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
     super.initState();
     manager = context.read<AIWebViewManager>();
     manager.addListener(_onRuntimeChanged);
-    loadProviders();
-    _loadWebCatalog();
+    _initializeProviderPanel();
+  }
+
+  Future<void> _initializeProviderPanel() async {
+    await loadProviders();
+    if (!mounted) return;
+    await _loadWebCatalog();
   }
 
   Future<void> _loadWebCatalog() async {
@@ -70,7 +75,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
     List<WebProviderCatalogEntry> entries,
   ) async {
     try {
-      final loaded = await ProviderDefinitionService.list();
+      var changed = false;
+      final loaded = List<Map<String, dynamic>>.from(providers);
       for (final provider in loaded) {
         if (provider['provider_type'] != 'web') continue;
         final id = provider['id'];
@@ -109,9 +115,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
           capabilities: entry.capabilities,
           configuration: updatedConfiguration,
         );
+        changed = true;
       }
 
-      if (!mounted) return;
+      if (!mounted || !changed) return;
       await loadProviders();
     } catch (error) {
       if (!mounted) return;
