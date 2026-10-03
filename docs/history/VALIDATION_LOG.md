@@ -1,3 +1,14 @@
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Final Desktop Validation
+
+- PR: #292.
+- Validated head: `bcd409229f11a35bbacedf263a7a5169e1614f96`.
+- Developer-machine command: `cd desktop && flutter test`.
+- Result: **PASS — 187 tests passed; `00:06 +187: All tests passed!`**.
+- Developer-machine command: `git diff --check`.
+- Result: **PASS — no output/errors**.
+- This is follow-up evidence after removal of stale Web-provider authentication parameters from Desktop WebView/runtime call sites.
+- Acceptance remains bounded to Desktop regression coverage and repository hygiene; no provider operational/readiness claim, real external-provider response acceptance, Phase 25 closure, or Phase 26 definition/closure is made.
+
 ## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Local Validation
 
 - PR: #292.
