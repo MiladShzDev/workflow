@@ -5,12 +5,14 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from agent.providers.capability_profile_service import default_capability_profile_service
 from agent.providers.models import ProviderDefinition, ProviderType
 from core.agent_container import container
 
 
 router = APIRouter(prefix="/api/v1/provider-definitions", tags=["provider-definitions"])
 registry = container.provider_registry
+capability_profiles = default_capability_profile_service()
 
 
 _SECRET_KEYS = {"password", "token", "secret", "cookie", "api_key"}
@@ -102,6 +104,7 @@ async def create_provider_definition(request: ProviderDefinitionRequest):
         definition = request.to_definition()
         container.provider_manager.validate_definition(definition)
         registry.add(definition)
+        capability_profiles.initialize(definition)
         container.sync_provider_runtime()
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
@@ -127,6 +130,7 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
     try:
         container.provider_manager.validate_definition(updated)
         registry.upsert(updated)
+        capability_profiles.initialize(updated)
         container.sync_provider_runtime()
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
@@ -158,6 +162,7 @@ async def _set_enabled(provider_id: str, enabled: bool):
         secret_refs=current.secret_refs,
     )
     registry.upsert(updated)
+    capability_profiles.initialize(updated)
     container.sync_provider_runtime()
     return serialize(updated)
 
@@ -175,4 +180,5 @@ async def reorder_provider_definitions(request: ProviderReorderRequest):
 async def delete_provider_definition(provider_id: str):
     if not registry.remove(provider_id):
         raise HTTPException(status_code=404, detail="Provider not found")
+    capability_profiles.remove(provider_id)
     container.sync_provider_runtime()
