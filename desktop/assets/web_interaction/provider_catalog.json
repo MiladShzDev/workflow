@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "description": "Bundled catalog of web AI services. Entries are app-managed and are not user-created provider definitions.",
+  "providers": [
+    {"id":"chatgpt","display_name":"ChatGPT","url":"https://chatgpt.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"claude","display_name":"Claude","url":"https://claude.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"gemini","display_name":"Google Gemini","url":"https://gemini.google.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"google-ai-studio","display_name":"Google AI Studio","url":"https://aistudio.google.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"copilot","display_name":"Microsoft Copilot","url":"https://copilot.microsoft.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"grok","display_name":"Grok","url":"https://grok.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"deepseek","display_name":"DeepSeek","url":"https://chat.deepseek.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"mistral-le-chat","display_name":"Mistral Le Chat","url":"https://chat.mistral.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"qwen-chat","display_name":"Qwen Chat","url":"https://chat.qwen.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"meta-ai","display_name":"Meta AI","url":"https://www.meta.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"poe","display_name":"Poe","url":"https://poe.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"perplexity","display_name":"Perplexity","url":"https://www.perplexity.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"you","display_name":"You.com","url":"https://you.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"phind","display_name":"Phind","url":"https://www.phind.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"huggingchat","display_name":"HuggingChat","url":"https://huggingface.co/chat/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
+    {"id":"huggingface-spaces","display_name":"Hugging Face Spaces","url":"https://huggingface.co/spaces/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}}
+  ]
+}
