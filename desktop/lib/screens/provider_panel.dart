@@ -88,17 +88,21 @@ class _ProviderPanelState extends State<ProviderPanel> {
         final schema = configuration['catalog_schema_version'];
 
         WebProviderCatalogEntry? entry;
-        if (catalogProviderId is String && schema is num && schema.toInt() < 2) {
+        if (catalogProviderId is String &&
+            schema is num &&
+            schema.toInt() >= 2) {
           for (final candidate in entries) {
-            if (candidate.id == catalogProviderId) {
+            if (candidate.id == catalogProviderId &&
+                candidate.id == id &&
+                provider['endpoint'] == candidate.uri.toString()) {
               entry = candidate;
               break;
             }
           }
-        } else if (catalogProviderId == null || catalogProviderId is! String) {
-          // Recover providers created before catalog markers were introduced,
-          // but only when both the stable provider id and endpoint identify the
-          // bundled catalog entry.
+        } else {
+          // Recover providers whose catalog marker is missing or stale, but
+          // only when both the stable provider id and endpoint identify the
+          // bundled catalog entry. Custom Web providers remain untouched.
           final endpoint = provider['endpoint'];
           if (endpoint is String) {
             for (final candidate in entries) {
