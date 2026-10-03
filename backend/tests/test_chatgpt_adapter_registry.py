@@ -36,7 +36,9 @@ class ChatGPTAdapterRegistryTests(unittest.TestCase):
 
         registry.register(definition, adapter, profile)
 
-        binding = registry.require("chatgpt_web")
+        binding = registry.get("chatgpt_web")
+        self.assertIsNotNone(binding)
+        assert binding is not None
         self.assertIs(binding.adapter, adapter)
         self.assertEqual(binding.profile.capabilities, ("reasoning",))
         self.assertFalse(adapter.ready())
