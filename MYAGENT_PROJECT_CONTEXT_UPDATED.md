@@ -1,3 +1,12 @@
+## 2026-10-03 — Provider Management / ChatGPT Capability Validation Update
+
+- Current branch validation head: `a9e7b40107f877364060b1f574ac7bf61054bfdc` (documentation sync after test commit `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`).
+- Developer-machine focused backend provider suite: **14/14 PASS** in `0.04s`.
+- `git diff --check`: **PASS**.
+- The ChatGPT capability/profile registry test now uses `ProviderAdapterRegistry.get()` because the adapter is intentionally non-ready; `require()` remains readiness-enforcing and production code was unchanged.
+- Existing real ChatGPT WebView E2E evidence remains recorded: WebView load, `say hello` send, stable response `Hello! 👋`, execution completion, and `POST /send` HTTP 200.
+- Acceptance remains bounded: no automatic runtime capability-evidence recording claim, no broad provider operational/readiness claim, and no Phase 25/26 closure claim.
+
 ## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Locally Validated
 
 PR #292 (`phase26-provider-catalog-recovery`) is locally validated at current implementation/test head `bcd409229f11a35bbacedf263a7a5169e1614f96`.
