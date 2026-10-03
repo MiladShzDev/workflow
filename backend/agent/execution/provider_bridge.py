@@ -149,6 +149,43 @@ class ProviderBridge:
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
 
+    async def probe_capability(
+        self,
+        provider_name: str,
+        capability: str,
+        request_id: str,
+    ) -> dict[str, Any]:
+        """Exercise one supported capability through the real provider runtime.
+
+        Only capabilities with an explicit probe contract may be verified.
+        The current generic WebView bridge has a real text-generation probe;
+        other capabilities must add their own modality/tool interaction first.
+        """
+        prompts = {
+            "text-generation": (
+                "Capability verification probe. Reply with exactly: "
+                "CAPABILITY_PROBE_OK"
+            ),
+        }
+        prompt = prompts.get(capability)
+        if prompt is None:
+            return {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "capability": capability,
+                "reason": "No runtime probe is defined for this capability",
+            }
+
+        result = await self.execute(provider_name, prompt, request_id)
+        return {
+            **result,
+            "capability": capability,
+            "probe": True,
+            "verified": result.get("success") is True
+            and "CAPABILITY_PROBE_OK" in str(result.get("result", "")),
+        }
+
     async def cancel(self, request_id: str) -> bool:
         if not isinstance(request_id, str) or not request_id.strip():
             return False
