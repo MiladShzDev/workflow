@@ -1,3 +1,14 @@
+## 2026-10-03 — Capability Probe Framework — IMPLEMENTED, LOCAL VALIDATION PENDING
+
+- Added a real runtime probe path for `text-generation` through `ProviderBridge.probe_capability()`.
+- Added `POST /api/v1/provider-definitions/{provider_id}/capability-profile/probe` with explicit `capability` and `request_id`.
+- Successful probes append `EvidenceSource.PROBE`; the normal execution path separately records the exercised `TASK_OUTCOME`.
+- Unsupported capabilities return a controlled "No runtime probe is defined" result and cannot be marked verified.
+- Desktop Capability Profile now exposes **Run text-generation probe**, calls the backend probe endpoint, refreshes the profile, and reports verification success.
+- Desktop probe service/test coverage added.
+- This is the extensible probe boundary for future `vision`, `file-analysis`, `web-browsing`, `image-generation`, voice, and other modality/tool probes. Those capabilities are **not** marked verified by the generic text probe.
+- **Local Flutter/Python validation has not been executed in this environment**; no new PASS/closure claim is made.
+
 ## 2026-10-03 — Provider Capability Taxonomy / Catalog Expansion — IMPLEMENTED, LOCAL VALIDATION PENDING
 
 - Bundled Web catalog schema advanced to **v2** and now carries provider-specific service-level capability declarations instead of a single `text-generation` capability.
