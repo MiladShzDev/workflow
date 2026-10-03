@@ -99,18 +99,42 @@ class WebViewBridgeService {
       try {
         result = await controller
             .runJavaScriptReturningResult('''
-(() => {
-  const text = '$escaped';
-  const inputs = [
-    ...document.querySelectorAll("textarea"),
-    ...document.querySelectorAll('[contenteditable="true"]')
-  ];
+(async () => {
+  const text = '\${escaped}';
+  const isGemini = location.hostname.includes("gemini.google.com");
+  const isGrok = location.hostname.includes("grok.com");
+
+  const inputSelectors = isGrok
+    ? [
+        'div.ProseMirror[contenteditable="true"][role="textbox"]',
+        'div.tiptap.ProseMirror[contenteditable="true"]',
+        'textarea[aria-label="Ask Grok anything"]',
+        'textarea[placeholder*="Ask"]',
+        'textarea[placeholder*="Grok"]',
+        'textarea'
+      ]
+    : [
+        "textarea",
+        '[contenteditable="true"]'
+      ];
+
+  const inputs = [];
+  for (const selector of inputSelectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!inputs.includes(element)) inputs.push(element);
+    }
+  }
+
   const input = inputs.find((el) => {
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
+    return r.width > 0 && r.height > 0 &&
+      !el.disabled && el.getAttribute("aria-disabled") !== "true";
   });
+
   if (!input) return "NO_INPUT";
+
   input.focus();
+
   if (input.tagName === "TEXTAREA") {
     const descriptor = Object.getOwnPropertyDescriptor(
       HTMLTextAreaElement.prototype,
@@ -121,60 +145,138 @@ class WebViewBridgeService {
     } else {
       input.value = text;
     }
+    input.dispatchEvent(new InputEvent("input", {
+      bubbles: true,
+      inputType: "insertText",
+      data: text
+    }));
   } else {
-    input.textContent = text;
-  }
-  input.dispatchEvent(new InputEvent("input", {
-    bubbles: true,
-    inputType: "insertText",
-    data: text
-  }));
-  setTimeout(() => {
-    const buttons = Array.from(document.querySelectorAll("button"));
-    const isGemini = location.hostname.includes("gemini.google.com");
-    const send = buttons.find((b) => {
-      const label = (b.getAttribute("aria-label") || "").toLowerCase();
-      const title = (b.getAttribute("title") || "").toLowerCase();
-      const textContent = (b.textContent || "").trim().toLowerCase();
-
-      // Gemini exposes a dedicated send-button / "Send message" control.
-      // Never let the generic text/title matcher select conversation actions
-      // such as "Share conversation".
-      if (label.includes("share") || title.includes("share") || textContent.includes("share conversation")) {
-        return false;
-      }
-
-      if (isGemini) {
-        return (
-          label === "send message" ||
-          label === "send" ||
-          label.includes("send message") ||
-          b.classList.contains("send-button")
-        );
-      }
-
-      return label.includes("send") || title.includes("send") || textContent === "send";
-    });
-
-    if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
-      send.click();
-    } else if (isGemini) {
-      // Gemini's composer supports Enter-to-send. Use this only when the
-      // dedicated send button is not available, rather than clicking an
-      // unrelated page action.
-      input.dispatchEvent(new KeyboardEvent("keydown", {
-        key: "Enter",
-        code: "Enter",
-        keyCode: 13,
-        which: 13,
-        bubbles: true,
-        cancelable: true
-      }));
+    input.focus();
+    document.execCommand("selectAll", false, null);
+    const inserted = document.execCommand("insertText", false, text);
+    if (!inserted) {
+      input.textContent = text;
     }
-  }, 800);
-  return JSON.stringify({success: true, value: text, length: text.length});
+    input.dispatchEvent(new InputEvent("input", {
+      bubbles: true,
+      inputType: "insertText",
+      data: text
+    }));
+  }
+
+  if (!isGrok) {
+    setTimeout(() => {
+      const buttons = Array.from(document.querySelectorAll("button"));
+      const send = buttons.find((b) => {
+        const label = (b.getAttribute("aria-label") || "").toLowerCase();
+        const title = (b.getAttribute("title") || "").toLowerCase();
+        const textContent = (b.textContent || "").trim().toLowerCase();
+
+        if (label.includes("share") || title.includes("share") ||
+            textContent.includes("share conversation")) {
+          return false;
+        }
+
+        if (isGemini) {
+          return (
+            label === "send message" ||
+            label === "send" ||
+            label.includes("send message") ||
+            b.classList.contains("send-button")
+          );
+        }
+
+        return label.includes("send") || title.includes("send") || textContent === "send";
+      });
+
+      if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
+        send.click();
+      } else if (isGemini) {
+        input.dispatchEvent(new KeyboardEvent("keydown", {
+          key: "Enter",
+          code: "Enter",
+          keyCode: 13,
+          which: 13,
+          bubbles: true,
+          cancelable: true
+        }));
+      }
+    }, 800);
+    return JSON.stringify({success: true, value: text, length: text.length});
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 800));
+
+  const sendSelectors = [
+    'button[data-testid="chat-submit"]',
+    'button[data-testid="send-button"]',
+    'button[type="submit"][aria-label="Submit"]',
+    'button[aria-label="Send message"]',
+    'button[aria-label="Send"]',
+    'button[aria-label*="Send" i]',
+    'button[type="submit"]'
+  ];
+
+  let send = null;
+  for (const selector of sendSelectors) {
+    const candidate = document.querySelector(selector);
+    if (candidate) {
+      const r = candidate.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        send = candidate;
+        break;
+      }
+    }
+  }
+
+  if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
+    send.click();
+    return JSON.stringify({
+      success: true,
+      submitted: true,
+      method: "button",
+      value: text,
+      length: text.length
+    });
+  }
+
+  input.dispatchEvent(new KeyboardEvent("keydown", {
+    key: "Enter",
+    code: "Enter",
+    keyCode: 13,
+    which: 13,
+    bubbles: true,
+    cancelable: true,
+    composed: true
+  }));
+  input.dispatchEvent(new KeyboardEvent("keypress", {
+    key: "Enter",
+    code: "Enter",
+    keyCode: 13,
+    which: 13,
+    bubbles: true,
+    cancelable: true,
+    composed: true
+  }));
+  input.dispatchEvent(new KeyboardEvent("keyup", {
+    key: "Enter",
+    code: "Enter",
+    keyCode: 13,
+    which: 13,
+    bubbles: true,
+    cancelable: true,
+    composed: true
+  }));
+
+  return JSON.stringify({
+    success: true,
+    submitted: true,
+    method: "enter",
+    value: text,
+    length: text.length
+  });
 })();
-''')
+'''))
             .timeout(javascriptTimeout);
       } on TimeoutException {
         return _failure(provider, requestId, 'javascript_timeout');
@@ -370,7 +472,63 @@ class WebViewBridgeService {
     if (provider == 'openai' || provider == 'chatgpt_web') {
       return _readChatGPTResponse(controller);
     }
+    if (provider == 'grok') {
+      return _readGrokResponse(controller);
+    }
     return _readPageText(controller);
+  }
+
+  static Future<String?> _readGrokResponse(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const selectors = [
+    '[data-testid="assistant-message"]',
+    '[data-testid="grokResponseText"]',
+    '[data-testid="grokResponse"]'
+  ];
+  const messages = [];
+  for (const selector of selectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!messages.includes(element)) messages.push(element);
+    }
+  }
+  const visibleMessages = messages.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+      getComputedStyle(element).visibility !== "hidden";
+  });
+  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
+  const last = candidates[candidates.length - 1];
+  if (!last) {
+    return JSON.stringify({found: false, count: 0, text: ""});
+  }
+  const text = (last.innerText || last.textContent || "").trim();
+  return JSON.stringify({
+    found: text.length > 0,
+    count: candidates.length,
+    text
+  });
+})();
+''');
+
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        final text = decoded['text'];
+        if (text is String && text.trim().isNotEmpty) {
+          debugPrint('GROK RESPONSE FOUND: \${text.trim().length}');
+          return text.trim();
+        }
+        return null;
+      }
+      if (decoded is String && decoded.trim().isNotEmpty) return decoded.trim();
+      return null;
+    } catch (error) {
+      debugPrint('GROK RESPONSE READ ERROR: \$error');
+      return null;
+    }
   }
 
   static Future<String?> _readChatGPTResponse(WebViewController controller) async {
