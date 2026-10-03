@@ -114,6 +114,11 @@ void main() {
     await tester.pumpWidget(_buildPanel());
     await tester.pumpAndSettle();
 
+    final catalogButton = tester.widget<IconButton>(
+      find.byTooltip('Add from bundled Web catalog'),
+    );
+    expect(catalogButton.onPressed, isNotNull);
+
     await tester.tap(find.byTooltip('Add from bundled Web catalog'));
     await tester.pumpAndSettle();
 
