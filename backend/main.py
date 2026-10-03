@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from api.events import router as events_router
 from api.metrics import router as metrics_router
 from api.provider_definitions import router as provider_definitions_router
+from api.provider_capability_profiles import router as provider_capability_profiles_router
 from api.providers import router as providers_router
 from api.project import router as project_router
 from api.task import router as task_router
@@ -47,5 +48,6 @@ app.include_router(workspace_router)
 app.include_router(providers_router)
 app.include_router(project_router)
 app.include_router(provider_definitions_router)
+app.include_router(provider_capability_profiles_router)
 app.include_router(events_router)
 app.include_router(metrics_router)
