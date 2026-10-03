@@ -1,3 +1,26 @@
+## 2026-10-03 — Provider Management — Bundled Web Catalog v2 Reconciliation + Real ChatGPT Probe
+
+- PR: #292.
+- Validated implementation head: `38586507907a938d3f3aaee7c9c01f861e450473`.
+- Developer-machine focused Desktop regression command:
+  `flutter test test/screens/provider_panel_dynamic_test.dart --plain-name 'adds a provider through the bundled Web catalog'`
+  - Result: **PASS — +1: All tests passed!**
+- Developer-machine focused Desktop suite:
+  `flutter test test/services/capability_profile_service_test.dart test/screens/provider_panel_dynamic_test.dart test/services/web_provider_catalog_test.dart test/services/provider_definition_service_test.dart test/webviews/ai_webview_manager_test.dart`
+  - Result: **PASS — +28: All tests passed!**
+- `git diff --check`: **PASS**.
+- The reconciliation fix sequences provider loading before bundled-catalog reconciliation and only reloads provider definitions when a v1 → v2 migration actually changes state.
+- Existing Web providers carrying `catalog_provider_id` and `catalog_schema_version < 2` are reconciled to the bundled catalog v2 capability declarations; providers without the explicit catalog marker and already-v2 definitions are left unchanged.
+- Real developer-machine ChatGPT E2E:
+  `cd desktop && flutter run -d macos`
+  - ChatGPT WebView loaded at `https://chatgpt.com/`.
+  - Probe prompt sent: `Capability verification probe. Reply with exactly: CAPABILITY_PROBE_OK`.
+  - Result: **PASS — extracted provider response contained `CAPABILITY_PROBE_OK`; response observer reached `RESPONSE STABILITY: 3/3`; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- The real probe establishes runtime verification for `text-generation` only. Bundled catalog declarations for other capabilities remain declaration evidence and are not promoted to verified runtime evidence.
+- Developer subsequently confirmed the existing ChatGPT Capability Profile now shows the catalog v2 capabilities after restart.
+- No broad provider operational/readiness claim is made. No Phase 25 closure or Phase 26 definition/closure is claimed by this provider-management slice.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-10-03 — Provider Management — Capability Probe Framework Validation
 
 - PR: #292.
