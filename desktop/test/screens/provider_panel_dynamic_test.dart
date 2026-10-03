@@ -349,3 +349,60 @@ void main() {
   });
 
 }
+
+  testWidgets('reconciles an unmarked bundled Web provider to v2 capabilities', (
+    tester,
+  ) async {
+    var migrated = false;
+    Map<String, dynamic> provider() => {
+          'id': 'grok',
+          'display_name': 'Grok',
+          'provider_type': 'web',
+          'endpoint': 'https://grok.com/',
+          'enabled': true,
+          'capabilities': migrated
+              ? ['text-generation', 'reasoning']
+              : ['text-generation'],
+          'configuration': migrated ? {
+            'catalog_provider_id': 'grok',
+            'catalog_schema_version': 2,
+            'capability_profile': {
+              'source': 'bundled',
+              'version': 2,
+              'capabilities': ['text-generation', 'reasoning'],
+            },
+          } : <String, dynamic>{},
+        };
+
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response(jsonEncode({'providers': [provider()]}), 200);
+      }
+      if (request.method == 'PATCH') {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['capabilities'], ['text-generation', 'reasoning']);
+        expect(body['configuration']['catalog_provider_id'], 'grok');
+        expect(body['configuration']['catalog_schema_version'], 2);
+        migrated = true;
+        return http.Response(jsonEncode(provider()), 200);
+      }
+      return http.Response('', 404);
+    }));
+
+    await tester.pumpWidget(
+      _buildPanel(
+        catalogLoader: () async => [
+          WebProviderCatalogEntry(
+            id: 'grok',
+            displayName: 'Grok',
+            uri: Uri.parse('https://grok.com/'),
+            capabilities: const ['text-generation', 'reasoning'],
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(migrated, isTrue);
+    expect(find.text('Grok'), findsOneWidget);
+  });
