@@ -29,7 +29,13 @@ void main() {
     expect(entries, hasLength(16));
     expect(entries.map((entry) => entry.id), contains('chatgpt'));
     expect(entries.first.uri.scheme, 'https');
-    expect(entries.first.capabilities, ['text-generation']);
+    expect(entries.first.capabilities, containsAll([
+      'text-generation',
+      'reasoning',
+      'web-browsing',
+      'image-generation',
+      'file-analysis',
+    ]));
   });
 
   test('rejects non-HTTPS catalog entries', () {
