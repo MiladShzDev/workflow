@@ -254,4 +254,98 @@ void main() {
     });
     expect(find.text('ChatGPT'), findsNWidgets(2));
   });
+  testWidgets('reconciles an existing v1 catalog provider to bundled v2 capabilities', (
+    tester,
+  ) async {
+    var migrated = false;
+    Map<String, dynamic> provider() => {
+          'id': 'chatgpt',
+          'display_name': 'ChatGPT',
+          'provider_type': 'web',
+          'endpoint': 'https://chatgpt.com/',
+          'enabled': true,
+          'capabilities': migrated
+              ? ['text-generation', 'reasoning', 'vision']
+              : ['text-generation'],
+          'configuration': migrated
+              ? {
+                  'catalog_provider_id': 'chatgpt',
+                  'catalog_schema_version': 2,
+                  'capability_profile': {
+                    'source': 'bundled',
+                    'version': 2,
+                    'capabilities': [
+                      'text-generation',
+                      'reasoning',
+                      'vision',
+                    ],
+                  },
+                }
+              : {
+                  'catalog_provider_id': 'chatgpt',
+                  'catalog_schema_version': 1,
+                  'capability_profile': {
+                    'source': 'bundled',
+                    'version': 1,
+                    'capabilities': ['text-generation'],
+                  },
+                },
+        };
+
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response(
+          jsonEncode({'providers': [provider()]}),
+          200,
+        );
+      }
+      if (request.method == 'PATCH') {
+        expect(request.url.path, '/api/v1/provider-definitions/chatgpt');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['capabilities'], [
+          'text-generation',
+          'reasoning',
+          'vision',
+        ]);
+        expect(body['configuration'], {
+          'catalog_provider_id': 'chatgpt',
+          'catalog_schema_version': 2,
+          'capability_profile': {
+            'source': 'bundled',
+            'version': 2,
+            'capabilities': [
+              'text-generation',
+              'reasoning',
+              'vision',
+            ],
+          },
+        });
+        migrated = true;
+        return http.Response(jsonEncode(provider()), 200);
+      }
+      return http.Response('', 404);
+    }));
+
+    await tester.pumpWidget(
+      _buildPanel(
+        catalogLoader: () async => [
+          WebProviderCatalogEntry(
+            id: 'chatgpt',
+            displayName: 'ChatGPT',
+            uri: Uri.parse('https://chatgpt.com/'),
+            capabilities: const [
+              'text-generation',
+              'reasoning',
+              'vision',
+            ],
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(migrated, isTrue);
+    expect(find.text('ChatGPT'), findsOneWidget);
+  });
+
 }
