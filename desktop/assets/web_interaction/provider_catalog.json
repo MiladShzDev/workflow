@@ -1,22 +1,534 @@
 {
-  "schema_version": 1,
-  "description": "Bundled catalog of web AI services. Entries are app-managed and are not user-created provider definitions.",
+  "schema_version": 2,
+  "description": "Bundled catalog of web AI services. Capabilities are service-level declarations; runtime capability is established separately by evidence.",
   "providers": [
-    {"id":"chatgpt","display_name":"ChatGPT","url":"https://chatgpt.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"claude","display_name":"Claude","url":"https://claude.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"gemini","display_name":"Google Gemini","url":"https://gemini.google.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"google-ai-studio","display_name":"Google AI Studio","url":"https://aistudio.google.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"copilot","display_name":"Microsoft Copilot","url":"https://copilot.microsoft.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"grok","display_name":"Grok","url":"https://grok.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"deepseek","display_name":"DeepSeek","url":"https://chat.deepseek.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"mistral-le-chat","display_name":"Mistral Le Chat","url":"https://chat.mistral.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"qwen-chat","display_name":"Qwen Chat","url":"https://chat.qwen.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"meta-ai","display_name":"Meta AI","url":"https://www.meta.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"poe","display_name":"Poe","url":"https://poe.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"perplexity","display_name":"Perplexity","url":"https://www.perplexity.ai/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"you","display_name":"You.com","url":"https://you.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"phind","display_name":"Phind","url":"https://www.phind.com/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"huggingchat","display_name":"HuggingChat","url":"https://huggingface.co/chat/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}},
-    {"id":"huggingface-spaces","display_name":"Hugging Face Spaces","url":"https://huggingface.co/spaces/","provider_type":"web","capabilities":["text-generation"],"capability_profile":{"source":"bundled","version":1,"capabilities":["text-generation"]}}
+    {
+      "id": "chatgpt",
+      "display_name": "ChatGPT",
+      "url": "https://chatgpt.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "deep-research",
+        "image-generation",
+        "code-generation",
+        "code-execution",
+        "voice-input",
+        "voice-output",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "deep-research",
+          "image-generation",
+          "code-generation",
+          "code-execution",
+          "voice-input",
+          "voice-output",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "claude",
+      "display_name": "Claude",
+      "url": "https://claude.ai/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "deep-research",
+        "code-generation",
+        "code-execution",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "deep-research",
+          "code-generation",
+          "code-execution",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "gemini",
+      "display_name": "Google Gemini",
+      "url": "https://gemini.google.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "deep-research",
+        "image-generation",
+        "video-generation",
+        "code-generation",
+        "code-execution",
+        "voice-input",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "deep-research",
+          "image-generation",
+          "video-generation",
+          "code-generation",
+          "code-execution",
+          "voice-input",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "google-ai-studio",
+      "display_name": "Google AI Studio",
+      "url": "https://aistudio.google.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "code-generation",
+        "code-execution",
+        "structured-output",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "code-generation",
+          "code-execution",
+          "structured-output",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "copilot",
+      "display_name": "Microsoft Copilot",
+      "url": "https://copilot.microsoft.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "image-generation",
+        "code-generation"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "image-generation",
+          "code-generation"
+        ]
+      }
+    },
+    {
+      "id": "grok",
+      "display_name": "Grok",
+      "url": "https://grok.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "deep-research",
+        "image-generation",
+        "video-generation",
+        "code-generation",
+        "voice-input",
+        "voice-output",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "deep-research",
+          "image-generation",
+          "video-generation",
+          "code-generation",
+          "voice-input",
+          "voice-output",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "deepseek",
+      "display_name": "DeepSeek",
+      "url": "https://chat.deepseek.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "code-generation"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "code-generation"
+        ]
+      }
+    },
+    {
+      "id": "mistral-le-chat",
+      "display_name": "Mistral Le Chat",
+      "url": "https://chat.mistral.ai/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "deep-research",
+        "image-generation",
+        "code-generation",
+        "code-execution",
+        "voice-input",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "deep-research",
+          "image-generation",
+          "code-generation",
+          "code-execution",
+          "voice-input",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "qwen-chat",
+      "display_name": "Qwen Chat",
+      "url": "https://chat.qwen.ai/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "image-generation",
+        "video-generation",
+        "code-generation",
+        "voice-input",
+        "voice-output",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "image-generation",
+          "video-generation",
+          "code-generation",
+          "voice-input",
+          "voice-output",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "meta-ai",
+      "display_name": "Meta AI",
+      "url": "https://www.meta.ai/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "image-generation",
+        "voice-input",
+        "voice-output",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "image-generation",
+          "voice-input",
+          "voice-output",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "poe",
+      "display_name": "Poe",
+      "url": "https://poe.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "web-browsing",
+        "image-generation"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "web-browsing",
+          "image-generation"
+        ]
+      }
+    },
+    {
+      "id": "perplexity",
+      "display_name": "Perplexity",
+      "url": "https://www.perplexity.ai/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "file-input",
+        "file-analysis",
+        "web-browsing",
+        "deep-research",
+        "image-generation",
+        "code-generation"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "file-input",
+          "file-analysis",
+          "web-browsing",
+          "deep-research",
+          "image-generation",
+          "code-generation"
+        ]
+      }
+    },
+    {
+      "id": "you",
+      "display_name": "You.com",
+      "url": "https://you.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "web-browsing",
+        "file-input",
+        "file-analysis",
+        "image-generation"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "web-browsing",
+          "file-input",
+          "file-analysis",
+          "image-generation"
+        ]
+      }
+    },
+    {
+      "id": "phind",
+      "display_name": "Phind",
+      "url": "https://www.phind.com/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "code-generation",
+        "web-browsing"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "code-generation",
+          "web-browsing"
+        ]
+      }
+    },
+    {
+      "id": "huggingchat",
+      "display_name": "HuggingChat",
+      "url": "https://huggingface.co/chat/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "image-input",
+        "web-browsing",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "reasoning",
+          "vision",
+          "image-input",
+          "web-browsing",
+          "multimodal-input"
+        ]
+      }
+    },
+    {
+      "id": "huggingface-spaces",
+      "display_name": "Hugging Face Spaces",
+      "url": "https://huggingface.co/spaces/",
+      "provider_type": "web",
+      "capabilities": [
+        "text-generation",
+        "multimodal-input"
+      ],
+      "capability_profile": {
+        "source": "bundled",
+        "version": 2,
+        "capabilities": [
+          "text-generation",
+          "multimodal-input"
+        ]
+      }
+    }
   ]
 }
