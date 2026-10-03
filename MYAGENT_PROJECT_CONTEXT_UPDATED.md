@@ -1,3 +1,14 @@
+## 2026-10-03 — Provider Management / Capability Evidence Runtime Validation
+
+- Current PR head: `99985aad21614dd7b6ee4ae9e63ce04f9a0199d6`.
+- Current implementation/test head: `83b141dcdd110e2c5cb07c7363670a428c27329b`; the later PR-head commit is documentation-only.
+- Developer-machine focused backend provider/capability suite: **35/35 PASS** in `0.13s`.
+- `git diff --check`: **PASS**.
+- Scope now includes persisted capability-profile state, manual capability override/automatic-update controls, and task-outcome capability evidence recording in `ProviderBridge`.
+- Runtime evidence recording is fail-open and does not establish broad provider operational/readiness status.
+- Existing real ChatGPT WebView E2E evidence remains separately recorded; this update does not claim new manual E2E evidence.
+- Phase 25 remains open and Phase 26 is not defined/closed by this provider-management slice.
+
 ## 2026-10-03 — Provider Management / ChatGPT Capability Validation Update
 
 - Current branch validation head: `a9e7b40107f877364060b1f574ac7bf61054bfdc` (documentation sync after test commit `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`).
