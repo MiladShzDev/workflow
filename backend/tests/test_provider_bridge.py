@@ -36,7 +36,7 @@ hello world
 class CapabilityRecordingProvider(MockProvider):
 
     def capabilities(self):
-        return ["text-generation"]
+        return ["text-generation", "image-generation", "vision"]
 
 
 class FailedCapabilityRecordingProvider(CapabilityRecordingProvider):
