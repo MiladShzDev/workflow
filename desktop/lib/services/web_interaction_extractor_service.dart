@@ -50,7 +50,7 @@ class WebInteractionExtractorService {
  const responses=()=>[...document.querySelectorAll('article,[role="log"],[aria-live],[data-message-role],[data-role]')].filter(vis).map(e=>({tag:e.localName||'',role:e.getAttribute('role')||'',aria_live:e.getAttribute('aria-live')||'',aria_label:e.getAttribute('aria-label')||'',text:(e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim().slice(0,8000)})).filter(x=>x.text.length>1);
  const baseline=()=>{const o={};for(const x of responses())o[x.tag+'|'+x.role+'|'+x.aria_live+'|'+x.aria_label]=x.text;return o};
  const button=e=>e&&(e.tagName==='BUTTON'||e.getAttribute('role')==='button'||['submit','button'].includes(e.getAttribute('type')));
- const cssQuote=v=>String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+ const cssQuote=v=>JSON.stringify(String(v)).slice(1,-1);
  const observedSelector=e=>{if(!e)return '';const tag=(e.localName||'button').toLowerCase();const attrs=['data-testid','data-test','data-qa','data-cy','aria-label','name','placeholder','title'];for(const a of attrs){const v=e.getAttribute(a);if(v&&v.length<160)return tag+'['+a+'="'+cssQuote(v)+'"]'}const id=e.id;if(id&&id.length<160&&!/[\\d]{3,}|:|^(radix|headlessui|react-aria|ember|mui|ng)-/i.test(id))return '#'+cssQuote(id);return ''};
  const parentButton=t=>{let e=el(t);for(let i=0;e&&i<6;i++,e=e.parentElement)if(button(e))return e;return null};
  const submit=(e,a)=>{const x=d(e);if(!x)return;s.submit=x;s.submitSelector=observedSelector(e);s.submitAction=a;s.baseline=baseline();s.phase='submit_observed'};
