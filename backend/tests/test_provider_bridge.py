@@ -33,6 +33,27 @@ hello world
         }
 
 
+class CapabilityRecordingProvider(MockProvider):
+
+    def capabilities(self):
+        return ["text-generation"]
+
+
+class FailedCapabilityRecordingProvider(CapabilityRecordingProvider):
+
+    async def send(self, prompt, request_id):
+        raise RuntimeError("provider failed")
+
+
+class FakeCapabilityProfileService:
+
+    def __init__(self):
+        self.records = []
+
+    def record(self, evidence):
+        self.records.append(evidence)
+
+
 class StatusExceptionProvider(MockProvider):
 
     def status(self):
@@ -337,6 +358,50 @@ class ProviderBridgeTests(unittest.TestCase):
             result["reason"],
             "Provider not connected",
         )
+
+
+    def test_successful_execution_records_task_outcome_evidence(self):
+        provider = CapabilityRecordingProvider()
+        manager = MockManager(provider)
+        init_registry(manager)
+        service = FakeCapabilityProfileService()
+        bridge = ProviderBridge(capability_profile_service=service)
+
+        result = asyncio.run(
+            bridge.execute("mock", "create file", "request-capability-success")
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(len(service.records), 1)
+        evidence = service.records[0]
+        self.assertEqual(evidence.provider_id, "mock")
+        self.assertEqual(evidence.capability, "text-generation")
+        self.assertEqual(evidence.source.value, "task_outcome")
+        self.assertTrue(evidence.success)
+        self.assertIsNotNone(evidence.latency_ms)
+        self.assertGreaterEqual(evidence.latency_ms, 0)
+
+
+    def test_failed_execution_records_negative_task_outcome_evidence(self):
+        provider = FailedCapabilityRecordingProvider()
+        manager = MockManager(provider)
+        init_registry(manager)
+        service = FakeCapabilityProfileService()
+        bridge = ProviderBridge(capability_profile_service=service)
+
+        result = asyncio.run(
+            bridge.execute("mock", "create file", "request-capability-failure")
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(len(service.records), 1)
+        evidence = service.records[0]
+        self.assertEqual(evidence.provider_id, "mock")
+        self.assertEqual(evidence.capability, "text-generation")
+        self.assertEqual(evidence.source.value, "task_outcome")
+        self.assertFalse(evidence.success)
+        self.assertIsNotNone(evidence.latency_ms)
+        self.assertGreaterEqual(evidence.latency_ms, 0)
 
 
     def test_provider_bridge_response_pipeline(
