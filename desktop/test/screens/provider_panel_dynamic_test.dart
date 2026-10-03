@@ -181,11 +181,11 @@ void main() {
                 'enabled': true,
                 'configuration': {
                   'catalog_provider_id': 'chatgpt',
-                  'catalog_schema_version': 1,
+                  'catalog_schema_version': 2,
                   'capability_profile': {
                     'source': 'bundled',
-                    'version': 1,
-                    'capabilities': ['text-generation'],
+                    'version': 2,
+                    'capabilities': ['text-generation', 'reasoning'],
                   },
                 },
                 'capabilities': ['text-generation'],
@@ -210,7 +210,7 @@ void main() {
           id: 'chatgpt',
           displayName: 'ChatGPT',
           uri: Uri.parse('https://chatgpt.com/'),
-          capabilities: const ['text-generation'],
+          capabilities: const ['text-generation', 'reasoning'],
         ),
       ]),
     );
@@ -242,10 +242,10 @@ void main() {
     expect(createdPayload!['id'], 'chatgpt');
     expect(createdPayload!['provider_type'], 'web');
     expect(createdPayload!['endpoint'], 'https://chatgpt.com/');
-    expect(createdPayload!['capabilities'], ['text-generation']);
+    expect(createdPayload!['capabilities'], ['text-generation', 'reasoning']);
     expect(createdPayload!['configuration'], {
       'catalog_provider_id': 'chatgpt',
-      'catalog_schema_version': 1,
+      'catalog_schema_version': 2,
       'capability_profile': {
         'source': 'bundled',
         'version': 1,
