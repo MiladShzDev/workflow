@@ -1,3 +1,13 @@
+## 2026-10-03 — Capability Probe Framework — LOCALLY VALIDATED
+
+- PR #292 validated at implementation/test head `8d2a6e16e90ea558998ac65d3b8d25a6bf5eca0f`.
+- Backend focused provider/capability suite: **37/37 PASS in 0.12s**.
+- Desktop focused capability/catalog/provider/WebView suite: **26/26 PASS; 00:01 +26: All tests passed!**.
+- `git diff --check`: **PASS** on both backend and Desktop validation runs.
+- The validated slice covers the runtime `text-generation` probe boundary, capability-profile API/service behavior, ProviderBridge evidence recording, bundled Web catalog/provider-definition regressions, and Desktop probe/profile UI behavior.
+- The focused tests do **not** constitute real external-provider probe evidence; a developer-machine real ChatGPT probe remains the next acceptance step.
+- No broad provider operational/readiness claim is made, and this provider-management slice does not define or close Phase 25/26.
+
 ## 2026-10-03 — Capability Probe Framework — IMPLEMENTED, LOCAL VALIDATION PENDING
 
 - Added a real runtime probe path for `text-generation` through `ProviderBridge.probe_capability()`.
