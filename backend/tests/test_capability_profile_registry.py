@@ -1,0 +1,98 @@
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from agent.providers.intelligence import (
+    CapabilityEvidence,
+    EvidenceSource,
+    ProviderCapabilityRegistry,
+)
+from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.profile_persistence import CapabilityProfileStore
+
+
+class CapabilityProfileRegistryTests(unittest.TestCase):
+    def test_activation_metadata_builds_and_persists_profile(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            registry = ProviderCapabilityRegistry(store=store)
+            registry.sync_metadata("chatgpt", ("text-generation",))
+
+            profile = registry.profile_for("chatgpt")
+            self.assertEqual(profile.capabilities, ("text-generation",))
+            self.assertEqual(profile.evidence_count, 1)
+            self.assertEqual(
+                registry.evidence_for("chatgpt")[0].source,
+                EvidenceSource.METADATA,
+            )
+
+            restored = ProviderCapabilityRegistry(store=CapabilityProfileStore(
+                Path(tmp) / "capabilities.json"
+            ))
+            self.assertEqual(
+                restored.profile_for("chatgpt").capabilities,
+                ("text-generation",),
+            )
+
+    def test_manual_override_changes_profile_without_fabricating_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = ProviderCapabilityRegistry(
+                store=CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            )
+            registry.sync_metadata("chatgpt", ("text-generation",))
+            registry.set_manual_capabilities(
+                "chatgpt",
+                ("coding", "reasoning"),
+            )
+
+            profile = registry.profile_for("chatgpt")
+            self.assertEqual(profile.capabilities, ("coding", "reasoning"))
+            self.assertEqual(profile.manual_capabilities, ("coding", "reasoning"))
+            self.assertEqual(profile.evidence_count, 1)
+
+    def test_automatic_metadata_updates_can_be_disabled(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = ProviderCapabilityRegistry(
+                store=CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            )
+            registry.sync_metadata("chatgpt", ("text-generation",))
+            registry.set_automatic_updates("chatgpt", False)
+            registry.sync_metadata("chatgpt", ("coding",))
+
+            self.assertEqual(
+                registry.profile_for("chatgpt").capabilities,
+                ("text-generation",),
+            )
+            registry.sync_metadata("chatgpt", ("coding",), force=True)
+            self.assertEqual(
+                registry.profile_for("chatgpt").capabilities,
+                ("coding",),
+            )
+
+    def test_task_evidence_remains_after_metadata_refresh(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = ProviderCapabilityRegistry(
+                store=CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            )
+            registry.sync_metadata("chatgpt", ("text-generation",))
+            registry.record(
+                CapabilityEvidence(
+                    provider_id="chatgpt",
+                    capability="reasoning",
+                    source=EvidenceSource.TASK_OUTCOME,
+                    confidence=1.0,
+                    observed_at=datetime.now(timezone.utc),
+                    evidence_id="reasoning-task-1",
+                    success=True,
+                )
+            )
+            registry.sync_metadata("chatgpt", ("coding",))
+
+            profile = registry.profile_for("chatgpt")
+            self.assertEqual(profile.capabilities, ("coding", "reasoning"))
+            self.assertEqual(profile.evidence_count, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
