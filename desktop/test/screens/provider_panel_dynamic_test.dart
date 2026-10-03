@@ -11,9 +11,15 @@ import 'package:desktop/services/provider_definition_service.dart';
 import 'package:desktop/services/web_provider_catalog.dart';
 import 'package:desktop/webviews/ai_webview_manager.dart';
 
-Widget _buildPanel() => ChangeNotifierProvider(
+Widget _buildPanel({
+  Future<List<WebProviderCatalogEntry>> Function()? catalogLoader,
+}) => ChangeNotifierProvider(
       create: (_) => AIWebViewManager(),
-      child: const MaterialApp(home: ProviderPanel()),
+      child: MaterialApp(
+        home: ProviderPanel(
+          catalogLoader: catalogLoader ?? WebProviderCatalog.load,
+        ),
+      ),
     );
 
 void main() {
