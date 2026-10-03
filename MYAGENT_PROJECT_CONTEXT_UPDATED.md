@@ -1,3 +1,13 @@
+## 2026-10-03 — Provider Capability Taxonomy / Catalog Expansion — IMPLEMENTED, LOCAL VALIDATION PENDING
+
+- Bundled Web catalog schema advanced to **v2** and now carries provider-specific service-level capability declarations instead of a single `text-generation` capability.
+- Added canonical capability taxonomy: `text-generation`, `reasoning`, `vision`, `image-input`, `file-input`, `file-analysis`, `web-browsing`, `deep-research`, `image-generation`, `video-generation`, `code-generation`, `code-execution`, `structured-output`, `voice-input`, `voice-output`, `multimodal-input`.
+- Capability Profile UI now labels capabilities as **declared**, **verified**, **declared + verified**, or **manual** from the persisted evidence sources.
+- ProviderBridge task-outcome evidence is explicitly constrained to the capability actually exercised by the current text-prompt bridge (`text-generation`); broad catalog declarations are not promoted to runtime evidence.
+- ChatGPT's current bundled declaration includes its documented service-level multimodal/tool capabilities; this does not claim that the current generic Desktop WebView bridge can exercise every mode.
+- Structural catalog validation through the repository connector passes: 16 providers, schema/profile version 2, unique capability lists, and exact top-level/profile capability parity.
+- **Local Flutter/Python validation has not yet been executed in this environment**; no new PASS/closure claim is made.
+
 ## 2026-10-03 — Provider Management / Capability Evidence Runtime Validation
 
 - Current PR head: `99985aad21614dd7b6ee4ae9e63ce04f9a0199d6`.
