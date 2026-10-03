@@ -49,6 +49,26 @@ class CapabilityProfileService {
     return _decodeSuccess(response, 'Failed to update capability profile');
   }
 
+  static Future<Map<String, dynamic>> probe(
+    String providerId, {
+    required String capability,
+    required String requestId,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse(
+            '$baseUrl/api/v1/provider-definitions/$providerId/capability-profile/probe',
+          ),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'capability': capability,
+            'request_id': requestId,
+          }),
+        )
+        .timeout(const Duration(seconds: 60));
+    return _decodeSuccess(response, 'Failed to probe capability');
+  }
+
   static Future<Map<String, dynamic>> resetManual(String providerId) async {
     final response = await _client
         .post(
