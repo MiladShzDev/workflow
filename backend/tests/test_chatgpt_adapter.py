@@ -51,6 +51,26 @@ class ChatGPTAdapterTests(unittest.TestCase):
         self.assertEqual(profile.capabilities, ("coding", "reasoning"))
         self.assertEqual(profile.evidence_count, 2)
 
+    def test_text_generation_capability_is_preserved_in_profile_and_adapter(self):
+        evidence = (
+            CapabilityEvidence(
+                provider_id="chatgpt_web",
+                capability="text-generation",
+                source=EvidenceSource.TASK_OUTCOME,
+                confidence=1.0,
+                observed_at=datetime.now(timezone.utc),
+                evidence_id="chatgpt-text-generation-task-1",
+                success=True,
+            ),
+        )
+        profile = build_chatgpt_profile(evidence)
+        adapter = ChatGPTRuntimeAdapter(self.definition, profile)
+
+        self.assertEqual(profile.capabilities, ("text-generation",))
+        self.assertEqual(profile.evidence_count, 1)
+        self.assertEqual(adapter.capabilities(), ["text-generation"])
+        self.assertEqual(adapter.status()["profile_evidence_count"], 1)
+
     def test_adapter_exposes_profile_capabilities(self):
         profile = build_chatgpt_profile(self.evidence)
         adapter = ChatGPTRuntimeAdapter(self.definition, profile)
