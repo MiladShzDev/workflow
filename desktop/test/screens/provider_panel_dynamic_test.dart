@@ -188,7 +188,7 @@ void main() {
                     'capabilities': ['text-generation', 'reasoning'],
                   },
                 },
-                'capabilities': ['text-generation'],
+                'capabilities': ['text-generation', 'reasoning'],
               },
             ],
           }),
