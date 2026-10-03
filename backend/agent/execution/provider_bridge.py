@@ -138,7 +138,7 @@ class ProviderBridge:
             return result
         except ProviderCredentialResolutionError:
             latency_ms = (time.perf_counter() - started_at) * 1000.0
-            self._record_task_outcome(provider, request_id, False, latency_ms)
+            self._record_task_outcome(provider, request_id, "text-generation", False, latency_ms)
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider credentials are unavailable", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
