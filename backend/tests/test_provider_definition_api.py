@@ -200,6 +200,49 @@ class ProviderDefinitionApiTests(unittest.TestCase):
             "behavioral",
         )
 
+    def test_extractor_behavioral_profile_persists_on_patch_and_round_trips(self) -> None:
+        base = "/api/v1/provider-definitions"
+        created = self.client.post(
+            base,
+            json={
+                "id": "extractor-provider",
+                "display_name": "Extractor Provider",
+                "provider_type": "web",
+                "endpoint": "https://provider.example/chat",
+                "configuration": {"model": "default"},
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+
+        profile = {
+            "version": 2,
+            "discovery": "extractor_behavioral",
+            "input_selectors": ["textarea[data-composer]"],
+            "submit_selectors": ["button[data-send]"],
+            "submit_action": "click",
+            "response_selectors": ["article[role=\"article\"]"],
+            "response_mode": "last_visible_text",
+            "confidence": 0.9,
+            "evidence": {
+                "user_action_observed": True,
+                "response_transition_observed": True,
+                "extractor_snapshot": True,
+            },
+        }
+        response = self.client.patch(
+            f"{base}/extractor-provider",
+            json={"configuration": {"web_interaction": profile}},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(
+            response.json()["configuration"]["web_interaction"]["discovery"],
+            "extractor_behavioral",
+        )
+
+        listed = self.client.get(base).json()["providers"]
+        saved = next(provider for provider in listed if provider["id"] == "extractor-provider")
+        self.assertEqual(saved["configuration"]["web_interaction"], profile)
+
     def test_invalid_behavioral_web_interaction_profile_fails_closed(self) -> None:
         response = self.client.post(
             "/api/v1/provider-definitions",
