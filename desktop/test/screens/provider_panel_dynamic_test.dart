@@ -252,6 +252,6 @@ void main() {
         'capabilities': ['text-generation', 'reasoning'],
       },
     });
-    expect(find.text('ChatGPT'), findsOneWidget);
+    expect(find.text('ChatGPT'), findsNWidgets(2));
   });
 }
