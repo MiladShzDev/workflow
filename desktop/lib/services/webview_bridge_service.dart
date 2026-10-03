@@ -518,7 +518,7 @@ class WebViewBridgeService {
       if (decoded is Map<String, dynamic>) {
         final text = decoded['text'];
         if (text is String && text.trim().isNotEmpty) {
-          debugPrint('GROK RESPONSE FOUND: \${text.trim().length}');
+          debugPrint('GROK RESPONSE FOUND: ${text.trim().length}');
           return text.trim();
         }
         return null;
@@ -526,7 +526,7 @@ class WebViewBridgeService {
       if (decoded is String && decoded.trim().isNotEmpty) return decoded.trim();
       return null;
     } catch (error) {
-      debugPrint('GROK RESPONSE READ ERROR: \$error');
+      debugPrint('GROK RESPONSE READ ERROR: $error');
       return null;
     }
   }
