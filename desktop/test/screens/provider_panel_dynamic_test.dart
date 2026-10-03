@@ -102,10 +102,12 @@ class _FakeNavigationDelegate extends PlatformNavigationDelegate {
   ) async {}
 }
 
+void _installFakeWebViewPlatform() {
+  WebViewPlatform.instance = _FakeWebViewPlatform();
+}
+
 void main() {
-  setUp(() {
-    WebViewPlatform.instance = _FakeWebViewPlatform();
-  });
+  setUp(_installFakeWebViewPlatform);
   tearDown(ProviderDefinitionService.resetHttpClient);
 
   testWidgets('shows empty provider state for a fresh installation', (
@@ -221,6 +223,8 @@ void main() {
     );
     expect(catalogButton.onPressed, isNotNull);
 
+    // Reinstall immediately before the selection mounts AIWebView.
+    _installFakeWebViewPlatform();
     await tester.tap(find.byTooltip('Add from bundled Web catalog'));
     await tester.pumpAndSettle();
 
