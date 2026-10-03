@@ -36,31 +36,36 @@ class ProviderBridge:
         self._credential_resolver = credential_resolver if credential_resolver is not None else _runtime_credential_resolver
         self._capability_profile_service = capability_profile_service or default_capability_profile_service()
 
-    def _record_task_outcome(self, provider, request_id: str, success: bool, latency_ms: float) -> None:
-        capabilities_factory = getattr(provider, "capabilities", None)
-        if not callable(capabilities_factory):
+    def _record_task_outcome(
+        self,
+        provider,
+        request_id: str,
+        capability: str,
+        success: bool,
+        latency_ms: float,
+    ) -> None:
+        # This bridge currently executes text prompts only. Declared provider
+        # capabilities must not be promoted to task evidence merely because
+        # one text request succeeded. Future multimodal/tool execution paths
+        # should pass their explicitly exercised capability here.
+        if not isinstance(capability, str) or not capability.strip():
             return
         try:
-            capabilities = tuple(capabilities_factory())
-            for capability in capabilities:
-                if not isinstance(capability, str) or not capability.strip():
-                    continue
-                try:
-                    self._capability_profile_service.record(
-                        CapabilityEvidence(
-                            provider_id=provider.name,
-                            capability=capability,
-                            source=EvidenceSource.TASK_OUTCOME,
-                            confidence=1.0,
-                            observed_at=utc_now(),
-                            evidence_id=f"task-outcome:{provider.name}:{request_id}:{capability}",
-                            success=success,
-                            latency_ms=latency_ms,
-                        )
-                    )
-                except ValueError:
-                    # Duplicate request evidence is idempotent at the bridge boundary.
-                    continue
+            self._capability_profile_service.record(
+                CapabilityEvidence(
+                    provider_id=provider.name,
+                    capability=capability,
+                    source=EvidenceSource.TASK_OUTCOME,
+                    confidence=1.0,
+                    observed_at=utc_now(),
+                    evidence_id=f"task-outcome:{provider.name}:{request_id}:{capability}",
+                    success=success,
+                    latency_ms=latency_ms,
+                )
+            )
+        except ValueError:
+            # Duplicate request evidence is idempotent at the bridge boundary.
+            return
         except Exception:
             # Capability evidence must never alter provider execution semantics.
             return
@@ -124,10 +129,10 @@ class ProviderBridge:
             text = structured_response.explanation.strip()
             if not text and not actions:
                 result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider returned an empty response", "result": "", "actions": [], "metadata": structured_response.metadata, "raw": raw_result}
-                self._record_task_outcome(provider, request_id, False, latency_ms)
+                self._record_task_outcome(provider, request_id, "text-generation", False, latency_ms)
                 await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
                 return result
-            self._record_task_outcome(provider, request_id, True, latency_ms)
+            self._record_task_outcome(provider, request_id, "text-generation", True, latency_ms)
             result = {"success": True, "provider": provider_name, "request_id": request_id, "result": text, "actions": actions, "semantic": pipeline_result["intent"].to_dict(), "metadata": structured_response.metadata, "raw": raw_result}
             await event_manager.publish({"type": "provider_response", "request_id": request_id, "provider": provider_name, "result": result})
             return result
