@@ -1,3 +1,11 @@
+## 2026-10-03 — Provider Management — ChatGPT Capability/Profile Focused Validation
+
+- PR #292 focused backend provider suite validated at head `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`.
+- `pytest -q tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`: **14/14 PASS** in `0.04s`.
+- `git diff --check`: **PASS**.
+- Corrected the registry test to inspect a registered non-ready adapter with `get()`; `require()` remains the readiness-enforcing path.
+- This validation does not claim provider operational readiness or Phase 25/26 closure.
+
 ## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Final Local Validation
 
 - PR #292 is locally validated at head `bcd409229f11a35bbacedf263a7a5169e1614f96` for the current Desktop implementation.
