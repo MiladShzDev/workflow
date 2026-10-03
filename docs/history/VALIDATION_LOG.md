@@ -1,3 +1,16 @@
+## 2026-10-03 — Provider Management — Real Claude Web E2E + text-generation Probe
+
+- PR: #292.
+- Developer-machine command: `cd desktop && flutter run -d macos`.
+- Claude WebView loaded successfully: `https://claude.ai/` → `https://claude.ai/new`.
+- Normal text-generation request: `say hello`.
+  - Result: **PASS — SEND RESULT success=true; response observer reached RESPONSE STABILITY 3/3; extracted Claude response included "Claude responded: Hello!"; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- Runtime capability probe: `Capability verification probe. Reply with exactly: CAPABILITY_PROBE_OK`.
+  - Result: **PASS — extracted Claude response contained `CAPABILITY_PROBE_OK`; response observer reached RESPONSE STABILITY 3/3; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- This establishes real external-provider runtime evidence for Claude WebView **text-generation**. Other catalog capabilities remain declaration-only unless exercised by capability-specific runtime probes.
+- No broad provider operational/readiness claim is made, and no Phase 25 closure or Phase 26 definition/closure is claimed.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-10-03 — Provider Management — Bundled Web Catalog v2 Reconciliation + Real ChatGPT Probe
 
 - PR: #292.
