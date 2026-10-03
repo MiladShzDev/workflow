@@ -100,7 +100,7 @@ class WebViewBridgeService {
         result = await controller
             .runJavaScriptReturningResult('''
 (async () => {
-  const text = '\${escaped}';
+  const text = '$escaped';
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
 
