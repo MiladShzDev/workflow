@@ -348,7 +348,6 @@ void main() {
     expect(find.text('ChatGPT'), findsOneWidget);
   });
 
-}
 
   testWidgets('reconciles an unmarked bundled Web provider to v2 capabilities', (
     tester,
@@ -406,3 +405,5 @@ void main() {
     expect(migrated, isTrue);
     expect(find.text('Grok'), findsOneWidget);
   });
+
+}
