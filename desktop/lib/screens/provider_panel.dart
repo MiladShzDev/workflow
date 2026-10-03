@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
+import '../services/web_provider_catalog.dart';
 import '../webviews/ai_webview_manager.dart';
 
 class ProviderPanel extends StatefulWidget {
@@ -17,6 +18,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
   final TextEditingController promptController = TextEditingController();
 
   List<Map<String, dynamic>> providers = [];
+  List<WebProviderCatalogEntry> webCatalog = [];
+  bool loadingCatalog = true;
+  String? catalogError;
   String? selected;
   String? currentProvider;
   Widget? currentView;
@@ -34,6 +38,91 @@ class _ProviderPanelState extends State<ProviderPanel> {
     manager = context.read<AIWebViewManager>();
     manager.addListener(_onRuntimeChanged);
     loadProviders();
+    _loadWebCatalog();
+  }
+
+  Future<void> _loadWebCatalog() async {
+    try {
+      final entries = await WebProviderCatalog.load();
+      if (!mounted) return;
+      setState(() {
+        webCatalog = entries;
+        loadingCatalog = false;
+        catalogError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        loadingCatalog = false;
+        catalogError = error.toString();
+      });
+    }
+  }
+
+  Future<void> addWebProvider() async {
+    if (loadingCatalog) return;
+    if (catalogError != null) {
+      _showError('Could not load bundled Web catalog: ' + catalogError!);
+      return;
+    }
+
+    final entry = await showDialog<WebProviderCatalogEntry>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Add Web AI provider'),
+        content: SizedBox(
+          width: 420,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final item in webCatalog)
+                ListTile(
+                  key: ValueKey<String>('web-catalog-' + item.id),
+                  title: Text(item.displayName),
+                  subtitle: Text(item.uri.host),
+                  onTap: () => Navigator.pop(dialogContext, item),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || entry == null) return;
+    if (_definition(entry.id) != null) {
+      _showError(entry.displayName + ' is already configured.');
+      return;
+    }
+
+    try {
+      await ProviderDefinitionService.create(
+        id: entry.id,
+        displayName: entry.displayName,
+        providerType: 'web',
+        endpoint: entry.uri.toString(),
+        capabilities: entry.capabilities,
+        configuration: {
+          'catalog_provider_id': entry.id,
+          'catalog_schema_version': 1,
+          'capability_profile': {
+            'source': 'bundled',
+            'version': 1,
+            'capabilities': entry.capabilities,
+          },
+        },
+      );
+      await loadProviders();
+      final created = _definition(entry.id);
+      if (created != null) await selectProvider(created);
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
   }
 
   @override
@@ -326,6 +415,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   child: Row(children: [
                     const Expanded(child: Text('Providers', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
                     IconButton(onPressed: loadingProviders ? null : loadProviders, icon: const Icon(Icons.refresh)),
+                    IconButton(
+                      tooltip: 'Add from bundled Web catalog',
+                      onPressed: loadingCatalog ? null : addWebProvider,
+                      icon: const Icon(Icons.apps_outlined),
+                    ),
                     IconButton(onPressed: addProvider, icon: const Icon(Icons.add)),
                   ]),
                 ),
