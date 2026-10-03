@@ -107,6 +107,50 @@ void main() {
     );
   });
 
+  test('update sends catalog capabilities when reconciling metadata', () async {
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async {
+        expect(request.method, 'PATCH');
+        expect(request.url.path, '/api/v1/provider-definitions/chatgpt');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['capabilities'], ['text-generation', 'reasoning']);
+        expect(body['configuration'], {
+          'catalog_provider_id': 'chatgpt',
+          'catalog_schema_version': 2,
+          'capability_profile': {
+            'source': 'bundled',
+            'version': 2,
+            'capabilities': ['text-generation', 'reasoning'],
+          },
+        });
+        return http.Response(
+          jsonEncode({
+            'id': 'chatgpt',
+            'capabilities': body['capabilities'],
+            'configuration': body['configuration'],
+          }),
+          200,
+        );
+      }),
+    );
+
+    final result = await ProviderDefinitionService.update(
+      'chatgpt',
+      capabilities: const ['text-generation', 'reasoning'],
+      configuration: {
+        'catalog_provider_id': 'chatgpt',
+        'catalog_schema_version': 2,
+        'capability_profile': {
+          'source': 'bundled',
+          'version': 2,
+          'capabilities': ['text-generation', 'reasoning'],
+        },
+      },
+    );
+
+    expect(result['capabilities'], ['text-generation', 'reasoning']);
+  });
+
   test('update can persist non-secret authentication confirmation', () async {
     ProviderDefinitionService.setHttpClient(
       MockClient((request) async {
