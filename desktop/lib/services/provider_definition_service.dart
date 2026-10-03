@@ -77,12 +77,14 @@ class ProviderDefinitionService {
     String id, {
     String? displayName,
     String? endpoint,
+    List<String>? capabilities,
     bool? enabled,
     Map<String, dynamic>? configuration,
   }) async {
     final body = <String, dynamic>{};
     if (displayName != null) body['display_name'] = displayName;
     if (endpoint != null) body['endpoint'] = endpoint;
+    if (capabilities != null) body['capabilities'] = capabilities;
     if (enabled != null) body['enabled'] = enabled;
     if (configuration != null) body['configuration'] = configuration;
     final response = await _client
