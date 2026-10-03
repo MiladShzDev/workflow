@@ -113,3 +113,10 @@ async def refresh_capability_profile(provider_id: str):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _serialize(provider_id)
+
+
+@router.post("/{provider_id}/capability-profile/reset-manual")
+async def reset_manual_capability_profile(provider_id: str):
+    _definition(provider_id)
+    service.set_manual_capabilities(provider_id, None)
+    return _serialize(provider_id)
