@@ -89,20 +89,31 @@ class WebViewBridgeService {
     final sessionId = _calibrationSessions[provider];
     if (controller == null || sessionId == null) return null;
 
-    final profile = await WebInteractionExtractorService.read(
+    final calibration = await WebInteractionExtractorService.read(
       controller,
       sessionId,
     );
-    if (profile != null) {
-      await WebInteractionExtractorService.stop(controller, sessionId);
-      _calibrationSessions.remove(provider);
-      registerProviderMetadata(provider, {
-        ...?_providerConfigurations[provider],
-        'web_interaction': profile,
-      });
-      return profile;
+    // The extractor returns its observation state with the canonical profile
+    // nested under "profile". Persist only that contract object; never leak
+    // transient calibration state into ProviderDefinition.configuration.
+    final candidate = calibration?['profile'];
+    if (candidate is! Map) return null;
+    final profile = Map<String, dynamic>.from(candidate);
+    if (profile['version'] != 2 ||
+        profile['discovery'] != 'extractor_behavioral' ||
+        profile['input_selectors'] is! List ||
+        profile['response_selectors'] is! List ||
+        !const ['click', 'enter'].contains(profile['submit_action'])) {
+      return null;
     }
-    return null;
+
+    await WebInteractionExtractorService.stop(controller, sessionId);
+    _calibrationSessions.remove(provider);
+    registerProviderMetadata(provider, {
+      ...?_providerConfigurations[provider],
+      'web_interaction': profile,
+    });
+    return profile;
   }
 
   static Future<Map<String, dynamic>?> interactionCalibrationState(
