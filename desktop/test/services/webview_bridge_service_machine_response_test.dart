@@ -40,6 +40,7 @@ void main() {
       response,
     );
   });
+
   test('stale response contained in the pre-submit page baseline is rejected', () {
     expect(
       WebViewBridgeService.invalidResponseCandidateForTesting(
@@ -86,7 +87,7 @@ void main() {
     );
   });
 
-  test('behavioral interaction profile is recognized as calibrated', () {
+  test('legacy behavioral interaction profile remains calibrated', () {
     const configuration = <String, dynamic>{
       'web_interaction': <String, dynamic>{
         'version': 2,
@@ -115,6 +116,38 @@ void main() {
     );
 
     WebViewBridgeService.unregister('calibrated-provider');
+  });
+
+  test('extractor-native behavioral interaction profile is calibrated', () {
+    const configuration = <String, dynamic>{
+      'web_interaction': <String, dynamic>{
+        'version': 2,
+        'discovery': 'extractor_behavioral',
+        'input_selectors': ['textarea[data-composer]'],
+        'submit_selectors': ['button[data-send]'],
+        'submit_action': 'click',
+        'response_selectors': ['article[role="log"]'],
+        'response_mode': 'last_visible_text',
+        'confidence': 0.9,
+        'evidence': <String, dynamic>{
+          'user_action_observed': true,
+          'response_transition_observed': true,
+          'extractor_snapshot': true,
+        },
+      },
+    };
+
+    WebViewBridgeService.registerProviderMetadata(
+      'extractor-provider',
+      configuration,
+    );
+
+    expect(
+      WebViewBridgeService.isInteractionCalibrated('extractor-provider'),
+      isTrue,
+    );
+
+    WebViewBridgeService.unregister('extractor-provider');
   });
 
   test('submit script contains only declarative interaction selectors for configured provider', () {
@@ -147,5 +180,4 @@ void main() {
     expect(script, isNot(contains('claude.ai')));
     expect(script, isNot(contains('chatgpt.com')));
   });
-
 }
