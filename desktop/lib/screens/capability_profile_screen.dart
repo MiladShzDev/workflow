@@ -193,7 +193,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('\${widget.providerName} — Capability Profile'),
+        title: Text('${widget.providerName} — Capability Profile'),
         leading: IconButton(
           tooltip: 'Back',
           icon: const Icon(Icons.arrow_back),
@@ -222,7 +222,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
         ? (profileData['reliability'] as num).toStringAsFixed(2)
         : '—';
     final latency = profileData['latency_p50_ms'] is num
-        ? '\${(profileData['latency_p50_ms'] as num).toStringAsFixed(0)} ms'
+        ? '${(profileData['latency_p50_ms'] as num).toStringAsFixed(0)} ms'
         : '—';
     final context = profileData['context_capacity']?.toString() ?? '—';
     final modalities = profileData['modalities'];
@@ -283,7 +283,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                     for (final capability in _capabilities())
                       Chip(
                         label: Text(
-                          '\$capability • \${confidence is Map && confidence[capability] is num ? (confidence[capability] as num).toStringAsFixed(2) : '—'}',
+                          '\$capability • ${confidence is Map && confidence[capability] is num ? (confidence[capability] as num).toStringAsFixed(2) : '—'}',
                         ),
                       ),
                     if (_capabilities().isEmpty)
