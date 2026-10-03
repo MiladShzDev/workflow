@@ -1,3 +1,17 @@
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Local Validation
+
+- PR: #292.
+- Validated head: `9c60a456d013868fde5a439488aad4e87d87fa86`.
+- Backend focused provider adapter suite: **12/12 PASS**.
+- Desktop provider panel/catalog/definition suite: **15/15 PASS**.
+- `git diff --check`: **PASS**.
+- Manual WebSocket client moved from `backend/test_ws.py` to `backend/scripts/ws_client.py` and committed at `9c60a456d013868fde5a439488aad4e87d87fa86` to prevent pytest collection of the manual client.
+- Full repository `pytest`: **1474 passed, 4 skipped, 5 failed**; the five failures are outside the provider-catalog branch diff and are not treated as provider-catalog acceptance failures.
+- Unrelated local working-tree changes remain intentionally untouched.
+- Evidence: `docs/history/PROVIDER_MANAGEMENT_WEB_CATALOG_RECOVERY_VALIDATION_2026-10-03.md`.
+- No provider operational/readiness claim is made. GitHub Actions is not acceptance evidence.
+- Canonical Phase 25 roadmap still states that Phase 26 is undefined until Phase 25 closes; this provider-management slice is therefore not recorded as Phase 26 closure.
+
 ## 2026-10-03 — Bundled Web Provider Catalog Recovery — Local Validation
 
 - PR: #292.
