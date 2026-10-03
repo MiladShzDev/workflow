@@ -58,7 +58,7 @@ def _serialize(provider_id: str) -> dict[str, Any]:
             None if profile.manual_capabilities is None
             else list(profile.manual_capabilities)
         ),
-        "automatic_updates": service._registry.automatic_updates_for(provider_id),
+        "automatic_updates": service.automatic_updates_for(provider_id),
         "evidence": [
             {
                 "evidence_id": item.evidence_id,
