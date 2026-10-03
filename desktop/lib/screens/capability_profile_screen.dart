@@ -58,6 +58,30 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
   bool get _automaticUpdates => profile?['automatic_updates'] == true;
   bool get _hasManualOverride => profile?['manual_capabilities'] != null;
 
+  Map<String, Set<String>> _evidenceSources() {
+    final raw = profile?['evidence'];
+    if (raw is! List) return const {};
+    final result = <String, Set<String>>{};
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final capability = item['capability'];
+      final source = item['source'];
+      if (capability is! String || source is! String) continue;
+      result.putIfAbsent(capability, () => <String>{}).add(source);
+    }
+    return result;
+  }
+
+  String _capabilitySource(String capability) {
+    final sources = _evidenceSources()[capability] ?? const <String>{};
+    final declared = sources.contains('metadata');
+    final verified = sources.any((source) => source != 'metadata');
+    if (declared && verified) return 'declared + verified';
+    if (verified) return 'verified';
+    if (declared) return 'declared';
+    return 'manual';
+  }
+
   Future<void> _editCapabilities() async {
     final controller = TextEditingController(text: _capabilities().join(', '));
     final result = await showDialog<List<String>>(
@@ -275,6 +299,11 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                       ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Service declarations are metadata; runtime evidence is shown separately in each capability chip.',
+                  style: TextStyle(color: Colors.white54),
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -283,7 +312,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                     for (final capability in _capabilities())
                       Chip(
                         label: Text(
-                          '$capability • ${confidence is Map && confidence[capability] is num ? (confidence[capability] as num).toStringAsFixed(2) : '—'}',
+                          '$capability • ${confidence is Map && confidence[capability] is num ? (confidence[capability] as num).toStringAsFixed(2) : '—'} • ${_capabilitySource(capability)}',
                         ),
                       ),
                     if (_capabilities().isEmpty)
