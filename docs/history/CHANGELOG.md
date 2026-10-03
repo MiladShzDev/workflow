@@ -1,3 +1,11 @@
+## 2026-10-02 — Phase 25.7.0.18 — Extractor calibration compatibility
+
+- Restored backward compatibility for version-2 interaction profiles using either `behavioral` or `extractor_behavioral` discovery markers; the new extractor remains the source of newly generated profiles.
+- Added a focused test for extractor-native calibration while preserving regression coverage for existing behavioral profiles.
+- Recorded local validation and real arbitrary-provider Desktop smoke as pending. This change is not yet accepted as a validated batch.
+
+---
+
 ## 2026-10-01 — Phase 25.7.0.13 Provider Capability Profile Lifecycle Initialization
 
 - Fixed the dynamic Provider lifecycle gap where capability discovery could run before a new Web Provider runtime was connected and leave a durable empty profile without a later retry.
