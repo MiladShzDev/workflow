@@ -1,3 +1,15 @@
+## 2026-10-02 — Phase 25.7.0.18 — Extractor profile PATCH persistence regression
+
+- Real Desktop smoke reported: `Exception: Failed to update provider definition` while saving the newly calibrated profile.
+- Repository inspection isolated a backend contract mismatch: the extractor emits `discovery: extractor_behavioral`, while the v2 normalizer accepted only `behavioral`. The PATCH request omits `provider_type`, so request validation takes the normalizer path and rejects the extractor marker before persistence.
+- Updated the normalizer to accept and preserve both `behavioral` and `extractor_behavioral`; existing profile compatibility remains intact.
+- Added a backend API regression test that PATCHes an extractor-native v2 profile and verifies persisted GET read-back.
+- **Validation status: PENDING developer-machine execution.** No backend test pass is claimed here. Run the focused test and backend suite before retrying Desktop E2E.
+- PR #289 remains Draft; the failed smoke is not accepted as successful calibration.
+
+Status: **FIX IMPLEMENTED — LOCAL BACKEND VALIDATION AND DESKTOP RETEST REQUIRED.**
+---
+
 ## 2026-10-02 — Phase 25.7.0.18 — Calibration contract compatibility regression coverage
 
 - Repository inspection found the bridge calibration predicate had been changed to accept only `extractor_behavioral`, while the canonical Provider Interaction Contract and existing persisted v2 profiles use `behavioral`.
