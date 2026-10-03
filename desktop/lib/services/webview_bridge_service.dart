@@ -131,13 +131,46 @@ class WebViewBridgeService {
   }));
   setTimeout(() => {
     const buttons = Array.from(document.querySelectorAll("button"));
+    const isGemini = location.hostname.includes("gemini.google.com");
     const send = buttons.find((b) => {
       const label = (b.getAttribute("aria-label") || "").toLowerCase();
       const title = (b.getAttribute("title") || "").toLowerCase();
       const textContent = (b.textContent || "").trim().toLowerCase();
+
+      // Gemini exposes a dedicated send-button / "Send message" control.
+      // Never let the generic text/title matcher select conversation actions
+      // such as "Share conversation".
+      if (label.includes("share") || title.includes("share") || textContent.includes("share conversation")) {
+        return false;
+      }
+
+      if (isGemini) {
+        return (
+          label === "send message" ||
+          label === "send" ||
+          label.includes("send message") ||
+          b.classList.contains("send-button")
+        );
+      }
+
       return label.includes("send") || title.includes("send") || textContent === "send";
     });
-    if (send) send.click();
+
+    if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
+      send.click();
+    } else if (isGemini) {
+      // Gemini's composer supports Enter-to-send. Use this only when the
+      // dedicated send button is not available, rather than clicking an
+      // unrelated page action.
+      input.dispatchEvent(new KeyboardEvent("keydown", {
+        key: "Enter",
+        code: "Enter",
+        keyCode: 13,
+        which: 13,
+        bubbles: true,
+        cancelable: true
+      }));
+    }
   }, 800);
   return JSON.stringify({success: true, value: text, length: text.length});
 })();
