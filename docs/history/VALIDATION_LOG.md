@@ -3,11 +3,14 @@
 - Repository inspection found the bridge calibration predicate had been changed to accept only `extractor_behavioral`, while the canonical Provider Interaction Contract and existing persisted v2 profiles use `behavioral`.
 - Commit `41f8d0403db4bdf41bcdbe4c45b1ca26f62476bc` restores compatibility with both discovery markers without changing the extractor-native source of truth.
 - Added a focused regression test proving `extractor_behavioral` profiles are recognized, while retaining the legacy `behavioral` profile test in commit `ed4080ba251adf7b2076ddd34d1ef3de38b1b5e6`.
-- Local developer-machine validation has **not** been run from this tool session. The new test and `flutter analyze` remain pending; real arbitrary-provider Desktop smoke remains pending.
-- Do not mark Batch 25.7.0.18 validated or exit PR Draft until local validation and real smoke pass.
+- Developer-machine validation reported by the user after fast-forwarding to branch HEAD `76278e9583bd7933714154be0077c26d2d8470cf`:
+  - `flutter analyze`: **PASS — No issues found**.
+  - `flutter test test/services/webview_bridge_service_machine_response_test.dart`: **PASS — all tests passed**.
+  - `flutter test`: **PASS — all tests passed**.
+  - `git diff --check` was invoked from `desktop/`, so this verifies the Desktop subtree only; repository-root diff check remains to be run.
+- Real arbitrary-provider Desktop smoke remains pending. Keep PR #289 in Draft until that acceptance gate passes.
 
-Status: **COMPATIBILITY FIX + REGRESSION TEST COMMITTED — VALIDATION PENDING**.
-
+Status: **LOCAL DESKTOP ANALYSIS + TESTS PASS — REAL DESKTOP SMOKE AND ROOT DIFF CHECK PENDING**.
 ---
 
 ## 2026-10-02 — Phase 25.7.0.18 — Developer-machine analyzer blocker and correction
