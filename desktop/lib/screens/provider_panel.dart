@@ -115,10 +115,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
         capabilities: entry.capabilities,
         configuration: {
           'catalog_provider_id': entry.id,
-          'catalog_schema_version': 1,
+          'catalog_schema_version': 2,
           'capability_profile': {
             'source': 'bundled',
-            'version': 1,
+            'version': 2,
             'capabilities': entry.capabilities,
           },
         },
