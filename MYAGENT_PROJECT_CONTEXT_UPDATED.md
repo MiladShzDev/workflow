@@ -1,3 +1,18 @@
+## 2026-10-03 — Provider Management — Bundled Web Catalog v2 Reconciliation + Real ChatGPT Probe — LOCALLY VALIDATED
+
+PR #292 (`phase26-provider-catalog-recovery`) is locally validated for the bounded catalog-reconciliation/probe slice at implementation head `38586507907a938d3f3aaee7c9c01f861e450473`.
+
+- Existing Web providers with explicit `catalog_provider_id` and `catalog_schema_version < 2` are reconciled to the current bundled catalog v2 declarations.
+- Reconciliation updates persisted provider capabilities and bundled capability-profile metadata only; it does not create runtime verification evidence.
+- Developer-machine focused Desktop regression: **1/1 PASS** for the previously failing bundled-catalog provider-creation test.
+- Developer-machine focused Desktop capability/catalog/provider/WebView suite: **28/28 PASS**.
+- `git diff --check`: **PASS**.
+- Real ChatGPT developer-machine probe: `flutter run -d macos`; ChatGPT WebView loaded, deterministic text-generation probe was sent, extracted response contained `CAPABILITY_PROBE_OK`, response stability reached **3/3**, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- The real runtime evidence verifies `text-generation`; other catalog capabilities remain declaration-only until capability-specific runtime probes exist.
+- Developer confirmed the restarted existing ChatGPT Capability Profile now exposes the bundled catalog v2 capabilities.
+- Validation history: `docs/history/VALIDATION_LOG.md`.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
 ## 2026-10-03 — Capability Probe Framework — LOCALLY VALIDATED
 
 - PR #292 validated at implementation/test head `8d2a6e16e90ea558998ac65d3b8d25a6bf5eca0f`.
