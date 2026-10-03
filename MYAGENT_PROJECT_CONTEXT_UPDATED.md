@@ -1,3 +1,13 @@
+## 2026-10-03 — Provider Management — Real Claude Web E2E + text-generation Probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) branch head at the time of this validation was `ac354093459c09005cdfcb1a9d72db695bc83b7f` before this documentation-only validation record.
+- Developer-machine Claude WebView loaded successfully from `https://claude.ai/` to `https://claude.ai/new`.
+- Real `say hello` request: SEND success, response stability **3/3**, Claude response extracted, execution completion event sent, backend `POST /send` returned **HTTP 200**.
+- Real `text-generation` capability probe: response contained **`CAPABILITY_PROBE_OK`**, response stability **3/3**, execution completion event sent, backend `POST /send` returned **HTTP 200**.
+- This is real external-provider runtime evidence for Claude **text-generation** only; other catalog capabilities remain declaration-only until capability-specific probes are implemented/exercised.
+- Validation history: `docs/history/VALIDATION_LOG.md`.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
 ## 2026-10-03 — Provider Management — Bundled Web Catalog v2 Reconciliation + Real ChatGPT Probe — LOCALLY VALIDATED
 
 PR #292 (`phase26-provider-catalog-recovery`) is locally validated for the bounded catalog-reconciliation/probe slice at implementation head `38586507907a938d3f3aaee7c9c01f861e450473`.
