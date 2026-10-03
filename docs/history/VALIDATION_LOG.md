@@ -1,3 +1,17 @@
+## 2026-10-03 — Provider Management — Capability Evidence Runtime Validation
+
+- PR: #292.
+- Current PR head: `99985aad21614dd7b6ee4ae9e63ce04f9a0199d6`.
+- Validated implementation/test head: `83b141dcdd110e2c5cb07c7363670a428c27329b`.
+- Backend command:
+  `pytest -q tests/test_provider_bridge.py tests/test_capability_profile_registry.py tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`
+  - Result: **35/35 PASS in 0.13s**.
+- `git diff --check`: **PASS**.
+- This validation covers ProviderBridge task-outcome evidence recording, capability-profile persistence/registry behavior, and provider/ChatGPT regression coverage.
+- The later head `99985aad...` is documentation-only; the test result applies to implementation/test head `83b141dc...`.
+- No broad provider operational/readiness claim, full-repository pytest success claim, Phase 25 closure, or Phase 26 definition/closure is made.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-10-03 — ChatGPT Web — Capability/Profile Focused Validation
 
 - PR: #292.
