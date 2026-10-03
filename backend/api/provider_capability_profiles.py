@@ -21,6 +21,7 @@ service = default_capability_profile_service()
 class CapabilityProbeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    capability: str = Field(min_length=1, max_length=100)
     request_id: str = Field(min_length=1, max_length=128)
 
 
@@ -126,11 +127,10 @@ async def refresh_capability_profile(provider_id: str):
 @router.post("/{provider_id}/capability-profile/probe")
 async def probe_capability_profile(
     provider_id: str,
-    capability: str,
     request: CapabilityProbeRequest,
 ):
     _definition(provider_id)
-    normalized = capability.strip()
+    normalized = request.capability.strip()
     if not normalized:
         raise HTTPException(status_code=400, detail="capability is required")
 
