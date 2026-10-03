@@ -7,7 +7,12 @@ import '../services/web_provider_catalog.dart';
 import '../webviews/ai_webview_manager.dart';
 
 class ProviderPanel extends StatefulWidget {
-  const ProviderPanel({super.key});
+  final Future<List<WebProviderCatalogEntry>> Function() catalogLoader;
+
+  const ProviderPanel({
+    super.key,
+    this.catalogLoader = WebProviderCatalog.load,
+  });
 
   @override
   State<ProviderPanel> createState() => _ProviderPanelState();
@@ -43,7 +48,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
   Future<void> _loadWebCatalog() async {
     try {
-      final entries = await WebProviderCatalog.load();
+      final entries = await widget.catalogLoader();
       if (!mounted) return;
       setState(() {
         webCatalog = entries;
