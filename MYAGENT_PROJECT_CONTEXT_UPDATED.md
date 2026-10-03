@@ -1,10 +1,11 @@
 ## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Locally Validated
 
-PR #292 (`phase26-provider-catalog-recovery`) is locally validated at implementation/test head `9c60a456d013868fde5a439488aad4e87d87fa86`.
+PR #292 (`phase26-provider-catalog-recovery`) is locally validated at current implementation/test head `bcd409229f11a35bbacedf263a7a5169e1614f96`.
 
 - Backend provider adapter regression: **12/12 PASS**.
-- Desktop ProviderPanel/catalog/provider-definition regression: **15/15 PASS**.
+- Desktop full suite: **187/187 PASS** via `cd desktop && flutter test`.
 - `git diff --check`: **PASS**.
+- Follow-up corrections removed the mandatory Web-provider login gate and stale authentication arguments from Desktop WebView/runtime call sites.
 - Manual WebSocket client moved to `backend/scripts/ws_client.py` to keep it outside pytest collection.
 - Validation record: `docs/history/PROVIDER_MANAGEMENT_WEB_CATALOG_RECOVERY_VALIDATION_2026-10-03.md`.
 - Full repository `pytest` observation: **1474 passed, 4 skipped, 5 failed**; the five failures are outside the provider-catalog branch diff and are not treated as provider-catalog acceptance failures.
