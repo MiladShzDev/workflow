@@ -1,3 +1,15 @@
+## 2026-10-03 — ChatGPT Web — Real text-generation E2E evidence
+
+- PR: #292.
+- Developer-machine implementation head exercised: `bcd409229f11a35bbacedf263a7a5169e1614f96`.
+- Command: `cd desktop && flutter run -d macos`.
+- Manual flow: ChatGPT WebView loaded at `https://chatgpt.com/`; prompt `say hello` was sent through the Desktop WebView bridge.
+- Result: **PASS — SEND RESULT reported `{"success":true,"value":"say hello","length":9}`; response observer reached `RESPONSE STABILITY: 3/3`; extracted provider response contained `Hello! 👋`; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- This is real external-provider response evidence for the ChatGPT WebView text-generation path.
+- Follow-up automated coverage was added at commit `407ee736b0e1ddee5650151b52c9cdfb1e4edfc0` and is **not yet locally validated in this log**.
+- The new tests cover an evidence-backed `text-generation` capability in the ChatGPT capability profile and its adapter/profile registry binding.
+- This evidence does **not** by itself establish the bundled Desktop catalog's `capability_profile` metadata as a runtime-consumed backend profile, and no Phase 25/26 closure claim is made.
+
 ## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Final Desktop Validation
 
 - PR: #292.
