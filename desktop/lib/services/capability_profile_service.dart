@@ -49,6 +49,17 @@ class CapabilityProfileService {
     return _decodeSuccess(response, 'Failed to update capability profile');
   }
 
+  static Future<Map<String, dynamic>> resetManual(String providerId) async {
+    final response = await _client
+        .post(
+          Uri.parse(
+            '$baseUrl/api/v1/provider-definitions/$providerId/capability-profile/reset-manual',
+          ),
+        )
+        .timeout(requestTimeout);
+    return _decodeSuccess(response, 'Failed to reset manual capability profile');
+  }
+
   static Future<Map<String, dynamic>> refresh(String providerId) async {
     final response = await _client
         .post(
