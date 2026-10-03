@@ -283,7 +283,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                     for (final capability in _capabilities())
                       Chip(
                         label: Text(
-                          '\$capability • ${confidence is Map && confidence[capability] is num ? (confidence[capability] as num).toStringAsFixed(2) : '—'}',
+                          '$capability • ${confidence is Map && confidence[capability] is num ? (confidence[capability] as num).toStringAsFixed(2) : '—'}',
                         ),
                       ),
                     if (_capabilities().isEmpty)
