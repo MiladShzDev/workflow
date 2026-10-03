@@ -1,3 +1,19 @@
+## 2026-10-03 — Provider Management — Capability Probe Framework Validation
+
+- PR: #292.
+- Validated implementation/test head: `8d2a6e16e90ea558998ac65d3b8d25a6bf5eca0f`.
+- Developer-machine backend command:
+  `pytest -q tests/test_provider_bridge.py tests/test_capability_profile_registry.py tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`
+  - Result: **PASS — 37/37 tests in 0.12s**.
+- Developer-machine Desktop command:
+  `flutter test test/services/capability_profile_service_test.dart test/screens/provider_panel_dynamic_test.dart test/services/web_provider_catalog_test.dart test/services/provider_definition_service_test.dart test/webviews/ai_webview_manager_test.dart`
+  - Result: **PASS — 26/26 tests; 00:01 +26: All tests passed!**
+- `git diff --check`: **PASS** on both backend and Desktop working trees.
+- This validation covers the runtime `text-generation` probe path, capability-profile API/service behavior, bundled catalog/provider-definition regressions, ProviderBridge evidence recording, and the Desktop probe/profile presentation.
+- The successful focused suites do not by themselves establish real external-provider probe evidence; that remains a separate developer-machine E2E acceptance step.
+- No broad provider operational/readiness claim, Phase 25 closure, or Phase 26 definition/closure is made.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-10-03 — Provider Management — Capability Evidence Runtime Validation
 
 - PR: #292.
