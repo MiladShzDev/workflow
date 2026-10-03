@@ -56,3 +56,30 @@ A full `pytest` run produced **1474 passed, 4 skipped, 5 failed**. The five fail
 This evidence establishes focused provider-adapter and catalog/provider-panel regression coverage. It does **not** establish provider operational/readiness status, real WebView provider-response acceptance, Phase 25 closure, or Phase 26 definition/closure.
 
 GitHub Actions is not used as acceptance evidence.
+
+## Follow-up validation after auth-gate correction
+
+The implementation head advanced to `bcd409229f11a35bbacedf263a7a5169e1614f96` after removing stale Web-provider authentication parameters from the Desktop WebView/runtime call sites.
+
+### Desktop full suite
+
+Command:
+
+```bash
+cd desktop
+flutter test
+```
+
+Result: **PASS — 187 tests passed; `00:06 +187: All tests passed!`**.
+
+### Repository hygiene
+
+Command:
+
+```bash
+git diff --check
+```
+
+Result: **PASS — no output/errors**.
+
+This follow-up validates the current PR head's Desktop test suite and repository diff hygiene. It does not establish provider operational/readiness status, real external-provider response acceptance, Phase 25 closure, or Phase 26 definition/closure.
