@@ -248,8 +248,8 @@ void main() {
       'catalog_schema_version': 2,
       'capability_profile': {
         'source': 'bundled',
-        'version': 1,
-        'capabilities': ['text-generation'],
+        'version': 2,
+        'capabilities': ['text-generation', 'reasoning'],
       },
     });
     expect(find.text('ChatGPT'), findsOneWidget);
