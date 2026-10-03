@@ -6,6 +6,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agent.providers.capability_profile_service import default_capability_profile_service
+from agent.execution.provider_bridge import ProviderBridge
+from agent.providers.intelligence import CapabilityEvidence, EvidenceSource, utc_now
 from agent.providers.models import ProviderDefinition
 from core.agent_container import container
 
@@ -14,6 +16,12 @@ router = APIRouter(
     tags=["provider-capability-profiles"],
 )
 service = default_capability_profile_service()
+
+
+class CapabilityProbeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: str = Field(min_length=1, max_length=128)
 
 
 class CapabilityProfileUpdateRequest(BaseModel):
@@ -113,6 +121,49 @@ async def refresh_capability_profile(provider_id: str):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _serialize(provider_id)
+
+
+@router.post("/{provider_id}/capability-profile/probe")
+async def probe_capability_profile(
+    provider_id: str,
+    capability: str,
+    request: CapabilityProbeRequest,
+):
+    _definition(provider_id)
+    normalized = capability.strip()
+    if not normalized:
+        raise HTTPException(status_code=400, detail="capability is required")
+
+    result = await ProviderBridge(
+        capability_profile_service=service,
+    ).probe_capability(
+        provider_id,
+        normalized,
+        request.request_id,
+    )
+    if result.get("reason") == "No runtime probe is defined for this capability":
+        raise HTTPException(status_code=400, detail=result["reason"])
+
+    if result.get("verified") is True:
+        service.record(
+            CapabilityEvidence(
+                provider_id=provider_id,
+                capability=normalized,
+                source=EvidenceSource.PROBE,
+                confidence=1.0,
+                observed_at=utc_now(),
+                evidence_id=f"probe:{provider_id}:{request.request_id}:{normalized}",
+                success=True,
+            )
+        )
+    return {
+        **_serialize(provider_id),
+        "probe": {
+            "capability": normalized,
+            "request_id": request.request_id,
+            "verified": result.get("verified") is True,
+        },
+    }
 
 
 @router.post("/{provider_id}/capability-profile/reset-manual")
