@@ -1,3 +1,15 @@
+## 2026-10-03 — Provider Management — Real Gemini Web E2E + text-generation Probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) current implementation head: `f99b92053ad76a176aec3a62e23ca7ab2707ec97`.
+- Developer-machine regression: `flutter test test/webviews/ai_webview_manager_test.dart` — **6/6 PASS**.
+- Real Gemini WebView loaded successfully at `https://gemini.google.com/` and finished at `https://gemini.google.com/app`.
+- Real `Say hello` request: send succeeded, response stability reached **3/3**, Gemini response was extracted, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- Real `text-generation` capability probe: probe request send succeeded, response stability reached **3/3**, Gemini response was observed, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- The probe run did not produce the literal `CAPABILITY_PROBE_OK` token in the extracted response shown in the developer log, so this evidence establishes the real Gemini text-generation request/response path but does **not** claim deterministic probe-token verification for Gemini.
+- This evidence is runtime evidence for Gemini **text-generation** only; other catalog capabilities remain declaration-only until capability-specific probes are implemented/exercised.
+- The launch log included `Failed to foreground app; open returned 1`, but the WebView loaded and both requests completed successfully; it is not treated as a provider execution failure.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
 ## 2026-10-03 — Provider Management — Real Claude Web E2E + text-generation Probe — LOCALLY VALIDATED
 
 - PR #292 (`phase26-provider-catalog-recovery`) branch head at the time of this validation was `ac354093459c09005cdfcb1a9d72db695bc83b7f` before this documentation-only validation record.
