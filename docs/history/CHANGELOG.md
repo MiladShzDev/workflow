@@ -1,3 +1,10 @@
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery
+
+- Recorded local validation at `9c60a456d013868fde5a439488aad4e87d87fa86`: **12/12 backend provider tests PASS** and **15/15 Desktop provider/catalog tests PASS**.
+- Added validation history for the bundled Web catalog recovery and catalog-backed provider creation flow.
+- Moved the manual WebSocket client out of pytest collection as `backend/scripts/ws_client.py`.
+- This slice does not claim provider operational readiness and does not define or close Phase 26.
+
 ## 2026-09-29 — Phase 25.7: Real Desktop E2E & Product Acceptance — Started
 
 - Defined Issue #277 and the real developer-machine Desktop acceptance boundary.
