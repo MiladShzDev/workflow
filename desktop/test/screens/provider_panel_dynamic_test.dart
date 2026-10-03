@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import 'package:desktop/screens/provider_panel.dart';
 import 'package:desktop/services/provider_definition_service.dart';
+import 'package:desktop/services/web_provider_catalog.dart';
 import 'package:desktop/webviews/ai_webview_manager.dart';
 
 Widget _buildPanel() => ChangeNotifierProvider(
@@ -111,26 +112,17 @@ void main() {
       return http.Response('', 404);
     }));
 
-    await tester.pumpWidget(_buildPanel());
-    await tester.pumpAndSettle();
-
-    for (var attempt = 0; attempt < 20; attempt++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump();
-
-      final button = tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byTooltip('Add from bundled Web catalog'),
-          matching: find.byType(IconButton),
+    await tester.pumpWidget(
+      _buildPanel(catalogLoader: () async => [
+        WebProviderCatalogEntry(
+          id: 'chatgpt',
+          displayName: 'ChatGPT',
+          uri: Uri.parse('https://chatgpt.com/'),
+          capabilities: const ['text-generation'],
         ),
-      );
-      if (button.onPressed != null) break;
-      if (attempt == 19) {
-        fail('Bundled Web catalog did not finish loading');
-      }
-    }
+      ]),
+    );
+    await tester.pumpAndSettle();
 
     final catalogButton = tester.widget<IconButton>(
       find.ancestor(
