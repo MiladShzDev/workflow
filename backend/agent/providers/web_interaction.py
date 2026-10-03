@@ -45,10 +45,11 @@ def normalize_web_interaction_configuration(value: Any) -> dict[str, Any] | None
             f"Unsupported web_interaction version: {version}"
         )
 
+    discovery = value.get("discovery")
     if version == WEB_INTERACTION_VERSION:
-        if value.get("discovery") != "behavioral":
+        if discovery not in {"behavioral", "extractor_behavioral"}:
             raise WebInteractionValidationError(
-                "web_interaction.version 2 requires behavioral discovery"
+                "web_interaction.version 2 requires behavioral or extractor_behavioral discovery"
             )
         confidence = value.get("confidence")
         if not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
@@ -107,7 +108,7 @@ def normalize_web_interaction_configuration(value: Any) -> dict[str, Any] | None
     if version == WEB_INTERACTION_VERSION:
         normalized.update(
             {
-                "discovery": "behavioral",
+                "discovery": discovery,
                 "confidence": float(value["confidence"]),
                 "evidence": dict(value["evidence"]),
             }
