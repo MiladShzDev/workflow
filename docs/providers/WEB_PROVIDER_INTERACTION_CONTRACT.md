@@ -24,7 +24,7 @@ These safeguards reduce stale-profile and stale-response acceptance. They do not
 
 در این قرارداد کاربر selector یا submit control را وارد نمی‌کند. MYAGENT پس از ایجاد Provider، WebView را باز می‌کند و از کاربر می‌خواهد یک پیام واقعی را داخل Provider ارسال کند. runtime از input، اقدام ارسال و تغییر واقعی DOM شواهد interaction را استخراج می‌کند.
 
-`ProviderDefinition.configuration.web_interaction` اکنون یک **system-generated behavioral interaction profile** است، نه یک فرم configuration دستی.
+`ProviderDefinition.configuration.web_interaction` اکنون یک **system-generated behavioral interaction profile** است، نه یک فرم configuration دستی. برای profileهای نسخهٔ ۲، مقدار `discovery` می‌تواند `behavioral` (پروفایل‌های ذخیره‌شدهٔ قبلی) یا `extractor_behavioral` (پروفایل‌های تولیدشده توسط extractor جدید) باشد؛ هر دو در create، PATCH و read-back حفظ می‌شوند.
 
 ## جریان Lifecycle
 
@@ -54,7 +54,7 @@ Provider runtime becomes send-capable
 {
   "web_interaction": {
     "version": 2,
-    "discovery": "behavioral",
+    "discovery": "extractor_behavioral",
     "input_selectors": ["..."],
     "submit_selectors": ["..."],
     "submit_action": "click",
