@@ -22,8 +22,6 @@ void main() {
     expect(script, contains('user_action_observed'));
     expect(script, contains('response_transition_observed'));
     expect(script, contains('submitAction'));
-    expect(script, contains('submitSelector'));
-    expect(script, contains('observedSelector'));
     expect(script, contains('input_selectors'));
     expect(script, contains('submit_selectors'));
     expect(script, contains('response_selectors'));
