@@ -1,3 +1,10 @@
+## 2026-10-02 — Phase 25.7.0.18 — Extractor profile persistence fix
+
+- Fixed the Backend v2 interaction-profile validator to accept and preserve both legacy `behavioral` and new `extractor_behavioral` discovery markers.
+- Added a regression test for PATCH persistence and GET read-back of an extractor-native profile.
+- Trigger: real Desktop smoke returned `Exception: Failed to update provider definition` while persisting calibration.
+- Backend local validation and the follow-up Desktop E2E are **pending**; no pass is claimed. PR #289 remains Draft.
+---
 ## 2026-10-02 — Phase 25.7.0.18 — Extractor calibration compatibility
 
 - Restored backward compatibility for version-2 interaction profiles using either `behavioral` or `extractor_behavioral` discovery markers; the new extractor remains the source of newly generated profiles.
