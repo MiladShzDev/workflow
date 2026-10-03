@@ -205,73 +205,70 @@ class WebViewBridgeService {
     return JSON.stringify({success: true, value: text, length: text.length});
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 800));
-
   const sendSelectors = [
     'button[data-testid="chat-submit"]',
     'button[data-testid="send-button"]',
     'button[type="submit"][aria-label="Submit"]',
     'button[aria-label="Send message"]',
     'button[aria-label="Send"]',
-    'button[aria-label*="Send" i]',
+    'button[aria-label="Send"]',
+    'button[aria-label="提交"]',
     'button[type="submit"]'
   ];
 
-  let send = null;
-  for (const selector of sendSelectors) {
-    const candidate = document.querySelector(selector);
-    if (candidate) {
+  const clickSend = () => {
+    let send = null;
+    for (const selector of sendSelectors) {
+      const candidate = document.querySelector(selector);
+      if (!candidate) continue;
       const r = candidate.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
         send = candidate;
         break;
       }
     }
-  }
 
-  if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
-    send.click();
-    return JSON.stringify({
-      success: true,
-      submitted: true,
-      method: "button",
-      value: text,
-      length: text.length
-    });
-  }
+    if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
+      send.click();
+      return "button";
+    }
 
-  input.dispatchEvent(new KeyboardEvent("keydown", {
-    key: "Enter",
-    code: "Enter",
-    keyCode: 13,
-    which: 13,
-    bubbles: true,
-    cancelable: true,
-    composed: true
-  }));
-  input.dispatchEvent(new KeyboardEvent("keypress", {
-    key: "Enter",
-    code: "Enter",
-    keyCode: 13,
-    which: 13,
-    bubbles: true,
-    cancelable: true,
-    composed: true
-  }));
-  input.dispatchEvent(new KeyboardEvent("keyup", {
-    key: "Enter",
-    code: "Enter",
-    keyCode: 13,
-    which: 13,
-    bubbles: true,
-    cancelable: true,
-    composed: true
-  }));
+    input.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "Enter",
+      code: "Enter",
+      keyCode: 13,
+      which: 13,
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    }));
+    input.dispatchEvent(new KeyboardEvent("keypress", {
+      key: "Enter",
+      code: "Enter",
+      keyCode: 13,
+      which: 13,
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    }));
+    input.dispatchEvent(new KeyboardEvent("keyup", {
+      key: "Enter",
+      code: "Enter",
+      keyCode: 13,
+      which: 13,
+      bubbles: true,
+      cancelable: true,
+      composed: true
+    }));
+    return "enter";
+  };
+
+  setTimeout(clickSend, 800);
 
   return JSON.stringify({
     success: true,
     submitted: true,
-    method: "enter",
+    method: "scheduled",
     value: text,
     length: text.length
   });
