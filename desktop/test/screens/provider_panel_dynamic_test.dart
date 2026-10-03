@@ -115,7 +115,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final catalogButton = tester.widget<IconButton>(
-      find.byTooltip('Add from bundled Web catalog'),
+      find.ancestor(
+        of: find.byTooltip('Add from bundled Web catalog'),
+        matching: find.byType(IconButton),
+      ),
     );
     expect(catalogButton.onPressed, isNotNull);
 
