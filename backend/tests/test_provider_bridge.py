@@ -23,6 +23,8 @@ class MockProvider:
         prompt,
         request_id,
     ):
+        if "CAPABILITY_PROBE_OK" in prompt:
+            return {"result": "CAPABILITY_PROBE_OK"}
         return {
             "result": """
 create file test.txt
