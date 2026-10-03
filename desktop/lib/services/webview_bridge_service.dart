@@ -276,7 +276,7 @@ class WebViewBridgeService {
     length: text.length
   });
 })();
-'''))
+''')
             .timeout(javascriptTimeout);
       } on TimeoutException {
         return _failure(provider, requestId, 'javascript_timeout');
