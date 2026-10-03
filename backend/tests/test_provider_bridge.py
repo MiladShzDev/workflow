@@ -382,6 +382,49 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertGreaterEqual(evidence.latency_ms, 0)
 
 
+    def test_text_generation_probe_uses_real_execution_path(self):
+        provider = CapabilityRecordingProvider()
+        init_registry(MockManager(provider))
+        service = FakeCapabilityProfileService()
+        bridge = ProviderBridge(capability_profile_service=service)
+
+        result = asyncio.run(
+            bridge.probe_capability(
+                "mock",
+                "text-generation",
+                "request-capability-probe",
+            )
+        )
+
+        self.assertTrue(result["success"])
+        self.assertTrue(result["probe"])
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["capability"], "text-generation")
+        self.assertEqual(len(service.records), 1)
+        self.assertEqual(service.records[0].capability, "text-generation")
+
+    def test_unsupported_capability_probe_does_not_claim_verification(self):
+        init_registry(MockManager(CapabilityRecordingProvider()))
+        bridge = ProviderBridge(
+            capability_profile_service=FakeCapabilityProfileService()
+        )
+
+        result = asyncio.run(
+            bridge.probe_capability(
+                "mock",
+                "vision",
+                "request-vision-probe",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertFalse(result.get("verified", False))
+        self.assertEqual(
+            result["reason"],
+            "No runtime probe is defined for this capability",
+        )
+
+
     def test_failed_execution_records_negative_task_outcome_evidence(self):
         provider = FailedCapabilityRecordingProvider()
         manager = MockManager(provider)
