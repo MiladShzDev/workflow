@@ -185,6 +185,9 @@ from agent.semantic.nlu import NaturalLanguageIntentResolver
 from agent.provider_manager import ProviderManager
 from agent.router.provider_registry import init_registry
 from agent.semantic.nlu import ExistingProviderLanguageInterpreter
+from agent.provider_manager import ProviderManager
+from agent.router.provider_registry import init_registry
+from agent.semantic.nlu import ExistingProviderLanguageInterpreter
 
 
 class _SemanticPlanningTransport:
@@ -426,3 +429,7 @@ class RuntimeProviderRegistryAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(resolved, dict)
         self.assertEqual(resolved["request_id"], "request-runtime-provider")
         self.assertIn('"intent_class":"PROJECT"', resolved["response"])
+
+
+if __name__ == "__main__":
+    unittest.main()
