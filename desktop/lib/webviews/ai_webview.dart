@@ -129,6 +129,9 @@ class _AIWebViewState extends State<AIWebView> {
               'AIWebView HTTP error: '
               'status=${error.response?.statusCode ?? 'unknown'}',
             );
+            if (url != null) {
+              _logCopilotCookieStateForUrl(url, 'http-error');
+            }
           },
           onWebResourceError: (error) {
             final url = error.url;
@@ -199,6 +202,7 @@ class _AIWebViewState extends State<AIWebView> {
 
     _logCopilotCookieState(checkpoint);
   }
+
   @override
   void dispose() {
     debugPrint(
