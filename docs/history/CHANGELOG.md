@@ -1,3 +1,11 @@
+## 2026-10-04 — Provider Management — Grok deterministic text-generation probe validated
+
+- PR #292 completed the bounded Grok catalog-recovery acceptance step.
+- After relaunch, the existing Grok Capability Profile exposed the text-generation probe.
+- Developer-machine deterministic probe: **PASS** with exact `CAPABILITY_PROBE_OK`; execution completed and backend `/send` returned HTTP 200.
+- Only Grok `text-generation` is runtime-verified; other catalog capabilities remain declaration-only until independently probed.
+- No provider operational/readiness, Phase 25 closure, or Phase 26 definition/closure is claimed.
+
 ## 2026-10-03 — Provider Management — Capability Evidence Runtime Validation
 
 - Added persisted capability-profile state and runtime task-outcome evidence recording to the provider-management slice.

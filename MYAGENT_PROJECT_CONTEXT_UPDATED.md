@@ -1,3 +1,12 @@
+## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) now has developer-machine acceptance evidence for the deterministic Grok `text-generation` probe.
+- After relaunch, the Grok Capability Profile exposed **Run text-generation probe**.
+- The probe submitted successfully, the runtime returned the exact required token **`CAPABILITY_PROBE_OK`**, execution completed, and backend `/send` returned **HTTP 200**.
+- This verifies Grok **text-generation** only; other bundled catalog capabilities remain declaration-only until independently runtime-verified.
+- The preceding stale/empty bundled Web catalog marker recovery was implemented in `d5e02c2572c934fdcb7ae465acdadde22e100ed9` and was confirmed working locally.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
 ## 2026-10-03 — Provider Management — Real Gemini Web E2E + text-generation Probe — LOCALLY VALIDATED
 
 - PR #292 (`phase26-provider-catalog-recovery`) current implementation head: `f99b92053ad76a176aec3a62e23ca7ab2707ec97`.

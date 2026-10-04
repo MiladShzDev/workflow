@@ -1,3 +1,14 @@
+## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
+
+- PR: #292.
+- Developer-machine runtime validation was completed after relaunch of the macOS Desktop application and recovery of the stale/empty bundled Web provider catalog marker.
+- Grok Capability Profile exposed the **Run text-generation probe** control after relaunch.
+- Deterministic runtime probe result: **PASS — the probe submitted successfully, the runtime response contained the exact required token `CAPABILITY_PROBE_OK`, execution completed, and backend `/send` returned HTTP 200.**
+- This establishes runtime verification for Grok **text-generation** only. Other bundled catalog capabilities remain declaration-only unless independently exercised by capability-specific runtime probes.
+- The preceding catalog-recovery regression was locally validated with `flutter test test/screens/provider_panel_dynamic_test.dart test/webviews/ai_webview_manager_test.dart` — **11 tests passed** — and `git diff --check` — **PASS**.
+- No broad provider operational/readiness claim is made, and no Phase 25 closure or Phase 26 definition/closure is claimed by this provider-management slice.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-10-03 — Provider Management — Real Gemini Web E2E + text-generation Probe
 
 - PR: #292.
