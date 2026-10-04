@@ -77,3 +77,14 @@ RoutingDecision
   └── observable reasons
 
 این contract برای Sliceهای بعدی Provider Session / Multi-Provider Orchestration خواهد بود.
+
+
+## Generic Request Runtime Integration
+
+مسیر عمومی Request/Task نیز باید از همین TaskRouter استفاده کند:
+
+TaskRunner → capability classification → TaskRouter + CapabilityProfile → single selected Provider → ProviderBridge
+
+provider_names فقط وقتی مجاز است که caller آن را صریحاً ارسال کرده باشد. نبودن provider_names به‌هیچ‌وجه به معنی fan-out روی همه Providerهای فعال نیست.
+
+برای درخواست‌های generic، capability پیش‌فرض دیگر coding نیست؛ درخواست‌های non-coding به text-generation می‌روند و درخواست‌هایی که CodingTaskDecomposer آن‌ها را به‌عنوان coding artifact تشخیص دهد با capability coding route می‌شوند.
