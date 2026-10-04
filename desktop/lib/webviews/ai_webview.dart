@@ -1,5 +1,36 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+class AIWebViewDiagnostics {
+  static bool enabledFor(String provider) {
+    return provider.trim().toLowerCase() == 'copilot';
+  }
+
+  static String sanitizeUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.host.isEmpty) {
+      return '<invalid-url>';
+    }
+
+    final path = uri.path.isEmpty ? '/' : uri.path;
+    return '${uri.scheme}://${uri.host}$path';
+  }
+
+  static void logNavigation({
+    required String provider,
+    required String event,
+    required String url,
+  }) {
+    if (!enabledFor(provider)) return;
+
+    debugPrint(
+      'AIWebView auth-diagnostic '
+      'provider=$provider event=$event '
+      'url=${sanitizeUrl(url)}',
+    );
+  }
+}
 
 class AIWebView extends StatefulWidget {
   final String provider;
@@ -36,12 +67,30 @@ class _AIWebViewState extends State<AIWebView> {
       )
       ..setNavigationDelegate(
         NavigationDelegate(
+          onNavigationRequest: (request) {
+            AIWebViewDiagnostics.logNavigation(
+              provider: widget.provider,
+              event: 'navigation-request',
+              url: request.url,
+            );
+            return NavigationDecision.navigate;
+          },
           onPageStarted: (url) {
+            AIWebViewDiagnostics.logNavigation(
+              provider: widget.provider,
+              event: 'page-started',
+              url: url,
+            );
             debugPrint(
               'AIWebView page started: $url',
             );
           },
           onPageFinished: (url) async {
+            AIWebViewDiagnostics.logNavigation(
+              provider: widget.provider,
+              event: 'page-finished',
+              url: url,
+            );
             debugPrint(
               'AIWebView page finished: $url',
             );
@@ -50,11 +99,45 @@ class _AIWebViewState extends State<AIWebView> {
               controller,
             );
           },
+          onUrlChange: (change) {
+            final url = change.url;
+            if (url == null) return;
+
+            AIWebViewDiagnostics.logNavigation(
+              provider: widget.provider,
+              event: 'url-change',
+              url: url,
+            );
+          },
+          onHttpError: (error) {
+            final url = error.request?.uri.toString();
+            if (url != null) {
+              AIWebViewDiagnostics.logNavigation(
+                provider: widget.provider,
+                event: 'http-error-${error.response?.statusCode ?? 'unknown'}',
+                url: url,
+              );
+            }
+
+            debugPrint(
+              'AIWebView HTTP error: '
+              'status=${error.response?.statusCode ?? 'unknown'}',
+            );
+          },
           onWebResourceError: (error) {
+            final url = error.url;
+            if (url != null) {
+              AIWebViewDiagnostics.logNavigation(
+                provider: widget.provider,
+                event: 'resource-error',
+                url: url,
+              );
+            }
+
             debugPrint(
               'AIWebView error: '
-                  '${error.errorCode} '
-                  '${error.description}',
+              '${error.errorCode} '
+              '${error.description}',
             );
           },
         ),
