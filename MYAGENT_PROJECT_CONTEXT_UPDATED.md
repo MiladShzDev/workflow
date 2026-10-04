@@ -1,3 +1,19 @@
+## 2026-10-03 — Phase 25 Batch A — Provider Adapter Foundation — CLOSED LOCALLY VALIDATED
+
+Batch A is **CLOSED — LOCALLY VALIDATED** on the developer machine.
+
+- Implementation commit: `ccc454325122fe592bcfa81ce9f64f5122d45916`.
+- Scope: established the generic `ProviderRuntimeAdapter` contract and `ProviderAdapterRegistry` binding boundary, aligned the base provider lifecycle with the adapter contract, and added focused fail-closed regression coverage.
+- Local validation:
+  - `python -m unittest tests.test_provider_adapter_foundation -v`: **PASS — 6/6**.
+  - `python -m compileall agent tests`: **PASS**.
+  - `git diff --check`: **PASS**.
+  - `git diff main...HEAD --check`: **PASS**.
+  - `git status --short`: **clean**.
+- No GitHub Actions/CI result is used as acceptance evidence.
+- No provider is declared operational by this foundation batch; operational status still requires a dedicated provider adapter, matching capability profile, and real operational evidence.
+- PR: #290. Dedicated ChatGPT implementation is the next bounded provider batch.
+
 ## 2026-09-29 — Phase 25.6 Closed — Batch 25.7 Ready
 
 Batch 25.7 is **CLOSED — LOCALLY VALIDATED**. The domain-specific Flutter/Android Studio/counter recognizer is no longer a production generic Project admission dependency. Validation: 54 tests passed; compileall PASS; diff checks PASS; clean tree. Batch 25.7 — Real Desktop E2E Acceptance — is now the next implementation batch.
