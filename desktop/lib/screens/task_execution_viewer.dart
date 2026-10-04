@@ -183,6 +183,18 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final title = source['task']?.toString() ?? 'Untitled task';
     final status = source['status']?.toString() ?? 'unknown';
     final requestId = source['id'];
+    final taskData = source['data'];
+    final executionData = taskData is Map ? taskData['execution'] : null;
+    final rawResult = executionData is Map
+        ? executionData['result']
+        : (taskData is Map ? taskData['result'] : null);
+    final resultText = rawResult is String ? rawResult.trim() : '';
+    final isInternalNluPrompt = resultText.startsWith(
+      "You are MYAGENT's Natural Language Understanding layer.",
+    );
+    final displayResult = resultText.isNotEmpty && !isInternalNluPrompt
+        ? resultText
+        : null;
     final canRefresh = !refreshingExecution &&
         !cancelling &&
         requestId is String &&
@@ -289,6 +301,18 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
               ),
             ],
           ),
+          if (displayResult != null) ...[
+            const SizedBox(height: 18),
+            const Text(
+              'Result',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            SelectableText(
+              displayResult,
+              style: const TextStyle(color: Colors.white70, height: 1.4),
+            ),
+          ],
           const SizedBox(height: 20),
           const Text(
             'Request Metrics',

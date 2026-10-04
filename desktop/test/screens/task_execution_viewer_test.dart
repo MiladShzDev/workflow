@@ -101,6 +101,9 @@ void main() {
               'id': 'request-detail-1',
               'task': 'Implement execution detail',
               'status': 'completed',
+              'data': {
+                'execution': {'result': 'Hello!'},
+              },
               'actions': [
                 {'type': 'write_file', 'path': 'lib/example.dart'},
                 {'type': 'run_command', 'command': 'flutter test'},
@@ -116,6 +119,8 @@ void main() {
     expect(find.text('TASK EXECUTION'), findsOneWidget);
     expect(find.text('Implement execution detail'), findsOneWidget);
     expect(find.text('completed'), findsOneWidget);
+    expect(find.text('Result'), findsOneWidget);
+    expect(find.text('Hello!'), findsOneWidget);
     expect(find.textContaining('write_file'), findsOneWidget);
     expect(find.textContaining('run_command'), findsOneWidget);
     expect(find.text('Total: 12'), findsOneWidget);
@@ -124,6 +129,50 @@ void main() {
     expect(client.requests, hasLength(1));
     expect(client.requests.single.method, 'GET');
     expect(find.byTooltip('Cancel'), findsNothing);
+  });
+
+
+  testWidgets('does not expose the internal NLU prompt as a task result',
+      (tester) async {
+    MetricsService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 0,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-internal-prompt',
+              'task': 'say hello',
+              'status': 'completed',
+              'data': {
+                'execution': {
+                  'result':
+                      "You are MYAGENT's Natural Language Understanding layer.\\nUSER REQUEST:\\nsay hello",
+                },
+              },
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Result'), findsNothing);
+    expect(find.textContaining('Natural Language Understanding layer'), findsNothing);
   });
 
   testWidgets('refreshes the selected execution through the existing Task API',
