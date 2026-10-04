@@ -101,6 +101,7 @@ from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
+from agent.providers.capability_profile_service import default_capability_profile_service
 from agent.router.provider_registry import init_registry
 from agent.workspace import WorkspaceManager
 
@@ -256,10 +257,13 @@ class AgentContainer:
             self.action_planner,
             self.process_manager,
         )
+        self.capability_profile_service = default_capability_profile_service()
         self.execution_engine = ExecutionEngine(
             self.orchestrator,
             self.project_context,
             self.process_manager,
+            provider_registry=self.provider_registry,
+            capability_profile_service=self.capability_profile_service,
         )
 
         self.request_manager = RequestStateManager()
