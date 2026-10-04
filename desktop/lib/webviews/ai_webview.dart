@@ -117,18 +117,22 @@ class _AIWebViewState extends State<AIWebView> {
           },
           onHttpError: (error) {
             final url = error.request?.uri.toString();
+            final status = error.response?.statusCode ?? 'unknown';
+
             if (url != null) {
               AIWebViewDiagnostics.logNavigation(
                 provider: widget.provider,
-                event: 'http-error-${error.response?.statusCode ?? 'unknown'}',
+                event: 'http-error-$status',
                 url: url,
               );
             }
 
             debugPrint(
               'AIWebView HTTP error: '
-              'status=${error.response?.statusCode ?? 'unknown'}',
+              'status=$status '
+              'url=${url == null ? '<unavailable>' : AIWebViewDiagnostics.sanitizeUrl(url)}',
             );
+
             if (url != null) {
               _logCopilotCookieStateForUrl(url, 'http-error');
             }
@@ -145,8 +149,11 @@ class _AIWebViewState extends State<AIWebView> {
 
             debugPrint(
               'AIWebView error: '
-              '${error.errorCode} '
-              '${error.description}',
+              'code=${error.errorCode} '
+              'type=${error.errorType} '
+              'mainFrame=${error.isForMainFrame} '
+              'url=${url == null ? '<unavailable>' : AIWebViewDiagnostics.sanitizeUrl(url)} '
+              'description=${error.description}',
             );
           },
         ),
