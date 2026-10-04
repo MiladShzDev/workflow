@@ -181,6 +181,9 @@ class AgentContainer:
         # Runtime providers are created exclusively from user-managed definitions.
         # A fresh installation therefore has no implicit vendor providers.
         self.provider_manager = ProviderManager()
+        # Natural-language admission and runtime execution must observe the
+        # same user-managed provider runtime registry.
+        init_registry(self.provider_manager)
 
         provider_store = ProviderStore(Path(__file__).resolve().parent.parent / "data" / "providers.json")
         self.provider_registry = ProviderRegistry(provider_store)
