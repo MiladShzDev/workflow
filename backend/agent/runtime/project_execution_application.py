@@ -517,7 +517,10 @@ class ProjectExecutionApplicationBoundary:
             )
         else:
             model = self._execution_model_from_plan(plan)
-            operation_kinds = self._operation_kinds(model)
+            operation_kinds = self._operation_kinds(
+                model,
+                provider_planned=routing_requirements is not None,
+            )
             action_requests = {}
             if self._revised_action_request_resolver is not None:
                 for task in model.task_graph.tasks:
@@ -802,7 +805,11 @@ class ProjectExecutionApplicationBoundary:
         )
 
     @staticmethod
-    def _operation_kinds(model: ProjectExecutionModel) -> dict[str, ProjectExecutableOperationKind]:
+    def _operation_kinds(
+        model: ProjectExecutionModel,
+        *,
+        provider_planned: bool = False,
+    ) -> dict[str, ProjectExecutableOperationKind]:
         kinds = (
             ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
             ProjectExecutableOperationKind.PROJECT_VERIFICATION,
@@ -810,6 +817,11 @@ class ProjectExecutionApplicationBoundary:
             ProjectExecutableOperationKind.APPLICATION_RUN,
             ProjectExecutableOperationKind.TEST_VERIFICATION,
         )
+        if provider_planned:
+            return {
+                task_id: ProjectExecutableOperationKind.PROVIDER_EXECUTION
+                for task_id in model.task_graph.task_ids
+            }
         if len(model.task_graph.task_ids) == len(kinds):
             return dict(zip(model.task_graph.task_ids, kinds))
         return {
