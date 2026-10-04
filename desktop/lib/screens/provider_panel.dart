@@ -613,6 +613,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
     );
   }
 
+  bool _requiresExternalAuthentication(String providerId) {
+    return providerId.trim().toLowerCase() == 'copilot';
+  }
+
+  Future<void> _openProviderInExternalBrowser(String endpoint) async {
+    final opened = await ExternalBrowserService.open(endpoint);
+    if (!mounted || opened) return;
+    _showError('Could not open the provider in the system browser.');
+  }
+
   Widget _buildContent() {
     final provider = selected == null ? null : _definition(selected!);
     if (provider == null) {
