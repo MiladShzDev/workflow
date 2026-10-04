@@ -51,6 +51,7 @@ class AIWebView extends StatefulWidget {
 
 class _AIWebViewState extends State<AIWebView> {
   late final WebViewController controller;
+  final WebViewCookieManager cookieManager = WebViewCookieManager();
 
   @override
   void initState() {
@@ -60,6 +61,8 @@ class _AIWebViewState extends State<AIWebView> {
       'AIWebView initState: '
       '${AIWebViewDiagnostics.sanitizeUrl(widget.url)}',
     );
+
+    _logCopilotCookieState('before-oauth');
 
     controller = WebViewController()
       ..setJavaScriptMode(
@@ -100,6 +103,7 @@ class _AIWebViewState extends State<AIWebView> {
             widget.onControllerReady?.call(
               controller,
             );
+            _logCopilotCookieStateForUrl(url, 'page-finished');
           },
           onUrlChange: (change) {
             final url = change.url;
@@ -151,6 +155,50 @@ class _AIWebViewState extends State<AIWebView> {
       );
   }
 
+  Future<void> _logCopilotCookieState(String checkpoint) async {
+    if (!AIWebViewDiagnostics.enabledFor(widget.provider)) return;
+
+    const domains = <String>[
+      'https://copilot.com/',
+      'https://copilot.microsoft.com/',
+      'https://login.microsoftonline.com/',
+      'https://login.live.com/',
+    ];
+
+    for (final domain in domains) {
+      try {
+        final uri = Uri.parse(domain);
+        final cookies = await cookieManager.getCookies(domain: uri);
+        debugPrint(
+          'AIWebView auth-cookie-diagnostic '
+          'provider=${widget.provider} checkpoint=$checkpoint '
+          'domain=${uri.host} count=${cookies.length}',
+        );
+      } catch (error) {
+        final uri = Uri.parse(domain);
+        debugPrint(
+          'AIWebView auth-cookie-diagnostic '
+          'provider=${widget.provider} checkpoint=$checkpoint '
+          'domain=${uri.host} error=${error.runtimeType}',
+        );
+      }
+    }
+  }
+
+  void _logCopilotCookieStateForUrl(String url, String checkpoint) {
+    final host = Uri.tryParse(url)?.host.toLowerCase();
+    if (host == null || host.isEmpty) return;
+
+    const relevantHosts = <String>{
+      'copilot.com',
+      'copilot.microsoft.com',
+      'login.microsoftonline.com',
+      'login.live.com',
+    };
+    if (!relevantHosts.contains(host)) return;
+
+    _logCopilotCookieState(checkpoint);
+  }
   @override
   void dispose() {
     debugPrint(
