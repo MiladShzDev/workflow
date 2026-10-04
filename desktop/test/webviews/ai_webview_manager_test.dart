@@ -118,4 +118,24 @@ void main() {
     expect(manager.providers(), isEmpty);
     expect(WebViewBridgeService.exists('chatgpt_web'), isFalse);
   });
+
+  test('ChatGPT provider aliases use the specialized response extractor', () {
+    for (final provider in ['chatgpt', 'openai', 'chatgpt_web']) {
+      expect(
+        WebViewBridgeService.usesChatGPTResponseExtractor(provider),
+        isTrue,
+        reason: '$provider should use the ChatGPT response extractor',
+      );
+    }
+  });
+
+  test('unrecognized and other web providers do not use ChatGPT extractor', () {
+    for (final provider in ['grok', 'gemini', 'custom-web-provider']) {
+      expect(
+        WebViewBridgeService.usesChatGPTResponseExtractor(provider),
+        isFalse,
+        reason: '$provider should retain its own response extraction path',
+      );
+    }
+  });
 }
