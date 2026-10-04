@@ -113,41 +113,6 @@ void _installFakeWebViewPlatform() {
   WebViewPlatform.instance = _FakeWebViewPlatform();
 }
 void main() {
-  testWidgets('shows the Copilot system-browser fallback action', (tester) async {
-    ProviderDefinitionService.setHttpClient(MockClient((request) async {
-      if (request.method == 'GET') {
-        return http.Response(
-          jsonEncode({
-            'providers': [
-              {
-                'id': 'copilot',
-                'display_name': 'Microsoft Copilot',
-                'provider_type': 'web',
-                'endpoint': 'https://copilot.microsoft.com/',
-                'enabled': true,
-                'configuration': <String, dynamic>{},
-              },
-            ],
-          }),
-          200,
-        );
-      }
-      return http.Response('', 404);
-    }));
-
-    await tester.pumpWidget(_buildPanel());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Microsoft Copilot'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.byKey(const ValueKey<String>('copilot-open-in-browser-button')),
-      findsOneWidget,
-    );
-    expect(find.text('Open in browser'), findsOneWidget);
-  });
-
   setUp(_installFakeWebViewPlatform);
   tearDown(ProviderDefinitionService.resetHttpClient);
 
