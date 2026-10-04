@@ -461,11 +461,17 @@ class WebViewBridgeService {
     return transientExactValues.contains(normalized);
   }
 
+  @visibleForTesting
+  static bool usesChatGPTResponseExtractor(String provider) {
+    return const {'chatgpt', 'openai', 'chatgpt_web'}
+        .contains(provider.trim().toLowerCase());
+  }
+
   static Future<String?> _readProviderResponse(
     WebViewController controller,
     String provider,
   ) async {
-    if (provider == 'openai' || provider == 'chatgpt_web') {
+    if (usesChatGPTResponseExtractor(provider)) {
       return _readChatGPTResponse(controller);
     }
     if (provider == 'grok') {
