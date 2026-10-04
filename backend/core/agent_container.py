@@ -297,6 +297,7 @@ class AgentContainer:
             workspace_manager=self.workspace_manager,
             process_manager=self.process_manager,
             provider_registry=self.provider_registry,
+            capability_profile_service=self.capability_profile_service,
         )
 
         self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(
