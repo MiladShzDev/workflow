@@ -105,6 +105,8 @@ class _FakeNavigationDelegate extends PlatformNavigationDelegate {
 
 void _installFakeWebViewPlatform() {
   WebViewPlatform.instance = _FakeWebViewPlatform();
+}
+void main() {
   testWidgets('shows the Copilot system-browser fallback action', (tester) async {
     ProviderDefinitionService.setHttpClient(MockClient((request) async {
       if (request.method == 'GET') {
@@ -140,9 +142,6 @@ void _installFakeWebViewPlatform() {
     expect(find.text('Open in browser'), findsOneWidget);
   });
 
-}
-
-void main() {
   setUp(_installFakeWebViewPlatform);
   tearDown(ProviderDefinitionService.resetHttpClient);
 
@@ -259,8 +258,6 @@ void main() {
     );
     expect(catalogButton.onPressed, isNotNull);
 
-    // Reinstall immediately before the selection mounts AIWebView.
-    _installFakeWebViewPlatform();
     await tester.tap(find.byTooltip('Add from bundled Web catalog'));
     await tester.pumpAndSettle();
 
