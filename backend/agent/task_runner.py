@@ -184,6 +184,11 @@ class TaskRunner:
                             execution = await self.project_execution_application.run(
                                 plan=intent_result.plan,
                                 request_id=request_id,
+                                routing_requirements=(
+                                    intent_result.provider_plan.routing_requirements
+                                    if intent_result.provider_plan is not None
+                                    else None
+                                ),
                             )
                         except (TypeError, ValueError, OSError, RuntimeError) as exc:
                             response = {
