@@ -68,16 +68,18 @@ class ExecutionEngine:
         if provider_names is not None:
             return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
 
-        # Explicit provider routes and coding-artifact plans have their own
-        # canonical execution paths. They must not be blocked by the local NLU
-        # provider requirement before the selected/provider-bound path runs.
+        # Coding-artifact plans have their own canonical provider path.
+        # Otherwise, resolve local semantic intent before provider execution,
+        # even when a provider is explicitly supplied. A provider may be the
+        # NLU boundary, while a resolved local action (for example create_file)
+        # must still execute through the local ActionProtocol path.
         coding_plan = (
             self.coding_task_decomposer.decompose(task)
             if capability == "coding"
             else None
         )
 
-        if coding_plan is None and provider_name is None and semantic_intent is None:
+        if coding_plan is None and semantic_intent is None:
             try:
                 local_actions, semantic_intent = await self._build_local_actions_async(
                     task,
