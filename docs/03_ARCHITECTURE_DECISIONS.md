@@ -1,3 +1,36 @@
+## ADR-041 — Copilot Embedded OAuth Fallback Boundary
+
+**Status:** Proposed — implementation added; local validation pending.
+
+**Context**
+
+The Copilot WebView diagnostic captured Microsoft Entra AADSTS165000, indicating missing user-session context during the embedded authentication flow. The current Flutter WebView architecture has no supported mechanism to obtain a Copilot website session through a system browser and safely transfer that website session into the embedded WebView.
+
+**Decision**
+
+Copilot authentication must fail closed at the product boundary rather than attempting cookie injection, redirect-token extraction, User-Agent spoofing, or other session reconstruction. The Desktop provider panel exposes an explicit system-browser fallback for Copilot.
+
+The fallback accepts only HTTP(S) provider endpoints and delegates opening to the host operating system. It does not read, copy, persist, or log authentication cookies, authorization codes, access tokens, or redirect fragments.
+
+This is an interim authentication boundary, not a claim that the embedded Copilot WebView is authenticated after system-browser login. A future accepted solution requires a supported Microsoft authentication/session handoff that preserves the provider bridge contract.
+
+**Rationale**
+
+Microsoft documents that desktop OAuth flows should use a system browser or OS-level broker and explicitly warns against scraping tokens from embedded WebView redirects or cookies. The observed AADSTS165000 failure is consistent with the embedded session-context problem.
+
+**Consequences**
+
+- Copilot users have a safe browser-mediated authentication escape hatch.
+- The app does not weaken OAuth/session security to make embedded login appear to work.
+- Copilot bridge-backed in-app execution remains unavailable when its WebView is unauthenticated.
+- A real embedded-auth fix remains a separate acceptance item requiring platform-specific session handoff evidence.
+
+**Status rule**
+
+Do not promote this ADR to Accepted until local validation and a real Copilot authentication/session acceptance prove the supported flow.
+
+---
+
 ## ADR-040 — Command Filesystem-Effect Reconciliation After Crash
 
 **Status:** Accepted — Batch 23.7.7 locally validated
