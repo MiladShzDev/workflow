@@ -3,6 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 from threading import RLock
 
+from agent.providers.capabilities import (
+    TEXT_MODALITY,
+    bootstrap_capabilities,
+)
 from agent.providers.intelligence import (
     CapabilityEvidence,
     CapabilityProfile,
@@ -24,7 +28,11 @@ class CapabilityProfileService:
         with self._lock:
             self._registry.ensure_provider(definition.id)
             if definition.enabled:
-                self._registry.sync_metadata(definition.id, definition.capabilities)
+                self._registry.sync_metadata(
+                    definition.id,
+                    bootstrap_capabilities(definition),
+                    default_modality=TEXT_MODALITY,
+                )
             return self._registry.profile_for(definition.id)
 
     def refresh_metadata(self, definition: ProviderDefinition) -> CapabilityProfile:
@@ -32,7 +40,8 @@ class CapabilityProfileService:
             self._registry.ensure_provider(definition.id)
             self._registry.sync_metadata(
                 definition.id,
-                definition.capabilities,
+                bootstrap_capabilities(definition),
+                default_modality=TEXT_MODALITY,
                 force=True,
             )
             return self._registry.profile_for(definition.id)
