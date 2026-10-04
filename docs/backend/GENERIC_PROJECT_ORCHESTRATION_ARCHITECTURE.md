@@ -185,3 +185,10 @@ Explicit `project:` / `mission:` requests remain valid.
 
 Generic natural-language PROJECT admission is additive and must not break existing TASK/CHAT/QUESTION request paths.
 
+
+
+## Runtime Routing Preservation
+
+ProviderProjectPlanningAdapter already normalizes per-task routing requirements into ProjectTaskRoutingRequirements. The production ProjectExecutionApplicationBoundary must consume that object unchanged rather than reconstructing every task as coding. Capability profiles used by project execution are read through the durable CapabilityProfile service.
+
+The generic-project execution binding remains distinct from the routing contract: routing can be valid even when the concrete execution operation binding is not yet able to execute an arbitrary provider-planned TaskGraph. That distinction must remain observable and must not be hidden by a synthetic success state.
