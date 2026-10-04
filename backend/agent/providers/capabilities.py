@@ -1,5 +1,20 @@
 from types import MappingProxyType
 
+from agent.providers.models import ProviderDefinition, ProviderType
+
+
+TEXT_GENERATION_CAPABILITY = "text-generation"
+TEXT_MODALITY = "text"
+
+# All currently supported runtime adapters expose the same text prompt/response
+# contract through BaseAIProvider.send(message: str, request_id: str) -> str.
+TEXT_PROVIDER_TYPES = frozenset({
+    ProviderType.WEB,
+    ProviderType.API,
+    ProviderType.LOCAL,
+    ProviderType.CUSTOM,
+})
+
 
 _PROVIDER_CAPABILITIES = {
     "chatgpt_web": frozenset({
@@ -67,3 +82,16 @@ def providers_for_capability(
         for provider_name, capabilities in PROVIDER_CAPABILITIES.items()
         if capability in capabilities
     ]
+
+
+def bootstrap_capabilities(definition: ProviderDefinition) -> tuple[str, ...]:
+    """Return declared capabilities plus the runtime text baseline.
+
+    Dynamic providers are currently text request/response adapters. The
+    baseline is therefore a runtime contract, not a provider-name heuristic.
+    Provider-specific declared capabilities remain the specialization signal.
+    """
+    capabilities = set(definition.capabilities)
+    if definition.provider_type in TEXT_PROVIDER_TYPES:
+        capabilities.add(TEXT_GENERATION_CAPABILITY)
+    return tuple(sorted(capabilities))
