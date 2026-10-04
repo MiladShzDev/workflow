@@ -638,13 +638,20 @@ class _ProviderPanelState extends State<ProviderPanel> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-          child: Row(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Text(
-                provider['display_name'] as String,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              SizedBox(
+                width: 180,
+                child: Text(
+                  provider['display_name'] as String,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
-              const Spacer(),
               if (_requiresExternalAuthentication(provider['id'] as String))
                 OutlinedButton.icon(
                   key: const ValueKey<String>('copilot-open-in-browser-button'),
@@ -654,8 +661,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   icon: const Icon(Icons.open_in_browser_outlined),
                   label: const Text('Open in browser'),
                 ),
-              if (_requiresExternalAuthentication(provider['id'] as String))
-                const SizedBox(width: 8),
               OutlinedButton.icon(
                 key: const ValueKey<String>('provider-capability-profile-button'),
                 onPressed: () {
