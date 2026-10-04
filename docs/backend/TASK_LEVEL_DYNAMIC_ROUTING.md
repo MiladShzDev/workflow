@@ -88,3 +88,17 @@ TaskRunner → capability classification → TaskRouter + CapabilityProfile → 
 provider_names فقط وقتی مجاز است که caller آن را صریحاً ارسال کرده باشد. نبودن provider_names به‌هیچ‌وجه به معنی fan-out روی همه Providerهای فعال نیست.
 
 برای درخواست‌های generic، capability پیش‌فرض دیگر coding نیست؛ درخواست‌های non-coding به text-generation می‌روند و درخواست‌هایی که CodingTaskDecomposer آن‌ها را به‌عنوان coding artifact تشخیص دهد با capability coding route می‌شوند.
+
+## Capability Profile Bootstrap Contract
+
+Generic text execution depends on a real, routable CapabilityProfile; it must not rely on provider-name fallback or prior task evidence.
+
+The runtime capability contract currently provides:
+
+- every supported dynamic runtime adapter exposes a text request/response boundary;
+- `text-generation` is therefore bootstrapped as a baseline capability for supported provider types;
+- metadata capabilities are recorded with the `text` modality so modality filtering does not reject otherwise valid text providers;
+- provider-specific declared capabilities remain the specialization signal;
+- probe, task-outcome, verification and history evidence may refine the profile after bootstrap.
+
+This bootstrap makes a newly configured text-capable Provider routable on its first task while preserving TaskRouter as the sole capability-aware selector. It does not introduce a provider-name preference or default fan-out.
