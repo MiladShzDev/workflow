@@ -40,8 +40,9 @@ class ProviderDefinitionService {
       _requireString(value, 'id');
       _requireString(value, 'display_name');
       _requireString(value, 'provider_type');
-      if (value['enabled'] is! bool)
+      if (value['enabled'] is! bool) {
         throw Exception('Invalid provider enabled flag');
+      }
       return value;
     }).toList();
   }
