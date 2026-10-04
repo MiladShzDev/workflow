@@ -58,7 +58,8 @@ class _AIWebViewState extends State<AIWebView> {
     super.initState();
 
     debugPrint(
-      'AIWebView initState: ${widget.url}',
+      'AIWebView initState: '
+      '${AIWebViewDiagnostics.sanitizeUrl(widget.url)}',
     );
 
     controller = WebViewController()
@@ -82,7 +83,8 @@ class _AIWebViewState extends State<AIWebView> {
               url: url,
             );
             debugPrint(
-              'AIWebView page started: $url',
+              'AIWebView page started: '
+              '${AIWebViewDiagnostics.sanitizeUrl(url)}',
             );
           },
           onPageFinished: (url) async {
@@ -92,7 +94,8 @@ class _AIWebViewState extends State<AIWebView> {
               url: url,
             );
             debugPrint(
-              'AIWebView page finished: $url',
+              'AIWebView page finished: '
+              '${AIWebViewDiagnostics.sanitizeUrl(url)}',
             );
 
             widget.onControllerReady?.call(
@@ -152,7 +155,8 @@ class _AIWebViewState extends State<AIWebView> {
   @override
   void dispose() {
     debugPrint(
-      'AIWebView dispose: ${widget.url}',
+      'AIWebView dispose: '
+      '${AIWebViewDiagnostics.sanitizeUrl(widget.url)}',
     );
     super.dispose();
   }
