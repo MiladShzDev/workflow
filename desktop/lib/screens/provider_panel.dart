@@ -144,7 +144,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Future<void> addWebProvider() async {
     if (loadingCatalog) return;
     if (catalogError != null) {
-      _showError('Could not load bundled Web catalog: ' + catalogError!);
+      _showError('Could not load bundled Web catalog: ${catalogError!}');
       return;
     }
 
@@ -159,7 +159,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
             children: [
               for (final item in webCatalog)
                 ListTile(
-                  key: ValueKey<String>('web-catalog-' + item.id),
+                  key: ValueKey<String>('web-catalog-${item.id}'),
                   title: Text(item.displayName),
                   subtitle: Text(item.uri.host),
                   onTap: () => Navigator.pop(dialogContext, item),
@@ -178,7 +178,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     if (!mounted || entry == null) return;
     if (_definition(entry.id) != null) {
-      _showError(entry.displayName + ' is already configured.');
+      _showError('${entry.displayName} is already configured.');
       return;
     }
 
