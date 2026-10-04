@@ -57,6 +57,8 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.process_manager import ProcessManager
 from agent.command_executor import CommandExecutor
 from agent.providers.registry import ProviderRegistry
+from agent.execution.provider_bridge import ProviderBridge
+from agent.providers.runtime import ProviderRuntimeCoordinator
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
@@ -86,9 +88,20 @@ class _ProductionTaskExecutor:
         self._workspace_manager = workspace_manager
         self._action_request_resolver = action_request_resolver
         self._last_results: dict[str, ActionResult] = {}
+        self._provider_results: dict[str, dict] = {}
         self._application_run_succeeded = False
+        self._provider_bridge: ProviderBridge | None = None
+        self._provider_runtime = ProviderRuntimeCoordinator()
+
+    def configure_provider_bridge(self, provider_bridge: ProviderBridge) -> None:
+        if not isinstance(provider_bridge, ProviderBridge):
+            raise ValueError("provider_bridge must be ProviderBridge")
+        self._provider_bridge = provider_bridge
 
     async def execute(self, *, task: Task, operation: ProjectExecutableOperation, routing) -> ProjectTaskExecutionResult:
+        if operation.kind is ProjectExecutableOperationKind.PROVIDER_EXECUTION:
+            return await self._execute_provider_task(task=task, routing=routing)
+
         request = self._request_for(task, operation)
         if request is None:
             return ProjectTaskExecutionResult(
@@ -110,6 +123,64 @@ class _ProductionTaskExecutor:
                 diagnostic = f"{diagnostic}: {stderr.strip()[-2048:]}"
             return ProjectTaskExecutionResult(TaskStatus.FAILED, diagnostic[:4096])
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+    async def _execute_provider_task(self, *, task: Task, routing) -> ProjectTaskExecutionResult:
+        if self._provider_bridge is None:
+            return ProjectTaskExecutionResult(TaskStatus.FAILED, "provider runtime bridge is not configured")
+        if routing.outcome.session is None:
+            return ProjectTaskExecutionResult(TaskStatus.BLOCKED, "task_not_routable")
+
+        prompt = json.dumps(
+            {
+                "task_id": task.id,
+                "title": task.title,
+                "description": task.description,
+                "acceptance_criteria": list(task.acceptance_criteria),
+                "instruction": (
+                    "Execute this project task. Return only the executable actions "
+                    "required to satisfy it. Do not claim workspace changes unless "
+                    "the returned actions actually perform them."
+                ),
+            },
+            ensure_ascii=False,
+        )
+        result = await self._provider_runtime.execute(
+            outcome=routing.outcome,
+            prompt=prompt,
+            bridge=self._provider_bridge,
+        )
+        if result.status.value != "completed" or not isinstance(result.response, dict):
+            return ProjectTaskExecutionResult(
+                TaskStatus.FAILED,
+                result.terminal_reason or "provider_execution_failed",
+            )
+
+        actions = ActionProtocol.normalize_many_strict(result.response.get("actions", []))
+        if not actions:
+            return ProjectTaskExecutionResult(
+                TaskStatus.FAILED,
+                "provider task completed without executable actions",
+            )
+
+        executed: list[ActionResult] = []
+        for action in actions:
+            action_result = self._action_executor.execute(action)
+            executed.append(action_result)
+            if not action_result.success:
+                return ProjectTaskExecutionResult(
+                    TaskStatus.FAILED,
+                    action_result.message or f"provider action failed: {action.name}",
+                )
+
+        self._provider_results[task.id] = {
+            "provider": result.selected_provider_id,
+            "response": result.response,
+            "actions": tuple(executed),
+        }
+        return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+    def provider_result_for(self, task_id: str) -> dict | None:
+        return self._provider_results.get(task_id)
 
     def request_for(self, task: Task, operation: ProjectExecutableOperation) -> ActionRequest | None:
         return self._request_for(task, operation)
@@ -303,6 +374,9 @@ class _ProductionTaskVerifier:
             satisfied = action_result is not None and action_result.success
             if action_result is None and operation.action_request is not None:
                 satisfied = self._filesystem_action_evidence(operation.action_request)
+        elif operation.kind is ProjectExecutableOperationKind.PROVIDER_EXECUTION:
+            provider_result = self._executor.provider_result_for(task.id)
+            satisfied = bool(provider_result and provider_result.get("actions"))
         else:
             satisfied = False
         return VerificationEvidence(
@@ -327,6 +401,7 @@ class ProjectExecutionApplicationBoundary:
         process_manager: ProcessManager,
         provider_registry: ProviderRegistry,
         capability_profile_service=None,
+        provider_bridge: ProviderBridge | None = None,
         replan_planner: SemanticPlanner | None = None,
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
         filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
@@ -341,6 +416,7 @@ class ProjectExecutionApplicationBoundary:
         self._workspace_manager = workspace_manager
         self._process_manager = process_manager
         self._provider_registry = provider_registry
+        self._provider_bridge = provider_bridge
         self._capability_profile_service = capability_profile_service or default_capability_profile_service()
         if replan_planner is not None and not isinstance(replan_planner, SemanticPlanner):
             raise ValueError("replan_planner must implement SemanticPlanner")
@@ -490,6 +566,8 @@ class ProjectExecutionApplicationBoundary:
             execution_workspace,
             action_request_resolver=self._revised_action_request_resolver,
         )
+        if self._provider_bridge is not None:
+            executor.configure_provider_bridge(self._provider_bridge)
         intent_store = OperationIntentStore(
             workspace.state_path / "operation-intents.json"
         )
@@ -732,9 +810,12 @@ class ProjectExecutionApplicationBoundary:
             ProjectExecutableOperationKind.APPLICATION_RUN,
             ProjectExecutableOperationKind.TEST_VERIFICATION,
         )
-        if len(model.task_graph.task_ids) != len(kinds):
-            raise ValueError("production execution model requires the canonical five-task workflow parent plan")
-        return dict(zip(model.task_graph.task_ids, kinds))
+        if len(model.task_graph.task_ids) == len(kinds):
+            return dict(zip(model.task_graph.task_ids, kinds))
+        return {
+            task_id: ProjectExecutableOperationKind.PROVIDER_EXECUTION
+            for task_id in model.task_graph.task_ids
+        }
 
     def _profiles(self) -> dict[str, CapabilityProfile]:
         profiles: dict[str, CapabilityProfile] = {}
@@ -773,12 +854,10 @@ class ProjectExecutionApplicationBoundary:
 
     @staticmethod
     def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
-        task_ids = plan.task_graph.task_ids
-        if len(task_ids) != 5:
-            raise ValueError("production execution model requires the canonical five-task parent plan")
+        task_ids = plan.task_graph.topological_order()
         phases = tuple(
             ProjectPhase(f"phase-{index}", index, (f"batch-{index}",))
-            for index in range(1, 6)
+            for index in range(1, len(task_ids) + 1)
         )
         batches = tuple(
             ProjectBatch(f"batch-{index}", f"phase-{index}", 1, (task_id,))
