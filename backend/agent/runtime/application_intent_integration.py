@@ -34,6 +34,7 @@ class ApplicationIntentIntegrationResult:
     decision: IntelligenceDecision | None = None
     plan: object | None = None
     provider_plan: ValidatedProviderProjectPlan | None = None
+    resolved_intent: object | None = None
 
     @property
     def kind(self) -> str | None:
@@ -172,7 +173,10 @@ class ApplicationIntentIntegrationBoundary:
             Phase25IntentKind.CHAT,
             Phase25IntentKind.QUESTION,
         }:
-            return ApplicationIntentIntegrationResult(handled=False)
+            return ApplicationIntentIntegrationResult(
+                handled=False,
+                resolved_intent=resolved,
+            )
 
         if phase25.kind == Phase25IntentKind.AMBIGUOUS:
             return ApplicationIntentIntegrationResult(
@@ -186,7 +190,10 @@ class ApplicationIntentIntegrationBoundary:
         application_intent = CanonicalApplicationIntentAdapter.adapt(resolved)
         if application_intent is None:
             if resolved.kind == "create_file":
-                return ApplicationIntentIntegrationResult(handled=False)
+                return ApplicationIntentIntegrationResult(
+                    handled=False,
+                    resolved_intent=resolved,
+                )
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(

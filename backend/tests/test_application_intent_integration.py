@@ -328,6 +328,41 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
 
+    async def test_task_intent_exposes_single_resolved_intent_for_execution(self):
+        payload = {
+            "language": "en",
+            "confidence": 0.99,
+            "intent_class": "CHAT",
+            "evidence": ["simple greeting"],
+            "goal": "send a greeting",
+            "entities": {},
+            "requirements": [],
+            "constraints": {},
+            "operations": [{
+                "kind": "generate_text",
+                "parameters": {"content": "hello"},
+                "constraints": {},
+                "depends_on": [],
+            }],
+        }
+        interpreter = _SemanticInterpreter(payload)
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(interpreter),
+            project_planner=ProviderProjectPlanningAdapter(
+                transport=_SemanticPlanningTransport()
+            ),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-chat-once",
+            task="say hello",
+        )
+
+        self.assertFalse(result.handled)
+        self.assertIsNotNone(result.resolved_intent)
+        self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
+        self.assertEqual(interpreter.request_ids, ["request-chat-once"])
+
     async def test_literal_file_intent_stays_on_existing_action_path(self):
         payload = {
             "language": "en",

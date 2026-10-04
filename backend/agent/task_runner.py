@@ -294,6 +294,12 @@ class TaskRunner:
             request_manager=self.request_manager,
             provider_name=provider_name,
             provider_names=provider_names,
+            semantic_intent=(
+                intent_result.resolved_intent
+                if self.intent_integration is not None
+                and not intent_result.handled
+                else None
+            ),
         )
 
         if not submitted:

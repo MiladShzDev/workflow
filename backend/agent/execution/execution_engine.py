@@ -60,7 +60,7 @@ class ExecutionEngine:
         provider_cancelled = await self.bridge.cancel(request_id)
         return process_cancelled or provider_cancelled
 
-    async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None) -> dict:
+    async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None, semantic_intent=None) -> dict:
         context = self.context
         self.context_tracker.task_started(task)
         task_index = len(context.get_context()["tasks"]) - 1
@@ -78,26 +78,44 @@ class ExecutionEngine:
         )
 
         if coding_plan is None and provider_name is None:
-            try:
-                local_actions, semantic_intent = await self._build_local_actions_async(
-                    task,
-                    request_id,
-                )
-            except ProviderRequiredError:
-                # Preserve the deterministic local semantic pipeline when no
-                # external provider is configured. Provider-backed NLU remains
-                # the async primary path; the legacy analyzer is a bounded
-                # local fallback and still maps through IntentConverter and
-                # ActionMapper before reaching the executor.
+            if semantic_intent is not None:
+                structured_intent = self.intent_converter.convert(semantic_intent)
+                local_actions = self.action_mapper.map(structured_intent)
+            else:
                 try:
-                    local_actions, semantic_intent = self._build_local_actions(task)
+                    local_actions, semantic_intent = await self._build_local_actions_async(
+                        task,
+                        request_id,
+                    )
+                except ProviderRequiredError:
+                    # Preserve the deterministic local semantic pipeline when no
+                    # external provider is configured.
+                    try:
+                        local_actions, semantic_intent = self._build_local_actions(task)
+                    except Exception as exc:
+                        reason = str(exc)
+                        context.update_task(
+                            task_index,
+                            "failed",
+                            "natural-language understanding failed",
+                            {"reason": reason},
+                            [],
+                        )
+                        return {
+                            "success": False,
+                            "project": project_id,
+                            "task": task,
+                            "status": "semantic_resolution_failed",
+                            "reason": reason,
+                            "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                            "context": context.get_context(),
+                        }
                 except Exception as exc:
-                    reason = str(exc)
                     context.update_task(
                         task_index,
                         "failed",
                         "natural-language understanding failed",
-                        {"reason": reason},
+                        {"reason": str(exc)},
                         [],
                     )
                     return {
@@ -105,68 +123,33 @@ class ExecutionEngine:
                         "project": project_id,
                         "task": task,
                         "status": "semantic_resolution_failed",
-                        "reason": reason,
+                        "reason": str(exc),
                         "route": {"provider": None, "reason": "semantic_resolution_failed"},
                         "context": context.get_context(),
                     }
-                if local_actions and self._is_canonical_local_intent(semantic_intent):
-                    return await self._execute_actions(
-                        project_id,
-                        task,
-                        request_id,
-                        "local",
-                        {"provider": "local", "reason": "Handled by Semantic Layer"},
-                        local_actions,
-                        task_index,
-                        context,
-                        {
-                            "result": "",
-                            "metadata": {},
-                            "raw": None,
-                            "semantic": semantic_intent,
-                        },
-                        "action_executed",
-                        "local_execution_started",
-                        "local execution completed",
-                        "local action execution failed",
-                        capability=capability,
-                    )
-                reason = "ابتدا یک Provider اضافه و فعال کنید."
-                context.update_task(
-                    task_index,
-                    "blocked",
-                    reason,
-                    {"reason": reason},
-                    [],
-                )
-                return {
-                    "success": False,
-                    "project": project_id,
-                    "task": task,
-                    "status": "provider_required",
-                    "reason": reason,
-                    "route": {"provider": None, "reason": "provider_required"},
-                    "context": context.get_context(),
-                }
-            except Exception as exc:
-                context.update_task(
-                    task_index,
-                    "failed",
-                    "natural-language understanding failed",
-                    {"reason": str(exc)},
-                    [],
-                )
-                return {
-                    "success": False,
-                    "project": project_id,
-                    "task": task,
-                    "status": "semantic_resolution_failed",
-                    "reason": str(exc),
-                    "route": {"provider": None, "reason": "semantic_resolution_failed"},
-                    "context": context.get_context(),
-                }
+
             if local_actions and self._is_canonical_local_intent(semantic_intent):
-                return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
+                return await self._execute_actions(
+                    project_id,
+                    task,
+                    request_id,
+                    "local",
+                    {"provider": "local", "reason": "Handled by Semantic Layer"},
+                    local_actions,
+                    task_index,
+                    context,
+                    {
+                        "result": "",
+                        "metadata": {},
+                        "raw": None,
+                        "semantic": semantic_intent,
+                    },
+                    "action_executed",
+                    "local_execution_started",
+                    "local execution completed",
+                    "local action execution failed",
+                    capability=capability,
+                )
 
         provider_task = (
             coding_plan.provider_prompt
