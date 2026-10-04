@@ -32,9 +32,7 @@ class WebProviderCatalogEntry {
         profile['source'] != 'bundled' ||
         profile['version'] != 1 ||
         profile['capabilities'] is! List) {
-      throw const FormatException(
-        'Invalid bundled web provider catalog entry',
-      );
+      throw const FormatException('Invalid bundled web provider catalog entry');
     }
 
     final uri = Uri.tryParse(url);

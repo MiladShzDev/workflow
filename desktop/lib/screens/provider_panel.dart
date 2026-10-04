@@ -262,7 +262,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Future<void> toggleProvider(Map<String, dynamic> provider) async {
     final id = provider['id'] as String;
     try {
-      await ProviderDefinitionService.setEnabled(id, provider['enabled'] != true);
+      await ProviderDefinitionService.setEnabled(
+        id,
+        provider['enabled'] != true,
+      );
       await loadProviders();
       if (provider['enabled'] == true && selected == id) {
         await manager.disconnect(id);
@@ -279,10 +282,18 @@ class _ProviderPanelState extends State<ProviderPanel> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Remove provider?'),
-        content: Text('Remove "${provider['display_name']}" from configured providers? Existing execution history is preserved.'),
+        content: Text(
+          'Remove "${provider['display_name']}" from configured providers? Existing execution history is preserved.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
         ],
       ),
     );
@@ -342,7 +353,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
       setState(() {
         requestStatus = status;
         requestResponse = response?.toString() ?? '';
-        requestError = status == 'failed' ? response?.toString() ?? 'Request failed' : null;
+        requestError = status == 'failed'
+            ? response?.toString() ?? 'Request failed'
+            : null;
       });
     } catch (error) {
       if (!mounted) return;
@@ -356,7 +369,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _runtimeLabel(String id) {
@@ -412,24 +427,60 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 const SizedBox(height: 16),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(children: [
-                    const Expanded(child: Text('Providers', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
-                    IconButton(onPressed: loadingProviders ? null : loadProviders, icon: const Icon(Icons.refresh)),
-                    IconButton(
-                      tooltip: 'Add from bundled Web catalog',
-                      onPressed: loadingCatalog ? null : addWebProvider,
-                      icon: const Icon(Icons.apps_outlined),
-                    ),
-                    IconButton(onPressed: addProvider, icon: const Icon(Icons.add)),
-                  ]),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Providers',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: loadingProviders ? null : loadProviders,
+                        icon: const Icon(Icons.refresh),
+                      ),
+                      IconButton(
+                        tooltip: 'Add from bundled Web catalog',
+                        onPressed: loadingCatalog ? null : addWebProvider,
+                        icon: const Icon(Icons.apps_outlined),
+                      ),
+                      IconButton(
+                        onPressed: addProvider,
+                        icon: const Icon(Icons.add),
+                      ),
+                    ],
+                  ),
                 ),
                 const Divider(),
                 if (loadingProviders)
-                  const Expanded(child: Center(child: CircularProgressIndicator()))
+                  const Expanded(
+                    child: Center(child: CircularProgressIndicator()),
+                  )
                 else if (loadError != null)
-                  Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(loadError!, textAlign: TextAlign.center))))
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(loadError!, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  )
                 else if (providers.isEmpty)
-                  const Expanded(child: Center(child: Padding(padding: EdgeInsets.all(20), child: Text('No providers configured.\nUse + to add your first provider.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54)))))
+                  const Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text(
+                          'No providers configured.\nUse + to add your first provider.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white54),
+                        ),
+                      ),
+                    ),
+                  )
                 else
                   Expanded(
                     child: ListView.builder(
@@ -439,13 +490,28 @@ class _ProviderPanelState extends State<ProviderPanel> {
                         final id = provider['id'] as String;
                         final active = selected == id;
                         return Material(
-                          color: active ? const Color(0xFF202023) : Colors.transparent,
+                          color: active
+                              ? const Color(0xFF202023)
+                              : Colors.transparent,
                           child: ListTile(
                             selected: active,
-                            leading: Icon(Icons.smart_toy_outlined, color: provider['enabled'] == true ? Colors.white70 : Colors.white24),
+                            leading: Icon(
+                              Icons.smart_toy_outlined,
+                              color: provider['enabled'] == true
+                                  ? Colors.white70
+                                  : Colors.white24,
+                            ),
                             title: Text(provider['display_name'] as String),
-                            subtitle: Text('${provider['provider_type']} • ${_runtimeLabel(id)}', style: TextStyle(color: _runtimeColor(id), fontSize: 11)),
-                            onTap: provider['enabled'] == true ? () => selectProvider(provider) : null,
+                            subtitle: Text(
+                              '${provider['provider_type']} • ${_runtimeLabel(id)}',
+                              style: TextStyle(
+                                color: _runtimeColor(id),
+                                fontSize: 11,
+                              ),
+                            ),
+                            onTap: provider['enabled'] == true
+                                ? () => selectProvider(provider)
+                                : null,
                             trailing: PopupMenuButton<String>(
                               onSelected: (value) {
                                 if (value == 'edit') editProvider(provider);
@@ -453,9 +519,22 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                 if (value == 'delete') deleteProvider(provider);
                               },
                               itemBuilder: (_) => [
-                                const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                PopupMenuItem(value: 'toggle', child: Text(provider['enabled'] == true ? 'Disable' : 'Enable')),
-                                const PopupMenuItem(value: 'delete', child: Text('Remove')),
+                                const PopupMenuItem(
+                                  value: 'edit',
+                                  child: Text('Edit'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'toggle',
+                                  child: Text(
+                                    provider['enabled'] == true
+                                        ? 'Disable'
+                                        : 'Enable',
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text('Remove'),
+                                ),
                               ],
                             ),
                           ),
@@ -476,49 +555,66 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Widget _buildContent() {
     final provider = selected == null ? null : _definition(selected!);
     if (provider == null) {
-      return const Center(child: Text('Select a configured provider', style: TextStyle(color: Colors.white54)));
+      return const Center(
+        child: Text(
+          'Select a configured provider',
+          style: TextStyle(color: Colors.white54),
+        ),
+      );
     }
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
     if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
-      return Center(child: Text('Runtime adapter for $type providers is not available in this slice.', style: const TextStyle(color: Colors.white54)));
+      return Center(
+        child: Text(
+          'Runtime adapter for $type providers is not available in this slice.',
+          style: const TextStyle(color: Colors.white54),
+        ),
+      );
     }
 
     final runtimeStatus = manager.status(selected!);
     final authRequired = runtimeStatus == ProviderRuntimeStatus.authRequired;
 
-    return Column(children: [
-      Expanded(child: currentView ?? const Center(child: CircularProgressIndicator())),
-      if (authRequired)
-        Container(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-          color: const Color(0xFF24200E),
-          child: Row(children: [
-            const Expanded(
-              child: Text(
-                'Sign in to this provider in the WebView above. MYAGENT does not read or store your credentials.',
-                style: TextStyle(color: Colors.amberAccent),
-              ),
-            ),
-            const SizedBox(width: 12),
-            FilledButton.icon(
-              onPressed: () => _markAuthenticated(selected!),
-              icon: const Icon(Icons.verified_user_outlined),
-              label: const Text('I am signed in'),
-            ),
-          ]),
+    return Column(
+      children: [
+        Expanded(
+          child:
+              currentView ?? const Center(child: CircularProgressIndicator()),
         ),
-      _RequestLifecyclePanel(
-        provider: currentProvider,
-        controller: promptController,
-        status: requestStatus,
-        requestId: requestId,
-        response: requestResponse,
-        error: requestError,
-        sending: sending,
-        onSend: runPrompt,
-      ),
-    ]);
+        if (authRequired)
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            color: const Color(0xFF24200E),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Sign in to this provider in the WebView above. MYAGENT does not read or store your credentials.',
+                    style: TextStyle(color: Colors.amberAccent),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                FilledButton.icon(
+                  onPressed: () => _markAuthenticated(selected!),
+                  icon: const Icon(Icons.verified_user_outlined),
+                  label: const Text('I am signed in'),
+                ),
+              ],
+            ),
+          ),
+        _RequestLifecyclePanel(
+          provider: currentProvider,
+          controller: promptController,
+          status: requestStatus,
+          requestId: requestId,
+          response: requestResponse,
+          error: requestError,
+          sending: sending,
+          onSend: runPrompt,
+        ),
+      ],
+    );
   }
 }
 
@@ -526,54 +622,82 @@ Future<Map<String, String>?> _showProviderDialog(
   BuildContext context, {
   Map<String, dynamic>? initial,
 }) async {
-  final idController = TextEditingController(text: initial?['id'] as String? ?? '');
-  final nameController = TextEditingController(text: initial?['display_name'] as String? ?? '');
-  final endpointController = TextEditingController(text: initial?['endpoint'] as String? ?? '');
+  final idController = TextEditingController(
+    text: initial?['id'] as String? ?? '',
+  );
+  final nameController = TextEditingController(
+    text: initial?['display_name'] as String? ?? '',
+  );
+  final endpointController = TextEditingController(
+    text: initial?['endpoint'] as String? ?? '',
+  );
   var type = initial?['provider_type'] as String? ?? 'web';
   final editing = initial != null;
 
   final result = await showDialog<Map<String, String>>(
     context: context,
-    builder: (_) => StatefulBuilder(builder: (context, setState) => AlertDialog(
-      title: Text(editing ? 'Edit provider' : 'Add provider'),
-      content: SizedBox(
-        width: 480,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: idController, enabled: !editing, decoration: const InputDecoration(labelText: 'Provider ID')),
-          TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Display name')),
-          DropdownButtonFormField<String>(
-            initialValue: type,
-            decoration: const InputDecoration(labelText: 'Type'),
-            items: const [
-              DropdownMenuItem(value: 'web', child: Text('Web')),
-              DropdownMenuItem(value: 'api', child: Text('API')),
-              DropdownMenuItem(value: 'local', child: Text('Local model')),
-              DropdownMenuItem(value: 'custom', child: Text('Custom')),
+    builder: (_) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(editing ? 'Edit provider' : 'Add provider'),
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: idController,
+                enabled: !editing,
+                decoration: const InputDecoration(labelText: 'Provider ID'),
+              ),
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'Display name'),
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: type,
+                decoration: const InputDecoration(labelText: 'Type'),
+                items: const [
+                  DropdownMenuItem(value: 'web', child: Text('Web')),
+                  DropdownMenuItem(value: 'api', child: Text('API')),
+                  DropdownMenuItem(value: 'local', child: Text('Local model')),
+                  DropdownMenuItem(value: 'custom', child: Text('Custom')),
+                ],
+                onChanged: editing
+                    ? null
+                    : (value) => setState(() => type = value ?? 'web'),
+              ),
+              TextField(
+                controller: endpointController,
+                decoration: const InputDecoration(
+                  labelText: 'Endpoint / login URL',
+                ),
+              ),
             ],
-            onChanged: editing ? null : (value) => setState(() => type = value ?? 'web'),
           ),
-          TextField(controller: endpointController, decoration: const InputDecoration(labelText: 'Endpoint / login URL')),
-        ]),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(
-          onPressed: () {
-            final id = idController.text.trim();
-            final name = nameController.text.trim();
-            final endpoint = endpointController.text.trim();
-            if (id.isEmpty || name.isEmpty) return;
-            Navigator.pop(context, {
-              'id': id,
-              'display_name': name,
-              'provider_type': type,
-              'endpoint': endpoint,
-            });
-          },
-          child: Text(editing ? 'Save' : 'Add'),
         ),
-      ],
-    )),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final id = idController.text.trim();
+              final name = nameController.text.trim();
+              final endpoint = endpointController.text.trim();
+              if (id.isEmpty || name.isEmpty) return;
+              Navigator.pop(context, {
+                'id': id,
+                'display_name': name,
+                'provider_type': type,
+                'endpoint': endpoint,
+              });
+            },
+            child: Text(editing ? 'Save' : 'Add'),
+          ),
+        ],
+      ),
+    ),
   );
   idController.dispose();
   nameController.dispose();
@@ -605,23 +729,76 @@ class _RequestLifecyclePanel extends StatelessWidget {
   Widget _text(String value) => Container(
     constraints: const BoxConstraints(maxHeight: 140),
     padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(color: const Color(0xFF18181B), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF2A2A2E))),
+    decoration: BoxDecoration(
+      color: const Color(0xFF18181B),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFF2A2A2E)),
+    ),
     child: SingleChildScrollView(child: SelectableText(value)),
   );
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
-    decoration: const BoxDecoration(color: Color(0xFF121214), border: Border(top: BorderSide(color: Color(0xFF2A2A2E)))),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [const Text('Request lifecycle', style: TextStyle(fontWeight: FontWeight.w700)), const Spacer(), Text(status)]),
-      if (requestId != null) Text('Request ID: $requestId', style: const TextStyle(color: Colors.white38, fontSize: 11)),
-      const SizedBox(height: 8),
-      TextField(controller: controller, minLines: 2, maxLines: 4, enabled: !sending && provider != null, decoration: const InputDecoration(hintText: 'Send a prompt to the selected provider...', filled: true, fillColor: Color(0xFF18181B), border: OutlineInputBorder())),
-      const SizedBox(height: 8),
-      Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: sending || provider == null ? null : onSend, icon: sending ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send), label: Text(sending ? 'Running...' : 'Run request'))),
-      if (error != null) ...[const SizedBox(height: 8), _text(error!)],
-      if (response.isNotEmpty && status == 'completed') ...[const SizedBox(height: 8), const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 4), _text(response)],
-    ]),
+    decoration: const BoxDecoration(
+      color: Color(0xFF121214),
+      border: Border(top: BorderSide(color: Color(0xFF2A2A2E))),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Request lifecycle',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+            Text(status),
+          ],
+        ),
+        if (requestId != null)
+          Text(
+            'Request ID: $requestId',
+            style: const TextStyle(color: Colors.white38, fontSize: 11),
+          ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          minLines: 2,
+          maxLines: 4,
+          enabled: !sending && provider != null,
+          decoration: const InputDecoration(
+            hintText: 'Send a prompt to the selected provider...',
+            filled: true,
+            fillColor: Color(0xFF18181B),
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            onPressed: sending || provider == null ? null : onSend,
+            icon: sending
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.send),
+            label: Text(sending ? 'Running...' : 'Run request'),
+          ),
+        ),
+        if (error != null) ...[const SizedBox(height: 8), _text(error!)],
+        if (response.isNotEmpty && status == 'completed') ...[
+          const SizedBox(height: 8),
+          const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          _text(response),
+        ],
+      ],
+    ),
   );
 }
