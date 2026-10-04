@@ -182,6 +182,9 @@ if __name__ == "__main__":
     unittest.main()
 
 from agent.semantic.nlu import NaturalLanguageIntentResolver
+from agent.provider_manager import ProviderManager
+from agent.router.provider_registry import init_registry
+from agent.semantic.nlu import ExistingProviderLanguageInterpreter
 
 
 class _SemanticPlanningTransport:
@@ -381,3 +384,45 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
         self.assertIsNone(result.plan)
+
+
+class _RuntimeRegistryProvider:
+    name = "runtime-provider"
+
+    def status(self):
+        return {"connected": True}
+
+    def capabilities(self):
+        return ("reasoning",)
+
+    async def send(self, prompt, request_id):
+        return {
+            "success": True,
+            "request_id": request_id,
+            "response": (
+                '{"language":"en","confidence":0.99,'
+                '"intent_class":"PROJECT","evidence":["runtime"],'
+                '"goal":"Create an application","entities":{},'
+                '"requirements":["application exists"],"constraints":{},"operations":[]}'
+            ),
+        }
+
+
+class RuntimeProviderRegistryAdmissionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_natural_language_interpreter_uses_runtime_provider_registry(self):
+        manager = ProviderManager()
+        provider = _RuntimeRegistryProvider()
+        manager.register(provider)
+        init_registry(manager)
+
+        try:
+            resolved = await ExistingProviderLanguageInterpreter().interpret(
+                text="Create an application",
+                request_id="request-runtime-provider",
+            )
+        finally:
+            init_registry(ProviderManager())
+
+        self.assertIsInstance(resolved, dict)
+        self.assertEqual(resolved["request_id"], "request-runtime-provider")
+        self.assertIn('"intent_class":"PROJECT"', resolved["response"])
