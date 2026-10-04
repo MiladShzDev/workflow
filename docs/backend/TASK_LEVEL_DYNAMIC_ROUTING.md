@@ -110,4 +110,4 @@ Generic non-project natural-language admission may resolve intent before the exe
 
 The execution provider call remains separate from semantic admission: a chat request therefore has one semantic-resolution call followed by the provider response-generation call. The NLU prompt/result is not persisted as the user-facing execution result.
 
-This preserves the existing local-action path for generic TASK and literal file intents, where a second semantic conversion may still be required to produce executable ActionProtocol actions.
+When no coding-artifact plan exists, ExecutionEngine resolves semantic intent before provider execution even if a provider is explicitly supplied. This allows provider-backed NLU to produce a canonical local ActionProtocol action (for example create_file) without sending that already-resolved local action back through provider generation. A pre-resolved intent skips this second semantic-resolution step. Coding-artifact plans remain on their explicit provider-generation path.
