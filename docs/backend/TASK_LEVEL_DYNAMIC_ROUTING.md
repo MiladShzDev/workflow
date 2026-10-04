@@ -102,3 +102,12 @@ The runtime capability contract currently provides:
 - probe, task-outcome, verification and history evidence may refine the profile after bootstrap.
 
 This bootstrap makes a newly configured text-capable Provider routable on its first task while preserving TaskRouter as the sole capability-aware selector. It does not introduce a provider-name preference or default fan-out.
+
+
+## Single-resolution semantic lifecycle
+
+Generic non-project natural-language admission may resolve intent before the execution worker starts. For CHAT and QUESTION intents, that canonical resolved intent is carried forward through TaskRunner → RequestWorker → ExecutionEngine so the execution path does not invoke the provider-backed NLU boundary a second time.
+
+The execution provider call remains separate from semantic admission: a chat request therefore has one semantic-resolution call followed by the provider response-generation call. The NLU prompt/result is not persisted as the user-facing execution result.
+
+This preserves the existing local-action path for generic TASK and literal file intents, where a second semantic conversion may still be required to produce executable ActionProtocol actions.
