@@ -88,7 +88,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
-from agent.execution.provider_bridge import configure_provider_runtime
+from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
 from agent.execution.request_worker import RequestWorker
 from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
@@ -293,11 +293,18 @@ class AgentContainer:
         self.project_mission_initialization = ProjectMissionInitializationBoundary(
             self.project_bootstrap_integrator,
         )
+        self.provider_bridge = ProviderBridge(
+            provider_manager=self.provider_manager,
+            definition_registry=self.provider_registry,
+            credential_resolver=self.provider_credential_resolver,
+            capability_profile_service=self.capability_profile_service,
+        )
         self.project_execution_application = ProjectExecutionApplicationBoundary(
             workspace_manager=self.workspace_manager,
             process_manager=self.process_manager,
             provider_registry=self.provider_registry,
             capability_profile_service=self.capability_profile_service,
+            provider_bridge=self.provider_bridge,
         )
 
         self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(
