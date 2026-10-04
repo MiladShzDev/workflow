@@ -52,6 +52,7 @@ from agent.domain.recovery import MAX_RECOVERY_ATTEMPTS, RecoveryPolicy
 from agent.domain.verification import VerificationEngine, VerificationEvidence, VerificationInput
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
+from agent.providers.capability_profile_service import default_capability_profile_service
 from agent.providers.quota import ProviderQuotaTracker
 from agent.process_manager import ProcessManager
 from agent.command_executor import CommandExecutor
@@ -325,6 +326,7 @@ class ProjectExecutionApplicationBoundary:
         workspace_manager: WorkspaceManager,
         process_manager: ProcessManager,
         provider_registry: ProviderRegistry,
+        capability_profile_service=None,
         replan_planner: SemanticPlanner | None = None,
         revised_action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
         filesystem_precondition_resolver: Callable[[OperationIntent], FilePrecondition | DirectoryPrecondition | MovePrecondition | None] | None = None,
@@ -339,6 +341,7 @@ class ProjectExecutionApplicationBoundary:
         self._workspace_manager = workspace_manager
         self._process_manager = process_manager
         self._provider_registry = provider_registry
+        self._capability_profile_service = capability_profile_service or default_capability_profile_service()
         if replan_planner is not None and not isinstance(replan_planner, SemanticPlanner):
             raise ValueError("replan_planner must implement SemanticPlanner")
         self._replan_planner = replan_planner
@@ -355,6 +358,7 @@ class ProjectExecutionApplicationBoundary:
         *,
         plan: ProjectPlan,
         request_id: str,
+        routing_requirements: ProjectTaskRoutingRequirements | None = None,
         resume_plan_revision_id: str | None = None,
     ) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
@@ -460,18 +464,27 @@ class ProjectExecutionApplicationBoundary:
             )
             current_plan = plan
 
-        routing = ProjectTaskRoutingRequirements.from_model(
-            model=model,
-            workspace_id=plan.project.workspace_id,
-            requirements={
-                task.id: TaskRoutingRequirements(
-                    task_id=task.id,
-                    required_capabilities=("coding",),
-                    modality="text",
+        if routing_requirements is not None:
+            if not isinstance(routing_requirements, ProjectTaskRoutingRequirements):
+                raise ValueError("routing_requirements must be ProjectTaskRoutingRequirements")
+            if not routing_requirements.matches_model(model, plan.project.workspace_id):
+                raise ValueError(
+                    "provider-planned routing requirements do not match the executable project model"
                 )
-                for task in model.task_graph.tasks
-            },
-        )
+            routing = routing_requirements
+        else:
+            routing = ProjectTaskRoutingRequirements.from_model(
+                model=model,
+                workspace_id=plan.project.workspace_id,
+                requirements={
+                    task.id: TaskRoutingRequirements(
+                        task_id=task.id,
+                        required_capabilities=("coding",),
+                        modality="text",
+                    )
+                    for task in model.task_graph.tasks
+                },
+            )
         executor = _ProductionTaskExecutor(
             action_executor,
             execution_workspace,
