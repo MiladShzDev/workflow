@@ -1,0 +1,137 @@
+import unittest
+
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.intelligence import CapabilityProfile
+from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.routing import TaskRouter, TaskRoutingRequirements
+
+
+def _provider(provider_id: str) -> ProviderDefinition:
+    return ProviderDefinition(
+        id=provider_id,
+        display_name=provider_id,
+        provider_type=ProviderType.WEB,
+        capabilities=("text-generation",),
+        enabled=True,
+    )
+
+
+class GenericTaskRoutingRegressionTests(unittest.TestCase):
+    def test_router_selects_highest_specialization_for_simple_prompt_capability(self):
+        providers = (_provider("provider-a"), _provider("provider-b"))
+        profiles = {
+            "provider-a": CapabilityProfile(
+                provider_id="provider-a",
+                capabilities=("text-generation",),
+                specialization_confidence={"text-generation": 0.65},
+                modalities=("text",),
+                context_capacity=10000,
+                reliability=0.99,
+                latency_p50_ms=100,
+                evidence_count=1,
+            ),
+            "provider-b": CapabilityProfile(
+                provider_id="provider-b",
+                capabilities=("text-generation",),
+                specialization_confidence={"text-generation": 0.95},
+                modalities=("text",),
+                context_capacity=10000,
+                reliability=0.99,
+                latency_p50_ms=100,
+                evidence_count=1,
+            ),
+        }
+
+        decision = TaskRouter().route(
+            TaskRoutingRequirements(
+                task_id="request-simple",
+                required_capabilities=("text-generation",),
+                modality="text",
+            ),
+            providers,
+            profiles,
+            ProviderHealthTracker(),
+            ProviderQuotaTracker(),
+        )
+
+        self.assertEqual(decision.selected_provider_id, "provider-b")
+        self.assertEqual(
+            [candidate.provider_id for candidate in decision.candidates],
+            ["provider-b", "provider-a"],
+        )
+
+    def test_multi_task_requirements_route_independently_without_fan_out(self):
+        providers = (
+            ProviderDefinition(
+                id="coding-provider",
+                display_name="coding-provider",
+                provider_type=ProviderType.WEB,
+                capabilities=("coding",),
+                enabled=True,
+            ),
+            ProviderDefinition(
+                id="reasoning-provider",
+                display_name="reasoning-provider",
+                provider_type=ProviderType.WEB,
+                capabilities=("reasoning",),
+                enabled=True,
+            ),
+        )
+        profiles = {
+            "coding-provider": CapabilityProfile(
+                provider_id="coding-provider",
+                capabilities=("coding",),
+                specialization_confidence={"coding": 0.96},
+                modalities=("text",),
+                context_capacity=10000,
+                reliability=0.95,
+                latency_p50_ms=100,
+                evidence_count=1,
+            ),
+            "reasoning-provider": CapabilityProfile(
+                provider_id="reasoning-provider",
+                capabilities=("reasoning",),
+                specialization_confidence={"reasoning": 0.97},
+                modalities=("text",),
+                context_capacity=10000,
+                reliability=0.95,
+                latency_p50_ms=100,
+                evidence_count=1,
+            ),
+        }
+        router = TaskRouter()
+        health = ProviderHealthTracker()
+        quota = ProviderQuotaTracker()
+
+        coding = router.route(
+            TaskRoutingRequirements(
+                task_id="task-code",
+                required_capabilities=("coding",),
+                modality="text",
+            ),
+            providers,
+            profiles,
+            health,
+            quota,
+        )
+        reasoning = router.route(
+            TaskRoutingRequirements(
+                task_id="task-reason",
+                required_capabilities=("reasoning",),
+                modality="text",
+            ),
+            providers,
+            profiles,
+            health,
+            quota,
+        )
+
+        self.assertEqual(coding.selected_provider_id, "coding-provider")
+        self.assertEqual(reasoning.selected_provider_id, "reasoning-provider")
+        self.assertEqual(len(coding.candidates), 1)
+        self.assertEqual(len(reasoning.candidates), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
