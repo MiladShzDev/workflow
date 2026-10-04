@@ -1,33 +1,30 @@
-## ADR-041 — Copilot Embedded OAuth Fallback Boundary
+## ADR-041 — Copilot Embedded Authentication Boundary
 
-**Status:** Proposed — implementation added; local validation pending.
+**Status:** Proposed — embedded authentication unresolved; external-browser fallback removed.
 
 **Context**
 
-The Copilot WebView diagnostic captured Microsoft Entra AADSTS165000, indicating missing user-session context during the embedded authentication flow. The current Flutter WebView architecture has no supported mechanism to obtain a Copilot website session through a system browser and safely transfer that website session into the embedded WebView.
+The Copilot WebView diagnostic captured Microsoft Entra AADSTS165000, indicating missing user-session context during the embedded authentication flow. Developer-machine probing did not achieve a successful Copilot login. The current Flutter WebView architecture has no supported mechanism to obtain a Copilot website session through a system browser and safely transfer that website session into the embedded WebView. The system-browser fallback was also found not to provide a useful user flow and has been removed.
 
 **Decision**
 
-Copilot authentication must fail closed at the product boundary rather than attempting cookie injection, redirect-token extraction, User-Agent spoofing, or other session reconstruction. The Desktop provider panel exposes an explicit system-browser fallback for Copilot.
+Do not expose an external-browser login action as a workaround for Copilot. Copilot authentication remains unavailable in the current embedded WebView path until a supported, secure authentication/session design is identified and validated.
 
-The fallback accepts only HTTP(S) provider endpoints and delegates opening to the host operating system. It does not read, copy, persist, or log authentication cookies, authorization codes, access tokens, or redirect fragments.
-
-This is an interim authentication boundary, not a claim that the embedded Copilot WebView is authenticated after system-browser login. A future accepted solution requires a supported Microsoft authentication/session handoff that preserves the provider bridge contract.
+Do not attempt cookie injection, redirect-token extraction, User-Agent spoofing, or other session reconstruction. Do not imply that a system-browser login authenticates the embedded WebView.
 
 **Rationale**
 
-Microsoft documents that desktop OAuth flows should use a system browser or OS-level broker and explicitly warns against scraping tokens from embedded WebView redirects or cookies. The observed AADSTS165000 failure is consistent with the embedded session-context problem.
+The observed AADSTS165000 failure and unsuccessful manual probe do not establish a supported in-app login path. An ineffective external-browser escape hatch adds UI without solving authentication. Any future approach must preserve the OAuth/session security boundary and the provider bridge contract.
 
 **Consequences**
 
-- Copilot users have a safe browser-mediated authentication escape hatch.
-- The app does not weaken OAuth/session security to make embedded login appear to work.
-- Copilot bridge-backed in-app execution remains unavailable when its WebView is unauthenticated.
-- A real embedded-auth fix remains a separate acceptance item requiring platform-specific session handoff evidence.
+- No external-browser fallback is shown in the provider panel.
+- Copilot embedded login remains explicitly unresolved; no authentication or readiness claim is made.
+- A future authentication implementation requires a supported platform/session design, security review, and real developer-machine acceptance evidence.
 
 **Status rule**
 
-Do not promote this ADR to Accepted until local validation and a real Copilot authentication/session acceptance prove the supported flow.
+Do not promote this ADR to Accepted until a supported in-app Copilot authentication flow passes local validation and a real authentication/session acceptance probe.
 
 ---
 
