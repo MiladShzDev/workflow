@@ -4,6 +4,9 @@ import unittest
 
 from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.domain.provider_project_planning import ProviderProjectPlanningAdapter
+from agent.provider_manager import ProviderManager
+from agent.router.provider_registry import init_registry
+from agent.semantic.nlu import ExistingProviderLanguageInterpreter, NaturalLanguageIntentResolver
 from agent.runtime.application_intent_integration import (
     ApplicationIntentIntegrationBoundary,
 )
@@ -178,16 +181,6 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
         self.assertIn("provider unavailable", result.decision.reason)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-from agent.semantic.nlu import NaturalLanguageIntentResolver
-from agent.provider_manager import ProviderManager
-from agent.router.provider_registry import init_registry
-from agent.semantic.nlu import ExistingProviderLanguageInterpreter
-from agent.provider_manager import ProviderManager
-from agent.router.provider_registry import init_registry
-from agent.semantic.nlu import ExistingProviderLanguageInterpreter
 
 
 class _SemanticPlanningTransport:
