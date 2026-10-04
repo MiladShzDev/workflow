@@ -1,3 +1,167 @@
+## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
+
+- PR: #292.
+- Developer-machine runtime validation was completed after relaunch of the macOS Desktop application and recovery of the stale/empty bundled Web provider catalog marker.
+- Grok Capability Profile exposed the **Run text-generation probe** control after relaunch.
+- Deterministic runtime probe result: **PASS — the probe submitted successfully, the runtime response contained the exact required token `CAPABILITY_PROBE_OK`, execution completed, and backend `/send` returned HTTP 200.**
+- This establishes runtime verification for Grok **text-generation** only. Other bundled catalog capabilities remain declaration-only unless independently exercised by capability-specific runtime probes.
+- The preceding catalog-recovery regression was locally validated with `flutter test test/screens/provider_panel_dynamic_test.dart test/webviews/ai_webview_manager_test.dart` — **11 tests passed** — and `git diff --check` — **PASS**.
+- No broad provider operational/readiness claim is made, and no Phase 25 closure or Phase 26 definition/closure is claimed by this provider-management slice.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-10-03 — Provider Management — Real Gemini Web E2E + text-generation Probe
+
+- PR: #292.
+- Validated implementation head: `f99b92053ad76a176aec3a62e23ca7ab2707ec97`.
+- Developer-machine regression command:
+  `flutter test test/webviews/ai_webview_manager_test.dart`
+  - Result: **PASS — 6/6 tests; `00:00 +6: All tests passed!`**.
+- Developer-machine manual command:
+  `flutter run -d macos`.
+- Gemini WebView loaded successfully at `https://gemini.google.com/` and finished at `https://gemini.google.com/app`.
+- Real normal request: `Say hello`.
+  - Result: **PASS — SEND RESULT success=true; response observer reached RESPONSE STABILITY 3/3; extracted response contained Gemini's `Hello! How can I help you today?`; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- Real runtime probe request: `Capability verification probe. Reply with exactly: CAPABILITY_PROBE_OK`.
+  - Result: **PASS for the real request/response path — SEND RESULT success=true; response observer reached RESPONSE STABILITY 3/3; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+  - The extracted Gemini response shown in the developer log did **not** contain the literal `CAPABILITY_PROBE_OK` token, so deterministic probe-token verification is **not** claimed for Gemini from this run.
+- This establishes real external-provider runtime evidence for Gemini WebView **text-generation**. Other catalog capabilities remain declaration-only unless exercised by capability-specific runtime probes.
+- The launch log included `Failed to foreground app; open returned 1`; the WebView subsequently loaded and both requests completed successfully, so this is not treated as a provider execution failure.
+- No broad provider operational/readiness claim is made, and no Phase 25 closure or Phase 26 definition/closure is claimed.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-10-03 — Provider Management — Real Claude Web E2E + text-generation Probe
+
+- PR: #292.
+- Developer-machine command: `cd desktop && flutter run -d macos`.
+- Claude WebView loaded successfully: `https://claude.ai/` → `https://claude.ai/new`.
+- Normal text-generation request: `say hello`.
+  - Result: **PASS — SEND RESULT success=true; response observer reached RESPONSE STABILITY 3/3; extracted Claude response included "Claude responded: Hello!"; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- Runtime capability probe: `Capability verification probe. Reply with exactly: CAPABILITY_PROBE_OK`.
+  - Result: **PASS — extracted Claude response contained `CAPABILITY_PROBE_OK`; response observer reached RESPONSE STABILITY 3/3; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- This establishes real external-provider runtime evidence for Claude WebView **text-generation**. Other catalog capabilities remain declaration-only unless exercised by capability-specific runtime probes.
+- No broad provider operational/readiness claim is made, and no Phase 25 closure or Phase 26 definition/closure is claimed.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog v2 Reconciliation + Real ChatGPT Probe
+
+- PR: #292.
+- Validated implementation head: `38586507907a938d3f3aaee7c9c01f861e450473`.
+- Developer-machine focused Desktop regression command:
+  `flutter test test/screens/provider_panel_dynamic_test.dart --plain-name 'adds a provider through the bundled Web catalog'`
+  - Result: **PASS — +1: All tests passed!**
+- Developer-machine focused Desktop suite:
+  `flutter test test/services/capability_profile_service_test.dart test/screens/provider_panel_dynamic_test.dart test/services/web_provider_catalog_test.dart test/services/provider_definition_service_test.dart test/webviews/ai_webview_manager_test.dart`
+  - Result: **PASS — +28: All tests passed!**
+- `git diff --check`: **PASS**.
+- The reconciliation fix sequences provider loading before bundled-catalog reconciliation and only reloads provider definitions when a v1 → v2 migration actually changes state.
+- Existing Web providers carrying `catalog_provider_id` and `catalog_schema_version < 2` are reconciled to the bundled catalog v2 capability declarations; providers without the explicit catalog marker and already-v2 definitions are left unchanged.
+- Real developer-machine ChatGPT E2E:
+  `cd desktop && flutter run -d macos`
+  - ChatGPT WebView loaded at `https://chatgpt.com/`.
+  - Probe prompt sent: `Capability verification probe. Reply with exactly: CAPABILITY_PROBE_OK`.
+  - Result: **PASS — extracted provider response contained `CAPABILITY_PROBE_OK`; response observer reached `RESPONSE STABILITY: 3/3`; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- The real probe establishes runtime verification for `text-generation` only. Bundled catalog declarations for other capabilities remain declaration evidence and are not promoted to verified runtime evidence.
+- Developer subsequently confirmed the existing ChatGPT Capability Profile now shows the catalog v2 capabilities after restart.
+- No broad provider operational/readiness claim is made. No Phase 25 closure or Phase 26 definition/closure is claimed by this provider-management slice.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-10-03 — Provider Management — Capability Probe Framework Validation
+
+- PR: #292.
+- Validated implementation/test head: `8d2a6e16e90ea558998ac65d3b8d25a6bf5eca0f`.
+- Developer-machine backend command:
+  `pytest -q tests/test_provider_bridge.py tests/test_capability_profile_registry.py tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`
+  - Result: **PASS — 37/37 tests in 0.12s**.
+- Developer-machine Desktop command:
+  `flutter test test/services/capability_profile_service_test.dart test/screens/provider_panel_dynamic_test.dart test/services/web_provider_catalog_test.dart test/services/provider_definition_service_test.dart test/webviews/ai_webview_manager_test.dart`
+  - Result: **PASS — 26/26 tests; 00:01 +26: All tests passed!**
+- `git diff --check`: **PASS** on both backend and Desktop working trees.
+- This validation covers the runtime `text-generation` probe path, capability-profile API/service behavior, bundled catalog/provider-definition regressions, ProviderBridge evidence recording, and the Desktop probe/profile presentation.
+- The successful focused suites do not by themselves establish real external-provider probe evidence; that remains a separate developer-machine E2E acceptance step.
+- No broad provider operational/readiness claim, Phase 25 closure, or Phase 26 definition/closure is made.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-10-03 — Provider Management — Capability Evidence Runtime Validation
+
+- PR: #292.
+- Current PR head: `99985aad21614dd7b6ee4ae9e63ce04f9a0199d6`.
+- Validated implementation/test head: `83b141dcdd110e2c5cb07c7363670a428c27329b`.
+- Backend command:
+  `pytest -q tests/test_provider_bridge.py tests/test_capability_profile_registry.py tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`
+  - Result: **35/35 PASS in 0.13s**.
+- `git diff --check`: **PASS**.
+- This validation covers ProviderBridge task-outcome evidence recording, capability-profile persistence/registry behavior, and provider/ChatGPT regression coverage.
+- The later head `99985aad...` is documentation-only; the test result applies to implementation/test head `83b141dc...`.
+- No broad provider operational/readiness claim, full-repository pytest success claim, Phase 25 closure, or Phase 26 definition/closure is made.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-10-03 — ChatGPT Web — Capability/Profile Focused Validation
+
+- PR: #292.
+- Validated implementation/test head: `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`.
+- Developer-machine command from `backend`:
+  `pytest -q tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`
+  - Result: **PASS — 14/14 tests** in `0.04s`.
+- Developer-machine command: `git diff --check`.
+  - Result: **PASS — no output/errors**.
+- The focused coverage validates the evidence-backed `text-generation` capability in the ChatGPT capability profile and its adapter/profile registry binding without requiring runtime readiness.
+- The registry test uses non-readiness lookup because `ProviderAdapterRegistry.require()` intentionally rejects adapters for which `ready() == false`; production readiness behavior is unchanged.
+- Combined with the previously recorded real ChatGPT WebView E2E evidence, this validates the bounded capability/profile test slice. It does **not** establish automatic runtime capability-evidence recording, provider operational readiness beyond the recorded manual E2E, or Phase 25/26 closure.
+
+## 2026-10-03 — ChatGPT Web — Real text-generation E2E evidence
+
+- PR: #292.
+- Developer-machine implementation head exercised: `bcd409229f11a35bbacedf263a7a5169e1614f96`.
+- Command: `cd desktop && flutter run -d macos`.
+- Manual flow: ChatGPT WebView loaded at `https://chatgpt.com/`; prompt `say hello` was sent through the Desktop WebView bridge.
+- Result: **PASS — SEND RESULT reported `{"success":true,"value":"say hello","length":9}`; response observer reached `RESPONSE STABILITY: 3/3`; extracted provider response contained `Hello! 👋`; execution completed event was sent; backend `POST /send` returned HTTP 200.**
+- This is real external-provider response evidence for the ChatGPT WebView text-generation path.
+- Follow-up automated coverage was added at commit `407ee736b0e1ddee5650151b52c9cdfb1e4edfc0` and is **not yet locally validated in this log**.
+- The new tests cover an evidence-backed `text-generation` capability in the ChatGPT capability profile and its adapter/profile registry binding.
+- This evidence does **not** by itself establish the bundled Desktop catalog's `capability_profile` metadata as a runtime-consumed backend profile, and no Phase 25/26 closure claim is made.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Final Desktop Validation
+
+- PR: #292.
+- Validated head: `bcd409229f11a35bbacedf263a7a5169e1614f96`.
+- Developer-machine command: `cd desktop && flutter test`.
+- Result: **PASS — 187 tests passed; `00:06 +187: All tests passed!`**.
+- Developer-machine command: `git diff --check`.
+- Result: **PASS — no output/errors**.
+- This is follow-up evidence after removal of stale Web-provider authentication parameters from Desktop WebView/runtime call sites.
+- Acceptance remains bounded to Desktop regression coverage and repository hygiene; no provider operational/readiness claim, real external-provider response acceptance, Phase 25 closure, or Phase 26 definition/closure is made.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Local Validation
+
+- PR: #292.
+- Validated head: `9c60a456d013868fde5a439488aad4e87d87fa86`.
+- Backend focused provider adapter suite: **12/12 PASS**.
+- Desktop provider panel/catalog/definition suite: **15/15 PASS**.
+- `git diff --check`: **PASS**.
+- Manual WebSocket client moved from `backend/test_ws.py` to `backend/scripts/ws_client.py` and committed at `9c60a456d013868fde5a439488aad4e87d87fa86` to prevent pytest collection of the manual client.
+- Full repository `pytest`: **1474 passed, 4 skipped, 5 failed**; the five failures are outside the provider-catalog branch diff and are not treated as provider-catalog acceptance failures.
+- Unrelated local working-tree changes remain intentionally untouched.
+- Evidence: `docs/history/PROVIDER_MANAGEMENT_WEB_CATALOG_RECOVERY_VALIDATION_2026-10-03.md`.
+- No provider operational/readiness claim is made. GitHub Actions is not acceptance evidence.
+- Canonical Phase 25 roadmap still states that Phase 26 is undefined until Phase 25 closes; this provider-management slice is therefore not recorded as Phase 26 closure.
+
+## 2026-10-03 — Bundled Web Provider Catalog Recovery — Local Validation
+
+- PR: #292.
+- Validated implementation head: `4e7e3ac462d156902b2749ad056ad49fd5c5e688`.
+- Command: `dart format lib/services/web_provider_catalog.dart test/services/web_provider_catalog_test.dart`
+  - Result: **PASS — 2 files formatted; 0 changes**.
+- Command: `flutter analyze`
+  - Result: **completed; 4 info-level lints, 0 errors reported**. Findings are in `provider_panel.dart` (3 interpolation lints) and `provider_definition_service.dart` (1 braces lint).
+- Command: `flutter test test/services/provider_definition_service_test.dart test/services/web_provider_catalog_test.dart`
+  - Result: **PASS — 13 tests**.
+- Command: `git diff --check`
+  - Result: **PASS — no output/errors**.
+- Working tree includes local modifications to `analysis_options.yaml` and `pubspec.lock`; these are unrelated and remain outside PR #292. The provider catalog service and its test are the expected local changes for this batch.
+- Validation evidence was supplied from the developer machine. GitHub Actions is not used as test evidence.
+- Status: **LOCAL TARGETED VALIDATION PASS; PR remains Draft and unmerged pending review and any remaining acceptance requirements.**
+- Scope remains catalog/discovery and metadata validation only; no provider operational/readiness claim.
+
 ## 2026-10-03 — Phase 25 Batch A — Provider Adapter Foundation
 
 - Status: **PASS — CLOSED — LOCALLY VALIDATED**

@@ -1,3 +1,43 @@
+## 2026-10-04 — Provider Management — Grok deterministic text-generation probe validated
+
+- PR #292 completed the bounded Grok catalog-recovery acceptance step.
+- After relaunch, the existing Grok Capability Profile exposed the text-generation probe.
+- Developer-machine deterministic probe: **PASS** with exact `CAPABILITY_PROBE_OK`; execution completed and backend `/send` returned HTTP 200.
+- Only Grok `text-generation` is runtime-verified; other catalog capabilities remain declaration-only until independently probed.
+- No provider operational/readiness, Phase 25 closure, or Phase 26 definition/closure is claimed.
+
+## 2026-10-03 — Provider Management — Capability Evidence Runtime Validation
+
+- Added persisted capability-profile state and runtime task-outcome evidence recording to the provider-management slice.
+- Focused backend validation: **35/35 PASS in 0.13s** at implementation/test head `83b141dcdd110e2c5cb07c7363670a428c27329b`.
+- `git diff --check`: **PASS**.
+- Documentation sync subsequently advanced PR head to `99985aad21614dd7b6ee4ae9e63ce04f9a0199d6`.
+- No provider operational/readiness, Phase 25 closure, or Phase 26 definition/closure is claimed.
+
+## 2026-10-03 — Provider Management — ChatGPT Capability/Profile Focused Validation
+
+- PR #292 focused backend provider suite validated at head `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`.
+- `pytest -q tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`: **14/14 PASS** in `0.04s`.
+- `git diff --check`: **PASS**.
+- Corrected the registry test to inspect a registered non-ready adapter with `get()`; `require()` remains the readiness-enforcing path.
+- This validation does not claim provider operational readiness or Phase 25/26 closure.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Final Local Validation
+
+- PR #292 is locally validated at head `bcd409229f11a35bbacedf263a7a5169e1614f96` for the current Desktop implementation.
+- Full Desktop suite: **187/187 PASS** via `cd desktop && flutter test`.
+- `git diff --check`: **PASS**.
+- Follow-up fixes removed the mandatory Web-provider login gate and stale authentication arguments from Desktop WebView/runtime call sites.
+- Existing focused backend provider adapter evidence remains **12/12 PASS**; earlier focused Desktop provider/catalog/provider-definition evidence remains recorded in the detailed validation history.
+- This slice does not claim provider operational readiness and does not define or close Phase 26.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery
+
+- Recorded local validation at `9c60a456d013868fde5a439488aad4e87d87fa86`: **12/12 backend provider tests PASS** and **15/15 Desktop provider/catalog tests PASS**.
+- Added validation history for the bundled Web catalog recovery and catalog-backed provider creation flow.
+- Moved the manual WebSocket client out of pytest collection as `backend/scripts/ws_client.py`.
+- This slice does not claim provider operational readiness and does not define or close Phase 26.
+
 ## 2026-09-29 — Phase 25.7: Real Desktop E2E & Product Acceptance — Started
 
 - Defined Issue #277 and the real developer-machine Desktop acceptance boundary.

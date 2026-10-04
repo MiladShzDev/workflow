@@ -1,8 +1,11 @@
+import time
 from typing import Any
 
 import httpx
 
 from agent.events.event_manager import event_manager
+from agent.providers.capability_profile_service import default_capability_profile_service
+from agent.providers.intelligence import CapabilityEvidence, EvidenceSource, utc_now
 from agent.providers.credential_resolver import ProviderCredentialResolutionError, ProviderCredentialResolver
 from agent.providers.registry import ProviderRegistry as DefinitionRegistry
 from agent.router.provider_registry import get_provider
@@ -26,11 +29,46 @@ class ProviderBridge:
     DESKTOP_BRIDGE_URL = "http://127.0.0.1:9876"
     CANCEL_TIMEOUT_SECONDS = 5.0
 
-    def __init__(self, provider_manager=None, definition_registry: DefinitionRegistry | None = None, credential_resolver: ProviderCredentialResolver | None = None):
+    def __init__(self, provider_manager=None, definition_registry: DefinitionRegistry | None = None, credential_resolver: ProviderCredentialResolver | None = None, capability_profile_service=None):
         self.response_pipeline = ResponsePipeline()
         self._provider_manager = provider_manager if provider_manager is not None else _runtime_provider_manager
         self._definition_registry = definition_registry if definition_registry is not None else _runtime_definition_registry
         self._credential_resolver = credential_resolver if credential_resolver is not None else _runtime_credential_resolver
+        self._capability_profile_service = capability_profile_service or default_capability_profile_service()
+
+    def _record_task_outcome(
+        self,
+        provider,
+        request_id: str,
+        capability: str,
+        success: bool,
+        latency_ms: float,
+    ) -> None:
+        # This bridge currently executes text prompts only. Declared provider
+        # capabilities must not be promoted to task evidence merely because
+        # one text request succeeded. Future multimodal/tool execution paths
+        # should pass their explicitly exercised capability here.
+        if not isinstance(capability, str) or not capability.strip():
+            return
+        try:
+            self._capability_profile_service.record(
+                CapabilityEvidence(
+                    provider_id=provider.name,
+                    capability=capability,
+                    source=EvidenceSource.TASK_OUTCOME,
+                    confidence=1.0,
+                    observed_at=utc_now(),
+                    evidence_id=f"task-outcome:{provider.name}:{request_id}:{capability}",
+                    success=success,
+                    latency_ms=latency_ms,
+                )
+            )
+        except ValueError:
+            # Duplicate request evidence is idempotent at the bridge boundary.
+            return
+        except Exception:
+            # Capability evidence must never alter provider execution semantics.
+            return
 
     def _resolve_provider(self, provider_name: str):
         if self._definition_registry is not None:
@@ -80,8 +118,10 @@ class ProviderBridge:
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
         await event_manager.publish({"type": "provider_started", "request_id": request_id, "provider": provider_name})
+        started_at = time.perf_counter()
         try:
             raw_result = await provider.send(prompt, request_id)
+            latency_ms = (time.perf_counter() - started_at) * 1000.0
             pipeline_result = self.response_pipeline.process(raw_result)
             structured_response = pipeline_result["response"]
             normalized_actions = pipeline_result["actions"]
@@ -89,19 +129,62 @@ class ProviderBridge:
             text = structured_response.explanation.strip()
             if not text and not actions:
                 result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider returned an empty response", "result": "", "actions": [], "metadata": structured_response.metadata, "raw": raw_result}
+                self._record_task_outcome(provider, request_id, "text-generation", False, latency_ms)
                 await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
                 return result
+            self._record_task_outcome(provider, request_id, "text-generation", True, latency_ms)
             result = {"success": True, "provider": provider_name, "request_id": request_id, "result": text, "actions": actions, "semantic": pipeline_result["intent"].to_dict(), "metadata": structured_response.metadata, "raw": raw_result}
             await event_manager.publish({"type": "provider_response", "request_id": request_id, "provider": provider_name, "result": result})
             return result
         except ProviderCredentialResolutionError:
+            latency_ms = (time.perf_counter() - started_at) * 1000.0
+            self._record_task_outcome(provider, request_id, "text-generation", False, latency_ms)
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider credentials are unavailable", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
         except Exception:
+            latency_ms = (time.perf_counter() - started_at) * 1000.0
+            self._record_task_outcome(provider, request_id, "text-generation", False, latency_ms)
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider execution failed", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
+
+    async def probe_capability(
+        self,
+        provider_name: str,
+        capability: str,
+        request_id: str,
+    ) -> dict[str, Any]:
+        """Exercise one supported capability through the real provider runtime.
+
+        Only capabilities with an explicit probe contract may be verified.
+        The current generic WebView bridge has a real text-generation probe;
+        other capabilities must add their own modality/tool interaction first.
+        """
+        prompts = {
+            "text-generation": (
+                "Capability verification probe. Reply with exactly: "
+                "CAPABILITY_PROBE_OK"
+            ),
+        }
+        prompt = prompts.get(capability)
+        if prompt is None:
+            return {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "capability": capability,
+                "reason": "No runtime probe is defined for this capability",
+            }
+
+        result = await self.execute(provider_name, prompt, request_id)
+        return {
+            **result,
+            "capability": capability,
+            "probe": True,
+            "verified": result.get("success") is True
+            and "CAPABILITY_PROBE_OK" in str(result.get("result", "")),
+        }
 
     async def cancel(self, request_id: str) -> bool:
         if not isinstance(request_id, str) or not request_id.strip():

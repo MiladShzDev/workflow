@@ -1,3 +1,114 @@
+## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) now has developer-machine acceptance evidence for the deterministic Grok `text-generation` probe.
+- After relaunch, the Grok Capability Profile exposed **Run text-generation probe**.
+- The probe submitted successfully, the runtime returned the exact required token **`CAPABILITY_PROBE_OK`**, execution completed, and backend `/send` returned **HTTP 200**.
+- This verifies Grok **text-generation** only; other bundled catalog capabilities remain declaration-only until independently runtime-verified.
+- The preceding stale/empty bundled Web catalog marker recovery was implemented in `d5e02c2572c934fdcb7ae465acdadde22e100ed9` and was confirmed working locally.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Provider Management — Real Gemini Web E2E + text-generation Probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) current implementation head: `f99b92053ad76a176aec3a62e23ca7ab2707ec97`.
+- Developer-machine regression: `flutter test test/webviews/ai_webview_manager_test.dart` — **6/6 PASS**.
+- Real Gemini WebView loaded successfully at `https://gemini.google.com/` and finished at `https://gemini.google.com/app`.
+- Real `Say hello` request: send succeeded, response stability reached **3/3**, Gemini response was extracted, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- Real `text-generation` capability probe: probe request send succeeded, response stability reached **3/3**, Gemini response was observed, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- The probe run did not produce the literal `CAPABILITY_PROBE_OK` token in the extracted response shown in the developer log, so this evidence establishes the real Gemini text-generation request/response path but does **not** claim deterministic probe-token verification for Gemini.
+- This evidence is runtime evidence for Gemini **text-generation** only; other catalog capabilities remain declaration-only until capability-specific probes are implemented/exercised.
+- The launch log included `Failed to foreground app; open returned 1`, but the WebView loaded and both requests completed successfully; it is not treated as a provider execution failure.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Provider Management — Real Claude Web E2E + text-generation Probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) branch head at the time of this validation was `ac354093459c09005cdfcb1a9d72db695bc83b7f` before this documentation-only validation record.
+- Developer-machine Claude WebView loaded successfully from `https://claude.ai/` to `https://claude.ai/new`.
+- Real `say hello` request: SEND success, response stability **3/3**, Claude response extracted, execution completion event sent, backend `POST /send` returned **HTTP 200**.
+- Real `text-generation` capability probe: response contained **`CAPABILITY_PROBE_OK`**, response stability **3/3**, execution completion event sent, backend `POST /send` returned **HTTP 200**.
+- This is real external-provider runtime evidence for Claude **text-generation** only; other catalog capabilities remain declaration-only until capability-specific probes are implemented/exercised.
+- Validation history: `docs/history/VALIDATION_LOG.md`.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog v2 Reconciliation + Real ChatGPT Probe — LOCALLY VALIDATED
+
+PR #292 (`phase26-provider-catalog-recovery`) is locally validated for the bounded catalog-reconciliation/probe slice at implementation head `38586507907a938d3f3aaee7c9c01f861e450473`.
+
+- Existing Web providers with explicit `catalog_provider_id` and `catalog_schema_version < 2` are reconciled to the current bundled catalog v2 declarations.
+- Reconciliation updates persisted provider capabilities and bundled capability-profile metadata only; it does not create runtime verification evidence.
+- Developer-machine focused Desktop regression: **1/1 PASS** for the previously failing bundled-catalog provider-creation test.
+- Developer-machine focused Desktop capability/catalog/provider/WebView suite: **28/28 PASS**.
+- `git diff --check`: **PASS**.
+- Real ChatGPT developer-machine probe: `flutter run -d macos`; ChatGPT WebView loaded, deterministic text-generation probe was sent, extracted response contained `CAPABILITY_PROBE_OK`, response stability reached **3/3**, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- The real runtime evidence verifies `text-generation`; other catalog capabilities remain declaration-only until capability-specific runtime probes exist.
+- Developer confirmed the restarted existing ChatGPT Capability Profile now exposes the bundled catalog v2 capabilities.
+- Validation history: `docs/history/VALIDATION_LOG.md`.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Capability Probe Framework — LOCALLY VALIDATED
+
+- PR #292 validated at implementation/test head `8d2a6e16e90ea558998ac65d3b8d25a6bf5eca0f`.
+- Backend focused provider/capability suite: **37/37 PASS in 0.12s**.
+- Desktop focused capability/catalog/provider/WebView suite: **26/26 PASS; 00:01 +26: All tests passed!**.
+- `git diff --check`: **PASS** on both backend and Desktop validation runs.
+- The validated slice covers the runtime `text-generation` probe boundary, capability-profile API/service behavior, ProviderBridge evidence recording, bundled Web catalog/provider-definition regressions, and Desktop probe/profile UI behavior.
+- The focused tests do **not** constitute real external-provider probe evidence; a developer-machine real ChatGPT probe remains the next acceptance step.
+- No broad provider operational/readiness claim is made, and this provider-management slice does not define or close Phase 25/26.
+
+## 2026-10-03 — Capability Probe Framework — IMPLEMENTED, LOCAL VALIDATION PENDING
+
+- Added a real runtime probe path for `text-generation` through `ProviderBridge.probe_capability()`.
+- Added `POST /api/v1/provider-definitions/{provider_id}/capability-profile/probe` with explicit `capability` and `request_id`.
+- Successful probes append `EvidenceSource.PROBE`; the normal execution path separately records the exercised `TASK_OUTCOME`.
+- Unsupported capabilities return a controlled "No runtime probe is defined" result and cannot be marked verified.
+- Desktop Capability Profile now exposes **Run text-generation probe**, calls the backend probe endpoint, refreshes the profile, and reports verification success.
+- Desktop probe service/test coverage added.
+- This is the extensible probe boundary for future `vision`, `file-analysis`, `web-browsing`, `image-generation`, voice, and other modality/tool probes. Those capabilities are **not** marked verified by the generic text probe.
+- **Local Flutter/Python validation has not been executed in this environment**; no new PASS/closure claim is made.
+
+## 2026-10-03 — Provider Capability Taxonomy / Catalog Expansion — IMPLEMENTED, LOCAL VALIDATION PENDING
+
+- Bundled Web catalog schema advanced to **v2** and now carries provider-specific service-level capability declarations instead of a single `text-generation` capability.
+- Added canonical capability taxonomy: `text-generation`, `reasoning`, `vision`, `image-input`, `file-input`, `file-analysis`, `web-browsing`, `deep-research`, `image-generation`, `video-generation`, `code-generation`, `code-execution`, `structured-output`, `voice-input`, `voice-output`, `multimodal-input`.
+- Capability Profile UI now labels capabilities as **declared**, **verified**, **declared + verified**, or **manual** from the persisted evidence sources.
+- ProviderBridge task-outcome evidence is explicitly constrained to the capability actually exercised by the current text-prompt bridge (`text-generation`); broad catalog declarations are not promoted to runtime evidence.
+- ChatGPT's current bundled declaration includes its documented service-level multimodal/tool capabilities; this does not claim that the current generic Desktop WebView bridge can exercise every mode.
+- Structural catalog validation through the repository connector passes: 16 providers, schema/profile version 2, unique capability lists, and exact top-level/profile capability parity.
+- **Local Flutter/Python validation has not yet been executed in this environment**; no new PASS/closure claim is made.
+
+## 2026-10-03 — Provider Management / Capability Evidence Runtime Validation
+
+- Current PR head: `99985aad21614dd7b6ee4ae9e63ce04f9a0199d6`.
+- Current implementation/test head: `83b141dcdd110e2c5cb07c7363670a428c27329b`; the later PR-head commit is documentation-only.
+- Developer-machine focused backend provider/capability suite: **35/35 PASS** in `0.13s`.
+- `git diff --check`: **PASS**.
+- Scope now includes persisted capability-profile state, manual capability override/automatic-update controls, and task-outcome capability evidence recording in `ProviderBridge`.
+- Runtime evidence recording is fail-open and does not establish broad provider operational/readiness status.
+- Existing real ChatGPT WebView E2E evidence remains separately recorded; this update does not claim new manual E2E evidence.
+- Phase 25 remains open and Phase 26 is not defined/closed by this provider-management slice.
+
+## 2026-10-03 — Provider Management / ChatGPT Capability Validation Update
+
+- Current branch validation head: `a9e7b40107f877364060b1f574ac7bf61054bfdc` (documentation sync after test commit `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`).
+- Developer-machine focused backend provider suite: **14/14 PASS** in `0.04s`.
+- `git diff --check`: **PASS**.
+- The ChatGPT capability/profile registry test now uses `ProviderAdapterRegistry.get()` because the adapter is intentionally non-ready; `require()` remains readiness-enforcing and production code was unchanged.
+- Existing real ChatGPT WebView E2E evidence remains recorded: WebView load, `say hello` send, stable response `Hello! 👋`, execution completion, and `POST /send` HTTP 200.
+- Acceptance remains bounded: no automatic runtime capability-evidence recording claim, no broad provider operational/readiness claim, and no Phase 25/26 closure claim.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Locally Validated
+
+PR #292 (`phase26-provider-catalog-recovery`) is locally validated at current implementation/test head `bcd409229f11a35bbacedf263a7a5169e1614f96`.
+
+- Backend provider adapter regression: **12/12 PASS**.
+- Desktop full suite: **187/187 PASS** via `cd desktop && flutter test`.
+- `git diff --check`: **PASS**.
+- Follow-up corrections removed the mandatory Web-provider login gate and stale authentication arguments from Desktop WebView/runtime call sites.
+- Manual WebSocket client moved to `backend/scripts/ws_client.py` to keep it outside pytest collection.
+- Validation record: `docs/history/PROVIDER_MANAGEMENT_WEB_CATALOG_RECOVERY_VALIDATION_2026-10-03.md`.
+- Full repository `pytest` observation: **1474 passed, 4 skipped, 5 failed**; the five failures are outside the provider-catalog branch diff and are not treated as provider-catalog acceptance failures.
+- No provider operational/readiness claim is made.
+- This provider-management slice does not define or close Phase 26; the canonical Phase 25 roadmap still requires Phase 25 closure before Phase 26 is defined.
+
 ## 2026-10-03 — Phase 25 Batch A — Provider Adapter Foundation — CLOSED LOCALLY VALIDATED
 
 Batch A is **CLOSED — LOCALLY VALIDATED** on the developer machine.

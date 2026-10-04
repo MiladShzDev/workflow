@@ -1,3 +1,33 @@
+## ADR-041 — Copilot Embedded Authentication Boundary
+
+**Status:** Proposed — embedded authentication unresolved; external-browser fallback removed.
+
+**Context**
+
+The Copilot WebView diagnostic captured Microsoft Entra AADSTS165000, indicating missing user-session context during the embedded authentication flow. Developer-machine probing did not achieve a successful Copilot login. The current Flutter WebView architecture has no supported mechanism to obtain a Copilot website session through a system browser and safely transfer that website session into the embedded WebView. The system-browser fallback was also found not to provide a useful user flow and has been removed.
+
+**Decision**
+
+Do not expose an external-browser login action as a workaround for Copilot. Copilot authentication remains unavailable in the current embedded WebView path until a supported, secure authentication/session design is identified and validated.
+
+Do not attempt cookie injection, redirect-token extraction, User-Agent spoofing, or other session reconstruction. Do not imply that a system-browser login authenticates the embedded WebView.
+
+**Rationale**
+
+The observed AADSTS165000 failure and unsuccessful manual probe do not establish a supported in-app login path. An ineffective external-browser escape hatch adds UI without solving authentication. Any future approach must preserve the OAuth/session security boundary and the provider bridge contract.
+
+**Consequences**
+
+- No external-browser fallback is shown in the provider panel.
+- Copilot embedded login remains explicitly unresolved; no authentication or readiness claim is made.
+- A future authentication implementation requires a supported platform/session design, security review, and real developer-machine acceptance evidence.
+
+**Status rule**
+
+Do not promote this ADR to Accepted until a supported in-app Copilot authentication flow passes local validation and a real authentication/session acceptance probe.
+
+---
+
 ## ADR-040 — Command Filesystem-Effect Reconciliation After Crash
 
 **Status:** Accepted — Batch 23.7.7 locally validated

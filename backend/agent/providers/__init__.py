@@ -19,6 +19,8 @@ from agent.providers.capabilities import (
     has_capability,
     providers_for_capability,
 )
+from agent.providers.capability_profile_service import CapabilityProfileService, default_capability_profile_service
+from agent.providers.profile_persistence import CapabilityProfileStore
 from agent.providers.intelligence import (
     CapabilityEvidence,
     CapabilityProfile,
@@ -60,6 +62,9 @@ __all__ = [
     "CapabilityProfileBuilder",
     "EvidenceSource",
     "ProviderCapabilityRegistry",
+    "CapabilityProfileStore",
+    "CapabilityProfileService",
+    "default_capability_profile_service",
     "ProviderFailureKind",
     "ProviderHealth",
     "ProviderHealthState",

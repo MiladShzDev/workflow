@@ -29,3 +29,6 @@ build/
 
 # Logs
 *.log
+
+# Runtime capability profile state
+backend/data/capability_profiles.json

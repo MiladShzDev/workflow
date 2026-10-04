@@ -19,9 +19,13 @@ class ProviderDefinitionService {
   static Future<List<Map<String, dynamic>>> list({
     bool includeDisabled = true,
   }) async {
-    final response = await _client.get(
-      Uri.parse('$baseUrl/api/v1/provider-definitions?include_disabled=$includeDisabled'),
-    ).timeout(requestTimeout);
+    final response = await _client
+        .get(
+          Uri.parse(
+            '$baseUrl/api/v1/provider-definitions?include_disabled=$includeDisabled',
+          ),
+        )
+        .timeout(requestTimeout);
     if (response.statusCode != 200) {
       throw Exception('Failed to load provider definitions');
     }
@@ -36,7 +40,9 @@ class ProviderDefinitionService {
       _requireString(value, 'id');
       _requireString(value, 'display_name');
       _requireString(value, 'provider_type');
-      if (value['enabled'] is! bool) throw Exception('Invalid provider enabled flag');
+      if (value['enabled'] is! bool) {
+        throw Exception('Invalid provider enabled flag');
+      }
       return value;
     }).toList();
   }
@@ -46,21 +52,25 @@ class ProviderDefinitionService {
     required String displayName,
     required String providerType,
     String? endpoint,
+    Map<String, dynamic>? configuration,
+    List<String> capabilities = const <String>[],
   }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/api/v1/provider-definitions'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'id': id,
-        'display_name': displayName,
-        'provider_type': providerType,
-        'endpoint': endpoint,
-        'capabilities': <String>[],
-        'enabled': true,
-        'configuration': <String, dynamic>{},
-        'secret_refs': <String, String>{},
-      }),
-    ).timeout(requestTimeout);
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/api/v1/provider-definitions'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'id': id,
+            'display_name': displayName,
+            'provider_type': providerType,
+            'endpoint': endpoint,
+            'capabilities': capabilities,
+            'enabled': true,
+            'configuration': configuration ?? <String, dynamic>{},
+            'secret_refs': <String, String>{},
+          }),
+        )
+        .timeout(requestTimeout);
     return _decodeSuccess(response, 'Failed to create provider definition');
   }
 
@@ -68,39 +78,53 @@ class ProviderDefinitionService {
     String id, {
     String? displayName,
     String? endpoint,
+    List<String>? capabilities,
     bool? enabled,
     Map<String, dynamic>? configuration,
   }) async {
     final body = <String, dynamic>{};
     if (displayName != null) body['display_name'] = displayName;
     if (endpoint != null) body['endpoint'] = endpoint;
+    if (capabilities != null) body['capabilities'] = capabilities;
     if (enabled != null) body['enabled'] = enabled;
     if (configuration != null) body['configuration'] = configuration;
-    final response = await _client.patch(
-      Uri.parse('$baseUrl/api/v1/provider-definitions/$id'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body),
-    ).timeout(requestTimeout);
+    final response = await _client
+        .patch(
+          Uri.parse('$baseUrl/api/v1/provider-definitions/$id'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(requestTimeout);
     return _decodeSuccess(response, 'Failed to update provider definition');
   }
 
-  static Future<Map<String, dynamic>> setEnabled(String id, bool enabled) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/api/v1/provider-definitions/$id/${enabled ? 'enable' : 'disable'}'),
-    ).timeout(requestTimeout);
+  static Future<Map<String, dynamic>> setEnabled(
+    String id,
+    bool enabled,
+  ) async {
+    final response = await _client
+        .post(
+          Uri.parse(
+            '$baseUrl/api/v1/provider-definitions/$id/${enabled ? 'enable' : 'disable'}',
+          ),
+        )
+        .timeout(requestTimeout);
     return _decodeSuccess(response, 'Failed to change provider state');
   }
 
   static Future<void> delete(String id) async {
-    final response = await _client.delete(
-      Uri.parse('$baseUrl/api/v1/provider-definitions/$id'),
-    ).timeout(requestTimeout);
+    final response = await _client
+        .delete(Uri.parse('$baseUrl/api/v1/provider-definitions/$id'))
+        .timeout(requestTimeout);
     if (response.statusCode != 204) {
       throw Exception('Failed to delete provider definition');
     }
   }
 
-  static Map<String, dynamic> _decodeSuccess(http.Response response, String fallback) {
+  static Map<String, dynamic> _decodeSuccess(
+    http.Response response,
+    String fallback,
+  ) {
     Map<String, dynamic>? data;
     try {
       final decoded = jsonDecode(response.body);
@@ -108,9 +132,13 @@ class ProviderDefinitionService {
     } catch (_) {
       data = null;
     }
-    if (response.statusCode < 200 || response.statusCode >= 300 || data == null) {
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        data == null) {
       final detail = data?['detail'];
-      throw Exception(detail is String && detail.isNotEmpty ? detail : fallback);
+      throw Exception(
+        detail is String && detail.isNotEmpty ? detail : fallback,
+      );
     }
     return data;
   }
