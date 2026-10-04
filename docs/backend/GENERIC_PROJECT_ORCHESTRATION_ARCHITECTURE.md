@@ -191,4 +191,4 @@ Generic natural-language PROJECT admission is additive and must not break existi
 
 ProviderProjectPlanningAdapter already normalizes per-task routing requirements into ProjectTaskRoutingRequirements. The production ProjectExecutionApplicationBoundary must consume that object unchanged rather than reconstructing every task as coding. Capability profiles used by project execution are read through the durable CapabilityProfile service.
 
-The generic-project execution binding remains distinct from the routing contract: routing can be valid even when the concrete execution operation binding is not yet able to execute an arbitrary provider-planned TaskGraph. That distinction must remain observable and must not be hidden by a synthetic success state.
+For provider-planned project execution, each Task is now bound to a typed PROVIDER_EXECUTION operation. The selected provider runs through ProviderRuntimeCoordinator/ProviderBridge, returns executable actions, and those actions are normalized and executed only through the canonical Action boundary. A provider response without executable actions is treated as a failed project task rather than a synthetic success.
