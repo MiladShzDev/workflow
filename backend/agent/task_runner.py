@@ -12,6 +12,7 @@ from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 
 
 class TaskRunner:
@@ -39,6 +40,7 @@ class TaskRunner:
         self.intent_integration = intent_integration
         self.project_mission_initialization = project_mission_initialization
         self.project_execution_application = project_execution_application
+        self._coding_task_decomposer = CodingTaskDecomposer()
 
     async def run(
         self,
@@ -278,7 +280,11 @@ class TaskRunner:
         submitted = await self._request_worker.submit(
             request_id=request_id,
             project_id="default",
-            capability="coding",
+            capability=(
+                "coding"
+                if self._coding_task_decomposer.decompose(task) is not None
+                else "text-generation"
+            ),
             task=task,
             request_manager=self.request_manager,
             provider_name=provider_name,
