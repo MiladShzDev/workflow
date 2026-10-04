@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
+import '../services/external_browser_service.dart';
 import '../services/web_provider_catalog.dart';
 import 'capability_profile_screen.dart';
 import '../webviews/ai_webview_manager.dart';
@@ -421,6 +422,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
   }
 
+  bool _requiresExternalAuthentication(String providerId) {
+    return providerId.trim().toLowerCase() == 'copilot';
+  }
+
+  Future<void> _openProviderInExternalBrowser(String endpoint) async {
+    final opened = await ExternalBrowserService.open(endpoint);
+    if (!mounted || opened) return;
+    _showError('Could not open the provider in the system browser.');
+  }
+
   void _showError(String message) {
     ScaffoldMessenger.of(
       context,
@@ -634,6 +645,17 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const Spacer(),
+              if (_requiresExternalAuthentication(provider['id'] as String))
+                OutlinedButton.icon(
+                  key: const ValueKey<String>('copilot-open-in-browser-button'),
+                  onPressed: () => _openProviderInExternalBrowser(
+                    provider['endpoint'] as String,
+                  ),
+                  icon: const Icon(Icons.open_in_browser_outlined),
+                  label: const Text('Open in browser'),
+                ),
+              if (_requiresExternalAuthentication(provider['id'] as String))
+                const SizedBox(width: 8),
               OutlinedButton.icon(
                 key: const ValueKey<String>('provider-capability-profile-button'),
                 onPressed: () {
