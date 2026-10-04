@@ -11,8 +11,6 @@ class ExternalBrowserService {
   static Future<bool> open(String url) async {
     if (!isSupportedUrl(url)) return false;
 
-    final uri = Uri.parse(url);
-
     try {
       final result = await _run(
         Platform.isMacOS
