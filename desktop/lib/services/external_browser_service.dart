@@ -1,11 +1,17 @@
 import 'dart:io';
 
 class ExternalBrowserService {
-  static Future<bool> open(String url) async {
+  static bool isSupportedUrl(String url) {
     final uri = Uri.tryParse(url);
-    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http') || uri.host.isEmpty) {
-      return false;
-    }
+    return uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+  }
+
+  static Future<bool> open(String url) async {
+    if (!isSupportedUrl(url)) return false;
+
+    final uri = Uri.parse(url);
 
     try {
       final result = await _run(
