@@ -168,8 +168,10 @@ class ApplicationIntentIntegrationBoundary:
                 ),
             )
 
+        if phase25.kind == Phase25IntentKind.TASK:
+            return ApplicationIntentIntegrationResult(handled=False)
+
         if phase25.kind in {
-            Phase25IntentKind.TASK,
             Phase25IntentKind.CHAT,
             Phase25IntentKind.QUESTION,
         }:
@@ -190,10 +192,7 @@ class ApplicationIntentIntegrationBoundary:
         application_intent = CanonicalApplicationIntentAdapter.adapt(resolved)
         if application_intent is None:
             if resolved.kind == "create_file":
-                return ApplicationIntentIntegrationResult(
-                    handled=False,
-                    resolved_intent=resolved,
-                )
+                return ApplicationIntentIntegrationResult(handled=False)
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
