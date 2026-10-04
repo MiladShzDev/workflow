@@ -1,5 +1,7 @@
 import unittest
 
+from agent.execution.execution_engine import ExecutionEngine
+
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition, ProviderType
@@ -15,6 +17,22 @@ def _provider(provider_id: str) -> ProviderDefinition:
         capabilities=("text-generation",),
         enabled=True,
     )
+
+
+class _Registry:
+    def __init__(self, providers):
+        self._providers = tuple(providers)
+
+    def list(self, *, include_disabled=True):
+        return self._providers
+
+
+class _ProfileService:
+    def __init__(self, profiles):
+        self._profiles = profiles
+
+    def initialize(self, provider):
+        return self._profiles[provider.id]
 
 
 class GenericTaskRoutingRegressionTests(unittest.TestCase):
@@ -58,6 +76,51 @@ class GenericTaskRoutingRegressionTests(unittest.TestCase):
         self.assertEqual(decision.selected_provider_id, "provider-b")
         self.assertEqual(
             [candidate.provider_id for candidate in decision.candidates],
+            ["provider-b", "provider-a"],
+        )
+
+    def test_execution_engine_uses_task_router_for_generic_capability_selection(self):
+        providers = (_provider("provider-a"), _provider("provider-b"))
+        profiles = {
+            "provider-a": CapabilityProfile(
+                provider_id="provider-a",
+                capabilities=("text-generation",),
+                specialization_confidence={"text-generation": 0.60},
+                modalities=("text",),
+                context_capacity=10000,
+                reliability=0.99,
+                latency_p50_ms=100,
+                evidence_count=1,
+            ),
+            "provider-b": CapabilityProfile(
+                provider_id="provider-b",
+                capabilities=("text-generation",),
+                specialization_confidence={"text-generation": 0.96},
+                modalities=("text",),
+                context_capacity=10000,
+                reliability=0.99,
+                latency_p50_ms=100,
+                evidence_count=1,
+            ),
+        }
+        engine = ExecutionEngine(
+            orchestrator=None,
+            context=None,
+            provider_registry=_Registry(providers),
+            capability_profile_service=_ProfileService(profiles),
+        )
+
+        route = engine._select_provider(
+            "text-generation",
+            "request-engine-routing",
+            0,
+            None,
+        )
+
+        self.assertEqual(route["provider"], "provider-b")
+        self.assertEqual(route["capability"], "text-generation")
+        self.assertEqual(
+            [candidate["provider"] for candidate in route["candidates"]],
             ["provider-b", "provider-a"],
         )
 
