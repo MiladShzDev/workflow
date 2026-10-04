@@ -1,10 +1,14 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from agent.execution.execution_engine import ExecutionEngine
 
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
+from agent.providers.capability_profile_service import CapabilityProfileService
 from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.profile_persistence import CapabilityProfileStore
 from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.routing import TaskRouter, TaskRoutingRequirements
 
@@ -123,6 +127,34 @@ class GenericTaskRoutingRegressionTests(unittest.TestCase):
             [candidate["provider"] for candidate in route["candidates"]],
             ["provider-b", "provider-a"],
         )
+
+    def test_capability_profile_bootstraps_text_generation_and_text_modality(self):
+        provider = _provider("runtime-provider")
+
+        with tempfile.TemporaryDirectory() as directory:
+            service = CapabilityProfileService(
+                CapabilityProfileStore(Path(directory) / "profiles.json")
+            )
+            profile = service.initialize(provider)
+
+        self.assertIn("text-generation", profile.capabilities)
+        self.assertEqual(profile.specialization_confidence["text-generation"], 1.0)
+        self.assertIn("text", profile.modalities)
+
+        decision = TaskRouter().route(
+            TaskRoutingRequirements(
+                task_id="request-bootstrap",
+                required_capabilities=("text-generation",),
+                modality="text",
+            ),
+            (provider,),
+            {"runtime-provider": profile},
+            ProviderHealthTracker(),
+            ProviderQuotaTracker(),
+        )
+
+        self.assertEqual(decision.selected_provider_id, "runtime-provider")
+        self.assertEqual(len(decision.candidates), 1)
 
     def test_multi_task_requirements_route_independently_without_fan_out(self):
         providers = (
