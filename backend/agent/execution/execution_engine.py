@@ -16,6 +16,11 @@ from agent.actions.models import ActionExecutionResult, ActionRequest, ActionRes
 from agent.actions.protocol import ActionProtocol
 from agent.core.decision_aggregator import DecisionAggregator
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
+from agent.providers.capability_profile_service import default_capability_profile_service
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import TaskRouter, TaskRoutingRequirements
 
 
 class ExecutionEngine:
@@ -26,9 +31,16 @@ class ExecutionEngine:
         context,
         process_manager: ProcessManager | None = None,
         semantic_analyzer: SemanticAnalyzer | None = None,
+        provider_registry: ProviderRegistry | None = None,
+        capability_profile_service=None,
     ):
         self.router = AIRouter()
-        self.bridge = ProviderBridge()
+        self.task_router = TaskRouter()
+        self.provider_registry = provider_registry
+        self.capability_profile_service = capability_profile_service or default_capability_profile_service()
+        self.provider_health = ProviderHealthTracker()
+        self.provider_quota = ProviderQuotaTracker()
+        self.bridge = ProviderBridge(capability_profile_service=self.capability_profile_service)
         self.multi_provider_executor = MultiProviderExecutor(self.bridge)
         self.decision_aggregator = DecisionAggregator()
         self.semantic_analyzer = semantic_analyzer or SemanticAnalyzer()
@@ -170,10 +182,17 @@ class ExecutionEngine:
             }
             provider = provider_name
         else:
-            route = self.router.select_provider(capability, provider_task)
+            route = self._select_provider(capability, request_id, task_index, context)
             if route["provider"] is None:
                 context.update_task(task_index, "failed", "no provider available", {}, [])
-                return {"success": False, "project": project_id, "task": task, "status": "no_provider_available", "route": route, "context": context.get_context()}
+                return {
+                    "success": False,
+                    "project": project_id,
+                    "task": task,
+                    "status": "no_provider_available",
+                    "route": route,
+                    "context": context.get_context(),
+                }
             provider = route["provider"]
 
         self.context_tracker.provider_used(provider, "execution_started")
@@ -272,6 +291,57 @@ class ExecutionEngine:
             return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": failure, "context": context.get_context()}
 
         return await self._execute_actions(project_id, task, request_id, provider, route, provider_actions, task_index, context, {"result": bridge_result["result"], "metadata": bridge_result.get("metadata", {}), "raw": bridge_result.get("raw"), "semantic": bridge_result.get("semantic")}, "response_action_executed", None, "provider execution completed", "provider action execution failed", capability=capability)
+
+    def _select_provider(self, capability: str, request_id: str, task_index: int, context) -> dict:
+        if self.provider_registry is None:
+            return {
+                "provider": None,
+                "reason": "TaskRouter requires the runtime provider registry",
+                "fallback": [],
+            }
+
+        providers = self.provider_registry.list(include_disabled=False)
+        profiles = {}
+        for provider in providers:
+            try:
+                profiles[provider.id] = self.capability_profile_service.initialize(provider)
+            except Exception:
+                continue
+
+        requirements = TaskRoutingRequirements(
+            task_id=request_id,
+            required_capabilities=(capability,),
+            modality="text",
+            complexity=0.5,
+        )
+        decision = self.task_router.route(
+            requirements,
+            providers,
+            profiles,
+            self.provider_health,
+            self.provider_quota,
+        )
+        candidates = [
+            {
+                "provider": candidate.provider_id,
+                "score": candidate.score,
+                "capability_score": candidate.capability_score,
+                "reliability": candidate.reliability,
+                "latency_ms": candidate.latency_ms,
+                "reasons": list(candidate.reasons),
+            }
+            for candidate in decision.candidates
+        ]
+        return {
+            "provider": decision.selected_provider_id,
+            "reason": (
+                "TaskRouter selected the highest-scoring eligible provider"
+                if decision.routable
+                else decision.blocked_reason or "No eligible provider"
+            ),
+            "capability": capability,
+            "candidates": candidates,
+        }
 
     @staticmethod
     def _is_valid_provider_result(result, provider: str, request_id: str) -> bool:
