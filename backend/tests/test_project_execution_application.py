@@ -20,6 +20,7 @@ from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import (
     ProjectExecutionApplicationBoundary,
     _ProductionTaskExecutor,
+    _ProductionTaskVerifier,
 )
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.operation_intent_persistence import OperationIntentStore
@@ -676,6 +677,151 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
             self.assertEqual(effect_path.read_text(), "unexpected-effect")
 
+
+    def test_provider_actions_are_rejected_when_path_does_not_match_acceptance_contract(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                "project-acceptance",
+                "workspace-acceptance",
+            )
+            execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            execution_workspace.set_workspace(str(workspace.root_path))
+            executor = _ProductionTaskExecutor(
+                ActionExecutor(
+                    ActionRegistry(),
+                    workspace_manager=execution_workspace,
+                    command_executor=CommandExecutor(),
+                ),
+                execution_workspace,
+                project_name="Batch25Acceptance",
+            )
+            task = Task(
+                id="task-create-files",
+                mission_id="mission-acceptance",
+                project_id="project-acceptance",
+                title="Create acceptance files",
+                description="Create the requested acceptance files.",
+                acceptance_criteria=(
+                    "README.md exists under Batch25Acceptance.",
+                    "README.md contains exactly 'Batch 25.7 acceptance artifact.'",
+                    "acceptance.txt exists under Batch25Acceptance.",
+                    "acceptance.txt contains exactly 'PROJECT_E2E_OKI.'",
+                ),
+            )
+            malformed = (
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": '"Batch25Acceptance/README.md',
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                ),
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": "Batch25Acceptance/acceptance.txt",
+                        "content": "PROJECT_E2E_OKI.",
+                    },
+                ),
+            )
+            self.assertFalse(executor._provider_actions_match_task(task, malformed))
+
+            valid = (
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": "Batch25Acceptance/README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                ),
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": "Batch25Acceptance/acceptance.txt",
+                        "content": "PROJECT_E2E_OKI.",
+                    },
+                ),
+            )
+            self.assertTrue(executor._provider_actions_match_task(task, valid))
+
+    def test_provider_verification_checks_each_acceptance_criterion_against_workspace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                "project-acceptance",
+                "workspace-acceptance",
+            )
+            execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            execution_workspace.set_workspace(str(workspace.root_path))
+            project_root = workspace.root_path / "Batch25Acceptance"
+            project_root.mkdir()
+            (project_root / "README.md").write_text("Batch 25.7 acceptance artifact.")
+            malformed_root = workspace.root_path / '"Batch25Acceptance'
+            malformed_root.mkdir()
+            (malformed_root / "README.md").write_text("Batch 25.7 acceptance artifact.")
+            executor = _ProductionTaskExecutor(
+                ActionExecutor(
+                    ActionRegistry(),
+                    workspace_manager=execution_workspace,
+                    command_executor=CommandExecutor(),
+                ),
+                execution_workspace,
+                project_name="Batch25Acceptance",
+            )
+            task = Task(
+                id="task-create-files",
+                mission_id="mission-acceptance",
+                project_id="project-acceptance",
+                title="Create acceptance files",
+                description="Create the requested acceptance files.",
+                acceptance_criteria=(
+                    "README.md exists under Batch25Acceptance.",
+                    "README.md contains exactly 'Batch 25.7 acceptance artifact.'",
+                    "acceptance.txt exists under Batch25Acceptance.",
+                    "acceptance.txt contains exactly 'PROJECT_E2E_OKI.'",
+                ),
+            )
+            requests = (
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": "Batch25Acceptance/README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                ),
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": '"Batch25Acceptance/README.md',
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                ),
+            )
+            verifier = _ProductionTaskVerifier(execution_workspace, executor)
+            self.assertFalse(
+                verifier._provider_execution_evidence(
+                    task=task,
+                    provider_result={
+                        "requests": requests,
+                        "actions": (),
+                    },
+                )
+            )
+
+    def test_provider_acceptance_parser_preserves_exact_file_content(self):
+        self.assertEqual(
+            _ProductionTaskVerifier._file_expectation(
+                "README.md contains exactly 'Batch 25.7 acceptance artifact.'"
+            ),
+            ("README.md", "Batch 25.7 acceptance artifact.", None),
+        )
+        self.assertEqual(
+            _ProductionTaskVerifier._file_expectation(
+                "README.md exists under Batch25Acceptance."
+            ),
+            ("README.md", None, "Batch25Acceptance"),
+        )
 
     def test_provider_task_prompt_preserves_exact_project_acceptance_requirements(self):
         task = Task(
