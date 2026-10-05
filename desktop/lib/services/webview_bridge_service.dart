@@ -166,9 +166,9 @@ class WebViewBridgeService {
   }
 
   if (!isGrok) {
-    setTimeout(() => {
+    const findSendButton = () => {
       const buttons = Array.from(document.querySelectorAll("button"));
-      const send = buttons.find((b) => {
+      return buttons.find((b) => {
         const label = (b.getAttribute("aria-label") || "").toLowerCase();
         const title = (b.getAttribute("title") || "").toLowerCase();
         const textContent = (b.textContent || "").trim().toLowerCase();
@@ -189,21 +189,42 @@ class WebViewBridgeService {
 
         return label.includes("send") || title.includes("send") || textContent === "send";
       });
+    };
+
+    let attempts = 0;
+    const submit = () => {
+      attempts += 1;
+      const send = findSendButton();
 
       if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
         send.click();
-      } else if (isGemini) {
+        return;
+      }
+
+      if (attempts >= 10) {
         input.dispatchEvent(new KeyboardEvent("keydown", {
           key: "Enter",
           code: "Enter",
           keyCode: 13,
           which: 13,
           bubbles: true,
-          cancelable: true
+          cancelable: true,
+          composed: true
         }));
+        return;
       }
-    }, 800);
-    return JSON.stringify({success: true, value: text, length: text.length});
+
+      setTimeout(submit, 200);
+    };
+
+    setTimeout(submit, 300);
+    return JSON.stringify({
+      success: true,
+      submitted: true,
+      method: "retrying",
+      value: text,
+      length: text.length
+    });
   }
 
   const sendSelectors = [
@@ -466,6 +487,13 @@ class WebViewBridgeService {
   }
 
   @visibleForTesting
+  static bool isStaleResponse(String response, String previousResponse) {
+    final current = _normalize(response);
+    final previous = _normalize(previousResponse);
+    return current.isNotEmpty && previous.isNotEmpty && current == previous;
+  }
+
+  @visibleForTesting
   static bool isTransientProviderState(String response) {
     final normalized = _normalize(response);
     const transientExactValues = {
@@ -618,78 +646,3 @@ class WebViewBridgeService {
         final text = decoded['text'];
         if (text is String && text.trim().isNotEmpty) {
           debugPrint('CHATGPT RESPONSE FOUND: ${text.trim().length}');
-          return text.trim();
-        }
-        return null;
-      }
-      if (decoded is String && decoded.trim().isNotEmpty) return decoded.trim();
-      return null;
-    } catch (error) {
-      debugPrint('CHATGPT RESPONSE READ ERROR: $error');
-      return null;
-    }
-  }
-
-  static Future<String?> _readPageText(WebViewController controller) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
-(() => document.body.innerText || "")();
-''');
-      final text = _decodeJavaScriptString(result);
-      if (text == null || text.trim().isEmpty) return null;
-      return text.trim();
-    } catch (error) {
-      debugPrint('READ PAGE ERROR: $error');
-      return null;
-    }
-  }
-
-  static dynamic _decodeJavaScriptResult(Object? result) {
-    if (result == null) return null;
-    final raw = result.toString().trim();
-    if (raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is String) {
-        try {
-          return jsonDecode(decoded);
-        } catch (_) {
-          return decoded;
-        }
-      }
-      return decoded;
-    } catch (_) {
-      return raw;
-    }
-  }
-
-  static String? _decodeJavaScriptString(Object? result) {
-    if (result == null) return null;
-    final raw = result.toString().trim();
-    if (raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is String) return decoded;
-      return decoded.toString();
-    } catch (_) {
-      return raw;
-    }
-  }
-
-  static String _normalize(String value) {
-    return value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
-  }
-
-  static Future<String?> readLastResponse(String provider) async {
-    final controller = _controllers[provider];
-    if (controller == null) return null;
-    return _readProviderResponse(controller, provider);
-  }
-}
-
-class _ObservationResult {
-  final String? response;
-  final String? reason;
-
-  const _ObservationResult({this.response, this.reason});
-}
