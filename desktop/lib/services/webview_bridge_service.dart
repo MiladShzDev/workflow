@@ -69,8 +69,9 @@ class WebViewBridgeService {
   static Future<Map<String, dynamic>> send(
     String provider,
     String prompt,
-    String requestId,
-  ) async {
+    String requestId, {
+    String interactionKind = 'execution',
+  }) async {
     if (_isCancelled(requestId)) {
       return _failure(provider, requestId, 'cancelled');
     }
@@ -300,6 +301,7 @@ class WebViewBridgeService {
         requestId,
         prompt,
         controller,
+        interactionKind: interactionKind,
       );
 
       if (observation.reason != null) {
@@ -343,8 +345,9 @@ class WebViewBridgeService {
     String provider,
     String requestId,
     String prompt,
-    WebViewController controller,
-  ) async {
+    WebViewController controller, {
+    String interactionKind = 'execution',
+  }) async {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
     final initialText = await _readProviderResponse(controller, provider);
@@ -408,18 +411,24 @@ class WebViewBridgeService {
 
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
-        final event = {
-          'type': 'execution_completed',
-          'request_id': requestId,
-          'provider': provider,
-          'data': {'response': finalResponse},
-        };
+        if (interactionKind == 'execution') {
+          final event = {
+            'type': 'execution_completed',
+            'request_id': requestId,
+            'provider': provider,
+            'data': {'response': finalResponse},
+          };
 
-        try {
-          await EventClient.send(event);
-          debugPrint('EXECUTION COMPLETED EVENT SENT');
-        } catch (error) {
-          debugPrint('EVENT SEND ERROR: $error');
+          try {
+            await EventClient.send(event);
+            debugPrint('EXECUTION COMPLETED EVENT SENT');
+          } catch (error) {
+            debugPrint('EVENT SEND ERROR: $error');
+          }
+        } else {
+          debugPrint(
+            'NON-EXECUTION PROVIDER INTERACTION COMPLETED: $interactionKind',
+          );
         }
 
         return _ObservationResult(response: finalResponse);
