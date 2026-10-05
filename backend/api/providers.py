@@ -38,6 +38,7 @@ async def flutter_bridge_sender(
     provider: str,
     prompt: str,
     request_id: str,
+    interaction_kind: str = "execution",
 ):
     try:
         async with httpx.AsyncClient(timeout=90.0) as client:
@@ -47,6 +48,7 @@ async def flutter_bridge_sender(
                     "provider": provider,
                     "prompt": prompt,
                     "request_id": request_id,
+                    "interaction_kind": interaction_kind,
                 },
             )
             data = response.json()
@@ -72,10 +74,11 @@ async def flutter_bridge_sender(
 def create_controller(provider: str):
     controller = WebViewController(provider)
     controller.attach(
-        lambda prompt, request_id=None: flutter_bridge_sender(
+        lambda prompt, request_id=None, interaction_kind="execution": flutter_bridge_sender(
             provider,
             prompt,
             request_id,
+            interaction_kind,
         )
     )
     return controller
