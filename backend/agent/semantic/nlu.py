@@ -51,7 +51,11 @@ class ExistingProviderLanguageInterpreter:
 
     async def interpret(self, *, text: str, request_id: str) -> Any:
         provider = self._select_provider()
-        return await provider.send(self._build_prompt(text), request_id)
+        return await provider.send(
+            self._build_prompt(text),
+            request_id,
+            interaction_kind="semantic_admission",
+        )
 
     @staticmethod
     def _build_prompt(text: str) -> str:
