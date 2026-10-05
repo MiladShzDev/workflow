@@ -543,12 +543,21 @@ class WebViewBridgeService {
         .contains(provider.trim().toLowerCase());
   }
 
+  @visibleForTesting
+  static bool usesMistralResponseExtractor(String provider) {
+    return const {'mistral', 'mistral-le-chat', 'mistral_vibe'}
+        .contains(provider.trim().toLowerCase());
+  }
+
   static Future<String?> _readProviderResponse(
     WebViewController controller,
     String provider,
   ) async {
     if (usesChatGPTResponseExtractor(provider)) {
       return _readChatGPTResponse(controller);
+    }
+    if (usesMistralResponseExtractor(provider)) {
+      return _readMistralResponse(controller);
     }
     if (provider == 'grok') {
       return _readGrokResponse(controller);
@@ -654,6 +663,71 @@ class WebViewBridgeService {
       return null;
     } catch (error) {
       debugPrint('CHATGPT RESPONSE READ ERROR: $error');
+      return null;
+    }
+  }
+
+  static Future<String?> _readMistralResponse(WebViewController controller) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const selectors = [
+    "[data-message-author-role='assistant']",
+    "[data-role='assistant']",
+    "[data-message-author='assistant']"
+  ];
+  const messages = [];
+  for (const selector of selectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!messages.includes(element)) messages.push(element);
+    }
+  }
+
+  const visibleMessages = messages.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+      getComputedStyle(element).visibility !== "hidden";
+  });
+  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
+  const last = candidates[candidates.length - 1];
+  if (!last) {
+    return JSON.stringify({found: false, count: 0, text: ""});
+  }
+
+  const content = last.querySelector(
+    '[dir="auto"], .markdown, .prose'
+  );
+  const extracted = (
+    content?.innerText ||
+    content?.textContent ||
+    last.innerText ||
+    last.textContent ||
+    ""
+  ).trim();
+
+  return JSON.stringify({
+    found: extracted.length > 0,
+    count: candidates.length,
+    text: extracted
+  });
+})();
+''');
+
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        final value = decoded['text'];
+        if (value is String && value.trim().isNotEmpty) {
+          debugPrint('MISTRAL RESPONSE FOUND: ' + value.trim().length.toString());
+          return value.trim();
+        }
+        return null;
+      }
+      if (decoded is String && decoded.trim().isNotEmpty) {
+        return decoded.trim();
+      }
+      return null;
+    } catch (error) {
+      debugPrint('MISTRAL RESPONSE READ ERROR: $error');
       return null;
     }
   }
