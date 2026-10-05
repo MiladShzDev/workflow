@@ -100,9 +100,16 @@ class CanonicalApplicationIntentAdapter:
         intent: NaturalLanguageIntent,
         project_name: str,
     ) -> bool:
+        # PROJECT is the high-level admission decision. Concrete artifact
+        # operations may be present as project requirements, but they are not
+        # executed at this boundary; Project planning owns their decomposition.
+        allowed_operations = CanonicalApplicationIntentAdapter._ALLOWED_PROJECT_OPERATIONS | {
+            "create_file",
+            "write_file",
+        }
         if any(
             not isinstance(operation, dict)
-            or operation.get("kind") not in CanonicalApplicationIntentAdapter._ALLOWED_PROJECT_OPERATIONS
+            or operation.get("kind") not in allowed_operations
             for operation in intent.operations
         ):
             return False
@@ -112,8 +119,6 @@ class CanonicalApplicationIntentAdapter:
             for operation in intent.operations
             if operation.get("kind") == IntentKind.CREATE_PROJECT
         ]
-        if not create_operations:
-            return False
 
         for operation in create_operations:
             parameters = operation.get("parameters", {})
