@@ -280,9 +280,18 @@ class _ProductionTaskVerifier:
         workspace = self._workspace_manager.get_workspace()
         project_root = workspace / "counter"
         evidence = self._evidence(task, operation, project_root)
+        evidence_items = tuple(
+            VerificationEvidence(
+                criterion=criterion,
+                satisfied=evidence.satisfied,
+                source=evidence.source,
+                detail=evidence.detail,
+            )
+            for criterion in task.acceptance_criteria
+        )
         result = self._engine.verify(
             task,
-            VerificationInput.from_task(task, (evidence,)),
+            VerificationInput.from_task(task, evidence_items),
         )
         if result.status.value == "verified":
             return ProjectTaskVerificationResult(
