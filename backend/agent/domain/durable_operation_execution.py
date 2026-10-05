@@ -10,7 +10,10 @@ from agent.actions.protocol import ActionProtocol
 from agent.domain.models import Task, TaskStatus
 from agent.domain.operation_intent import OperationIntent
 from agent.domain.operation_outcome import OperationOutcomeStatus
-from agent.domain.project_executable_operation import ProjectExecutableOperation
+from agent.domain.project_executable_operation import (
+    ProjectExecutableOperation,
+    ProjectExecutableOperationKind,
+)
 from agent.domain.project_execution_loop import (
     ProjectTaskExecutionResult,
     ProjectTaskExecutor,
@@ -156,7 +159,7 @@ class DurableOperationExecutionBoundary:
         # ActionProtocol/ActionExecutor inside the provider task executor.
         # Do not force this non-Action operation through the durable
         # ActionRequest intent/outcome boundary.
-        if operation.kind.value == "provider_execution":
+        if operation.kind is ProjectExecutableOperationKind.PROVIDER_EXECUTION:
             return await self._executor.execute(
                 task=task,
                 operation=operation,
