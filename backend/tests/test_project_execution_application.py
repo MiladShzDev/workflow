@@ -828,6 +828,56 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                 )
             )
 
+    def test_provider_verifier_resolves_project_prefixed_paths_without_double_prefix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                "project-acceptance",
+                "workspace-acceptance",
+            )
+            execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            execution_workspace.set_workspace(str(workspace.root_path))
+            project_root = workspace.root_path / "Batch25Acceptance"
+            project_root.mkdir()
+            (project_root / "README.md").write_text("Batch 25.7 acceptance artifact.")
+            executor = _ProductionTaskExecutor(
+                ActionExecutor(
+                    ActionRegistry(),
+                    workspace_manager=execution_workspace,
+                    command_executor=CommandExecutor(),
+                ),
+                execution_workspace,
+                project_name="Batch25Acceptance",
+            )
+            task = Task(
+                id="task-create-readme",
+                mission_id="mission-acceptance",
+                project_id="project-acceptance",
+                title="Create README.md",
+                description="Create the requested README file.",
+                acceptance_criteria=(
+                    "Batch25Acceptance/README.md exists.",
+                    "README.md contains exactly 'Batch 25.7 acceptance artifact.'",
+                ),
+            )
+            requests = (
+                ActionRequest(
+                    "create_file",
+                    {
+                        "path": "Batch25Acceptance/README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                ),
+            )
+            verifier = _ProductionTaskVerifier(execution_workspace, executor)
+            for criterion in task.acceptance_criteria:
+                self.assertTrue(
+                    verifier._criterion_satisfied_by_workspace(
+                        task=task,
+                        criterion=criterion,
+                        requests=requests,
+                    )
+                )
     def test_provider_acceptance_parser_preserves_exact_file_content(self):
         self.assertEqual(
             _ProductionTaskVerifier._file_expectation(
