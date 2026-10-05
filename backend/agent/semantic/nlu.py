@@ -66,7 +66,10 @@ The request may be written in ANY human language, with arbitrary wording,
 sentence structure, multiple goals, requirements, constraints and dependencies.
 
 Do NOT answer the user. Do NOT execute anything. Do NOT invent hidden requirements.
-Return ONLY valid JSON with this exact top-level shape:
+Return ONLY valid JSON with this exact top-level shape.
+Every string value must remain valid JSON: never place a raw double-quote character
+inside a string value. If you need to quote or echo user wording, paraphrase it
+or use single quotes inside the JSON string instead.
 {{
   "language": "language tag or unknown",
   "confidence": 0.0,
