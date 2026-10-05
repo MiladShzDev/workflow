@@ -11,6 +11,15 @@ Provider result باید قابل parse و canonicalize باشد و failure/meta
 
 Application-level provider rejection نیز failure واقعی است و نباید به‌عنوان request پذیرفته‌شده تفسیر شود.
 
+## Interaction Lifecycle
+
+Provider calls carry an explicit interaction kind across the ProviderSession → WebView bridge boundary:
+
+- `semantic_admission`: non-executing NLU interpretation. Its response is semantic admission evidence only and must not emit `execution_completed`.
+- `execution`: user-facing provider response generation. Its stable response is eligible to emit the single task execution completion event.
+
+The same task `request_id` may correlate both interactions, but interaction kind is the lifecycle discriminator. String inspection of provider prompts is not the authority for this distinction.
+
 ## Routing
 Provider selection باید policy-driven باشد و fan-out ناخواسته ایجاد نکند.
 
