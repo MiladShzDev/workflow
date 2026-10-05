@@ -156,11 +156,6 @@ class _ProductionTaskExecutor:
             )
 
         actions = ActionProtocol.normalize_many_strict(result.response.get("actions", []))
-        if not actions:
-            return ProjectTaskExecutionResult(
-                TaskStatus.FAILED,
-                "provider task completed without executable actions",
-            )
 
         executed: list[ActionResult] = []
         for action in actions:
@@ -175,12 +170,16 @@ class _ProductionTaskExecutor:
         self._provider_results[task.id] = {
             "provider": result.selected_provider_id,
             "response": result.response,
+            "requests": tuple(actions),
             "actions": tuple(executed),
         }
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
 
     def provider_result_for(self, task_id: str) -> dict | None:
         return self._provider_results.get(task_id)
+
+    def provider_results(self) -> dict[str, dict]:
+        return dict(self._provider_results)
 
     def request_for(self, task: Task, operation: ProjectExecutableOperation) -> ActionRequest | None:
         return self._request_for(task, operation)
@@ -345,6 +344,48 @@ class _ProductionTaskVerifier:
             )
         return False
 
+    def _provider_execution_evidence(
+        self,
+        *,
+        task: Task,
+        provider_result: dict | None,
+    ) -> bool:
+        if provider_result is None:
+            return False
+
+        requests = tuple(provider_result.get("requests", ()))
+        results = tuple(provider_result.get("actions", ()))
+        if len(requests) != len(results):
+            return False
+        if any(not isinstance(result, ActionResult) or not result.success for result in results):
+            return False
+
+        expectations: list[tuple[str, str]] = []
+        for previous in self._executor.provider_results().values():
+            for request in previous.get("requests", ()):
+                if request.name not in {"create_file", "write_file"}:
+                    continue
+                path = request.parameters.get("path")
+                content = request.parameters.get("content")
+                if isinstance(path, str) and path.strip() and isinstance(content, str):
+                    expectations.append((path, content))
+
+        if not expectations:
+            return bool(requests)
+
+        for path, content in expectations:
+            try:
+                metadata = self._filesystem.file_metadata(path)
+            except (FileNotFoundError, OSError, ValueError):
+                return False
+            if (
+                metadata["sha256"] != hashlib.sha256(content.encode("utf-8")).hexdigest()
+                or metadata["size"] != len(content.encode("utf-8"))
+            ):
+                return False
+
+        return True
+
     def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
         action_result = self._executor.result_for(task.id)
         if operation.kind is ProjectExecutableOperationKind.PROJECT_BOOTSTRAP:
@@ -376,7 +417,10 @@ class _ProductionTaskVerifier:
                 satisfied = self._filesystem_action_evidence(operation.action_request)
         elif operation.kind is ProjectExecutableOperationKind.PROVIDER_EXECUTION:
             provider_result = self._executor.provider_result_for(task.id)
-            satisfied = bool(provider_result and provider_result.get("actions"))
+            satisfied = self._provider_execution_evidence(
+                task=task,
+                provider_result=provider_result,
+            )
         else:
             satisfied = False
         return VerificationEvidence(
