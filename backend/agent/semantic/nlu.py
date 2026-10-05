@@ -328,16 +328,70 @@ class NaturalLanguageIntentResolver:
     @staticmethod
     def _parse_json(text: str) -> Any:
         payload = text.strip()
-        try:
-            return json.loads(payload)
-        except (TypeError, ValueError, json.JSONDecodeError):
-            match = re.search(r"\{.*\}", payload, flags=re.DOTALL)
-            if not match:
-                return None
+        candidates = [payload]
+        match = re.search(r"\{.*\}", payload, flags=re.DOTALL)
+        if match and match.group(0) != payload:
+            candidates.append(match.group(0))
+
+        for candidate in candidates:
             try:
-                return json.loads(match.group(0))
+                return json.loads(candidate)
             except (TypeError, ValueError, json.JSONDecodeError):
-                return None
+                repaired = NaturalLanguageIntentResolver._repair_unescaped_quotes(candidate)
+                if repaired == candidate:
+                    continue
+                try:
+                    return json.loads(repaired)
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    continue
+        return None
+
+    @staticmethod
+    def _repair_unescaped_quotes(text: str) -> str:
+        """Repair only unescaped quotes that cannot be JSON string terminators."""
+        repaired: list[str] = []
+        in_string = False
+        escaped = False
+        index = 0
+
+        while index < len(text):
+            char = text[index]
+            if not in_string:
+                repaired.append(char)
+                if char == '"':
+                    in_string = True
+                index += 1
+                continue
+
+            if escaped:
+                repaired.append(char)
+                escaped = False
+                index += 1
+                continue
+
+            if char == "\\":
+                repaired.append(char)
+                escaped = True
+                index += 1
+                continue
+
+            if char == '"':
+                lookahead = index + 1
+                while lookahead < len(text) and text[lookahead].isspace():
+                    lookahead += 1
+                next_char = text[lookahead] if lookahead < len(text) else ""
+                if next_char not in {",", "}", "]", ":"}:
+                    repaired.append("\\")
+                else:
+                    in_string = False
+                repaired.append('"')
+                index += 1
+                continue
+
+            repaired.append(char)
+            index += 1
+
+        return "".join(repaired)
 
     @staticmethod
     def _resolve_legacy_literal_file(text: str) -> NaturalLanguageIntent | None:
