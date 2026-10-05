@@ -129,6 +129,15 @@ void main() {
     }
   });
 
+  test('ChatGPT internal MYAGENT NLU prompts are never accepted as responses', () {
+    expect(
+      WebViewBridgeService.isInternalPromptEcho(
+        "You are MYAGENT's Natural Language Understanding layer. Return only valid JSON.",
+      ),
+      isTrue,
+    );
+  });
+
   test('ChatGPT transient connection states are never accepted as responses', () {
     for (final response in [
       'Connection interrupted',
