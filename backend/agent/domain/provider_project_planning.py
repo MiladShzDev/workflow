@@ -151,6 +151,11 @@ class ProviderProjectPlanningAdapter:
                 "max_dependencies_per_task": request.max_dependencies_per_task,
                 "architecture_rules": list(request.architecture_rules),
                 "required_shape": {
+                    "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
+                    "plan_id": "string",
+                    "mission_id": request.mission.id,
+                    "project_id": request.project.id,
+                    "workspace_id": request.project.workspace_id,
                     "project_intent": "string",
                     "mission_objective": "string",
                     "architecture_intent": ["string"],
