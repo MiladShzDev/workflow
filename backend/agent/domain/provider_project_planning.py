@@ -159,6 +159,7 @@ class ProviderProjectPlanningAdapter:
                     "rule": "required_capabilities must use provider capability vocabulary; do not use Workspace action names.",
                     "file_creation": "prefer coding when the task requires generating executable file actions",
                     "file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts",
+                    "runtime_thresholds": "Use default runtime routing thresholds unless the user explicitly requests a routing constraint: min_reliability=0.0, min_context_capacity=null, max_latency_ms=null.",
                 },
                 "required_shape": {
                     "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
