@@ -10,13 +10,13 @@ class WebViewController:
         self.provider = provider
 
         self._sender: Optional[
-            Callable[[str, str], Awaitable[dict]]
+            Callable[[str, str, str], Awaitable[dict]]
         ] = None
 
 
     def attach(
         self,
-        sender: Callable[[str, str], Awaitable[dict]],
+        sender: Callable[[str, str, str], Awaitable[dict]],
     ):
         self._sender = sender
 
@@ -32,6 +32,8 @@ class WebViewController:
         self,
         prompt: str,
         request_id: str,
+        *,
+        interaction_kind: str = "execution",
     ):
 
         if self._sender is None:
@@ -45,4 +47,5 @@ class WebViewController:
         return await self._sender(
             prompt,
             request_id,
+            interaction_kind,
         )
