@@ -48,10 +48,12 @@ class BaseAIProvider(ABC):
         self,
         message: str,
         request_id: str,
+        interaction_kind: str = "execution",
     ) -> str:
         return await self.session.send(
             message,
             request_id,
+            interaction_kind=interaction_kind,
         )
 
     @abstractmethod
