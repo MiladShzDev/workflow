@@ -277,6 +277,10 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"mission_id": "mission-1"', transport.prompt)
         self.assertIn('"project_id": "project-1"', transport.prompt)
         self.assertIn('"workspace_id": "workspace-1"', transport.prompt)
+        self.assertIn('"provider_capability_vocabulary"', transport.prompt)
+        self.assertIn('"routing_guidance"', transport.prompt)
+        self.assertIn('"file_creation": "prefer coding when the task requires generating executable file actions"', transport.prompt)
+        self.assertIn('"file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts"', transport.prompt)
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
