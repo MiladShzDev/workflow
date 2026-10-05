@@ -108,7 +108,7 @@ This bootstrap makes a newly configured text-capable Provider routable on its fi
 
 Generic non-project natural-language admission may resolve intent before the execution worker starts. For CHAT and QUESTION intents, that canonical resolved intent is carried forward through TaskRunner → RequestWorker → ExecutionEngine so the execution path does not invoke the provider-backed NLU boundary a second time.
 
-The execution provider call remains separate from semantic admission: a chat request therefore has one semantic-resolution call followed by the provider response-generation call. The NLU prompt/result is not persisted as the user-facing execution result.
+The execution provider call remains separate from semantic admission: a chat request therefore has one semantic-resolution call followed by the provider response-generation call. The NLU prompt/result is not persisted as the user-facing execution result. The provider boundary carries an explicit interaction kind: semantic admission uses `semantic_admission`, while user-facing generation uses `execution`. The Desktop WebView bridge must emit `execution_completed` only for the latter; semantic admission may return a provider response but cannot complete the task lifecycle.
 
 When no coding-artifact plan exists, ExecutionEngine resolves semantic intent before provider execution even if a provider is explicitly supplied. This allows provider-backed NLU to produce a canonical local ActionProtocol action (for example create_file) without sending that already-resolved local action back through provider generation. A pre-resolved intent skips this second semantic-resolution step. Coding-artifact plans remain on their explicit provider-generation path.
 
