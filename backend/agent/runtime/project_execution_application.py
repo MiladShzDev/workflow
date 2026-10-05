@@ -13,6 +13,7 @@ from agent.actions.protocol import ActionProtocol
 from agent.actions.ide import IdeAction
 from agent.actions.process import ProcessAction
 from agent.actions.create_file import CreateFileAction
+from agent.actions.read_file import ReadFileAction
 from agent.actions.write_file import WriteFileAction
 from agent.actions.delete_file import DeleteFileAction
 from agent.actions.move_file import MoveFileAction
@@ -558,6 +559,7 @@ class ProjectExecutionApplicationBoundary:
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         filesystem_actions = (
             CreateFileAction(FileSystemManager(execution_workspace)),
+            ReadFileAction(FileSystemManager(execution_workspace)),
             WriteFileAction(FileSystemManager(execution_workspace)),
             DeleteFileAction(FileSystemManager(execution_workspace)),
             MoveFileAction(FileSystemManager(execution_workspace)),
