@@ -688,7 +688,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             ),
         )
 
-        self.assertEqual(boundary._profiles()["provider-empty"].capabilities, ())
+        self.assertEqual(boundary._profiles()["provider-empty"].capabilities, ("text-generation",))
 
     @staticmethod
     def _registry(*providers):

@@ -517,10 +517,13 @@ class ProjectExecutionApplicationBoundary:
             )
         else:
             model = self._execution_model_from_plan(plan)
-            operation_kinds = self._operation_kinds(
-                model,
-                provider_planned=routing_requirements is not None,
-            )
+            if routing_requirements is not None:
+                operation_kinds = self._operation_kinds(
+                    model,
+                    provider_planned=True,
+                )
+            else:
+                operation_kinds = self._operation_kinds(model)
             action_requests = {}
             if self._revised_action_request_resolver is not None:
                 for task in model.task_graph.tasks:
@@ -824,10 +827,7 @@ class ProjectExecutionApplicationBoundary:
             }
         if len(model.task_graph.task_ids) == len(kinds):
             return dict(zip(model.task_graph.task_ids, kinds))
-        return {
-            task_id: ProjectExecutableOperationKind.PROVIDER_EXECUTION
-            for task_id in model.task_graph.task_ids
-        }
+        raise ValueError("unsupported project execution task graph; expected five-task workflow")
 
     def _profiles(self) -> dict[str, CapabilityProfile]:
         profiles: dict[str, CapabilityProfile] = {}

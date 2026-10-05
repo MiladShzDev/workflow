@@ -227,7 +227,7 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
             self.assertEqual(result.status, TaskStatus.COMPLETED)
             self.assertEqual(executor.calls, 1)
-            self.assertEqual(intent_store._read_records(), set())
+            self.assertEqual(intent_store._read_records(), {})
             self.assertEqual(outcome_store._read_records(), {})
 
 
