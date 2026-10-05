@@ -216,8 +216,8 @@ class _ProductionTaskExecutor:
                 return False
             if expected_content is not None:
                 if not any(
-                    action.name in {"create_file", "write_file"}
-                    and action.parameters.get("content") == expected_content
+                    action.parameters.get("content") == expected_content
+                    or action.parameters.get("expected_content") == expected_content
                     for action in matching
                 ):
                     return False
