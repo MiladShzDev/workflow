@@ -878,6 +878,20 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                         requests=requests,
                     )
                 )
+    def test_provider_acceptance_parser_preserves_unquoted_terminal_punctuation(self):
+        self.assertEqual(
+            _ProductionTaskVerifier._file_expectation(
+                "README.md contains exactly Batch 25.7 acceptance artifact."
+            ),
+            ("README.md", "Batch 25.7 acceptance artifact.", None),
+        )
+        self.assertEqual(
+            _ProductionTaskVerifier._file_expectation(
+                "acceptance.txt contains exactly PROJECT_E2E_OKI."
+            ),
+            ("acceptance.txt", "PROJECT_E2E_OKI.", None),
+        )
+
     def test_provider_acceptance_parser_preserves_exact_file_content(self):
         self.assertEqual(
             _ProductionTaskVerifier._file_expectation(
