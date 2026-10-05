@@ -442,7 +442,13 @@ class WebViewBridgeService {
     if (signature.isEmpty) return true;
     if (initialSignature != null && signature == initialSignature) return true;
     if (signature == _normalize(prompt)) return true;
+    if (_looksLikeInternalPromptEcho(response)) return true;
     return _looksLikeTransientProviderState(response);
+  }
+
+  @visibleForTesting
+  static bool isInternalPromptEcho(String response) {
+    return _looksLikeInternalPromptEcho(response);
   }
 
   @visibleForTesting
@@ -473,6 +479,16 @@ class WebViewBridgeService {
       'response was interrupted',
     ];
     return transientFragments.any(normalized.contains);
+  }
+
+  static bool _looksLikeInternalPromptEcho(String response) {
+    final normalized = _normalize(response);
+    const markers = [
+      "you are myagent's natural language understanding layer",
+      'return only valid json with this exact top-level shape',
+      'user request:',
+    ];
+    return markers.any(normalized.contains);
   }
 
   static bool _looksLikeTransientProviderState(String response) {
