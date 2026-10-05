@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from agent.providers.core.provider_session import ProviderSession
+from agent.providers.core.webview_controller import WebViewController
 from agent.providers.dynamic import DynamicWebProvider
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.semantic.nlu import ExistingProviderLanguageInterpreter
@@ -54,6 +55,28 @@ class ProviderInteractionLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["success"])
         self.assertEqual(controller.request_id, "request-1")
         self.assertEqual(controller.interaction_kind, "semantic_admission")
+
+    async def test_webview_controller_forwards_interaction_kind(self):
+        calls = []
+
+        async def sender(prompt, request_id, interaction_kind):
+            calls.append((prompt, request_id, interaction_kind))
+            return {"success": True}
+
+        controller = WebViewController("chatgpt_web")
+        controller.attach(sender)
+
+        result = await controller.send(
+            "hello",
+            "request-controller",
+            interaction_kind="semantic_admission",
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(
+            calls,
+            [("hello", "request-controller", "semantic_admission")],
+        )
 
     async def test_dynamic_web_provider_forwards_interaction_kind(self):
         provider = DynamicWebProvider(
