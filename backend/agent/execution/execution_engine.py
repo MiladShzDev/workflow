@@ -420,10 +420,12 @@ class ExecutionEngine:
             return intent.get("requires_execution") is True
         metadata = getattr(intent, "metadata", {})
         return (
-            isinstance(metadata, dict)
-            and metadata.get("intent_resolution") in {"natural_language", "local_llm", "provider_nlu"}
-            and getattr(intent, "requires_execution", False) is True
+            getattr(intent, "requires_execution", False) is True
             and bool(getattr(intent, "operations", []))
+            and (
+                not isinstance(metadata, dict)
+                or metadata.get("intent_resolution") in {None, "natural_language", "local_llm", "provider_nlu"}
+            )
         )
 
     @staticmethod
