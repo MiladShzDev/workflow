@@ -83,10 +83,18 @@ class _ProductionTaskExecutor:
         action_executor: ActionExecutor,
         workspace_manager: WorkspaceManager,
         action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
+        project_name: str | None = None,
+        mission_acceptance_criteria: tuple[str, ...] = (),
     ) -> None:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
         self._action_request_resolver = action_request_resolver
+        self._project_name_value = project_name.strip() if isinstance(project_name, str) and project_name.strip() else None
+        self._mission_acceptance_criteria = tuple(
+            value.strip()
+            for value in mission_acceptance_criteria
+            if isinstance(value, str) and value.strip()
+        )
         self._last_results: dict[str, ActionResult] = {}
         self._provider_results: dict[str, dict] = {}
         self._application_run_succeeded = False
@@ -136,10 +144,15 @@ class _ProductionTaskExecutor:
                 "title": task.title,
                 "description": task.description,
                 "acceptance_criteria": list(task.acceptance_criteria),
+                "project_name": self._project_name_value,
+                "mission_acceptance_criteria": list(self._mission_acceptance_criteria),
                 "instruction": (
                     "Execute this project task. Return only the executable actions "
-                    "required to satisfy it. Do not claim workspace changes unless "
-                    "the returned actions actually perform them."
+                    "required to satisfy it. Use the mission_acceptance_criteria as "
+                    "authoritative exact requirements when they provide literal "
+                    "paths or file contents. Do not ask for clarification when the "
+                    "required value is already present there. Do not claim workspace "
+                    "changes unless the returned actions actually perform them."
                 ),
             },
             ensure_ascii=False,
@@ -156,6 +169,11 @@ class _ProductionTaskExecutor:
             )
 
         actions = ActionProtocol.normalize_many_strict(result.response.get("actions", []))
+        if not actions:
+            return ProjectTaskExecutionResult(
+                TaskStatus.FAILED,
+                "provider returned no executable actions",
+            )
 
         executed: list[ActionResult] = []
         for action in actions:
@@ -624,6 +642,8 @@ class ProjectExecutionApplicationBoundary:
             action_executor,
             execution_workspace,
             action_request_resolver=self._revised_action_request_resolver,
+            project_name=plan.project.name,
+            mission_acceptance_criteria=plan.mission.acceptance_criteria,
         )
         if self._provider_bridge is not None:
             executor.configure_provider_bridge(self._provider_bridge)
