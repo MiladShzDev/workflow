@@ -85,7 +85,7 @@ def _run_real_production_filesystem_crash(workspace_root: str) -> None:
         id="provider-production",
         display_name="Production",
         provider_type=ProviderType.WEB,
-        capabilities=("coding",),
+        capabilities=("code-generation",),
     ))
     def request_for(task):
         return ActionRequest("create_file", {
@@ -129,7 +129,7 @@ def _run_real_production_command_crash(workspace_root: str) -> None:
         id="provider-production",
         display_name="Production",
         provider_type=ProviderType.WEB,
-        capabilities=("coding",),
+        capabilities=("code-generation",),
     ))
 
     def request_for(task):
@@ -279,7 +279,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                     id="provider-production",
                     display_name="Production",
                     provider_type=ProviderType.WEB,
-                    capabilities=("coding",),
+                    capabilities=("code-generation",),
                 )
             )
             first_process_manager = _CrashOnceProcessManager()
@@ -328,7 +328,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                     id="provider-production",
                     display_name="Production",
                     provider_type=ProviderType.WEB,
-                    capabilities=("coding",),
+                    capabilities=("code-generation",),
                 )
             )
             execution_workspace = WorkspaceManager(
@@ -499,7 +499,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                     id="provider-production",
                     display_name="Production",
                     provider_type=ProviderType.WEB,
-                    capabilities=("coding",),
+                    capabilities=("code-generation",),
                 )
             )
             second = _FilesystemProductionCrashBoundary(
@@ -548,7 +548,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                     id="provider-production",
                     display_name="Production",
                     provider_type=ProviderType.WEB,
-                    capabilities=("coding",),
+                    capabilities=("code-generation",),
                 )
             )
             execution_workspace = WorkspaceManager(
@@ -619,7 +619,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                     id="provider-production",
                     display_name="Production",
                     provider_type=ProviderType.WEB,
-                    capabilities=("coding",),
+                    capabilities=("code-generation",),
                 )
             )
             execution_workspace = WorkspaceManager(
