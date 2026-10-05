@@ -410,7 +410,7 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
             resolved.evidence,
             ('The request is a simple greeting instruction: "say hello".',),
         )
-        self.assertEqual(resolved.operations[0]["kind"], "respond")
+        self.assertEqual(resolved.operations, ())
 
     async def test_request_id_is_forwarded_to_resolver(self):
         interpreter = _SemanticInterpreter(_project_payload())
