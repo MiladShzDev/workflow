@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import unittest
+from types import SimpleNamespace
 
 from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.domain.provider_project_planning import ProviderProjectPlanningAdapter
@@ -10,6 +12,8 @@ from agent.semantic.nlu import ExistingProviderLanguageInterpreter, NaturalLangu
 from agent.runtime.application_intent_integration import (
     ApplicationIntentIntegrationBoundary,
 )
+from agent.task_runner import TaskRunner
+from agent.core.request_state import RequestStateManager
 
 
 class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
@@ -457,6 +461,63 @@ class RuntimeProviderRegistryAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(resolved, dict)
         self.assertEqual(resolved["request_id"], "request-runtime-provider")
         self.assertIn('"intent_class":"PROJECT"', resolved["response"])
+
+
+class GenericTaskSubmissionAcknowledgementTests(unittest.IsolatedAsyncioTestCase):
+    async def test_provider_nlu_does_not_block_task_submission_ack(self):
+        class SlowIntentIntegration:
+            async def evaluate_async(self, *, request_id, task):
+                await asyncio.sleep(0.05)
+                return SimpleNamespace(
+                    handled=False,
+                    resolved_intent={"intent_class": "CHAT"},
+                )
+
+        class Worker:
+            def __init__(self, request_manager):
+                self.request_manager = request_manager
+                self.calls = []
+
+            async def submit(self, **kwargs):
+                self.calls.append(kwargs)
+                return self.request_manager.update_status(
+                    kwargs["request_id"],
+                    "queued",
+                )
+
+        request_manager = RequestStateManager()
+        worker = Worker(request_manager)
+        runner = TaskRunner(
+            workspace_manager=None,
+            orchestrator=None,
+            planner=None,
+            request_worker=worker,
+            context=None,
+            request_manager=request_manager,
+            intent_integration=SlowIntentIntegration(),
+        )
+
+        result = await runner.run("say hello")
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "queued")
+        request_id = result["id"]
+        self.assertIsInstance(request_id, str)
+
+        state_before_nlu = request_manager.get(request_id)
+        self.assertEqual(state_before_nlu["status"], "created")
+
+        await asyncio.sleep(0.08)
+
+        state_after_nlu = request_manager.get(request_id)
+        self.assertEqual(state_after_nlu["status"], "queued")
+        self.assertEqual(len(worker.calls), 1)
+        self.assertEqual(
+            worker.calls[0]["semantic_intent"],
+            {"intent_class": "CHAT"},
+        )
+
+
 
 
 if __name__ == "__main__":
