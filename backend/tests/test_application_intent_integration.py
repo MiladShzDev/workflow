@@ -389,6 +389,29 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertFalse(result.handled)
 
+    async def test_provider_json_with_unescaped_inner_quote_is_recovered(self):
+        malformed = (
+            '{"language":"en","confidence":1.0,"intent_class":"CHAT",'
+            '"evidence":["The request is a simple greeting instruction: "say hello"."],'
+            '"goal":"say hello","entities":{},"requirements":[],"constraints":{},'
+            '"operations":[{"kind":"respond","parameters":{"content":"hello"},'
+            '"constraints":{},"depends_on":[]}]}'
+        )
+        resolver = NaturalLanguageIntentResolver(_SemanticInterpreter(malformed))
+
+        resolved = await resolver.resolve_async(
+            text="say hello",
+            request_id="request-malformed-json",
+        )
+
+        self.assertEqual(resolved.phase25_kind, "CHAT")
+        self.assertEqual(resolved.goal, "say hello")
+        self.assertEqual(
+            resolved.evidence,
+            ('The request is a simple greeting instruction: "say hello".',),
+        )
+        self.assertEqual(resolved.operations[0]["kind"], "respond")
+
     async def test_request_id_is_forwarded_to_resolver(self):
         interpreter = _SemanticInterpreter(_project_payload())
         boundary = ApplicationIntentIntegrationBoundary(
