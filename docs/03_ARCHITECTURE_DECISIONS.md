@@ -949,6 +949,38 @@ The composition seam receives canonical lifecycle/version/artifact/verification 
 **Validation:** 91/91 local tests PASS; compileall PASS; git diff checks PASS; focused activation-interruption and partial-commit recovery tests PASS.
 \n\n\n## ADR-043 — Generic Autonomous Project Orchestration & Provider-Backed Project Intake\n\n**Status:** Accepted as the Phase 25 architectural definition; implementation pending.\n\n**Context**\n\nPhases 23, 24 and 24.5 established durable, resumable, revisable Project execution and the Project Revision Control Plane. The remaining product-level gap is generic natural-language Project intake: a user should not need a domain-specific `project:` or `mission:` prefix, and the system must distinguish Project intent from ordinary task/chat/question traffic before constructing a Project.\n\nHistorical PR #230 contains partial evidence for this direction, but its branch predates the current `main` architecture and is not a merge source for Phase 25.\n\n**Decision**\n\nIntroduce a bounded orchestration layer with the following responsibilities:\n\n`User Request → Generic Intent Resolution → Provider-backed Project Planning → Plan Normalization/Validation → Durable Project Control Plane → Capability/Modality-aware Task Routing → Existing ProjectExecutionLoop`.\n\nIntent resolution admits exactly PROJECT, TASK, CHAT, QUESTION or AMBIGUOUS. Ambiguous or malformed provider output fails closed. Project planning is provider-backed but non-mutating. Materialization persists validated control-plane state without Workspace mutation. Task routing assigns provider capacity but does not execute Tasks.\n\nAll actual Project execution remains in the existing ProjectExecutionLoop. All Workspace mutation remains in `ActionProtocol → ActionValidator → ActionExecutor`. Existing verification, recovery/reconciliation and Project Revision Control Plane remain authoritative.\n\n**Rationale**\n\nThis closes the architectural gap without duplicating execution authority. Keeping semantic reasoning above deterministic execution preserves the established trust boundary: providers can reason and plan, while canonical local execution remains validated, auditable and bounded.\n\n**Consequences**\n\n- generic natural-language Project admission becomes a first-class contract;\n- Project planning becomes domain-independent and provider-backed;\n- Task routing can consume explicit capability/modality requirements;\n- existing durable execution/revision infrastructure is reused rather than replaced;\n- real Desktop E2E becomes the final product-level acceptance boundary;\n- no claim is made that Phase 25 is implemented until its Batches are locally validated and merged.\n\n**Implementation**\n\nPhase 25 — Batches 25.1–25.7. Definition: `docs/history/PHASE25_DEFINITION_2026-09-28.md`.\n
 
+## ADR-045 — Semantic Admission Is Not Task Execution
+
+**Status:** Accepted for PR #294 implementation; local validation pending.
+
+**Context**
+
+Generic natural-language admission uses the existing Provider/WebView runtime to resolve a request into CHAT, QUESTION, TASK or PROJECT semantics. The same task request ID may therefore participate in two provider interactions: semantic admission and, when appropriate, user-facing response generation. The previous bridge path treated every stable provider response as an execution completion event, allowing the NLU JSON response to complete the task lifecycle before the user-facing response.
+
+**Decision**
+
+Carry an explicit provider interaction kind through the ProviderSession → WebView bridge boundary. Semantic admission uses `semantic_admission`; user-facing generation uses `execution`. The Desktop bridge emits `execution_completed` only for `execution` interactions. The backend remains authoritative for RequestStateManager terminal state; the Desktop event is observational and must not create a second lifecycle authority.
+
+Prompt-string filtering is not the lifecycle boundary. The interaction kind is the explicit protocol discriminator.
+
+**Rationale**
+
+Semantic reasoning and provider response generation are distinct lifecycle phases even when they use the same provider, WebView and task request ID. An explicit protocol field makes the separation deterministic, provider-agnostic and testable.
+
+**Consequences**
+
+- NLU provider responses cannot independently complete a task.
+- User-facing provider execution remains eligible for exactly one completion event.
+- Existing request correlation by task `request_id` is preserved.
+- Provider-specific prompt text is not used as lifecycle authority.
+- Local macOS E2E remains required before acceptance.
+
+**Implementation**
+
+PR #294 — Task Result Lifecycle / Capability Routing.
+
+---
+
 ## ADR-044 — Desktop Project-Orchestration Presentation Boundary
 
 **Status:** Accepted for Phase 25.8; implementation pending.
