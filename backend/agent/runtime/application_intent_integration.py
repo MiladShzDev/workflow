@@ -34,6 +34,7 @@ class ApplicationIntentIntegrationResult:
     decision: IntelligenceDecision | None = None
     plan: object | None = None
     provider_plan: ValidatedProviderProjectPlan | None = None
+    resolved_intent: object | None = None
 
     @property
     def kind(self) -> str | None:
@@ -167,12 +168,17 @@ class ApplicationIntentIntegrationBoundary:
                 ),
             )
 
+        if phase25.kind == Phase25IntentKind.TASK:
+            return ApplicationIntentIntegrationResult(handled=False)
+
         if phase25.kind in {
-            Phase25IntentKind.TASK,
             Phase25IntentKind.CHAT,
             Phase25IntentKind.QUESTION,
         }:
-            return ApplicationIntentIntegrationResult(handled=False)
+            return ApplicationIntentIntegrationResult(
+                handled=False,
+                resolved_intent=resolved,
+            )
 
         if phase25.kind == Phase25IntentKind.AMBIGUOUS:
             return ApplicationIntentIntegrationResult(

@@ -17,6 +17,7 @@ class ProjectExecutableOperationKind(str, Enum):
 
     PROJECT_BOOTSTRAP = "project_bootstrap"
     ACTION_EXECUTION = "action_execution"
+    PROVIDER_EXECUTION = "provider_execution"
     PROJECT_VERIFICATION = "project_verification"
     IDE_OPEN = "ide_open"
     APPLICATION_RUN = "application_run"

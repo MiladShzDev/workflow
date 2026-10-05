@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import datetime
 from typing import Any
@@ -12,9 +13,12 @@ from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 
 
 class TaskRunner:
+
+    _EXPLICIT_PREFIXES = ("mission:", "project:")
 
     def __init__(
         self,
@@ -39,12 +43,17 @@ class TaskRunner:
         self.intent_integration = intent_integration
         self.project_mission_initialization = project_mission_initialization
         self.project_execution_application = project_execution_application
+        self._coding_task_decomposer = CodingTaskDecomposer()
+        self._background_runs: set[asyncio.Task] = set()
 
     async def run(
         self,
         task: str,
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
+        *,
+        _request_id: str | None = None,
+        _deferred: bool = False,
     ) -> dict[str, Any]:
         task = task.strip()
         if not task:
@@ -71,13 +80,46 @@ class TaskRunner:
                 "actions": [],
             }
 
-        request_id = str(uuid.uuid4())
+        request_id = _request_id or str(uuid.uuid4())
         request_provider = (
             ",".join(provider_names)
             if provider_names is not None
             else provider_name or "auto"
         )
         self.request_manager.create(request_id, request_provider, task)
+
+        # Provider-backed generic natural-language admission may take longer than
+        # the HTTP submission SLA because it waits for a WebView provider. The
+        # task endpoint must acknowledge acceptance before that work starts.
+        # Explicit mission/project contracts keep their synchronous admission
+        # semantics; generic requests are continued in a background coroutine.
+        if self.intent_integration is not None and not _deferred:
+            normalized = task.casefold()
+            if not normalized.startswith(self._EXPLICIT_PREFIXES):
+                background = asyncio.create_task(
+                    self._run_deferred(
+                        task=task,
+                        provider_name=provider_name,
+                        provider_names=provider_names,
+                        request_id=request_id,
+                    )
+                )
+                self._background_runs.add(background)
+                background.add_done_callback(self._background_runs.discard)
+                state = self.request_manager.get(request_id) or {}
+                return {
+                    "success": True,
+                    "id": request_id,
+                    "task": task,
+                    "status": "queued",
+                    "message": "Task queued successfully",
+                    "created_at": state.get(
+                        "created_at",
+                        datetime.now().isoformat(),
+                    ),
+                    "data": {},
+                    "actions": [],
+                }
 
         if self.intent_integration is not None:
             evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
@@ -182,6 +224,11 @@ class TaskRunner:
                             execution = await self.project_execution_application.run(
                                 plan=intent_result.plan,
                                 request_id=request_id,
+                                routing_requirements=(
+                                    intent_result.provider_plan.routing_requirements
+                                    if intent_result.provider_plan is not None
+                                    else None
+                                ),
                             )
                         except (TypeError, ValueError, OSError, RuntimeError) as exc:
                             response = {
@@ -278,11 +325,21 @@ class TaskRunner:
         submitted = await self._request_worker.submit(
             request_id=request_id,
             project_id="default",
-            capability="coding",
+            capability=(
+                "coding"
+                if self._coding_task_decomposer.decompose(task) is not None
+                else "text-generation"
+            ),
             task=task,
             request_manager=self.request_manager,
             provider_name=provider_name,
             provider_names=provider_names,
+            semantic_intent=(
+                intent_result.resolved_intent
+                if self.intent_integration is not None
+                and not intent_result.handled
+                else None
+            ),
         )
 
         if not submitted:
@@ -317,6 +374,32 @@ class TaskRunner:
             "data": {},
             "actions": [],
         }
+
+    async def _run_deferred(
+        self,
+        *,
+        task: str,
+        provider_name: str | None,
+        provider_names: list[str] | None,
+        request_id: str,
+    ) -> None:
+        try:
+            await self.run(
+                task,
+                provider_name=provider_name,
+                provider_names=provider_names,
+                _request_id=request_id,
+                _deferred=True,
+            )
+        except Exception as exc:
+            self.request_manager.set_response(
+                request_id,
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": f"Deferred task execution failed: {exc}",
+                },
+            )
 
     def cancel(self, request_id: str) -> bool:
         return self._request_worker.cancel(request_id, self.request_manager)

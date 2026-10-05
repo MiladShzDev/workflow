@@ -88,7 +88,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
-from agent.execution.provider_bridge import configure_provider_runtime
+from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
 from agent.execution.request_worker import RequestWorker
 from agent.filesystem import FileSystemManager
 from agent.git_sandbox import GitSandbox
@@ -101,6 +101,7 @@ from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
+from agent.providers.capability_profile_service import default_capability_profile_service
 from agent.router.provider_registry import init_registry
 from agent.workspace import WorkspaceManager
 
@@ -181,6 +182,9 @@ class AgentContainer:
         # Runtime providers are created exclusively from user-managed definitions.
         # A fresh installation therefore has no implicit vendor providers.
         self.provider_manager = ProviderManager()
+        # Natural-language admission and runtime execution must observe the
+        # same user-managed provider runtime registry.
+        init_registry(self.provider_manager)
 
         provider_store = ProviderStore(Path(__file__).resolve().parent.parent / "data" / "providers.json")
         self.provider_registry = ProviderRegistry(provider_store)
@@ -253,10 +257,13 @@ class AgentContainer:
             self.action_planner,
             self.process_manager,
         )
+        self.capability_profile_service = default_capability_profile_service()
         self.execution_engine = ExecutionEngine(
             self.orchestrator,
             self.project_context,
             self.process_manager,
+            provider_registry=self.provider_registry,
+            capability_profile_service=self.capability_profile_service,
         )
 
         self.request_manager = RequestStateManager()
@@ -286,10 +293,18 @@ class AgentContainer:
         self.project_mission_initialization = ProjectMissionInitializationBoundary(
             self.project_bootstrap_integrator,
         )
+        self.provider_bridge = ProviderBridge(
+            provider_manager=self.provider_manager,
+            definition_registry=self.provider_registry,
+            credential_resolver=self.provider_credential_resolver,
+            capability_profile_service=self.capability_profile_service,
+        )
         self.project_execution_application = ProjectExecutionApplicationBoundary(
             workspace_manager=self.workspace_manager,
             process_manager=self.process_manager,
             provider_registry=self.provider_registry,
+            capability_profile_service=self.capability_profile_service,
+            provider_bridge=self.provider_bridge,
         )
 
         self.software_factory_runtime = SoftwareFactoryRuntimeBoundary(

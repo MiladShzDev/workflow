@@ -220,9 +220,12 @@ class ProviderCapabilityRegistry:
         provider_id: str,
         capabilities: tuple[str, ...],
         *,
+        default_modality: str | None = None,
         force: bool = False,
     ) -> None:
         self.ensure_provider(provider_id)
+        if default_modality is not None and not default_modality.strip():
+            raise ValueError("default_modality must not be empty")
         if not force and not self._automatic_updates.get(provider_id, True):
             return
         retained = [
@@ -238,6 +241,7 @@ class ProviderCapabilityRegistry:
                 observed_at=utc_now(),
                 evidence_id=f"definition-metadata:{provider_id}:{capability}",
                 success=True,
+                modality=default_modality,
             )
             for capability in sorted(set(capabilities))
         ]

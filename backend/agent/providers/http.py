@@ -32,7 +32,13 @@ class DynamicHTTPProvider(BaseAIProvider):
         base["connected"] = self.definition.enabled and self.definition.endpoint is not None
         return base
 
-    async def send(self, message: str, request_id: str) -> Any:
+    async def send(
+        self,
+        message: str,
+        request_id: str,
+        *,
+        interaction_kind: str = "execution",
+    ) -> Any:
         if not isinstance(message, str):
             raise ValueError("message must be a string")
         if not isinstance(request_id, str) or not request_id.strip():

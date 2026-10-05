@@ -77,3 +77,48 @@ RoutingDecision
   └── observable reasons
 
 این contract برای Sliceهای بعدی Provider Session / Multi-Provider Orchestration خواهد بود.
+
+
+## Generic Request Runtime Integration
+
+مسیر عمومی Request/Task نیز باید از همین TaskRouter استفاده کند:
+
+TaskRunner → capability classification → TaskRouter + CapabilityProfile → single selected Provider → ProviderBridge
+
+provider_names فقط وقتی مجاز است که caller آن را صریحاً ارسال کرده باشد. نبودن provider_names به‌هیچ‌وجه به معنی fan-out روی همه Providerهای فعال نیست.
+
+برای درخواست‌های generic، capability پیش‌فرض دیگر coding نیست؛ درخواست‌های non-coding به text-generation می‌روند و درخواست‌هایی که CodingTaskDecomposer آن‌ها را به‌عنوان coding artifact تشخیص دهد با capability coding route می‌شوند.
+
+## Capability Profile Bootstrap Contract
+
+Generic text execution depends on a real, routable CapabilityProfile; it must not rely on provider-name fallback or prior task evidence.
+
+The runtime capability contract currently provides:
+
+- every supported dynamic runtime adapter exposes a text request/response boundary;
+- `text-generation` is therefore bootstrapped as a baseline capability for supported provider types;
+- metadata capabilities are recorded with the `text` modality so modality filtering does not reject otherwise valid text providers;
+- provider-specific declared capabilities remain the specialization signal;
+- probe, task-outcome, verification and history evidence may refine the profile after bootstrap.
+
+This bootstrap makes a newly configured text-capable Provider routable on its first task while preserving TaskRouter as the sole capability-aware selector. It does not introduce a provider-name preference or default fan-out.
+
+
+## Single-resolution semantic lifecycle
+
+Generic non-project natural-language admission may resolve intent before the execution worker starts. For CHAT and QUESTION intents, that canonical resolved intent is carried forward through TaskRunner → RequestWorker → ExecutionEngine so the execution path does not invoke the provider-backed NLU boundary a second time.
+
+The execution provider call remains separate from semantic admission: a chat request therefore has one semantic-resolution call followed by the provider response-generation call. The NLU prompt/result is not persisted as the user-facing execution result. The provider boundary carries an explicit interaction kind: semantic admission uses `semantic_admission`, while user-facing generation uses `execution`. The Desktop WebView bridge must emit `execution_completed` only for the latter; semantic admission may return a provider response but cannot complete the task lifecycle.
+
+When no coding-artifact plan exists, ExecutionEngine resolves semantic intent before provider execution even if a provider is explicitly supplied. This allows provider-backed NLU to produce a canonical local ActionProtocol action (for example create_file) without sending that already-resolved local action back through provider generation. A pre-resolved intent skips this second semantic-resolution step. Coding-artifact plans remain on their explicit provider-generation path.
+
+
+## Generic task submission acknowledgement
+
+Provider-backed generic natural-language admission is asynchronous with respect to the HTTP task submission contract.
+
+The `POST /api/v1/task` boundary must acknowledge a newly created request as `queued` without waiting for the provider-backed NLU call. The NLU admission then continues in the background and transitions the same request through the existing RequestWorker lifecycle.
+
+This separation prevents a WebView/provider response latency from consuming the Desktop's short task-submission timeout. The request ID returned by the submission response remains the correlation key for status polling and execution events.
+
+Explicit `mission:` / `project:` contracts retain their existing synchronous admission path because their local admission does not depend on the provider-backed NLU round trip.

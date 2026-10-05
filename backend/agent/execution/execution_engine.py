@@ -16,6 +16,11 @@ from agent.actions.models import ActionExecutionResult, ActionRequest, ActionRes
 from agent.actions.protocol import ActionProtocol
 from agent.core.decision_aggregator import DecisionAggregator
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
+from agent.providers.capability_profile_service import default_capability_profile_service
+from agent.providers.health import ProviderHealthTracker
+from agent.providers.quota import ProviderQuotaTracker
+from agent.providers.registry import ProviderRegistry
+from agent.providers.routing import TaskRouter, TaskRoutingRequirements
 
 
 class ExecutionEngine:
@@ -26,9 +31,16 @@ class ExecutionEngine:
         context,
         process_manager: ProcessManager | None = None,
         semantic_analyzer: SemanticAnalyzer | None = None,
+        provider_registry: ProviderRegistry | None = None,
+        capability_profile_service=None,
     ):
         self.router = AIRouter()
-        self.bridge = ProviderBridge()
+        self.task_router = TaskRouter()
+        self.provider_registry = provider_registry
+        self.capability_profile_service = capability_profile_service or default_capability_profile_service()
+        self.provider_health = ProviderHealthTracker()
+        self.provider_quota = ProviderQuotaTracker()
+        self.bridge = ProviderBridge(capability_profile_service=self.capability_profile_service)
         self.multi_provider_executor = MultiProviderExecutor(self.bridge)
         self.decision_aggregator = DecisionAggregator()
         self.semantic_analyzer = semantic_analyzer or SemanticAnalyzer()
@@ -48,7 +60,7 @@ class ExecutionEngine:
         provider_cancelled = await self.bridge.cancel(request_id)
         return process_cancelled or provider_cancelled
 
-    async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None) -> dict:
+    async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None, semantic_intent=None) -> dict:
         context = self.context
         self.context_tracker.task_started(task)
         task_index = len(context.get_context()["tasks"]) - 1
@@ -56,16 +68,18 @@ class ExecutionEngine:
         if provider_names is not None:
             return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
 
-        # Explicit provider routes and coding-artifact plans have their own
-        # canonical execution paths. They must not be blocked by the local NLU
-        # provider requirement before the selected/provider-bound path runs.
+        # Coding-artifact plans have their own canonical provider path.
+        # Otherwise, resolve local semantic intent before provider execution,
+        # even when a provider is explicitly supplied. A provider may be the
+        # NLU boundary, while a resolved local action (for example create_file)
+        # must still execute through the local ActionProtocol path.
         coding_plan = (
             self.coding_task_decomposer.decompose(task)
             if capability == "coding"
             else None
         )
 
-        if coding_plan is None and provider_name is None:
+        if coding_plan is None and semantic_intent is None:
             try:
                 local_actions, semantic_intent = await self._build_local_actions_async(
                     task,
@@ -73,10 +87,7 @@ class ExecutionEngine:
                 )
             except ProviderRequiredError:
                 # Preserve the deterministic local semantic pipeline when no
-                # external provider is configured. Provider-backed NLU remains
-                # the async primary path; the legacy analyzer is a bounded
-                # local fallback and still maps through IntentConverter and
-                # ActionMapper before reaching the executor.
+                # external provider is configured.
                 try:
                     local_actions, semantic_intent = self._build_local_actions(task)
                 except Exception as exc:
@@ -97,45 +108,6 @@ class ExecutionEngine:
                         "route": {"provider": None, "reason": "semantic_resolution_failed"},
                         "context": context.get_context(),
                     }
-                if local_actions and self._is_canonical_local_intent(semantic_intent):
-                    return await self._execute_actions(
-                        project_id,
-                        task,
-                        request_id,
-                        "local",
-                        {"provider": "local", "reason": "Handled by Semantic Layer"},
-                        local_actions,
-                        task_index,
-                        context,
-                        {
-                            "result": "",
-                            "metadata": {},
-                            "raw": None,
-                            "semantic": semantic_intent,
-                        },
-                        "action_executed",
-                        "local_execution_started",
-                        "local execution completed",
-                        "local action execution failed",
-                        capability=capability,
-                    )
-                reason = "ابتدا یک Provider اضافه و فعال کنید."
-                context.update_task(
-                    task_index,
-                    "blocked",
-                    reason,
-                    {"reason": reason},
-                    [],
-                )
-                return {
-                    "success": False,
-                    "project": project_id,
-                    "task": task,
-                    "status": "provider_required",
-                    "reason": reason,
-                    "route": {"provider": None, "reason": "provider_required"},
-                    "context": context.get_context(),
-                }
             except Exception as exc:
                 context.update_task(
                     task_index,
@@ -153,8 +125,29 @@ class ExecutionEngine:
                     "route": {"provider": None, "reason": "semantic_resolution_failed"},
                     "context": context.get_context(),
                 }
+
             if local_actions and self._is_canonical_local_intent(semantic_intent):
-                return await self._execute_actions(project_id, task, request_id, "local", {"provider": "local", "reason": "Handled by Semantic Layer"}, local_actions, task_index, context, {"result": "", "metadata": {}, "raw": None, "semantic": semantic_intent}, "action_executed", "local_execution_started", "local execution completed", "local action execution failed", capability=capability)
+                return await self._execute_actions(
+                    project_id,
+                    task,
+                    request_id,
+                    "local",
+                    {"provider": provider_name or "local", "reason": "Handled by Semantic Layer"},
+                    local_actions,
+                    task_index,
+                    context,
+                    {
+                        "result": "",
+                        "metadata": {},
+                        "raw": None,
+                        "semantic": semantic_intent,
+                    },
+                    "action_executed",
+                    "local_execution_started",
+                    "local execution completed",
+                    "local action execution failed",
+                    capability=capability,
+                )
 
         provider_task = (
             coding_plan.provider_prompt
@@ -170,10 +163,17 @@ class ExecutionEngine:
             }
             provider = provider_name
         else:
-            route = self.router.select_provider(capability, provider_task)
+            route = self._select_provider(capability, request_id, task_index, context)
             if route["provider"] is None:
                 context.update_task(task_index, "failed", "no provider available", {}, [])
-                return {"success": False, "project": project_id, "task": task, "status": "no_provider_available", "route": route, "context": context.get_context()}
+                return {
+                    "success": False,
+                    "project": project_id,
+                    "task": task,
+                    "status": "no_provider_available",
+                    "route": route,
+                    "context": context.get_context(),
+                }
             provider = route["provider"]
 
         self.context_tracker.provider_used(provider, "execution_started")
@@ -273,6 +273,57 @@ class ExecutionEngine:
 
         return await self._execute_actions(project_id, task, request_id, provider, route, provider_actions, task_index, context, {"result": bridge_result["result"], "metadata": bridge_result.get("metadata", {}), "raw": bridge_result.get("raw"), "semantic": bridge_result.get("semantic")}, "response_action_executed", None, "provider execution completed", "provider action execution failed", capability=capability)
 
+    def _select_provider(self, capability: str, request_id: str, task_index: int, context) -> dict:
+        if self.provider_registry is None:
+            return {
+                "provider": None,
+                "reason": "TaskRouter requires the runtime provider registry",
+                "fallback": [],
+            }
+
+        providers = self.provider_registry.list(include_disabled=False)
+        profiles = {}
+        for provider in providers:
+            try:
+                profiles[provider.id] = self.capability_profile_service.initialize(provider)
+            except Exception:
+                continue
+
+        requirements = TaskRoutingRequirements(
+            task_id=request_id,
+            required_capabilities=(capability,),
+            modality="text",
+            complexity=0.5,
+        )
+        decision = self.task_router.route(
+            requirements,
+            providers,
+            profiles,
+            self.provider_health,
+            self.provider_quota,
+        )
+        candidates = [
+            {
+                "provider": candidate.provider_id,
+                "score": candidate.score,
+                "capability_score": candidate.capability_score,
+                "reliability": candidate.reliability,
+                "latency_ms": candidate.latency_ms,
+                "reasons": list(candidate.reasons),
+            }
+            for candidate in decision.candidates
+        ]
+        return {
+            "provider": decision.selected_provider_id,
+            "reason": (
+                "TaskRouter selected the highest-scoring eligible provider"
+                if decision.routable
+                else decision.blocked_reason or "No eligible provider"
+            ),
+            "capability": capability,
+            "candidates": candidates,
+        }
+
     @staticmethod
     def _is_valid_provider_result(result, provider: str, request_id: str) -> bool:
         if not isinstance(result, dict):
@@ -353,10 +404,12 @@ class ExecutionEngine:
             return intent.get("requires_execution") is True
         metadata = getattr(intent, "metadata", {})
         return (
-            isinstance(metadata, dict)
-            and metadata.get("intent_resolution") in {"natural_language", "local_llm", "provider_nlu"}
-            and getattr(intent, "requires_execution", False) is True
+            getattr(intent, "requires_execution", False) is True
             and bool(getattr(intent, "operations", []))
+            and (
+                not isinstance(metadata, dict)
+                or metadata.get("intent_resolution") in {None, "natural_language", "local_llm", "provider_nlu"}
+            )
         )
 
     @staticmethod
@@ -379,23 +432,81 @@ class ExecutionEngine:
         if not actions:
             semantic = execution_result.get("semantic")
             non_executable_reason = execution_result.get("non_executable_reason")
-            explanation_only = isinstance(semantic, dict) and semantic.get("requires_execution") is False
-            if explanation_only and capability != "coding":
-                execution = {"success": True, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": [], "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic)}
-                context.update_task(task_index, "completed", completion_message, execution, [])
-                await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
-                return {"success": True, "project": project_id, "task": task, "provider": provider, "status": "completed", "route": route, "execution": execution, "context": context.get_context()}
+            explanation_only = (
+                isinstance(semantic, dict)
+                and semantic.get("requires_execution") is False
+            )
+            if explanation_only:
+                execution = {
+                    "success": True,
+                    "provider": provider,
+                    "result": self._json_safe(execution_result.get("result", "")),
+                    "actions": [],
+                    "metadata": self._json_safe(execution_result.get("metadata", {})),
+                    "raw": self._json_safe(execution_result.get("raw")),
+                    "semantic": self._json_safe(semantic),
+                }
+                context.update_task(
+                    task_index,
+                    "completed",
+                    completion_message,
+                    execution,
+                    [],
+                )
+                await event_manager.publish(
+                    {
+                        "type": "execution_result_ready",
+                        "request_id": request_id,
+                        "provider": provider,
+                        "result": execution,
+                    }
+                )
+                return {
+                    "success": True,
+                    "project": project_id,
+                    "task": task,
+                    "provider": provider,
+                    "status": "completed",
+                    "route": route,
+                    "execution": execution,
+                    "context": context.get_context(),
+                }
 
-            if explanation_only and capability == "coding":
-                execution = {"success": False, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": [], "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic), "reason": "provider_response_not_executable"}
-                context.update_task(task_index, "failed", failure_message, execution, [])
-                await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
-                return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
-
-            execution = {"success": False, "provider": provider, "result": execution_result.get("result", ""), "actions": [], "metadata": execution_result.get("metadata", {}), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(semantic), "reason": non_executable_reason or "provider_response_not_executable"}
-            context.update_task(task_index, "failed", failure_message, execution, [])
-            await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
-            return {"success": False, "project": project_id, "task": task, "provider": provider, "status": "failed", "route": route, "execution": execution, "context": context.get_context()}
+            execution = {
+                "success": False,
+                "provider": provider,
+                "result": self._json_safe(execution_result.get("result", "")),
+                "actions": [],
+                "metadata": self._json_safe(execution_result.get("metadata", {})),
+                "raw": self._json_safe(execution_result.get("raw")),
+                "semantic": self._json_safe(semantic),
+                "reason": non_executable_reason or "provider_response_not_executable",
+            }
+            context.update_task(
+                task_index,
+                "failed",
+                failure_message,
+                execution,
+                [],
+            )
+            await event_manager.publish(
+                {
+                    "type": "execution_result_ready",
+                    "request_id": request_id,
+                    "provider": provider,
+                    "result": execution,
+                }
+            )
+            return {
+                "success": False,
+                "project": project_id,
+                "task": task,
+                "provider": provider,
+                "status": "failed",
+                "route": route,
+                "execution": execution,
+                "context": context.get_context(),
+            }
 
         try:
             action_results_raw = await asyncio.to_thread(

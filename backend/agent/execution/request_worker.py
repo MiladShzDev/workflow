@@ -66,6 +66,7 @@ class RequestWorker:
         request_manager,
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
+        semantic_intent=None,
     ):
         state = request_manager.get(request_id)
         if state is None:
@@ -91,6 +92,8 @@ class RequestWorker:
                 }
                 if provider_names is not None:
                     execute_kwargs["provider_names"] = provider_names
+                if semantic_intent is not None:
+                    execute_kwargs["semantic_intent"] = semantic_intent
 
                 result = await asyncio.wait_for(
                     self.engine.execute(
@@ -186,6 +189,7 @@ class RequestWorker:
         request_manager,
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
+        semantic_intent=None,
     ) -> bool:
         existing = self._tasks.get(request_id)
         if existing is not None and not existing.done():
@@ -209,6 +213,7 @@ class RequestWorker:
             request_manager=request_manager,
             provider_name=provider_name,
             provider_names=provider_names,
+            semantic_intent=semantic_intent,
         )
         try:
             task_handle = asyncio.create_task(process_coro)

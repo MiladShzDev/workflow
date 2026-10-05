@@ -27,6 +27,7 @@ class ProviderSession:
         self,
         prompt: str,
         request_id: str,
+        interaction_kind: str = "execution",
     ) -> Any:
 
         if self.controller is None:
@@ -39,4 +40,5 @@ class ProviderSession:
         return await self.controller.send(
             prompt,
             request_id,
+            interaction_kind=interaction_kind,
         )

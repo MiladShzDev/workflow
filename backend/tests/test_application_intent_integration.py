@@ -1,12 +1,19 @@
 from __future__ import annotations
 
+import asyncio
 import unittest
+from types import SimpleNamespace
 
 from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.domain.provider_project_planning import ProviderProjectPlanningAdapter
+from agent.provider_manager import ProviderManager
+from agent.router.provider_registry import init_registry
+from agent.semantic.nlu import ExistingProviderLanguageInterpreter, NaturalLanguageIntentResolver
 from agent.runtime.application_intent_integration import (
     ApplicationIntentIntegrationBoundary,
 )
+from agent.task_runner import TaskRunner
+from agent.core.request_state import RequestStateManager
 
 
 class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
@@ -178,10 +185,6 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
         self.assertIn("provider unavailable", result.decision.reason)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-from agent.semantic.nlu import NaturalLanguageIntentResolver
 
 
 class _SemanticPlanningTransport:
@@ -230,6 +233,8 @@ class _SemanticInterpreter:
 
     async def interpret(self, *, text, request_id):
         self.request_ids.append(request_id)
+        if isinstance(self.payload, str):
+            return self.payload
         return dict(self.payload)
 
 
@@ -329,6 +334,41 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
 
+    async def test_task_intent_exposes_single_resolved_intent_for_execution(self):
+        payload = {
+            "language": "en",
+            "confidence": 0.99,
+            "intent_class": "CHAT",
+            "evidence": ["simple greeting"],
+            "goal": "send a greeting",
+            "entities": {},
+            "requirements": [],
+            "constraints": {},
+            "operations": [{
+                "kind": "generate_text",
+                "parameters": {"content": "hello"},
+                "constraints": {},
+                "depends_on": [],
+            }],
+        }
+        interpreter = _SemanticInterpreter(payload)
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(interpreter),
+            project_planner=ProviderProjectPlanningAdapter(
+                transport=_SemanticPlanningTransport()
+            ),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-chat-once",
+            task="say hello",
+        )
+
+        self.assertFalse(result.handled)
+        self.assertIsNotNone(result.resolved_intent)
+        self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
+        self.assertEqual(interpreter.request_ids, ["request-chat-once"])
+
     async def test_literal_file_intent_stays_on_existing_action_path(self):
         payload = {
             "language": "en",
@@ -350,6 +390,29 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
             task="Create test02.dart.",
         )
         self.assertFalse(result.handled)
+
+    async def test_provider_json_with_unescaped_inner_quote_is_recovered(self):
+        malformed = (
+            '{"language":"en","confidence":1.0,"intent_class":"CHAT",'
+            '"evidence":["The request is a simple greeting instruction: "say hello"."],'
+            '"goal":"say hello","entities":{},"requirements":[],"constraints":{},'
+            '"operations":[{"kind":"respond","parameters":{"content":"hello"},'
+            '"constraints":{},"depends_on":[]}]}'
+        )
+        resolver = NaturalLanguageIntentResolver(_SemanticInterpreter(malformed))
+
+        resolved = await resolver.resolve_async(
+            text="say hello",
+            request_id="request-malformed-json",
+        )
+
+        self.assertEqual(resolved.phase25_kind, "CHAT")
+        self.assertEqual(resolved.goal, "say hello")
+        self.assertEqual(
+            resolved.evidence,
+            ('The request is a simple greeting instruction: "say hello".',),
+        )
+        self.assertEqual(resolved.operations, ())
 
     async def test_request_id_is_forwarded_to_resolver(self):
         interpreter = _SemanticInterpreter(_project_payload())
@@ -381,3 +444,108 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
         self.assertIsNone(result.plan)
+
+
+class _RuntimeRegistryProvider:
+    name = "runtime-provider"
+
+    def status(self):
+        return {"connected": True}
+
+    def capabilities(self):
+        return ("reasoning",)
+
+    async def send(self, prompt, request_id, *, interaction_kind="execution"):
+        self.interaction_kind = interaction_kind
+        return {
+            "success": True,
+            "request_id": request_id,
+            "response": (
+                '{"language":"en","confidence":0.99,'
+                '"intent_class":"PROJECT","evidence":["runtime"],'
+                '"goal":"Create an application","entities":{},'
+                '"requirements":["application exists"],"constraints":{},"operations":[]}'
+            ),
+        }
+
+
+class RuntimeProviderRegistryAdmissionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_natural_language_interpreter_uses_runtime_provider_registry(self):
+        manager = ProviderManager()
+        provider = _RuntimeRegistryProvider()
+        manager.register(provider)
+        init_registry(manager)
+
+        try:
+            resolved = await ExistingProviderLanguageInterpreter().interpret(
+                text="Create an application",
+                request_id="request-runtime-provider",
+            )
+        finally:
+            init_registry(ProviderManager())
+
+        self.assertIsInstance(resolved, dict)
+        self.assertEqual(resolved["request_id"], "request-runtime-provider")
+        self.assertIn('"intent_class":"PROJECT"', resolved["response"])
+        self.assertEqual(provider.interaction_kind, "semantic_admission")
+
+
+class GenericTaskSubmissionAcknowledgementTests(unittest.IsolatedAsyncioTestCase):
+    async def test_provider_nlu_does_not_block_task_submission_ack(self):
+        class SlowIntentIntegration:
+            async def evaluate_async(self, *, request_id, task):
+                await asyncio.sleep(0.05)
+                return SimpleNamespace(
+                    handled=False,
+                    resolved_intent={"intent_class": "CHAT"},
+                )
+
+        class Worker:
+            def __init__(self, request_manager):
+                self.request_manager = request_manager
+                self.calls = []
+
+            async def submit(self, **kwargs):
+                self.calls.append(kwargs)
+                return self.request_manager.update_status(
+                    kwargs["request_id"],
+                    "queued",
+                )
+
+        request_manager = RequestStateManager()
+        worker = Worker(request_manager)
+        runner = TaskRunner(
+            workspace_manager=None,
+            orchestrator=None,
+            planner=None,
+            request_worker=worker,
+            context=None,
+            request_manager=request_manager,
+            intent_integration=SlowIntentIntegration(),
+        )
+
+        result = await runner.run("say hello")
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "queued")
+        request_id = result["id"]
+        self.assertIsInstance(request_id, str)
+
+        state_before_nlu = request_manager.get(request_id)
+        self.assertEqual(state_before_nlu["status"], "created")
+
+        await asyncio.sleep(0.08)
+
+        state_after_nlu = request_manager.get(request_id)
+        self.assertEqual(state_after_nlu["status"], "queued")
+        self.assertEqual(len(worker.calls), 1)
+        self.assertEqual(
+            worker.calls[0]["semantic_intent"],
+            {"intent_class": "CHAT"},
+        )
+
+
+
+
+if __name__ == "__main__":
+    unittest.main()

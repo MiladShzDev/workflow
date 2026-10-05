@@ -16,7 +16,7 @@ from agent.actions.models import ActionExecutionResult, ActionResult
 from agent.execution.execution_engine import ExecutionEngine
 from agent.orchestrator import Orchestrator
 from agent.semantic.analyzer import SemanticAnalyzer
-from agent.semantic.nlu import NaturalLanguageIntentResolver
+from agent.semantic.nlu import NaturalLanguageIntent, NaturalLanguageIntentResolver, Phase25IntentKind
 
 
 class _FakeInterpreter:
@@ -123,6 +123,71 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
             },
         )
         engine.bridge.execute.assert_not_awaited()
+
+    async def test_pre_resolved_intent_is_not_resolved_again(self) -> None:
+        context = _Context()
+        engine = ExecutionEngine(
+            orchestrator=None,
+            context=context,
+            semantic_analyzer=SemanticAnalyzer(
+                resolver=NaturalLanguageIntentResolver(
+                    interpreter=type(
+                        "_FailingInterpreter",
+                        (),
+                        {
+                            "interpret": lambda self, **kwargs: (_ for _ in ()).throw(
+                                AssertionError("semantic resolver must not run twice")
+                            )
+                        },
+                    )()
+                )
+            ),
+        )
+        engine.bridge.execute = AsyncMock(
+            return_value={
+                "success": True,
+                "provider": "openai",
+                "request_id": "request-pre-resolved",
+                "result": "hello",
+                "actions": [],
+                "metadata": {},
+                "raw": None,
+                "semantic": {
+                    "intent": "explanation_only",
+                    "requires_execution": False,
+                },
+            }
+        )
+        resolved = NaturalLanguageIntent(
+            kind="ambiguous",
+            language="en",
+            confidence=0.99,
+            parameters={},
+            operations=(),
+            goal="send a greeting",
+            entities={},
+            requirements=(),
+            constraints={},
+            phase25_kind=Phase25IntentKind.CHAT,
+            evidence=("simple greeting",),
+        )
+
+        result = await engine.execute(
+            project_id="project-test",
+            capability="text-generation",
+            task="say hello",
+            request_id="request-pre-resolved",
+            provider_name="openai",
+            semantic_intent=resolved,
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["execution"]["result"], "hello")
+        engine.bridge.execute.assert_awaited_once_with(
+            "openai",
+            "say hello",
+            "request-pre-resolved",
+        )
 
     async def test_provider_nlu_create_file_reaches_real_workspace_executor(self) -> None:
         context = _Context()

@@ -118,4 +118,53 @@ void main() {
     expect(manager.providers(), isEmpty);
     expect(WebViewBridgeService.exists('chatgpt_web'), isFalse);
   });
+
+  test('ChatGPT provider aliases use the specialized response extractor', () {
+    for (final provider in ['chatgpt', 'openai', 'chatgpt_web']) {
+      expect(
+        WebViewBridgeService.usesChatGPTResponseExtractor(provider),
+        isTrue,
+        reason: '$provider should use the ChatGPT response extractor',
+      );
+    }
+  });
+
+  test('ChatGPT internal MYAGENT NLU prompts are never accepted as responses', () {
+    expect(
+      WebViewBridgeService.isInternalPromptEcho(
+        "You are MYAGENT's Natural Language Understanding layer. Return only valid JSON.",
+      ),
+      isTrue,
+    );
+  });
+
+  test('ChatGPT transient connection states are never accepted as responses', () {
+    for (final response in [
+      'Connection interrupted',
+      'Connection interrupted. Waiting for the complete answer',
+      'Waiting for the complete answer',
+      'Response interrupted',
+    ]) {
+      expect(
+        WebViewBridgeService.isTransientProviderState(response),
+        isTrue,
+        reason: '$response should be treated as transient provider state',
+      );
+    }
+
+    expect(
+      WebViewBridgeService.isTransientProviderState('hello'),
+      isFalse,
+    );
+  });
+
+  test('unrecognized and other web providers do not use ChatGPT extractor', () {
+    for (final provider in ['grok', 'gemini', 'custom-web-provider']) {
+      expect(
+        WebViewBridgeService.usesChatGPTResponseExtractor(provider),
+        isFalse,
+        reason: '$provider should retain its own response extraction path',
+      );
+    }
+  });
 }

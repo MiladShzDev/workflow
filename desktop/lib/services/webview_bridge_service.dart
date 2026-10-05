@@ -69,8 +69,9 @@ class WebViewBridgeService {
   static Future<Map<String, dynamic>> send(
     String provider,
     String prompt,
-    String requestId,
-  ) async {
+    String requestId, {
+    String interactionKind = 'execution',
+  }) async {
     if (_isCancelled(requestId)) {
       return _failure(provider, requestId, 'cancelled');
     }
@@ -300,6 +301,7 @@ class WebViewBridgeService {
         requestId,
         prompt,
         controller,
+        interactionKind: interactionKind,
       );
 
       if (observation.reason != null) {
@@ -343,8 +345,9 @@ class WebViewBridgeService {
     String provider,
     String requestId,
     String prompt,
-    WebViewController controller,
-  ) async {
+    WebViewController controller, {
+    String interactionKind = 'execution',
+  }) async {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
     final initialText = await _readProviderResponse(controller, provider);
@@ -408,18 +411,24 @@ class WebViewBridgeService {
 
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
-        final event = {
-          'type': 'execution_completed',
-          'request_id': requestId,
-          'provider': provider,
-          'data': {'response': finalResponse},
-        };
+        if (emitsExecutionCompletion(interactionKind)) {
+          final event = {
+            'type': 'execution_completed',
+            'request_id': requestId,
+            'provider': provider,
+            'data': {'response': finalResponse},
+          };
 
-        try {
-          await EventClient.send(event);
-          debugPrint('EXECUTION COMPLETED EVENT SENT');
-        } catch (error) {
-          debugPrint('EVENT SEND ERROR: $error');
+          try {
+            await EventClient.send(event);
+            debugPrint('EXECUTION COMPLETED EVENT SENT');
+          } catch (error) {
+            debugPrint('EVENT SEND ERROR: $error');
+          }
+        } else {
+          debugPrint(
+            'NON-EXECUTION PROVIDER INTERACTION COMPLETED: $interactionKind',
+          );
         }
 
         return _ObservationResult(response: finalResponse);
@@ -442,10 +451,22 @@ class WebViewBridgeService {
     if (signature.isEmpty) return true;
     if (initialSignature != null && signature == initialSignature) return true;
     if (signature == _normalize(prompt)) return true;
+    if (_looksLikeInternalPromptEcho(response)) return true;
     return _looksLikeTransientProviderState(response);
   }
 
-  static bool _looksLikeTransientProviderState(String response) {
+  @visibleForTesting
+  static bool isInternalPromptEcho(String response) {
+    return _looksLikeInternalPromptEcho(response);
+  }
+
+  @visibleForTesting
+  static bool emitsExecutionCompletion(String interactionKind) {
+    return interactionKind == 'execution';
+  }
+
+  @visibleForTesting
+  static bool isTransientProviderState(String response) {
     final normalized = _normalize(response);
     const transientExactValues = {
       'analyzing',
@@ -457,15 +478,48 @@ class WebViewBridgeService {
       'working',
       'just a moment',
       'chatgpt said:',
+      'connection interrupted',
+      'connection interrupted. waiting for the complete answer',
+      'waiting for the complete answer',
+      'response interrupted',
+      'response was interrupted',
     };
-    return transientExactValues.contains(normalized);
+    if (transientExactValues.contains(normalized)) return true;
+
+    const transientFragments = [
+      'connection interrupted',
+      'waiting for the complete answer',
+      'response interrupted',
+      'response was interrupted',
+    ];
+    return transientFragments.any(normalized.contains);
+  }
+
+  static bool _looksLikeInternalPromptEcho(String response) {
+    final normalized = _normalize(response);
+    const markers = [
+      "you are myagent's natural language understanding layer",
+      'return only valid json with this exact top-level shape',
+      'user request:',
+    ];
+    return markers.any(normalized.contains);
+  }
+
+  static bool _looksLikeTransientProviderState(String response) {
+    return isTransientProviderState(response);
+  }
+
+  @visibleForTesting
+  static bool usesChatGPTResponseExtractor(String provider) {
+    return const {'chatgpt', 'openai', 'chatgpt_web'}
+        .contains(provider.trim().toLowerCase());
   }
 
   static Future<String?> _readProviderResponse(
     WebViewController controller,
     String provider,
   ) async {
-    if (provider == 'openai' || provider == 'chatgpt_web') {
+    if (usesChatGPTResponseExtractor(provider)) {
       return _readChatGPTResponse(controller);
     }
     if (provider == 'grok') {

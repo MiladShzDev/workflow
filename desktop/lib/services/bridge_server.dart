@@ -35,12 +35,15 @@ class BridgeServer {
         final provider = decoded['provider'];
         final prompt = decoded['prompt'];
         final requestId = decoded['request_id'];
+        final interactionKind = decoded['interaction_kind'] ?? 'execution';
 
         if (provider is! String ||
             prompt is! String ||
             requestId is! String ||
+            interactionKind is! String ||
             provider.trim().isEmpty ||
-            requestId.trim().isEmpty) {
+            requestId.trim().isEmpty ||
+            interactionKind.trim().isEmpty) {
           return _badRequest('invalid_request');
         }
 
@@ -48,6 +51,7 @@ class BridgeServer {
           provider,
           prompt,
           requestId,
+          interactionKind: interactionKind,
         );
 
         return Response.ok(

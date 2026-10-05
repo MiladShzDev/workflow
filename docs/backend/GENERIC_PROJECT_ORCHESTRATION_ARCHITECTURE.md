@@ -185,3 +185,16 @@ Explicit `project:` / `mission:` requests remain valid.
 
 Generic natural-language PROJECT admission is additive and must not break existing TASK/CHAT/QUESTION request paths.
 
+
+
+## Runtime Routing Preservation
+
+ProviderProjectPlanningAdapter already normalizes per-task routing requirements into ProjectTaskRoutingRequirements. The production ProjectExecutionApplicationBoundary must consume that object unchanged rather than reconstructing every task as coding. Capability profiles used by project execution are read through the durable CapabilityProfile service.
+
+For provider-planned project execution, each Task is now bound to a typed PROVIDER_EXECUTION operation. The selected provider runs through ProviderRuntimeCoordinator/ProviderBridge, returns executable actions, and those actions are normalized and executed only through the canonical Action boundary. A provider response without executable actions is treated as a failed project task rather than a synthetic success.
+
+## Capability Profile Bootstrap
+
+Project and generic Task routing consume durable CapabilityProfile state. A newly configured supported text Provider is bootstrapped with the `text-generation` capability and `text` modality from the runtime adapter contract before TaskRouter evaluates eligibility. Provider-specific declared capabilities remain specialization metadata; later probe/task/verification/history evidence can refine those values.
+
+This bootstrap is intentionally provider-name agnostic and does not create implicit multi-provider execution.
