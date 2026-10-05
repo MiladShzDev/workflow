@@ -545,17 +545,18 @@ class _ProductionTaskVerifier:
 
     @staticmethod
     def _file_expectation(criterion: str) -> tuple[str, str | None, str | None] | None:
-        normalized = criterion.strip().rstrip(".")
-        match = re.fullmatch(r"(.+?)\s+exists(?:\s+under\s+(.+))?", normalized, re.IGNORECASE)
+        raw = criterion.strip()
+        exists_criterion = raw.rstrip(".")
+        match = re.fullmatch(r"(.+?)\s+exists(?:\s+under\s+(.+))?", exists_criterion, re.IGNORECASE)
         if match:
             return (
                 match.group(1).strip().strip("'").strip('"'),
                 None,
                 match.group(2).strip().strip("'").strip('"') if match.group(2) else None,
             )
-        match = re.fullmatch(r"(.+?)\s+must?\s+contain exactly\s+(.+)", normalized, re.IGNORECASE)
+        match = re.fullmatch(r"(.+?)\s+must?\s+contain exactly\s+(.+)", raw, re.IGNORECASE)
         if not match:
-            match = re.fullmatch(r"(.+?)\s+contains exactly\s+(.+)", normalized, re.IGNORECASE)
+            match = re.fullmatch(r"(.+?)\s+contains exactly\s+(.+)", raw, re.IGNORECASE)
         if match:
             content = match.group(2).strip()
             if len(content) >= 2 and content[0] == content[-1] and content[0] in {"'", '"'}:
