@@ -150,6 +150,16 @@ class ProviderProjectPlanningAdapter:
                 "max_parallelism": request.max_parallelism,
                 "max_dependencies_per_task": request.max_dependencies_per_task,
                 "architecture_rules": list(request.architecture_rules),
+                "provider_capability_vocabulary": sorted({
+                    capability
+                    for provider in get_all_providers()
+                    for capability in provider.capabilities()
+                }),
+                "routing_guidance": {
+                    "rule": "required_capabilities must use provider capability vocabulary; do not use Workspace action names.",
+                    "file_creation": "prefer coding when the task requires generating executable file actions",
+                    "file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts",
+                },
                 "required_shape": {
                     "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
                     "plan_id": "string",
