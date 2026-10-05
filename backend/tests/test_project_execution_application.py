@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import multiprocessing
 import os
 import tempfile
@@ -16,7 +17,10 @@ from agent.domain.project_executable_operation import ProjectExecutableOperation
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
-from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.project_execution_application import (
+    ProjectExecutionApplicationBoundary,
+    _ProductionTaskExecutor,
+)
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.operation_intent_persistence import OperationIntentStore
 from agent.project.operation_outcome_persistence import OperationOutcomeStore
@@ -672,6 +676,37 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
             self.assertEqual(effect_path.read_text(), "unexpected-effect")
 
+
+    def test_provider_task_prompt_preserves_exact_project_acceptance_requirements(self):
+        task = Task(
+            id="task-create-readme",
+            mission_id="mission-production",
+            project_id="project-production",
+            title="Create README.md",
+            description="Create the requested README file.",
+            acceptance_criteria=("README.md exists.",),
+        )
+
+        prompt = _ProductionTaskExecutor._provider_prompt(
+            task=task,
+            project_name="Batch25Acceptance",
+            mission_acceptance_criteria=(
+                "README.md must contain exactly the sentence 'Batch 25.7 acceptance artifact.'",
+                "acceptance.txt must contain exactly 'PROJECT_E2E_OK'",
+            ),
+        )
+        payload = json.loads(prompt)
+
+        self.assertEqual(payload["project_name"], "Batch25Acceptance")
+        self.assertEqual(
+            payload["mission_acceptance_criteria"],
+            [
+                "README.md must contain exactly the sentence 'Batch 25.7 acceptance artifact.'",
+                "acceptance.txt must contain exactly 'PROJECT_E2E_OK'",
+            ],
+        )
+        self.assertIn("mission_acceptance_criteria", payload["instruction"])
+        self.assertIn("Do not ask for clarification", payload["instruction"])
 
     def test_provider_profile_does_not_invent_capabilities(self):
         workspace_manager = WorkspaceManager()
