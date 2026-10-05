@@ -157,7 +157,7 @@ class _AgentShellState extends State<AgentShell> {
     if (result['data'] != null) {
       setState(() {
         _selectionGeneration++;
-        selectedExecution = result['data'];
+        selectedExecution = result;
       });
     }
     final status = result['status'] ?? 'unknown';
