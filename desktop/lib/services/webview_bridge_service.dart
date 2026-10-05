@@ -445,7 +445,8 @@ class WebViewBridgeService {
     return _looksLikeTransientProviderState(response);
   }
 
-  static bool _looksLikeTransientProviderState(String response) {
+  @visibleForTesting
+  static bool isTransientProviderState(String response) {
     final normalized = _normalize(response);
     const transientExactValues = {
       'analyzing',
@@ -457,8 +458,25 @@ class WebViewBridgeService {
       'working',
       'just a moment',
       'chatgpt said:',
+      'connection interrupted',
+      'connection interrupted. waiting for the complete answer',
+      'waiting for the complete answer',
+      'response interrupted',
+      'response was interrupted',
     };
-    return transientExactValues.contains(normalized);
+    if (transientExactValues.contains(normalized)) return true;
+
+    const transientFragments = [
+      'connection interrupted',
+      'waiting for the complete answer',
+      'response interrupted',
+      'response was interrupted',
+    ];
+    return transientFragments.any(normalized.contains);
+  }
+
+  static bool _looksLikeTransientProviderState(String response) {
+    return isTransientProviderState(response);
   }
 
   @visibleForTesting
