@@ -1058,3 +1058,39 @@ Runtime identity is the user-defined Provider ID. Display names, vendor names an
 **Security**
 
 Provider configuration remains non-secret. Credentials are resolved only through the existing credential resolver and are injected ephemerally into runtime requests. No arbitrary plugin/code execution is introduced by Provider creation.
+
+
+## ADR-046 — Provider Execution Must Satisfy the Task Acceptance Contract
+
+**Status:** Accepted for Phase 25.7 implementation; local validation pending.
+
+**Context**
+
+The real Phase 25.7 Desktop run exposed a verification gap: a successful provider Action execution was not sufficient evidence that the Task acceptance criteria had been satisfied. Provider-generated filesystem requests could also contain a malformed path while the execution state was still promoted to verified.
+
+**Decision**
+
+Provider execution is admitted and verified against the concrete Task acceptance contract before and after mutation.
+
+- Before mutation, concrete file/path acceptance criteria must be represented by matching provider Actions with the expected workspace-relative path and, when specified, exact content.
+- After mutation, every acceptance criterion receives independent evidence derived from the actual Workspace state.
+- Provider execution evidence is scoped to the current Task; evidence from previous provider Tasks cannot satisfy the current Task.
+- Unsupported acceptance semantics fail closed rather than being converted into generic provider-success evidence.
+- No path normalization may silently remove or reinterpret quote characters. Provider output remains untrusted and must match the canonical acceptance contract exactly.
+
+The existing ActionProtocol → ActionValidator → ActionExecutor mutation boundary remains unchanged.
+
+**Rationale**
+
+Execution success proves only that an authorized Action completed. It does not prove that the Action satisfied the semantic acceptance contract. Independent criterion evidence prevents one successful operation from being copied across unrelated criteria and prevents malformed provider paths from being accepted as valid project artifacts.
+
+**Consequences**
+
+- A malformed provider path cannot be promoted to verified merely because the filesystem mutation succeeded.
+- Missing or incorrect artifacts fail the Task even when the provider runtime reports success.
+- Multi-task provider execution cannot cross-contaminate verification evidence.
+- Existing generic execution, routing, recovery and Workspace mutation authorities remain unchanged.
+
+**Validation**
+
+Developer-machine validation is pending. Phase 25.7 remains OPEN / NOT PASS until the focused regression suite and the required real macOS Desktop E2E pass with correct Workspace artifacts.
