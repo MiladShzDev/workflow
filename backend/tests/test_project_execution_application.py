@@ -799,13 +799,32 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                 ),
             )
             verifier = _ProductionTaskVerifier(execution_workspace, executor)
-            self.assertFalse(
-                verifier._provider_execution_evidence(
+            self.assertTrue(
+                verifier._criterion_satisfied_by_workspace(
                     task=task,
-                    provider_result={
-                        "requests": requests,
-                        "actions": (),
-                    },
+                    criterion=task.acceptance_criteria[0],
+                    requests=requests,
+                )
+            )
+            self.assertTrue(
+                verifier._criterion_satisfied_by_workspace(
+                    task=task,
+                    criterion=task.acceptance_criteria[1],
+                    requests=requests,
+                )
+            )
+            self.assertFalse(
+                verifier._criterion_satisfied_by_workspace(
+                    task=task,
+                    criterion=task.acceptance_criteria[2],
+                    requests=requests,
+                )
+            )
+            self.assertFalse(
+                verifier._criterion_satisfied_by_workspace(
+                    task=task,
+                    criterion=task.acceptance_criteria[3],
+                    requests=requests,
                 )
             )
 
