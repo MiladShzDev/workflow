@@ -163,6 +163,12 @@ class _ProductionTaskExecutor:
                 "provider returned no executable actions",
             )
 
+        if not self._provider_actions_match_task(task, tuple(actions)):
+            return ProjectTaskExecutionResult(
+                TaskStatus.FAILED,
+                "provider actions do not satisfy the task acceptance contract",
+            )
+
         executed: list[ActionResult] = []
         for action in actions:
             action_result = self._action_executor.execute(action)
@@ -180,6 +186,42 @@ class _ProductionTaskExecutor:
             "actions": tuple(executed),
         }
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+    def _provider_actions_match_task(
+        self,
+        task: Task,
+        actions: tuple[ActionRequest, ...],
+    ) -> bool:
+        for criterion in task.acceptance_criteria:
+            normalized = criterion.strip().rstrip(".").lower()
+            if normalized in {"keep the project small", "keep project small"}:
+                continue
+            expectation = _ProductionTaskVerifier._file_expectation(criterion)
+            if expectation is None:
+                continue
+            path_text, expected_content, under_root = expectation
+            expected_path = (
+                f"{under_root}/{path_text}"
+                if under_root
+                else f"{self._project_name_value}/{path_text}" if self._project_name_value else path_text
+            ).replace("\\", "/")
+            matching = tuple(
+                action
+                for action in actions
+                if action.name in {"create_file", "write_file", "verify_file"}
+                and isinstance(action.parameters.get("path"), str)
+                and action.parameters.get("path").replace("\\", "/") == expected_path
+            )
+            if not matching:
+                return False
+            if expected_content is not None:
+                if not any(
+                    action.name in {"create_file", "write_file"}
+                    and action.parameters.get("content") == expected_content
+                    for action in matching
+                ):
+                    return False
+        return True
 
     @staticmethod
     def _provider_prompt(
@@ -207,6 +249,10 @@ class _ProductionTaskExecutor:
             },
             ensure_ascii=False,
         )
+
+    @property
+    def project_name(self) -> str | None:
+        return self._project_name_value
 
     def provider_result_for(self, task_id: str) -> dict | None:
         return self._provider_results.get(task_id)
@@ -998,51 +1044,3 @@ class ProjectExecutionApplicationBoundary:
         if len(model.task_graph.task_ids) == len(kinds):
             return dict(zip(model.task_graph.task_ids, kinds))
         raise ValueError("unsupported project execution task graph; expected five-task workflow")
-
-    def _profiles(self) -> dict[str, CapabilityProfile]:
-        profiles: dict[str, CapabilityProfile] = {}
-        for provider in self._provider_registry.list(include_disabled=False):
-            try:
-                profiles[provider.id] = self._capability_profile_service.initialize(provider)
-            except Exception:
-                continue
-        return profiles
-
-    @staticmethod
-    def _model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
-        ordered = plan.task_graph.topological_order()
-        phases = tuple(
-            ProjectPhase(
-                id=f"phase-production-{index + 1}",
-                order=index + 1,
-                batch_ids=(f"batch-production-{index + 1}",),
-            )
-            for index in range(len(ordered))
-        )
-        batches = tuple(
-            ProjectBatch(
-                id=f"batch-production-{index + 1}",
-                phase_id=f"phase-production-{index + 1}",
-                order=1,
-                task_ids=(task_id,),
-            )
-            for index, task_id in enumerate(ordered)
-        )
-        return ProjectExecutionModel.from_project_plan(
-            plan=plan,
-            phases=phases,
-            batches=batches,
-        )
-
-    @staticmethod
-    def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
-        task_ids = plan.task_graph.topological_order()
-        phases = tuple(
-            ProjectPhase(f"phase-{index}", index, (f"batch-{index}",))
-            for index in range(1, len(task_ids) + 1)
-        )
-        batches = tuple(
-            ProjectBatch(f"batch-{index}", f"phase-{index}", 1, (task_id,))
-            for index, task_id in enumerate(task_ids, 1)
-        )
-        return ProjectExecutionModel.from_project_plan(plan=plan, phases=phases, batches=batches)
