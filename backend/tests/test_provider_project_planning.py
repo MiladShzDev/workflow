@@ -281,6 +281,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"routing_guidance"', transport.prompt)
         self.assertIn('"file_creation": "prefer coding when the task requires generating executable file actions"', transport.prompt)
         self.assertIn('"file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts"', transport.prompt)
+        self.assertIn('"runtime_thresholds": "Use default runtime routing thresholds unless the user explicitly requests a routing constraint: min_reliability=0.0, min_context_capacity=null, max_latency_ms=null."', transport.prompt)
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
