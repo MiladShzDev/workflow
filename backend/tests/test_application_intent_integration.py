@@ -233,6 +233,8 @@ class _SemanticInterpreter:
 
     async def interpret(self, *, text, request_id):
         self.request_ids.append(request_id)
+        if isinstance(self.payload, str):
+            return self.payload
         return dict(self.payload)
 
 
@@ -453,7 +455,8 @@ class _RuntimeRegistryProvider:
     def capabilities(self):
         return ("reasoning",)
 
-    async def send(self, prompt, request_id):
+    async def send(self, prompt, request_id, *, interaction_kind="execution"):
+        self.interaction_kind = interaction_kind
         return {
             "success": True,
             "request_id": request_id,
@@ -484,6 +487,7 @@ class RuntimeProviderRegistryAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(resolved, dict)
         self.assertEqual(resolved["request_id"], "request-runtime-provider")
         self.assertIn('"intent_class":"PROJECT"', resolved["response"])
+        self.assertEqual(provider.interaction_kind, "semantic_admission")
 
 
 class GenericTaskSubmissionAcknowledgementTests(unittest.IsolatedAsyncioTestCase):
