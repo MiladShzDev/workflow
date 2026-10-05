@@ -129,6 +129,26 @@ void main() {
     }
   });
 
+  test('ChatGPT transient connection states are never accepted as responses', () {
+    for (final response in [
+      'Connection interrupted',
+      'Connection interrupted. Waiting for the complete answer',
+      'Waiting for the complete answer',
+      'Response interrupted',
+    ]) {
+      expect(
+        WebViewBridgeService.isTransientProviderState(response),
+        isTrue,
+        reason: '$response should be treated as transient provider state',
+      );
+    }
+
+    expect(
+      WebViewBridgeService.isTransientProviderState('hello'),
+      isFalse,
+    );
+  });
+
   test('unrecognized and other web providers do not use ChatGPT extractor', () {
     for (final provider in ['grok', 'gemini', 'custom-web-provider']) {
       expect(
