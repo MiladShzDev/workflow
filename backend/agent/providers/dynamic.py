@@ -22,10 +22,20 @@ class DynamicWebProvider(BaseAIProvider):
     def capabilities(self) -> list[str]:
         return list(self.definition.capabilities)
 
-    async def send(self, message: str, request_id: str):
+    async def send(
+        self,
+        message: str,
+        request_id: str,
+        *,
+        interaction_kind: str = "execution",
+    ):
         if self._credential_resolver is not None and self.definition.secret_refs:
             # Resolution is deliberately ephemeral. The current WebView adapter
             # authenticates through the desktop UI; resolved values are therefore
             # validated for availability but never passed into WebView messages.
             self._credential_resolver.resolve(self.definition)
-        return await super().send(message, request_id)
+        return await super().send(
+            message,
+            request_id,
+            interaction_kind=interaction_kind,
+        )

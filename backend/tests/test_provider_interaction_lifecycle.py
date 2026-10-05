@@ -1,7 +1,9 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from agent.providers.core.provider_session import ProviderSession
+from agent.providers.dynamic import DynamicWebProvider
+from agent.providers.models import ProviderDefinition, ProviderType
 from agent.semantic.nlu import ExistingProviderLanguageInterpreter
 
 
@@ -52,6 +54,29 @@ class ProviderInteractionLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["success"])
         self.assertEqual(controller.request_id, "request-1")
         self.assertEqual(controller.interaction_kind, "semantic_admission")
+
+    async def test_dynamic_web_provider_forwards_interaction_kind(self):
+        provider = DynamicWebProvider(
+            ProviderDefinition(
+                id="chatgpt_web",
+                display_name="ChatGPT Web",
+                provider_type=ProviderType.WEB,
+            )
+        )
+        provider.session.send = AsyncMock(return_value={"success": True})
+
+        result = await provider.send(
+            "say hello",
+            "request-web-provider",
+            interaction_kind="semantic_admission",
+        )
+
+        self.assertTrue(result["success"])
+        provider.session.send.assert_awaited_once_with(
+            "say hello",
+            "request-web-provider",
+            interaction_kind="semantic_admission",
+        )
 
     async def test_nlu_interpreter_marks_provider_call_as_semantic_admission(self):
         provider = _Provider()
