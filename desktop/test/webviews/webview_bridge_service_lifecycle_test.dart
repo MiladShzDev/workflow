@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:workflow/services/webview_bridge_service.dart';
+import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
   test('semantic admission does not emit execution completion', () {
