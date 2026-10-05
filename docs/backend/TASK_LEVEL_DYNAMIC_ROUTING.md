@@ -111,3 +111,14 @@ Generic non-project natural-language admission may resolve intent before the exe
 The execution provider call remains separate from semantic admission: a chat request therefore has one semantic-resolution call followed by the provider response-generation call. The NLU prompt/result is not persisted as the user-facing execution result.
 
 When no coding-artifact plan exists, ExecutionEngine resolves semantic intent before provider execution even if a provider is explicitly supplied. This allows provider-backed NLU to produce a canonical local ActionProtocol action (for example create_file) without sending that already-resolved local action back through provider generation. A pre-resolved intent skips this second semantic-resolution step. Coding-artifact plans remain on their explicit provider-generation path.
+
+
+## Generic task submission acknowledgement
+
+Provider-backed generic natural-language admission is asynchronous with respect to the HTTP task submission contract.
+
+The `POST /api/v1/task` boundary must acknowledge a newly created request as `queued` without waiting for the provider-backed NLU call. The NLU admission then continues in the background and transitions the same request through the existing RequestWorker lifecycle.
+
+This separation prevents a WebView/provider response latency from consuming the Desktop's short task-submission timeout. The request ID returned by the submission response remains the correlation key for status polling and execution events.
+
+Explicit `mission:` / `project:` contracts retain their existing synchronous admission path because their local admission does not depend on the provider-backed NLU round trip.
