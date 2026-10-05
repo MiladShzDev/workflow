@@ -425,7 +425,7 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
             execution_workspace.set_workspace(str(workspace.root_path))
             registry = self._registry(ProviderDefinition(
-                id="provider-production", display_name="Production", provider_type=ProviderType.WEB, capabilities=("coding",)
+                id="provider-production", display_name="Production", provider_type=ProviderType.WEB, capabilities=("code-generation",)
             ))
             second = _FilesystemProductionCrashBoundary(
                 workspace_manager=workspace_manager,
