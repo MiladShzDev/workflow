@@ -151,6 +151,18 @@ class DurableOperationExecutionBoundary:
         operation: ProjectExecutableOperation,
         routing: ProjectTaskRoutingResult,
     ) -> ProjectTaskExecutionResult:
+        # Provider execution is orchestration, not a Workspace side effect.
+        # Its provider response is canonicalized and executed through
+        # ActionProtocol/ActionExecutor inside the provider task executor.
+        # Do not force this non-Action operation through the durable
+        # ActionRequest intent/outcome boundary.
+        if operation.kind.value == "provider_execution":
+            return await self._executor.execute(
+                task=task,
+                operation=operation,
+                routing=routing,
+            )
+
         request = self._request_resolver(task, operation)
         if request is None:
             raise ValueError("durable operation execution requires a canonical ActionRequest")

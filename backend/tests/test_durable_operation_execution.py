@@ -176,6 +176,61 @@ class DurableOperationExecutionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             execution_lineage_id=initial.execution_lineage_id,
         )
 
+    async def test_provider_execution_bypasses_action_request_durability_boundary(self):
+        model = self._model()
+        binding = ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id="workspace-durable",
+            operation_kinds={
+                "task-durable": ProjectExecutableOperationKind.PROVIDER_EXECUTION,
+            },
+        )
+        task = model.task_graph.get_task("task-durable")
+        operation = binding.resolve(task)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory),
+            ).create_project_workspace(
+                "project-durable",
+                "workspace-durable",
+            )
+            state_store = ProjectExecutionStateStore(workspace)
+            state_store.save(
+                self._running_state(model),
+                model=model,
+                operation_binding=binding,
+            )
+            intent_store = OperationIntentStore(
+                workspace.state_path / "operation-intents.json"
+            )
+            outcome_store = OperationOutcomeStore(
+                workspace.state_path / "operation-outcomes.json"
+            )
+            executor = _RecordingExecutor()
+            boundary = DurableOperationExecutionBoundary(
+                model=model,
+                workspace_id="workspace-durable",
+                state_store=state_store,
+                intent_store=intent_store,
+                outcome_store=outcome_store,
+                executor=executor,
+                request_resolver=lambda *_: (_ for _ in ()).throw(
+                    AssertionError("provider execution must not require an ActionRequest")
+                ),
+            )
+
+            result = await boundary.execute(
+                task=task,
+                operation=operation,
+                routing=type("Routing", (), {"routable": True})(),
+            )
+
+            self.assertEqual(result.status, TaskStatus.COMPLETED)
+            self.assertEqual(executor.calls, 1)
+            self.assertEqual(intent_store._read_records(), set())
+            self.assertEqual(outcome_store._read_records(), {})
+
+
     async def test_crash_after_in_progress_becomes_unknown_and_never_reexecutes(self):
         model = self._model()
         binding = self._operation_binding(model)
