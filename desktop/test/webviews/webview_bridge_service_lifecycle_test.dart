@@ -36,4 +36,15 @@ void main() {
       isFalse,
     );
   });
+
+  test('Mistral Vibe uses an assistant-only response extractor', () {
+    expect(
+      WebViewBridgeService.usesMistralResponseExtractor('mistral-le-chat'),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.usesMistralResponseExtractor('chatgpt'),
+      isFalse,
+    );
+  });
 }
