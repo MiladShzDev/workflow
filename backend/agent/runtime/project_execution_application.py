@@ -842,7 +842,7 @@ class ProjectExecutionApplicationBoundary:
                 requirements={
                     task.id: TaskRoutingRequirements(
                         task_id=task.id,
-                        required_capabilities=("coding",),
+                        required_capabilities=("code-generation",),
                         modality="text",
                     )
                     for task in result_model.task_graph.tasks
