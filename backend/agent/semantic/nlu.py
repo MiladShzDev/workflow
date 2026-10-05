@@ -251,6 +251,12 @@ class NaturalLanguageIntentResolver:
         }
         first_kind = first["kind"]
 
+        # Phase 25 classification is the authoritative high-level intent.
+        # A PROJECT request may describe concrete artifact operations in its
+        # semantic graph; those operations are planning input, not direct execution.
+        if phase25_kind == Phase25IntentKind.PROJECT:
+            first_kind = IntentKind.CREATE_PROJECT
+
         if first_kind == IntentKind.CREATE_FILE:
             parameters = first["parameters"]
             return NaturalLanguageIntent(
