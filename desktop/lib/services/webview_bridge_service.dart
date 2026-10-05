@@ -646,3 +646,78 @@ class WebViewBridgeService {
         final text = decoded['text'];
         if (text is String && text.trim().isNotEmpty) {
           debugPrint('CHATGPT RESPONSE FOUND: ${text.trim().length}');
+          return text.trim();
+        }
+        return null;
+      }
+      if (decoded is String && decoded.trim().isNotEmpty) return decoded.trim();
+      return null;
+    } catch (error) {
+      debugPrint('CHATGPT RESPONSE READ ERROR: $error');
+      return null;
+    }
+  }
+
+  static Future<String?> _readPageText(WebViewController controller) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => document.body.innerText || "")();
+''');
+      final text = _decodeJavaScriptString(result);
+      if (text == null || text.trim().isEmpty) return null;
+      return text.trim();
+    } catch (error) {
+      debugPrint('READ PAGE ERROR: $error');
+      return null;
+    }
+  }
+
+  static dynamic _decodeJavaScriptResult(Object? result) {
+    if (result == null) return null;
+    final raw = result.toString().trim();
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is String) {
+        try {
+          return jsonDecode(decoded);
+        } catch (_) {
+          return decoded;
+        }
+      }
+      return decoded;
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  static String? _decodeJavaScriptString(Object? result) {
+    if (result == null) return null;
+    final raw = result.toString().trim();
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is String) return decoded;
+      return decoded.toString();
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  static String _normalize(String value) {
+    return value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+  }
+
+  static Future<String?> readLastResponse(String provider) async {
+    final controller = _controllers[provider];
+    if (controller == null) return null;
+    return _readProviderResponse(controller, provider);
+  }
+}
+
+class _ObservationResult {
+  final String? response;
+  final String? reason;
+
+  const _ObservationResult({this.response, this.reason});
+}
