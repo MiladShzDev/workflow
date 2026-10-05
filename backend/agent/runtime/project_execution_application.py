@@ -499,8 +499,16 @@ class _ProductionTaskVerifier:
             return False
         path_text, expected_content, under_root = expectation
         workspace_root = self._workspace_manager.get_workspace()
-        base = workspace_root / under_root if under_root else workspace_root / (self._executor.project_name or "counter")
-        target = base / path_text
+        project_name = self._executor.project_name or "counter"
+        normalized_path = path_text.replace("\\", "/")
+        project_prefix = f"{project_name}/"
+        if under_root:
+            base = workspace_root / under_root
+        elif normalized_path == project_name or normalized_path.startswith(project_prefix):
+            base = workspace_root
+        else:
+            base = workspace_root / project_name
+        target = base / normalized_path
         try:
             relative_target = target.relative_to(workspace_root).as_posix()
         except ValueError:
