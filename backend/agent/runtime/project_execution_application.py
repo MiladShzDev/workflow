@@ -139,24 +139,10 @@ class _ProductionTaskExecutor:
         if routing.outcome.session is None:
             return ProjectTaskExecutionResult(TaskStatus.BLOCKED, "task_not_routable")
 
-        prompt = json.dumps(
-            {
-                "task_id": task.id,
-                "title": task.title,
-                "description": task.description,
-                "acceptance_criteria": list(task.acceptance_criteria),
-                "project_name": self._project_name_value,
-                "mission_acceptance_criteria": list(self._mission_acceptance_criteria),
-                "instruction": (
-                    "Execute this project task. Return only the executable actions "
-                    "required to satisfy it. Use the mission_acceptance_criteria as "
-                    "authoritative exact requirements when they provide literal "
-                    "paths or file contents. Do not ask for clarification when the "
-                    "required value is already present there. Do not claim workspace "
-                    "changes unless the returned actions actually perform them."
-                ),
-            },
-            ensure_ascii=False,
+        prompt = self._provider_prompt(
+            task=task,
+            project_name=self._project_name_value,
+            mission_acceptance_criteria=self._mission_acceptance_criteria,
         )
         result = await self._provider_runtime.execute(
             outcome=routing.outcome,
@@ -193,6 +179,33 @@ class _ProductionTaskExecutor:
             "actions": tuple(executed),
         }
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+    @staticmethod
+    def _provider_prompt(
+        *,
+        task: Task,
+        project_name: str | None,
+        mission_acceptance_criteria: tuple[str, ...],
+    ) -> str:
+        return json.dumps(
+            {
+                "task_id": task.id,
+                "title": task.title,
+                "description": task.description,
+                "acceptance_criteria": list(task.acceptance_criteria),
+                "project_name": project_name,
+                "mission_acceptance_criteria": list(mission_acceptance_criteria),
+                "instruction": (
+                    "Execute this project task. Return only the executable actions "
+                    "required to satisfy it. Use the mission_acceptance_criteria as "
+                    "authoritative exact requirements when they provide literal "
+                    "paths or file contents. Do not ask for clarification when the "
+                    "required value is already present there. Do not claim workspace "
+                    "changes unless the returned actions actually perform them."
+                ),
+            },
+            ensure_ascii=False,
+        )
 
     def provider_result_for(self, task_id: str) -> dict | None:
         return self._provider_results.get(task_id)
