@@ -272,6 +272,11 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"project_intent": "Build a generic product with a verifiable workflow"', transport.prompt)
         self.assertIn('"mission_acceptance_criteria": ["product is verifiable"]', transport.prompt)
         self.assertIn('"max_tasks": 4', transport.prompt)
+        self.assertIn('"schema_version": "1"', transport.prompt)
+        self.assertIn('"plan_id": "string"', transport.prompt)
+        self.assertIn('"mission_id": "mission-1"', transport.prompt)
+        self.assertIn('"project_id": "project-1"', transport.prompt)
+        self.assertIn('"workspace_id": "workspace-1"', transport.prompt)
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
