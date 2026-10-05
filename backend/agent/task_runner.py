@@ -18,6 +18,8 @@ from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 
 class TaskRunner:
 
+    _EXPLICIT_PREFIXES = ("mission:", "project:")
+
     def __init__(
         self,
         workspace_manager: WorkspaceManager,
