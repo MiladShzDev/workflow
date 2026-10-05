@@ -16,4 +16,24 @@ void main() {
       isTrue,
     );
   });
+
+  test('stale provider response is rejected for a consecutive interaction', () {
+    expect(
+      WebViewBridgeService.isStaleResponse(
+        'previous assistant response',
+        'previous assistant response',
+      ),
+      isTrue,
+    );
+  });
+
+  test('new provider response is not classified as stale', () {
+    expect(
+      WebViewBridgeService.isStaleResponse(
+        'new assistant response',
+        'previous assistant response',
+      ),
+      isFalse,
+    );
+  });
 }
