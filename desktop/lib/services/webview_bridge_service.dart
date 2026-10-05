@@ -411,7 +411,7 @@ class WebViewBridgeService {
 
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
-        if (interactionKind == 'execution') {
+        if (emitsExecutionCompletion(interactionKind)) {
           final event = {
             'type': 'execution_completed',
             'request_id': requestId,
@@ -458,6 +458,11 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool isInternalPromptEcho(String response) {
     return _looksLikeInternalPromptEcho(response);
+  }
+
+  @visibleForTesting
+  static bool emitsExecutionCompletion(String interactionKind) {
+    return interactionKind == 'execution';
   }
 
   @visibleForTesting
