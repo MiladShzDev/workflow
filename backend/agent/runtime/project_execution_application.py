@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
@@ -311,13 +312,12 @@ class _ProductionTaskVerifier:
     async def verify(self, *, task: Task, operation: ProjectExecutableOperation, execution: ProjectTaskExecutionResult) -> ProjectTaskVerificationResult:
         workspace = self._workspace_manager.get_workspace()
         project_root = workspace / "counter"
-        evidence = self._evidence(task, operation, project_root)
         evidence_items = tuple(
-            VerificationEvidence(
+            self._criterion_evidence(
+                task=task,
+                operation=operation,
                 criterion=criterion,
-                satisfied=evidence.satisfied,
-                source=evidence.source,
-                detail=evidence.detail,
+                project_root=project_root,
             )
             for criterion in task.acceptance_criteria
         )
@@ -393,39 +393,121 @@ class _ProductionTaskVerifier:
     ) -> bool:
         if provider_result is None:
             return False
-
         requests = tuple(provider_result.get("requests", ()))
         results = tuple(provider_result.get("actions", ()))
         if len(requests) != len(results):
             return False
         if any(not isinstance(result, ActionResult) or not result.success for result in results):
             return False
+        return all(
+            self._criterion_satisfied_by_workspace(
+                task=task,
+                criterion=criterion,
+                requests=requests,
+            )
+            for criterion in task.acceptance_criteria
+        )
 
-        expectations: list[tuple[str, str]] = []
-        for previous in self._executor.provider_results().values():
-            for request in previous.get("requests", ()):
-                if request.name not in {"create_file", "write_file"}:
-                    continue
-                path = request.parameters.get("path")
-                content = request.parameters.get("content")
-                if isinstance(path, str) and path.strip() and isinstance(content, str):
-                    expectations.append((path, content))
+    def _criterion_evidence(
+        self,
+        *,
+        task: Task,
+        operation: ProjectExecutableOperation,
+        criterion: str,
+        project_root: Path,
+    ) -> VerificationEvidence:
+        if operation.kind is ProjectExecutableOperationKind.PROVIDER_EXECUTION:
+            provider_result = self._executor.provider_result_for(task.id)
+            requests = tuple(provider_result.get("requests", ())) if provider_result else ()
+            satisfied = self._criterion_satisfied_by_workspace(
+                task=task,
+                criterion=criterion,
+                requests=requests,
+            )
+            detail = f"{criterion}; project_root={project_root}"
+        else:
+            evidence = self._evidence(task, operation, project_root)
+            satisfied = evidence.satisfied
+            detail = evidence.detail
+        return VerificationEvidence(
+            criterion=criterion,
+            satisfied=satisfied,
+            source=f"project.execution.{operation.kind.value}",
+            detail=detail,
+        )
 
-        if not expectations:
-            return bool(requests)
+    def _criterion_satisfied_by_workspace(
+        self,
+        *,
+        task: Task,
+        criterion: str,
+        requests: tuple[ActionRequest, ...],
+    ) -> bool:
+        normalized = criterion.strip().rstrip(".")
+        if normalized.lower() in {"keep the project small", "keep project small"}:
+            project_root = self._workspace_manager.get_workspace() / (self._executor.project_name or "counter")
+            return project_root.is_dir() and sum(1 for path in project_root.rglob("*") if path.is_file()) <= 10
 
-        for path, content in expectations:
+        expectation = self._file_expectation(criterion)
+        if expectation is None:
+            return False
+        path_text, expected_content, under_root = expectation
+        workspace_root = self._workspace_manager.get_workspace()
+        base = workspace_root / under_root if under_root else workspace_root / (self._executor.project_name or "counter")
+        target = base / path_text
+        try:
+            relative_target = target.relative_to(workspace_root).as_posix()
+        except ValueError:
+            return False
+
+        if expected_content is None:
+            if not target.is_file():
+                return False
+        else:
             try:
-                metadata = self._filesystem.file_metadata(path)
+                metadata = self._filesystem.file_metadata(relative_target)
             except (FileNotFoundError, OSError, ValueError):
                 return False
             if (
-                metadata["sha256"] != hashlib.sha256(content.encode("utf-8")).hexdigest()
-                or metadata["size"] != len(content.encode("utf-8"))
+                metadata["sha256"] != hashlib.sha256(expected_content.encode("utf-8")).hexdigest()
+                or metadata["size"] != len(expected_content.encode("utf-8"))
             ):
                 return False
 
-        return True
+        mutation_requests = tuple(
+            request for request in requests
+            if request.name in {"create_file", "write_file"}
+        )
+        if not mutation_requests:
+            return True
+
+        for request in mutation_requests:
+            request_path = request.parameters.get("path") or request.parameters.get("filename")
+            if not isinstance(request_path, str) or request_path.replace("\\", "/") != relative_target:
+                continue
+            if expected_content is None or request.parameters.get("content") == expected_content:
+                return True
+        return False
+
+    @staticmethod
+    def _file_expectation(criterion: str) -> tuple[str, str | None, str | None] | None:
+        normalized = criterion.strip().rstrip(".")
+        match = re.fullmatch(r"(.+?)\s+exists(?:\s+under\s+(.+))?", normalized, re.IGNORECASE)
+        if match:
+            return (
+                match.group(1).strip().strip("'").strip('"'),
+                None,
+                match.group(2).strip().strip("'").strip('"') if match.group(2) else None,
+            )
+        match = re.fullmatch(r"(.+?)\s+must?\s+contain exactly\s+(.+)", normalized, re.IGNORECASE)
+        if not match:
+            match = re.fullmatch(r"(.+?)\s+contains exactly\s+(.+)", normalized, re.IGNORECASE)
+        if match:
+            content = match.group(2).strip()
+            if len(content) >= 2 and content[0] == content[-1] and content[0] in {"'", '"'}:
+                content = content[1:-1]
+            return (match.group(1).strip().strip("'").strip('"'), content, None)
+        return None
 
     def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
         action_result = self._executor.result_for(task.id)
