@@ -162,6 +162,41 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
             ["Verify inventory creation and listing."],
         )
 
+    async def test_project_classification_can_include_file_operations_without_direct_execution(self):
+        payload = {
+            "language": "en",
+            "confidence": 0.99,
+            "intent_class": "PROJECT",
+            "evidence": ["The request explicitly asks for a small project and concrete artifacts."],
+            "goal": "Create and verify the small Batch25Acceptance project.",
+            "entities": {"project_name": "Batch25Acceptance", "files": ["README.md", "acceptance.txt"]},
+            "requirements": [
+                "Create README.md with the requested sentence.",
+                "Create acceptance.txt with the requested token.",
+                "Verify the created files.",
+            ],
+            "constraints": {"project_size": "small"},
+            "operations": [
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/README.md", "content": "Batch 25.7 acceptance artifact."}, "constraints": {}, "depends_on": []},
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "content": "PROJECT_E2E_OK"}, "constraints": {}, "depends_on": []},
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-file-operations",
+            task="Create a small Batch25Acceptance project with two files and verify them.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertIsNotNone(result.plan)
+        self.assertEqual(result.plan.project.name, "Batch25Acceptance")
+
+
     async def test_provider_planning_failure_fails_closed_without_materialization(self):
         class FailingTransport:
             async def plan(self, *, prompt, request_id):
