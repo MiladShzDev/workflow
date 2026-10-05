@@ -998,3 +998,98 @@ class ProjectExecutionApplicationBoundary:
             max_replan_attempts=max_replan_attempts,
             max_mission_recovery_attempts=max(4, max_recovery_attempts),
             allow_retry=True,
+
+            allow_replan=max_replan_attempts > 0,
+        )
+
+    @staticmethod
+    def _plan_from_active_model(
+        *,
+        requested_plan: ProjectPlan,
+        active_model: ProjectExecutionModel,
+    ) -> ProjectPlan:
+        if not isinstance(requested_plan, ProjectPlan):
+            raise ValueError("requested_plan must be a ProjectPlan")
+        if not isinstance(active_model, ProjectExecutionModel):
+            raise ValueError("active_model must be a ProjectExecutionModel")
+        if active_model.project_id != requested_plan.project.id:
+            raise ValueError("active model project does not match requested project")
+        return ProjectPlan(
+            plan_id=active_model.plan_id,
+            mission=requested_plan.mission,
+            project=requested_plan.project,
+            task_graph=active_model.task_graph,
+            architecture_rules=requested_plan.architecture_rules,
+            replan_policy=requested_plan.replan_policy,
+            architecture_plan=requested_plan.architecture_plan,
+        )
+
+    @staticmethod
+    def _operation_kinds(
+        model: ProjectExecutionModel,
+        *,
+        provider_planned: bool = False,
+    ) -> dict[str, ProjectExecutableOperationKind]:
+        kinds = (
+            ProjectExecutableOperationKind.PROJECT_BOOTSTRAP,
+            ProjectExecutableOperationKind.PROJECT_VERIFICATION,
+            ProjectExecutableOperationKind.IDE_OPEN,
+            ProjectExecutableOperationKind.APPLICATION_RUN,
+            ProjectExecutableOperationKind.TEST_VERIFICATION,
+        )
+        if provider_planned:
+            return {
+                task_id: ProjectExecutableOperationKind.PROVIDER_EXECUTION
+                for task_id in model.task_graph.task_ids
+            }
+        if len(model.task_graph.task_ids) == len(kinds):
+            return dict(zip(model.task_graph.task_ids, kinds))
+        raise ValueError("unsupported project execution task graph; expected five-task workflow")
+
+    def _profiles(self) -> dict[str, CapabilityProfile]:
+        profiles: dict[str, CapabilityProfile] = {}
+        for provider in self._provider_registry.list(include_disabled=False):
+            try:
+                profiles[provider.id] = self._capability_profile_service.initialize(provider)
+            except Exception:
+                continue
+        return profiles
+
+    @staticmethod
+    def _model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
+        ordered = plan.task_graph.topological_order()
+        phases = tuple(
+            ProjectPhase(
+                id=f"phase-production-{index + 1}",
+                order=index + 1,
+                batch_ids=(f"batch-production-{index + 1}",),
+            )
+            for index in range(len(ordered))
+        )
+        batches = tuple(
+            ProjectBatch(
+                id=f"batch-production-{index + 1}",
+                phase_id=f"phase-production-{index + 1}",
+                order=1,
+                task_ids=(task_id,),
+            )
+            for index, task_id in enumerate(ordered)
+        )
+        return ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=phases,
+            batches=batches,
+        )
+
+    @staticmethod
+    def _execution_model_from_plan(plan: ProjectPlan) -> ProjectExecutionModel:
+        task_ids = plan.task_graph.topological_order()
+        phases = tuple(
+            ProjectPhase(f"phase-{index}", index, (f"batch-{index}",))
+            for index in range(1, len(task_ids) + 1)
+        )
+        batches = tuple(
+            ProjectBatch(f"batch-{index}", f"phase-{index}", 1, (task_id,))
+            for index, task_id in enumerate(task_ids, 1)
+        )
+        return ProjectExecutionModel.from_project_plan(plan=plan, phases=phases, batches=batches)
