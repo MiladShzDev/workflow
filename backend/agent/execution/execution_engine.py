@@ -147,7 +147,29 @@ class ExecutionEngine:
                     "route": {"provider": None, "reason": "provider_required"},
                     "context": context.get_context(),
                 }
-            except Exception as exc:
+            if local_actions and self._is_canonical_local_intent(semantic_intent):
+                return await self._execute_actions(
+                    project_id,
+                    task,
+                    request_id,
+                    "local",
+                    {"provider": provider_name or "local", "reason": "Handled by Semantic Layer"},
+                    local_actions,
+                    task_index,
+                    context,
+                    {
+                        "result": "",
+                        "metadata": {},
+                        "raw": None,
+                        "semantic": semantic_intent,
+                    },
+                    "action_executed",
+                    "local_execution_started",
+                    "local execution completed",
+                    "local action execution failed",
+                    capability=capability,
+                )
+        except Exception as exc:
                 context.update_task(
                     task_index,
                     "failed",
