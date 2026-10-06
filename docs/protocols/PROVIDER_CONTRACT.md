@@ -23,6 +23,10 @@ A non-empty provider response that cannot be canonicalized as the required seman
 
 Stage A and Stage B for one outer request must not run concurrently. Each stage has a bounded budget. A late response from one stage must not overwrite another stage's state or response.
 
+## Two-Stage Lifecycle Rules
+
+A semantic_admission interaction is internal NLU control-plane data only. It must be canonicalized before execution and can never be the user-facing result. An execution interaction may start only after successful semantic admission and is the only interaction eligible to emit execution_completed. The outer request_id may correlate both interactions; interaction_kind is mandatory and prompt text is never the lifecycle authority. Non-empty but invalid semantic output must fail closed as semantic_resolution_failed rather than waiting for the generic execution timeout.
+
 ## Interaction Lifecycle
 
 Provider calls carry an explicit interaction kind across the ProviderSession → WebView bridge boundary. semantic_admission is non-executing NLU interpretation; execution is user-facing provider response generation. The same outer request_id may correlate both interactions, but interaction_kind is the lifecycle discriminator.
