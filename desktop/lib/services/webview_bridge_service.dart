@@ -414,10 +414,12 @@ class WebViewBridgeService {
     String? lastResponse;
     String? lastSendDiagnostics;
     String? lastDomDiagnostics;
+    String? lastResponseProbe;
     int? lastObservedMessageCount;
     int? lastObservedResponseLength;
     bool? lastObservedCandidateRejected;
     bool? lastObservedStructuralCandidate;
+    bool? lastObservedProbeState;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -458,6 +460,24 @@ class WebViewBridgeService {
           if (domDiagnostics != null && domDiagnostics != lastDomDiagnostics) {
             lastDomDiagnostics = domDiagnostics;
             debugPrint('CHATGPT DOM DIAGNOSTICS: $domDiagnostics');
+          }
+          final responseProbe = snapshot.responseProbe;
+          if (responseProbe != null && responseProbe != lastResponseProbe) {
+            lastResponseProbe = responseProbe;
+            debugPrint('CHATGPT RESPONSE ROOT PROBE: $responseProbe');
+          }
+          final probeStateChanged =
+              snapshot.shadowRootCount != null ||
+              snapshot.sameOriginIframeCount != null ||
+              snapshot.searchedRootCount != null;
+          if (probeStateChanged && probeStateChanged != lastObservedProbeState) {
+            lastObservedProbeState = probeStateChanged;
+            debugPrint(
+              'CHATGPT RESPONSE ROOT COUNTS: '
+              'shadow=${snapshot.shadowRootCount ?? 0} '
+              'iframe=${snapshot.sameOriginIframeCount ?? 0} '
+              'roots=${snapshot.searchedRootCount ?? 0}',
+            );
           }
         }
         final finalCandidate = response?.trim() ?? '';
@@ -927,6 +947,63 @@ class WebViewBridgeService {
   const seenRoots = new Set([document]);
   let discoveredShadowRoots = 0;
   let discoveredSameOriginFrames = 0;
+  const rootProbe = [];
+
+  const truncate = (value, limit) => {
+    const normalized = String(value || "").replace(/\\s+/g, " ").trim();
+    return normalized.length > limit
+      ? normalized.slice(0, limit) + "…"
+      : normalized;
+  };
+
+  const describeRoot = (root, index) => {
+    let text = "";
+    try {
+      text = root.body?.innerText || root.innerText || "";
+    } catch (_) {}
+    return {
+      index,
+      kind: root === document ? "document" : "nested",
+      text_length: String(text).length,
+      text_sample: truncate(text, 220)
+    };
+  };
+
+  const probeTextBearingNodes = (root) => {
+    const probes = [];
+    const elements = root.querySelectorAll
+      ? root.querySelectorAll("*")
+      : [];
+    for (const element of elements) {
+      if (probes.length >= 12) break;
+      let text = "";
+      try {
+        if (!isVisible(element)) continue;
+        text = element.innerText || element.textContent || "";
+      } catch (_) {
+        continue;
+      }
+      const normalized = String(text).replace(/\\s+/g, " ").trim();
+      if (normalized.length < 24 || normalized.length > 500) continue;
+      const lower = normalized.toLowerCase();
+      const interesting =
+        lower.includes("latest response") ||
+        lower.includes("response complete") ||
+        lower.includes("you said") ||
+        lower.includes("chatgpt said") ||
+        lower.includes("project_e2e") ||
+        lower.includes("batch25acceptance");
+      if (!interesting) continue;
+      probes.push({
+        tag: element.tagName,
+        role: element.getAttribute("role") || "",
+        data_testid: element.getAttribute("data-testid") || "",
+        data_message_id: element.getAttribute("data-message-id") || "",
+        text: truncate(normalized, 300)
+      });
+    }
+    return probes;
+  };
 
   const discoverNestedRoots = (root) => {
     const elements = root.querySelectorAll
@@ -967,6 +1044,21 @@ class WebViewBridgeService {
     return matches;
   };
 
+  discoverNestedRoots(document);
+  for (let rootIndex = 0; rootIndex < queryRoots.length; rootIndex++) {
+    rootProbe.push(describeRoot(queryRoots[rootIndex], rootIndex));
+    const probes = probeTextBearingNodes(queryRoots[rootIndex]);
+    for (const probe of probes) {
+      if (rootProbe.length < 13) {
+        rootProbe.push({
+          index: rootIndex,
+          kind: "text-bearing-node",
+          ...probe
+        });
+      }
+    }
+  }
+
   let candidates = uniqueVisible(queryAcrossRoots(semanticSelectors));
   let extractionMode = "semantic-assistant";
 
@@ -1001,7 +1093,8 @@ class WebViewBridgeService {
     body_text_length: bodyText.length,
     shadow_root_count: discoveredShadowRoots,
     same_origin_iframe_count: discoveredSameOriginFrames,
-    searched_root_count: queryRoots.length
+    searched_root_count: queryRoots.length,
+    response_probe: JSON.stringify(rootProbe.slice(0, 12))
   });
 })();
 ''');
@@ -1011,12 +1104,26 @@ class WebViewBridgeService {
         final count = decoded['count'];
         final extractionMode = decoded['extraction_mode'];
         final bodyText = decoded['body_text'];
+        final shadowRootCount = decoded['shadow_root_count'];
+        final sameOriginIframeCount = decoded['same_origin_iframe_count'];
+        final searchedRootCount = decoded['searched_root_count'];
+        final responseProbe = decoded['response_probe'];
         return _ProviderResponseSnapshot(
           response: text is String && text.trim().isNotEmpty ? text.trim() : null,
           messageCount: count is num ? count.toInt() : null,
           extractionMode: extractionMode is String ? extractionMode : null,
           bodyText: bodyText is String && bodyText.trim().isNotEmpty
               ? bodyText.trim()
+              : null,
+          shadowRootCount: shadowRootCount is num ? shadowRootCount.toInt() : null,
+          sameOriginIframeCount: sameOriginIframeCount is num
+              ? sameOriginIframeCount.toInt()
+              : null,
+          searchedRootCount: searchedRootCount is num
+              ? searchedRootCount.toInt()
+              : null,
+          responseProbe: responseProbe is String && responseProbe.isNotEmpty
+              ? responseProbe
               : null,
         );
       }
@@ -1249,12 +1356,20 @@ class _ProviderResponseSnapshot {
   final int? messageCount;
   final String? extractionMode;
   final String? bodyText;
+  final int? shadowRootCount;
+  final int? sameOriginIframeCount;
+  final int? searchedRootCount;
+  final String? responseProbe;
 
   const _ProviderResponseSnapshot({
     this.response,
     this.messageCount,
     this.extractionMode,
     this.bodyText,
+    this.shadowRootCount,
+    this.sameOriginIframeCount,
+    this.searchedRootCount,
+    this.responseProbe,
   });
 }
 
