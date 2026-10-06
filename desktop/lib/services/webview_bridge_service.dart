@@ -346,8 +346,7 @@ class WebViewBridgeService {
         provider,
         requestId,
         prompt,
-        controller,
-        interactionKind: interactionKind,
+        controller,        interactionKind: interactionKind,
         initialResponse: initialSnapshot.response,
         initialMessageCount: initialSnapshot.messageCount,
         initialBodyText: initialSnapshot.bodyText,
@@ -746,8 +745,7 @@ class WebViewBridgeService {
     }
   }
   const visibleMessages = messages.filter((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 &&
+    const rect = element.getBoundingClientRect();    return rect.width > 0 && rect.height > 0 &&
       getComputedStyle(element).visibility !== "hidden";
   });
   const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
@@ -913,16 +911,48 @@ class WebViewBridgeService {
 (function() {
   var body = document.body;
   var text = body ? String(body.innerText || '') : '';
+  var candidates = [];
+  var shadowRootCount = 0;
+  var searchedRootCount = 1;
+
+  function inspectRoot(root) {
+    if (!root || !root.querySelectorAll) return;
+    var nodes = root.querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var nodeText = String(node.innerText || node.textContent || '').trim();
+      if (
+        nodeText.length > 0 &&
+        nodeText.length <= 16000 &&
+        nodeText.indexOf('intent_class') >= 0 &&
+        nodeText.indexOf('operations') >= 0
+      ) {
+        candidates.push(nodeText);
+        if (candidates.length >= 3) break;
+      }
+      try {
+        if (node.shadowRoot) {
+          shadowRootCount += 1;
+          searchedRootCount += 1;
+          inspectRoot(node.shadowRoot);
+          if (candidates.length >= 3) break;
+        }
+      } catch (_) {}
+    }
+  }
+
+  inspectRoot(document);
   return JSON.stringify({
-    count: 0,
-    text: '',
-    extraction_mode: 'dart-body-text',
+    count: candidates.length,
+    text: candidates.length ? candidates[candidates.length - 1] : '',
+    candidate_text: candidates.length ? candidates[candidates.length - 1] : '',
+    extraction_mode: candidates.length ? 'dom-candidate' : 'dart-body-text',
     body_text: text,
     body_text_length: text.length,
-    shadow_root_count: 0,
-    same_origin_iframe_count: 0,
-    searched_root_count: 1,
-    response_probe: ''
+    shadow_root_count: shadowRootCount,
+    same_origin_iframe_count: document.querySelectorAll('iframe').length,
+    searched_root_count: searchedRootCount,
+    response_probe: candidates.length ? 'semantic-json-candidate' : ''
   });
 })()
 ''');
@@ -930,15 +960,18 @@ class WebViewBridgeService {
       if (decoded is Map<String, dynamic>) {
         final bodyText = decoded['body_text'];
         final body = bodyText is String ? bodyText.trim() : '';
-        final extracted = _extractChatGPTJsonFromBodyText(body);
+        final candidateText = decoded['candidate_text'];
+        final candidate = candidateText is String ? candidateText.trim() : '';
+        final extracted = _extractChatGPTJsonFromBodyText(candidate) ??
+            _extractChatGPTJsonFromBodyText(body);
         return _ProviderResponseSnapshot(
           response: extracted,
           messageCount: decoded['count'] is num
               ? (decoded['count'] as num).toInt()
               : null,
           extractionMode: extracted == null
-              ? 'dart-body-text-empty'
-              : 'dart-body-text-json',
+              ? (candidate.isEmpty ? 'dart-body-text-empty' : 'dom-candidate-empty')
+              : (candidate.isEmpty ? 'dart-body-text-json' : 'dom-candidate-json'),
           bodyText: body.isNotEmpty ? body : null,
           shadowRootCount: decoded['shadow_root_count'] is num
               ? (decoded['shadow_root_count'] as num).toInt()
@@ -1146,8 +1179,7 @@ class WebViewBridgeService {
 
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
-        final value = decoded['text'];
-        if (value is String && value.trim().isNotEmpty) {
+        final value = decoded['text'];        if (value is String && value.trim().isNotEmpty) {
           debugPrint('MISTRAL RESPONSE FOUND: ${value.trim().length}');
           return value.trim();
         }
