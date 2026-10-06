@@ -402,8 +402,8 @@ class WebViewBridgeService {
     final initialSignature =
         initialResponse == null ? null : _normalize(initialResponse);
     debugPrint(
-      'OBSERVER BASELINE FOR $provider REQUEST $requestId: ' +
-          (initialSignature == null ? 'none' : 'captured'),
+      'OBSERVER BASELINE FOR $provider REQUEST $requestId: '
+      '${initialSignature == null ? 'none' : 'captured'}',
     );
     final deadline = DateTime.now().add(responseTimeout);
 
@@ -481,7 +481,9 @@ class WebViewBridgeService {
           initialSignature,
           initialMessageCount,
           snapshot.messageCount,
-        )) continue;
+        )) {
+          continue;
+        }
 
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
