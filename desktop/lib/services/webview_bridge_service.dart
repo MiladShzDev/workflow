@@ -453,6 +453,13 @@ class WebViewBridgeService {
         if (usesChatGPTResponseExtractor(provider)) {
           networkSemanticResponse =
               await _readChatGPTNetworkSemanticResponse(controller);
+          if (networkSemanticResponse != null &&
+              networkSemanticResponse.trim().isNotEmpty) {
+            debugPrint(
+              'CHATGPT NETWORK SEMANTIC RESPONSE READY '
+              'requestId=\${requestId} length=\${networkSemanticResponse.length}',
+            );
+          }
         }
 
         final snapshot = await _readProviderResponseSnapshot(controller, provider);
@@ -514,6 +521,43 @@ class WebViewBridgeService {
                 snapshot.messageCount,
               )
             : false;
+
+        // A concrete semantic response captured from ChatGPT's network stream
+        // is already a complete protocol payload. Do not make the desktop
+        // lifecycle wait for DOM stability when the provider response surface
+        // is known to be unreliable.
+        if (networkSemanticResponse != null &&
+            networkSemanticResponse.trim().isNotEmpty &&
+            !candidateRejected) {
+          final networkFinalResponse = networkSemanticResponse.trim();
+          debugPrint(
+            'LIFECYCLE webview_response NETWORK_ACCEPTED '
+            'provider=\${provider} requestId=\${requestId} interaction=\${interactionKind}',
+          );
+          debugPrint('PROVIDER NETWORK RESPONSE: \${networkFinalResponse}');
+
+          if (emitsExecutionCompletion(interactionKind)) {
+            final event = {
+              'type': 'execution_completed',
+              'request_id': requestId,
+              'provider': provider,
+              'data': {'response': networkFinalResponse},
+            };
+
+            try {
+              await EventClient.send(event);
+              debugPrint('EXECUTION COMPLETED EVENT SENT');
+            } catch (error) {
+              debugPrint('EVENT SEND ERROR: \${error}');
+            }
+          } else {
+            debugPrint(
+              'NON-EXECUTION PROVIDER INTERACTION COMPLETED: @@INTERACTION@@',
+            );
+          }
+
+          return _ObservationResult(response: networkFinalResponse);
+        }
         final responseLength =
             finalCandidate.isEmpty ? 0 : finalCandidate.length;
         final extractionMode = snapshot.response != null
@@ -813,15 +857,26 @@ class WebViewBridgeService {
   return JSON.stringify({
     semantic_sse: probe && typeof probe.semantic_sse === "string"
         ? probe.semantic_sse
-        : ""
+        : "",
+    semantic_sse_at: probe && probe.semantic_sse_at
+        ? Number(probe.semantic_sse_at)
+        : 0
   });
 })();
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
         final sse = decoded['semantic_sse'];
+        final sseAt = decoded['semantic_sse_at'];
         if (sse is String && sse.trim().isNotEmpty) {
-          return extractChatGPTJsonFromSse(sse);
+          final extracted = extractChatGPTJsonFromSse(sse);
+          debugPrint(
+            'CHATGPT NETWORK SEMANTIC CAPTURE '
+            'sseLength=\${sse.length} '
+            'capturedAt=\${sseAt ?? 0} '
+            'extracted=\${extracted != null}',
+          );
+          return extracted;
         }
       }
       return null;
