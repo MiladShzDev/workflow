@@ -7,7 +7,10 @@ class ProviderService {
   static const String baseUrl = 'http://127.0.0.1:8765';
   static const Duration requestTimeout = Duration(seconds: 10);
   static const Duration pollInterval = Duration(milliseconds: 500);
-  static const Duration pollingTimeout = Duration(seconds: 30);
+  // A provider-backed request can perform semantic admission and execution as
+  // separate WebView interactions. Keep the UI polling window aligned with
+  // the backend RequestWorker's 180-second execution budget.
+  static const Duration pollingTimeout = Duration(seconds: 180);
 
   static const Set<String> _requestStatuses = <String>{
     'created',
