@@ -86,7 +86,14 @@ class ProviderBridge:
         # with existing ProviderBridge callers and isolated test registries.
         return get_provider(provider_name)
 
-    async def execute(\n        self,\n        provider_name: str,\n        prompt: str,\n        request_id: str,\n        *,\n        interaction_kind: str = "execution",\n    ) -> dict[str, Any]:
+    async def execute(
+        self,
+        provider_name: str,
+        prompt: str,
+        request_id: str,
+        *,
+        interaction_kind: str = "execution",
+    ) -> dict[str, Any]:
         if not isinstance(provider_name, str) or not provider_name.strip():
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider name must be a non-empty string", "result": "", "actions": []}
         if not isinstance(prompt, str):
@@ -120,7 +127,11 @@ class ProviderBridge:
         await event_manager.publish({"type": "provider_started", "request_id": request_id, "provider": provider_name})
         started_at = time.perf_counter()
         try:
-            raw_result = await provider.send(\n                prompt,\n                request_id,\n                interaction_kind=interaction_kind,\n            )
+            raw_result = await provider.send(
+                prompt,
+                request_id,
+                interaction_kind=interaction_kind,
+            )
             latency_ms = (time.perf_counter() - started_at) * 1000.0
             pipeline_result = self.response_pipeline.process(raw_result)
             structured_response = pipeline_result["response"]
