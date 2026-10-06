@@ -935,6 +935,7 @@ class WebViewBridgeService {
   var renderTextNodeHits = [];
   var renderSemanticAttributeHits = [];
   var iframeDiagnostics = [];
+  var responseContainerDiagnostics = [];
   var canvasCount = 0;
   var svgCount = 0;
 
@@ -1105,6 +1106,59 @@ class WebViewBridgeService {
     }
   }
 
+  function inspectResponseContainerTopology(root, scope) {
+    if (!root || !root.querySelectorAll || responseContainerDiagnostics.length >= 12) return;
+    const nodes = root.querySelectorAll('*');
+    const markerTexts = ['ChatGPT said', 'Latest response', 'Response complete'];
+    for (let i = 0; i < nodes.length && responseContainerDiagnostics.length < 12; i++) {
+      const node = nodes[i];
+      const textContent = String(node.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (!textContent || textContent.length > 12000) continue;
+      const matchedMarker = markerTexts.find((marker) =>
+        textContent.toLowerCase().includes(marker.toLowerCase())
+      );
+      if (!matchedMarker) continue;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      const ancestorSamples = [];
+      let current = node;
+      for (let depth = 0; current && depth < 4; depth++, current = current.parentElement) {
+        const currentText = String(current.textContent || '').replace(/\\s+/g, ' ').trim();
+        ancestorSamples.push({
+          depth: depth,
+          tag: current.tagName || '',
+          id: current.id || '',
+          class_name: String(current.className || '').slice(0, 160),
+          role: current.getAttribute ? (current.getAttribute('role') || '') : '',
+          aria_hidden: current.getAttribute ? (current.getAttribute('aria-hidden') || '') : '',
+          data_testid: current.getAttribute ? (current.getAttribute('data-testid') || '') : '',
+          data_turn: current.getAttribute ? (current.getAttribute('data-turn') || '') : '',
+          data_message_author_role: current.getAttribute ? (current.getAttribute('data-message-author-role') || '') : '',
+          hidden: Boolean(current.hidden),
+          display: style.display || '',
+          visibility: style.visibility || '',
+          width: rect.width,
+          height: rect.height,
+          text_content_length: currentText.length,
+          inner_text_length: String(current.innerText || '').trim().length,
+          outer_html_sample: String(current.outerHTML || '').slice(0, 1200)
+        });
+      }
+      responseContainerDiagnostics.push({
+        scope: scope,
+        marker: matchedMarker,
+        tag: node.tagName || '',
+        id: node.id || '',
+        class_name: String(node.className || '').slice(0, 160),
+        role: node.getAttribute ? (node.getAttribute('role') || '') : '',
+        text_content_length: textContent.length,
+        inner_text_length: String(node.innerText || '').trim().length,
+        outer_html_sample: String(node.outerHTML || '').slice(0, 1200),
+        ancestors: ancestorSamples
+      });
+    }
+  }
+
   function addCandidate(value) {
     var nodeText = String(value || '').trim();
     if (
@@ -1140,6 +1194,7 @@ class WebViewBridgeService {
     inspectRoot(doc);
     inspectMarkers(doc, String(doc.URL || doc.location || 'document'));
     inspectRenderSemantics(doc, String(doc.URL || doc.location || 'document'));
+    inspectResponseContainerTopology(doc, String(doc.URL || doc.location || 'document'));
 
     var frames = doc.querySelectorAll('iframe');
     for (var i = 0; i < frames.length && candidates.length < 3; i++) {
@@ -1173,6 +1228,7 @@ class WebViewBridgeService {
     render_text_node_hits: renderTextNodeHits,
     render_semantic_attribute_hits: renderSemanticAttributeHits,
     iframe_diagnostics: iframeDiagnostics,
+    response_container_diagnostics: responseContainerDiagnostics,
     canvas_count: canvasCount,
     svg_count: svgCount,
     mutation_probe: window.__myagentChatGPTMutationProbe || null,
@@ -1226,6 +1282,8 @@ class WebViewBridgeService {
             'render_semantic_attribute_hits':
                 decoded['render_semantic_attribute_hits'],
             'iframe_diagnostics': decoded['iframe_diagnostics'],
+            'response_container_diagnostics':
+                decoded['response_container_diagnostics'],
             'canvas_count': decoded['canvas_count'],
             'svg_count': decoded['svg_count'],
             'mutation_probe': decoded['mutation_probe'],
