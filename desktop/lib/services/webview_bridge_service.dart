@@ -1127,7 +1127,9 @@ class WebViewBridgeService {
       const searchLimit = completionIndex >= 0
         ? Math.min(completionIndex, maxCombinedLength)
         : maxCombinedLength;
-      const candidateSource = combinedText.slice(startIndex, searchLimit);
+      const candidateSource = combinedText
+        .slice(startIndex, searchLimit)
+        .replace(/\\(?=")/g, "");
 
       const findBalancedObjectEnd = (value) => {
         let depth = 0;
