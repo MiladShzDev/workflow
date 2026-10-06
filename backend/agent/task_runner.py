@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import uuid
 from datetime import datetime
 from typing import Any
@@ -17,6 +18,8 @@ from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 
 
 class TaskRunner:
+
+    _logger = logging.getLogger(__name__)
 
     _EXPLICIT_PREFIXES = ("mission:", "project:")
 
@@ -124,6 +127,7 @@ class TaskRunner:
         if self.intent_integration is not None:
             evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
             if evaluate_async is not None:
+                self._logger.info("LIFECYCLE semantic_admission START request_id=%s", request_id)
                 intent_result = await evaluate_async(
                     request_id=request_id,
                     task=task,
@@ -133,6 +137,12 @@ class TaskRunner:
                     request_id=request_id,
                     task=task,
                 )
+            self._logger.info(
+                "LIFECYCLE semantic_admission COMPLETE request_id=%s handled=%s kind=%s",
+                request_id,
+                intent_result.handled,
+                intent_result.kind,
+            )
             if intent_result.handled:
                 summary = self.intent_integration.summarize(intent_result)
                 decision_kind = intent_result.kind
@@ -322,6 +332,11 @@ class TaskRunner:
                     "actions": [],
                 }
 
+        self._logger.info(
+            "LIFECYCLE execution_submit START request_id=%s semantic_intent=%s",
+            request_id,
+            semantic_intent is not None if self.intent_integration is not None else False,
+        )
         submitted = await self._request_worker.submit(
             request_id=request_id,
             project_id="default",
@@ -340,6 +355,12 @@ class TaskRunner:
                 and not intent_result.handled
                 else None
             ),
+        )
+
+        self._logger.info(
+            "LIFECYCLE execution_submit COMPLETE request_id=%s submitted=%s",
+            request_id,
+            submitted,
         )
 
         if not submitted:
