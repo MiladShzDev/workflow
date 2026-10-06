@@ -166,12 +166,35 @@ class WebViewBridgeService {
   }
 
   if (!isGrok) {
-    const findSendButton = () => {
+    const isUsable = (element) => {
+      if (!element) return false;
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 &&
+        !element.disabled && element.getAttribute("aria-disabled") !== "true";
+    };
+
+    const findSemanticSendButton = () => {
+      const selectors = [
+        'button[data-testid="send-button"]',
+        'button[data-testid="chat-submit"]',
+        'button[aria-label="Send prompt"]',
+        'button[aria-label="Send message"]',
+        'button[aria-label="Send"]',
+        'button[type="submit"]'
+      ];
+
+      for (const selector of selectors) {
+        const candidates = Array.from(document.querySelectorAll(selector));
+        const candidate = candidates.find(isUsable);
+        if (candidate) return candidate;
+      }
+
       const buttons = Array.from(document.querySelectorAll("button"));
-      return buttons.find((b) => {
-        const label = (b.getAttribute("aria-label") || "").toLowerCase();
-        const title = (b.getAttribute("title") || "").toLowerCase();
-        const textContent = (b.textContent || "").trim().toLowerCase();
+      return buttons.find((button) => {
+        if (!isUsable(button)) return false;
+        const label = (button.getAttribute("aria-label") || "").toLowerCase();
+        const title = (button.getAttribute("title") || "").toLowerCase();
+        const textContent = (button.textContent || "").trim().toLowerCase();
 
         if (label.includes("share") || title.includes("share") ||
             textContent.includes("share conversation")) {
@@ -183,23 +206,34 @@ class WebViewBridgeService {
             label === "send message" ||
             label === "send" ||
             label.includes("send message") ||
-            b.classList.contains("send-button")
+            button.classList.contains("send-button")
           );
         }
 
-        return label.includes("send") || title.includes("send") || textContent === "send";
-      });
+        return label.includes("send") ||
+          title.includes("send") ||
+          textContent === "send";
+      }) || null;
+    };
+
+    const submitForm = () => {
+      const form = input.closest("form");
+      if (!form || typeof form.requestSubmit !== "function") return false;
+      form.requestSubmit();
+      return true;
     };
 
     let attempts = 0;
     const submit = () => {
       attempts += 1;
-      const send = findSendButton();
+      const send = findSemanticSendButton();
 
-      if (send && !send.disabled && send.getAttribute("aria-disabled") !== "true") {
+      if (send) {
         send.click();
         return;
       }
+
+      if (submitForm()) return;
 
       if (attempts >= 10) {
         input.dispatchEvent(new KeyboardEvent("keydown", {
@@ -221,7 +255,7 @@ class WebViewBridgeService {
     return JSON.stringify({
       success: true,
       submitted: true,
-      method: "retrying",
+      method: "semantic-submit-retry",
       value: text,
       length: text.length
     });
