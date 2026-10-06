@@ -331,6 +331,7 @@ class WebViewBridgeService {
         return _failure(provider, requestId, 'cancelled');
       }
 
+      debugPrint('LIFECYCLE webview_request SENT provider=$provider requestId=$requestId interaction=$interactionKind');
       debugPrint('SEND RESULT: $result');
 
       if (result.toString() == 'NO_INPUT') {
@@ -485,6 +486,7 @@ class WebViewBridgeService {
           continue;
         }
 
+        debugPrint('LIFECYCLE webview_response ACCEPTED provider=$provider requestId=$requestId interaction=$interactionKind');
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
         if (emitsExecutionCompletion(interactionKind)) {
