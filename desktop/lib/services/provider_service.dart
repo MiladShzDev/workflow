@@ -226,7 +226,9 @@ class ProviderService {
     Duration timeout = pollingTimeout,
     Duration interval = pollInterval,
   }) async {
+    debugPrint('PROVIDER REQUEST SEND provider=$provider');
     final queued = await sendPrompt(provider, prompt);
+    debugPrint('PROVIDER REQUEST QUEUED provider=$provider requestId=${queued['request_id']}');
 
     final requestId = queued['request_id'];
 
@@ -234,11 +236,14 @@ class ProviderService {
       throw Exception('Provider request did not return request_id');
     }
 
-    return waitForCompletion(
+    debugPrint('PROVIDER REQUEST POLL START requestId=$requestId');
+    final completed = await waitForCompletion(
       requestId,
       timeout: timeout,
       interval: interval,
     );
+    debugPrint('PROVIDER REQUEST POLL COMPLETE requestId=$requestId status=${completed['status']}');
+    return completed;
   }
 
   static Future<bool> updateController(String provider) async {
