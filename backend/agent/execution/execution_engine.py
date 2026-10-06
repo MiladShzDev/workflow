@@ -186,7 +186,7 @@ class ExecutionEngine:
 
         self.context_tracker.provider_used(provider, "execution_started")
         await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task})
-        bridge_result = await self.bridge.execute(provider, provider_task, request_id)
+        bridge_result = await self.bridge.execute(\n            provider,\n            provider_task,\n            request_id,\n            interaction_kind="execution",\n        )
         self._logger.info(
             "LIFECYCLE provider_execution RESPONSE request_id=%s success=%s",
             request_id,
