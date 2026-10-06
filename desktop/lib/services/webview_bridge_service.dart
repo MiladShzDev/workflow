@@ -1166,10 +1166,22 @@ class WebViewBridgeService {
                       streamMeta.has_operations ||
                       semanticScanBuffer.indexOf('operations') >= 0;
                     if (streamMeta.has_intent_class && streamMeta.has_operations) {
-                      streamMeta.semantic_markers_detected = true;
-                      state.semantic_sse = semanticScanBuffer;
-                      state.semantic_sse_at = Date.now();
-                      return true;
+                      final_marker_index:
+                      {
+                        var intentIndex = semanticScanBuffer.indexOf('intent_class');
+                        var operationsIndex = semanticScanBuffer.indexOf('operations');
+                        var markerIndex = Math.max(intentIndex, operationsIndex);
+                        var lineBreakIndex = Math.max(
+                          semanticScanBuffer.lastIndexOf('\\n'),
+                          semanticScanBuffer.lastIndexOf('\\r')
+                        );
+                        if (markerIndex >= 0 && lineBreakIndex > markerIndex) {
+                          streamMeta.semantic_markers_detected = true;
+                          state.semantic_sse = semanticScanBuffer;
+                          state.semantic_sse_at = Date.now();
+                          return true;
+                        }
+                      }
                     }
                     return false;
                   };
