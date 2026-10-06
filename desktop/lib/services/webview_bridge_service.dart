@@ -1061,6 +1061,7 @@ class WebViewBridgeService {
 
   let candidates = uniqueVisible(queryAcrossRoots(semanticSelectors));
   let extractionMode = "semantic-assistant";
+  let extractedText = "";
 
   if (candidates.length === 0) {
     candidates = uniqueVisible(queryAcrossRoots(structuralSelectors));
@@ -1072,12 +1073,75 @@ class WebViewBridgeService {
     extractionMode = "content-fallback";
   }
 
+  if (candidates.length > 0) {
+    const last = candidates[candidates.length - 1];
+    const content = last?.querySelector(
+      ".markdown.prose, .markdown, .prose, pre, code"
+    );
+    extractedText = (
+      content?.innerText ||
+      last?.innerText ||
+      last?.textContent ||
+      ""
+    ).trim();
+  }
+
+  if (!extractedText) {
+    const isVisibleTextNode = (node) => {
+      const parent = node.parentElement;
+      if (!parent) return false;
+      try {
+        const rect = parent.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 &&
+          getComputedStyle(parent).visibility !== "hidden";
+      } catch (_) {
+        return false;
+      }
+    };
+
+    const walker = document.createTreeWalker(
+      document.body || document.documentElement,
+      NodeFilter.SHOW_TEXT
+    );
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!isVisibleTextNode(node)) continue;
+      const value = String(node.nodeValue || "");
+      if (value.trim().length === 0) continue;
+      textNodes.push(value);
+    }
+
+    const responseStart = /(?:^|\\s)\\{\\s*["']?language["']?\\s*:/;
+    const startIndex = textNodes.findIndex((value) => responseStart.test(value));
+    if (startIndex >= 0) {
+      let combined = "";
+      for (let index = startIndex; index < textNodes.length; index++) {
+        combined += textNodes[index];
+        if (combined.includes("Response complete")) break;
+      }
+
+      const firstBrace = combined.indexOf("{");
+      const lastBrace = combined.lastIndexOf("}");
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        const candidate = combined.slice(firstBrace, lastBrace + 1).trim();
+        try {
+          const parsed = JSON.parse(candidate);
+          if (parsed && typeof parsed === "object") {
+            extractedText = candidate;
+            candidates = [{ innerText: candidate }];
+            extractionMode = "json-text-node-fallback";
+          }
+        } catch (_) {
+          // Keep the existing extraction paths authoritative unless the
+          // bounded text-node candidate is valid JSON.
+        }
+      }
+    }
+  }
+
   const last = candidates[candidates.length - 1];
-  const content = last?.querySelector(
-    ".markdown.prose, .markdown, .prose, pre, code"
-  );
-  const text = (
-    content?.innerText ||
+  const text = extractedText || (
     last?.innerText ||
     last?.textContent ||
     ""
