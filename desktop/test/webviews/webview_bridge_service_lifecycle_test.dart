@@ -67,6 +67,16 @@ void main() {
     );
   });
 
+  test('body delta extracts response after a relocated baseline', () {
+    expect(
+      WebViewBridgeService.extractBodyDelta(
+        'dynamic prefix\\n\\nexisting conversation\\n\\nNEW RESPONSE',
+        'existing conversation',
+      ),
+      'NEW RESPONSE',
+    );
+  });
+
   test('body delta rejects a non-appended page rewrite', () {
     expect(
       WebViewBridgeService.extractBodyDelta(
