@@ -216,11 +216,36 @@ class WebViewBridgeService {
       }) || null;
     };
 
-    const submitForm = () => {
-      const form = input.closest("form");
-      if (!form || typeof form.requestSubmit !== "function") return false;
-      form.requestSubmit();
-      return true;
+    const describeButton = (button) => {
+      if (!button) return null;
+      return {
+        aria_label: button.getAttribute("aria-label") || "",
+        title: button.getAttribute("title") || "",
+        data_testid: button.getAttribute("data-testid") || "",
+        type: button.getAttribute("type") || "",
+        disabled: Boolean(button.disabled) ||
+          button.getAttribute("aria-disabled") === "true",
+        visible: isUsable(button)
+      };
+    };
+
+    const sendTargetSnapshot = () => {
+      const buttons = Array.from(document.querySelectorAll("button"));
+      const candidates = buttons
+        .map(describeButton)
+        .filter((button) => button !== null)
+        .filter((button) =>
+          button.aria_label.toLowerCase().includes("send") ||
+          button.title.toLowerCase().includes("send") ||
+          button.data_testid.toLowerCase().includes("send") ||
+          button.type === "submit"
+        );
+      const target = findSemanticSendButton();
+      return {
+        candidate_count: candidates.length,
+        usable_count: candidates.filter((button) => button.visible).length,
+        target: describeButton(target)
+      };
     };
 
     let attempts = 0;
@@ -230,10 +255,13 @@ class WebViewBridgeService {
 
       if (send) {
         send.click();
+        window.__myagentSendDiagnostics = {
+          attempts,
+          method: "semantic-click",
+          target: describeButton(send)
+        };
         return;
       }
-
-      if (submitForm()) return;
 
       if (attempts >= 10) {
         input.dispatchEvent(new KeyboardEvent("keydown", {
@@ -245,10 +273,35 @@ class WebViewBridgeService {
           cancelable: true,
           composed: true
         }));
+        input.dispatchEvent(new KeyboardEvent("keyup", {
+          key: "Enter",
+          code: "Enter",
+          keyCode: 13,
+          which: 13,
+          bubbles: true,
+          cancelable: true,
+          composed: true
+        }));
+        window.__myagentSendDiagnostics = {
+          attempts,
+          method: "keyboard-enter",
+          target: null
+        };
         return;
       }
 
       setTimeout(submit, 200);
+    };
+
+    window.__myagentSendDiagnostics = {
+      attempts: 0,
+      method: "scheduled",
+      input_tag: input.tagName,
+      input_role: input.getAttribute("role") || "",
+      input_value_length: (
+        input.value !== undefined ? String(input.value).length : input.textContent.length
+      ),
+      send_snapshot: sendTargetSnapshot()
     };
 
     setTimeout(submit, 300);
@@ -257,7 +310,8 @@ class WebViewBridgeService {
       submitted: true,
       method: "semantic-submit-retry",
       value: text,
-      length: text.length
+      length: text.length,
+      send_snapshot: sendTargetSnapshot()
     });
   }
 
@@ -345,6 +399,7 @@ class WebViewBridgeService {
 
     String? lastSignature;
     String? lastResponse;
+    String? lastSendDiagnostics;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -371,6 +426,13 @@ class WebViewBridgeService {
         }
 
         final response = await _readProviderResponse(controller, provider);
+        if (provider == 'chatgpt') {
+          final sendDiagnostics = await _readChatGPTSendDiagnostics(controller);
+          if (sendDiagnostics != null && sendDiagnostics != lastSendDiagnostics) {
+            lastSendDiagnostics = sendDiagnostics;
+            debugPrint('CHATGPT SEND DIAGNOSTICS: $sendDiagnostics');
+          }
+        }
         if (response == null || response.trim().isEmpty) continue;
 
         final finalCandidate = response.trim();
@@ -586,6 +648,30 @@ class WebViewBridgeService {
     }
   }
 
+  static Future<String?> _readChatGPTSendDiagnostics(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const value = window.__myagentSendDiagnostics;
+  return JSON.stringify(value || null);
+})();
+''');
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        return jsonEncode(decoded);
+      }
+      if (decoded is String && decoded.trim().isNotEmpty) {
+        return decoded.trim();
+      }
+      return null;
+    } catch (error) {
+      debugPrint('CHATGPT SEND DIAGNOSTICS READ ERROR: $error');
+      return null;
+    }
+  }
+
   static Future<String?> _readChatGPTResponse(WebViewController controller) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
@@ -685,7 +771,7 @@ class WebViewBridgeService {
       if (decoded is Map<String, dynamic>) {
         final value = decoded['text'];
         if (value is String && value.trim().isNotEmpty) {
-          debugPrint('MISTRAL RESPONSE FOUND: ' + value.trim().length.toString());
+          debugPrint('MISTRAL RESPONSE FOUND: ${value.trim().length}');
           return value.trim();
         }
         return null;
