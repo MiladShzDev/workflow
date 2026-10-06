@@ -372,6 +372,7 @@ void main() {
               workspace: 'No workspace selected',
               onNewChat: () {},
               onOpenWorkspace: () {},
+              onManageWorkspace: () {},
               workspaceEntries: const [],
               tasks: const [
                 {
@@ -406,6 +407,7 @@ void main() {
               workspace: 'No workspace selected',
               onNewChat: () {},
               onOpenWorkspace: () {},
+              onManageWorkspace: () {},
               workspaceEntries: const [],
               tasks: const [
                 {
