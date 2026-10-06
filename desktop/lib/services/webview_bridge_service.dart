@@ -908,6 +908,7 @@ class WebViewBridgeService {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
+  try {
   const isVisible = (element) => {
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 &&
@@ -1204,10 +1205,27 @@ class WebViewBridgeService {
     searched_root_count: queryRoots.length,
     response_probe: JSON.stringify(rootProbe.slice(0, 12))
   });
-})();
+  } catch (error) {
+    return JSON.stringify({
+      __snapshot_error: true,
+      name: error?.name || "",
+      message: error?.message || String(error),
+      stack: String(error?.stack || "").slice(0, 2000)
+    });
+  }
+})()
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
+        if (decoded['__snapshot_error'] == true) {
+          debugPrint(
+            'CHATGPT RESPONSE SNAPSHOT JS ERROR: '
+            'name=${decoded['name'] ?? ''} '
+            'message=${decoded['message'] ?? ''} '
+            'stack=${decoded['stack'] ?? ''}',
+          );
+          return const _ProviderResponseSnapshot();
+        }
         final text = decoded['text'];
         final count = decoded['count'];
         final extractionMode = decoded['extraction_mode'];
