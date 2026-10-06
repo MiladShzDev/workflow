@@ -954,7 +954,7 @@ class WebViewBridgeService {
   };
 
   const queryAcrossRoots = (selectors) => {
-    let matches = [];
+    const matches = [];
     for (let rootIndex = 0; rootIndex < queryRoots.length; rootIndex++) {
       const root = queryRoots[rootIndex];
       for (const selector of selectors) {
@@ -962,7 +962,6 @@ class WebViewBridgeService {
           if (!matches.includes(element)) matches.push(element);
         }
       }
-      if (matches.length > 0) return matches;
       discoverNestedRoots(root);
     }
     return matches;
