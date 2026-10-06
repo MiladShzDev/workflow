@@ -85,7 +85,7 @@ class WebViewBridgeService {
 
     _startRequest(requestId);
 
-    final initialResponse = await _readProviderResponse(controller, provider);
+    final initialSnapshot = await _readProviderResponseSnapshot(controller, provider);
 
     try {
       if (_isCancelled(requestId)) {
@@ -347,7 +347,8 @@ class WebViewBridgeService {
         prompt,
         controller,
         interactionKind: interactionKind,
-        initialResponse: initialResponse,
+        initialResponse: initialSnapshot.response,
+        initialMessageCount: initialSnapshot.messageCount,
       );
 
       if (observation.reason != null) {
@@ -394,6 +395,7 @@ class WebViewBridgeService {
     WebViewController controller, {
     String interactionKind = 'execution',
     String? initialResponse,
+    int? initialMessageCount,
   }) async {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
@@ -433,7 +435,8 @@ class WebViewBridgeService {
           return const _ObservationResult(reason: 'provider_disconnected');
         }
 
-        final response = await _readProviderResponse(controller, provider);
+        final snapshot = await _readProviderResponseSnapshot(controller, provider);
+        final response = snapshot.response;
         if (provider == 'chatgpt') {
           final sendDiagnostics = await _readChatGPTSendDiagnostics(controller);
           if (sendDiagnostics != null && sendDiagnostics != lastSendDiagnostics) {
@@ -444,7 +447,13 @@ class WebViewBridgeService {
         if (response == null || response.trim().isEmpty) continue;
 
         final finalCandidate = response.trim();
-        if (_isInvalidResponseCandidate(finalCandidate, prompt, initialSignature)) {
+        if (_isInvalidResponseCandidate(
+          finalCandidate,
+          prompt,
+          initialSignature,
+          initialMessageCount,
+          snapshot.messageCount,
+        )) {
           continue;
         }
 
@@ -466,7 +475,13 @@ class WebViewBridgeService {
 
         final finalResponse = lastResponse?.trim();
         if (finalResponse == null || finalResponse.isEmpty) continue;
-        if (_isInvalidResponseCandidate(finalResponse, prompt, initialSignature)) continue;
+        if (_isInvalidResponseCandidate(
+          finalResponse,
+          prompt,
+          initialSignature,
+          initialMessageCount,
+          snapshot.messageCount,
+        )) continue;
 
         debugPrint('PROVIDER RESPONSE: $finalResponse');
 
@@ -505,10 +520,15 @@ class WebViewBridgeService {
     String response,
     String prompt,
     String? initialSignature,
+    int? initialMessageCount,
+    int? currentMessageCount,
   ) {
     final signature = _normalize(response);
     if (signature.isEmpty) return true;
-    if (initialSignature != null && signature == initialSignature) return true;
+    if (initialSignature != null && signature == initialSignature) {
+      if (initialMessageCount == null || currentMessageCount == null) return true;
+      if (currentMessageCount <= initialMessageCount) return true;
+    }
     if (signature == _normalize(prompt)) return true;
     if (_looksLikeInternalPromptEcho(response)) return true;
     return _looksLikeTransientProviderState(response);
@@ -585,6 +605,21 @@ class WebViewBridgeService {
   static bool usesMistralResponseExtractor(String provider) {
     return const {'mistral', 'mistral-le-chat', 'mistral_vibe'}
         .contains(provider.trim().toLowerCase());
+  }
+
+  static Future<_ProviderResponseSnapshot> _readProviderResponseSnapshot(
+    WebViewController controller,
+    String provider,
+  ) async {
+    if (usesChatGPTResponseExtractor(provider)) {
+      return _readChatGPTResponseSnapshot(controller);
+    }
+    if (usesMistralResponseExtractor(provider)) {
+      return _readMistralResponseSnapshot(controller);
+    }
+    return _ProviderResponseSnapshot(
+      response: await _readProviderResponse(controller, provider),
+    );
   }
 
   static Future<String?> _readProviderResponse(
@@ -680,6 +715,52 @@ class WebViewBridgeService {
     }
   }
 
+  static Future<_ProviderResponseSnapshot> _readChatGPTResponseSnapshot(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const selectors = [
+    "[data-message-author-role='assistant']",
+    "[data-role='assistant']",
+    "[data-message-author='assistant']",
+    "article[data-turn='assistant']",
+    "[data-testid^='conversation-turn-'][data-turn='assistant']"
+  ];
+  const messages = [];
+  for (const selector of selectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!messages.includes(element)) messages.push(element);
+    }
+  }
+  const visibleMessages = messages.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
+  });
+  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
+  const last = candidates[candidates.length - 1];
+  const markdown = last?.querySelector('.markdown.prose');
+  const text = (markdown?.innerText || last?.innerText || last?.textContent || '').trim();
+  return JSON.stringify({count: candidates.length, text});
+})();
+''');
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        final text = decoded['text'];
+        final count = decoded['count'];
+        return _ProviderResponseSnapshot(
+          response: text is String && text.trim().isNotEmpty ? text.trim() : null,
+          messageCount: count is num ? count.toInt() : null,
+        );
+      }
+      return const _ProviderResponseSnapshot();
+    } catch (error) {
+      debugPrint('CHATGPT RESPONSE SNAPSHOT ERROR: $error');
+      return const _ProviderResponseSnapshot();
+    }
+  }
+
   static Future<String?> _readChatGPTResponse(WebViewController controller) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
@@ -726,6 +807,52 @@ class WebViewBridgeService {
     } catch (error) {
       debugPrint('CHATGPT RESPONSE READ ERROR: $error');
       return null;
+    }
+  }
+
+  static Future<_ProviderResponseSnapshot> _readMistralResponseSnapshot(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const selectors = [
+    "[data-message-author-role='assistant']",
+    "[data-role='assistant']",
+    "[data-message-author='assistant']"
+  ];
+  const messages = [];
+  for (const selector of selectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!messages.includes(element)) messages.push(element);
+    }
+  }
+  const visibleMessages = messages.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
+  });
+  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
+  const last = candidates[candidates.length - 1];
+  const content = last?.querySelector('[dir="auto"], .markdown, .prose');
+  const text = (
+    content?.innerText || content?.textContent || last?.innerText || last?.textContent || ""
+  ).trim();
+  return JSON.stringify({count: candidates.length, text});
+})();
+''');
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        final text = decoded['text'];
+        final count = decoded['count'];
+        return _ProviderResponseSnapshot(
+          response: text is String && text.trim().isNotEmpty ? text.trim() : null,
+          messageCount: count is num ? count.toInt() : null,
+        );
+      }
+      return const _ProviderResponseSnapshot();
+    } catch (error) {
+      debugPrint('MISTRAL RESPONSE SNAPSHOT ERROR: $error');
+      return const _ProviderResponseSnapshot();
     }
   }
 
@@ -849,6 +976,13 @@ class WebViewBridgeService {
     if (controller == null) return null;
     return _readProviderResponse(controller, provider);
   }
+}
+
+class _ProviderResponseSnapshot {
+  final String? response;
+  final int? messageCount;
+
+  const _ProviderResponseSnapshot({this.response, this.messageCount});
 }
 
 class _ObservationResult {
