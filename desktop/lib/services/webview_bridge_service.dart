@@ -985,6 +985,7 @@ class WebViewBridgeService {
         if (node.shadowRoot) {
           shadowRootCount += 1;
           searchedRootCount += 1;
+          inspectMarkers(node.shadowRoot, 'shadow');
           inspectRoot(node.shadowRoot);
         }
       } catch (_) {}
