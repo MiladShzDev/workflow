@@ -100,6 +100,15 @@ class ProviderBridge:
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Prompt must be a string", "result": "", "actions": []}
         if not isinstance(request_id, str) or not request_id.strip():
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Request ID must be a non-empty string", "result": "", "actions": []}
+        if interaction_kind != "execution":
+            return {
+                "success": False,
+                "provider": provider_name,
+                "request_id": request_id,
+                "reason": "ProviderBridge.execute only accepts interaction_kind=execution",
+                "result": "",
+                "actions": [],
+            }
         try:
             provider = self._resolve_provider(provider_name)
         except LookupError as exc:
