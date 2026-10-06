@@ -85,6 +85,8 @@ class WebViewBridgeService {
 
     _startRequest(requestId);
 
+    final initialResponse = await _readProviderResponse(controller, provider);
+
     try {
       if (_isCancelled(requestId)) {
         return _failure(provider, requestId, 'cancelled');
@@ -345,6 +347,7 @@ class WebViewBridgeService {
         prompt,
         controller,
         interactionKind: interactionKind,
+        initialResponse: initialResponse,
       );
 
       if (observation.reason != null) {
@@ -390,11 +393,16 @@ class WebViewBridgeService {
     String prompt,
     WebViewController controller, {
     String interactionKind = 'execution',
+    String? initialResponse,
   }) async {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
-    final initialText = await _readProviderResponse(controller, provider);
-    final initialSignature = initialText == null ? null : _normalize(initialText);
+    final initialSignature =
+        initialResponse == null ? null : _normalize(initialResponse);
+    debugPrint(
+      'OBSERVER BASELINE FOR $provider REQUEST $requestId: ' +
+          (initialSignature == null ? 'none' : 'captured'),
+    );
     final deadline = DateTime.now().add(responseTimeout);
 
     String? lastSignature;
