@@ -6,30 +6,29 @@ Reasoning، planning، coding، research، analysis و response generation.
 ## Provider Non-Responsibilities
 Filesystem mutation، command execution و اجرای Action خارج از Local Agent.
 
-## Result Requirements
-Provider result باید قابل parse و canonicalize باشد و failure/metadata/semantic intent را بدون اعتماد ضمنی منتقل کند.
+## Two-Stage Provider Lifecycle — Canonical Contract
 
-Application-level provider rejection نیز failure واقعی است و نباید به‌عنوان request پذیرفته‌شده تفسیر شود.
+A Provider-backed request that requires semantic admission has two ordered interactions under one outer request identity:
+
+1. semantic_admission — non-executing NLU interpretation. Its output is internal semantic control-plane data, never the user-facing response, and never emits execution_completed.
+2. execution — user-facing response generation or task execution output. It starts only after successful semantic admission and is the only interaction eligible to emit the single execution_completed event.
+
+Stage A must be validated and canonicalized before Stage B starts. Its resolved_intent is routing context, not the final answer and not a replacement for the original user task.
+
+For say hello: semantic_admission returns the NLU graph with intent_class CHAT and goal say hello; execution then produces the user-facing hello response.
+
+request_id identifies the outer request. interaction_kind is the mandatory lifecycle discriminator; prompt-string inspection is not an authority. If needed, interaction_id may identify an individual interaction without creating a second request lifecycle.
+
+A non-empty provider response that cannot be canonicalized as the required semantic graph is a semantic-admission failure and must fail closed with a semantic-resolution reason rather than waiting for the generic execution timeout.
+
+Stage A and Stage B for one outer request must not run concurrently. Each stage has a bounded budget. A late response from one stage must not overwrite another stage's state or response.
 
 ## Interaction Lifecycle
 
-Provider calls carry an explicit interaction kind across the ProviderSession → WebView bridge boundary:
-
-- `semantic_admission`: non-executing NLU interpretation. Its response is semantic admission evidence only and must not emit `execution_completed`.
-- `execution`: user-facing provider response generation. Its stable response is eligible to emit the single task execution completion event.
-
-The same task `request_id` may correlate both interactions, but interaction kind is the lifecycle discriminator. String inspection of provider prompts is not the authority for this distinction.
+Provider calls carry an explicit interaction kind across the ProviderSession → WebView bridge boundary. semantic_admission is non-executing NLU interpretation; execution is user-facing provider response generation. The same outer request_id may correlate both interactions, but interaction_kind is the lifecycle discriminator.
 
 ## Routing
 Provider selection باید policy-driven باشد و fan-out ناخواسته ایجاد نکند.
 
 ## Desktop ProviderService Boundary
-`ProviderService.sendPrompt()` باید پاسخ queue را fail-closed اعتبارسنجی کند: `success` باید دقیقاً `true` باشد و `request_id` باید `String` غیرخالی باشد. پاسخ HTTP 200 با `success: false`، نبود `request_id` یا `request_id` با type نادرست نباید به caller به‌عنوان queue موفق تحویل داده شود.
-
-`ProviderService.sendPromptAndWait()` از همین queue contract استفاده می‌کند و فقط پس از دریافت queue معتبر وارد polling می‌شود. پاسخ rejected نباید باعث polling شود.
-
-`ProviderService.getRequestStatus(request_id)` نیز باید شناسه request بازگشتی را به‌صورت type-safe بررسی کند: `request.request_id` باید `String` باشد و دقیقاً با `request_id` درخواستی برابر باشد. پاسخ status متعلق به request دیگری نباید وارد polling lifecycle یا terminal-state handling شود.
-
-### Request Identity Wire Shape
-
-در پاسخ `GET /api/v1/providers/request/{request_id}`، شناسه canonical داخل `request.request_id` قرار دارد. Desktop باید همین field را به‌صورت type-safe اعتبارسنجی کند و نباید `request.id` را به‌عنوان alias فرض کند.
+ProviderService queue and polling responses must be validated fail-closed, including exact boolean success and request identity. A rejected or mismatched response must never enter polling or terminal-state handling.
