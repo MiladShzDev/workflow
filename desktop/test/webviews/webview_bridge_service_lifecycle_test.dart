@@ -76,6 +76,49 @@ Response complete
     expect(extracted, contains('"operations"'));
   });
 
+
+  test('ChatGPT semantic JSON extractor rejects the provider schema template', () {
+    const template = '''
+{
+  "language": "language tag or unknown",
+  "confidence": 0.0,
+  "intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS",
+  "evidence": ["short factual evidence for the classification"],
+  "goal": "canonical goal or empty",
+  "entities": {},
+  "requirements": [],
+  "constraints": {},
+  "operations": [
+    {
+      "kind": "canonical operation kind",
+      "parameters": {},
+      "constraints": {},
+      "depends_on": []
+    }
+  ]
+}
+''';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse('data: $template\\n'),
+      isNull,
+    );
+  });
+
+  test('ChatGPT SSE extractor skips the schema template and accepts a later semantic object', () {
+    const sse = '''
+data: {"language":"language tag or unknown","confidence":0.0,"intent_class":"PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS","evidence":["short factual evidence for the classification"],"goal":"canonical goal or empty","entities":{},"requirements":[],"constraints":{},"depends_on":[],"operations":[{"kind":"canonical operation kind","parameters":{},"constraints":{}}]}
+
+data: {"language":"en","confidence":0.99,"intent_class":"PROJECT","evidence":["create Batch25Acceptance"],"goal":"create project","entities":{"project_name":"Batch25Acceptance"},"requirements":[],"constraints":{},"operations":[{"kind":"create_project","parameters":{"name":"Batch25Acceptance"},"constraints":{},"depends_on":[]}]}
+''';
+
+    final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+
+    expect(extracted, isNotNull);
+    expect(extracted, contains('"intent_class":"PROJECT"'));
+    expect(extracted, contains('Batch25Acceptance'));
+  });
+
   test('ChatGPT SSE extractor accepts semantic JSON inside event payload', () {
     const sse = '''
 event: message
