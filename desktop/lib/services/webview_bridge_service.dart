@@ -906,130 +906,40 @@ class WebViewBridgeService {
     WebViewController controller,
   ) async {
     try {
+      // Keep the WebKit evaluation deliberately minimal. The macOS WebView
+      // already proves that this return-value path works for DOM diagnostics;
+      // response parsing therefore belongs in Dart, not in a large JS program.
       final result = await controller.runJavaScriptReturningResult('''
 (function() {
-  var selectors = [
-    "[data-message-author-role='assistant']",
-    "[data-role='assistant']",
-    "[data-message-author='assistant']",
-    "article[data-turn='assistant']",
-    "[data-testid^='conversation-turn-'][data-turn='assistant']",
-    "[data-message-id]",
-    "[data-testid^='conversation-turn-']",
-    "article",
-    "[role='article']",
-    ".markdown.prose",
-    ".markdown",
-    ".prose"
-  ];
-
-  function visible(element) {
-    try {
-      var rect = element.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 &&
-        getComputedStyle(element).visibility !== "hidden";
-    } catch (_) {
-      return false;
-    }
-  }
-
-  var candidates = [];
-  for (var selectorIndex = 0; selectorIndex < selectors.length; selectorIndex++) {
-    var selected = document.querySelectorAll(selectors[selectorIndex]);
-    for (var selectedIndex = 0; selectedIndex < selected.length; selectedIndex++) {
-      var element = selected[selectedIndex];
-      if (candidates.indexOf(element) === -1 && visible(element)) {
-        candidates.push(element);
-      }
-    }
-  }
-
-  var extractedText = "";
-  var extractionMode = "selector-fallback";
-  if (candidates.length > 0) {
-    var last = candidates[candidates.length - 1];
-    extractedText = String(last.innerText || last.textContent || "").trim();
-  }
-
-  if (!extractedText) {
-    var elements = document.getElementsByTagName("*");
-    var pieces = [];
-    var combinedLength = 0;
-    var maxElements = Math.min(elements.length, 512);
-    for (var elementIndex = 0; elementIndex < maxElements; elementIndex++) {
-      var text = "";
-      try {
-        if (!visible(elements[elementIndex])) continue;
-        text = String(elements[elementIndex].textContent || "");
-      } catch (_) {
-        continue;
-      }
-      if (!text.trim()) continue;
-      pieces.push(text);
-      combinedLength += text.length;
-      if (combinedLength >= 16000) break;
-    }
-
-    var combined = pieces.join("").slice(0, 16000);
-    var languageIndex = combined.indexOf("language");
-    var startIndex = combined.lastIndexOf("{", languageIndex >= 0 ? languageIndex : 0);
-    var completionIndex = combined.indexOf("Response complete", startIndex >= 0 ? startIndex : 0);
-    var endLimit = completionIndex >= 0 ? completionIndex : combined.length;
-
-    if (startIndex >= 0 && startIndex < endLimit) {
-      var candidateSource = combined.slice(startIndex, endLimit);
-      var endIndex = candidateSource.lastIndexOf("}");
-      if (endIndex >= 0) {
-        var rawCandidate = candidateSource.slice(0, endIndex + 1).trim();
-        var variants = [
-          rawCandidate,
-          rawCandidate.replace(/\\(?=")/g, "")
-        ];
-        for (var variantIndex = 0; variantIndex < variants.length; variantIndex++) {
-          try {
-            var parsed = JSON.parse(variants[variantIndex]);
-            if (parsed && typeof parsed === "object") {
-              extractedText = variants[variantIndex];
-              candidates = [{innerText: extractedText}];
-              extractionMode = "json-text-node-fallback";
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-    }
-  }
-
-  var bodyText = String(
-    document.body && document.body.innerText ? document.body.innerText : ""
-  ).trim();
-
+  var body = document.body;
+  var text = body ? String(body.innerText || '') : '';
   return JSON.stringify({
-    count: candidates.length,
-    text: extractedText,
-    extraction_mode: extractionMode,
-    body_text: bodyText,
-    body_text_length: bodyText.length,
+    count: 0,
+    text: '',
+    extraction_mode: 'dart-body-text',
+    body_text: text,
+    body_text_length: text.length,
     shadow_root_count: 0,
     same_origin_iframe_count: 0,
     searched_root_count: 1,
-    response_probe: ""
+    response_probe: ''
   });
 })()
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
-        final text = decoded['text'];
-        final count = decoded['count'];
-        final extractionMode = decoded['extraction_mode'];
         final bodyText = decoded['body_text'];
+        final body = bodyText is String ? bodyText.trim() : '';
+        final extracted = _extractChatGPTJsonFromBodyText(body);
         return _ProviderResponseSnapshot(
-          response: text is String && text.trim().isNotEmpty ? text.trim() : null,
-          messageCount: count is num ? count.toInt() : null,
-          extractionMode: extractionMode is String ? extractionMode : null,
-          bodyText: bodyText is String && bodyText.trim().isNotEmpty
-              ? bodyText.trim()
+          response: extracted,
+          messageCount: decoded['count'] is num
+              ? (decoded['count'] as num).toInt()
               : null,
+          extractionMode: extracted == null
+              ? 'dart-body-text-empty'
+              : 'dart-body-text-json',
+          bodyText: body.isNotEmpty ? body : null,
           shadowRootCount: decoded['shadow_root_count'] is num
               ? (decoded['shadow_root_count'] as num).toInt()
               : null,
@@ -1050,6 +960,47 @@ class WebViewBridgeService {
       debugPrint('CHATGPT RESPONSE SNAPSHOT ERROR: $error');
       return const _ProviderResponseSnapshot();
     }
+  }
+
+  static String? _extractChatGPTJsonFromBodyText(String bodyText) {
+    if (bodyText.isEmpty) return null;
+
+    const startMarker = '{';
+    const languageMarker = 'language';
+    const completionMarker = 'Response complete';
+    final languageIndex = bodyText.lastIndexOf(languageMarker);
+    if (languageIndex < 0) return null;
+
+    final startIndex = bodyText.lastIndexOf(startMarker, languageIndex);
+    if (startIndex < 0) return null;
+
+    final completionIndex = bodyText.indexOf(completionMarker, languageIndex);
+    final searchEnd = completionIndex >= 0 ? completionIndex : bodyText.length;
+    if (startIndex >= searchEnd) return null;
+
+    final source = bodyText.substring(startIndex, searchEnd);
+    final endIndex = source.lastIndexOf('}');
+    if (endIndex < 0) return null;
+
+    final candidates = <String>[
+      source.substring(0, endIndex + 1).trim(),
+    ];
+    final normalized = candidates.first.replaceAll(r'\\"', '"');
+    if (normalized != candidates.first) {
+      candidates.add(normalized);
+    }
+
+    for (final candidate in candidates) {
+      try {
+        final decoded = jsonDecode(candidate);
+        if (decoded is Map<String, dynamic>) {
+          return candidate;
+        }
+      } catch (_) {
+        // The visible page may contain partial streaming JSON; keep polling.
+      }
+    }
+    return null;
   }
 
   static Future<String?> _readChatGPTResponse(WebViewController controller) async {
