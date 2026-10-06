@@ -1089,8 +1089,8 @@ class WebViewBridgeService {
           value.indexOf('[DONE]') >= 0 ||
           value.indexOf('\\\"[DONE]\\\"') >= 0;
         var hasEscapedIntentClass =
-          value.indexOf('\\\"intent_class\\\"') >= 0 ||
-          value.indexOf('\\\\\\\"intent_class\\\\\\\"') >= 0;
+          value.indexOf('\\"intent_class\\"') >= 0 ||
+          value.indexOf('\\\\\\"intent_class\\\\\\"') >= 0;
         return {
           content_type: String(contentType || '').slice(0, 160),
           body_length: value.length,
@@ -1755,7 +1755,8 @@ class WebViewBridgeService {
       if (value.contains('intent_class') ||
           value.contains('operations') ||
           value.contains('{')) {
-        output.write(value);
+        final normalized = value.replaceAll(r'\"', '"');
+        output.write(normalized);
       }
       return;
     }
