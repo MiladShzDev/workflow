@@ -474,6 +474,7 @@ class WebViewBridgeService {
           final probeStateChanged =
               snapshot.shadowRootCount != null ||
               snapshot.sameOriginIframeCount != null ||
+              snapshot.searchedIframeCount != null ||
               snapshot.searchedRootCount != null;
           if (probeStateChanged && probeStateChanged != lastObservedProbeState) {
             lastObservedProbeState = probeStateChanged;
