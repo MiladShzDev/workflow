@@ -1060,8 +1060,13 @@ class WebViewBridgeService {
 class _ProviderResponseSnapshot {
   final String? response;
   final int? messageCount;
+  final String? extractionMode;
 
-  const _ProviderResponseSnapshot({this.response, this.messageCount});
+  const _ProviderResponseSnapshot({
+    this.response,
+    this.messageCount,
+    this.extractionMode,
+  });
 }
 
 class _ObservationResult {
