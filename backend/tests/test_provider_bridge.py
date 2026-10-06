@@ -12,6 +12,9 @@ class MockProvider:
 
     name = "mock"
 
+    def __init__(self):
+        self.last_interaction_kind = None
+
     def status(self):
         return {
             "connected": True
@@ -22,7 +25,9 @@ class MockProvider:
         self,
         prompt,
         request_id,
+        interaction_kind="execution",
     ):
+        self.last_interaction_kind = interaction_kind
         if "CAPABILITY_PROBE_OK" in prompt:
             return {"result": "CAPABILITY_PROBE_OK"}
         return {
@@ -43,7 +48,8 @@ class CapabilityRecordingProvider(MockProvider):
 
 class FailedCapabilityRecordingProvider(CapabilityRecordingProvider):
 
-    async def send(self, prompt, request_id):
+    async def send(self, prompt, request_id, interaction_kind="execution"):
+        self.last_interaction_kind = interaction_kind
         raise RuntimeError("provider failed")
 
 
