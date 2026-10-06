@@ -597,6 +597,14 @@ class WebViewBridgeService {
       return delta.isEmpty ? null : delta;
     }
 
+    final baselineIndex = current.lastIndexOf(baseline);
+    if (baselineIndex >= 0) {
+      final delta = current
+          .substring(baselineIndex + baseline.length)
+          .trim();
+      return delta.isEmpty ? null : delta;
+    }
+
     return null;
   }
 
