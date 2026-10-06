@@ -1,5 +1,6 @@
 from dataclasses import fields, is_dataclass
 import asyncio
+import logging
 
 from agent.events.event_manager import event_manager
 from agent.execution.provider_bridge import ProviderBridge
@@ -24,6 +25,8 @@ from agent.providers.routing import TaskRouter, TaskRoutingRequirements
 
 
 class ExecutionEngine:
+
+    _logger = logging.getLogger(__name__)
 
     def __init__(
         self,
@@ -149,6 +152,11 @@ class ExecutionEngine:
                     capability=capability,
                 )
 
+        self._logger.info(
+            "LIFECYCLE provider_execution START request_id=%s provider=%s",
+            request_id,
+            provider,
+        )
         provider_task = (
             coding_plan.provider_prompt
             if coding_plan is not None
@@ -179,6 +187,11 @@ class ExecutionEngine:
         self.context_tracker.provider_used(provider, "execution_started")
         await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task})
         bridge_result = await self.bridge.execute(provider, provider_task, request_id)
+        self._logger.info(
+            "LIFECYCLE provider_execution RESPONSE request_id=%s success=%s",
+            request_id,
+            bridge_result.get("success") if isinstance(bridge_result, dict) else None,
+        )
 
         if not self._is_valid_provider_result(bridge_result, provider, request_id):
             failure = {
