@@ -1882,7 +1882,8 @@ class WebViewBridgeService {
     for (final candidate in candidates) {
       try {
         final decoded = jsonDecode(candidate);
-        if (decoded is Map<String, dynamic>) {
+        if (decoded is Map<String, dynamic> &&
+            !_isSemanticTemplateCandidate(decoded)) {
           return candidate;
         }
       } catch (_) {
