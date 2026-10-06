@@ -487,6 +487,9 @@ class WebViewBridgeService {
             'CHATGPT RESPONSE SNAPSHOT provider=$provider '
             'requestId=$requestId count=${snapshot.messageCount} '
             'length=$responseLength initialCount=$initialMessageCount '
+            'bodyLength=${snapshot.bodyText?.length ?? 0} '
+            'initialBodyLength=${initialBodyText?.length ?? 0} '
+            'bodyDeltaLength=${bodyDelta?.length ?? 0} '
             'mode=$extractionMode rejected=$candidateRejected',
           );
         }
