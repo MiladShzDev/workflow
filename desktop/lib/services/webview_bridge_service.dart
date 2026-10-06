@@ -1080,29 +1080,134 @@ class WebViewBridgeService {
             record('fetch-result', method, url, response && response.status, response && response.ok);
             try {
               if (response && response.clone) {
-                response.clone().text().then(function(text) {
-                  var headers = response.headers;
-                  var contentType = headers && headers.get ? headers.get('content-type') : '';
+                var headers = response.headers;
+                var contentType = headers && headers.get ? headers.get('content-type') : '';
+                var contentLength = headers && headers.get ? headers.get('content-length') : '';
+                var clone = response.clone();
+                var body = clone && clone.body;
+                var streamMeta = {
+                  content_type: String(contentType || '').slice(0, 160),
+                  content_length_header: String(contentLength || '').slice(0, 64),
+                  body_used: Boolean(clone && clone.bodyUsed),
+                  body_readable: Boolean(body && body.getReader),
+                  body_locked_before_read: Boolean(body && body.locked),
+                  chunk_count: 0,
+                  total_chunk_bytes: 0,
+                  data_line_count: 0,
+                  event_line_count: 0,
+                  has_done_marker: false,
+                  has_intent_class: false,
+                  has_operations: false,
+                  likely_sse: String(contentType || '').toLowerCase().indexOf('text/event-stream') >= 0,
+                  likely_json: String(contentType || '').toLowerCase().indexOf('application/json') >= 0,
+                  read_completed: false,
+                  read_stopped_after_limit: false,
+                  read_error: false
+                };
+                if (body && typeof body.getReader === 'function') {
+                  var reader = body.getReader();
+                  var decoder = typeof TextDecoder === 'function' ? new TextDecoder() : null;
+                  var maxChunks = 64;
+                  var maxBytes = 256 * 1024;
+                  var readNext = function() {
+                    return reader.read().then(function(result) {
+                      if (result && result.value) {
+                        var chunk = result.value;
+                        streamMeta.chunk_count += 1;
+                        streamMeta.total_chunk_bytes += Number(chunk.byteLength || chunk.length || 0);
+                        var text = '';
+                        try {
+                          if (decoder) {
+                            text = decoder.decode(chunk, { stream: true });
+                          }
+                        } catch (_) {}
+                        if (text) {
+                          var lines = text.split(/\\r?\\n/);
+                          for (var i = 0; i < lines.length; i++) {
+                            var line = lines[i].trim();
+                            if (line.indexOf('data:') === 0) streamMeta.data_line_count += 1;
+                            if (line.indexOf('event:') === 0) streamMeta.event_line_count += 1;
+                          }
+                          if (text.indexOf('[DONE]') >= 0) streamMeta.has_done_marker = true;
+                          if (text.indexOf('intent_class') >= 0) streamMeta.has_intent_class = true;
+                          if (text.indexOf('operations') >= 0) streamMeta.has_operations = true;
+                        }
+                      }
+                      if (result && result.done) {
+                        streamMeta.read_completed = true;
+                        try { reader.releaseLock(); } catch (_) {}
+                        streamMeta.likely_sse =
+                          streamMeta.likely_sse ||
+                          streamMeta.data_line_count > 0 ||
+                          streamMeta.event_line_count > 0;
+                        record(
+                          'fetch-response-stream-meta',
+                          method,
+                          url,
+                          response && response.status,
+                          response && response.ok,
+                          streamMeta
+                        );
+                        return;
+                      }
+                      if (
+                        streamMeta.chunk_count >= maxChunks ||
+                        streamMeta.total_chunk_bytes >= maxBytes
+                      ) {
+                        streamMeta.read_stopped_after_limit = true;
+                        try { reader.cancel(); } catch (_) {}
+                        try { reader.releaseLock(); } catch (_) {}
+                        streamMeta.likely_sse =
+                          streamMeta.likely_sse ||
+                          streamMeta.data_line_count > 0 ||
+                          streamMeta.event_line_count > 0;
+                        record(
+                          'fetch-response-stream-meta',
+                          method,
+                          url,
+                          response && response.status,
+                          response && response.ok,
+                          streamMeta
+                        );
+                        return;
+                      }
+                      return readNext();
+                    });
+                  };
+                  readNext().catch(function() {
+                    streamMeta.read_error = true;
+                    try { reader.releaseLock(); } catch (_) {}
+                    record(
+                      'fetch-response-stream-meta-error',
+                      method,
+                      url,
+                      response && response.status,
+                      false,
+                      streamMeta
+                    );
+                  });
+                } else {
+                  streamMeta.read_error = true;
                   record(
-                    'fetch-response-meta',
+                    'fetch-response-stream-meta',
                     method,
                     url,
                     response && response.status,
                     response && response.ok,
-                    inspectResponseText(text, contentType)
+                    streamMeta
                   );
-                }, function() {
-                  record(
-                    'fetch-response-meta-error',
-                    method,
-                    url,
-                    response && response.status,
-                    false,
-                    { read_failed: true }
-                  );
-                });
+                }
               }
-            } catch (_) {}
+            } catch (_) {
+              record(
+                'fetch-response-stream-meta-error',
+                method,
+                url,
+                response && response.status,
+                false,
+                { setup_failed: true }
+              );
+            }
             return response;
           }, function(error) {
             record('fetch-error', method, url, null, false);
