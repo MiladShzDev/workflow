@@ -1112,29 +1112,73 @@ class WebViewBridgeService {
       textNodes.push(value);
     }
 
-    const responseStart = /(?:^|\\s)\\{\\s*["']?language["']?\\s*:/;
-    const startIndex = textNodes.findIndex((value) => responseStart.test(value));
-    if (startIndex >= 0) {
-      let combined = "";
-      for (let index = startIndex; index < textNodes.length; index++) {
-        combined += textNodes[index];
-        if (combined.includes("Response complete")) break;
-      }
+    const maxTextNodes = 256;
+    const maxCombinedLength = 16000;
+    const combinedText = textNodes
+      .slice(0, maxTextNodes)
+      .join("")
+      .slice(0, maxCombinedLength);
 
-      const firstBrace = combined.indexOf("{");
-      const lastBrace = combined.lastIndexOf("}");
-      if (firstBrace >= 0 && lastBrace > firstBrace) {
-        const candidate = combined.slice(firstBrace, lastBrace + 1).trim();
-        try {
-          const parsed = JSON.parse(candidate);
-          if (parsed && typeof parsed === "object") {
-            extractedText = candidate;
-            candidates = [{ innerText: candidate }];
-            extractionMode = "json-text-node-fallback";
+    const responseStart = /\\{\\s*\\?["']?language\\?["']?\\s*:/;
+    const startMatch = responseStart.exec(combinedText);
+    if (startMatch) {
+      const startIndex = startMatch.index;
+      const completionIndex = combinedText.indexOf("Response complete", startIndex);
+      const searchLimit = completionIndex >= 0
+        ? Math.min(completionIndex, maxCombinedLength)
+        : maxCombinedLength;
+      const candidateSource = combinedText.slice(startIndex, searchLimit);
+
+      const findBalancedObjectEnd = (value) => {
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
+        for (let index = 0; index < value.length; index++) {
+          const char = value[index];
+          if (inString) {
+            if (escaped) {
+              escaped = false;
+            } else if (char === "\\\\") {
+              escaped = true;
+            } else if (char === '"') {
+              inString = false;
+            }
+            continue;
           }
-        } catch (_) {
-          // Keep the existing extraction paths authoritative unless the
-          // bounded text-node candidate is valid JSON.
+          if (char === '"') {
+            inString = true;
+          } else if (char === "{") {
+            depth += 1;
+          } else if (char === "}") {
+            depth -= 1;
+            if (depth === 0) return index + 1;
+          }
+        }
+        return -1;
+      };
+
+      const objectEnd = findBalancedObjectEnd(candidateSource);
+      if (objectEnd > 0) {
+        const rawCandidate = candidateSource.slice(0, objectEnd).trim();
+        const candidateVariants = [
+          rawCandidate,
+          rawCandidate.includes("\\\\\"")
+            ? rawCandidate.replace(/\\\\\"/g, '"')
+            : rawCandidate
+        ];
+
+        for (const candidate of candidateVariants) {
+          try {
+            const parsed = JSON.parse(candidate);
+            if (parsed && typeof parsed === "object") {
+              extractedText = candidate;
+              candidates = [{ innerText: candidate }];
+              extractionMode = "json-text-node-fallback";
+              break;
+            }
+          } catch (_) {
+            // Try the next bounded representation.
+          }
         }
       }
     }
