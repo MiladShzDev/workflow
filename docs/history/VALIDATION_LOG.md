@@ -16,7 +16,6 @@
 - The real unprefixed PROJECT E2E and required Workspace/verification evidence remain pending.
 - GitHub Actions is not acceptance evidence.
 
-## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED\n\n- PR: #292.\n- Developer-machine runtime validation was completed after relaunch of the macOS Desktop application and recovery of the stale/empty bundled Web provider catalog marker.
 ## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
 
 - PR: #292.
