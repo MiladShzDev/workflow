@@ -1033,13 +1033,36 @@ class WebViewBridgeService {
       };
       var inspectResponseText = function(text, contentType) {
         var value = String(text || '');
+        var lines = value.split(/\\r?\\n/);
+        var dataLineCount = 0;
+        var eventLineCount = 0;
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (line.indexOf('data:') === 0) dataLineCount += 1;
+          if (line.indexOf('event:') === 0) eventLineCount += 1;
+        }
+        var lowerContentType = String(contentType || '').toLowerCase();
+        var hasDoneMarker =
+          value.indexOf('[DONE]') >= 0 ||
+          value.indexOf('\\\"[DONE]\\\"') >= 0;
+        var hasEscapedIntentClass =
+          value.indexOf('\\\"intent_class\\\"') >= 0 ||
+          value.indexOf('\\\\\\\"intent_class\\\\\\\"') >= 0;
         return {
           content_type: String(contentType || '').slice(0, 160),
           body_length: value.length,
           has_intent_class: value.indexOf('intent_class') >= 0,
           has_operations: value.indexOf('operations') >= 0,
           has_response_complete: value.indexOf('Response complete') >= 0,
-          has_json_object: value.indexOf('{') >= 0 && value.indexOf('}') >= 0
+          has_json_object: value.indexOf('{') >= 0 && value.indexOf('}') >= 0,
+          data_line_count: dataLineCount,
+          event_line_count: eventLineCount,
+          has_done_marker: hasDoneMarker,
+          has_escaped_intent_class: hasEscapedIntentClass,
+          likely_sse:
+            lowerContentType.indexOf('text/event-stream') >= 0 ||
+            dataLineCount > 0,
+          likely_json: lowerContentType.indexOf('application/json') >= 0
         };
       };
       var originalFetch = window.fetch;
