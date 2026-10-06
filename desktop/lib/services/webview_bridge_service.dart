@@ -1730,7 +1730,9 @@ class WebViewBridgeService {
       if (value.containsKey('intent_class') &&
           value.containsKey('operations')) {
         try {
-          return jsonEncode(value);
+          if (!_isSemanticTemplateCandidate(value)) {
+            return jsonEncode(value);
+          }
         } catch (_) {}
       }
       for (final nested in value.values) {
@@ -1768,6 +1770,32 @@ class WebViewBridgeService {
         _appendSemanticStrings(nested, output);
       }
     }
+  }
+
+  static bool _isSemanticTemplateCandidate(dynamic value) {
+    if (value is! Map) return false;
+
+    final intentClass = value['intent_class'];
+    final language = value['language'];
+    final confidence = value['confidence'];
+    final evidence = value['evidence'];
+    final goal = value['goal'];
+    final operations = value['operations'];
+
+    final evidenceIsTemplate = evidence is List &&
+        evidence.length == 1 &&
+        evidence.first == 'short factual evidence for the classification';
+    final operationsIsTemplate = operations is List &&
+        operations.length == 1 &&
+        operations.first is Map &&
+        (operations.first as Map)['kind'] == 'canonical operation kind';
+
+    return intentClass == 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS' &&
+        language == 'language tag or unknown' &&
+        confidence == 0.0 &&
+        evidenceIsTemplate &&
+        goal == 'canonical goal or empty' &&
+        operationsIsTemplate;
   }
 
   static String? _extractSemanticJsonObjectFromText(String text) {
@@ -1810,7 +1838,8 @@ class WebViewBridgeService {
               final decoded = jsonDecode(candidate);
               if (decoded is Map &&
                   decoded.containsKey('intent_class') &&
-                  decoded.containsKey('operations')) {
+                  decoded.containsKey('operations') &&
+                  !_isSemanticTemplateCandidate(decoded)) {
                 return candidate;
               }
             } catch (_) {}
