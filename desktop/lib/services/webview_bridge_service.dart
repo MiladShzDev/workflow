@@ -419,6 +419,7 @@ class WebViewBridgeService {
     bool? lastObservedStructuralCandidate;
     bool? lastObservedProbeState;
     String? lastResponseTopologyDiagnostics;
+    String? lastResponseRenderDiagnostics;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -470,6 +471,12 @@ class WebViewBridgeService {
               topologyDiagnostics != lastResponseTopologyDiagnostics) {
             lastResponseTopologyDiagnostics = topologyDiagnostics;
             debugPrint('CHATGPT RESPONSE TOPOLOGY: $topologyDiagnostics');
+          }
+          final renderDiagnostics = snapshot.responseRenderDiagnostics;
+          if (renderDiagnostics != null &&
+              renderDiagnostics != lastResponseRenderDiagnostics) {
+            lastResponseRenderDiagnostics = renderDiagnostics;
+            debugPrint('CHATGPT RESPONSE RENDER PROBE: $renderDiagnostics');
           }
           final probeStateChanged =
               snapshot.shadowRootCount != null ||
@@ -925,6 +932,139 @@ class WebViewBridgeService {
   var sameOriginIframeCount = document.querySelectorAll('iframe').length;
   var searchedIframeCount = 0;
   var responseMarkerHits = [];
+  var renderTextNodeHits = [];
+  var renderSemanticAttributeHits = [];
+  var iframeDiagnostics = [];
+  var canvasCount = 0;
+  var svgCount = 0;
+
+  function addRenderTextNodeHit(value, scope) {
+    if (renderTextNodeHits.length >= 12) return;
+    var textValue = String(value || '').replace(/\s+/g, ' ').trim();
+    if (textValue.length < 12) return;
+    renderTextNodeHits.push({
+      scope: scope,
+      length: textValue.length,
+      sample: textValue.slice(0, 500)
+    });
+  }
+
+  function inspectTextNodes(root, scope) {
+    if (!root || !root.createTreeWalker || renderTextNodeHits.length >= 12) return;
+    try {
+      var walker = root.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode()) && renderTextNodeHits.length < 12) {
+        addRenderTextNodeHit(node.nodeValue, scope);
+      }
+    } catch (_) {}
+  }
+
+  function addSemanticAttributeHit(node, scope) {
+    if (!node || renderSemanticAttributeHits.length >= 16) return;
+    var values = [
+      node.getAttribute ? node.getAttribute('aria-label') : '',
+      node.getAttribute ? node.getAttribute('role') : '',
+      node.getAttribute ? node.getAttribute('data-testid') : '',
+      node.getAttribute ? node.getAttribute('data-message-author-role') : '',
+      node.getAttribute ? node.getAttribute('data-role') : '',
+      node.getAttribute ? node.getAttribute('data-turn') : '',
+      node.id || '',
+      String(node.className || '')
+    ];
+    var joined = values.join(' ').toLowerCase();
+    if (!/(assistant|message|response|conversation|turn)/.test(joined)) return;
+    renderSemanticAttributeHits.push({
+      scope: scope,
+      tag: node.tagName || '',
+      id: node.id || '',
+      class_name: String(node.className || '').slice(0, 160),
+      role: node.getAttribute ? (node.getAttribute('role') || '') : '',
+      aria_label: node.getAttribute ? (node.getAttribute('aria-label') || '') : '',
+      data_testid: node.getAttribute ? (node.getAttribute('data-testid') || '') : '',
+      data_message_author_role: node.getAttribute
+          ? (node.getAttribute('data-message-author-role') || '')
+          : '',
+      data_role: node.getAttribute ? (node.getAttribute('data-role') || '') : '',
+      data_turn: node.getAttribute ? (node.getAttribute('data-turn') || '') : ''
+    });
+  }
+
+  function inspectRenderSemantics(root, scope) {
+    if (!root || !root.querySelectorAll) return;
+    var nodes = root.querySelectorAll('*');
+    for (var i = 0; i < nodes.length && renderSemanticAttributeHits.length < 16; i++) {
+      addSemanticAttributeHit(nodes[i], scope);
+    }
+    inspectTextNodes(root, scope);
+    canvasCount += root.querySelectorAll('canvas').length;
+    svgCount += root.querySelectorAll('svg').length;
+  }
+
+  function addMutationSample(state, value, kind) {
+    if (!value || state.samples.length >= 20) return;
+    var textValue = String(value).replace(/\s+/g, ' ').trim();
+    if (!textValue) return;
+    state.samples.push({
+      kind: kind,
+      length: textValue.length,
+      sample: textValue.slice(0, 500)
+    });
+  }
+
+  function installMutationProbe() {
+    try {
+      if (window.__myagentChatGPTMutationProbe) return;
+      var state = {
+        records: 0,
+        character_data_records: 0,
+        added_nodes: 0,
+        samples: [],
+        installed_at: Date.now(),
+        last_mutation_at: 0
+      };
+      var observer = new MutationObserver(function(mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var mutation = mutations[i];
+          state.records += 1;
+          state.last_mutation_at = Date.now();
+          if (mutation.type === 'characterData') {
+            state.character_data_records += 1;
+            addMutationSample(state, mutation.target && mutation.target.nodeValue, 'characterData');
+          }
+          for (var j = 0; j < mutation.addedNodes.length; j++) {
+            state.added_nodes += 1;
+            var added = mutation.addedNodes[j];
+            addMutationSample(
+              state,
+              added && (added.innerText || added.textContent || added.nodeValue),
+              added && added.nodeType === 1 ? 'element' : 'text'
+            );
+          }
+        }
+      });
+      observer.observe(document, {
+        subtree: true,
+        childList: true,
+        characterData: true
+      });
+      window.__myagentChatGPTMutationProbe = state;
+      window.__myagentChatGPTMutationObserver = observer;
+    } catch (_) {}
+  }
+
+  function addIframeDiagnostic(frame, scope) {
+    if (iframeDiagnostics.length >= 8) return;
+    iframeDiagnostics.push({
+      scope: scope,
+      src: frame.getAttribute ? (frame.getAttribute('src') || '') : '',
+      title: frame.getAttribute ? (frame.getAttribute('title') || '') : '',
+      name: frame.getAttribute ? (frame.getAttribute('name') || '') : '',
+      id: frame.id || '',
+      class_name: String(frame.className || '').slice(0, 160),
+      content_document_accessible: Boolean(frame.contentDocument)
+    });
+  }
 
   function addMarkerHit(node, marker, scope) {
     if (!node || responseMarkerHits.length >= 12) return;
@@ -999,9 +1139,11 @@ class WebViewBridgeService {
     searchedRootCount += 1;
     inspectRoot(doc);
     inspectMarkers(doc, String(doc.URL || doc.location || 'document'));
+    inspectRenderSemantics(doc, String(doc.URL || doc.location || 'document'));
 
     var frames = doc.querySelectorAll('iframe');
     for (var i = 0; i < frames.length && candidates.length < 3; i++) {
+      addIframeDiagnostic(frames[i], String(doc.URL || doc.location || 'document'));
       try {
         var frameDocument = frames[i].contentDocument;
         if (frameDocument) {
@@ -1014,6 +1156,7 @@ class WebViewBridgeService {
     }
   }
 
+  installMutationProbe();
   inspectDocument(document);
   return JSON.stringify({
     count: candidates.length,
@@ -1027,6 +1170,12 @@ class WebViewBridgeService {
     searched_iframe_count: searchedIframeCount,
     searched_root_count: searchedRootCount,
     response_marker_hits: responseMarkerHits,
+    render_text_node_hits: renderTextNodeHits,
+    render_semantic_attribute_hits: renderSemanticAttributeHits,
+    iframe_diagnostics: iframeDiagnostics,
+    canvas_count: canvasCount,
+    svg_count: svgCount,
+    mutation_probe: window.__myagentChatGPTMutationProbe || null,
     response_probe: candidates.length
         ? 'semantic-json-candidate'
         : responseMarkerHits.length
@@ -1072,6 +1221,15 @@ class WebViewBridgeService {
               decoded['response_marker_hits'] is List
                   ? jsonEncode(decoded['response_marker_hits'])
                   : null,
+          responseRenderDiagnostics: jsonEncode({
+            'render_text_node_hits': decoded['render_text_node_hits'],
+            'render_semantic_attribute_hits':
+                decoded['render_semantic_attribute_hits'],
+            'iframe_diagnostics': decoded['iframe_diagnostics'],
+            'canvas_count': decoded['canvas_count'],
+            'svg_count': decoded['svg_count'],
+            'mutation_probe': decoded['mutation_probe'],
+          }),
         );
       }
       return const _ProviderResponseSnapshot();
@@ -1353,6 +1511,7 @@ class _ProviderResponseSnapshot {
   final int? searchedIframeCount;
   final String? responseProbe;
   final String? responseTopologyDiagnostics;
+  final String? responseRenderDiagnostics;
 
   const _ProviderResponseSnapshot({
     this.response,
@@ -1365,6 +1524,7 @@ class _ProviderResponseSnapshot {
     this.searchedIframeCount,
     this.responseProbe,
     this.responseTopologyDiagnostics,
+    this.responseRenderDiagnostics,
   });
 }
 
