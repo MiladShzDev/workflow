@@ -411,6 +411,9 @@ class WebViewBridgeService {
     String? lastSignature;
     String? lastResponse;
     String? lastSendDiagnostics;
+    int? lastObservedMessageCount;
+    int? lastObservedResponseLength;
+    bool? lastObservedCandidateRejected;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -445,18 +448,32 @@ class WebViewBridgeService {
             debugPrint('CHATGPT SEND DIAGNOSTICS: $sendDiagnostics');
           }
         }
-        if (response == null || response.trim().isEmpty) continue;
-
-        final finalCandidate = response.trim();
-        if (_isInvalidResponseCandidate(
-          finalCandidate,
-          prompt,
-          initialSignature,
-          initialMessageCount,
-          snapshot.messageCount,
-        )) {
-          continue;
+        final finalCandidate = response?.trim() ?? '';
+        final candidateRejected = finalCandidate.isNotEmpty
+            ? _isInvalidResponseCandidate(
+                finalCandidate,
+                prompt,
+                initialSignature,
+                initialMessageCount,
+                snapshot.messageCount,
+              )
+            : false;
+        final responseLength =
+            finalCandidate.isEmpty ? 0 : finalCandidate.length;
+        if (snapshot.messageCount != lastObservedMessageCount ||
+            responseLength != lastObservedResponseLength ||
+            candidateRejected != lastObservedCandidateRejected) {
+          lastObservedMessageCount = snapshot.messageCount;
+          lastObservedResponseLength = responseLength;
+          lastObservedCandidateRejected = candidateRejected;
+          debugPrint(
+            'CHATGPT RESPONSE SNAPSHOT provider=\$provider '
+            'requestId=\$requestId count=\${snapshot.messageCount} '
+            'length=\$responseLength initialCount=\$initialMessageCount '
+            'rejected=\$candidateRejected',
+          );
         }
+        if (finalCandidate.isEmpty || candidateRejected) continue;
 
         final signature = _normalize(finalCandidate);
         if (signature.isEmpty) continue;
