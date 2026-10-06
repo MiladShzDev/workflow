@@ -18,6 +18,31 @@ class WorkspaceService {
 
   static Future<String?> pickFolder() async => FilePicker.getDirectoryPath();
 
+  static Future<Map<String, dynamic>?> getWorkspaceConfig() async {
+    try {
+      final response = await _client.get(Uri.parse('$baseUrl/api/v1/workspace')).timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(response.body);
+      if (data is! Map<String, dynamic>) return null;
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<bool> setDefaultWorkspace(String path) async {
+    try {
+      final response = await _client.put(
+        Uri.parse('$baseUrl/api/v1/workspace/default'),
+        headers: _jsonHeaders,
+        body: jsonEncode({'path': path}),
+      ).timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<bool> sendWorkspace(String path) async {
     try {
       final response = await _client.post(Uri.parse('$baseUrl/api/v1/workspace'), headers: _jsonHeaders, body: jsonEncode({'path': path})).timeout(const Duration(seconds: 5));
