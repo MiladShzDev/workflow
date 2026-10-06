@@ -480,8 +480,9 @@ class WebViewBridgeService {
             debugPrint(
               'CHATGPT RESPONSE ROOT COUNTS: '
               'shadow=${snapshot.shadowRootCount ?? 0} '
-              'iframe=${snapshot.sameOriginIframeCount ?? 0} '
-              'roots=${snapshot.searchedRootCount ?? 0}',
+              'iframe=\${snapshot.sameOriginIframeCount ?? 0} '
+              'searched_iframe=\${snapshot.searchedIframeCount ?? 0} '
+              'roots=\${snapshot.searchedRootCount ?? 0}',
             );
           }
         }
@@ -1059,6 +1060,9 @@ class WebViewBridgeService {
           searchedRootCount: decoded['searched_root_count'] is num
               ? (decoded['searched_root_count'] as num).toInt()
               : null,
+          searchedIframeCount: decoded['searched_iframe_count'] is num
+              ? (decoded['searched_iframe_count'] as num).toInt()
+              : null,
           responseProbe: decoded['response_probe'] is String &&
                   (decoded['response_probe'] as String).isNotEmpty
               ? decoded['response_probe'] as String
@@ -1345,6 +1349,7 @@ class _ProviderResponseSnapshot {
   final int? shadowRootCount;
   final int? sameOriginIframeCount;
   final int? searchedRootCount;
+  final int? searchedIframeCount;
   final String? responseProbe;
   final String? responseTopologyDiagnostics;
 
@@ -1356,6 +1361,7 @@ class _ProviderResponseSnapshot {
     this.shadowRootCount,
     this.sameOriginIframeCount,
     this.searchedRootCount,
+    this.searchedIframeCount,
     this.responseProbe,
     this.responseTopologyDiagnostics,
   });
