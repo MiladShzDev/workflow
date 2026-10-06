@@ -1119,7 +1119,7 @@ class WebViewBridgeService {
       .join("")
       .slice(0, maxCombinedLength);
 
-    const responseStart = /\\{\\s*\\?["']?language\\?["']?\\s*:/;
+    const responseStart = /\\{\\s*\\\\?["']?language\\\\?["']?\\s*:/;
     const startMatch = responseStart.exec(combinedText);
     if (startMatch) {
       const startIndex = startMatch.index;
