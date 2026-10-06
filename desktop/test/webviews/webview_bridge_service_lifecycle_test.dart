@@ -119,6 +119,58 @@ data: {"language":"en","confidence":0.99,"intent_class":"PROJECT","evidence":["c
     expect(extracted, contains('Batch25Acceptance'));
   });
 
+  test('ChatGPT network semantic response is terminal when concrete', () {
+    const response = '''
+{
+  "language": "en",
+  "confidence": 1.0,
+  "intent_class": "PROJECT",
+  "evidence": ["create Batch25Acceptance"],
+  "goal": "create project",
+  "entities": {"project_name": "Batch25Acceptance"},
+  "requirements": [],
+  "constraints": {},
+  "operations": [{"kind": "create_project"}]
+}
+''';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(response),
+      isTrue,
+    );
+  });
+
+  test('ChatGPT network semantic response is not terminal for the schema template', () {
+    const response = '''
+{
+  "language": "language tag or unknown",
+  "confidence": 0.0,
+  "intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS",
+  "evidence": ["short factual evidence for the classification"],
+  "goal": "canonical goal or empty",
+  "entities": {},
+  "requirements": [],
+  "constraints": {},
+  "operations": [{"kind": "canonical operation kind"}]
+}
+''';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(response),
+      isFalse,
+    );
+  });
+
+  test('ChatGPT network semantic response is not terminal for prompt echo', () {
+    const response =
+        "You are MYAGENT's Natural Language Understanding layer. Return only valid JSON with this exact top-level shape.";
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(response),
+      isFalse,
+    );
+  });
+
   test('ChatGPT SSE extractor accepts semantic JSON inside event payload', () {
     const sse = r'''
 event: message
