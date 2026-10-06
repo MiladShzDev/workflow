@@ -755,15 +755,55 @@ class WebViewBridgeService {
       if (!messages.includes(element)) messages.push(element);
     }
   }
+
   const visibleMessages = messages.filter((element) => {
     const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
+    return rect.width > 0 && rect.height > 0 &&
+      getComputedStyle(element).visibility !== "hidden";
   });
-  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
+
+  let candidates = visibleMessages.length > 0 ? visibleMessages : messages;
+  let extractionMode = "semantic-assistant";
+
+  if (candidates.length === 0) {
+    const fallbackSelectors = [
+      "main [data-testid^='conversation-turn-']",
+      "main article",
+      "main [role='article']"
+    ];
+    const fallbackMessages = [];
+    for (const selector of fallbackSelectors) {
+      for (const element of document.querySelectorAll(selector)) {
+        if (!fallbackMessages.includes(element)) fallbackMessages.push(element);
+      }
+    }
+
+    const visibleFallbackMessages = fallbackMessages.filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 &&
+        getComputedStyle(element).visibility !== "hidden";
+    });
+
+    candidates = visibleFallbackMessages.length > 0
+      ? visibleFallbackMessages
+      : fallbackMessages;
+    extractionMode = "structural-fallback";
+  }
+
   const last = candidates[candidates.length - 1];
   const markdown = last?.querySelector('.markdown.prose');
-  const text = (markdown?.innerText || last?.innerText || last?.textContent || '').trim();
-  return JSON.stringify({count: candidates.length, text});
+  const text = (
+    markdown?.innerText ||
+    last?.innerText ||
+    last?.textContent ||
+    ''
+  ).trim();
+
+  return JSON.stringify({
+    count: candidates.length,
+    text,
+    extraction_mode: extractionMode
+  });
 })();
 ''');
       final decoded = _decodeJavaScriptResult(result);
