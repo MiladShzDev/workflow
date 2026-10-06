@@ -1017,7 +1017,7 @@ class WebViewBridgeService {
     try {
       if (window.__myagentNetworkRequestProbe) return;
       var state = { records: [], installed_at: Date.now() };
-      var record = function(kind, method, url, status, ok) {
+      var record = function(kind, method, url, status, ok, responseMeta) {
         try {
           if (state.records.length >= 40) state.records.shift();
           state.records.push({
@@ -1026,9 +1026,21 @@ class WebViewBridgeService {
             url: String(url || '').slice(0, 500),
             status: status == null ? null : Number(status),
             ok: ok == null ? null : Boolean(ok),
+            response_meta: responseMeta || null,
             at: Date.now()
           });
         } catch (_) {}
+      };
+      var inspectResponseText = function(text, contentType) {
+        var value = String(text || '');
+        return {
+          content_type: String(contentType || '').slice(0, 160),
+          body_length: value.length,
+          has_intent_class: value.indexOf('intent_class') >= 0,
+          has_operations: value.indexOf('operations') >= 0,
+          has_response_complete: value.indexOf('Response complete') >= 0,
+          has_json_object: value.indexOf('{') >= 0 && value.indexOf('}') >= 0
+        };
       };
       var originalFetch = window.fetch;
       if (typeof originalFetch === 'function') {
@@ -1043,6 +1055,31 @@ class WebViewBridgeService {
           var promise = originalFetch.apply(this, arguments);
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
+            try {
+              if (response && response.clone) {
+                response.clone().text().then(function(text) {
+                  var headers = response.headers;
+                  var contentType = headers && headers.get ? headers.get('content-type') : '';
+                  record(
+                    'fetch-response-meta',
+                    method,
+                    url,
+                    response && response.status,
+                    response && response.ok,
+                    inspectResponseText(text, contentType)
+                  );
+                }, function() {
+                  record(
+                    'fetch-response-meta-error',
+                    method,
+                    url,
+                    response && response.status,
+                    false,
+                    { read_failed: true }
+                  );
+                });
+              }
+            } catch (_) {}
             return response;
           }, function(error) {
             record('fetch-error', method, url, null, false);
@@ -1064,6 +1101,19 @@ class WebViewBridgeService {
           record('xhr', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, null, null);
           xhr.addEventListener('load', function() {
             record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
+            try {
+              record(
+                'xhr-response-meta',
+                xhr.__myagentProbeMethod,
+                xhr.__myagentProbeUrl,
+                xhr.status,
+                xhr.status >= 200 && xhr.status < 400,
+                inspectResponseText(
+                  xhr.responseType === '' || xhr.responseType === 'text' ? xhr.responseText : '',
+                  xhr.getResponseHeader ? xhr.getResponseHeader('content-type') : ''
+                )
+              );
+            } catch (_) {}
           }, { once: true });
           xhr.addEventListener('error', function() {
             record('xhr-error', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, false);
