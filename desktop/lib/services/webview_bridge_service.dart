@@ -1013,6 +1013,43 @@ class WebViewBridgeService {
     });
   }
 
+  function collectNetworkRenderState() {
+    var entries = [];
+    try {
+      var resources = performance.getEntriesByType('resource') || [];
+      var keywords = [
+        'backend-api',
+        'conversation',
+        'completion',
+        'message',
+        'stream',
+        '/api/',
+        'responses'
+      ];
+      for (var i = Math.max(0, resources.length - 80); i < resources.length; i++) {
+        var entry = resources[i];
+        var name = String(entry.name || '');
+        var lower = name.toLowerCase();
+        if (!keywords.some(function(keyword) { return lower.indexOf(keyword) >= 0; })) {
+          continue;
+        }
+        entries.push({
+          name: name.slice(0, 500),
+          initiator_type: String(entry.initiatorType || ''),
+          duration: Number(entry.duration || 0),
+          transfer_size: Number(entry.transferSize || 0),
+          encoded_body_size: Number(entry.encodedBodySize || 0),
+          decoded_body_size: Number(entry.decodedBodySize || 0)
+        });
+        if (entries.length >= 20) break;
+      }
+    } catch (_) {}
+    return {
+      resource_count: entries.length,
+      resources: entries
+    };
+  }
+
   function installMutationProbe() {
     try {
       if (window.__myagentChatGPTMutationProbe) return;
@@ -1229,6 +1266,7 @@ class WebViewBridgeService {
     render_semantic_attribute_hits: renderSemanticAttributeHits,
     iframe_diagnostics: iframeDiagnostics,
     response_container_diagnostics: responseContainerDiagnostics,
+    network_render_state: collectNetworkRenderState(),
     canvas_count: canvasCount,
     svg_count: svgCount,
     mutation_probe: window.__myagentChatGPTMutationProbe || null,
@@ -1284,6 +1322,7 @@ class WebViewBridgeService {
             'iframe_diagnostics': decoded['iframe_diagnostics'],
             'response_container_diagnostics':
                 decoded['response_container_diagnostics'],
+            'network_render_state': decoded['network_render_state'],
             'canvas_count': decoded['canvas_count'],
             'svg_count': decoded['svg_count'],
             'mutation_probe': decoded['mutation_probe'],
