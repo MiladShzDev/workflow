@@ -1102,6 +1102,8 @@ class WebViewBridgeService {
                   likely_json: String(contentType || '').toLowerCase().indexOf('application/json') >= 0,
                   read_completed: false,
                   read_stopped_after_limit: false,
+                  read_stopped_after_semantic_markers: false,
+                  semantic_markers_detected: false,
                   read_error: false
                 };
                 if (body && typeof body.getReader === 'function') {
@@ -1131,7 +1133,28 @@ class WebViewBridgeService {
                           if (text.indexOf('[DONE]') >= 0) streamMeta.has_done_marker = true;
                           if (text.indexOf('intent_class') >= 0) streamMeta.has_intent_class = true;
                           if (text.indexOf('operations') >= 0) streamMeta.has_operations = true;
+                          if (streamMeta.has_intent_class && streamMeta.has_operations) {
+                            streamMeta.semantic_markers_detected = true;
+                          }
                         }
+                      }
+                      if (streamMeta.semantic_markers_detected) {
+                        streamMeta.read_stopped_after_semantic_markers = true;
+                        try { reader.cancel(); } catch (_) {}
+                        try { reader.releaseLock(); } catch (_) {}
+                        streamMeta.likely_sse =
+                          streamMeta.likely_sse ||
+                          streamMeta.data_line_count > 0 ||
+                          streamMeta.event_line_count > 0;
+                        record(
+                          'fetch-response-stream-meta',
+                          method,
+                          url,
+                          response && response.status,
+                          response && response.ok,
+                          streamMeta
+                        );
+                        return;
                       }
                       if (result && result.done) {
                         streamMeta.read_completed = true;
@@ -1177,6 +1200,18 @@ class WebViewBridgeService {
                   readNext().catch(function() {
                     streamMeta.read_error = true;
                     try { reader.releaseLock(); } catch (_) {}
+                    if (streamMeta.semantic_markers_detected) {
+                      streamMeta.read_stopped_after_semantic_markers = true;
+                      record(
+                        'fetch-response-stream-meta',
+                        method,
+                        url,
+                        response && response.status,
+                        response && response.ok,
+                        streamMeta
+                      );
+                      return;
+                    }
                     record(
                       'fetch-response-stream-meta-error',
                       method,
