@@ -902,9 +902,10 @@ class WebViewBridgeService {
     WebViewController controller,
   ) async {
     try {
-      // Keep the WebKit evaluation deliberately minimal. The macOS WebView
-      // already proves that this return-value path works for DOM diagnostics;
-      // response parsing therefore belongs in Dart, not in a large JS program.
+      // Keep the WebKit evaluation deliberately small. ChatGPT's desktop
+      // shell can host the actual conversation inside a same-origin iframe;
+      // inspect that document explicitly instead of treating the iframe count
+      // as diagnostic-only metadata.
       final result = await controller.runJavaScriptReturningResult('''
 (function() {
   var body = document.body;
@@ -912,34 +913,57 @@ class WebViewBridgeService {
   var candidates = [];
   var shadowRootCount = 0;
   var searchedRootCount = 1;
+  var sameOriginIframeCount = document.querySelectorAll('iframe').length;
+  var searchedIframeCount = 0;
+
+  function addCandidate(value) {
+    var nodeText = String(value || '').trim();
+    if (
+      nodeText.length > 0 &&
+      nodeText.length <= 16000 &&
+      nodeText.indexOf('intent_class') >= 0 &&
+      nodeText.indexOf('operations') >= 0
+    ) {
+      candidates.push(nodeText);
+    }
+  }
 
   function inspectRoot(root) {
-    if (!root || !root.querySelectorAll) return;
+    if (!root || !root.querySelectorAll || candidates.length >= 3) return;
     var nodes = root.querySelectorAll('*');
-    for (var i = 0; i < nodes.length; i++) {
+    for (var i = 0; i < nodes.length && candidates.length < 3; i++) {
       var node = nodes[i];
-      var nodeText = String(node.innerText || node.textContent || '').trim();
-      if (
-        nodeText.length > 0 &&
-        nodeText.length <= 16000 &&
-        nodeText.indexOf('intent_class') >= 0 &&
-        nodeText.indexOf('operations') >= 0
-      ) {
-        candidates.push(nodeText);
-        if (candidates.length >= 3) break;
-      }
+      addCandidate(node.innerText || node.textContent || '');
       try {
         if (node.shadowRoot) {
           shadowRootCount += 1;
           searchedRootCount += 1;
           inspectRoot(node.shadowRoot);
-          if (candidates.length >= 3) break;
         }
       } catch (_) {}
     }
   }
 
-  inspectRoot(document);
+  function inspectDocument(doc) {
+    if (!doc || !doc.querySelectorAll || candidates.length >= 3) return;
+    searchedRootCount += 1;
+    inspectRoot(doc);
+
+    var frames = doc.querySelectorAll('iframe');
+    for (var i = 0; i < frames.length && candidates.length < 3; i++) {
+      try {
+        var frameDocument = frames[i].contentDocument;
+        if (frameDocument) {
+          searchedIframeCount += 1;
+          inspectDocument(frameDocument);
+        }
+      } catch (_) {
+        // Cross-origin frames are intentionally not traversed.
+      }
+    }
+  }
+
+  inspectDocument(document);
   return JSON.stringify({
     count: candidates.length,
     text: candidates.length ? candidates[candidates.length - 1] : '',
@@ -948,7 +972,8 @@ class WebViewBridgeService {
     body_text: text,
     body_text_length: text.length,
     shadow_root_count: shadowRootCount,
-    same_origin_iframe_count: document.querySelectorAll('iframe').length,
+    same_origin_iframe_count: sameOriginIframeCount,
+    searched_iframe_count: searchedIframeCount,
     searched_root_count: searchedRootCount,
     response_probe: candidates.length ? 'semantic-json-candidate' : ''
   });
