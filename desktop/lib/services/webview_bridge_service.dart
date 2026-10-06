@@ -418,6 +418,7 @@ class WebViewBridgeService {
     bool? lastObservedCandidateRejected;
     bool? lastObservedStructuralCandidate;
     bool? lastObservedProbeState;
+    String? lastResponseTopologyDiagnostics;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -463,6 +464,12 @@ class WebViewBridgeService {
           if (responseProbe != null && responseProbe != lastResponseProbe) {
             lastResponseProbe = responseProbe;
             debugPrint('CHATGPT RESPONSE ROOT PROBE: $responseProbe');
+          }
+          final topologyDiagnostics = snapshot.responseTopologyDiagnostics;
+          if (topologyDiagnostics != null &&
+              topologyDiagnostics != lastResponseTopologyDiagnostics) {
+            lastResponseTopologyDiagnostics = topologyDiagnostics;
+            debugPrint('CHATGPT RESPONSE TOPOLOGY: $topologyDiagnostics');
           }
           final probeStateChanged =
               snapshot.shadowRootCount != null ||
@@ -915,6 +922,46 @@ class WebViewBridgeService {
   var searchedRootCount = 1;
   var sameOriginIframeCount = document.querySelectorAll('iframe').length;
   var searchedIframeCount = 0;
+  var responseMarkerHits = [];
+
+  function addMarkerHit(node, marker, scope) {
+    if (!node || responseMarkerHits.length >= 12) return;
+    var value = String(node.innerText || node.textContent || '').trim();
+    if (value.toLowerCase().indexOf(marker.toLowerCase()) < 0) return;
+    var parent = node.parentElement;
+    var parentChain = [];
+    for (var depth = 0; parent && depth < 4; depth++, parent = parent.parentElement) {
+      parentChain.push({
+        tag: parent.tagName || '',
+        id: parent.id || '',
+        class_name: String(parent.className || '').slice(0, 120),
+        role: parent.getAttribute ? (parent.getAttribute('role') || '') : ''
+      });
+    }
+    responseMarkerHits.push({
+      scope: scope,
+      marker: marker,
+      tag: node.tagName || '',
+      id: node.id || '',
+      class_name: String(node.className || '').slice(0, 120),
+      role: node.getAttribute ? (node.getAttribute('role') || '') : '',
+      text_length: value.length,
+      text_sample: value.slice(0, 500),
+      parent_chain: parentChain
+    });
+  }
+
+  function inspectMarkers(root, scope) {
+    if (!root || !root.querySelectorAll || responseMarkerHits.length >= 12) return;
+    var nodes = root.querySelectorAll('*');
+    for (var i = 0; i < nodes.length && responseMarkerHits.length < 12; i++) {
+      var node = nodes[i];
+      addMarkerHit(node, 'Response complete', scope);
+      addMarkerHit(node, 'Latest response', scope);
+      addMarkerHit(node, 'intent_class', scope);
+      addMarkerHit(node, 'operations', scope);
+    }
+  }
 
   function addCandidate(value) {
     var nodeText = String(value || '').trim();
@@ -948,6 +995,7 @@ class WebViewBridgeService {
     if (!doc || !doc.querySelectorAll || candidates.length >= 3) return;
     searchedRootCount += 1;
     inspectRoot(doc);
+    inspectMarkers(doc, String(doc.URL || doc.location || 'document'));
 
     var frames = doc.querySelectorAll('iframe');
     for (var i = 0; i < frames.length && candidates.length < 3; i++) {
@@ -975,7 +1023,12 @@ class WebViewBridgeService {
     same_origin_iframe_count: sameOriginIframeCount,
     searched_iframe_count: searchedIframeCount,
     searched_root_count: searchedRootCount,
-    response_probe: candidates.length ? 'semantic-json-candidate' : ''
+    response_marker_hits: responseMarkerHits,
+    response_probe: candidates.length
+        ? 'semantic-json-candidate'
+        : responseMarkerHits.length
+            ? 'response-marker-hit'
+            : ''
   });
 })()
 ''');
@@ -1009,6 +1062,10 @@ class WebViewBridgeService {
                   (decoded['response_probe'] as String).isNotEmpty
               ? decoded['response_probe'] as String
               : null,
+          responseTopologyDiagnostics:
+              decoded['response_marker_hits'] is List
+                  ? jsonEncode(decoded['response_marker_hits'])
+                  : null,
         );
       }
       return const _ProviderResponseSnapshot();
@@ -1288,6 +1345,7 @@ class _ProviderResponseSnapshot {
   final int? sameOriginIframeCount;
   final int? searchedRootCount;
   final String? responseProbe;
+  final String? responseTopologyDiagnostics;
 
   const _ProviderResponseSnapshot({
     this.response,
@@ -1298,6 +1356,7 @@ class _ProviderResponseSnapshot {
     this.sameOriginIframeCount,
     this.searchedRootCount,
     this.responseProbe,
+    this.responseTopologyDiagnostics,
   });
 }
 
