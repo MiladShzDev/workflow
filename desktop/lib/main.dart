@@ -284,6 +284,7 @@ class _AgentShellState extends State<AgentShell> {
               tasks: tasks,
               onSelectTask: openRecentTask,
               onOpenWorkspace: openWorkspace,
+              onManageWorkspace: manageWorkspace,
               onOpenFile: openWorkspaceFile,
             ),
           ),
