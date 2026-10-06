@@ -71,6 +71,7 @@ class _AgentShellState extends State<AgentShell> {
     super.initState();
     workspaceEntries = List<Map<String, dynamic>>.from(widget.initialWorkspaceEntries);
     checkBackend();
+    loadWorkspaceConfig();
     loadTasks();
   }
 
@@ -78,6 +79,21 @@ class _AgentShellState extends State<AgentShell> {
   void dispose() {
     controller.dispose();
     super.dispose();
+  }
+
+  Future<void> loadWorkspaceConfig() async {
+    final config = await WorkspaceService.getWorkspaceConfig();
+    if (!mounted || config == null) return;
+    final active = config['active_workspace']?.toString();
+    final defaultWorkspace = config['default_workspace']?.toString();
+    final selected = active == null || active.isEmpty ? defaultWorkspace : active;
+    if (selected == null || selected.isEmpty) return;
+    final entries = await WorkspaceService.scanWorkspace();
+    if (!mounted) return;
+    setState(() {
+      workspace = selected;
+      workspaceEntries = entries;
+    });
   }
 
   Future<void> loadTasks() async {
@@ -191,6 +207,53 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted) return;
     setState(() { workspace = path; workspaceEntries = entries; });
     messenger.showSnackBar(const SnackBar(content: Text('Workspace connected successfully')));
+  }
+
+  Future<void> manageWorkspace() async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Workspace'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('select'),
+            child: const ListTile(
+              leading: Icon(Icons.folder_open_rounded),
+              title: Text('Select active workspace'),
+              subtitle: Text('Choose the workspace used for current work'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('default'),
+            child: const ListTile(
+              leading: Icon(Icons.settings_outlined),
+              title: Text('Change default workspace'),
+              subtitle: Text('Choose where new MyAgent workspaces are created'),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null) return;
+
+    if (choice == 'select') {
+      await openWorkspace();
+      return;
+    }
+
+    final path = await WorkspaceService.pickFolder();
+    if (!mounted || path == null) return;
+    final success = await WorkspaceService.setDefaultWorkspace(path);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Default workspace updated'
+              : 'Failed to update default workspace',
+        ),
+      ),
+    );
   }
 
   Future<void> openWorkspaceFile(String path) async {
@@ -406,11 +469,12 @@ class AgentSidebar extends StatelessWidget {
   final String workspace;
   final VoidCallback onNewChat;
   final VoidCallback onOpenWorkspace;
+  final VoidCallback onManageWorkspace;
   final List<Map<String, dynamic>> workspaceEntries;
   final List<Map<String, dynamic>> tasks;
   final ValueChanged<String> onSelectTask;
   final Function(String path) onOpenFile;
-  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
+  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenWorkspace, required this.onManageWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
   @override
   Widget build(BuildContext context) => Container(
     decoration: const BoxDecoration(color: sidebar, border: Border(right: BorderSide(color: border))),
@@ -421,7 +485,19 @@ class AgentSidebar extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: SizedBox(width: double.infinity, height: 44, child: FilledButton.icon(onPressed: onNewChat, style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))), icon: const Icon(Icons.add_rounded), label: const Text('New task', style: TextStyle(fontWeight: FontWeight.w700))))),
       const SizedBox(height: 24),
       Expanded(child: ListView(children: [
-        const SidebarSectionTitle(title: 'WORKSPACE'),
+        Padding(
+          padding: const EdgeInsets.only(left: 18, right: 10, top: 8, bottom: 4),
+          child: Row(
+            children: [
+              const Expanded(child: SidebarSectionTitle(title: 'WORKSPACE')),
+              IconButton(
+                tooltip: 'Workspace settings',
+                onPressed: onManageWorkspace,
+                icon: const Icon(Icons.settings_outlined, size: 17),
+              ),
+            ],
+          ),
+        ),
         SidebarItem(icon: Icons.folder_open_rounded, title: workspace == 'No workspace selected' ? 'Open workspace' : workspace.split('/').last, selected: workspace != 'No workspace selected', onTap: onOpenWorkspace),
         if (workspaceEntries.isNotEmpty) ...workspaceEntries.take(50).map((entry) { final isDirectory = entry['type'] == 'directory'; return SidebarItem(icon: isDirectory ? Icons.folder_outlined : Icons.insert_drive_file_outlined, title: entry['path'] as String? ?? '', onTap: () { if (!isDirectory) onOpenFile(entry['path'] as String); }); }),
         const SizedBox(height: 20),
