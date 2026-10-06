@@ -893,6 +893,7 @@ class WebViewBridgeService {
     return rect.width > 0 && rect.height > 0 &&
       getComputedStyle(element).visibility !== "hidden";
   };
+
   const uniqueVisible = (elements) => {
     const unique = [];
     for (const element of elements) {
@@ -900,6 +901,7 @@ class WebViewBridgeService {
     }
     return unique;
   };
+
   const semanticSelectors = [
     "[data-message-author-role='assistant']",
     "[data-role='assistant']",
@@ -907,42 +909,78 @@ class WebViewBridgeService {
     "article[data-turn='assistant']",
     "[data-testid^='conversation-turn-'][data-turn='assistant']"
   ];
-  const semanticMessages = [];
-  for (const selector of semanticSelectors) {
-    for (const element of document.querySelectorAll(selector)) {
-      if (!semanticMessages.includes(element)) semanticMessages.push(element);
-    }
-  }
-  let candidates = uniqueVisible(semanticMessages);
-  let extractionMode = "semantic-assistant";
-  if (candidates.length === 0) {
-    const structuralSelectors = [
-      "[data-message-id]",
-      "[data-testid^='conversation-turn-']",
-      "article",
-      "[role='article']"
-    ];
-    const structuralMessages = [];
-    for (const selector of structuralSelectors) {
-      for (const element of document.querySelectorAll(selector)) {
-        if (!structuralMessages.includes(element)) structuralMessages.push(element);
+
+  const structuralSelectors = [
+    "[data-message-id]",
+    "[data-testid^='conversation-turn-']",
+    "article",
+    "[role='article']"
+  ];
+
+  const contentSelectors = [
+    ".markdown.prose",
+    ".markdown",
+    ".prose"
+  ];
+
+  const queryRoots = [document];
+  const seenRoots = new Set([document]);
+  let discoveredShadowRoots = 0;
+  let discoveredSameOriginFrames = 0;
+
+  const discoverNestedRoots = (root) => {
+    const elements = root.querySelectorAll
+      ? root.querySelectorAll("*")
+      : [];
+    for (const element of elements) {
+      if (element.shadowRoot && !seenRoots.has(element.shadowRoot)) {
+        seenRoots.add(element.shadowRoot);
+        queryRoots.push(element.shadowRoot);
+        discoveredShadowRoots += 1;
       }
-    }
-    candidates = uniqueVisible(structuralMessages);
-    if (candidates.length === 0) {
-      const contentSelectors = [".markdown.prose", ".markdown", ".prose"];
-      const contentMessages = [];
-      for (const selector of contentSelectors) {
-        for (const element of document.querySelectorAll(selector)) {
-          if (!contentMessages.includes(element)) contentMessages.push(element);
+      if (element.tagName === "IFRAME") {
+        try {
+          const frameDocument = element.contentDocument;
+          if (frameDocument && !seenRoots.has(frameDocument)) {
+            seenRoots.add(frameDocument);
+            queryRoots.push(frameDocument);
+            discoveredSameOriginFrames += 1;
+          }
+        } catch (_) {
+          // Cross-origin frames are intentionally ignored.
         }
       }
-      candidates = uniqueVisible(contentMessages);
-      extractionMode = "content-fallback";
-    } else {
-      extractionMode = "structural-fallback";
     }
+  };
+
+  const queryAcrossRoots = (selectors) => {
+    let matches = [];
+    for (let rootIndex = 0; rootIndex < queryRoots.length; rootIndex++) {
+      const root = queryRoots[rootIndex];
+      for (const selector of selectors) {
+        for (const element of root.querySelectorAll(selector)) {
+          if (!matches.includes(element)) matches.push(element);
+        }
+      }
+      if (matches.length > 0) return matches;
+      discoverNestedRoots(root);
+    }
+    return matches;
+  };
+
+  let candidates = uniqueVisible(queryAcrossRoots(semanticSelectors));
+  let extractionMode = "semantic-assistant";
+
+  if (candidates.length === 0) {
+    candidates = uniqueVisible(queryAcrossRoots(structuralSelectors));
+    extractionMode = "structural-fallback";
   }
+
+  if (candidates.length === 0) {
+    candidates = uniqueVisible(queryAcrossRoots(contentSelectors));
+    extractionMode = "content-fallback";
+  }
+
   const last = candidates[candidates.length - 1];
   const content = last?.querySelector(
     ".markdown.prose, .markdown, .prose, pre, code"
@@ -953,13 +991,18 @@ class WebViewBridgeService {
     last?.textContent ||
     ""
   ).trim();
+
   const bodyText = (document.body?.innerText || "").trim();
+
   return JSON.stringify({
     count: candidates.length,
     text,
     extraction_mode: extractionMode,
     body_text: bodyText,
-    body_text_length: bodyText.length
+    body_text_length: bodyText.length,
+    shadow_root_count: discoveredShadowRoots,
+    same_origin_iframe_count: discoveredSameOriginFrames,
+    searched_root_count: queryRoots.length
   });
 })();
 ''');
