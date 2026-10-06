@@ -57,7 +57,7 @@ class WorkspaceManager:
         return base / "workspace.json"
 
     def __init__(self, project_workspaces_root: str | Path | None = None):
-        self._workspace: Path | None = None
+        self._workspace: Path | None = self._load_active_workspace()
         self._default_workspace = self._load_default_workspace()
         self._ensure_directory(self._default_workspace)
         self._project_workspaces_root = (
@@ -65,6 +65,19 @@ class WorkspaceManager:
             if project_workspaces_root is not None
             else self._default_workspace
         )
+
+    @classmethod
+    def _load_active_workspace(cls) -> Path | None:
+        try:
+            data = json.loads(cls.default_config_path().read_text(encoding="utf-8"))
+            configured = data.get("active_workspace")
+            if isinstance(configured, str) and configured.strip():
+                candidate = Path(configured).expanduser()
+                if not candidate.is_symlink() and candidate.exists() and candidate.is_dir():
+                    return candidate.resolve()
+        except (OSError, ValueError):
+            pass
+        return None
 
     @staticmethod
     def _ensure_directory(path: Path) -> Path:
@@ -95,7 +108,13 @@ class WorkspaceManager:
         config_path = self.default_config_path()
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(
-            json.dumps({"default_workspace": str(self._default_workspace)}, indent=2) + "\n",
+            json.dumps(
+                {
+                    "default_workspace": str(self._default_workspace),
+                    "active_workspace": str(self._workspace) if self._workspace is not None else None,
+                },
+                indent=2,
+            ) + "\n",
             encoding="utf-8",
         )
 
@@ -184,6 +203,7 @@ class WorkspaceManager:
             raise NotADirectoryError("Workspace is not a directory")
 
         self._workspace = workspace
+        self._persist_default_workspace()
         return workspace
 
     def get_workspace(self) -> Path:
