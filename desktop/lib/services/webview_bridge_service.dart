@@ -467,10 +467,10 @@ class WebViewBridgeService {
           lastObservedResponseLength = responseLength;
           lastObservedCandidateRejected = candidateRejected;
           debugPrint(
-            'CHATGPT RESPONSE SNAPSHOT provider=\$provider '
-            'requestId=\$requestId count=\${snapshot.messageCount} '
-            'length=\$responseLength initialCount=\$initialMessageCount '
-            'rejected=\$candidateRejected',
+            'CHATGPT RESPONSE SNAPSHOT provider=$provider '
+            'requestId=$requestId count=${snapshot.messageCount} '
+            'length=$responseLength initialCount=$initialMessageCount '
+            'rejected=$candidateRejected',
           );
         }
         if (finalCandidate.isEmpty || candidateRejected) continue;
