@@ -350,6 +350,7 @@ class WebViewBridgeService {
         interactionKind: interactionKind,
         initialResponse: initialSnapshot.response,
         initialMessageCount: initialSnapshot.messageCount,
+        initialBodyText: initialSnapshot.bodyText,
       );
 
       if (observation.reason != null) {
@@ -397,6 +398,7 @@ class WebViewBridgeService {
     String interactionKind = 'execution',
     String? initialResponse,
     int? initialMessageCount,
+    String? initialBodyText,
   }) async {
     debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
 
@@ -441,7 +443,10 @@ class WebViewBridgeService {
         }
 
         final snapshot = await _readProviderResponseSnapshot(controller, provider);
-        final response = snapshot.response;
+        final bodyDelta = snapshot.bodyText == null
+            ? null
+            : extractBodyDelta(snapshot.bodyText!, initialBodyText);
+        final response = snapshot.response ?? bodyDelta;
         if (provider == 'chatgpt') {
           final sendDiagnostics = await _readChatGPTSendDiagnostics(controller);
           if (sendDiagnostics != null && sendDiagnostics != lastSendDiagnostics) {
@@ -461,9 +466,15 @@ class WebViewBridgeService {
             : false;
         final responseLength =
             finalCandidate.isEmpty ? 0 : finalCandidate.length;
+        final extractionMode = snapshot.response != null
+            ? snapshot.extractionMode
+            : bodyDelta != null
+                ? 'body-delta'
+                : snapshot.extractionMode;
         final structuralCandidate =
-            snapshot.extractionMode == 'structural-fallback' ||
-            snapshot.extractionMode == 'content-fallback';
+            extractionMode == 'structural-fallback' ||
+            extractionMode == 'content-fallback' ||
+            extractionMode == 'body-delta';
         if (snapshot.messageCount != lastObservedMessageCount ||
             responseLength != lastObservedResponseLength ||
             candidateRejected != lastObservedCandidateRejected ||
@@ -476,7 +487,7 @@ class WebViewBridgeService {
             'CHATGPT RESPONSE SNAPSHOT provider=$provider '
             'requestId=$requestId count=${snapshot.messageCount} '
             'length=$responseLength initialCount=$initialMessageCount '
-            'mode=${snapshot.extractionMode} rejected=$candidateRejected',
+            'mode=$extractionMode rejected=$candidateRejected',
           );
         }
         if (finalCandidate.isEmpty || candidateRejected) continue;
@@ -569,6 +580,21 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool emitsExecutionCompletion(String interactionKind) {
     return interactionKind == 'execution';
+  }
+
+  @visibleForTesting
+  static String? extractBodyDelta(String currentBody, String? initialBody) {
+    final current = currentBody.trim();
+    if (current.isEmpty || initialBody == null) return null;
+
+    final baseline = initialBody.trim();
+    if (baseline.isEmpty || current == baseline) return null;
+    if (current.startsWith(baseline)) {
+      final delta = current.substring(baseline.length).trim();
+      return delta.isEmpty ? null : delta;
+    }
+
+    return null;
   }
 
   @visibleForTesting
@@ -818,6 +844,7 @@ class WebViewBridgeService {
     count: candidates.length,
     text,
     extraction_mode: extractionMode,
+    body_text: bodyText,
     body_text_length: bodyText.length
   });
 })();
@@ -827,10 +854,14 @@ class WebViewBridgeService {
         final text = decoded['text'];
         final count = decoded['count'];
         final extractionMode = decoded['extraction_mode'];
+        final bodyText = decoded['body_text'];
         return _ProviderResponseSnapshot(
           response: text is String && text.trim().isNotEmpty ? text.trim() : null,
           messageCount: count is num ? count.toInt() : null,
           extractionMode: extractionMode is String ? extractionMode : null,
+          bodyText: bodyText is String && bodyText.trim().isNotEmpty
+              ? bodyText.trim()
+              : null,
         );
       }
       return const _ProviderResponseSnapshot();
@@ -1061,11 +1092,13 @@ class _ProviderResponseSnapshot {
   final String? response;
   final int? messageCount;
   final String? extractionMode;
+  final String? bodyText;
 
   const _ProviderResponseSnapshot({
     this.response,
     this.messageCount,
     this.extractionMode,
+    this.bodyText,
   });
 }
 
