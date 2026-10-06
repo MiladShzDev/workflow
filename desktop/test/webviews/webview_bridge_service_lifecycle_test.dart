@@ -47,4 +47,34 @@ void main() {
       isFalse,
     );
   });
+  test('body delta extracts only newly appended provider content', () {
+    expect(
+      WebViewBridgeService.extractBodyDelta(
+        'existing conversation\n\nhello',
+        'existing conversation',
+      ),
+      'hello',
+    );
+  });
+
+  test('body delta rejects unchanged page text', () {
+    expect(
+      WebViewBridgeService.extractBodyDelta(
+        'existing conversation',
+        'existing conversation',
+      ),
+      isNull,
+    );
+  });
+
+  test('body delta rejects a non-appended page rewrite', () {
+    expect(
+      WebViewBridgeService.extractBodyDelta(
+        'new page state',
+        'existing conversation',
+      ),
+      isNull,
+    );
+  });
+
 }
