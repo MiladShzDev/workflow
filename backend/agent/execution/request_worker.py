@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 
 from agent.core.request_metrics import request_metrics
@@ -6,6 +7,8 @@ from agent.execution.execution_engine import ExecutionEngine
 
 
 class RequestWorker:
+
+    _logger = logging.getLogger(__name__)
 
     DEFAULT_TIMEOUT_SECONDS = 180.0
     DEFAULT_MAX_PENDING_REQUESTS = 100
@@ -76,6 +79,7 @@ class RequestWorker:
 
         execution_started = False
         try:
+            self._logger.info("LIFECYCLE execution START request_id=%s", request_id)
             async with self._semaphore:
                 state = request_manager.get(request_id)
                 if state is None:
@@ -109,9 +113,15 @@ class RequestWorker:
                 state = request_manager.get(request_id)
                 if state is not None and state.get("status") == "cancelled":
                     return {"success": False, "status": "cancelled", "reason": "Request cancelled"}
+                self._logger.info(
+                    "LIFECYCLE execution COMPLETE request_id=%s status=%s",
+                    request_id,
+                    result.get("status") if isinstance(result, dict) else None,
+                )
                 return self._store_response(request_id, result, request_manager)
 
         except asyncio.TimeoutError:
+            self._logger.warning("LIFECYCLE execution TIMEOUT request_id=%s", request_id)
             self._schedule_engine_cancel(request_id)
             state = request_manager.get(request_id)
             if state is not None and state.get("status") == "cancelled":
@@ -130,6 +140,7 @@ class RequestWorker:
             raise
 
         except Exception as exc:
+            self._logger.exception("LIFECYCLE execution ERROR request_id=%s", request_id)
             state = request_manager.get(request_id)
             if state is not None and state.get("status") == "cancelled":
                 return state.get("response") or {"success": False, "status": "cancelled", "reason": "Request cancelled"}
