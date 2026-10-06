@@ -76,6 +76,31 @@ Response complete
     expect(extracted, contains('"operations"'));
   });
 
+  test('ChatGPT SSE extractor accepts semantic JSON inside event payload', () {
+    const sse = '''
+event: message
+data: {"message":{"content":"{\"language\":\"en\",\"confidence\":1.0,"}}
+data: {"message":{"content":"\"intent_class\":\"PROJECT\",\"operations\":[{\"kind\":\"create_file\"}]}"}
+data: [DONE]
+''';
+
+    final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+
+    expect(extracted, isNotNull);
+    expect(extracted, contains('"intent_class":"PROJECT"'));
+    expect(extracted, contains('"operations"'));
+  });
+
+  test('ChatGPT SSE extractor handles a semantic object delivered as a JSON value', () {
+    const sse = '''
+data: {"language":"en","confidence":1.0,"intent_class":"PROJECT","operations":[]}
+''';
+
+    final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+
+    expect(extracted, '{"language":"en","confidence":1.0,"intent_class":"PROJECT","operations":[]}');
+  });
+
   test('body delta extracts only newly appended provider content', () {
     expect(
       WebViewBridgeService.extractBodyDelta(
