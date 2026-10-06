@@ -414,6 +414,7 @@ class WebViewBridgeService {
     int? lastObservedMessageCount;
     int? lastObservedResponseLength;
     bool? lastObservedCandidateRejected;
+    bool? lastObservedStructuralCandidate;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -460,17 +461,22 @@ class WebViewBridgeService {
             : false;
         final responseLength =
             finalCandidate.isEmpty ? 0 : finalCandidate.length;
+        final structuralCandidate =
+            snapshot.extractionMode == 'structural-fallback' ||
+            snapshot.extractionMode == 'content-fallback';
         if (snapshot.messageCount != lastObservedMessageCount ||
             responseLength != lastObservedResponseLength ||
-            candidateRejected != lastObservedCandidateRejected) {
+            candidateRejected != lastObservedCandidateRejected ||
+            structuralCandidate != lastObservedStructuralCandidate) {
           lastObservedMessageCount = snapshot.messageCount;
           lastObservedResponseLength = responseLength;
           lastObservedCandidateRejected = candidateRejected;
+          lastObservedStructuralCandidate = structuralCandidate;
           debugPrint(
             'CHATGPT RESPONSE SNAPSHOT provider=$provider '
             'requestId=$requestId count=${snapshot.messageCount} '
             'length=$responseLength initialCount=$initialMessageCount '
-            'rejected=$candidateRejected',
+            'mode=${snapshot.extractionMode} rejected=$candidateRejected',
           );
         }
         if (finalCandidate.isEmpty || candidateRejected) continue;
@@ -742,67 +748,77 @@ class WebViewBridgeService {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
-  const selectors = [
+  const isVisible = (element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+      getComputedStyle(element).visibility !== "hidden";
+  };
+  const uniqueVisible = (elements) => {
+    const unique = [];
+    for (const element of elements) {
+      if (!unique.includes(element) && isVisible(element)) unique.push(element);
+    }
+    return unique;
+  };
+  const semanticSelectors = [
     "[data-message-author-role='assistant']",
     "[data-role='assistant']",
     "[data-message-author='assistant']",
     "article[data-turn='assistant']",
     "[data-testid^='conversation-turn-'][data-turn='assistant']"
   ];
-  const messages = [];
-  for (const selector of selectors) {
+  const semanticMessages = [];
+  for (const selector of semanticSelectors) {
     for (const element of document.querySelectorAll(selector)) {
-      if (!messages.includes(element)) messages.push(element);
+      if (!semanticMessages.includes(element)) semanticMessages.push(element);
     }
   }
-
-  const visibleMessages = messages.filter((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 &&
-      getComputedStyle(element).visibility !== "hidden";
-  });
-
-  let candidates = visibleMessages.length > 0 ? visibleMessages : messages;
+  let candidates = uniqueVisible(semanticMessages);
   let extractionMode = "semantic-assistant";
-
   if (candidates.length === 0) {
-    const fallbackSelectors = [
-      "main [data-testid^='conversation-turn-']",
-      "main article",
-      "main [role='article']"
+    const structuralSelectors = [
+      "[data-message-id]",
+      "[data-testid^='conversation-turn-']",
+      "article",
+      "[role='article']"
     ];
-    const fallbackMessages = [];
-    for (const selector of fallbackSelectors) {
+    const structuralMessages = [];
+    for (const selector of structuralSelectors) {
       for (const element of document.querySelectorAll(selector)) {
-        if (!fallbackMessages.includes(element)) fallbackMessages.push(element);
+        if (!structuralMessages.includes(element)) structuralMessages.push(element);
       }
     }
-
-    const visibleFallbackMessages = fallbackMessages.filter((element) => {
-      const rect = element.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 &&
-        getComputedStyle(element).visibility !== "hidden";
-    });
-
-    candidates = visibleFallbackMessages.length > 0
-      ? visibleFallbackMessages
-      : fallbackMessages;
-    extractionMode = "structural-fallback";
+    candidates = uniqueVisible(structuralMessages);
+    if (candidates.length === 0) {
+      const contentSelectors = [".markdown.prose", ".markdown", ".prose"];
+      const contentMessages = [];
+      for (const selector of contentSelectors) {
+        for (const element of document.querySelectorAll(selector)) {
+          if (!contentMessages.includes(element)) contentMessages.push(element);
+        }
+      }
+      candidates = uniqueVisible(contentMessages);
+      extractionMode = "content-fallback";
+    } else {
+      extractionMode = "structural-fallback";
+    }
   }
-
   const last = candidates[candidates.length - 1];
-  const markdown = last?.querySelector('.markdown.prose');
+  const content = last?.querySelector(
+    ".markdown.prose, .markdown, .prose, pre, code"
+  );
   const text = (
-    markdown?.innerText ||
+    content?.innerText ||
     last?.innerText ||
     last?.textContent ||
-    ''
+    ""
   ).trim();
-
+  const bodyText = (document.body?.innerText || "").trim();
   return JSON.stringify({
     count: candidates.length,
     text,
-    extraction_mode: extractionMode
+    extraction_mode: extractionMode,
+    body_text_length: bodyText.length
   });
 })();
 ''');
@@ -810,9 +826,11 @@ class WebViewBridgeService {
       if (decoded is Map<String, dynamic>) {
         final text = decoded['text'];
         final count = decoded['count'];
+        final extractionMode = decoded['extraction_mode'];
         return _ProviderResponseSnapshot(
           response: text is String && text.trim().isNotEmpty ? text.trim() : null,
           messageCount: count is num ? count.toInt() : null,
+          extractionMode: extractionMode is String ? extractionMode : null,
         );
       }
       return const _ProviderResponseSnapshot();
