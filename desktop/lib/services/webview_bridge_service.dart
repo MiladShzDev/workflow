@@ -1119,7 +1119,7 @@ class WebViewBridgeService {
       .join("")
       .slice(0, maxCombinedLength);
 
-    const responseStart = /\\{\\s*\\\\?["']?language\\\\?["']?\\s*:/;
+    const responseStart = /\{\s*\\?["']?language\\?["']?\s*:/;
     const startMatch = responseStart.exec(combinedText);
     if (startMatch) {
       const startIndex = startMatch.index;
@@ -1138,7 +1138,7 @@ class WebViewBridgeService {
           if (inString) {
             if (escaped) {
               escaped = false;
-            } else if (char === "\\\\") {
+            } else if (char === "\\") {
               escaped = true;
             } else if (char === '"') {
               inString = false;
@@ -1162,9 +1162,7 @@ class WebViewBridgeService {
         const rawCandidate = candidateSource.slice(0, objectEnd).trim();
         const candidateVariants = [
           rawCandidate,
-          rawCandidate.includes("\\\\\"")
-            ? rawCandidate.replace(/\\\\\"/g, '"')
-            : rawCandidate
+          rawCandidate.replace(/\\(?=")/g, "")
         ];
 
         for (const candidate of candidateVariants) {
