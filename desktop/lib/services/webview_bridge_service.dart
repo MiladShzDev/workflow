@@ -453,6 +453,10 @@ class WebViewBridgeService {
             lastSendDiagnostics = sendDiagnostics;
             debugPrint('CHATGPT SEND DIAGNOSTICS: $sendDiagnostics');
           }
+          final domDiagnostics = await _readChatGPTInteractionDiagnostics(controller);
+          if (domDiagnostics != null) {
+            debugPrint('CHATGPT DOM DIAGNOSTICS: $domDiagnostics');
+          }
         }
         final finalCandidate = response?.trim() ?? '';
         final candidateRejected = finalCandidate.isNotEmpty
@@ -775,6 +779,81 @@ class WebViewBridgeService {
       return null;
     } catch (error) {
       debugPrint('CHATGPT SEND DIAGNOSTICS READ ERROR: $error');
+      return null;
+    }
+  }
+
+  static Future<String?> _readChatGPTInteractionDiagnostics(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const describe = (element) => {
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    return {
+      tag: element.tagName,
+      role: element.getAttribute("role") || "",
+      aria_label: element.getAttribute("aria-label") || "",
+      placeholder: element.getAttribute("placeholder") || "",
+      data_testid: element.getAttribute("data-testid") || "",
+      type: element.getAttribute("type") || "",
+      disabled: Boolean(element.disabled) ||
+        element.getAttribute("aria-disabled") === "true",
+      visible: rect.width > 0 && rect.height > 0,
+      value_length: element.value !== undefined
+        ? String(element.value).length
+        : (element.innerText || element.textContent || "").trim().length
+    };
+  };
+
+  const inputs = Array.from(document.querySelectorAll(
+    'textarea, input, [contenteditable="true"]'
+  )).map(describe);
+
+  const buttons = Array.from(document.querySelectorAll("button"))
+    .map(describe)
+    .filter((button) =>
+      button.aria_label.toLowerCase().includes("send") ||
+      button.title.toLowerCase().includes("send") ||
+      button.data_testid.toLowerCase().includes("send") ||
+      button.type === "submit"
+    );
+
+  const assistantCount = document.querySelectorAll(
+    "[data-message-author-role='assistant'], " +
+    "[data-role='assistant'], " +
+    "[data-message-author='assistant'], " +
+    "article[data-turn='assistant']"
+  ).length;
+
+  const bodyText = (document.body?.innerText || "").trim();
+  const active = describe(document.activeElement);
+
+  return JSON.stringify({
+    url: location.href,
+    title: document.title,
+    ready_state: document.readyState,
+    body_length: bodyText.length,
+    body_sample: bodyText.slice(0, 160),
+    active_element: active,
+    inputs,
+    send_buttons: buttons,
+    assistant_count: assistantCount
+  });
+})();
+''');
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        return jsonEncode(decoded);
+      }
+      if (decoded is String && decoded.trim().isNotEmpty) {
+        return decoded.trim();
+      }
+      return null;
+    } catch (error) {
+      debugPrint('CHATGPT DOM DIAGNOSTICS ERROR: $error');
       return null;
     }
   }
