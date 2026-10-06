@@ -684,7 +684,21 @@ class WebViewBridgeService {
     final candidate = response.trim();
     if (candidate.isEmpty) return false;
     if (_looksLikeInternalPromptEcho(candidate)) return false;
-    return !_looksLikeTransientProviderState(candidate);
+    if (_looksLikeTransientProviderState(candidate)) return false;
+
+    try {
+      final decoded = jsonDecode(candidate);
+      if (decoded is! Map) return false;
+      if (!decoded.containsKey('intent_class') ||
+          !decoded.containsKey('operations')) {
+        return false;
+      }
+      if (_isSemanticTemplateCandidate(decoded)) return false;
+    } catch (_) {
+      return false;
+    }
+
+    return true;
   }
 
   @visibleForTesting
