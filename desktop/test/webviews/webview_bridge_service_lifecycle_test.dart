@@ -47,6 +47,35 @@ void main() {
       isFalse,
     );
   });
+
+  test('ChatGPT semantic JSON extractor accepts rendered response text', () {
+    const rendered = '''
+Latest response
+{
+  "language": "en",
+  "confidence": 1.0,
+  "intent_class": "PROJECT",
+  "operations": [
+    {
+      "kind": "create_file",
+      "parameters": {
+        "path": "Batch25Acceptance/README.md",
+        "content": "Batch 25.7 acceptance artifact."
+      }
+    }
+  ]
+}
+Response complete
+''';
+
+    final extracted =
+        WebViewBridgeService.extractChatGPTJsonFromText(rendered);
+
+    expect(extracted, isNotNull);
+    expect(extracted, contains('"intent_class": "PROJECT"'));
+    expect(extracted, contains('"operations"'));
+  });
+
   test('body delta extracts only newly appended provider content', () {
     expect(
       WebViewBridgeService.extractBodyDelta(
