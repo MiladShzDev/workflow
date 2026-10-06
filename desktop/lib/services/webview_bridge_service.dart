@@ -104,6 +104,10 @@ class WebViewBridgeService {
             .runJavaScriptReturningResult('''
 (() => {
   const text = '$escaped';
+  if (window.__myagentNetworkRequestProbe) {
+    window.__myagentNetworkRequestProbe.semantic_sse = '';
+    window.__myagentNetworkRequestProbe.semantic_sse_at = 0;
+  }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
 
@@ -445,11 +449,17 @@ class WebViewBridgeService {
           return const _ObservationResult(reason: 'provider_disconnected');
         }
 
+        String? networkSemanticResponse;
+        if (usesChatGPTResponseExtractor(provider)) {
+          networkSemanticResponse =
+              await _readChatGPTNetworkSemanticResponse(controller);
+        }
+
         final snapshot = await _readProviderResponseSnapshot(controller, provider);
         final bodyDelta = snapshot.bodyText == null
             ? null
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
-        final response = snapshot.response ?? bodyDelta;
+        final response = networkSemanticResponse ?? snapshot.response ?? bodyDelta;
         if (provider == 'chatgpt') {
           final sendDiagnostics = await _readChatGPTSendDiagnostics(controller);
           if (sendDiagnostics != null && sendDiagnostics != lastSendDiagnostics) {
@@ -793,6 +803,34 @@ class WebViewBridgeService {
     }
   }
 
+  static Future<String?> _readChatGPTNetworkSemanticResponse(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  return JSON.stringify({
+    semantic_sse: probe && typeof probe.semantic_sse === "string"
+        ? probe.semantic_sse
+        : ""
+  });
+})();
+''');
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        final sse = decoded['semantic_sse'];
+        if (sse is String && sse.trim().isNotEmpty) {
+          return extractChatGPTJsonFromSse(sse);
+        }
+      }
+      return null;
+    } catch (error) {
+      debugPrint('CHATGPT NETWORK SEMANTIC RESPONSE ERROR: $error');
+      return null;
+    }
+  }
+
   static Future<String?> _readChatGPTSendDiagnostics(
     WebViewController controller,
   ) async {
@@ -1016,7 +1054,12 @@ class WebViewBridgeService {
   function installNetworkRequestProbe() {
     try {
       if (window.__myagentNetworkRequestProbe) return;
-      var state = { records: [], installed_at: Date.now() };
+      var state = {
+        records: [],
+        installed_at: Date.now(),
+        semantic_sse: '',
+        semantic_sse_at: 0
+      };
       var record = function(kind, method, url, status, ok, responseMeta) {
         try {
           if (state.records.length >= 40) state.records.shift();
@@ -1111,6 +1154,25 @@ class WebViewBridgeService {
                   var decoder = typeof TextDecoder === 'function' ? new TextDecoder() : null;
                   var maxChunks = 64;
                   var maxBytes = 256 * 1024;
+                  var semanticScanBuffer = '';
+                  var maxSemanticBytes = 64 * 1024;
+                  var updateSemanticProbe = function(text) {
+                    if (!text) return false;
+                    semanticScanBuffer = (semanticScanBuffer + text).slice(-maxSemanticBytes);
+                    streamMeta.has_intent_class =
+                      streamMeta.has_intent_class ||
+                      semanticScanBuffer.indexOf('intent_class') >= 0;
+                    streamMeta.has_operations =
+                      streamMeta.has_operations ||
+                      semanticScanBuffer.indexOf('operations') >= 0;
+                    if (streamMeta.has_intent_class && streamMeta.has_operations) {
+                      streamMeta.semantic_markers_detected = true;
+                      state.semantic_sse = semanticScanBuffer;
+                      state.semantic_sse_at = Date.now();
+                      return true;
+                    }
+                    return false;
+                  };
                   var readNext = function() {
                     return reader.read().then(function(result) {
                       if (result && result.value) {
@@ -1131,11 +1193,7 @@ class WebViewBridgeService {
                             if (line.indexOf('event:') === 0) streamMeta.event_line_count += 1;
                           }
                           if (text.indexOf('[DONE]') >= 0) streamMeta.has_done_marker = true;
-                          if (text.indexOf('intent_class') >= 0) streamMeta.has_intent_class = true;
-                          if (text.indexOf('operations') >= 0) streamMeta.has_operations = true;
-                          if (streamMeta.has_intent_class && streamMeta.has_operations) {
-                            streamMeta.semantic_markers_detected = true;
-                          }
+                          updateSemanticProbe(text);
                         }
                       }
                       if (streamMeta.semantic_markers_detected) {
@@ -1622,6 +1680,134 @@ class WebViewBridgeService {
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
+  @visibleForTesting
+  static String? extractChatGPTJsonFromSse(String sseText) {
+    if (sseText.trim().isEmpty) return null;
+
+    final collectedText = StringBuffer();
+    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
+      final line = rawLine.trim();
+      if (!line.startsWith('data:')) continue;
+      final payload = line.substring(5).trim();
+      if (payload.isEmpty || payload == '[DONE]') continue;
+
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(payload);
+      } catch (_) {
+        collectedText.write(payload);
+        continue;
+      }
+
+      final candidate = _findSemanticJson(decoded);
+      if (candidate != null) return candidate;
+
+      _appendSemanticStrings(decoded, collectedText);
+      final streamedCandidate =
+          _extractSemanticJsonObjectFromText(collectedText.toString());
+      if (streamedCandidate != null) return streamedCandidate;
+    }
+
+    return _extractSemanticJsonObjectFromText(collectedText.toString());
+  }
+
+  static String? _findSemanticJson(dynamic value) {
+    if (value is Map) {
+      if (value.containsKey('intent_class') &&
+          value.containsKey('operations')) {
+        try {
+          return jsonEncode(value);
+        } catch (_) {}
+      }
+      for (final nested in value.values) {
+        final candidate = _findSemanticJson(nested);
+        if (candidate != null) return candidate;
+      }
+    } else if (value is List) {
+      for (final nested in value) {
+        final candidate = _findSemanticJson(nested);
+        if (candidate != null) return candidate;
+      }
+    } else if (value is String) {
+      return _extractSemanticJsonObjectFromText(value);
+    }
+    return null;
+  }
+
+  static void _appendSemanticStrings(dynamic value, StringBuffer output) {
+    if (value is String) {
+      if (value.contains('intent_class') ||
+          value.contains('operations') ||
+          value.contains('{')) {
+        output.write(value);
+      }
+      return;
+    }
+    if (value is Map) {
+      for (final nested in value.values) {
+        _appendSemanticStrings(nested, output);
+      }
+      return;
+    }
+    if (value is List) {
+      for (final nested in value) {
+        _appendSemanticStrings(nested, output);
+      }
+    }
+  }
+
+  static String? _extractSemanticJsonObjectFromText(String text) {
+    if (!text.contains('intent_class') || !text.contains('operations')) {
+      return null;
+    }
+
+    for (var start = text.indexOf('{');
+        start >= 0;
+        start = text.indexOf('{', start + 1)) {
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+
+      for (var index = start; index < text.length; index++) {
+        final character = String.fromCharCode(text.codeUnitAt(index));
+
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (character == r'\') {
+            escaped = true;
+          } else if (character == '"') {
+            inString = false;
+          }
+          continue;
+        }
+
+        if (character == '"') {
+          inString = true;
+          continue;
+        }
+        if (character == '{') {
+          depth += 1;
+        } else if (character == '}') {
+          depth -= 1;
+          if (depth == 0) {
+            final candidate = text.substring(start, index + 1).trim();
+            try {
+              final decoded = jsonDecode(candidate);
+              if (decoded is Map &&
+                  decoded.containsKey('intent_class') &&
+                  decoded.containsKey('operations')) {
+                return candidate;
+              }
+            } catch (_) {}
+            break;
+          }
+        }
+      }
+    }
+    return null;
   }
 
   static String? _extractChatGPTJsonFromBodyText(String bodyText) {
