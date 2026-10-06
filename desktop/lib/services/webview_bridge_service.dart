@@ -413,6 +413,7 @@ class WebViewBridgeService {
     String? lastSignature;
     String? lastResponse;
     String? lastSendDiagnostics;
+    String? lastDomDiagnostics;
     int? lastObservedMessageCount;
     int? lastObservedResponseLength;
     bool? lastObservedCandidateRejected;
@@ -454,7 +455,8 @@ class WebViewBridgeService {
             debugPrint('CHATGPT SEND DIAGNOSTICS: $sendDiagnostics');
           }
           final domDiagnostics = await _readChatGPTInteractionDiagnostics(controller);
-          if (domDiagnostics != null) {
+          if (domDiagnostics != null && domDiagnostics != lastDomDiagnostics) {
+            lastDomDiagnostics = domDiagnostics;
             debugPrint('CHATGPT DOM DIAGNOSTICS: $domDiagnostics');
           }
         }
