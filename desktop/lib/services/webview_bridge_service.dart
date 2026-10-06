@@ -1013,6 +1013,68 @@ class WebViewBridgeService {
     });
   }
 
+  function installNetworkRequestProbe() {
+    try {
+      if (window.__myagentNetworkRequestProbe) return;
+      var state = { records: [], installed_at: Date.now() };
+      var record = function(kind, method, url, status, ok) {
+        try {
+          if (state.records.length >= 40) state.records.shift();
+          state.records.push({
+            kind: kind,
+            method: String(method || 'GET').toUpperCase(),
+            url: String(url || '').slice(0, 500),
+            status: status == null ? null : Number(status),
+            ok: ok == null ? null : Boolean(ok),
+            at: Date.now()
+          });
+        } catch (_) {}
+      };
+      var originalFetch = window.fetch;
+      if (typeof originalFetch === 'function') {
+        window.fetch = function(input, init) {
+          var url = '';
+          var method = 'GET';
+          try {
+            url = typeof input === 'string' ? input : (input && input.url) || '';
+            method = (init && init.method) || (input && input.method) || 'GET';
+          } catch (_) {}
+          record('fetch', method, url, null, null);
+          var promise = originalFetch.apply(this, arguments);
+          return promise.then(function(response) {
+            record('fetch-result', method, url, response && response.status, response && response.ok);
+            return response;
+          }, function(error) {
+            record('fetch-error', method, url, null, false);
+            throw error;
+          });
+        };
+      }
+      var OriginalXHR = window.XMLHttpRequest;
+      if (OriginalXHR && OriginalXHR.prototype) {
+        var originalOpen = OriginalXHR.prototype.open;
+        var originalSend = OriginalXHR.prototype.send;
+        OriginalXHR.prototype.open = function(method, url) {
+          this.__myagentProbeMethod = method;
+          this.__myagentProbeUrl = url;
+          return originalOpen.apply(this, arguments);
+        };
+        OriginalXHR.prototype.send = function() {
+          var xhr = this;
+          record('xhr', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, null, null);
+          xhr.addEventListener('load', function() {
+            record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
+          }, { once: true });
+          xhr.addEventListener('error', function() {
+            record('xhr-error', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, false);
+          }, { once: true });
+          return originalSend.apply(this, arguments);
+        };
+      }
+      window.__myagentNetworkRequestProbe = state;
+    } catch (_) {}
+  }
+
   function collectNetworkRenderState() {
     var entries = [];
     try {
@@ -1046,7 +1108,13 @@ class WebViewBridgeService {
     } catch (_) {}
     return {
       resource_count: entries.length,
-      resources: entries
+      resources: entries,
+      request_probe: window.__myagentNetworkRequestProbe
+        ? {
+            records: window.__myagentNetworkRequestProbe.records.slice(-40),
+            installed_at: window.__myagentNetworkRequestProbe.installed_at
+          }
+        : null
     };
   }
 
@@ -1090,6 +1158,8 @@ class WebViewBridgeService {
       window.__myagentChatGPTMutationObserver = observer;
     } catch (_) {}
   }
+
+  installNetworkRequestProbe();
 
   function addIframeDiagnostic(frame, scope) {
     if (iframeDiagnostics.length >= 8) return;
