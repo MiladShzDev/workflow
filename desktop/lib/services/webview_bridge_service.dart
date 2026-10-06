@@ -346,8 +346,7 @@ class WebViewBridgeService {
         provider,
         requestId,
         prompt,
-        controller,        interactionKind: interactionKind,
-        initialResponse: initialSnapshot.response,
+        controller,        interactionKind: interactionKind,        initialResponse: initialSnapshot.response,
         initialMessageCount: initialSnapshot.messageCount,
         initialBodyText: initialSnapshot.bodyText,
       );
@@ -746,8 +745,7 @@ class WebViewBridgeService {
   }
   const visibleMessages = messages.filter((element) => {
     const rect = element.getBoundingClientRect();    return rect.width > 0 && rect.height > 0 &&
-      getComputedStyle(element).visibility !== "hidden";
-  });
+      getComputedStyle(element).visibility !== "hidden";  });
   const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
   const last = candidates[candidates.length - 1];
   if (!last) {
@@ -995,6 +993,11 @@ class WebViewBridgeService {
     }
   }
 
+  @visibleForTesting
+  static String? extractChatGPTJsonFromText(String bodyText) {
+    return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
   static String? _extractChatGPTJsonFromBodyText(String bodyText) {
     if (bodyText.isEmpty) return null;
 
@@ -1146,7 +1149,6 @@ class WebViewBridgeService {
       if (!messages.includes(element)) messages.push(element);
     }
   }
-
   const visibleMessages = messages.filter((element) => {
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 &&
