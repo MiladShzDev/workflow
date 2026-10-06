@@ -40,16 +40,63 @@ class ProjectWorkspace:
 
 
 class WorkspaceManager:
-    DEFAULT_WORKSPACE = Path(__file__).resolve().parents[2].parent / "test"
-    PROJECT_WORKSPACES_ROOT = DEFAULT_WORKSPACE.parent / "myagent-workspaces"
+    WORKSPACE_FOLDER_NAME = "MyAgentWorkSpaces"
+
+    @classmethod
+    def default_workspace_path(cls) -> Path:
+        return (Path.home() / cls.WORKSPACE_FOLDER_NAME).expanduser().resolve()
+
+    @classmethod
+    def default_config_path(cls) -> Path:
+        if sys.platform == "darwin":
+            base = Path.home() / "Library" / "Application Support" / "MyAgent"
+        elif sys.platform == "win32":
+            base = Path.home() / "AppData" / "Roaming" / "MyAgent"
+        else:
+            base = Path.home() / ".config" / "myagent"
+        return base / "workspace.json"
 
     def __init__(self, project_workspaces_root: str | Path | None = None):
         self._workspace: Path | None = None
-        self._auto_workspace = self.DEFAULT_WORKSPACE.expanduser().resolve()
+        self._default_workspace = self._load_default_workspace()
+        self._ensure_directory(self._default_workspace)
         self._project_workspaces_root = (
             Path(project_workspaces_root).expanduser()
             if project_workspaces_root is not None
-            else self.PROJECT_WORKSPACES_ROOT.expanduser()
+            else self._default_workspace
+        )
+
+    @staticmethod
+    def _ensure_directory(path: Path) -> Path:
+        if path.exists():
+            if path.is_symlink():
+                raise ValueError("Workspace path cannot be a symlink")
+            if not path.is_dir():
+                raise NotADirectoryError("Workspace path is not a directory")
+            return path.resolve()
+        path.mkdir(parents=True, exist_ok=True)
+        return path.resolve()
+
+    @classmethod
+    def _load_default_workspace(cls) -> Path:
+        config_path = cls.default_config_path()
+        try:
+            data = json.loads(config_path.read_text(encoding="utf-8"))
+            configured = data.get("default_workspace")
+            if isinstance(configured, str) and configured.strip():
+                candidate = Path(configured).expanduser()
+                if not candidate.is_symlink() and (candidate.exists() or candidate.parent.exists()):
+                    return candidate.resolve()
+        except (OSError, ValueError):
+            pass
+        return cls.default_workspace_path()
+
+    def _persist_default_workspace(self) -> None:
+        config_path = self.default_config_path()
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        config_path.write_text(
+            json.dumps({"default_workspace": str(self._default_workspace)}, indent=2) + "\n",
+            encoding="utf-8",
         )
 
     @staticmethod
@@ -111,6 +158,20 @@ class WorkspaceManager:
         workspace.mkdir()
         return self.set_workspace(str(workspace))
 
+    def get_default_workspace(self) -> Path:
+        return self._default_workspace
+
+    def set_default_workspace(self, path: str | Path) -> Path:
+        candidate = Path(path).expanduser()
+        if candidate.is_symlink():
+            raise ValueError("Default workspace path cannot be a symlink")
+        self._reject_symlink_components(candidate)
+        candidate = self._ensure_directory(candidate)
+        self._default_workspace = candidate
+        self._project_workspaces_root = candidate
+        self._persist_default_workspace()
+        return candidate
+
     def set_workspace(self, path: str) -> Path:
         workspace = Path(path).expanduser()
         if workspace.is_symlink():
@@ -128,7 +189,7 @@ class WorkspaceManager:
     def get_workspace(self) -> Path:
         if self._workspace is not None:
             return self._workspace
-        return self._auto_workspace
+        return self._default_workspace
 
     def is_configured(self) -> bool:
         return True
