@@ -70,7 +70,7 @@ void main() {
   test('body delta extracts response after a relocated baseline', () {
     expect(
       WebViewBridgeService.extractBodyDelta(
-        'dynamic prefix\\n\\nexisting conversation\\n\\nNEW RESPONSE',
+        'dynamic prefix\n\nexisting conversation\n\nNEW RESPONSE',
         'existing conversation',
       ),
       'NEW RESPONSE',
