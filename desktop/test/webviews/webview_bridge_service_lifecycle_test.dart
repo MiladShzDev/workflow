@@ -120,10 +120,10 @@ data: {"language":"en","confidence":0.99,"intent_class":"PROJECT","evidence":["c
   });
 
   test('ChatGPT SSE extractor accepts semantic JSON inside event payload', () {
-    const sse = '''
+    const sse = r'''
 event: message
-data: {"message":{"content":"{\\\"language\\\":\\\"en\\\",\\\"confidence\\\":1.0,"}}
-data: {"message":{"content":"\\\"intent_class\\\":\\\"PROJECT\\\",\\\"operations\\\":[{\\\"kind\\\":\\\"create_file\\\"}]}"}
+data: {"message":{"content":"{\"language\":\"en\",\"confidence\":1.0,"}}
+data: {"message":{"content":"\"intent_class\":\"PROJECT\",\"operations\":[{\"kind\":\"create_file\"}]}"}}
 data: [DONE]
 ''';
 
