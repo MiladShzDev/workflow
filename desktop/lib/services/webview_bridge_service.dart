@@ -790,61 +790,83 @@ class WebViewBridgeService {
   ) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
-(() => {
-  const describe = (element) => {
-    if (!element) return null;
-    const rect = element.getBoundingClientRect();
-    return {
-      tag: element.tagName,
-      role: element.getAttribute("role") || "",
-      aria_label: element.getAttribute("aria-label") || "",
-      placeholder: element.getAttribute("placeholder") || "",
-      data_testid: element.getAttribute("data-testid") || "",
-      type: element.getAttribute("type") || "",
-      disabled: Boolean(element.disabled) ||
-        element.getAttribute("aria-disabled") === "true",
-      visible: rect.width > 0 && rect.height > 0,
-      value_length: element.value !== undefined
-        ? String(element.value).length
-        : (element.innerText || element.textContent || "").trim().length
-    };
-  };
-
-  const inputs = Array.from(document.querySelectorAll(
+(function () {
+  var body = document.body;
+  var bodyText = body && body.innerText ? String(body.innerText) : "";
+  var active = document.activeElement;
+  var activeTag = active ? active.tagName : "";
+  var activeRole = active ? (active.getAttribute("role") || "") : "";
+  var activeAria = active ? (active.getAttribute("aria-label") || "") : "";
+  var inputs = [];
+  var nodes = document.querySelectorAll(
     'textarea, input, [contenteditable="true"]'
-  )).map(describe);
+  );
+  for (var i = 0; i < nodes.length; i++) {
+    var node = nodes[i];
+    var rect = node.getBoundingClientRect();
+    var value = node.value !== undefined
+        ? String(node.value)
+        : String(node.innerText || node.textContent || "");
+    inputs.push({
+      tag: node.tagName,
+      role: node.getAttribute("role") || "",
+      aria_label: node.getAttribute("aria-label") || "",
+      placeholder: node.getAttribute("placeholder") || "",
+      type: node.getAttribute("type") || "",
+      disabled: !!node.disabled,
+      visible: rect.width > 0 && rect.height > 0,
+      value_length: value.length
+    });
+  }
 
-  const buttons = Array.from(document.querySelectorAll("button"))
-    .map(describe)
-    .filter((button) =>
-      button.aria_label.toLowerCase().includes("send") ||
-      button.title.toLowerCase().includes("send") ||
-      button.data_testid.toLowerCase().includes("send") ||
-      button.type === "submit"
-    );
+  var buttons = [];
+  var buttonNodes = document.querySelectorAll("button");
+  for (var j = 0; j < buttonNodes.length; j++) {
+    var button = buttonNodes[j];
+    var aria = button.getAttribute("aria-label") || "";
+    var title = button.getAttribute("title") || "";
+    var testid = button.getAttribute("data-testid") || "";
+    var type = button.getAttribute("type") || "";
+    if (
+      aria.toLowerCase().indexOf("send") >= 0 ||
+      title.toLowerCase().indexOf("send") >= 0 ||
+      testid.toLowerCase().indexOf("send") >= 0 ||
+      type === "submit"
+    ) {
+      var buttonRect = button.getBoundingClientRect();
+      buttons.push({
+        aria_label: aria,
+        title: title,
+        data_testid: testid,
+        type: type,
+        disabled: !!button.disabled,
+        visible: buttonRect.width > 0 && buttonRect.height > 0
+      });
+    }
+  }
 
-  const assistantCount = document.querySelectorAll(
-    "[data-message-author-role='assistant'], " +
-    "[data-role='assistant'], " +
-    "[data-message-author='assistant'], " +
-    "article[data-turn='assistant']"
-  ).length;
-
-  const bodyText = (document.body?.innerText || "").trim();
-  const active = describe(document.activeElement);
+  var assistantCount =
+    document.querySelectorAll("[data-message-author-role='assistant']").length +
+    document.querySelectorAll("[data-role='assistant']").length +
+    document.querySelectorAll("[data-message-author='assistant']").length +
+    document.querySelectorAll("article[data-turn='assistant']").length;
 
   return JSON.stringify({
-    url: location.href,
-    title: document.title,
-    ready_state: document.readyState,
+    url: String(location.href),
+    title: String(document.title || ""),
+    ready_state: String(document.readyState || ""),
     body_length: bodyText.length,
     body_sample: bodyText.slice(0, 160),
-    active_element: active,
-    inputs,
+    active_element: {
+      tag: activeTag,
+      role: activeRole,
+      aria_label: activeAria
+    },
+    inputs: inputs,
     send_buttons: buttons,
     assistant_count: assistantCount
   });
-})();
+})()
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
