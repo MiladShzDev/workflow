@@ -907,333 +907,122 @@ class WebViewBridgeService {
   ) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
-(() => {
-  try {
-  const isVisible = (element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 &&
-      getComputedStyle(element).visibility !== "hidden";
-  };
-
-  const uniqueVisible = (elements) => {
-    const unique = [];
-    for (const element of elements) {
-      if (!unique.includes(element) && isVisible(element)) unique.push(element);
-    }
-    return unique;
-  };
-
-  const semanticSelectors = [
+(function() {
+  var selectors = [
     "[data-message-author-role='assistant']",
     "[data-role='assistant']",
     "[data-message-author='assistant']",
     "article[data-turn='assistant']",
-    "[data-testid^='conversation-turn-'][data-turn='assistant']"
-  ];
-
-  const structuralSelectors = [
+    "[data-testid^='conversation-turn-'][data-turn='assistant']",
     "[data-message-id]",
     "[data-testid^='conversation-turn-']",
     "article",
-    "[role='article']"
-  ];
-
-  const contentSelectors = [
+    "[role='article']",
     ".markdown.prose",
     ".markdown",
     ".prose"
   ];
 
-  const queryRoots = [document];
-  const seenRoots = new Set([document]);
-  let discoveredShadowRoots = 0;
-  let discoveredSameOriginFrames = 0;
-  const rootProbe = [];
-
-  const truncate = (value, limit) => {
-    const normalized = String(value || "").replace(/\\s+/g, " ").trim();
-    return normalized.length > limit
-      ? normalized.slice(0, limit) + "…"
-      : normalized;
-  };
-
-  const describeRoot = (root, index) => {
-    let text = "";
+  function visible(element) {
     try {
-      text = root.body?.innerText || root.innerText || "";
-    } catch (_) {}
-    return {
-      index,
-      kind: root === document ? "document" : "nested",
-      text_length: String(text).length,
-      text_sample: truncate(text, 220)
-    };
-  };
-
-  const probeTextBearingNodes = (root) => {
-    const probes = [];
-    const elements = root.querySelectorAll
-      ? root.querySelectorAll("*")
-      : [];
-    for (const element of elements) {
-      if (probes.length >= 12) break;
-      let text = "";
-      try {
-        if (!isVisible(element)) continue;
-        text = element.innerText || element.textContent || "";
-      } catch (_) {
-        continue;
-      }
-      const normalized = String(text).replace(/\\s+/g, " ").trim();
-      if (normalized.length < 24 || normalized.length > 500) continue;
-      const lower = normalized.toLowerCase();
-      const interesting =
-        lower.includes("latest response") ||
-        lower.includes("response complete") ||
-        lower.includes("you said") ||
-        lower.includes("chatgpt said") ||
-        lower.includes("project_e2e") ||
-        lower.includes("batch25acceptance");
-      if (!interesting) continue;
-      probes.push({
-        tag: element.tagName,
-        role: element.getAttribute("role") || "",
-        data_testid: element.getAttribute("data-testid") || "",
-        data_message_id: element.getAttribute("data-message-id") || "",
-        text: truncate(normalized, 300)
-      });
+      var rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 &&
+        getComputedStyle(element).visibility !== "hidden";
+    } catch (_) {
+      return false;
     }
-    return probes;
-  };
+  }
 
-  const discoverNestedRoots = (root) => {
-    const elements = root.querySelectorAll
-      ? root.querySelectorAll("*")
-      : [];
-    for (const element of elements) {
-      if (element.shadowRoot && !seenRoots.has(element.shadowRoot)) {
-        seenRoots.add(element.shadowRoot);
-        queryRoots.push(element.shadowRoot);
-        discoveredShadowRoots += 1;
-      }
-      if (element.tagName === "IFRAME") {
-        try {
-          const frameDocument = element.contentDocument;
-          if (frameDocument && !seenRoots.has(frameDocument)) {
-            seenRoots.add(frameDocument);
-            queryRoots.push(frameDocument);
-            discoveredSameOriginFrames += 1;
-          }
-        } catch (_) {
-          // Cross-origin frames are intentionally ignored.
-        }
-      }
-    }
-  };
-
-  const queryAcrossRoots = (selectors) => {
-    const matches = [];
-    for (let rootIndex = 0; rootIndex < queryRoots.length; rootIndex++) {
-      const root = queryRoots[rootIndex];
-      for (const selector of selectors) {
-        for (const element of root.querySelectorAll(selector)) {
-          if (!matches.includes(element)) matches.push(element);
-        }
-      }
-      discoverNestedRoots(root);
-    }
-    return matches;
-  };
-
-  discoverNestedRoots(document);
-  for (let rootIndex = 0; rootIndex < queryRoots.length; rootIndex++) {
-    rootProbe.push(describeRoot(queryRoots[rootIndex], rootIndex));
-    const probes = probeTextBearingNodes(queryRoots[rootIndex]);
-    for (const probe of probes) {
-      if (rootProbe.length < 13) {
-        rootProbe.push({
-          index: rootIndex,
-          kind: "text-bearing-node",
-          ...probe
-        });
+  var candidates = [];
+  for (var selectorIndex = 0; selectorIndex < selectors.length; selectorIndex++) {
+    var selected = document.querySelectorAll(selectors[selectorIndex]);
+    for (var selectedIndex = 0; selectedIndex < selected.length; selectedIndex++) {
+      var element = selected[selectedIndex];
+      if (candidates.indexOf(element) === -1 && visible(element)) {
+        candidates.push(element);
       }
     }
   }
 
-  let candidates = uniqueVisible(queryAcrossRoots(semanticSelectors));
-  let extractionMode = "semantic-assistant";
-  let extractedText = "";
-
-  if (candidates.length === 0) {
-    candidates = uniqueVisible(queryAcrossRoots(structuralSelectors));
-    extractionMode = "structural-fallback";
-  }
-
-  if (candidates.length === 0) {
-    candidates = uniqueVisible(queryAcrossRoots(contentSelectors));
-    extractionMode = "content-fallback";
-  }
-
+  var extractedText = "";
+  var extractionMode = "selector-fallback";
   if (candidates.length > 0) {
-    const last = candidates[candidates.length - 1];
-    const content = last?.querySelector(
-      ".markdown.prose, .markdown, .prose, pre, code"
-    );
-    extractedText = (
-      content?.innerText ||
-      last?.innerText ||
-      last?.textContent ||
-      ""
-    ).trim();
+    var last = candidates[candidates.length - 1];
+    extractedText = String(last.innerText || last.textContent || "").trim();
   }
 
   if (!extractedText) {
-    const isVisibleTextNode = (node) => {
-      const parent = node.parentElement;
-      if (!parent) return false;
+    var elements = document.getElementsByTagName("*");
+    var pieces = [];
+    var combinedLength = 0;
+    var maxElements = Math.min(elements.length, 512);
+    for (var elementIndex = 0; elementIndex < maxElements; elementIndex++) {
+      var text = "";
       try {
-        const rect = parent.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 &&
-          getComputedStyle(parent).visibility !== "hidden";
+        if (!visible(elements[elementIndex])) continue;
+        text = String(elements[elementIndex].textContent || "");
       } catch (_) {
-        return false;
+        continue;
       }
-    };
-
-    const walker = document.createTreeWalker(
-      document.body || document.documentElement,
-      NodeFilter.SHOW_TEXT
-    );
-    const textNodes = [];
-    let node;
-    while ((node = walker.nextNode())) {
-      if (!isVisibleTextNode(node)) continue;
-      const value = String(node.nodeValue || "");
-      if (value.trim().length === 0) continue;
-      textNodes.push(value);
+      if (!text.trim()) continue;
+      pieces.push(text);
+      combinedLength += text.length;
+      if (combinedLength >= 16000) break;
     }
 
-    const maxTextNodes = 256;
-    const maxCombinedLength = 16000;
-    const combinedText = textNodes
-      .slice(0, maxTextNodes)
-      .join("")
-      .slice(0, maxCombinedLength);
+    var combined = pieces.join("").slice(0, 16000);
+    var languageIndex = combined.indexOf("language");
+    var startIndex = combined.lastIndexOf("{", languageIndex >= 0 ? languageIndex : 0);
+    var completionIndex = combined.indexOf("Response complete", startIndex >= 0 ? startIndex : 0);
+    var endLimit = completionIndex >= 0 ? completionIndex : combined.length;
 
-    const responseStart = /\{\s*\\?["']?language\\?["']?\s*:/;
-    const startMatch = responseStart.exec(combinedText);
-    if (startMatch) {
-      const startIndex = startMatch.index;
-      const completionIndex = combinedText.indexOf("Response complete", startIndex);
-      const searchLimit = completionIndex >= 0
-        ? Math.min(completionIndex, maxCombinedLength)
-        : maxCombinedLength;
-      const candidateSource = combinedText
-        .slice(startIndex, searchLimit)
-        .replace(/\\(?=")/g, "");
-
-      const findBalancedObjectEnd = (value) => {
-        let depth = 0;
-        let inString = false;
-        let escaped = false;
-        for (let index = 0; index < value.length; index++) {
-          const char = value[index];
-          if (inString) {
-            if (escaped) {
-              escaped = false;
-            } else if (char === "\\\\") {
-              escaped = true;
-            } else if (char === '"') {
-              inString = false;
-            }
-            continue;
-          }
-          if (char === '"') {
-            inString = true;
-          } else if (char === "{") {
-            depth += 1;
-          } else if (char === "}") {
-            depth -= 1;
-            if (depth === 0) return index + 1;
-          }
-        }
-        return -1;
-      };
-
-      const objectEnd = findBalancedObjectEnd(candidateSource);
-      if (objectEnd > 0) {
-        const rawCandidate = candidateSource.slice(0, objectEnd).trim();
-        const candidateVariants = [
+    if (startIndex >= 0 && startIndex < endLimit) {
+      var candidateSource = combined.slice(startIndex, endLimit);
+      var endIndex = candidateSource.lastIndexOf("}");
+      if (endIndex >= 0) {
+        var rawCandidate = candidateSource.slice(0, endIndex + 1).trim();
+        var variants = [
           rawCandidate,
           rawCandidate.replace(/\\(?=")/g, "")
         ];
-
-        for (const candidate of candidateVariants) {
+        for (var variantIndex = 0; variantIndex < variants.length; variantIndex++) {
           try {
-            const parsed = JSON.parse(candidate);
+            var parsed = JSON.parse(variants[variantIndex]);
             if (parsed && typeof parsed === "object") {
-              extractedText = candidate;
-              candidates = [{ innerText: candidate }];
+              extractedText = variants[variantIndex];
+              candidates = [{innerText: extractedText}];
               extractionMode = "json-text-node-fallback";
               break;
             }
-          } catch (_) {
-            // Try the next bounded representation.
-          }
+          } catch (_) {}
         }
       }
     }
   }
 
-  const last = candidates[candidates.length - 1];
-  const text = extractedText || (
-    last?.innerText ||
-    last?.textContent ||
-    ""
+  var bodyText = String(
+    document.body && document.body.innerText ? document.body.innerText : ""
   ).trim();
-
-  const bodyText = (document.body?.innerText || "").trim();
 
   return JSON.stringify({
     count: candidates.length,
-    text,
+    text: extractedText,
     extraction_mode: extractionMode,
     body_text: bodyText,
     body_text_length: bodyText.length,
-    shadow_root_count: discoveredShadowRoots,
-    same_origin_iframe_count: discoveredSameOriginFrames,
-    searched_root_count: queryRoots.length,
-    response_probe: JSON.stringify(rootProbe.slice(0, 12))
+    shadow_root_count: 0,
+    same_origin_iframe_count: 0,
+    searched_root_count: 1,
+    response_probe: ""
   });
-  } catch (error) {
-    return JSON.stringify({
-      __snapshot_error: true,
-      name: error?.name || "",
-      message: error?.message || String(error),
-      stack: String(error?.stack || "").slice(0, 2000)
-    });
-  }
 })()
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
-        if (decoded['__snapshot_error'] == true) {
-          debugPrint(
-            'CHATGPT RESPONSE SNAPSHOT JS ERROR: '
-            'name=${decoded['name'] ?? ''} '
-            'message=${decoded['message'] ?? ''} '
-            'stack=${decoded['stack'] ?? ''}',
-          );
-          return const _ProviderResponseSnapshot();
-        }
         final text = decoded['text'];
         final count = decoded['count'];
         final extractionMode = decoded['extraction_mode'];
         final bodyText = decoded['body_text'];
-        final shadowRootCount = decoded['shadow_root_count'];
-        final sameOriginIframeCount = decoded['same_origin_iframe_count'];
-        final searchedRootCount = decoded['searched_root_count'];
-        final responseProbe = decoded['response_probe'];
         return _ProviderResponseSnapshot(
           response: text is String && text.trim().isNotEmpty ? text.trim() : null,
           messageCount: count is num ? count.toInt() : null,
@@ -1241,15 +1030,18 @@ class WebViewBridgeService {
           bodyText: bodyText is String && bodyText.trim().isNotEmpty
               ? bodyText.trim()
               : null,
-          shadowRootCount: shadowRootCount is num ? shadowRootCount.toInt() : null,
-          sameOriginIframeCount: sameOriginIframeCount is num
-              ? sameOriginIframeCount.toInt()
+          shadowRootCount: decoded['shadow_root_count'] is num
+              ? (decoded['shadow_root_count'] as num).toInt()
               : null,
-          searchedRootCount: searchedRootCount is num
-              ? searchedRootCount.toInt()
+          sameOriginIframeCount: decoded['same_origin_iframe_count'] is num
+              ? (decoded['same_origin_iframe_count'] as num).toInt()
               : null,
-          responseProbe: responseProbe is String && responseProbe.isNotEmpty
-              ? responseProbe
+          searchedRootCount: decoded['searched_root_count'] is num
+              ? (decoded['searched_root_count'] as num).toInt()
+              : null,
+          responseProbe: decoded['response_probe'] is String &&
+                  (decoded['response_probe'] as String).isNotEmpty
+              ? decoded['response_probe'] as String
               : null,
         );
       }
