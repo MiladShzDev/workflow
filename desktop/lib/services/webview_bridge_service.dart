@@ -527,7 +527,7 @@ class WebViewBridgeService {
         // lifecycle wait for DOM stability when the provider response surface
         // is known to be unreliable.
         if (networkSemanticResponse != null &&
-            networkSemanticResponse.trim().isNotEmpty &&
+            isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse) &&
             !candidateRejected) {
           final networkFinalResponse = networkSemanticResponse.trim();
           debugPrint(
@@ -677,6 +677,14 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool emitsExecutionCompletion(String interactionKind) {
     return interactionKind == 'execution';
+  }
+
+  @visibleForTesting
+  static bool isAcceptableChatGPTNetworkSemanticResponse(String response) {
+    final candidate = response.trim();
+    if (candidate.isEmpty) return false;
+    if (_looksLikeInternalPromptEcho(candidate)) return false;
+    return !_looksLikeTransientProviderState(candidate);
   }
 
   @visibleForTesting
