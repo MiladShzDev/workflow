@@ -1797,8 +1797,7 @@ class WebViewBridgeService {
     ];
 
     for (final candidateText in rawCandidates) {
-      final candidate =
-          _extractSemanticJsonObjectFromText(candidateText);
+      final candidate = _extractSemanticJsonFromEncodedText(candidateText);
       if (candidate != null) return candidate;
     }
 
