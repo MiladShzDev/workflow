@@ -49,6 +49,9 @@ class TaskRunner:
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
 
+    def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
+        self.request_manager.set_progress(request_id, progress_id, label, active=active)
+
     async def run(
         self,
         task: str,
@@ -128,6 +131,7 @@ class TaskRunner:
             evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
             if evaluate_async is not None:
                 self._logger.info("LIFECYCLE semantic_admission START request_id=%s", request_id)
+                self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...")
                 intent_result = await evaluate_async(
                     request_id=request_id,
                     task=task,
@@ -143,6 +147,7 @@ class TaskRunner:
                 intent_result.handled,
                 intent_result.kind,
             )
+            self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...", active=False)
             if intent_result.handled:
                 summary = self.intent_integration.summarize(intent_result)
                 decision_kind = intent_result.kind
@@ -185,6 +190,7 @@ class TaskRunner:
                             raise RuntimeError("Request could not transition to queued state")
                         if not self.request_manager.update_status(request_id, "running"):
                             raise RuntimeError("Request could not transition to running state")
+                    self._set_progress(request_id, "project_initialization", "در حال آماده‌سازی پروژه و محیط کار...")
                     try:
                         initialization = self.project_mission_initialization.initialize(
                             plan=intent_result.plan,
@@ -216,6 +222,7 @@ class TaskRunner:
                             "actions": [],
                         }
 
+                    self._set_progress(request_id, "project_initialization", "در حال آماده‌سازی پروژه و محیط کار...", active=False)
                     response = {
                         "success": initialization.succeeded,
                         "status": "project_initialized" if initialization.succeeded else "failed",
@@ -234,6 +241,9 @@ class TaskRunner:
                             execution = await self.project_execution_application.run(
                                 plan=intent_result.plan,
                                 request_id=request_id,
+                                progress_callback=lambda task_id, label, active: self._set_progress(
+                                    request_id, task_id, label, active=active
+                                ),
                                 routing_requirements=(
                                     intent_result.provider_plan.routing_requirements
                                     if intent_result.provider_plan is not None

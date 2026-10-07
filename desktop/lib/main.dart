@@ -62,6 +62,7 @@ class _AgentShellState extends State<AgentShell> {
   Map<String, dynamic>? selectedExecution;
   String? activeRequestId;
   bool taskRunning = false;
+  List<Map<String, dynamic>> activeProgress = const [];
   int _selectionGeneration = 0;
   int _tasksGeneration = 0;
   int _fileOpenGeneration = 0;
@@ -164,10 +165,22 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid task request')));
       return;
     }
-    setState(() { activeRequestId = requestId; taskRunning = true; });
-    final result = await TaskService.waitForCompletion(requestId, initial: queued);
+    setState(() {
+      activeRequestId = requestId;
+      taskRunning = true;
+      activeProgress = const [];
+    });
+    final result = await TaskService.waitForCompletion(
+      requestId,
+      initial: queued,
+      onUpdate: _applyTaskProgress,
+    );
     if (!mounted) return;
-    setState(() { activeRequestId = null; taskRunning = false; });
+    setState(() {
+      activeRequestId = null;
+      taskRunning = false;
+      activeProgress = const [];
+    });
     await loadTasks();
     if (!mounted) return;
     if (result['data'] != null) {
@@ -180,6 +193,25 @@ class _AgentShellState extends State<AgentShell> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(status == 'completed' ? 'Task completed' : 'Task finished')));
   }
 
+  void _applyTaskProgress(Map<String, dynamic> status) {
+    if (!mounted) return;
+    final raw = status['progress'];
+    final next = <Map<String, dynamic>>[];
+    if (raw is List) {
+      for (final item in raw) {
+        if (item is! Map) continue;
+        final id = item['id']?.toString().trim() ?? '';
+        final label = item['label']?.toString().trim() ?? '';
+        if (id.isEmpty || label.isEmpty) continue;
+        next.add({'id': id, 'label': label});
+      }
+    }
+    if (status['status'] != 'running' && status['status'] != 'queued') {
+      next.clear();
+    }
+    setState(() => activeProgress = next);
+  }
+
   Future<void> cancelActiveTask() async {
     final requestId = activeRequestId;
     if (requestId == null || !taskRunning) return;
@@ -189,7 +221,11 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
       return;
     }
-    setState(() { taskRunning = false; activeRequestId = null; });
+    setState(() {
+      taskRunning = false;
+      activeRequestId = null;
+      activeProgress = const [];
+    });
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation requested')));
   }
 
@@ -307,6 +343,7 @@ class _AgentShellState extends State<AgentShell> {
                   onSend: sendMessage,
                   onCancel: cancelActiveTask,
                   taskRunning: taskRunning,
+                  activeProgress: activeProgress,
                   onOpenWorkspace: openWorkspace,
                 )),
                 Expanded(flex: 2, child: WorkspaceExplorer(
@@ -350,8 +387,9 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onCancel;
   final bool taskRunning;
+  final List<Map<String, dynamic>> activeProgress;
   final VoidCallback onOpenWorkspace;
-  const AgentHome({super.key, required this.connected, required this.workspace, required this.selectedTask, required this.controller, required this.onSend, required this.onCancel, required this.taskRunning, required this.onOpenWorkspace});
+  const AgentHome({super.key, required this.connected, required this.workspace, required this.selectedTask, required this.controller, required this.onSend, required this.onCancel, required this.taskRunning, required this.activeProgress, required this.onOpenWorkspace});
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
@@ -373,6 +411,8 @@ class AgentHome extends StatelessWidget {
           FilledButton.icon(onPressed: taskRunning ? null : onSend, icon: Icon(taskRunning ? Icons.hourglass_top_rounded : Icons.arrow_upward), label: Text(taskRunning ? 'Running...' : 'Run task')),
           if (taskRunning) ...[
             const SizedBox(height: 10),
+            ActiveTaskProgressView(items: activeProgress),
+            const SizedBox(height: 10),
             OutlinedButton.icon(onPressed: onCancel, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Cancel task')),
           ],
           const SizedBox(height: 20),
@@ -383,6 +423,29 @@ class AgentHome extends StatelessWidget {
   ));
 }
 
+class ActiveTaskProgressView extends StatefulWidget {
+  final List<Map<String, dynamic>> items;
+  const ActiveTaskProgressView({super.key, required this.items});
+  @override State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
+}
+
+class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  @override void initState() { super.initState(); _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat(); }
+  @override void dispose() { _controller.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) {
+    if (widget.items.isEmpty) return const SizedBox.shrink();
+    return Container(width: double.infinity, constraints: const BoxConstraints(maxWidth: 800), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: border)),
+      child: AnimatedSize(duration: const Duration(milliseconds: 180), curve: Curves.easeOut, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final item in widget.items) Padding(key: ValueKey<String>('active-progress-\${item['id']}'), padding: const EdgeInsets.symmetric(vertical: 4), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          AnimatedBuilder(animation: _controller, builder: (context, child) => Opacity(opacity: 0.55 + (_controller.value * 0.45), child: child), child: const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.auto_awesome_rounded, size: 15, color: primary))),
+          const SizedBox(width: 10),
+          Expanded(child: ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (bounds) { final shift = (_controller.value * 2) - 1; return LinearGradient(begin: Alignment(shift - 1, 0), end: Alignment(shift + 1, 0), colors: const [Colors.white54, primary, Colors.white, primary, Colors.white54]).createShader(bounds); }, child: Text(item['label']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.35)))),
+        ]),
+      ])),
+    );
+  }
+}
 class StatusCard extends StatelessWidget {
   final IconData icon;
   final String title;

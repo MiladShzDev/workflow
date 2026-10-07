@@ -43,6 +43,7 @@ class RequestStateManager:
             "prompt": prompt,
             "status": "created",
             "response": None,
+            "progress": [],
             "created_at": now,
             "updated_at": now,
         }
@@ -67,6 +68,7 @@ class RequestStateManager:
                 "status": "failed",
                 "reason": "Execution interrupted by process restart",
             }
+            updated_state["progress"] = []
             updated_state["status"] = "failed"
             updated_state["updated_at"] = self._now()
             self.store.save(request_id, updated_state)
@@ -151,6 +153,7 @@ class RequestStateManager:
 
         updated_state = deepcopy(state)
         updated_state["response"] = response
+        updated_state["progress"] = []
         updated_state["status"] = target_status
         updated_state["updated_at"] = self._now()
         self.store.save(request_id, updated_state)
@@ -187,6 +190,7 @@ class RequestStateManager:
             "status": "cancelled",
             "reason": reason,
         }
+        updated_state["progress"] = []
         updated_state["status"] = "cancelled"
         updated_state["updated_at"] = self._now()
         self.store.save(request_id, updated_state)
@@ -196,6 +200,29 @@ class RequestStateManager:
             state["status"],
             "cancelled",
         )
+        return True
+
+    def set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> bool:
+        if (
+            not isinstance(progress_id, str) or not progress_id.strip() or len(progress_id.strip()) > 120
+            or not isinstance(label, str) or not label.strip() or len(label.strip()) > 240
+        ):
+            return False
+        state = self.requests.get(request_id)
+        if state is None or state.get("status") in self.TERMINAL_STATUSES:
+            return False
+        updated_state = deepcopy(state)
+        current = updated_state.get("progress")
+        progress = list(current) if isinstance(current, list) else []
+        progress_id = progress_id.strip()
+        label = label.strip()
+        progress = [item for item in progress if not isinstance(item, dict) or item.get("id") != progress_id]
+        if active:
+            progress.append({"id": progress_id, "label": label})
+        updated_state["progress"] = progress[:20]
+        updated_state["updated_at"] = self._now()
+        self.store.save(request_id, updated_state)
+        self.requests[request_id] = updated_state
         return True
 
     def get(self, request_id: str):

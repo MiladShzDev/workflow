@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol, runtime_checkable
+from typing import Callable, Protocol, runtime_checkable
 
 from agent.domain.diagnosis import DiagnosisEngine, DiagnosisExecutionStatus
 from agent.domain.models import Task, TaskStatus
@@ -198,6 +198,7 @@ class ProjectExecutionLoop:
         plan_revision_id: str | None = None,
         replan_handler: ProjectExecutionReplanHandler | None = None,
         revision_activation: ProjectRevisionExecutionActivation | None = None,
+        progress_callback: Callable[[str, str, bool], None] | None = None,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -213,6 +214,8 @@ class ProjectExecutionLoop:
             raise ValueError("plan_revision_id must be a non-empty string when provided")
         if replan_handler is not None and not isinstance(replan_handler, ProjectExecutionReplanHandler):
             raise ValueError("replan_handler must implement ProjectExecutionReplanHandler")
+        if progress_callback is not None and not callable(progress_callback):
+            raise ValueError("progress_callback must be callable")
         if model.task_graph.max_parallelism != 1:
             raise ValueError(
                 "project execution loop requires max_parallelism=1 until "
@@ -379,6 +382,7 @@ class ProjectExecutionLoop:
                 recovery_loop=self._recovery_loop,
                 recovery_policy=recovery_policy or self._recovery_policy,
                 resume_task_id=current_resume_task_id,
+                progress_callback=progress_callback,
             )
             scheduling = await self._scheduler.run(
                 graph=current_model.task_graph,
@@ -585,6 +589,7 @@ class _ProjectTaskDispatcher:
         recovery_loop: VerificationDiagnosisRecoveryLoop,
         recovery_policy: RecoveryPolicy,
         resume_task_id: str | None,
+        progress_callback: Callable[[str, str, bool], None] | None,
     ) -> None:
         self.model = model
         self.workspace_id = workspace_id
@@ -605,6 +610,7 @@ class _ProjectTaskDispatcher:
         self.recovery_loop = recovery_loop
         self.recovery_policy = recovery_policy
         self.resume_task_id = resume_task_id
+        self.progress_callback = progress_callback
         self.recovery_events: list[VerificationRecoveryLoopResult] = []
         self.pending_replan_request: TaskReplanRequest | None = None
 
@@ -737,9 +743,11 @@ class _ProjectTaskDispatcher:
                         return recovered
                     continue
 
+                self._notify_progress(task, operation, active=True)
                 try:
                     execution = await self.executor.execute(task=task, operation=operation, routing=routing)
                 except Exception as exc:
+                    self._notify_progress(task, operation, active=False)
                     if is_crash_recovery_task:
                         raise
                     reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_execution_failed"
@@ -764,6 +772,7 @@ class _ProjectTaskDispatcher:
                     )
 
             if execution.status is TaskStatus.CANCELLED:
+                self._notify_progress(task, operation, active=False)
                 if self.state.status is not ProjectExecutionStatus.PAUSED:
                     self.state = self._replace_task(
                         task.id,
@@ -840,6 +849,7 @@ class _ProjectTaskDispatcher:
                     )
 
             if execution.status is not TaskStatus.COMPLETED:
+                self._notify_progress(task, operation, active=False)
                 reason = execution.reason or f"task_{execution.status.value}"
                 status = (
                     DiagnosisExecutionStatus.BLOCKED if execution.status is TaskStatus.BLOCKED
@@ -854,6 +864,7 @@ class _ProjectTaskDispatcher:
                     return recovered
                 continue
 
+            self._notify_progress(task, operation, active=True, verification=True)
             try:
                 verification = await self.verifier.verify(task=task, operation=operation, execution=execution)
             except Exception as exc:
@@ -861,6 +872,7 @@ class _ProjectTaskDispatcher:
                 verification = ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.FAILED, reason)
 
             if verification.status is not ProjectExecutionVerificationStatus.VERIFIED:
+                self._notify_progress(task, operation, active=False)
                 reason = verification.reason or f"verification_{verification.status.value}"
                 verification_result = verification.verification or self._synthetic_verification(task, verification.status, reason)
                 recovered = await self._recover_or_stop(
@@ -882,6 +894,7 @@ class _ProjectTaskDispatcher:
                 budget_consumption=consumption, policy=self.recovery_policy,
             )
             self.recovery_events.append(success)
+            self._notify_progress(task, operation, active=False)
             self.state = self._replace_task(
                 task.id, status=TaskStatus.COMPLETED, attempt_count=attempt_count,
                 last_error=None, verification_status=ProjectExecutionVerificationStatus.VERIFIED,
@@ -893,6 +906,47 @@ class _ProjectTaskDispatcher:
             if is_explicit_resume_task or is_crash_recovery_task:
                 self.resume_task_id = None
             return TaskExecutionOutcome(task.id, TaskStatus.COMPLETED)
+
+    def _notify_progress(
+        self,
+        task: Task,
+        operation: ProjectExecutableOperation,
+        *,
+        active: bool,
+        verification: bool = False,
+    ) -> None:
+        if self.progress_callback is None:
+            return
+        label = self._progress_label(task, operation, verification=verification)
+        try:
+            self.progress_callback(task.id, label, active)
+        except Exception:
+            return
+
+    @staticmethod
+    def _progress_label(task: Task, operation: ProjectExecutableOperation, *, verification: bool) -> str:
+        title = task.title.strip() if isinstance(task.title, str) else ""
+        prefix = f"در حال انجام: {title}" if title else "در حال انجام کار..."
+        if verification:
+            return f"{prefix} — در حال بررسی نتیجه..."
+        kind = operation.kind.value
+        if kind == "provider_execution":
+            return f"{prefix} — در حال کار با هوش مصنوعی..."
+        if kind == "project_bootstrap":
+            return f"{prefix} — در حال ساخت پروژه..."
+        if kind == "project_verification":
+            return f"{prefix} — در حال بررسی پروژه..."
+        if kind == "test_verification":
+            return f"{prefix} — در حال اجرای تست‌ها..."
+        if kind == "application_run":
+            return f"{prefix} — در حال اجرای برنامه..."
+        if kind == "ide_open":
+            return f"{prefix} — در حال باز کردن پروژه..."
+        if kind == "action_execution":
+            request = operation.action_request
+            action_name = request.name if request is not None else "action"
+            return f"{prefix} — در حال اجرای {action_name}..."
+        return f"{prefix} — در حال انجام عملیات..."
 
     async def _recover_or_stop(
         self, *, task: Task, attempt_count: int, execution_status: DiagnosisExecutionStatus,

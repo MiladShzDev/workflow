@@ -658,6 +658,7 @@ class ProjectExecutionApplicationBoundary:
         request_id: str,
         routing_requirements: ProjectTaskRoutingRequirements | None = None,
         resume_plan_revision_id: str | None = None,
+        progress_callback: Callable[[str, str, bool], None] | None = None,
     ) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
             raise ValueError("plan must be ProjectPlan")
@@ -960,6 +961,7 @@ class ProjectExecutionApplicationBoundary:
             ),
             replan_handler=replan_handler,
             recovery_policy=self._recovery_policy_for_plan(current_plan),
+            progress_callback=progress_callback,
         )
         result_model = model
         result_binding = binding
