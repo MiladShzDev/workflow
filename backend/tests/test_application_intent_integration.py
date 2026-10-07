@@ -237,7 +237,10 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
             {"kind": "create_file", "parameters": {"path": "alpha/README.md", "content": "x"}},
             {"kind": "create_file", "parameters": {"path": "beta/acceptance.txt", "content": "y"}},
         ]
-        boundary = await self._boundary(payload)
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
         result = await boundary.evaluate_async(
             request_id="request-inconsistent-project-root",
             task="Create an application.",
