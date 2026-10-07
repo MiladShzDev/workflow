@@ -853,35 +853,33 @@ class WebViewBridgeService {
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
-        final preferSemanticCapture = interactionKind == 'semantic_admission';
+        final extractedNetworkResponse =
+            extractChatGPTNetworkResponseFromProbePayload(
+          decoded,
+          interactionKind: interactionKind,
+        );
 
-        if (preferSemanticCapture &&
-            sse is String &&
-            sse.trim().isNotEmpty) {
-          final extracted = extractChatGPTJsonFromSse(sse);
+        if (extractedNetworkResponse != null) {
+          final semanticPreferred =
+              interactionKind == 'semantic_admission' &&
+              sse is String &&
+              sse.trim().isNotEmpty;
           debugPrint(
-            'CHATGPT NETWORK SEMANTIC CAPTURE '
-            'sseLength=${sse.length} '
-            'capturedAt=${sseAt ?? 0} '
-            'extracted=${extracted != null}',
+            semanticPreferred
+                ? 'CHATGPT NETWORK SEMANTIC CAPTURE '
+                  'sseLength=${sse.length} '
+                  'capturedAt=${sseAt ?? 0} '
+                  'extracted=true'
+                : 'CHATGPT NETWORK RESPONSE CAPTURE '
+                  'kind=${interactionKind} '
+                  'sseLength=${latestSse is String ? latestSse.length : 0} '
+                  'capturedAt=${latestSseAt ?? 0} '
+                  'extracted=true',
           );
-          if (extracted != null) {
-            return _ChatGPTSemanticObservation(response: extracted, captured: true);
-          }
-        }
-
-        if (latestSse is String && latestSse.trim().isNotEmpty) {
-          final extracted = extractChatGPTResponseFromSse(latestSse);
-          debugPrint(
-            'CHATGPT NETWORK RESPONSE CAPTURE '
-            'kind=${interactionKind} '
-            'sseLength=${latestSse.length} '
-            'capturedAt=${latestSseAt ?? 0} '
-            'extracted=${extracted != null}',
+          return _ChatGPTSemanticObservation(
+            response: extractedNetworkResponse,
+            captured: true,
           );
-          if (extracted != null && extracted.trim().isNotEmpty) {
-            return _ChatGPTSemanticObservation(response: extracted, captured: true);
-          }
         }
 
         // The semantic_sse is intentionally not used as a planning/execution
@@ -1822,6 +1820,35 @@ class WebViewBridgeService {
     final value = decoded['latest_sse_at'];
     if (value is num) return value.toInt();
     return 0;
+  }
+
+  @visibleForTesting
+  static String? extractChatGPTNetworkResponseFromProbePayload(
+    dynamic decoded, {
+    String interactionKind = 'execution',
+  }) {
+    if (decoded is! Map) return null;
+
+    final semanticSse = decoded['semantic_sse'];
+    final latestSse = decoded['latest_sse'];
+
+    if (interactionKind == 'semantic_admission' &&
+        semanticSse is String &&
+        semanticSse.trim().isNotEmpty) {
+      final extracted = extractChatGPTJsonFromSse(semanticSse);
+      if (extracted != null && extracted.trim().isNotEmpty) {
+        return extracted;
+      }
+    }
+
+    if (latestSse is String && latestSse.trim().isNotEmpty) {
+      final extracted = extractChatGPTResponseFromSse(latestSse);
+      if (extracted != null && extracted.trim().isNotEmpty) {
+        return extracted;
+      }
+    }
+
+    return null;
   }
 
   @visibleForTesting
