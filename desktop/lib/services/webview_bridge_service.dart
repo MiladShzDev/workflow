@@ -431,14 +431,27 @@ class WebViewBridgeService {
         }
 
         String? networkSemanticResponse;
+        var semanticCaptureAvailable = false;
         if (usesChatGPTResponseExtractor(provider)) {
-          networkSemanticResponse =
+          final semanticObservation =
               await _readChatGPTNetworkSemanticResponse(controller);
+          networkSemanticResponse = semanticObservation.response;
+          semanticCaptureAvailable = semanticObservation.captured;
           if (networkSemanticResponse != null &&
               networkSemanticResponse.trim().isNotEmpty) {
             debugPrint(
-              'E2E SEMANTIC_CAPTURE request=$requestId '
+              'E2E SEMANTIC_CAPTURE request=${requestId} '
               '${_compactSemanticSummary(networkSemanticResponse)}',
+            );
+          } else if (
+              semanticCaptureAvailable &&
+              interactionKind == 'semantic_admission') {
+            debugPrint(
+              'E2E SEMANTIC_REJECTED provider=${provider} request=${requestId} '
+              'reason=semantic_resolution_failed',
+            );
+            return const _ObservationResult(
+              reason: 'semantic_resolution_failed',
             );
           }
         }
@@ -795,8 +808,10 @@ class WebViewBridgeService {
       debugPrint('GROK RESPONSE READ ERROR: $error');
       return null;
     }  }
-  static Future<String?> _readChatGPTNetworkSemanticResponse(
-    WebViewController controller,  ) async {
+  static Future<_ChatGPTSemanticObservation>
+      _readChatGPTNetworkSemanticResponse(
+    WebViewController controller,
+  ) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
@@ -823,7 +838,10 @@ class WebViewBridgeService {
             'capturedAt=${sseAt ?? 0} '
             'extracted=${extracted != null}',
           );
-          return extracted;
+          return _ChatGPTSemanticObservation(
+            response: extracted,
+            captured: true,
+          );
         }
 
         final diagnosticsResult = await controller.runJavaScriptReturningResult('''
@@ -869,10 +887,10 @@ class WebViewBridgeService {
           }
         }
       }
-      return null;
+      return const _ChatGPTSemanticObservation();
     } catch (error) {
       debugPrint('CHATGPT NETWORK SEMANTIC RESPONSE ERROR: $error');
-      return null;
+      return const _ChatGPTSemanticObservation();
     }
   }
 
@@ -2217,6 +2235,16 @@ class WebViewBridgeService {
     if (controller == null) return null;
     return _readProviderResponse(controller, provider);
   }
+}
+
+class _ChatGPTSemanticObservation {
+  final String? response;
+  final bool captured;
+
+  const _ChatGPTSemanticObservation({
+    this.response,
+    this.captured = false,
+  });
 }
 
 class _ProviderResponseSnapshot {
