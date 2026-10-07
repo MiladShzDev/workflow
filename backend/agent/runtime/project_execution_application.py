@@ -49,6 +49,7 @@ from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpoi
 from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.task_output_contract import TaskOutputContractBinding
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery import MAX_RECOVERY_ATTEMPTS, RecoveryPolicy
@@ -88,6 +89,7 @@ class _ProductionTaskExecutor:
         action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
         project_name: str | None = None,
         mission_acceptance_criteria: tuple[str, ...] = (),
+        output_contract_binding: TaskOutputContractBinding | None = None,
     ) -> None:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
@@ -98,6 +100,9 @@ class _ProductionTaskExecutor:
             for value in mission_acceptance_criteria
             if isinstance(value, str) and value.strip()
         )
+        if output_contract_binding is not None and not isinstance(output_contract_binding, TaskOutputContractBinding):
+            raise ValueError("output_contract_binding must be TaskOutputContractBinding")
+        self._output_contract_binding = output_contract_binding
         self._last_results: dict[str, ActionResult] = {}
         self._provider_results: dict[str, dict] = {}
         self._application_run_succeeded = False
@@ -158,7 +163,16 @@ class _ProductionTaskExecutor:
             )
 
         self._logger.info("E2E ACTION_PROTOCOL START task=%s provider=%s", task.id, result.selected_provider_id)
-        actions = ActionProtocol.normalize_many_strict(result.response.get("actions", []))
+        try:
+            if self._output_contract_binding is not None:
+                contract = self._output_contract_binding.resolve(task.id)
+                content = result.response.get("result")
+                action = contract.bind_provider_output(content)
+                actions = (action,)
+            else:
+                actions = tuple(ActionProtocol.normalize_many_strict(result.response.get("actions", [])))
+        except ValueError as exc:
+            return ProjectTaskExecutionResult(TaskStatus.FAILED, f"output contract binding failed: {exc}")
         self._logger.info("E2E ACTION_PROTOCOL COMPLETE task=%s actions=%s", task.id, len(actions))
         if not actions:
             return ProjectTaskExecutionResult(
@@ -805,6 +819,11 @@ class ProjectExecutionApplicationBoundary:
             action_request_resolver=self._revised_action_request_resolver,
             project_name=plan.project.name,
             mission_acceptance_criteria=plan.mission.acceptance_criteria,
+            output_contract_binding=(
+                TaskOutputContractBinding(plan.output_contracts)
+                if plan.output_contracts
+                else None
+            ),
         )
         if self._provider_bridge is not None:
             executor.configure_provider_bridge(self._provider_bridge)
@@ -1043,6 +1062,7 @@ class ProjectExecutionApplicationBoundary:
             architecture_rules=requested_plan.architecture_rules,
             replan_policy=requested_plan.replan_policy,
             architecture_plan=requested_plan.architecture_plan,
+            output_contracts=requested_plan.output_contracts,
         )
 
     @staticmethod
