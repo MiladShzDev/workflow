@@ -853,7 +853,11 @@ class WebViewBridgeService {
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
-        if (sse is String && sse.trim().isNotEmpty) {
+        final preferSemanticCapture = interactionKind == 'semantic_admission';
+
+        if (preferSemanticCapture &&
+            sse is String &&
+            sse.trim().isNotEmpty) {
           final extracted = extractChatGPTJsonFromSse(sse);
           debugPrint(
             'CHATGPT NETWORK SEMANTIC CAPTURE '
@@ -870,6 +874,7 @@ class WebViewBridgeService {
           final extracted = extractChatGPTResponseFromSse(latestSse);
           debugPrint(
             'CHATGPT NETWORK RESPONSE CAPTURE '
+            'kind=${interactionKind} '
             'sseLength=${latestSse.length} '
             'capturedAt=${latestSseAt ?? 0} '
             'extracted=${extracted != null}',
@@ -878,6 +883,13 @@ class WebViewBridgeService {
             return _ChatGPTSemanticObservation(response: extracted, captured: true);
           }
         }
+
+        // The semantic_sse is intentionally not used as a planning/execution
+        // fallback: it contains the NLU admission envelope, not the provider
+        // planning/execution response contract. Falling back to it here would
+        // pass intent_class/operations to the backend planner and cause a
+        // deterministic "provider planning response is not valid JSON" or
+        // missing-fields rejection.
 
         final diagnosticsResult = await controller.runJavaScriptReturningResult('''
 (() => {
