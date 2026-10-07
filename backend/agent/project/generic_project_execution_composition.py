@@ -134,4 +134,5 @@ class GenericProjectExecutionComposition:
             plan_revision_id=plan_revision_id,
             replan_handler=replan_handler,
             revision_activation=revision_activation,
+            stop_at_batch_checkpoint=True,
         )
