@@ -162,7 +162,7 @@ void main() {
     ];
 
     final sse = events
-            .map((event) => 'data: \${jsonEncode(event)}')
+            .map((event) => 'data: ${jsonEncode(event)}')
             .join('\n') +
         '\ndata: [DONE]\n';
 
