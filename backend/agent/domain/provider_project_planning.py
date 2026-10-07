@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest
@@ -337,6 +337,10 @@ class ProviderProjectPlanningAdapter:
             plan_id=response.plan_id,
             request=request,
             tasks=response.tasks,
+        )
+        plan = replace(
+            plan,
+            output_contracts=response.output_contracts.contracts,
         )
         model = ProjectExecutionModel.from_project_plan(
             plan=plan,
