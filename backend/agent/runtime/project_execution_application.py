@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import hashlib
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -616,6 +617,8 @@ class _ProductionTaskVerifier:
 class ProjectExecutionApplicationBoundary:
     """Production composition seam for admitted autonomous project execution."""
 
+    _logger = logging.getLogger(__name__)
+
     def __init__(
         self,
         *,
@@ -673,6 +676,7 @@ class ProjectExecutionApplicationBoundary:
             plan.project.id,
             plan.project.workspace_id,
         )
+        self._logger.info("E2E PROJECT_MATERIALIZATION request=%s project_id=%s project_name=%s workspace_id=%s workspace=%s", request_id, plan.project.id, plan.project.name, plan.project.workspace_id, workspace.root_path)
         state_store = ProjectExecutionStateStore(workspace)
         persisted_state = state_store.load()
         if persisted_state is not None:
@@ -928,6 +932,7 @@ class ProjectExecutionApplicationBoundary:
                 checkpoint_store=checkpoint_store,
             )
 
+        self._logger.info("E2E PROJECT_EXECUTION_LOOP START request=%s plan_id=%s project_id=%s workspace_id=%s tasks=%s", request_id, model.plan_id, model.project_id, plan.project.workspace_id, len(model.task_graph.tasks))
         execution = await ProjectExecutionLoop().run(
             model=model,
             workspace_id=plan.project.workspace_id,
@@ -963,6 +968,7 @@ class ProjectExecutionApplicationBoundary:
             recovery_policy=self._recovery_policy_for_plan(current_plan),
             progress_callback=progress_callback,
         )
+        self._logger.info("E2E PROJECT_EXECUTION_LOOP COMPLETE request=%s status=%s verification=%s recovery_attempts=%s replan_attempts=%s", request_id, execution.state.status.value, execution.state.verification_status.value, execution.state.recovery_attempts, execution.state.replan_attempts)
         result_model = model
         result_binding = binding
         result_routing = routing
