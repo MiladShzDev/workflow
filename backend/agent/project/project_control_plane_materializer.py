@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from agent.domain.models import Mission, MissionStatus, Project, ProjectStatus, Task, TaskStatus
@@ -10,6 +10,7 @@ from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
+from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_manager import ProjectManager
 
@@ -130,6 +131,16 @@ class ProjectControlPlaneMaterializer:
             "architecture_intent": list(validated.architecture_intent),
             "execution_constraints": list(validated.execution_constraints),
             "verification_intent": list(validated.verification_intent),
+            "output_contracts": [
+                {
+                    "task_id": item.task_id,
+                    "relative_path": item.relative_path,
+                    "mode": item.mode.value,
+                    "section": item.section,
+                    "symbol": item.symbol,
+                }
+                for item in validated.output_contracts.contracts
+            ],
             "project": {
                 "id": plan.project.id,
                 "name": plan.project.name,
@@ -266,6 +277,19 @@ class ProjectControlPlaneMaterializer:
                 replan_policy=ReplanPolicy(**payload["replan_policy"]),
             )
 
+        output_contracts = TaskOutputContractBinding(
+            contracts=tuple(
+                TaskOutputContract(
+                    task_id=item["task_id"],
+                    relative_path=item["relative_path"],
+                    mode=TaskOutputMode(item["mode"]),
+                    section=item.get("section"),
+                    symbol=item.get("symbol"),
+                )
+                for item in payload["output_contracts"]
+            )
+        )
+        plan = replace(plan, output_contracts=output_contracts.contracts)
         model = ProjectExecutionModel.from_project_plan(
             plan=plan,
             phases=tuple(
@@ -312,4 +336,5 @@ class ProjectControlPlaneMaterializer:
             execution_constraints=tuple(payload["execution_constraints"]),
             verification_intent=tuple(payload["verification_intent"]),
             schema_version=str(payload["schema_version"]),
+            output_contracts=output_contracts,
         )
