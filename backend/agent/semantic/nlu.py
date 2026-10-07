@@ -155,29 +155,111 @@ class NaturalLanguageIntentResolver:
         payload = await interpreter.interpret(text=normalized, request_id=request_id)
         resolved = self._canonicalize(payload)
         if resolved is None:
-            shape: dict[str, Any] = {"type": type(payload).__name__}
-            if isinstance(payload, dict):
-                shape["keys"] = sorted(str(key) for key in payload.keys())
-                response = payload.get("response")
-                if isinstance(response, dict):
-                    shape["response_keys"] = sorted(str(key) for key in response.keys())
-                    operations = response.get("operations")
-                    if isinstance(operations, list):
-                        shape["operation_kinds"] = [
-                            item.get("kind")
-                            for item in operations
-                            if isinstance(item, dict)
-                        ]
-                elif isinstance(response, str):
-                    shape["response_type"] = "str"
-                    shape["response_length"] = len(response)
+            diagnostic = self._semantic_payload_diagnostic(payload)
             _logger.warning(
-                "SEMANTIC_ADMISSION_REJECT request_id=%s payload_shape=%s",
+                "SEMANTIC_ADMISSION_REJECT request_id=%s diagnostic=%s",
                 request_id,
-                shape,
+                diagnostic,
             )
             raise ValueError("provider returned an invalid semantic intent graph")
         return resolved
+
+    @staticmethod
+    def _semantic_payload_diagnostic(payload: Any) -> dict[str, Any]:
+        """Describe semantic admission failures without logging provider content."""
+        diagnostic: dict[str, Any] = {"payload_type": type(payload).__name__}
+
+        if not isinstance(payload, dict):
+            if isinstance(payload, str):
+                parsed = NaturalLanguageIntentResolver._parse_json(payload)
+                if parsed is None:
+                    diagnostic["failure"] = "provider_response_not_valid_json"
+                    diagnostic["response_length"] = len(payload)
+                else:
+                    diagnostic["failure"] = "semantic_graph_validation_failed"
+                    diagnostic["parsed_type"] = type(parsed).__name__
+                return diagnostic
+            diagnostic["failure"] = "provider_payload_not_mapping"
+            return diagnostic
+
+        diagnostic["keys"] = sorted(str(key) for key in payload.keys())
+        if "response" not in payload:
+            diagnostic["failure"] = "provider_response_envelope_missing"
+            return diagnostic
+        if payload.get("success") is not True:
+            diagnostic["failure"] = "provider_response_unsuccessful"
+            diagnostic["success"] = payload.get("success")
+            return diagnostic
+
+        response = payload.get("response")
+        if isinstance(response, str):
+            diagnostic["response_type"] = "str"
+            diagnostic["response_length"] = len(response)
+            response = NaturalLanguageIntentResolver._parse_json(response)
+            if response is None:
+                diagnostic["failure"] = "provider_response_not_valid_json"
+                return diagnostic
+        elif not isinstance(response, dict):
+            diagnostic["failure"] = "provider_response_unsupported_type"
+            diagnostic["response_type"] = type(response).__name__
+            return diagnostic
+
+        diagnostic["response_keys"] = sorted(str(key) for key in response.keys())
+        phase25_kind = response.get("intent_class", response.get("intent_kind"))
+        diagnostic["intent_class"] = phase25_kind if isinstance(phase25_kind, str) else type(phase25_kind).__name__
+        operations = response.get("operations")
+        if isinstance(operations, list):
+            diagnostic["operation_kinds"] = [
+                item.get("kind") if isinstance(item, dict) else type(item).__name__
+                for item in operations
+            ]
+        else:
+            diagnostic["operations_type"] = type(operations).__name__
+
+        if not isinstance(response.get("language", "unknown"), str):
+            diagnostic["failure"] = "language_invalid"
+        else:
+            try:
+                confidence = float(response.get("confidence", 0.0))
+            except (TypeError, ValueError):
+                diagnostic["failure"] = "confidence_invalid"
+            else:
+                if not 0.0 <= confidence <= 1.0:
+                    diagnostic["failure"] = "confidence_out_of_range"
+                elif phase25_kind is not None and (
+                    not isinstance(phase25_kind, str)
+                    or phase25_kind.strip().upper() not in Phase25IntentKind.ALL
+                ):
+                    diagnostic["failure"] = "intent_class_invalid"
+                elif not isinstance(response.get("evidence", []), list):
+                    diagnostic["failure"] = "evidence_invalid"
+                elif not isinstance(response.get("goal", ""), str):
+                    diagnostic["failure"] = "goal_invalid"
+                elif not isinstance(response.get("entities", {}), dict):
+                    diagnostic["failure"] = "entities_invalid"
+                elif not isinstance(response.get("requirements", []), list):
+                    diagnostic["failure"] = "requirements_invalid"
+                elif not isinstance(response.get("constraints", {}), dict):
+                    diagnostic["failure"] = "constraints_invalid"
+                elif not isinstance(operations, list):
+                    diagnostic["failure"] = "operations_invalid"
+                else:
+                    invalid_operations = [
+                        index
+                        for index, item in enumerate(operations)
+                        if not isinstance(item, dict)
+                        or not isinstance(item.get("kind"), str)
+                        or item.get("kind") not in NaturalLanguageIntentResolver._ALLOWED_OPERATIONS
+                        or not isinstance(item.get("parameters", {}), dict)
+                        or not isinstance(item.get("constraints", {}), dict)
+                        or not isinstance(item.get("depends_on", []), list)
+                    ]
+                    if invalid_operations:
+                        diagnostic["failure"] = "operation_shape_invalid"
+                        diagnostic["invalid_operation_indexes"] = invalid_operations
+                    else:
+                        diagnostic["failure"] = "canonical_validation_failed"
+        return diagnostic
 
     def resolve(self, text: str) -> NaturalLanguageIntent | None:
         """Legacy deterministic API retained for direct unit-level callers."""
