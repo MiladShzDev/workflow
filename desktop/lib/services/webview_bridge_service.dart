@@ -406,10 +406,6 @@ class WebViewBridgeService {
 
     String? lastSignature;
     String? lastResponse;
-    int? lastObservedMessageCount;
-    int? lastObservedResponseLength;
-    bool? lastObservedCandidateRejected;
-    bool? lastObservedStructuralCandidate;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -499,27 +495,6 @@ class WebViewBridgeService {
           }
 
           return _ObservationResult(response: networkFinalResponse);
-        }
-        final responseLength =
-            finalCandidate.isEmpty ? 0 : finalCandidate.length;
-        final extractionMode = snapshot.response != null
-            ? snapshot.extractionMode
-            : bodyDelta != null
-                ? 'body-delta'
-                : snapshot.extractionMode;
-        final structuralCandidate =
-            extractionMode == 'structural-fallback' ||
-            extractionMode == 'content-fallback' ||
-            extractionMode == 'body-delta';
-        if (snapshot.messageCount != lastObservedMessageCount ||
-            responseLength != lastObservedResponseLength ||
-            candidateRejected != lastObservedCandidateRejected ||
-            structuralCandidate != lastObservedStructuralCandidate) {
-          lastObservedMessageCount = snapshot.messageCount;
-          lastObservedResponseLength = responseLength;
-          lastObservedCandidateRejected = candidateRejected;
-          lastObservedStructuralCandidate = structuralCandidate;
-          // Polling diagnostics are intentionally suppressed.
         }
         if (finalCandidate.isEmpty || candidateRejected) continue;
 
