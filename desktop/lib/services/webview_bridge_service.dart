@@ -1825,7 +1825,7 @@ class WebViewBridgeService {
         if (candidate != null) return candidate;
       }
     } else if (value is String) {
-      return _extractSemanticJsonObjectFromText(value);
+      return _extractSemanticJsonFromEncodedText(value);
     }
     return null;
   }
@@ -1835,7 +1835,12 @@ class WebViewBridgeService {
       if (value.contains('intent_class') ||
           value.contains('operations') ||
           value.contains('{')) {
-        final normalized = value.replaceAll(r'\"', '"');
+        var normalized = value;
+        for (var pass = 0; pass < 4; pass++) {
+          final next = normalized.replaceAll(r'\"', '"');
+          if (next == normalized) break;
+          normalized = next;
+        }
         output.write(normalized);
       }
       return;
@@ -1877,6 +1882,33 @@ class WebViewBridgeService {
         evidenceIsTemplate &&
         goal == 'canonical goal or empty' &&
         operationsIsTemplate;
+  }
+
+  static String? _extractSemanticJsonFromEncodedText(String text) {
+    var candidateText = text;
+
+    for (var pass = 0; pass < 5; pass++) {
+      final direct = _extractSemanticJsonObjectFromText(candidateText);
+      if (direct != null) return direct;
+
+      try {
+        final decoded = jsonDecode(candidateText);
+        if (decoded is Map || decoded is List) {
+          final nested = _findSemanticJson(decoded);
+          if (nested != null) return nested;
+        }
+        if (decoded is String && decoded != candidateText) {
+          candidateText = decoded;
+          continue;
+        }
+      } catch (_) {}
+
+      final normalized = candidateText.replaceAll(r'\"', '"');
+      if (normalized == candidateText) break;
+      candidateText = normalized;
+    }
+
+    return _extractSemanticJsonObjectFromText(candidateText);
   }
 
   static String? _extractSemanticJsonObjectFromText(String text) {
