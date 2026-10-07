@@ -6,6 +6,7 @@ import multiprocessing
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 from agent.domain.models import Mission, MissionStatus, Project, Task
@@ -13,6 +14,7 @@ from agent.actions.create_file import CreateFileAction
 from agent.actions.command import CommandAction
 from agent.actions.models import ActionRequest
 from agent.domain.planner import ProjectPlan
+from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.domain.project_executable_operation import ProjectExecutableOperationKind
 from agent.domain.project_execution_model import ProjectExecutionModel
 from agent.providers.models import ProviderDefinition, ProviderType
@@ -677,6 +679,65 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertEqual(recovered.execution.state.task_state("task-0").attempt_count, 1)
             self.assertEqual(effect_path.read_text(), "unexpected-effect")
 
+
+    def test_provider_response_is_bound_to_planned_output_contract_before_action_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                "project-acceptance",
+                "workspace-acceptance",
+            )
+            execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            execution_workspace.set_workspace(str(workspace.root_path))
+            executor = _ProductionTaskExecutor(
+                ActionExecutor(
+                    ActionRegistry(),
+                    workspace_manager=execution_workspace,
+                    command_executor=CommandExecutor(),
+                ),
+                execution_workspace,
+                project_name="Batch25Acceptance",
+                output_contract_binding=TaskOutputContractBinding(
+                    contracts=(
+                        TaskOutputContract(
+                            task_id="task-create-readme",
+                            relative_path="Batch25Acceptance/README.md",
+                            mode=TaskOutputMode.CREATE_FILE,
+                        ),
+                    )
+                ),
+            )
+            executor.configure_provider_bridge(SimpleNamespace())
+            executor._provider_runtime = SimpleNamespace(
+                execute=lambda **_: SimpleNamespace(
+                    status=SimpleNamespace(value="completed"),
+                    response={"result": "Batch 25.7 acceptance artifact."},
+                    selected_provider_id="provider-production",
+                    terminal_reason="",
+                )
+            )
+            task = Task(
+                id="task-create-readme",
+                mission_id="mission-acceptance",
+                project_id="project-acceptance",
+                title="Create README.md",
+                description="Create the requested README file.",
+                acceptance_criteria=(
+                    "Batch25Acceptance/README.md exists.",
+                    "README.md contains exactly 'Batch 25.7 acceptance artifact.'",
+                ),
+            )
+            routing = SimpleNamespace(outcome=SimpleNamespace(session=object()))
+
+            result = asyncio.run(executor._execute_provider_task(task=task, routing=routing))
+
+            self.assertEqual(result.status, TaskStatus.COMPLETED)
+            path = workspace.root_path / "Batch25Acceptance" / "README.md"
+            self.assertTrue(path.is_file())
+            self.assertEqual(path.read_text(), "Batch 25.7 acceptance artifact.")
+            provider_result = executor.provider_result_for(task.id)
+            self.assertIsNotNone(provider_result)
+            self.assertEqual(provider_result["requests"][0].parameters["path"], "Batch25Acceptance/README.md")
 
     def test_provider_actions_are_rejected_when_path_does_not_match_acceptance_contract(self):
         with tempfile.TemporaryDirectory() as directory:
