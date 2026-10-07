@@ -171,6 +171,40 @@ void main() {
       '{"intent_class":"PROJECT","language":"en","confidence":0.99,"goal":"Create Batch25Acceptance","operations":[{"kind":"create_file"}]}',
     );
   });
+
+  test('extracts a generic execution response from ChatGPT delta SSE', () {
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '{"actions":[{"name":"create_file","parameters":{"path":"README.md","content":"ok"}}]}',
+      })}',
+      'data: [DONE]',
+    ].join('\n');
+
+    final result = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
+
+    expect(result, contains('"actions"'));
+    expect(result, contains('create_file'));
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkResponse(result!),
+      isTrue,
+    );
+  });
+
+  test('does not require semantic intent markers for execution responses', () {
+    const response = '{"actions":[{"name":"create_file","parameters":{}}]}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkResponse(response),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(response),
+      isFalse,
+    );
+  });
+
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
