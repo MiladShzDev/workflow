@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from agent.domain.models import Mission, Project
@@ -117,7 +118,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
             ProviderProjectPlanningAdapter.normalize_response(_payload(schema_version="999"))
 
     def test_accepts_json_wrapped_in_a_markdown_code_fence(self):
-        fenced = "```json\\n" + __import__("json").dumps(_payload()) + "\\n```"
+        fenced = "```json\n" + json.dumps(_payload()) + "\n```"
         response = ProviderProjectPlanningAdapter.normalize_response(fenced)
         self.assertEqual(response.plan_id, "plan-1")
 
