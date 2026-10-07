@@ -1849,32 +1849,78 @@ class WebViewBridgeService {
 
   static void _appendSemanticStrings(dynamic value, StringBuffer output) {
     if (value is String) {
-      // ChatGPT streams structured output as text fragments. A fragment after
-      // the opening JSON object commonly contains neither "intent_class" nor
-      // "operations" nor "{" on its own. Dropping those fragments makes the
-      // semantic document impossible to reconstruct. Preserve every string
-      // leaf in transport order; the bounded caller and schema-aware extractor
-      // decide whether the resulting text contains a valid semantic object.
-      var normalized = value;
-      for (var pass = 0; pass < 4; pass++) {
-        final next = normalized.replaceAll(r'\"', '"');
-        if (next == normalized) break;
-        normalized = next;
-      }
-      output.write(normalized);
+      _writeNormalizedSemanticFragment(value, output);
       return;
     }
+
     if (value is Map) {
+      // ChatGPT's /f/conversation stream uses delta patches. The semantic
+      // output is commonly carried by:
+      //   {"p":"/message/content/parts/0","o":"append","v":"..."}
+      // and may also arrive as a patch batch:
+      //   {"p":"","o":"patch","v":[{...patch...}, ...]}
+      // Reconstruct the conversation text from patch values instead of
+      // concatenating unrelated protocol strings such as message ids,
+      // author roles, metadata, and status fields.
+      final operation = value['o'];
+      final path = value['p'];
+      final patchValue = value['v'];
+
+      if (operation == 'patch' && patchValue is List) {
+        for (final patch in patchValue) {
+          _appendSemanticStrings(patch, output);
+        }
+        return;
+      }
+
+      if (patchValue is String &&
+          (operation == 'append' ||
+              operation == 'replace' ||
+              path is String)) {
+        _writeNormalizedSemanticFragment(patchValue, output);
+        return;
+      }
+
+      const contentKeys = <String>{
+        'parts',
+        'text',
+        'delta',
+        'content',
+      };
+      var contentFieldFound = false;
+      for (final entry in value.entries) {
+        if (entry.key is String &&
+            contentKeys.contains(entry.key as String)) {
+          contentFieldFound = true;
+          _appendSemanticStrings(entry.value, output);
+        }
+      }
+      if (contentFieldFound) return;
+
       for (final nested in value.values) {
         _appendSemanticStrings(nested, output);
       }
       return;
     }
+
     if (value is List) {
       for (final nested in value) {
         _appendSemanticStrings(nested, output);
       }
     }
+  }
+
+  static void _writeNormalizedSemanticFragment(
+    String value,
+    StringBuffer output,
+  ) {
+    var normalized = value;
+    for (var pass = 0; pass < 4; pass++) {
+      final next = normalized.replaceAll(r'\"', '"');
+      if (next == normalized) break;
+      normalized = next;
+    }
+    output.write(normalized);
   }
 
   static bool _isSemanticTemplateCandidate(dynamic value) {
