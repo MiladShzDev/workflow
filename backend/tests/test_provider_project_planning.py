@@ -96,6 +96,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(validated.execution_constraints, ("bounded", "no direct workspace mutation"))
         self.assertEqual(validated.verification_intent, ("run task acceptance checks",))
         self.assertEqual(validated.output_contracts.resolve("task-1").relative_path, "src/domain.py")
+        self.assertEqual(tuple(item.task_id for item in validated.plan.output_contracts), ("task-1", "task-2"))
         self.assertEqual(validated.schema_version, SUPPORTED_PROVIDER_PLANNING_VERSION)
 
     def test_normalization_is_deterministic_for_equivalent_input(self):
