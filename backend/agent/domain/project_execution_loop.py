@@ -202,6 +202,7 @@ class ProjectExecutionLoop:
         replan_handler: ProjectExecutionReplanHandler | None = None,
         revision_activation: ProjectRevisionExecutionActivation | None = None,
         progress_callback: Callable[[str, str, bool], None] | None = None,
+        stop_at_batch_checkpoint: bool = False,
     ) -> ProjectExecutionLoopResult:
         self._validate_inputs(
             model=model,
@@ -219,6 +220,8 @@ class ProjectExecutionLoop:
             raise ValueError("replan_handler must implement ProjectExecutionReplanHandler")
         if progress_callback is not None and not callable(progress_callback):
             raise ValueError("progress_callback must be callable")
+        if not isinstance(stop_at_batch_checkpoint, bool):
+            raise ValueError("stop_at_batch_checkpoint must be a boolean")
         if model.task_graph.max_parallelism != 1:
             raise ValueError(
                 "project execution loop requires max_parallelism=1 until "
@@ -341,6 +344,13 @@ class ProjectExecutionLoop:
                 state=state,
                 resume_task_id=resume_task_id,
             )
+        elif state.status is ProjectExecutionStatus.PAUSED_AT_BATCH_CHECKPOINT:
+            if resume_task_id is not None:
+                raise ValueError("resume_task_id is not valid for a batch checkpoint")
+            if not stop_at_batch_checkpoint:
+                raise ValueError("batch checkpoint state requires batch checkpoint execution mode")
+            if state.current_batch_id is None:
+                raise ValueError("batch checkpoint state must identify the completed batch")
         elif state.status is ProjectExecutionStatus.RUNNING:
             self._validate_crash_recovery_state(
                 model=model,
@@ -363,6 +373,18 @@ class ProjectExecutionLoop:
             else resume_task_id
         )
         all_recovery_events: list[VerificationRecoveryLoopResult] = []
+        batch_stop_ids: frozenset[str] = frozenset()
+        initial_completed_ids: frozenset[str] = frozenset(
+            task.task_id
+            for task in current_state.tasks
+            if task.status is TaskStatus.COMPLETED
+            and task.verification_status is ProjectExecutionVerificationStatus.VERIFIED
+        )
+        if stop_at_batch_checkpoint:
+            next_batch_id = self._next_batch_id(model=current_model, state=current_state) if current_state.status is ProjectExecutionStatus.PAUSED_AT_BATCH_CHECKPOINT else current_state.current_batch_id
+            if next_batch_id is None:
+                raise ValueError("batch execution state does not identify a batch")
+            batch_stop_ids = frozenset(self._batch_task_ids(current_model, next_batch_id))
 
         while True:
             dispatcher = _ProjectTaskDispatcher(
@@ -390,6 +412,8 @@ class ProjectExecutionLoop:
             scheduling = await self._scheduler.run(
                 graph=current_model.task_graph,
                 dispatcher=dispatcher,
+                initial_completed_task_ids=initial_completed_ids,
+                stop_after_task_ids=batch_stop_ids,
             )
             current_state = dispatcher.state
             all_recovery_events.extend(dispatcher.recovery_events)
@@ -437,6 +461,17 @@ class ProjectExecutionLoop:
 
             if scheduling.status is TaskScheduleStatus.COMPLETED:
                 current_state = self._completed_state(current_state)
+            elif scheduling.status is TaskScheduleStatus.CHECKPOINTED:
+                if not stop_at_batch_checkpoint:
+                    raise ValueError("scheduler returned a batch checkpoint outside checkpoint mode")
+                if all(
+                    task.status is TaskStatus.COMPLETED
+                    and task.verification_status is ProjectExecutionVerificationStatus.VERIFIED
+                    for task in current_state.tasks
+                ):
+                    current_state = self._completed_state(current_state)
+                else:
+                    current_state = self._batch_checkpoint_state(current_state)
             state_store.save(current_state)
             return ProjectExecutionLoopResult(
                 scheduling=scheduling,
@@ -535,6 +570,48 @@ class ProjectExecutionLoop:
             raise ValueError("verifier must implement ProjectTaskVerifier")
         if not isinstance(request_id_prefix, str) or not request_id_prefix.strip():
             raise ValueError("request_id_prefix must not be empty")
+
+    @staticmethod
+    def _batch_task_ids(model: ProjectExecutionModel, batch_id: str) -> tuple[str, ...]:
+        for batch in model.batches:
+            if batch.id == batch_id:
+                return batch.task_ids
+        raise ValueError(f"unknown project batch: {batch_id}")
+
+    @staticmethod
+    def _next_batch_id(*, model: ProjectExecutionModel, state: ProjectExecutionState) -> str:
+        if state.current_batch_id is None:
+            raise ValueError("execution state does not identify a current batch")
+        ids = [batch.id for batch in model.batches]
+        try:
+            index = ids.index(state.current_batch_id)
+        except ValueError as exc:
+            raise ValueError("execution state current batch is not in the execution model") from exc
+        if index + 1 >= len(ids):
+            raise ValueError("no next batch exists after the persisted checkpoint")
+        return ids[index + 1]
+
+    @staticmethod
+    def _batch_checkpoint_state(state: ProjectExecutionState) -> ProjectExecutionState:
+        return ProjectExecutionState(
+            project_id=state.project_id,
+            workspace_id=state.workspace_id,
+            plan_id=state.plan_id,
+            status=ProjectExecutionStatus.PAUSED_AT_BATCH_CHECKPOINT,
+            current_phase_id=state.current_phase_id,
+            current_batch_id=state.current_batch_id,
+            active_task_id=None,
+            tasks=state.tasks,
+            verification_status=state.verification_status,
+            verification_reason=None,
+            recovery_attempts=state.recovery_attempts,
+            replan_attempts=state.replan_attempts,
+            plan_revision_id=state.plan_revision_id,
+            execution_lineage_id=state.execution_lineage_id,
+            active_revision=state.active_revision,
+            project_version=state.project_version,
+            project_revision_id=state.project_revision_id,
+        )
 
     @staticmethod
     def _completed_state(state: ProjectExecutionState) -> ProjectExecutionState:
