@@ -851,8 +851,8 @@ class WebViewBridgeService {
       if (decoded is Map<String, dynamic>) {
         final sse = decoded['semantic_sse'];
         final sseAt = decoded['semantic_sse_at'];
-        final latestSse = decoded['latest_sse'];
-        final latestSseAt = decoded['latest_sse_at'];
+        final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
+        final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
         if (sse is String && sse.trim().isNotEmpty) {
           final extracted = extractChatGPTJsonFromSse(sse);
           debugPrint(
@@ -1794,6 +1794,22 @@ class WebViewBridgeService {
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
+  @visibleForTesting
+  static String? extractChatGPTLatestSseFromProbePayload(dynamic decoded) {
+    if (decoded is! Map) return null;
+    final value = decoded['latest_sse'];
+    if (value is String && value.trim().isNotEmpty) return value;
+    return null;
+  }
+
+  @visibleForTesting
+  static int extractChatGPTLatestSseAtFromProbePayload(dynamic decoded) {
+    if (decoded is! Map) return 0;
+    final value = decoded['latest_sse_at'];
+    if (value is num) return value.toInt();
+    return 0;
   }
 
   @visibleForTesting
