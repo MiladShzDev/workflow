@@ -823,6 +823,12 @@ class WebViewBridgeService {
             'capturedAt=${sseAt ?? 0} '
             'extracted=${extracted != null}',
           );
+          if (extracted == null) {
+            debugPrint(
+              'CHATGPT NETWORK SEMANTIC EXTRACTION DIAGNOSTICS '
+              '${_semanticExtractionDiagnostics(sse)}',
+            );
+          }
           return extracted;
         }
 
@@ -874,6 +880,51 @@ class WebViewBridgeService {
       debugPrint('CHATGPT NETWORK SEMANTIC RESPONSE ERROR: $error');
       return null;
     }
+  }
+
+  static String _semanticExtractionDiagnostics(String raw) {
+    final lines = raw.split(RegExp(r'\r?\n'));
+    final dataLineCount =
+        lines.where((line) => line.trim().startsWith('data:')).length;
+    final eventLineCount =
+        lines.where((line) => line.trim().startsWith('event:')).length;
+    final intentMarkerCount = 'intent_class'.allMatches(raw).length;
+    final operationsMarkerCount = 'operations'.allMatches(raw).length;
+    final openBraceCount = '{'.allMatches(raw).length;
+    final closeBraceCount = '}'.allMatches(raw).length;
+    final escapedQuoteCount = r'\"'.allMatches(raw).length;
+    final unicodeEscapeCount =
+        RegExp(r'\u[0-9a-fA-F]{4}').allMatches(raw).length;
+    final backslashCount = r'\'.allMatches(raw).length;
+    final doneMarker =
+        raw.contains('[DONE]') || raw.contains(r'\"[DONE]\"');
+    final responseComplete = raw.contains('Response complete');
+    final jsonPayloadCount = lines.where((line) {
+      final trimmed = line.trim();
+      final payload =
+          trimmed.startsWith('data:') ? trimmed.substring(5).trim() : '';
+      if (payload.isEmpty || payload == '[DONE]') return false;
+      try {
+        jsonDecode(payload);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }).length;
+    return 'raw_length=${raw.length} '
+        'line_count=${lines.length} '
+        'data_line_count=$dataLineCount '
+        'event_line_count=$eventLineCount '
+        'json_payload_count=$jsonPayloadCount '
+        'intent_marker_count=$intentMarkerCount '
+        'operations_marker_count=$operationsMarkerCount '
+        'open_brace_count=$openBraceCount '
+        'close_brace_count=$closeBraceCount '
+        'escaped_quote_count=$escapedQuoteCount '
+        'unicode_escape_count=$unicodeEscapeCount '
+        'backslash_count=$backslashCount '
+        'has_done_marker=$doneMarker '
+        'has_response_complete=$responseComplete';
   }
 
   static Future<String?> _readChatGPTSendDiagnostics(
