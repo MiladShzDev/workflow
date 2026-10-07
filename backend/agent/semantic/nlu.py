@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import unicodedata
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 from agent.router.provider_registry import get_all_providers
+
+
+_logger = logging.getLogger(__name__)
 
 
 class ProviderRequiredError(RuntimeError):
@@ -151,6 +155,27 @@ class NaturalLanguageIntentResolver:
         payload = await interpreter.interpret(text=normalized, request_id=request_id)
         resolved = self._canonicalize(payload)
         if resolved is None:
+            shape: dict[str, Any] = {"type": type(payload).__name__}
+            if isinstance(payload, dict):
+                shape["keys"] = sorted(str(key) for key in payload.keys())
+                response = payload.get("response")
+                if isinstance(response, dict):
+                    shape["response_keys"] = sorted(str(key) for key in response.keys())
+                    operations = response.get("operations")
+                    if isinstance(operations, list):
+                        shape["operation_kinds"] = [
+                            item.get("kind")
+                            for item in operations
+                            if isinstance(item, dict)
+                        ]
+                elif isinstance(response, str):
+                    shape["response_type"] = "str"
+                    shape["response_length"] = len(response)
+            _logger.warning(
+                "SEMANTIC_ADMISSION_REJECT request_id=%s payload_shape=%s",
+                request_id,
+                shape,
+            )
             raise ValueError("provider returned an invalid semantic intent graph")
         return resolved
 
