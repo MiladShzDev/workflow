@@ -1242,8 +1242,12 @@ class WebViewBridgeService {
                 var contentLength = headers && headers.get ? headers.get('content-length') : '';
                 var clone = response.clone();
                 var body = clone && clone.body;
-                state.latest_sse = '';
-                state.latest_sse_at = 0;
+                var isChatGPTConversationResponse =
+                    String(url || '').indexOf('/backend-api/f/conversation') >= 0;
+                if (isChatGPTConversationResponse) {
+                  state.latest_sse = '';
+                  state.latest_sse_at = 0;
+                }
                 var streamMeta = {
                   content_type: String(contentType || '').slice(0, 160),
                   content_length_header: String(contentLength || '').slice(0, 64),
@@ -1299,8 +1303,10 @@ class WebViewBridgeService {
                           }
                         } catch (_) {}
                         if (text) {
-                          state.latest_sse = (state.latest_sse + text).slice(-maxBytes);
-                          state.latest_sse_at = Date.now();
+                          if (isChatGPTConversationResponse) {
+                            state.latest_sse = (state.latest_sse + text).slice(-maxBytes);
+                            state.latest_sse_at = Date.now();
+                          }
                           var lines = text.split(/\\r?\\n/);
                           for (var i = 0; i < lines.length; i++) {
                             var line = lines[i].trim();
