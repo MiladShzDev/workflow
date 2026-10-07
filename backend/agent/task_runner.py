@@ -345,7 +345,11 @@ class TaskRunner:
         self._logger.info(
             "LIFECYCLE execution_submit START request_id=%s semantic_intent=%s",
             request_id,
-            semantic_intent is not None if self.intent_integration is not None else False,
+            (
+                intent_result.resolved_intent is not None
+                if self.intent_integration is not None
+                else False
+            ),
         )
         submitted = await self._request_worker.submit(
             request_id=request_id,
