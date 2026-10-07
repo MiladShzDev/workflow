@@ -118,6 +118,59 @@ void main() {
     );
   });
 
+  test('reconstructs ChatGPT delta patch stream without protocol-string pollution', () {
+    final events = [
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': ['{"intent_class":"PROJECT",'],
+            },
+          },
+        },
+      },
+      {
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '"language":"en","confidence":0.99,',
+      },
+      {
+        'p': '',
+        'o': 'patch',
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"goal":"Create Batch25Acceptance",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"operations":[{"kind":"create_file"}]}',
+          },
+          {
+            'p': '/message/status',
+            'o': 'replace',
+            'v': 'finished_successfully',
+          },
+        ],
+      },
+    ];
+
+    final sse = events
+            .map((event) => 'data: \${jsonEncode(event)}')
+            .join('\n') +
+        '\ndata: [DONE]\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(sse),
+      '{"intent_class":"PROJECT","language":"en","confidence":0.99,"goal":"Create Batch25Acceptance","operations":[{"kind":"create_file"}]}',
+    );
+  });
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
