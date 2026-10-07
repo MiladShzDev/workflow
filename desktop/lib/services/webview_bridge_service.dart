@@ -107,6 +107,8 @@ class WebViewBridgeService {
   if (window.__myagentNetworkRequestProbe) {
     window.__myagentNetworkRequestProbe.semantic_sse = '';
     window.__myagentNetworkRequestProbe.semantic_sse_at = 0;
+    window.__myagentNetworkRequestProbe.latest_sse = '';
+    window.__myagentNetworkRequestProbe.latest_sse_at = 0;
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -476,8 +478,12 @@ class WebViewBridgeService {
         // is already a complete protocol payload. Do not make the desktop
         // lifecycle wait for DOM stability when the provider response surface
         // is known to be unreliable.
+        final networkResponseAcceptable = networkSemanticResponse != null &&
+            (interactionKind == 'semantic_admission'
+                ? isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse)
+                : isAcceptableChatGPTNetworkResponse(networkSemanticResponse));
         if (networkSemanticResponse != null &&
-            isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse) &&
+            networkResponseAcceptable &&
             !candidateRejected) {
           final networkFinalResponse = networkSemanticResponse.trim();
           debugPrint(
@@ -639,6 +645,15 @@ class WebViewBridgeService {
       return false;
     }
 
+    return true;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableChatGPTNetworkResponse(String response) {
+    final candidate = response.trim();
+    if (candidate.isEmpty) return false;
+    if (_looksLikeInternalPromptEcho(candidate)) return false;
+    if (_looksLikeTransientProviderState(candidate)) return false;
     return true;
   }
 
@@ -830,6 +845,8 @@ class WebViewBridgeService {
       if (decoded is Map<String, dynamic>) {
         final sse = decoded['semantic_sse'];
         final sseAt = decoded['semantic_sse_at'];
+        final latestSse = decoded['latest_sse'];
+        final latestSseAt = decoded['latest_sse_at'];
         if (sse is String && sse.trim().isNotEmpty) {
           final extracted = extractChatGPTJsonFromSse(sse);
           debugPrint(
@@ -838,10 +855,22 @@ class WebViewBridgeService {
             'capturedAt=${sseAt ?? 0} '
             'extracted=${extracted != null}',
           );
-          return _ChatGPTSemanticObservation(
-            response: extracted,
-            captured: true,
+          if (extracted != null) {
+            return _ChatGPTSemanticObservation(response: extracted, captured: true);
+          }
+        }
+
+        if (latestSse is String && latestSse.trim().isNotEmpty) {
+          final extracted = extractChatGPTResponseFromSse(latestSse);
+          debugPrint(
+            'CHATGPT NETWORK RESPONSE CAPTURE '
+            'sseLength=${latestSse.length} '
+            'capturedAt=${latestSseAt ?? 0} '
+            'extracted=${extracted != null}',
           );
+          if (extracted != null && extracted.trim().isNotEmpty) {
+            return _ChatGPTSemanticObservation(response: extracted, captured: true);
+          }
         }
 
         final diagnosticsResult = await controller.runJavaScriptReturningResult('''
@@ -1121,7 +1150,9 @@ class WebViewBridgeService {
         records: [],
         installed_at: Date.now(),
         semantic_sse: '',
-        semantic_sse_at: 0
+        semantic_sse_at: 0,
+        latest_sse: '',
+        latest_sse_at: 0
       };
       var record = function(kind, method, url, status, ok, responseMeta) {
         try {
@@ -1191,6 +1222,8 @@ class WebViewBridgeService {
                 var contentLength = headers && headers.get ? headers.get('content-length') : '';
                 var clone = response.clone();
                 var body = clone && clone.body;
+                state.latest_sse = '';
+                state.latest_sse_at = 0;
                 var streamMeta = {
                   content_type: String(contentType || '').slice(0, 160),
                   content_length_header: String(contentLength || '').slice(0, 64),
@@ -1246,6 +1279,8 @@ class WebViewBridgeService {
                           }
                         } catch (_) {}
                         if (text) {
+                          state.latest_sse = (state.latest_sse + text).slice(-maxBytes);
+                          state.latest_sse_at = Date.now();
                           var lines = text.split(/\\r?\\n/);
                           for (var i = 0; i < lines.length; i++) {
                             var line = lines[i].trim();
@@ -1753,6 +1788,29 @@ class WebViewBridgeService {
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
+  @visibleForTesting
+  static String? extractChatGPTResponseFromSse(String sseText) {
+    final raw = sseText.trim();
+    if (raw.isEmpty) return null;
+    final collectedText = StringBuffer();
+    for (final rawLine in raw.split(RegExp(r'\r?\n'))) {
+      final line = rawLine.trim();
+      if (!line.startsWith('data:')) continue;
+      final payload = line.substring(5).trim();
+      if (payload.isEmpty || payload == '[DONE]') continue;
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(payload);
+      } catch (_) {
+        collectedText.write(payload);
+        continue;
+      }
+      _appendSemanticStrings(decoded, collectedText);
+    }
+    final value = collectedText.toString().trim();
+    return value.isEmpty ? null : value;
   }
 
   @visibleForTesting
