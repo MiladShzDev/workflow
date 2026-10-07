@@ -353,9 +353,55 @@ class ProviderProjectPlanningAdapter:
                     candidate = "\n".join(lines[1:-1]).strip()
             try:
                 return json.loads(candidate)
-            except (TypeError, ValueError, json.JSONDecodeError) as exc:
-                raise ValueError("provider planning response is not valid JSON") from exc
+            except (TypeError, ValueError, json.JSONDecodeError):
+                extracted = ProviderProjectPlanningAdapter._extract_json_object(candidate)
+                if extracted is not None:
+                    return extracted
+                raise ValueError("provider planning response is not valid JSON")
+
         raise ValueError("provider planning response has unsupported type")
+
+    @staticmethod
+    def _extract_json_object(text: str) -> dict[str, Any] | None:
+        """Extract one planning JSON object from otherwise noisy provider text."""
+        if '"schema_version"' not in text:
+            return None
+
+        for start, character in enumerate(text):
+            if character != "{":
+                continue
+            depth = 0
+            in_string = False
+            escaped = False
+            for index in range(start, len(text)):
+                character = text[index]
+                if in_string:
+                    if escaped:
+                        escaped = False
+                    elif character == "\\":
+                        escaped = True
+                    elif character == '"':
+                        in_string = False
+                    continue
+                if character == '"':
+                    in_string = True
+                elif character == "{":
+                    depth += 1
+                elif character == "}":
+                    depth -= 1
+                    if depth == 0:
+                        candidate = text[start : index + 1]
+                        try:
+                            decoded = json.loads(candidate)
+                        except (TypeError, ValueError, json.JSONDecodeError):
+                            break
+                        if (
+                            isinstance(decoded, dict)
+                            and decoded.get("schema_version") == SUPPORTED_PROVIDER_PLANNING_VERSION
+                        ):
+                            return decoded
+                        break
+        return None
 
     @staticmethod
     def _text(value: Any, field_name: str) -> str:
