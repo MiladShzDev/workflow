@@ -18,6 +18,7 @@ from agent.domain.planner import ProjectPlan, ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.providers.routing import TaskRoutingRequirements
 from agent.router.provider_registry import get_all_providers
 
@@ -66,6 +67,7 @@ class ProviderProjectPlanningResponse:
     routing_requirements: tuple[TaskRoutingRequirements, ...]
     execution_constraints: tuple[str, ...]
     verification_intent: tuple[str, ...]
+    output_contracts: TaskOutputContractBinding
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,7 +195,14 @@ class ProviderProjectPlanningAdapter:
                         "max_latency_ms": "number|null"
                     }],
                     "execution_constraints": ["string"],
-                    "verification_intent": ["string"]
+                    "verification_intent": ["string"],
+                    "output_contracts": [{
+                        "task_id": "string",
+                        "relative_path": "string",
+                        "mode": "create_file|replace_file|update_file|update_section|update_symbol",
+                        "section": "string|null",
+                        "symbol": "string|null"
+                    }]
                 },
             },
             ensure_ascii=False,
@@ -211,6 +220,7 @@ class ProviderProjectPlanningAdapter:
             "plan_id", "mission_id", "project_id", "workspace_id",
             "project_intent", "mission_objective", "architecture_intent", "phases", "batches",
             "tasks", "routing_requirements", "execution_constraints", "verification_intent",
+            "output_contracts",
         )
         if any(key not in data for key in required):
             raise ValueError("provider planning response is missing required fields")
@@ -271,6 +281,15 @@ class ProviderProjectPlanningAdapter:
         if len(routing) != len(routing_raw):
             raise ValueError("routing requirement entries must be objects")
 
+        output_raw = data["output_contracts"]
+        if not isinstance(output_raw, list) or not output_raw:
+            raise ValueError("output_contracts must be a non-empty array")
+        output_contracts = tuple(
+            cls._output_contract(item) for item in output_raw if isinstance(item, dict)
+        )
+        if len(output_contracts) != len(output_raw):
+            raise ValueError("output_contract entries must be objects")
+
         return ProviderProjectPlanningResponse(
             schema_version=SUPPORTED_PROVIDER_PLANNING_VERSION,
             plan_id=plan_id,
@@ -286,6 +305,7 @@ class ProviderProjectPlanningAdapter:
             routing_requirements=routing,
             execution_constraints=execution_constraints,
             verification_intent=verification_intent,
+            output_contracts=TaskOutputContractBinding(contracts=output_contracts),
         )
 
     @classmethod
@@ -310,6 +330,8 @@ class ProviderProjectPlanningAdapter:
             raise ValueError("routing requirement task ids must be unique")
         if set(routing_task_ids) != task_ids:
             raise ValueError("routing requirements must cover every task exactly once")
+        if {item.task_id for item in response.output_contracts.contracts} != task_ids:
+            raise ValueError("output contracts must cover every task exactly once")
         plan = ProjectPlanBuilder.build(
             plan_id=response.plan_id,
             request=request,
@@ -335,6 +357,7 @@ class ProviderProjectPlanningAdapter:
             execution_constraints=response.execution_constraints,
             verification_intent=response.verification_intent,
             schema_version=response.schema_version,
+            output_contracts=response.output_contracts,
         )
 
     @staticmethod
@@ -434,6 +457,21 @@ class ProviderProjectPlanningAdapter:
         if not isinstance(value, int) or isinstance(value, bool) or value < 1:
             raise ValueError(f"{field_name} must be a positive integer")
         return value
+
+    @classmethod
+    def _output_contract(cls, item: dict[str, Any]) -> TaskOutputContract:
+        mode_value = item.get("mode")
+        try:
+            mode = TaskOutputMode(mode_value)
+        except ValueError as exc:
+            raise ValueError("output contract mode is unsupported") from exc
+        return TaskOutputContract(
+            task_id=cls._text(item.get("task_id"), "output contract task_id"),
+            relative_path=cls._text(item.get("relative_path"), "output contract relative_path"),
+            mode=mode,
+            section=item.get("section"),
+            symbol=item.get("symbol"),
+        )
 
     @classmethod
     def _routing(cls, item: dict[str, Any]) -> TaskRoutingRequirements:
