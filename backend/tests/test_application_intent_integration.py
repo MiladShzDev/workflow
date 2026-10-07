@@ -197,6 +197,53 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
         self.assertEqual(result.plan.project.name, "Batch25Acceptance")
 
 
+    async def test_project_identity_can_be_derived_from_consistent_file_operation_paths(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "PROJECT",
+            "evidence": ["The request explicitly names a project and its artifacts."],
+            "goal": "Create and verify the small Batch25Acceptance project.",
+            "entities": {"files": ["Batch25Acceptance/README.md", "Batch25Acceptance/acceptance.txt"]},
+            "requirements": [
+                "Create README.md with the requested sentence.",
+                "Create acceptance.txt with the requested token.",
+                "Verify the created files.",
+            ],
+            "constraints": {},
+            "operations": [
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/README.md", "content": "Batch 25.7 acceptance artifact."}},
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "content": "PROJECT_E2E_OKI."}},
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-path-derived-identity",
+            task="Create a small Batch25Acceptance project with two files and verify them.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertEqual(result.plan.project.name, "Batch25Acceptance")
+
+    async def test_inconsistent_file_operation_roots_fail_closed(self):
+        payload = _project_payload()
+        payload["entities"] = {}
+        payload["operations"] = [
+            {"kind": "create_file", "parameters": {"path": "alpha/README.md", "content": "x"}},
+            {"kind": "create_file", "parameters": {"path": "beta/acceptance.txt", "content": "y"}},
+        ]
+        boundary = await self._boundary(payload)
+        result = await boundary.evaluate_async(
+            request_id="request-inconsistent-project-root",
+            task="Create an application.",
+        )
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+
     async def test_provider_planning_failure_fails_closed_without_materialization(self):
         class FailingTransport:
             async def plan(self, *, prompt, request_id):
