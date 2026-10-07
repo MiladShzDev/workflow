@@ -397,8 +397,7 @@ class WebViewBridgeService {
     String prompt,
     WebViewController controller, {
     String interactionKind = 'execution',
-    String? initialResponse,    int? initialMessageCount,
-    String? initialBodyText,
+    String? initialResponse,    int? initialMessageCount,    String? initialBodyText,
   }) async {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
     final initialSignature =
@@ -797,7 +796,6 @@ class WebViewBridgeService {
       debugPrint('GROK RESPONSE READ ERROR: $error');
       return null;
     }  }
-
   static Future<String?> _readChatGPTNetworkSemanticResponse(
     WebViewController controller,
   ) async {
@@ -1197,8 +1195,7 @@ class WebViewBridgeService {
                   read_stopped_after_semantic_markers: false,
                   semantic_markers_detected: false,                  read_error: false
                 };
-                if (body && typeof body.getReader === 'function') {
-                  var reader = body.getReader();
+                if (body && typeof body.getReader === 'function') {                  var reader = body.getReader();
                   var decoder = typeof TextDecoder === 'function' ? new TextDecoder() : null;
                   var maxChunks = 64;
                   var maxBytes = 256 * 1024;
@@ -1597,8 +1594,7 @@ class WebViewBridgeService {
         inner_text_length: String(node.innerText || '').trim().length,        outer_html_sample: String(node.outerHTML || '').slice(0, 1200),
         ancestors: ancestorSamples
       });
-    }
-  }
+    }  }
 
   function addCandidate(value) {
     var nodeText = String(value || '').trim();
@@ -1997,8 +1993,7 @@ class WebViewBridgeService {
   for (const selector of selectors) {
     for (const element of document.querySelectorAll(selector)) {
       if (!messages.includes(element)) messages.push(element);
-    }
-  }
+    }  }
   if (messages.length === 0) {
     return JSON.stringify({found: false, count: 0, text: ""});
   }
