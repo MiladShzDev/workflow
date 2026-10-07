@@ -698,7 +698,6 @@ class WebViewBridgeService {
     ];
     return markers.any(normalized.contains);
   }
-
   static bool _looksLikeTransientProviderState(String response) {
     return isTransientProviderState(response);
   }
@@ -1397,8 +1396,7 @@ class WebViewBridgeService {
         OriginalXHR.prototype.send = function() {
           var xhr = this;
           record('xhr', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, null, null);
-          xhr.addEventListener('load', function() {
-            record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
+          xhr.addEventListener('load', function() {            record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
             try {
               var xhrText =
                   xhr.responseType === '' || xhr.responseType === 'text'
@@ -1882,17 +1880,19 @@ class WebViewBridgeService {
 
   static void _appendSemanticStrings(dynamic value, StringBuffer output) {
     if (value is String) {
-      if (value.contains('intent_class') ||
-          value.contains('operations') ||
-          value.contains('{')) {
-        var normalized = value;
-        for (var pass = 0; pass < 4; pass++) {
-          final next = normalized.replaceAll(r'\"', '"');
-          if (next == normalized) break;
-          normalized = next;
-        }
-        output.write(normalized);
+      if (value.trim().isEmpty) return;
+
+      // ChatGPT may split one semantic JSON document across multiple streamed
+      // string fragments. Do not discard continuation fragments merely because
+      // they do not repeat the semantic marker; the accumulated text is parsed
+      // as a whole after each payload.
+      var normalized = value;
+      for (var pass = 0; pass < 4; pass++) {
+        final next = normalized.replaceAll(r'\"', '"');
+        if (next == normalized) break;
+        normalized = next;
       }
+      output.write(normalized);
       return;
     }
     if (value is Map) {
@@ -2098,7 +2098,6 @@ class WebViewBridgeService {
     const completionMarker = 'Response complete';
     final languageIndex = bodyText.lastIndexOf(languageMarker);
     if (languageIndex < 0) return null;
-
     final startIndex = bodyText.lastIndexOf(startMarker, languageIndex);
     if (startIndex < 0) return null;
 
@@ -2298,83 +2297,3 @@ class WebViewBridgeService {
     } catch (error) {
       debugPrint('READ PAGE ERROR: $error');
       return null;
-    }
-  }
-
-  static dynamic _decodeJavaScriptResult(Object? result) {
-    if (result == null) return null;
-    final raw = result.toString().trim();
-    if (raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is String) {
-        try {
-          return jsonDecode(decoded);
-        } catch (_) {
-          return decoded;
-        }
-      }
-      return decoded;
-    } catch (_) {
-      return raw;
-    }
-  }
-
-  static String? _decodeJavaScriptString(Object? result) {
-    if (result == null) return null;
-    final raw = result.toString().trim();
-    if (raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is String) return decoded;
-      return decoded.toString();
-    } catch (_) {
-      return raw;
-    }
-  }
-
-  static String _normalize(String value) {
-    return value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
-  }
-
-  static Future<String?> readLastResponse(String provider) async {
-    final controller = _controllers[provider];
-    if (controller == null) return null;
-    return _readProviderResponse(controller, provider);
-  }
-}
-
-class _ProviderResponseSnapshot {
-  final String? response;
-  final int? messageCount;
-  final String? extractionMode;
-  final String? bodyText;
-  final int? shadowRootCount;
-  final int? sameOriginIframeCount;
-  final int? searchedRootCount;
-  final int? searchedIframeCount;
-  final String? responseProbe;
-  final String? responseTopologyDiagnostics;
-  final String? responseRenderDiagnostics;
-
-  const _ProviderResponseSnapshot({
-    this.response,
-    this.messageCount,
-    this.extractionMode,
-    this.bodyText,
-    this.shadowRootCount,
-    this.sameOriginIframeCount,
-    this.searchedRootCount,
-    this.searchedIframeCount,
-    this.responseProbe,
-    this.responseTopologyDiagnostics,
-    this.responseRenderDiagnostics,
-  });
-}
-
-class _ObservationResult {
-  final String? response;
-  final String? reason;
-
-  const _ObservationResult({this.response, this.reason});
-}
