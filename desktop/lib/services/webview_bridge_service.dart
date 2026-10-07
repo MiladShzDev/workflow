@@ -698,6 +698,7 @@ class WebViewBridgeService {
     ];
     return markers.any(normalized.contains);
   }
+
   static bool _looksLikeTransientProviderState(String response) {
     return isTransientProviderState(response);
   }
@@ -822,12 +823,6 @@ class WebViewBridgeService {
             'capturedAt=${sseAt ?? 0} '
             'extracted=${extracted != null}',
           );
-          if (extracted == null) {
-            debugPrint(
-              'CHATGPT NETWORK SEMANTIC EXTRACTION DIAGNOSTICS '
-              '${_semanticExtractionDiagnostics(sse)}',
-            );
-          }
           return extracted;
         }
 
@@ -879,51 +874,6 @@ class WebViewBridgeService {
       debugPrint('CHATGPT NETWORK SEMANTIC RESPONSE ERROR: $error');
       return null;
     }
-  }
-
-  static String _semanticExtractionDiagnostics(String raw) {
-    final lines = raw.split(RegExp(r'\r?\n'));
-    final dataLineCount =
-        lines.where((line) => line.trim().startsWith('data:')).length;
-    final eventLineCount =
-        lines.where((line) => line.trim().startsWith('event:')).length;
-    final intentMarkerCount = 'intent_class'.allMatches(raw).length;
-    final operationsMarkerCount = 'operations'.allMatches(raw).length;
-    final openBraceCount = '{'.allMatches(raw).length;
-    final closeBraceCount = '}'.allMatches(raw).length;
-    final escapedQuoteCount = r'\"'.allMatches(raw).length;
-    final unicodeEscapeCount =
-        RegExp(r'\u[0-9a-fA-F]{4}').allMatches(raw).length;
-    final backslashCount = r'\'.allMatches(raw).length;
-    final doneMarker =
-        raw.contains('[DONE]') || raw.contains(r'\"[DONE]\"');
-    final responseComplete = raw.contains('Response complete');
-    final jsonPayloadCount = lines.where((line) {
-      final trimmed = line.trim();
-      final payload =
-          trimmed.startsWith('data:') ? trimmed.substring(5).trim() : '';
-      if (payload.isEmpty || payload == '[DONE]') return false;
-      try {
-        jsonDecode(payload);
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }).length;
-    return 'raw_length=${raw.length} '
-        'line_count=${lines.length} '
-        'data_line_count=$dataLineCount '
-        'event_line_count=$eventLineCount '
-        'json_payload_count=$jsonPayloadCount '
-        'intent_marker_count=$intentMarkerCount '
-        'operations_marker_count=$operationsMarkerCount '
-        'open_brace_count=$openBraceCount '
-        'close_brace_count=$closeBraceCount '
-        'escaped_quote_count=$escapedQuoteCount '
-        'unicode_escape_count=$unicodeEscapeCount '
-        'backslash_count=$backslashCount '
-        'has_done_marker=$doneMarker '
-        'has_response_complete=$responseComplete';
   }
 
   static Future<String?> _readChatGPTSendDiagnostics(
@@ -1396,7 +1346,8 @@ class WebViewBridgeService {
         OriginalXHR.prototype.send = function() {
           var xhr = this;
           record('xhr', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, null, null);
-          xhr.addEventListener('load', function() {            record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
+          xhr.addEventListener('load', function() {
+            record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
             try {
               var xhrText =
                   xhr.responseType === '' || xhr.responseType === 'text'
@@ -1880,19 +1831,17 @@ class WebViewBridgeService {
 
   static void _appendSemanticStrings(dynamic value, StringBuffer output) {
     if (value is String) {
-      if (value.trim().isEmpty) return;
-
-      // ChatGPT may split one semantic JSON document across multiple streamed
-      // string fragments. Do not discard continuation fragments merely because
-      // they do not repeat the semantic marker; the accumulated text is parsed
-      // as a whole after each payload.
-      var normalized = value;
-      for (var pass = 0; pass < 4; pass++) {
-        final next = normalized.replaceAll(r'\"', '"');
-        if (next == normalized) break;
-        normalized = next;
+      if (value.contains('intent_class') ||
+          value.contains('operations') ||
+          value.contains('{')) {
+        var normalized = value;
+        for (var pass = 0; pass < 4; pass++) {
+          final next = normalized.replaceAll(r'\"', '"');
+          if (next == normalized) break;
+          normalized = next;
+        }
+        output.write(normalized);
       }
-      output.write(normalized);
       return;
     }
     if (value is Map) {
@@ -1958,83 +1907,7 @@ class WebViewBridgeService {
       candidateText = normalized;
     }
 
-    final fallback = _extractSemanticJsonAroundSemanticMarkers(candidateText);
-    if (fallback != null) return fallback;
-
     return _extractSemanticJsonObjectFromText(candidateText);
-  }
-
-  static String? _extractSemanticJsonAroundSemanticMarkers(String text) {
-    if (!text.contains('intent_class') || !text.contains('operations')) {
-      return null;
-    }
-
-    final marker = text.indexOf('intent_class');
-    if (marker < 0) return null;
-
-    final starts = <int>[];
-    var start = text.lastIndexOf('{', marker);
-    while (start >= 0 && starts.length < 24) {
-      starts.add(start);
-      if (start == 0) break;
-      start = text.lastIndexOf('{', start - 1);
-    }
-
-    for (final candidateStart in starts.reversed) {
-      final tail = text.substring(candidateStart);
-      final normalized = tail
-          .replaceAll(r'\\\"', '"')
-          .replaceAll(r'\\n', '\n')
-          .replaceAll(r'\\r', '\r');
-
-      final candidate = _extractSemanticJsonObjectFromText(normalized);
-      if (candidate != null) return candidate;
-
-      final markerIndex = normalized.indexOf('intent_class');
-      if (markerIndex < 0) continue;
-      final localStart = normalized.lastIndexOf('{', markerIndex);
-      if (localStart < 0) continue;
-
-      var depth = 0;
-      var inString = false;
-      var escaped = false;
-      for (var index = localStart; index < normalized.length; index++) {
-        final character = String.fromCharCode(normalized.codeUnitAt(index));
-        if (inString) {
-          if (escaped) {
-            escaped = false;
-          } else if (character == r'\') {
-            escaped = true;
-          } else if (character == '"') {
-            inString = false;
-          }
-          continue;
-        }
-
-        if (character == '"') {
-          inString = true;
-        } else if (character == '{') {
-          depth++;
-        } else if (character == '}') {
-          depth--;
-          if (depth == 0) {
-            final candidateText = normalized.substring(localStart, index + 1);
-            try {
-              final decoded = jsonDecode(candidateText);
-              if (decoded is Map &&
-                  decoded.containsKey('intent_class') &&
-                  decoded.containsKey('operations') &&
-                  !_isSemanticTemplateCandidate(decoded)) {
-                return candidateText;
-              }
-            } catch (_) {}
-            break;
-          }
-        }
-      }
-    }
-
-    return null;
   }
 
   static String? _extractSemanticJsonObjectFromText(String text) {
@@ -2098,6 +1971,7 @@ class WebViewBridgeService {
     const completionMarker = 'Response complete';
     final languageIndex = bodyText.lastIndexOf(languageMarker);
     if (languageIndex < 0) return null;
+
     final startIndex = bodyText.lastIndexOf(startMarker, languageIndex);
     if (startIndex < 0) return null;
 
@@ -2297,3 +2171,83 @@ class WebViewBridgeService {
     } catch (error) {
       debugPrint('READ PAGE ERROR: $error');
       return null;
+    }
+  }
+
+  static dynamic _decodeJavaScriptResult(Object? result) {
+    if (result == null) return null;
+    final raw = result.toString().trim();
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is String) {
+        try {
+          return jsonDecode(decoded);
+        } catch (_) {
+          return decoded;
+        }
+      }
+      return decoded;
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  static String? _decodeJavaScriptString(Object? result) {
+    if (result == null) return null;
+    final raw = result.toString().trim();
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is String) return decoded;
+      return decoded.toString();
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  static String _normalize(String value) {
+    return value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+  }
+
+  static Future<String?> readLastResponse(String provider) async {
+    final controller = _controllers[provider];
+    if (controller == null) return null;
+    return _readProviderResponse(controller, provider);
+  }
+}
+
+class _ProviderResponseSnapshot {
+  final String? response;
+  final int? messageCount;
+  final String? extractionMode;
+  final String? bodyText;
+  final int? shadowRootCount;
+  final int? sameOriginIframeCount;
+  final int? searchedRootCount;
+  final int? searchedIframeCount;
+  final String? responseProbe;
+  final String? responseTopologyDiagnostics;
+  final String? responseRenderDiagnostics;
+
+  const _ProviderResponseSnapshot({
+    this.response,
+    this.messageCount,
+    this.extractionMode,
+    this.bodyText,
+    this.shadowRootCount,
+    this.sameOriginIframeCount,
+    this.searchedRootCount,
+    this.searchedIframeCount,
+    this.responseProbe,
+    this.responseTopologyDiagnostics,
+    this.responseRenderDiagnostics,
+  });
+}
+
+class _ObservationResult {
+  final String? response;
+  final String? reason;
+
+  const _ObservationResult({this.response, this.reason});
+}
