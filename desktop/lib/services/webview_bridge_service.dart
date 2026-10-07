@@ -1925,6 +1925,7 @@ class WebViewBridgeService {
     var start = text.lastIndexOf('{', marker);
     while (start >= 0 && starts.length < 24) {
       starts.add(start);
+      if (start == 0) break;
       start = text.lastIndexOf('{', start - 1);
     }
 
