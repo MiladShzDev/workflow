@@ -39,3 +39,16 @@ Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → W
 
 ## Validation Evidence
 Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعتبارسنجی شده‌اند. آخرین validation محلی Slice 9.3 شامل `flutter analyze` موفق و **16/16** تست Flutter موفق است.
+
+## Semantic Admission Transport
+
+For provider-backed `semantic_admission`, the WebView bridge treats the Provider network response as an untrusted transport stream rather than as a DOM response.
+
+The boundary is:
+
+`Provider Network Stream → Transport Decode → Streamed Text Reconstruction → Complete Semantic JSON → Semantic Contract Validation`
+
+ChatGPT streamed structured output may split one JSON document across multiple string fragments. The bridge therefore MUST preserve string leaves in transport order and MUST NOT discard fragments merely because an individual fragment lacks `intent_class`, `operations`, or `{`. Reconstruction remains bounded by the network-capture limit; only a complete JSON object containing the required semantic fields and passing the template rejection check is admitted.
+
+Synthetic nested JSON tests are regression coverage for the decoder; real Desktop E2E remains the acceptance authority for the external Provider transport boundary.
+
