@@ -286,7 +286,7 @@ class ProjectControlPlaneMaterializer:
                     section=item.get("section"),
                     symbol=item.get("symbol"),
                 )
-                for item in payload["output_contracts"]
+                for item in payload.get("output_contracts", [])
             )
         )
         plan = replace(plan, output_contracts=output_contracts.contracts)
