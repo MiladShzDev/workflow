@@ -809,6 +809,46 @@ class WebViewBridgeService {
     var openBraces = 0;
     var closeBraces = 0;
     var escapedQuotes = 0;
+    final markerMapShapes = <Map<String, dynamic>>[];
+    final markerStringShapes = <Map<String, dynamic>>[];
+
+    void inspectMarkerShape(dynamic value, String path) {
+      if (value is Map) {
+        final hasIntent = value.containsKey('intent_class');
+        final hasOperations = value.containsKey('operations');
+        if (hasIntent || hasOperations) {
+          final operations = value['operations'];
+          markerMapShapes.add({
+            'path': path,
+            'keys': value.keys.map((key) => key.toString()).toList()..sort(),
+            'has_intent_class': hasIntent,
+            'has_operations': hasOperations,
+            'intent_type': hasIntent ? value['intent_class'].runtimeType.toString() : null,
+            'operations_type': hasOperations ? operations.runtimeType.toString() : null,
+            'operations_length': operations is List ? operations.length : null,
+          });
+        }
+        for (final entry in value.entries) {
+          inspectMarkerShape(entry.value, path + '.' + entry.key.toString());
+        }
+        return;
+      }
+      if (value is List) {
+        for (var index = 0; index < value.length; index++) {
+          inspectMarkerShape(value[index], path + '[' + index.toString() + ']');
+        }
+        return;
+      }
+      if (value is String &&
+          (value.contains('intent_class') || value.contains('operations'))) {
+        markerStringShapes.add({
+          'path': path,
+          'length': value.length,
+          'has_intent_class': value.contains('intent_class'),
+          'has_operations': value.contains('operations'),
+        });
+      }
+    }
 
     for (final rawLine in lines) {
       final line = rawLine.trim();
@@ -831,6 +871,7 @@ class WebViewBridgeService {
           } else if (decoded is String) {
             jsonStrings += 1;
           }
+          inspectMarkerShape(decoded, 'data');
         } catch (_) {
           malformedJsonPayloads += 1;
         }
@@ -855,6 +896,8 @@ class WebViewBridgeService {
       'close_brace_count': closeBraces,
       'escaped_quote_count': escapedQuotes,
       'has_done_marker': raw.contains('[DONE]'),
+      'marker_map_shapes': markerMapShapes,
+      'marker_string_shapes': markerStringShapes,
       'raw_candidate_extraction': _extractSemanticJsonObjectFromText(raw) != null,
       'normalized_candidate_extraction':
           _extractSemanticJsonObjectFromText(raw.replaceAll(r'\\"', '"')) != null,
