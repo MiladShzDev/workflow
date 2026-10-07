@@ -132,9 +132,7 @@ class TaskOutputContractBinding:
         if len(set(task_ids)) != len(task_ids):
             raise ValueError("each task may have only one output contract")
         canonical = tuple(sorted(contracts, key=lambda item: item.task_id))
-        if contracts != canonical:
-            raise ValueError("contracts must be canonically ordered by task_id")
-        object.__setattr__(self, "contracts", contracts)
+        object.__setattr__(self, "contracts", canonical)
 
     def resolve(self, task_id: str) -> TaskOutputContract:
         for contract in self.contracts:
