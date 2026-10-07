@@ -53,6 +53,43 @@ void main() {
     expect(result, jsonEncode(semantic));
   });
 
+  test('extracts semantic JSON from doubly encoded nested response text', () {
+    const semantic = {
+      'intent_class': 'PROJECT',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'Create a small project',
+      'operations': <dynamic>[
+        {'kind': 'create_file'},
+      ],
+    };
+
+    final nested = jsonEncode({
+      'message': {
+        'content': jsonEncode(jsonEncode(semantic)),
+      },
+    });
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(jsonEncode(nested)),
+      jsonEncode(semantic),
+    );
+  });
+
+  test('extracts semantic JSON after repeated escaped-quote normalization', () {
+    const semantic =
+        r'{"intent_class":"PROJECT","language":"en","confidence":0.99,"goal":"Create a small project","operations":[{"kind":"create_file"}]}';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(semantic),
+      contains('"intent_class":"PROJECT"'),
+    );
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(semantic),
+      contains('"operations"'),
+    );
+  });
+
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
