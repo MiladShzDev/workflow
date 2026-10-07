@@ -1244,10 +1244,6 @@ class WebViewBridgeService {
                 var body = clone && clone.body;
                 var isChatGPTConversationResponse =
                     String(url || '').indexOf('/backend-api/f/conversation') >= 0;
-                if (isChatGPTConversationResponse) {
-                  state.latest_sse = '';
-                  state.latest_sse_at = 0;
-                }
                 var streamMeta = {
                   content_type: String(contentType || '').slice(0, 160),
                   content_length_header: String(contentLength || '').slice(0, 64),
@@ -1272,6 +1268,7 @@ class WebViewBridgeService {
                   var decoder = typeof TextDecoder === 'function' ? new TextDecoder() : null;
                   var maxChunks = 64;                  var maxBytes = 256 * 1024;
                   var semanticScanBuffer = '';
+                  var conversationResponseBuffer = '';
                   var maxSemanticBytes = 64 * 1024;
                   var updateSemanticProbe = function(text) {
                     if (!text) return;
@@ -1304,8 +1301,8 @@ class WebViewBridgeService {
                         } catch (_) {}
                         if (text) {
                           if (isChatGPTConversationResponse) {
-                            state.latest_sse = (state.latest_sse + text).slice(-maxBytes);
-                            state.latest_sse_at = Date.now();
+                            conversationResponseBuffer =
+                                (conversationResponseBuffer + text).slice(-maxBytes);
                           }
                           var lines = text.split(/\\r?\\n/);
                           for (var i = 0; i < lines.length; i++) {
@@ -1319,6 +1316,11 @@ class WebViewBridgeService {
                       }
                       if (result && result.done) {
                         streamMeta.read_completed = true;
+                        if (isChatGPTConversationResponse &&
+                            conversationResponseBuffer.isNotEmpty) {
+                          state.latest_sse = conversationResponseBuffer;
+                          state.latest_sse_at = Date.now();
+                        }
                         finalizeSemanticProbe();
                         try { reader.releaseLock(); } catch (_) {}
                         streamMeta.likely_sse =
@@ -1339,6 +1341,11 @@ class WebViewBridgeService {
                         streamMeta.chunk_count >= maxChunks ||
                         streamMeta.total_chunk_bytes >= maxBytes
                       ) {
+                        if (isChatGPTConversationResponse &&
+                            conversationResponseBuffer.isNotEmpty) {
+                          state.latest_sse = conversationResponseBuffer;
+                          state.latest_sse_at = Date.now();
+                        }
                         finalizeSemanticProbe();
                         streamMeta.read_stopped_after_limit = true;
                         try { reader.cancel(); } catch (_) {}
@@ -1362,6 +1369,11 @@ class WebViewBridgeService {
                   };
                   readNext().catch(function() {
                     streamMeta.read_error = true;
+                    if (isChatGPTConversationResponse &&
+                        conversationResponseBuffer.isNotEmpty) {
+                      state.latest_sse = conversationResponseBuffer;
+                      state.latest_sse_at = Date.now();
+                    }
                     try { reader.releaseLock(); } catch (_) {}
                     if (streamMeta.semantic_markers_detected) {
                       finalizeSemanticProbe();
