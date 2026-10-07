@@ -1875,8 +1875,9 @@ class WebViewBridgeService {
 
       if (patchValue is String &&
           (operation == 'append' ||
-              operation == 'replace' ||
-              path is String)) {
+              (operation == 'replace' &&
+                  path is String &&
+                  path.startsWith('/message/content/')))) {
         _writeNormalizedSemanticFragment(patchValue, output);
         return;
       }
