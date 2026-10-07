@@ -232,6 +232,7 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
 
     async def test_inconsistent_file_operation_roots_fail_closed(self):
         payload = _project_payload()
+        payload["intent_class"] = "PROJECT"
         payload["entities"] = {}
         payload["operations"] = [
             {"kind": "create_file", "parameters": {"path": "alpha/README.md", "content": "x"}},
