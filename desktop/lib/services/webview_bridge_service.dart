@@ -837,6 +837,12 @@ class WebViewBridgeService {
         : "",
     semantic_sse_at: probe && probe.semantic_sse_at
         ? Number(probe.semantic_sse_at)
+        : 0,
+    latest_sse: probe && typeof probe.latest_sse === "string"
+        ? probe.latest_sse
+        : "",
+    latest_sse_at: probe && probe.latest_sse_at
+        ? Number(probe.latest_sse_at)
         : 0
   });
 })();
