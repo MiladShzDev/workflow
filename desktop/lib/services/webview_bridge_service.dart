@@ -1059,10 +1059,10 @@ class WebViewBridgeService {
     });
   }
 
-  function installNetworkRequestProbe() {
+  function installNetworkRequestProbe(targetWindow, sharedState) {
     try {
-      if (window.__myagentNetworkRequestProbe) return;
-      var state = {
+      if (targetWindow.__myagentNetworkRequestProbe) return;
+      var state = sharedState || {
         records: [],
         installed_at: Date.now(),
         semantic_sse: '',
@@ -1116,9 +1116,9 @@ class WebViewBridgeService {
           likely_json: lowerContentType.indexOf('application/json') >= 0
         };
       };
-      var originalFetch = window.fetch;
+      var originalFetch = targetWindow.fetch;
       if (typeof originalFetch === 'function') {
-        window.fetch = function(input, init) {
+        targetWindow.fetch = function(input, init) {
           var url = '';
           var method = 'GET';
           try {
@@ -1300,7 +1300,7 @@ class WebViewBridgeService {
           });
         };
       }
-      var OriginalXHR = window.XMLHttpRequest;
+      var OriginalXHR = targetWindow.XMLHttpRequest;
       if (OriginalXHR && OriginalXHR.prototype) {
         var originalOpen = OriginalXHR.prototype.open;
         var originalSend = OriginalXHR.prototype.send;
@@ -1334,8 +1334,28 @@ class WebViewBridgeService {
           return originalSend.apply(this, arguments);
         };
       }
-      window.__myagentNetworkRequestProbe = state;
+      targetWindow.__myagentNetworkRequestProbe = state;
     } catch (_) {}
+  }
+
+  function installNetworkRequestProbes(rootWindow) {
+    var sharedState = targetWindowProbeState();
+    installNetworkRequestProbe(rootWindow, sharedState);
+    try {
+      var frames = rootWindow.document ? rootWindow.document.querySelectorAll('iframe') : [];
+      for (var i = 0; i < frames.length; i++) {
+        try {
+          var frameWindow = frames[i].contentWindow;
+          if (frameWindow) {
+            installNetworkRequestProbes(frameWindow);
+          }
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  function targetWindowProbeState() {
+    return window.__myagentNetworkRequestProbe || null;
   }
 
   function collectNetworkRenderState() {
@@ -1422,7 +1442,7 @@ class WebViewBridgeService {
     } catch (_) {}
   }
 
-  installNetworkRequestProbe();
+  installNetworkRequestProbes(window);
 
   function addIframeDiagnostic(frame, scope) {
     if (iframeDiagnostics.length >= 8) return;
