@@ -69,6 +69,10 @@ def _payload(**overrides):
         ],
         "execution_constraints": ["bounded", "no direct workspace mutation"],
         "verification_intent": ["run task acceptance checks"],
+        "output_contracts": [
+            {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "create_file"},
+            {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file"},
+        ],
     }
     payload.update(overrides)
     return payload
@@ -91,6 +95,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(validated.architecture_intent, ("separate domain and infrastructure",))
         self.assertEqual(validated.execution_constraints, ("bounded", "no direct workspace mutation"))
         self.assertEqual(validated.verification_intent, ("run task acceptance checks",))
+        self.assertEqual(validated.output_contracts.resolve("task-1").relative_path, "src/domain.py")
         self.assertEqual(validated.schema_version, SUPPORTED_PROVIDER_PLANNING_VERSION)
 
     def test_normalization_is_deterministic_for_equivalent_input(self):
