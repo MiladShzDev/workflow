@@ -54,3 +54,8 @@ Synthetic nested JSON tests are regression coverage for the decoder; real Deskto
 
 If a bounded semantic capture has been finalized but cannot be canonicalized, `semantic_admission` fails closed with `semantic_resolution_failed`; it must not wait for the generic 60-second response timeout and must not enter execution.
 
+
+
+### ChatGPT delta-patch reconstruction
+
+The bridge reconstructs `p`/`o`/`v` conversation delta patches and extracts text from content-bearing fields while excluding unrelated protocol metadata. This is required for streamed semantic JSON reconstruction before schema validation.
