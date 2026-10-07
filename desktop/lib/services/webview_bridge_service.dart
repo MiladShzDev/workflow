@@ -335,8 +335,7 @@ class WebViewBridgeService {
         return _failure(provider, requestId, 'cancelled');
       }
 
-      debugPrint('LIFECYCLE webview_request SENT provider=$provider requestId=$requestId interaction=$interactionKind');
-      debugPrint('SEND RESULT: $result');
+      debugPrint('E2E REQUEST_SENT provider=$provider request=$requestId kind=$interactionKind');
 
       if (result.toString() == 'NO_INPUT') {
         return _failure(provider, requestId, 'input_not_found');
@@ -402,28 +401,15 @@ class WebViewBridgeService {
     int? initialMessageCount,
     String? initialBodyText,
   }) async {
-    debugPrint('OBSERVER STARTED FOR $provider REQUEST $requestId');
-
-    final initialSignature =
-        initialResponse == null ? null : _normalize(initialResponse);
-    debugPrint(
-      'OBSERVER BASELINE FOR $provider REQUEST $requestId: '
-      '${initialSignature == null ? 'none' : 'captured'}',
-    );
+    debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
     final deadline = DateTime.now().add(responseTimeout);
 
     String? lastSignature;
     String? lastResponse;
-    String? lastSendDiagnostics;
-    String? lastDomDiagnostics;
-    String? lastResponseProbe;
     int? lastObservedMessageCount;
     int? lastObservedResponseLength;
     bool? lastObservedCandidateRejected;
     bool? lastObservedStructuralCandidate;
-    bool? lastObservedProbeState;
-    String? lastResponseTopologyDiagnostics;
-    String? lastResponseRenderDiagnostics;
     int stableCount = 0;
 
     while (DateTime.now().isBefore(deadline)) {
@@ -456,8 +442,8 @@ class WebViewBridgeService {
           if (networkSemanticResponse != null &&
               networkSemanticResponse.trim().isNotEmpty) {
             debugPrint(
-              'CHATGPT NETWORK SEMANTIC RESPONSE READY '
-              'requestId=${requestId} length=${networkSemanticResponse.length}',
+              'E2E SEMANTIC_CAPTURE request=$requestId '
+              '${_compactSemanticSummary(networkSemanticResponse)}',
             );
           }
         }
@@ -468,48 +454,7 @@ class WebViewBridgeService {
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
         final response = networkSemanticResponse ?? snapshot.response ?? bodyDelta;
         if (provider == 'chatgpt') {
-          final sendDiagnostics = await _readChatGPTSendDiagnostics(controller);
-          if (sendDiagnostics != null && sendDiagnostics != lastSendDiagnostics) {
-            lastSendDiagnostics = sendDiagnostics;
-            debugPrint('CHATGPT SEND DIAGNOSTICS: $sendDiagnostics');
-          }
-          final domDiagnostics = await _readChatGPTInteractionDiagnostics(controller);
-          if (domDiagnostics != null && domDiagnostics != lastDomDiagnostics) {
-            lastDomDiagnostics = domDiagnostics;
-            debugPrint('CHATGPT DOM DIAGNOSTICS: $domDiagnostics');
-          }
-          final responseProbe = snapshot.responseProbe;
-          if (responseProbe != null && responseProbe != lastResponseProbe) {
-            lastResponseProbe = responseProbe;
-            debugPrint('CHATGPT RESPONSE ROOT PROBE: $responseProbe');
-          }
-          final topologyDiagnostics = snapshot.responseTopologyDiagnostics;
-          if (topologyDiagnostics != null &&
-              topologyDiagnostics != lastResponseTopologyDiagnostics) {
-            lastResponseTopologyDiagnostics = topologyDiagnostics;
-            debugPrint('CHATGPT RESPONSE TOPOLOGY: $topologyDiagnostics');
-          }
-          final renderDiagnostics = snapshot.responseRenderDiagnostics;
-          if (renderDiagnostics != null &&
-              renderDiagnostics != lastResponseRenderDiagnostics) {
-            lastResponseRenderDiagnostics = renderDiagnostics;
-            debugPrint('CHATGPT RESPONSE RENDER PROBE: $renderDiagnostics');
-          }
-          final probeStateChanged =
-              snapshot.shadowRootCount != null ||
-              snapshot.sameOriginIframeCount != null ||
-              snapshot.searchedIframeCount != null ||
-              snapshot.searchedRootCount != null;
-          if (probeStateChanged && probeStateChanged != lastObservedProbeState) {
-            lastObservedProbeState = probeStateChanged;
-            debugPrint(
-              'CHATGPT RESPONSE ROOT COUNTS: '
-              'shadow=${snapshot.shadowRootCount ?? 0} '
-              'iframe=${snapshot.sameOriginIframeCount ?? 0} '
-              'searched_iframe=${snapshot.searchedIframeCount ?? 0} '
-              'roots=${snapshot.searchedRootCount ?? 0}',
-            );
-          }
+          // Detailed ChatGPT DOM/network diagnostics stay silent during acceptance runs.
         }
         final finalCandidate = response?.trim() ?? '';
         final candidateRejected = finalCandidate.isNotEmpty
@@ -531,10 +476,9 @@ class WebViewBridgeService {
             !candidateRejected) {
           final networkFinalResponse = networkSemanticResponse.trim();
           debugPrint(
-            'LIFECYCLE webview_response NETWORK_ACCEPTED '
-            'provider=${provider} requestId=${requestId} interaction=${interactionKind}',
+            'E2E SEMANTIC_ACCEPTED provider=$provider request=$requestId '
+            'kind=$interactionKind ${_compactSemanticSummary(networkFinalResponse)}',
           );
-          debugPrint('PROVIDER NETWORK RESPONSE: ${networkFinalResponse}');
 
           if (emitsExecutionCompletion(interactionKind)) {
             final event = {
@@ -551,9 +495,7 @@ class WebViewBridgeService {
               debugPrint('EVENT SEND ERROR: ${error}');
             }
           } else {
-            debugPrint(
-              'NON-EXECUTION PROVIDER INTERACTION COMPLETED: @@INTERACTION@@',
-            );
+            debugPrint('E2E SEMANTIC_DONE request=$requestId kind=$interactionKind');
           }
 
           return _ObservationResult(response: networkFinalResponse);
@@ -577,22 +519,12 @@ class WebViewBridgeService {
           lastObservedResponseLength = responseLength;
           lastObservedCandidateRejected = candidateRejected;
           lastObservedStructuralCandidate = structuralCandidate;
-          debugPrint(
-            'CHATGPT RESPONSE SNAPSHOT provider=$provider '
-            'requestId=$requestId count=${snapshot.messageCount} '
-            'length=$responseLength initialCount=$initialMessageCount '
-            'bodyLength=${snapshot.bodyText?.length ?? 0} '
-            'initialBodyLength=${initialBodyText?.length ?? 0} '
-            'bodyDeltaLength=${bodyDelta?.length ?? 0} '
-            'mode=$extractionMode rejected=$candidateRejected',
-          );
+          // Polling diagnostics are intentionally suppressed.
         }
         if (finalCandidate.isEmpty || candidateRejected) continue;
 
         final signature = _normalize(finalCandidate);
         if (signature.isEmpty) continue;
-
-        debugPrint('RESPONSE LENGTH: ${finalCandidate.length}');
 
         if (signature == lastSignature) {
           stableCount++;
@@ -602,7 +534,6 @@ class WebViewBridgeService {
           stableCount = 1;
         }
 
-        debugPrint('RESPONSE STABILITY: $stableCount/$requiredStableSamples');
         if (stableCount < requiredStableSamples) continue;
 
         final finalResponse = lastResponse?.trim();
@@ -617,8 +548,10 @@ class WebViewBridgeService {
           continue;
         }
 
-        debugPrint('LIFECYCLE webview_response ACCEPTED provider=$provider requestId=$requestId interaction=$interactionKind');
-        debugPrint('PROVIDER RESPONSE: $finalResponse');
+        debugPrint(
+          'E2E RESPONSE_ACCEPTED provider=$provider request=$requestId '
+          'kind=$interactionKind bytes=${finalResponse.length}',
+        );
 
         if (emitsExecutionCompletion(interactionKind)) {
           final event = {
@@ -649,6 +582,30 @@ class WebViewBridgeService {
 
     debugPrint('OBSERVER TIMEOUT FOR $provider REQUEST $requestId');
     return const _ObservationResult(reason: 'response_timeout');
+  }
+
+  static String _compactSemanticSummary(String response) {
+    try {
+      final decoded = jsonDecode(response);
+      if (decoded is Map) {
+        final intent = decoded['intent_class'] ?? '?';
+        final language = decoded['language'] ?? '?';
+        final confidence = decoded['confidence'] ?? '?';
+        final goal = (decoded['goal'] ?? '')
+            .toString()
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim();
+        final operations = decoded['operations'];
+        final operationCount = operations is List ? operations.length : 0;
+        final compactGoal =
+            goal.length > 120 ? '${goal.substring(0, 120)}…' : goal;
+        return 'intent=$intent lang=$language confidence=$confidence '
+            'ops=$operationCount goal="$compactGoal"';
+      }
+    } catch (_) {
+      // Keep diagnostics compact even for malformed provider payloads.
+    }
+    return 'bytes=${response.length}';
   }
 
   static bool _isInvalidResponseCandidate(
