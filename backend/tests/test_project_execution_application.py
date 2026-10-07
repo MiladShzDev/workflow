@@ -707,15 +707,18 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
                     )
                 ),
             )
-            executor.configure_provider_bridge(SimpleNamespace())
-            executor._provider_runtime = SimpleNamespace(
-                execute=lambda **_: SimpleNamespace(
-                    status=SimpleNamespace(value="completed"),
-                    response={"result": "Batch 25.7 acceptance artifact."},
-                    selected_provider_id="provider-production",
-                    terminal_reason="",
-                )
-            )
+            executor._provider_bridge = SimpleNamespace()
+
+            class _Runtime:
+                async def execute(self, **_):
+                    return SimpleNamespace(
+                        status=SimpleNamespace(value="completed"),
+                        response={"result": "Batch 25.7 acceptance artifact."},
+                        selected_provider_id="provider-production",
+                        terminal_reason="",
+                    )
+
+            executor._provider_runtime = _Runtime()
             task = Task(
                 id="task-create-readme",
                 mission_id="mission-acceptance",
