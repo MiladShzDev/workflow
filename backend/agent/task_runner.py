@@ -184,6 +184,15 @@ class TaskRunner:
                         "actions": [],
                     }
 
+                self._logger.info(
+                    "E2E PROVIDER_PLANNING request=%s intent=%s provider_plan=%s routing_requirements=%s",
+                    request_id,
+                    getattr(intent_result.resolved_intent, "value", intent_result.resolved_intent),
+                    intent_result.provider_plan is not None,
+                    intent_result.provider_plan.routing_requirements is not None
+                    if intent_result.provider_plan is not None
+                    else False,
+                )
                 if self.project_mission_initialization is not None:
                     if self.project_execution_application is not None:
                         if not self.request_manager.update_status(request_id, "queued"):
