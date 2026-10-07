@@ -402,6 +402,8 @@ class WebViewBridgeService {
     String? initialBodyText,
   }) async {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
+    final initialSignature =
+        initialResponse == null ? null : _normalize(initialResponse);
     final deadline = DateTime.now().add(responseTimeout);
 
     String? lastSignature;
@@ -449,9 +451,6 @@ class WebViewBridgeService {
             ? null
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
         final response = networkSemanticResponse ?? snapshot.response ?? bodyDelta;
-        if (provider == 'chatgpt') {
-          // Detailed ChatGPT DOM/network diagnostics stay silent during acceptance runs.
-        }
         final finalCandidate = response?.trim() ?? '';
         final candidateRejected = finalCandidate.isNotEmpty
             ? _isInvalidResponseCandidate(
