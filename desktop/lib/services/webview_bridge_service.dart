@@ -1315,16 +1315,28 @@ class WebViewBridgeService {
           xhr.addEventListener('load', function() {
             record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
             try {
+              var xhrText =
+                  xhr.responseType === '' || xhr.responseType === 'text'
+                      ? String(xhr.responseText || '')
+                      : '';
+              var xhrContentType =
+                  xhr.getResponseHeader ? xhr.getResponseHeader('content-type') : '';
+              var xhrMeta = inspectResponseText(xhrText, xhrContentType);
+              if (
+                xhrText &&
+                xhrMeta.has_intent_class &&
+                xhrMeta.has_operations
+              ) {
+                state.semantic_sse = xhrText;
+                state.semantic_sse_at = Date.now();
+              }
               record(
                 'xhr-response-meta',
                 xhr.__myagentProbeMethod,
                 xhr.__myagentProbeUrl,
                 xhr.status,
                 xhr.status >= 200 && xhr.status < 400,
-                inspectResponseText(
-                  xhr.responseType === '' || xhr.responseType === 'text' ? xhr.responseText : '',
-                  xhr.getResponseHeader ? xhr.getResponseHeader('content-type') : ''
-                )
+                xhrMeta
               );
             } catch (_) {}
           }, { once: true });
