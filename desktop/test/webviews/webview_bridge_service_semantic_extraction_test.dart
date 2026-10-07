@@ -205,6 +205,24 @@ void main() {
     );
   });
 
+  test('reads latest generic ChatGPT SSE from the network probe payload', () {
+    final payload = {
+      'semantic_sse': '',
+      'semantic_sse_at': 0,
+      'latest_sse': 'data: {"p":"/message/content/parts/0","o":"append","v":"hello"}',
+      'latest_sse_at': 12345,
+    };
+
+    expect(
+      WebViewBridgeService.extractChatGPTLatestSseFromProbePayload(payload),
+      payload['latest_sse'],
+    );
+    expect(
+      WebViewBridgeService.extractChatGPTLatestSseAtFromProbePayload(payload),
+      12345,
+    );
+  });
+
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
