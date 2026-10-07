@@ -157,7 +157,9 @@ class _ProductionTaskExecutor:
                 result.terminal_reason or "provider_execution_failed",
             )
 
+        self._logger.info("E2E ACTION_PROTOCOL START task=%s provider=%s", task.id, result.selected_provider_id)
         actions = ActionProtocol.normalize_many_strict(result.response.get("actions", []))
+        self._logger.info("E2E ACTION_PROTOCOL COMPLETE task=%s actions=%s", task.id, len(actions))
         if not actions:
             return ProjectTaskExecutionResult(
                 TaskStatus.FAILED,
@@ -180,6 +182,7 @@ class _ProductionTaskExecutor:
                     action_result.message or f"provider action failed: {action.name}",
                 )
 
+        self._logger.info("E2E WORKSPACE_MUTATION task=%s action_names=%s", task.id, [action.name for action in actions])
         self._provider_results[task.id] = {
             "provider": result.selected_provider_id,
             "response": result.response,
@@ -372,6 +375,7 @@ class _ProductionTaskVerifier:
             task,
             VerificationInput.from_task(task, evidence_items),
         )
+        self._logger.info("E2E ARTIFACT_VERIFICATION task=%s criteria=%s", task.id, list(task.acceptance_criteria))
         if result.status.value == "verified":
             return ProjectTaskVerificationResult(
                 ProjectExecutionVerificationStatus.VERIFIED,
