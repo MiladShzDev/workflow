@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 from typing import Callable, Protocol, runtime_checkable
 
 from agent.domain.diagnosis import DiagnosisEngine, DiagnosisExecutionStatus
@@ -156,6 +157,8 @@ class ProjectExecutionLoopResult:
 
 
 class ProjectExecutionLoop:
+    _logger = logging.getLogger(__name__)
+
     """Bounded composition of scheduling, routing, execution, verification and state."""
 
     def __init__(
@@ -733,6 +736,16 @@ class _ProjectTaskDispatcher:
                         return recovered
                     continue
 
+                self._logger.info(
+                    "E2E ROUTING request=%s task=%s operation=%s routable=%s provider=%s reason=%s",
+                    self.request_id_prefix,
+                    task.id,
+                    operation.kind.value if operation is not None else None,
+                    routing.routable,
+                    getattr(routing.outcome.session, "provider_id", None) if routing.outcome.session is not None else None,
+                    routing.outcome.routing_decision.blocked_reason if not routing.routable else "selected",
+                )
+
                 if not routing.routable:
                     reason = routing.outcome.routing_decision.blocked_reason or "task_not_routable"
                     recovered = await self._recover_or_stop(
@@ -745,7 +758,9 @@ class _ProjectTaskDispatcher:
 
                 self._notify_progress(task, operation, active=True)
                 try:
+                    self._logger.info("E2E PROVIDER_OR_ACTION_EXECUTION START request=%s task=%s operation=%s", self.request_id_prefix, task.id, operation.kind.value)
                     execution = await self.executor.execute(task=task, operation=operation, routing=routing)
+                    self._logger.info("E2E PROVIDER_OR_ACTION_EXECUTION RESULT request=%s task=%s status=%s reason=%s", self.request_id_prefix, task.id, execution.status.value, execution.reason)
                 except Exception as exc:
                     self._notify_progress(task, operation, active=False)
                     if is_crash_recovery_task:
@@ -870,6 +885,8 @@ class _ProjectTaskDispatcher:
             except Exception as exc:
                 reason = str(exc).strip()[:MAX_EXECUTION_REASON_LENGTH] or "task_verification_failed"
                 verification = ProjectTaskVerificationResult(ProjectExecutionVerificationStatus.FAILED, reason)
+
+            self._logger.info("E2E VERIFICATION request=%s task=%s status=%s reason=%s", self.request_id_prefix, task.id, verification.status.value, verification.reason)
 
             if verification.status is not ProjectExecutionVerificationStatus.VERIFIED:
                 self._notify_progress(task, operation, active=False)
