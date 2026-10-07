@@ -145,7 +145,7 @@ class TaskRunner:
                 "LIFECYCLE semantic_admission COMPLETE request_id=%s handled=%s kind=%s",
                 request_id,
                 intent_result.handled,
-                intent_result.kind,
+                getattr(intent_result, "kind", None),
             )
             self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...", active=False)
             if intent_result.handled:
