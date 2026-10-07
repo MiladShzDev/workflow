@@ -1831,17 +1831,19 @@ class WebViewBridgeService {
 
   static void _appendSemanticStrings(dynamic value, StringBuffer output) {
     if (value is String) {
-      if (value.contains('intent_class') ||
-          value.contains('operations') ||
-          value.contains('{')) {
-        var normalized = value;
-        for (var pass = 0; pass < 4; pass++) {
-          final next = normalized.replaceAll(r'\"', '"');
-          if (next == normalized) break;
-          normalized = next;
-        }
-        output.write(normalized);
+      // ChatGPT streams structured output as text fragments. A fragment after
+      // the opening JSON object commonly contains neither "intent_class" nor
+      // "operations" nor "{" on its own. Dropping those fragments makes the
+      // semantic document impossible to reconstruct. Preserve every string
+      // leaf in transport order; the bounded caller and schema-aware extractor
+      // decide whether the resulting text contains a valid semantic object.
+      var normalized = value;
+      for (var pass = 0; pass < 4; pass++) {
+        final next = normalized.replaceAll(r'\"', '"');
+        if (next == normalized) break;
+        normalized = next;
       }
+      output.write(normalized);
       return;
     }
     if (value is Map) {
