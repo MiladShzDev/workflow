@@ -14,6 +14,7 @@ MAX_SCHEDULER_REASON_LENGTH = 1000
 
 class TaskScheduleStatus(str, Enum):
     COMPLETED = "completed"
+    CHECKPOINTED = "checkpointed"
     FAILED = "failed"
     BLOCKED = "blocked"
     CANCELLED = "cancelled"
@@ -129,6 +130,8 @@ class TaskScheduler(Protocol):
         *,
         graph: TaskGraph,
         dispatcher: TaskDispatcher,
+        initial_completed_task_ids: frozenset[str] = frozenset(),
+        stop_after_task_ids: frozenset[str] = frozenset(),
     ) -> TaskSchedulingResult:
         ...
 
@@ -149,8 +152,15 @@ class DeterministicTaskScheduler:
         if any(task.status not in {TaskStatus.PENDING, TaskStatus.READY} for task in graph.tasks):
             raise ValueError("scheduler requires all graph tasks to be pending or ready")
 
-        completed: set[str] = set()
-        traversed: set[str] = set()
+        initial_completed = set(initial_completed_task_ids)
+        stop_after = set(stop_after_task_ids)
+        graph_ids = set(graph.task_ids)
+        if not initial_completed.issubset(graph_ids):
+            raise ValueError("initial_completed_task_ids contains an unknown task")
+        if not stop_after.issubset(graph_ids):
+            raise ValueError("stop_after_task_ids contains an unknown task")
+        completed: set[str] = set(initial_completed)
+        traversed: set[str] = set(initial_completed)
         waves: list[TaskScheduleWave] = []
         outcomes: list[TaskExecutionOutcome] = []
 
@@ -220,6 +230,16 @@ class DeterministicTaskScheduler:
                 for outcome in wave_outcomes
                 if outcome.status is TaskStatus.COMPLETED
             )
+
+            if stop_after and stop_after.issubset(completed):
+                return TaskSchedulingResult(
+                    graph=graph,
+                    waves=tuple(waves),
+                    outcomes=tuple(outcomes),
+                    status=TaskScheduleStatus.CHECKPOINTED,
+                    stopped_task_id=outcomes[-1].task_id,
+                    stop_reason="batch_checkpoint_reached",
+                )
 
         return TaskSchedulingResult(
             graph=graph,
