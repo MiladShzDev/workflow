@@ -1907,7 +1907,82 @@ class WebViewBridgeService {
       candidateText = normalized;
     }
 
+    final fallback = _extractSemanticJsonAroundSemanticMarkers(candidateText);
+    if (fallback != null) return fallback;
+
     return _extractSemanticJsonObjectFromText(candidateText);
+  }
+
+  static String? _extractSemanticJsonAroundSemanticMarkers(String text) {
+    if (!text.contains('intent_class') || !text.contains('operations')) {
+      return null;
+    }
+
+    final marker = text.indexOf('intent_class');
+    if (marker < 0) return null;
+
+    final starts = <int>[];
+    var start = text.lastIndexOf('{', marker);
+    while (start >= 0 && starts.length < 24) {
+      starts.add(start);
+      start = text.lastIndexOf('{', start - 1);
+    }
+
+    for (final candidateStart in starts.reversed) {
+      final tail = text.substring(candidateStart);
+      final normalized = tail
+          .replaceAll(r'\\\"', '"')
+          .replaceAll(r'\\n', '\n')
+          .replaceAll(r'\\r', '\r');
+
+      final candidate = _extractSemanticJsonObjectFromText(normalized);
+      if (candidate != null) return candidate;
+
+      final markerIndex = normalized.indexOf('intent_class');
+      if (markerIndex < 0) continue;
+      final localStart = normalized.lastIndexOf('{', markerIndex);
+      if (localStart < 0) continue;
+
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+      for (var index = localStart; index < normalized.length; index++) {
+        final character = String.fromCharCode(normalized.codeUnitAt(index));
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (character == r'\') {
+            escaped = true;
+          } else if (character == '"') {
+            inString = false;
+          }
+          continue;
+        }
+
+        if (character == '"') {
+          inString = true;
+        } else if (character == '{') {
+          depth++;
+        } else if (character == '}') {
+          depth--;
+          if (depth == 0) {
+            final candidateText = normalized.substring(localStart, index + 1);
+            try {
+              final decoded = jsonDecode(candidateText);
+              if (decoded is Map &&
+                  decoded.containsKey('intent_class') &&
+                  decoded.containsKey('operations') &&
+                  !_isSemanticTemplateCandidate(decoded)) {
+                return candidateText;
+              }
+            } catch (_) {}
+            break;
+          }
+        }
+      }
+    }
+
+    return null;
   }
 
   static String? _extractSemanticJsonObjectFromText(String text) {
