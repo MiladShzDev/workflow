@@ -152,11 +152,6 @@ class ExecutionEngine:
                     capability=capability,
                 )
 
-        self._logger.info(
-            "LIFECYCLE provider_execution START request_id=%s provider=%s",
-            request_id,
-            provider,
-        )
         provider_task = (
             coding_plan.provider_prompt
             if coding_plan is not None
@@ -184,6 +179,11 @@ class ExecutionEngine:
                 }
             provider = route["provider"]
 
+        self._logger.info(
+            "LIFECYCLE provider_execution START request_id=%s provider=%s",
+            request_id,
+            provider,
+        )
         self.context_tracker.provider_used(provider, "execution_started")
         await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task})
         bridge_result = await self.bridge.execute(
