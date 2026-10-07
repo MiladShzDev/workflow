@@ -1234,7 +1234,7 @@ class WebViewBridgeService {
                   var semanticScanBuffer = '';
                   var maxSemanticBytes = 64 * 1024;
                   var updateSemanticProbe = function(text) {
-                    if (!text) return false;
+                    if (!text) return;
                     semanticScanBuffer = (semanticScanBuffer + text).slice(-maxSemanticBytes);
                     streamMeta.has_intent_class =
                       streamMeta.has_intent_class ||
@@ -1242,25 +1242,13 @@ class WebViewBridgeService {
                     streamMeta.has_operations =
                       streamMeta.has_operations ||
                       semanticScanBuffer.indexOf('operations') >= 0;
-                    if (streamMeta.has_intent_class && streamMeta.has_operations) {
-                      final_marker_index:
-                      {
-                        var intentIndex = semanticScanBuffer.indexOf('intent_class');
-                        var operationsIndex = semanticScanBuffer.indexOf('operations');
-                        var markerIndex = Math.max(intentIndex, operationsIndex);
-                        var lineBreakIndex = Math.max(
-                          semanticScanBuffer.lastIndexOf('\\n'),
-                          semanticScanBuffer.lastIndexOf('\\r')
-                        );
-                        if (markerIndex >= 0 && lineBreakIndex > markerIndex) {
-                          streamMeta.semantic_markers_detected = true;
-                          state.semantic_sse = semanticScanBuffer;
-                          state.semantic_sse_at = Date.now();
-                          return true;
-                        }
-                      }
-                    }
-                    return false;
+                    streamMeta.semantic_markers_detected =
+                      streamMeta.has_intent_class && streamMeta.has_operations;
+                  };
+                  var finalizeSemanticProbe = function() {
+                    if (!streamMeta.semantic_markers_detected) return;
+                    state.semantic_sse = semanticScanBuffer;
+                    state.semantic_sse_at = Date.now();
                   };
                   var readNext = function() {
                     return reader.read().then(function(result) {
@@ -1285,26 +1273,9 @@ class WebViewBridgeService {
                           updateSemanticProbe(text);
                         }
                       }
-                      if (streamMeta.semantic_markers_detected) {
-                        streamMeta.read_stopped_after_semantic_markers = true;
-                        try { reader.cancel(); } catch (_) {}
-                        try { reader.releaseLock(); } catch (_) {}
-                        streamMeta.likely_sse =
-                          streamMeta.likely_sse ||
-                          streamMeta.data_line_count > 0 ||
-                          streamMeta.event_line_count > 0;
-                        record(
-                          'fetch-response-stream-meta',
-                          method,
-                          url,
-                          response && response.status,
-                          response && response.ok,
-                          streamMeta
-                        );
-                        return;
-                      }
                       if (result && result.done) {
                         streamMeta.read_completed = true;
+                        finalizeSemanticProbe();
                         try { reader.releaseLock(); } catch (_) {}
                         streamMeta.likely_sse =
                           streamMeta.likely_sse ||
@@ -1324,6 +1295,7 @@ class WebViewBridgeService {
                         streamMeta.chunk_count >= maxChunks ||
                         streamMeta.total_chunk_bytes >= maxBytes
                       ) {
+                        finalizeSemanticProbe();
                         streamMeta.read_stopped_after_limit = true;
                         try { reader.cancel(); } catch (_) {}
                         try { reader.releaseLock(); } catch (_) {}
@@ -1348,7 +1320,7 @@ class WebViewBridgeService {
                     streamMeta.read_error = true;
                     try { reader.releaseLock(); } catch (_) {}
                     if (streamMeta.semantic_markers_detected) {
-                      streamMeta.read_stopped_after_semantic_markers = true;
+                      finalizeSemanticProbe();
                       record(
                         'fetch-response-stream-meta',
                         method,
