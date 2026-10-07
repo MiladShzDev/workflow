@@ -497,8 +497,7 @@ class WebViewBridgeService {
         final signature = _normalize(finalCandidate);
         if (signature.isEmpty) continue;
 
-        if (signature == lastSignature) {
-          stableCount++;
+        if (signature == lastSignature) {          stableCount++;
         } else {
           lastSignature = signature;
           lastResponse = finalCandidate;
@@ -811,6 +810,7 @@ class WebViewBridgeService {
     var escapedQuotes = 0;
     final markerMapShapes = <Map<String, dynamic>>[];
     final markerStringShapes = <Map<String, dynamic>>[];
+    final markerStringParseability = <Map<String, dynamic>>[];
 
     void inspectMarkerShape(dynamic value, String path) {
       if (value is Map) {
@@ -847,6 +847,56 @@ class WebViewBridgeService {
           'has_intent_class': value.contains('intent_class'),
           'has_operations': value.contains('operations'),
         });
+
+        if (markerStringParseability.length < 4) {
+          final trimmed = value.trim();
+          var bracePairs = 0;
+          var inString = false;
+          var escaped = false;
+          var depth = 0;
+          var singleQuotes = 0;
+          var doubleQuotes = 0;
+          var backslashes = 0;
+          for (var index = 0; index < trimmed.length; index++) {
+            final character = String.fromCharCode(trimmed.codeUnitAt(index));
+            if (character == r'\') backslashes += 1;
+            if (character == "'") singleQuotes += 1;
+            if (character == '"') doubleQuotes += 1;
+            if (inString) {
+              if (escaped) {
+                escaped = false;
+              } else if (character == r'\') {
+                escaped = true;
+              } else if (character == '"') {
+                inString = false;
+              }
+              continue;
+            }
+            if (character == '"') {
+              inString = true;
+              continue;
+            }
+            if (character == '{') {
+              depth += 1;
+            } else if (character == '}' && depth > 0) {
+              depth -= 1;
+              if (depth == 0) bracePairs += 1;
+            }
+          }
+          markerStringParseability.add({
+            'path': path,
+            'trimmed_length': trimmed.length,
+            'first_char': trimmed.isEmpty ? '' : trimmed[0],
+            'last_char': trimmed.isEmpty ? '' : trimmed[trimmed.length - 1],
+            'brace_pairs': bracePairs,
+            'unclosed_brace_depth': depth,
+            'single_quote_count': singleQuotes,
+            'double_quote_count': doubleQuotes,
+            'backslash_count': backslashes,
+            'direct_extraction': _extractSemanticJsonObjectFromText(value) != null,
+            'encoded_extraction': _extractSemanticJsonFromEncodedText(value) != null,
+          });
+        }
       }
     }
 
@@ -898,6 +948,7 @@ class WebViewBridgeService {
       'has_done_marker': raw.contains('[DONE]'),
       'marker_map_shapes': markerMapShapes,
       'marker_string_shapes': markerStringShapes,
+      'marker_string_parseability': markerStringParseability,
       'raw_candidate_extraction': _extractSemanticJsonObjectFromText(raw) != null,
       'normalized_candidate_extraction':
           _extractSemanticJsonObjectFromText(raw.replaceAll(r'\\"', '"')) != null,
@@ -997,8 +1048,7 @@ class WebViewBridgeService {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
-  const value = window.__myagentSendDiagnostics;
-  return JSON.stringify(value || null);
+  const value = window.__myagentSendDiagnostics;  return JSON.stringify(value || null);
 })();
 ''');
       final decoded = _decodeJavaScriptResult(result);
@@ -1498,7 +1548,6 @@ class WebViewBridgeService {
       targetWindow.__myagentNetworkRequestProbe = state;
     } catch (_) {}
   }
-
   function installNetworkRequestProbes(rootWindow) {
     var sharedState = targetWindowProbeState();
     installNetworkRequestProbe(rootWindow, sharedState);
@@ -1997,372 +2046,3 @@ class WebViewBridgeService {
         goal == 'canonical goal or empty' &&
         operationsIsTemplate;
   }
-
-  static String? _extractSemanticJsonFromEncodedText(String text) {
-    var candidateText = text;
-
-    for (var pass = 0; pass < 5; pass++) {
-      final direct = _extractSemanticJsonObjectFromText(candidateText);
-      if (direct != null) return direct;
-
-      try {
-        final decoded = jsonDecode(candidateText);
-        if (decoded is Map || decoded is List) {
-          final nested = _findSemanticJson(decoded);
-          if (nested != null) return nested;
-        }
-        if (decoded is String && decoded != candidateText) {
-          candidateText = decoded;
-          continue;
-        }
-      } catch (_) {}
-
-      final normalized = candidateText.replaceAll(r'\"', '"');
-      if (normalized == candidateText) break;
-      candidateText = normalized;
-    }
-
-    return _extractSemanticJsonObjectFromText(candidateText);
-  }
-
-  static String? _extractSemanticJsonObjectFromText(String text) {
-    if (!text.contains('intent_class') || !text.contains('operations')) {
-      return null;
-    }
-
-    for (var start = text.indexOf('{');
-        start >= 0;
-        start = text.indexOf('{', start + 1)) {
-      var depth = 0;
-      var inString = false;
-      var escaped = false;
-
-      for (var index = start; index < text.length; index++) {
-        final character = String.fromCharCode(text.codeUnitAt(index));
-
-        if (inString) {
-          if (escaped) {
-            escaped = false;
-          } else if (character == r'\') {
-            escaped = true;
-          } else if (character == '"') {
-            inString = false;
-          }
-          continue;
-        }
-
-        if (character == '"') {
-          inString = true;
-          continue;
-        }
-        if (character == '{') {
-          depth += 1;
-        } else if (character == '}') {
-          depth -= 1;
-          if (depth == 0) {
-            final candidate = text.substring(start, index + 1).trim();
-            try {
-              final decoded = jsonDecode(candidate);
-              if (decoded is Map &&
-                  decoded.containsKey('intent_class') &&
-                  decoded.containsKey('operations') &&
-                  !_isSemanticTemplateCandidate(decoded)) {
-                return candidate;
-              }
-            } catch (_) {}
-            break;
-          }
-        }
-      }
-    }
-    return null;
-  }
-
-  static String? _extractChatGPTJsonFromBodyText(String bodyText) {
-    if (bodyText.isEmpty) return null;
-
-    const startMarker = '{';
-    const languageMarker = 'language';
-    const completionMarker = 'Response complete';
-    final languageIndex = bodyText.lastIndexOf(languageMarker);
-    if (languageIndex < 0) return null;
-
-    final startIndex = bodyText.lastIndexOf(startMarker, languageIndex);
-    if (startIndex < 0) return null;
-
-    final completionIndex = bodyText.indexOf(completionMarker, languageIndex);
-    final searchEnd = completionIndex >= 0 ? completionIndex : bodyText.length;
-    if (startIndex >= searchEnd) return null;
-
-    final source = bodyText.substring(startIndex, searchEnd);
-    final endIndex = source.lastIndexOf('}');
-    if (endIndex < 0) return null;
-
-    final candidates = <String>[
-      source.substring(0, endIndex + 1).trim(),
-    ];
-    final normalized = candidates.first.replaceAll(r'\\"', '"');
-    if (normalized != candidates.first) {
-      candidates.add(normalized);
-    }
-
-    for (final candidate in candidates) {
-      try {
-        final decoded = jsonDecode(candidate);
-        if (decoded is Map<String, dynamic> &&
-            !_isSemanticTemplateCandidate(decoded)) {
-          return candidate;
-        }
-      } catch (_) {
-        // The visible page may contain partial streaming JSON; keep polling.
-      }
-    }
-    return null;
-  }
-
-  static Future<String?> _readChatGPTResponse(WebViewController controller) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
-(() => {
-  const selectors = [
-    "[data-message-author-role='assistant']",
-    "[data-role='assistant']",
-    "[data-message-author='assistant']",
-    "article[data-turn='assistant']",
-    "[data-testid^='conversation-turn-'][data-turn='assistant']"
-  ];
-  const messages = [];
-  for (const selector of selectors) {
-    for (const element of document.querySelectorAll(selector)) {
-      if (!messages.includes(element)) messages.push(element);
-    }  }
-  if (messages.length === 0) {
-    return JSON.stringify({found: false, count: 0, text: ""});
-  }
-  const visibleMessages = messages.filter((element) => {    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
-  });
-  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
-  const last = candidates[candidates.length - 1];
-  const markdown = last.querySelector('.markdown.prose');
-  const text = (markdown?.innerText || last.innerText || last.textContent || '').trim();
-  return JSON.stringify({found: true, count: candidates.length, text});
-})();
-''');
-
-      final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic>) {
-        final text = decoded['text'];
-        if (text is String && text.trim().isNotEmpty) {
-          debugPrint('CHATGPT RESPONSE FOUND: ${text.trim().length}');
-          return text.trim();
-        }
-        return null;
-      }
-      if (decoded is String && decoded.trim().isNotEmpty) return decoded.trim();
-      return null;
-    } catch (error) {
-      debugPrint('CHATGPT RESPONSE READ ERROR: $error');
-      return null;
-    }
-  }
-  static Future<_ProviderResponseSnapshot> _readMistralResponseSnapshot(
-    WebViewController controller,
-  ) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
-(() => {
-  const selectors = [
-    "[data-message-author-role='assistant']",
-    "[data-role='assistant']",
-    "[data-message-author='assistant']"
-  ];
-  const messages = [];
-  for (const selector of selectors) {
-    for (const element of document.querySelectorAll(selector)) {
-      if (!messages.includes(element)) messages.push(element);
-    }
-  }
-  const visibleMessages = messages.filter((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
-  });
-  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
-  const last = candidates[candidates.length - 1];
-  const content = last?.querySelector('[dir="auto"], .markdown, .prose');
-  const text = (
-    content?.innerText || content?.textContent || last?.innerText || last?.textContent || ""
-  ).trim();
-  return JSON.stringify({count: candidates.length, text});
-})();
-''');
-      final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic>) {
-        final text = decoded['text'];
-        final count = decoded['count'];
-        return _ProviderResponseSnapshot(
-          response: text is String && text.trim().isNotEmpty ? text.trim() : null,
-          messageCount: count is num ? count.toInt() : null,
-        );
-      }
-      return const _ProviderResponseSnapshot();
-    } catch (error) {
-      debugPrint('MISTRAL RESPONSE SNAPSHOT ERROR: $error');
-      return const _ProviderResponseSnapshot();
-    }
-  }
-
-  static Future<String?> _readMistralResponse(WebViewController controller) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
-(() => {
-  const selectors = [
-    "[data-message-author-role='assistant']",
-    "[data-role='assistant']",
-    "[data-message-author='assistant']"
-  ];
-  const messages = [];
-  for (const selector of selectors) {
-    for (const element of document.querySelectorAll(selector)) {
-      if (!messages.includes(element)) messages.push(element);
-    }
-  }
-  const visibleMessages = messages.filter((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 &&
-      getComputedStyle(element).visibility !== "hidden";
-  });
-  const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
-  const last = candidates[candidates.length - 1];
-  if (!last) {
-    return JSON.stringify({found: false, count: 0, text: ""});
-  }
-
-  const content = last.querySelector(
-    '[dir="auto"], .markdown, .prose'
-  );
-  const extracted = (
-    content?.innerText ||
-    content?.textContent ||
-    last.innerText ||
-    last.textContent ||
-    ""
-  ).trim();
-
-  return JSON.stringify({
-    found: extracted.length > 0,
-    count: candidates.length,
-    text: extracted
-  });
-})();
-''');
-
-      final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic>) {
-        final value = decoded['text'];        if (value is String && value.trim().isNotEmpty) {
-          debugPrint('MISTRAL RESPONSE FOUND: ${value.trim().length}');
-          return value.trim();
-        }
-        return null;
-      }
-      if (decoded is String && decoded.trim().isNotEmpty) {
-        return decoded.trim();
-      }
-      return null;
-    } catch (error) {
-      debugPrint('MISTRAL RESPONSE READ ERROR: $error');
-      return null;
-    }
-  }
-
-  static Future<String?> _readPageText(WebViewController controller) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
-(() => document.body.innerText || "")();
-''');
-      final text = _decodeJavaScriptString(result);
-      if (text == null || text.trim().isEmpty) return null;
-      return text.trim();
-    } catch (error) {
-      debugPrint('READ PAGE ERROR: $error');
-      return null;
-    }
-  }
-
-  static dynamic _decodeJavaScriptResult(Object? result) {
-    if (result == null) return null;
-    final raw = result.toString().trim();
-    if (raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is String) {
-        try {
-          return jsonDecode(decoded);
-        } catch (_) {
-          return decoded;
-        }
-      }
-      return decoded;
-    } catch (_) {
-      return raw;
-    }
-  }
-
-  static String? _decodeJavaScriptString(Object? result) {
-    if (result == null) return null;
-    final raw = result.toString().trim();
-    if (raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is String) return decoded;
-      return decoded.toString();
-    } catch (_) {
-      return raw;
-    }
-  }
-
-  static String _normalize(String value) {
-    return value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
-  }
-
-  static Future<String?> readLastResponse(String provider) async {
-    final controller = _controllers[provider];
-    if (controller == null) return null;
-    return _readProviderResponse(controller, provider);
-  }
-}
-
-class _ProviderResponseSnapshot {
-  final String? response;
-  final int? messageCount;
-  final String? extractionMode;
-  final String? bodyText;
-  final int? shadowRootCount;
-  final int? sameOriginIframeCount;
-  final int? searchedRootCount;
-  final int? searchedIframeCount;
-  final String? responseProbe;
-  final String? responseTopologyDiagnostics;
-  final String? responseRenderDiagnostics;
-
-  const _ProviderResponseSnapshot({
-    this.response,
-    this.messageCount,
-    this.extractionMode,
-    this.bodyText,
-    this.shadowRootCount,
-    this.sameOriginIframeCount,
-    this.searchedRootCount,
-    this.searchedIframeCount,
-    this.responseProbe,
-    this.responseTopologyDiagnostics,
-    this.responseRenderDiagnostics,
-  });
-}
-
-class _ObservationResult {
-  final String? response;
-  final String? reason;
-
-  const _ObservationResult({this.response, this.reason});
-}
