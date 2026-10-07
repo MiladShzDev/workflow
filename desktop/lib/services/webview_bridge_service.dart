@@ -795,6 +795,72 @@ class WebViewBridgeService {
       debugPrint('GROK RESPONSE READ ERROR: $error');
       return null;
     }  }
+  static Map<String, dynamic> _chatGPTSemanticExtractionDiagnostics(String raw) {
+    final lines = raw.split(RegExp(r'\\r?\\n'));
+    var dataLines = 0;
+    var eventLines = 0;
+    var jsonPayloads = 0;
+    var jsonMaps = 0;
+    var jsonLists = 0;
+    var jsonStrings = 0;
+    var malformedJsonPayloads = 0;
+    var intentMarkers = 0;
+    var operationsMarkers = 0;
+    var openBraces = 0;
+    var closeBraces = 0;
+    var escapedQuotes = 0;
+
+    for (final rawLine in lines) {
+      final line = rawLine.trim();
+      if (line.startsWith('data:')) {
+        dataLines += 1;
+        final payload = line.substring(5).trim();
+        if (payload.isEmpty || payload == '[DONE]') continue;
+        intentMarkers += 'intent_class'.allMatches(payload).length;
+        operationsMarkers += 'operations'.allMatches(payload).length;
+        openBraces += '{'.allMatches(payload).length;
+        closeBraces += '}'.allMatches(payload).length;
+        escapedQuotes += RegExp(r'\\\\?"').allMatches(payload).length;
+        try {
+          final decoded = jsonDecode(payload);
+          jsonPayloads += 1;
+          if (decoded is Map) {
+            jsonMaps += 1;
+          } else if (decoded is List) {
+            jsonLists += 1;
+          } else if (decoded is String) {
+            jsonStrings += 1;
+          }
+        } catch (_) {
+          malformedJsonPayloads += 1;
+        }
+      } else if (line.startsWith('event:')) {
+        eventLines += 1;
+      }
+    }
+
+    return {
+      'raw_length': raw.length,
+      'line_count': lines.length,
+      'data_line_count': dataLines,
+      'event_line_count': eventLines,
+      'json_payload_count': jsonPayloads,
+      'json_map_count': jsonMaps,
+      'json_list_count': jsonLists,
+      'json_string_count': jsonStrings,
+      'malformed_json_payload_count': malformedJsonPayloads,
+      'intent_marker_count': intentMarkers,
+      'operations_marker_count': operationsMarkers,
+      'open_brace_count': openBraces,
+      'close_brace_count': closeBraces,
+      'escaped_quote_count': escapedQuotes,
+      'has_done_marker': raw.contains('[DONE]'),
+      'raw_candidate_extraction': _extractSemanticJsonObjectFromText(raw) != null,
+      'normalized_candidate_extraction':
+          _extractSemanticJsonObjectFromText(raw.replaceAll(r'\\"', '"')) != null,
+    };
+  }
+
   static Future<String?> _readChatGPTNetworkSemanticResponse(
     WebViewController controller,  ) async {
     try {
@@ -823,6 +889,12 @@ class WebViewBridgeService {
             'capturedAt=${sseAt ?? 0} '
             'extracted=${extracted != null}',
           );
+          if (extracted == null) {
+            debugPrint(
+              'CHATGPT NETWORK SEMANTIC EXTRACTION DIAGNOSTICS '
+              '${jsonEncode(_chatGPTSemanticExtractionDiagnostics(sse))}',
+            );
+          }
           return extracted;
         }
 
