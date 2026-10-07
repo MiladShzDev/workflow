@@ -825,9 +825,9 @@ class WebViewBridgeService {
           final extracted = extractChatGPTJsonFromSse(sse);
           debugPrint(
             'CHATGPT NETWORK SEMANTIC CAPTURE '
-            'sseLength=\${sse.length} '
-            'capturedAt=\${sseAt ?? 0} '
-            'extracted=\${extracted != null}',
+            'sseLength=${sse.length} '
+            'capturedAt=${sseAt ?? 0} '
+            'extracted=${extracted != null}',
           );
           return extracted;
         }
@@ -868,7 +868,7 @@ class WebViewBridgeService {
             }).toList();
             debugPrint(
               'CHATGPT NETWORK PROBE DIAGNOSTICS '
-              '\${jsonEncode(summary)}',
+              '${jsonEncode(summary)}',
             );
           } else {
             debugPrint('CHATGPT NETWORK PROBE DIAGNOSTICS records=0');
