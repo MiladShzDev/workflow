@@ -1,3 +1,4 @@
+import logging
 from agent.actions.models import ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
 from agent.actions.validator import ActionValidator
@@ -6,6 +7,8 @@ from agent.workspace import WorkspaceManager
 
 
 class ActionExecutor:
+
+    _logger = logging.getLogger(__name__)
 
     def __init__(
         self,
@@ -31,6 +34,7 @@ class ActionExecutor:
 
         try:
             validation = self._validator.validate(request)
+            self._logger.info("E2E ACTION_VALIDATOR request=%s success=%s action=%s", request.parameters.get("request_id"), validation.success, request.name)
         except Exception:
             return ActionResult(
                 success=False,
@@ -51,7 +55,9 @@ class ActionExecutor:
             )
 
         try:
+            self._logger.info("E2E ACTION_EXECUTOR START action=%s", request.name)
             result = action.execute(request)
+            self._logger.info("E2E ACTION_EXECUTOR RESULT action=%s success=%s", request.name, getattr(result, "success", None))
         except Exception as exc:
             return ActionResult(
                 success=False,
