@@ -397,8 +397,7 @@ class WebViewBridgeService {
     String prompt,
     WebViewController controller, {
     String interactionKind = 'execution',
-    String? initialResponse,    int? initialMessageCount,    String? initialBodyText,
-  }) async {
+    String? initialResponse,    int? initialMessageCount,    String? initialBodyText,  }) async {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
     final initialSignature =
         initialResponse == null ? null : _normalize(initialResponse);
@@ -797,8 +796,7 @@ class WebViewBridgeService {
       return null;
     }  }
   static Future<String?> _readChatGPTNetworkSemanticResponse(
-    WebViewController controller,
-  ) async {
+    WebViewController controller,  ) async {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
@@ -1197,8 +1195,7 @@ class WebViewBridgeService {
                 };
                 if (body && typeof body.getReader === 'function') {                  var reader = body.getReader();
                   var decoder = typeof TextDecoder === 'function' ? new TextDecoder() : null;
-                  var maxChunks = 64;
-                  var maxBytes = 256 * 1024;
+                  var maxChunks = 64;                  var maxBytes = 256 * 1024;
                   var semanticScanBuffer = '';
                   var maxSemanticBytes = 64 * 1024;
                   var updateSemanticProbe = function(text) {
@@ -1597,8 +1594,7 @@ class WebViewBridgeService {
     }  }
 
   function addCandidate(value) {
-    var nodeText = String(value || '').trim();
-    if (
+    var nodeText = String(value || '').trim();    if (
       nodeText.length > 0 &&
       nodeText.length <= 16000 &&
       nodeText.indexOf('intent_class') >= 0 &&
@@ -1751,7 +1747,7 @@ class WebViewBridgeService {
     // streamed text. Parse all supported representations through the same
     // semantic contract instead of assuming every capture is line-framed SSE.
     final collectedText = StringBuffer();
-    for (final rawLine in raw.split(RegExp(r'\\r?\\n'))) {
+    for (final rawLine in raw.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       final payload = line.substring(5).trim();
@@ -1997,8 +1993,7 @@ class WebViewBridgeService {
   if (messages.length === 0) {
     return JSON.stringify({found: false, count: 0, text: ""});
   }
-  const visibleMessages = messages.filter((element) => {
-    const rect = element.getBoundingClientRect();
+  const visibleMessages = messages.filter((element) => {    const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== "hidden";
   });
   const candidates = visibleMessages.length > 0 ? visibleMessages : messages;
