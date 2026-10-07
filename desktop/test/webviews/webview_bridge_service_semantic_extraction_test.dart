@@ -233,7 +233,7 @@ void main() {
         'operations': [],
       }),
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final planning = {
       'schema_version': '1',
@@ -258,7 +258,7 @@ void main() {
         'v': jsonEncode(planning),
       }),
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final payload = {
       'semantic_sse': semanticSse,
