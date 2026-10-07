@@ -796,7 +796,7 @@ class WebViewBridgeService {
       return null;
     }  }
   static Map<String, dynamic> _chatGPTSemanticExtractionDiagnostics(String raw) {
-    final lines = raw.split(RegExp(r'\\r?\\n'));
+    final lines = raw.split(RegExp(r'\r?\n'));
     var dataLines = 0;
     var eventLines = 0;
     var jsonPayloads = 0;
