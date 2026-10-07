@@ -1303,6 +1303,12 @@ class WebViewBridgeService {
                           if (isChatGPTConversationResponse) {
                             conversationResponseBuffer =
                                 (conversationResponseBuffer + text).slice(-maxBytes);
+                            // Publish the latest complete snapshot as chunks arrive.
+                            // ChatGPT may keep the response stream open after the
+                            // assistant content is already consumable; waiting for
+                            // reader.done can make Desktop miss a valid response.
+                            state.latest_sse = conversationResponseBuffer;
+                            state.latest_sse_at = Date.now();
                           }
                           var lines = text.split(/\\r?\\n/);
                           for (var i = 0; i < lines.length; i++) {
