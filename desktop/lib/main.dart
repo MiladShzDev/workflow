@@ -425,24 +425,165 @@ class AgentHome extends StatelessWidget {
 
 class ActiveTaskProgressView extends StatefulWidget {
   final List<Map<String, dynamic>> items;
+
   const ActiveTaskProgressView({super.key, required this.items});
-  @override State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
+
+  @override
+  State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
 }
 
-class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView> with SingleTickerProviderStateMixin {
+class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  @override void initState() { super.initState(); _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat(); }
-  @override void dispose() { _controller.dispose(); super.dispose(); }
-  @override Widget build(BuildContext context) {
-    if (widget.items.isEmpty) return const SizedBox.shrink();
-    return Container(width: double.infinity, constraints: const BoxConstraints(maxWidth: 800), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: border)),
-      child: AnimatedSize(duration: const Duration(milliseconds: 180), curve: Curves.easeOut, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final item in widget.items) Padding(key: ValueKey<String>('active-progress-${item['id']}'), padding: const EdgeInsets.symmetric(vertical: 4), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AnimatedBuilder(animation: _controller, builder: (context, child) => Opacity(opacity: 0.55 + (_controller.value * 0.45), child: child), child: const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.auto_awesome_rounded, size: 15, color: primary))),
-          const SizedBox(width: 10),
-          Expanded(child: ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (bounds) { final shift = (_controller.value * 2) - 1; return LinearGradient(begin: Alignment(shift - 1, 0), end: Alignment(shift + 1, 0), colors: const [Colors.white54, primary, Colors.white, primary, Colors.white54]).createShader(bounds); }, child: Text(item['label']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.35)))),
-        ])),
-      ])),
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Shader _progressShader(Rect bounds) {
+    final shift = (_controller.value * 2) - 1;
+    return LinearGradient(
+      begin: Alignment(shift - 1.4, 0),
+      end: Alignment(shift + 1.4, 0),
+      colors: const [
+        Colors.white38,
+        Colors.white,
+        primary,
+        Colors.white,
+        Colors.white38,
+      ],
+      stops: const [0.0, 0.32, 0.5, 0.68, 1.0],
+    ).createShader(bounds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleItems = widget.items.isEmpty
+        ? const [
+            {'id': 'preparing', 'label': 'Preparing task…'},
+          ]
+        : widget.items;
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 800),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: primary.withOpacity(0.28)),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withOpacity(0.08),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _controller.value * 6.283185307,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: _progressShader,
+                      child: child,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 17,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: _progressShader,
+                    child: const Text(
+                      'Working…',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final item in visibleItems)
+              Padding(
+                key: ValueKey<String>('active-progress-${item['id']}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => Opacity(
+                        opacity: 0.45 +
+                            (0.55 *
+                                (0.5 +
+                                    (0.5 *
+                                        (1 -
+                                            ((_controller.value - 0.5).abs() *
+                                                2))))),
+                        child: child,
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.circle,
+                          size: 6,
+                          color: primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: _progressShader,
+                        child: Text(
+                          item['label']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
