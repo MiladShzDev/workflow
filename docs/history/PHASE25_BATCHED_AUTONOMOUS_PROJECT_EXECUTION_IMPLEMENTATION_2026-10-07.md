@@ -47,6 +47,19 @@ When the final Batch completes and all Tasks are verified, the existing terminal
 - Regression coverage
   - added a two-Batch execution test proving first-run stop and second-run advancement without duplicate execution.
 
+## Next implementation slice — Task output contract execution binding
+
+The provider-planned `TaskOutputContract` is now carried by `ProjectPlan` and durably persisted by the existing Project control-plane materializer. Production provider execution resolves the contract by `task_id`, converts the provider text response into a canonical `ActionRequest`, and delegates the resulting mutation through the existing `ActionExecutor` path. No provider receives Workspace access and no second mutation authority is introduced.
+
+Whole-file modes are executable today:
+
+- `CREATE_FILE` → canonical `create_file` ActionRequest.
+- `REPLACE_FILE` / `UPDATE_FILE` → canonical `write_file` ActionRequest.
+
+`UPDATE_SECTION` and `UPDATE_SYMBOL` remain fail-closed because the current canonical ActionProtocol has no partial-file mutation operation.
+
+Regression coverage now includes the production executor boundary: a provider response is bound to the planned target path and written only through the existing ActionExecutor.
+
 ## Architectural invariants
 
 - TaskGraph remains the dependency authority.
@@ -61,6 +74,8 @@ When the final Batch completes and all Tasks are verified, the existing terminal
 ## Validation state
 
 Developer-machine validation has not been executed in this environment, so this document does not claim local PASS or Phase 25.7 acceptance.
+
+The implementation commits in this slice are source changes only; no Desktop E2E evidence is being inferred from repository state.
 
 GitHub Actions results are informational only and are not treated as acceptance evidence under the project rules.
 
