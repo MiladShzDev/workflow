@@ -90,6 +90,24 @@ void main() {
     );
   });
 
+  test('reconstructs semantic JSON split across streamed string fragments', () {
+    const fragments = [
+      '{"message":{"content":{"parts":["{\"intent_class\":\"PROJECT\",',
+      '\"language\":\"en\",\"confidence\":0.99,',
+      '\"evidence\":[\"user requested a project\"],',
+      '\"goal\":\"Create Batch25Acceptance\",',
+      '\"operations\":[{\"kind\":\"create_file\"}]}"]}}}',
+    ];
+
+    final sse = fragments.map((fragment) => 'data: $fragment').join('\n') +
+        '\ndata: [DONE]\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(sse),
+      '{"intent_class":"PROJECT","language":"en","confidence":0.99,"evidence":["user requested a project"],"goal":"Create Batch25Acceptance","operations":[{"kind":"create_file"}]}',
+    );
+  });
+
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
