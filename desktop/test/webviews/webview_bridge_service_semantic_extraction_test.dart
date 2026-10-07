@@ -223,6 +223,40 @@ void main() {
     );
   });
 
+  test('reconstructs planning JSON across incremental ChatGPT delta snapshots', () {
+    const fragments = [
+      '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",',
+      '"project_id":"project-1","workspace_id":"workspace-1",',
+      '"project_intent":"Create Batch25Acceptance","mission_objective":"Create and verify files"}',
+    ];
+
+    final latestSse = fragments
+        .map(
+          (fragment) => 'data: ' +
+              jsonEncode({
+                'p': '/message/content/parts/0',
+                'o': 'append',
+                'v': fragment,
+              }),
+        )
+        .join('\\n') +
+        '\\ndata: [DONE]\\n';
+
+    final result = WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+      {
+        'semantic_sse': '',
+        'semantic_sse_at': 1,
+        'latest_sse': latestSse,
+        'latest_sse_at': 2,
+      },
+      interactionKind: 'planning',
+    );
+
+    expect(result, contains('"schema_version":"1"'));
+    expect(result, contains('"project_id":"project-1"'));
+    expect(result, contains('"project_intent":"Create Batch25Acceptance"'));
+  });
+
   test('uses generic latest SSE for planning instead of semantic admission SSE', () {
     final semanticSse = [
       'data: ' + jsonEncode({
