@@ -18,10 +18,8 @@ class ClaudeWebProvider(BaseAIProvider):
         self,
         message: str,
         request_id: str,
-        interaction_kind: str = "execution",
     ) -> str:
         return await super().send(
             message,
             request_id,
-            interaction_kind=interaction_kind,
         )
