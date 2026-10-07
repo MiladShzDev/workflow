@@ -127,7 +127,11 @@ class ProviderProjectPlanningAdapter:
             return index, provider.name
 
         provider = sorted(providers, key=rank)[0]
-        return await provider.send(prompt, envelope.request_id)
+        return await provider.send(
+            prompt,
+            envelope.request_id,
+            interaction_kind="planning",
+        )
 
     @staticmethod
     def _build_prompt(envelope: ProviderProjectPlanningRequest) -> str:
@@ -342,8 +346,13 @@ class ProviderProjectPlanningAdapter:
         if isinstance(raw, dict):
             return raw
         if isinstance(raw, str):
+            candidate = raw.strip()
+            if candidate.startswith("```") and candidate.endswith("```"):
+                lines = candidate.splitlines()
+                if len(lines) >= 3 and lines[0].strip().startswith("```") and lines[-1].strip() == "```":
+                    candidate = "\n".join(lines[1:-1]).strip()
             try:
-                return json.loads(raw.strip())
+                return json.loads(candidate)
             except (TypeError, ValueError, json.JSONDecodeError) as exc:
                 raise ValueError("provider planning response is not valid JSON") from exc
         raise ValueError("provider planning response has unsupported type")
