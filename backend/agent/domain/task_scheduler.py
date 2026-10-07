@@ -144,6 +144,8 @@ class DeterministicTaskScheduler:
         *,
         graph: TaskGraph,
         dispatcher: TaskDispatcher,
+        initial_completed_task_ids: frozenset[str] = frozenset(),
+        stop_after_task_ids: frozenset[str] = frozenset(),
     ) -> TaskSchedulingResult:
         if not isinstance(graph, TaskGraph):
             raise ValueError("graph must be a TaskGraph")
