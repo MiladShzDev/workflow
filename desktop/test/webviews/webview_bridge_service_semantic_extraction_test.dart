@@ -223,6 +223,58 @@ void main() {
     );
   });
 
+  test('uses generic latest SSE for planning instead of semantic admission SSE', () {
+    final semanticSse = [
+      'data: ' + jsonEncode({
+        'intent_class': 'PROJECT',
+        'language': 'en',
+        'confidence': 1.0,
+        'goal': 'Create Batch25Acceptance',
+        'operations': [],
+      }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    final planning = {
+      'schema_version': '1',
+      'plan_id': 'plan-1',
+      'mission_id': 'mission-1',
+      'project_id': 'project-1',
+      'workspace_id': 'workspace-1',
+      'project_intent': 'Create Batch25Acceptance',
+      'mission_objective': 'Create and verify files',
+      'architecture_intent': ['small project'],
+      'phases': [],
+      'batches': [],
+      'tasks': [],
+      'routing_requirements': [],
+      'execution_constraints': [],
+      'verification_intent': ['verify files'],
+    };
+    final latestSse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': jsonEncode(planning),
+      }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    final payload = {
+      'semantic_sse': semanticSse,
+      'semantic_sse_at': 1,
+      'latest_sse': latestSse,
+      'latest_sse_at': 2,
+    };
+
+    expect(
+      WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+        payload,
+        interactionKind: 'planning',
+      ),
+      jsonEncode(planning),
+    );
+  });
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
