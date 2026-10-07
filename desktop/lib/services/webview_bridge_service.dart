@@ -831,6 +831,49 @@ class WebViewBridgeService {
           );
           return extracted;
         }
+
+        final diagnosticsResult = await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  return JSON.stringify({
+    installed_at: probe && probe.installed_at ? Number(probe.installed_at) : 0,
+    records: probe && Array.isArray(probe.records)
+        ? probe.records.slice(-20)
+        : []
+  });
+})();
+''');
+        final diagnostics = _decodeJavaScriptResult(diagnosticsResult);
+        if (diagnostics is Map<String, dynamic>) {
+          final records = diagnostics['records'];
+          if (records is List && records.isNotEmpty) {
+            final summary = records.map((entry) {
+              if (entry is! Map) return entry;
+              final meta = entry['response_meta'];
+              final metaMap = meta is Map ? meta : const {};
+              return {
+                'kind': entry['kind'],
+                'method': entry['method'],
+                'status': entry['status'],
+                'url': entry['url'],
+                'content_type': metaMap['content_type'],
+                'body_length': metaMap['body_length'],
+                'likely_sse': metaMap['likely_sse'],
+                'has_intent_class': metaMap['has_intent_class'],
+                'has_operations': metaMap['has_operations'],
+                'data_line_count': metaMap['data_line_count'],
+                'chunk_count': metaMap['chunk_count'],
+                'total_chunk_bytes': metaMap['total_chunk_bytes'],
+              };
+            }).toList();
+            debugPrint(
+              'CHATGPT NETWORK PROBE DIAGNOSTICS '
+              '\${jsonEncode(summary)}',
+            );
+          } else {
+            debugPrint('CHATGPT NETWORK PROBE DIAGNOSTICS records=0');
+          }
+        }
       }
       return null;
     } catch (error) {
