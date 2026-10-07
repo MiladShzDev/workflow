@@ -42,7 +42,10 @@ class TaskOutputContract:
         if not isinstance(self.task_id, str) or not self.task_id.strip():
             raise ValueError("task_id must not be empty")
         path = self._text(self.relative_path, "relative_path", MAX_PATH_LENGTH)
-        if path.startswith("/") or path.startswith("\\") or ".." in path.split("/"):
+        normalized_path = path.replace("\\", "/")
+        if normalized_path.startswith("/") or any(
+            part == ".." for part in normalized_path.split("/")
+        ):
             raise ValueError("relative_path must remain workspace-relative")
         if not isinstance(self.mode, TaskOutputMode):
             raise ValueError("mode must be TaskOutputMode")
