@@ -823,12 +823,6 @@ class WebViewBridgeService {
             'capturedAt=${sseAt ?? 0} '
             'extracted=${extracted != null}',
           );
-          if (extracted == null) {
-            debugPrint(
-              'CHATGPT NETWORK SEMANTIC EXTRACTION DIAGNOSTICS '
-              '${jsonEncode(_chatGPTSemanticExtractionDiagnostics(sse))}',
-            );
-          }
           return extracted;
         }
 
@@ -1808,77 +1802,6 @@ class WebViewBridgeService {
     }
 
     return null;
-  }
-
-  static Map<String, dynamic> _chatGPTSemanticExtractionDiagnostics(
-    String raw,
-  ) {
-    final lines = raw.split(RegExp(r'\r?\n'));
-    var dataLineCount = 0;
-    var eventLineCount = 0;
-    var jsonPayloadCount = 0;
-    var jsonMapCount = 0;
-    var jsonListCount = 0;
-    var jsonStringCount = 0;
-    var malformedJsonPayloadCount = 0;
-
-    for (final rawLine in lines) {
-      final line = rawLine.trim();
-      if (line.startsWith('data:')) {
-        dataLineCount += 1;
-        final payload = line.substring(5).trim();
-        if (payload.isEmpty || payload == '[DONE]') continue;
-        try {
-          final decoded = jsonDecode(payload);
-          jsonPayloadCount += 1;
-          if (decoded is Map) {
-            jsonMapCount += 1;
-          } else if (decoded is List) {
-            jsonListCount += 1;
-          } else if (decoded is String) {
-            jsonStringCount += 1;
-          }
-        } catch (_) {
-          malformedJsonPayloadCount += 1;
-        }
-      } else if (line.startsWith('event:')) {
-        eventLineCount += 1;
-      }
-    }
-
-    final intentMarkerCount =
-        RegExp('intent_class').allMatches(raw).length;
-    final operationsMarkerCount =
-        RegExp('operations').allMatches(raw).length;
-
-    String? rawCandidate;
-    String? normalizedCandidate;
-    try {
-      rawCandidate = _extractSemanticJsonObjectFromText(raw);
-    } catch (_) {}
-    try {
-      normalizedCandidate = _extractSemanticJsonFromEncodedText(raw);
-    } catch (_) {}
-
-    return {
-      'raw_length': raw.length,
-      'line_count': lines.length,
-      'data_line_count': dataLineCount,
-      'event_line_count': eventLineCount,
-      'json_payload_count': jsonPayloadCount,
-      'json_map_count': jsonMapCount,
-      'json_list_count': jsonListCount,
-      'json_string_count': jsonStringCount,
-      'malformed_json_payload_count': malformedJsonPayloadCount,
-      'intent_marker_count': intentMarkerCount,
-      'operations_marker_count': operationsMarkerCount,
-      'open_brace_count': RegExp(r'\{').allMatches(raw).length,
-      'close_brace_count': RegExp(r'\}').allMatches(raw).length,
-      'escaped_quote_count': RegExp(r'\\\"').allMatches(raw).length,
-      'has_done_marker': raw.contains('[DONE]'),
-      'raw_candidate_extraction': rawCandidate != null,
-      'normalized_candidate_extraction': normalizedCandidate != null,
-    };
   }
 
   static String? _findSemanticJson(dynamic value) {
