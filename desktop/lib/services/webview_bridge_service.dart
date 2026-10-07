@@ -397,8 +397,7 @@ class WebViewBridgeService {
     String prompt,
     WebViewController controller, {
     String interactionKind = 'execution',
-    String? initialResponse,
-    int? initialMessageCount,
+    String? initialResponse,    int? initialMessageCount,
     String? initialBodyText,
   }) async {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
@@ -797,8 +796,7 @@ class WebViewBridgeService {
     } catch (error) {
       debugPrint('GROK RESPONSE READ ERROR: $error');
       return null;
-    }
-  }
+    }  }
 
   static Future<String?> _readChatGPTNetworkSemanticResponse(
     WebViewController controller,
@@ -1197,8 +1195,7 @@ class WebViewBridgeService {
                   read_completed: false,
                   read_stopped_after_limit: false,
                   read_stopped_after_semantic_markers: false,
-                  semantic_markers_detected: false,
-                  read_error: false
+                  semantic_markers_detected: false,                  read_error: false
                 };
                 if (body && typeof body.getReader === 'function') {
                   var reader = body.getReader();
@@ -1597,8 +1594,7 @@ class WebViewBridgeService {
         class_name: String(node.className || '').slice(0, 160),
         role: node.getAttribute ? (node.getAttribute('role') || '') : '',
         text_content_length: textContent.length,
-        inner_text_length: String(node.innerText || '').trim().length,
-        outer_html_sample: String(node.outerHTML || '').slice(0, 1200),
+        inner_text_length: String(node.innerText || '').trim().length,        outer_html_sample: String(node.outerHTML || '').slice(0, 1200),
         ancestors: ancestorSamples
       });
     }
@@ -1751,10 +1747,15 @@ class WebViewBridgeService {
 
   @visibleForTesting
   static String? extractChatGPTJsonFromSse(String sseText) {
-    if (sseText.trim().isEmpty) return null;
+    final raw = sseText.trim();
+    if (raw.isEmpty) return null;
 
+    // ChatGPT capture is transport-agnostic: semantic_sse may contain a
+    // conventional SSE body, a raw XHR/fetch response, or JSON containing
+    // streamed text. Parse all supported representations through the same
+    // semantic contract instead of assuming every capture is line-framed SSE.
     final collectedText = StringBuffer();
-    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
+    for (final rawLine in raw.split(RegExp(r'\\r?\\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       final payload = line.substring(5).trim();
@@ -1777,7 +1778,39 @@ class WebViewBridgeService {
       if (streamedCandidate != null) return streamedCandidate;
     }
 
-    return _extractSemanticJsonObjectFromText(collectedText.toString());
+    final framedCandidate =
+        _extractSemanticJsonObjectFromText(collectedText.toString());
+    if (framedCandidate != null) return framedCandidate;
+
+    // The network probe also stores raw XHR/fetch bodies. Those bodies do not
+    // necessarily contain "data:" records, so inspect the captured body
+    // directly before declaring semantic extraction unsuccessful.
+    try {
+      final decodedRaw = jsonDecode(raw);
+      final decodedCandidate = _findSemanticJson(decodedRaw);
+      if (decodedCandidate != null) return decodedCandidate;
+      final decodedStrings = StringBuffer();
+      _appendSemanticStrings(decodedRaw, decodedStrings);
+      final nestedCandidate =
+          _extractSemanticJsonObjectFromText(decodedStrings.toString());
+      if (nestedCandidate != null) return nestedCandidate;
+    } catch (_) {
+      // Raw capture is not necessarily a standalone JSON document.
+    }
+
+    final rawCandidates = <String>[
+      raw,
+      raw.replaceAll(r'\"', '"'),
+      raw.replaceAll(r'\\n', '\\n').replaceAll(r'\\r', '\\r'),
+    ];
+
+    for (final candidateText in rawCandidates) {
+      final candidate =
+          _extractSemanticJsonObjectFromText(candidateText);
+      if (candidate != null) return candidate;
+    }
+
+    return null;
   }
 
   static String? _findSemanticJson(dynamic value) {
@@ -1997,7 +2030,6 @@ class WebViewBridgeService {
       return null;
     }
   }
-
   static Future<_ProviderResponseSnapshot> _readMistralResponseSnapshot(
     WebViewController controller,
   ) async {
