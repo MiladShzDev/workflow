@@ -381,7 +381,11 @@ class ProjectExecutionLoop:
             and task.verification_status is ProjectExecutionVerificationStatus.VERIFIED
         )
         if stop_at_batch_checkpoint:
-            next_batch_id = (\n                self._next_batch_id(model=current_model, state=current_state)\n                if current_state.status is ProjectExecutionStatus.PAUSED_AT_BATCH_CHECKPOINT\n                else current_state.current_batch_id\n            )
+            next_batch_id = (
+                self._next_batch_id(model=current_model, state=current_state)
+                if current_state.status is ProjectExecutionStatus.PAUSED_AT_BATCH_CHECKPOINT
+                else current_state.current_batch_id
+            )
             if next_batch_id is None:
                 raise ValueError("batch execution state does not identify a batch")
             batch_stop_ids = frozenset(self._batch_task_ids(current_model, next_batch_id))
