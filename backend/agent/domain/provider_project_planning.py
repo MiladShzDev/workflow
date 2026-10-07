@@ -81,6 +81,7 @@ class ValidatedProviderProjectPlan:
     execution_constraints: tuple[str, ...]
     verification_intent: tuple[str, ...]
     schema_version: str
+    output_contracts: TaskOutputContractBinding
 
 
 class ProviderProjectPlanningAdapter:
