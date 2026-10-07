@@ -441,7 +441,7 @@ class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView> with Si
           AnimatedBuilder(animation: _controller, builder: (context, child) => Opacity(opacity: 0.55 + (_controller.value * 0.45), child: child), child: const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.auto_awesome_rounded, size: 15, color: primary))),
           const SizedBox(width: 10),
           Expanded(child: ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (bounds) { final shift = (_controller.value * 2) - 1; return LinearGradient(begin: Alignment(shift - 1, 0), end: Alignment(shift + 1, 0), colors: const [Colors.white54, primary, Colors.white, primary, Colors.white54]).createShader(bounds); }, child: Text(item['label']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.35)))),
-        ]),
+        ])),
       ])),
     );
   }
