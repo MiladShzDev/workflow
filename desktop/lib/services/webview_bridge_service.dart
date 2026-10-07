@@ -457,7 +457,7 @@ class WebViewBridgeService {
               networkSemanticResponse.trim().isNotEmpty) {
             debugPrint(
               'CHATGPT NETWORK SEMANTIC RESPONSE READY '
-              'requestId=\${requestId} length=\${networkSemanticResponse.length}',
+              'requestId=${requestId} length=${networkSemanticResponse.length}',
             );
           }
         }
@@ -505,9 +505,9 @@ class WebViewBridgeService {
             debugPrint(
               'CHATGPT RESPONSE ROOT COUNTS: '
               'shadow=${snapshot.shadowRootCount ?? 0} '
-              'iframe=\${snapshot.sameOriginIframeCount ?? 0} '
-              'searched_iframe=\${snapshot.searchedIframeCount ?? 0} '
-              'roots=\${snapshot.searchedRootCount ?? 0}',
+              'iframe=${snapshot.sameOriginIframeCount ?? 0} '
+              'searched_iframe=${snapshot.searchedIframeCount ?? 0} '
+              'roots=${snapshot.searchedRootCount ?? 0}',
             );
           }
         }
@@ -532,9 +532,9 @@ class WebViewBridgeService {
           final networkFinalResponse = networkSemanticResponse.trim();
           debugPrint(
             'LIFECYCLE webview_response NETWORK_ACCEPTED '
-            'provider=\${provider} requestId=\${requestId} interaction=\${interactionKind}',
+            'provider=${provider} requestId=${requestId} interaction=${interactionKind}',
           );
-          debugPrint('PROVIDER NETWORK RESPONSE: \${networkFinalResponse}');
+          debugPrint('PROVIDER NETWORK RESPONSE: ${networkFinalResponse}');
 
           if (emitsExecutionCompletion(interactionKind)) {
             final event = {
@@ -548,7 +548,7 @@ class WebViewBridgeService {
               await EventClient.send(event);
               debugPrint('EXECUTION COMPLETED EVENT SENT');
             } catch (error) {
-              debugPrint('EVENT SEND ERROR: \${error}');
+              debugPrint('EVENT SEND ERROR: ${error}');
             }
           } else {
             debugPrint(
