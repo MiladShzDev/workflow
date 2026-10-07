@@ -92,14 +92,24 @@ void main() {
 
   test('reconstructs semantic JSON split across streamed string fragments', () {
     const fragments = [
-      '{"message":{"content":{"parts":["{\"intent_class\":\"PROJECT\",',
-      '\"language\":\"en\",\"confidence\":0.99,',
-      '\"evidence\":[\"user requested a project\"],',
-      '\"goal\":\"Create Batch25Acceptance\",',
-      '\"operations\":[{\"kind\":\"create_file\"}]}"]}}}',
+      '{"intent_class":"PROJECT",',
+      '"language":"en","confidence":0.99,',
+      '"evidence":["user requested a project"],',
+      '"goal":"Create Batch25Acceptance",',
+      '"operations":[{"kind":"create_file"}]}',
     ];
 
-    final sse = fragments.map((fragment) => 'data: $fragment').join('\n') +
+    final sse = fragments
+            .map(
+              (fragment) => 'data: ${jsonEncode({
+                'message': {
+                  'content': {
+                    'parts': [fragment],
+                  },
+                },
+              })}',
+            )
+            .join('\n') +
         '\ndata: [DONE]\n';
 
     expect(
