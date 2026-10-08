@@ -192,6 +192,39 @@ void main() {
     );
   });
 
+  test('replacement events supersede earlier ChatGPT content deltas', () {
+    final events = [
+      {
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '{"schema_version":"1","plan_id":"partial",',
+      },
+      {
+        'p': '/message/content/parts/0',
+        'o': 'replace',
+        'v': '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+            '"project_id":"project-1","workspace_id":"workspace-1",'
+            '"project_intent":"Create Batch25Acceptance"}',
+      },
+      {
+        'p': '/message/status',
+        'o': 'replace',
+        'v': 'finished_successfully',
+      },
+    ];
+    final sse = events
+            .map((event) => 'data: ${jsonEncode(event)}')
+            .join('\\n') +
+        '\\ndata: [DONE]\\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+      '"project_id":"project-1","workspace_id":"workspace-1",'
+      '"project_intent":"Create Batch25Acceptance"}',
+    );
+  });
+
   test('accepts a request-scoped semantic network response as a complete admission payload', () {
     const semantic =
         '{"intent_class":"PROJECT","language":"en","confidence":1.0,'
