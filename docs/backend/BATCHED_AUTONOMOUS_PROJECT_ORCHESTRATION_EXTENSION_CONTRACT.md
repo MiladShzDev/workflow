@@ -4,7 +4,7 @@
 
 **IMPLEMENTATION IN PROGRESS — PARTIAL — VALIDATION PENDING**
 
-The provider-planning adapter now accepts an optional structured `architecture_plan`, validates it through the existing `ProjectArchitecturePlan` domain contract, and attaches it to the canonical `ProjectPlan`. This is a partial implementation of Section 4.1 only. Structured documentation intent, durable end-to-end binding, batch checkpoint/resume acceptance, and real Desktop E2E remain open. No acceptance or closure is implied.
+The provider-planning adapter accepts and validates structured `architecture_plan` data and now requires structured `documentation_intent` entries bound to the canonical Phase/Batch/Task grouping and complete-file Task output path. This is still partial: Documentation Intent is not yet durably serialized into the Project control plane; end-to-end output binding, checkpoint/resume acceptance, and real Desktop E2E remain open. No acceptance or closure is implied.
 
 This contract defines the minimum architectural extension required to support large autonomous Projects that are planned into Phases/Batches/Tasks, intentionally stop after a completed Batch, and resume from the next durable Batch checkpoint.
 
