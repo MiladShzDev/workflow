@@ -3,7 +3,8 @@
 
 - Added `backend/agent/project/task_output_contract_executor.py`: provider-generated content is bound to the persisted `TaskOutputContract` and submitted to the injected canonical `ActionExecutor`, retaining ActionProtocol/ActionValidator as the mutation gate.
 - The adapter does not mutate Workspace directly and fails closed for unsupported partial-file modes and mismatched task/operation/output bindings.
-- Not yet wired into production composition; no local test execution is claimed. Checkpoint/resume and real Desktop E2E remain open; Phase 25.7 is NOT ACCEPTED.
+- `GenericProjectExecutionComposition` now optionally wires the adapter into the existing `ProjectExecutionLoop` when a content provider and canonical `ActionExecutor` are supplied; it uses output contracts restored from the durable plan and fails closed if missing.
+- Added a focused composition integration test that checks provider content is written to the admitted README path through `ActionExecutor`. Tests have not been run locally. Checkpoint/resume and real Desktop E2E remain open; Phase 25.7 is NOT ACCEPTED.
 
 
 ## 2026-10-08 — Phase 25.7 structured Documentation Intent persisted (partial)
