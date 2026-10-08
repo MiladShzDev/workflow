@@ -505,6 +505,22 @@ class WebViewBridgeService {
           );
         }
 
+        if (interactionKind == 'semantic_admission' &&
+            networkSemanticResponse != null &&
+            shouldRejectInvalidSemanticNetworkCandidate(
+              networkSemanticResponse,
+              networkResponseAcceptable,
+            )) {
+          debugPrint(
+            'E2E SEMANTIC_REJECTED provider=$provider request=$requestId '
+            'reason=semantic_candidate_invalid '
+            'bytes=' + networkSemanticResponse.length.toString(),
+          );
+          return const _ObservationResult(
+            reason: 'semantic_candidate_invalid',
+          );
+        }
+
         // A concrete semantic response captured from ChatGPT's network stream
         // is already a complete protocol payload. Do not make the desktop
         // lifecycle wait for DOM stability when the provider response surface
@@ -651,6 +667,14 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool emitsExecutionCompletion(String interactionKind) {
     return interactionKind == 'execution';
+  }
+
+  @visibleForTesting
+  static bool shouldRejectInvalidSemanticNetworkCandidate(
+    String response,
+    bool networkResponseAcceptable,
+  ) {
+    return response.trim().isNotEmpty && !networkResponseAcceptable;
   }
 
   @visibleForTesting
