@@ -211,6 +211,18 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         ))
         self.assertEqual(validated.mission_objective, "Build a Flutter counter application")
 
+    def test_reports_unsupported_output_contract_mode(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "output contract mode is unsupported: 'write_file'",
+        ):
+            ProviderProjectPlanningAdapter.normalize_response(
+                _payload(output_contracts=[
+                    {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "write_file"},
+                    {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file"},
+                ])
+            )
+
     def test_rejects_unsupported_schema(self):
         with self.assertRaises(ValueError):
             ProviderProjectPlanningAdapter.normalize_response(_payload(schema_version="999"))
