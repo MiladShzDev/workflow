@@ -1,5 +1,9 @@
 # Phase 25 — Batched Autonomous Project Execution Implementation — 2026-10-07
 
+## 2026-10-08 follow-up — durable planning intent
+
+The existing Project control-plane materializer now serializes and restores structured Documentation Intent and the structured architecture plan. Restored documentation bindings are checked against the canonical Phase/Batch/Task grouping and complete-file Task output contract. Focused round-trip assertions were added; local execution has not been performed, and this does not constitute Phase 25.7 acceptance.
+
 ## Status
 
 **IMPLEMENTED — VALIDATION PENDING**
