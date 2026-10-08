@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
+from agent.domain.architecture_plan import ProjectArchitecturePlan, TechnologySelection
 from agent.domain.models import Mission, MissionStatus, Project, TaskStatus
 from agent.domain.planner import ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
@@ -90,6 +92,14 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
             ),
         ),
     )
+    architecture_plan = ProjectArchitecturePlan(
+        plan_id="plan-25-5",
+        project_id=project.id,
+        workspace_id=project.workspace_id,
+        technology_selections=(TechnologySelection(category="language", name="Python", version="3.14"),),
+        architecture_rules=("canonical actions",),
+    )
+    plan = replace(plan, architecture_plan=architecture_plan, architecture_rules=architecture_plan.architecture_rules)
     model = ProjectExecutionModel.from_project_plan(
         plan=plan,
         phases=(ProjectPhase("phase-25-5", 1, ("batch-25-5",)),),
@@ -120,7 +130,7 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
         project_intent="generic executable project",
         mission_objective=mission.objective,
         architecture_intent=("canonical execution loop",),
-        architecture_plan=None,
+        architecture_plan=architecture_plan,
         documentation_intent=(ProjectDocumentationIntent(
             relative_path="README.md",
             purpose="Explain the generic project",
@@ -187,6 +197,8 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
             assert restored is not None
             self.assertEqual(restored.documentation_intent, plan.documentation_intent)
             self.assertEqual(restored.output_contracts, plan.output_contracts)
+            self.assertEqual(restored.architecture_plan, plan.architecture_plan)
+            self.assertEqual(restored.plan.architecture_rules, plan.plan.architecture_rules)
 
             workspace = WorkspaceManager(
                 project_workspaces_root=root / "workspaces"
