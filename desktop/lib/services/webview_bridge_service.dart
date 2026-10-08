@@ -507,11 +507,12 @@ class WebViewBridgeService {
                   ))
             : false;
 
-        if (interactionKind == 'semantic_admission' &&
+        if ((interactionKind == 'semantic_admission' ||
+                interactionKind == 'planning') &&
             finalCandidate.isNotEmpty) {
           debugPrint(
             'E2E RESPONSE_CANDIDATE_DIAGNOSTICS '
-            'provider=$provider request=$requestId '
+            'provider=$provider request=$requestId kind=$interactionKind '
             'source=$responseSource '
             'network_candidate=${networkSemanticResponse != null} '
             'network_acceptable=$networkResponseAcceptable '
@@ -520,6 +521,15 @@ class WebViewBridgeService {
             'candidate_rejected=$candidateRejected '
             'bytes=${finalCandidate.length}',
           );
+          if (interactionKind == 'planning') {
+            debugPrint(
+              inspectChatGPTPlanningCandidate(
+                finalCandidate,
+                streamComplete: semanticStreamComplete,
+                networkAcceptable: networkResponseAcceptable,
+              ),
+            );
+          }
         }
 
         if ((interactionKind == 'semantic_admission' ||
@@ -533,6 +543,8 @@ class WebViewBridgeService {
           debugPrint(
             'E2E SEMANTIC_WAIT provider=$provider request=$requestId '
             'reason=semantic_stream_incomplete '
+            'stream_complete=$semanticStreamComplete '
+            'network_acceptable=$networkResponseAcceptable '
             'bytes=' + networkSemanticResponse.length.toString(),
           );
           continue;
@@ -548,6 +560,8 @@ class WebViewBridgeService {
           debugPrint(
             'E2E SEMANTIC_REJECTED provider=$provider request=$requestId '
             'reason=semantic_candidate_invalid '
+            'stream_complete=$semanticStreamComplete '
+            'network_acceptable=$networkResponseAcceptable '
             'bytes=' + networkSemanticResponse.length.toString(),
           );
           return const _ObservationResult(
@@ -1926,6 +1940,48 @@ class WebViewBridgeService {
     }
 
     return null;
+  }
+
+  @visibleForTesting
+  static String inspectChatGPTPlanningCandidate(
+    String response, {
+    required bool streamComplete,
+    required bool networkAcceptable,
+  }) {
+    dynamic decoded;
+    var jsonParseable = false;
+    String? jsonType;
+    List<String>? keys;
+    try {
+      decoded = jsonDecode(response);
+      jsonParseable = true;
+      jsonType = decoded == null
+          ? 'null'
+          : decoded is Map
+              ? 'object'
+              : decoded is List
+                  ? 'array'
+                  : decoded is String
+                      ? 'string'
+                      : decoded is num
+                          ? 'number'
+                          : decoded is bool
+                              ? 'bool'
+                              : decoded.runtimeType.toString();
+      if (decoded is Map) {
+        keys = decoded.keys.map((key) => key.toString()).toList()..sort();
+      }
+    } catch (_) {
+      // Never include provider response contents in diagnostics.
+    }
+    return 'CHATGPT PLANNING CANDIDATE DIAGNOSTICS ' + jsonEncode({
+      'response_bytes': utf8.encode(response).length,
+      'stream_complete': streamComplete,
+      'network_acceptable': networkAcceptable,
+      'json_parseable': jsonParseable,
+      'json_type': jsonType,
+      if (keys != null) 'json_keys': keys,
+    });
   }
 
   @visibleForTesting
