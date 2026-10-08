@@ -4,6 +4,7 @@ import unittest
 from agent.domain.models import Mission, Project
 from agent.domain.planner import ProjectPlanRequest
 from agent.domain.provider_project_planning import (
+    MAX_DOCUMENTATION_INTENTS,
     MAX_EXECUTION_CONSTRAINT_ITEMS,
     MAX_PHASES,
     MAX_TEXT_CHARS,
@@ -69,6 +70,12 @@ def _payload(**overrides):
         ],
         "execution_constraints": ["bounded", "no direct workspace mutation"],
         "verification_intent": ["run task acceptance checks"],
+        "documentation_intent": [{
+            "relative_path": "src/domain.py", "purpose": "Describe domain model",
+            "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
+            "content_responsibility": "Document domain entities and invariants",
+            "verification_expectation": "Ensure names and paths match implementation"
+        }],
         "output_contracts": [
             {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "create_file"},
             {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file"},
@@ -96,6 +103,8 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(validated.execution_constraints, ("bounded", "no direct workspace mutation"))
         self.assertEqual(validated.verification_intent, ("run task acceptance checks",))
         self.assertEqual(validated.output_contracts.resolve("task-1").relative_path, "src/domain.py")
+        self.assertEqual(validated.documentation_intent[0].task_id, "task-1")
+        self.assertEqual(validated.documentation_intent[0].batch_id, "batch-1")
         self.assertEqual(tuple(item.task_id for item in validated.plan.output_contracts), ("task-1", "task-2"))
         self.assertEqual(validated.schema_version, SUPPORTED_PROVIDER_PLANNING_VERSION)
 
@@ -152,6 +161,25 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         response = ProviderProjectPlanningAdapter.normalize_response(_payload())
         validated = ProviderProjectPlanningAdapter()._materialize(request_with_architecture, response)
         self.assertEqual(validated.plan.architecture_plan, architecture)
+
+    def test_rejects_documentation_intent_not_bound_to_task_batch_and_output(self):
+        bad = _payload(documentation_intent=[{
+            "relative_path": "docs/guide.md", "purpose": "Usage",
+            "phase_id": "phase-1", "batch_id": "batch-2", "task_id": "task-1",
+            "content_responsibility": "Explain usage", "verification_expectation": "Check examples"
+        }])
+        response = ProviderProjectPlanningAdapter.normalize_response(bad)
+        with self.assertRaisesRegex(ValueError, "task/batch"):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_missing_documentation_intent(self):
+        with self.assertRaisesRegex(ValueError, "documentation_intent"):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(documentation_intent=[]))
+
+    def test_rejects_unbounded_documentation_intent(self):
+        docs = _payload()["documentation_intent"] * (MAX_DOCUMENTATION_INTENTS + 1)
+        with self.assertRaisesRegex(ValueError, "documentation_intent"):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(documentation_intent=docs))
 
     def test_normalization_is_deterministic_for_equivalent_input(self):
         first = ProviderProjectPlanningAdapter.normalize_response(_payload())
@@ -386,6 +414,8 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"plan_id": "string"', transport.prompt)
         self.assertIn('"architecture_plan"', transport.prompt)
         self.assertIn('"technology_selections"', transport.prompt)
+        self.assertIn('"documentation_intent"', transport.prompt)
+        self.assertIn('"content_responsibility"', transport.prompt)
         self.assertIn('"mission_id": "mission-1"', transport.prompt)
         self.assertIn('"project_id": "project-1"', transport.prompt)
         self.assertIn('"workspace_id": "workspace-1"', transport.prompt)
