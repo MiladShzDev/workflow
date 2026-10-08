@@ -468,13 +468,16 @@ class WebViewBridgeService {
         final response = networkSemanticResponse ?? snapshot.response ?? bodyDelta;
         final finalCandidate = response?.trim() ?? '';
         final candidateRejected = finalCandidate.isNotEmpty
-            ? _isInvalidResponseCandidate(
-                finalCandidate,
-                prompt,
-                initialSignature,
-                initialMessageCount,
-                snapshot.messageCount,
-              )
+            ? (networkSemanticResponse != null &&
+                    interactionKind == 'semantic_admission'
+                ? false
+                : _isInvalidResponseCandidate(
+                    finalCandidate,
+                    prompt,
+                    initialSignature,
+                    initialMessageCount,
+                    snapshot.messageCount,
+                  ))
             : false;
 
         // A concrete semantic response captured from ChatGPT's network stream
