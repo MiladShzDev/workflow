@@ -130,6 +130,7 @@ class ProjectControlPlaneMaterializer:
             "project_intent": validated.project_intent,
             "mission_objective": validated.mission_objective,
             "architecture_intent": list(validated.architecture_intent),
+            "architecture_rules": list(plan.architecture_rules),
             "architecture_plan": (
                 {
                     "plan_id": validated.architecture_plan.plan_id,
@@ -360,7 +361,12 @@ class ProjectControlPlaneMaterializer:
                 for item in payload.get("output_contracts", [])
             )
         )
-        plan = replace(plan, output_contracts=output_contracts.contracts)
+        plan = replace(
+            plan,
+            output_contracts=output_contracts.contracts,
+            architecture_rules=tuple(payload.get("architecture_rules", [])),
+            architecture_plan=architecture_plan,
+        )
         model = ProjectExecutionModel.from_project_plan(
             plan=plan,
             phases=tuple(
@@ -381,6 +387,24 @@ class ProjectControlPlaneMaterializer:
                 for item in payload["batches"]
             ),
         )
+        task_to_batch = {task_id: batch.id for batch in model.batches for task_id in batch.task_ids}
+        output_by_task = {item.task_id: item for item in output_contracts.contracts}
+        seen_documentation_tasks: set[str] = set()
+        phase_by_batch = {batch.id: batch.phase_id for batch in model.batches}
+        for item in documentation_intent:
+            if item.phase_id != phase_by_batch.get(item.batch_id):
+                raise ProjectMaterializationConflict("durable documentation intent phase/batch identity conflicts")
+            if task_to_batch.get(item.task_id) != item.batch_id:
+                raise ProjectMaterializationConflict("durable documentation intent task/batch identity conflicts")
+            if item.task_id in seen_documentation_tasks:
+                raise ProjectMaterializationConflict("durable documentation intent task ids are duplicated")
+            seen_documentation_tasks.add(item.task_id)
+            output = output_by_task.get(item.task_id)
+            if output is None or output.relative_path != item.relative_path:
+                raise ProjectMaterializationConflict("durable documentation intent output contract conflicts")
+            if output.mode not in (TaskOutputMode.CREATE_FILE, TaskOutputMode.REPLACE_FILE):
+                raise ProjectMaterializationConflict("durable documentation intent requires a complete-file output")
+
         routing = ProjectTaskRoutingRequirements.from_model(
             model=model,
             workspace_id=project.workspace_id,
