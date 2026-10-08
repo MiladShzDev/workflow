@@ -216,18 +216,35 @@ void main() {
     );
   });
 
-  test('formats the full raw planning provider response for diagnostics', () {
-    const sse =
-        'data: {"p":"/message/content/parts/0","o":"append","v":"'
-        '{"plan_id":"plan-1","documentation_intent":[{"task_id":"task-1",'
-        '"relative_path":"README.md"}]}"}';
-
-    expect(
-      WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse),
-      'CHATGPT PLANNING RAW RESPONSE\\n$sse',
-    );
+  test('ignores ChatGPT input and system envelopes when extracting provider response', () {
+    final events = [
+      {'p':'','o':'add','v':{'message':{'author':{'role':'system'},'content':{'content_type':'text','parts':['MYAGENT generic Project planner.']}}}},
+      {'p':'','o':'add','v':{'type':'input_message','message':{'author':{'role':'user'},'content':{'content_type':'text','parts':['Create Batch25Acceptance with README.md.']}}}},
+      {'p':'','o':'add','v':{'message':{'author':{'role':'assistant'},'content':{'content_type':'text','parts':['{"schema_version":"1","plan_id":"plan-1",']}}}},
+      {'p':'/message/content/parts/0','o':'append','v':'"project_intent":"Create Batch25Acceptance"}'},
+    ];
+    final sse = events.map((event) => 'data: \${jsonEncode(event)}').join('\\n') + '\\ndata: [DONE]\\n';
+    final result = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
+    expect(result, '{"schema_version":"1","plan_id":"plan-1","project_intent":"Create Batch25Acceptance"}');
+    expect(result, isNot(contains('MYAGENT generic Project planner')));
+    expect(result, isNot(contains('Create Batch25Acceptance with README.md')));
   });
 
+  test('planning diagnostics summarize protocol events without exposing raw stream', () {
+    const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["secret prompt"]}}}}\\n';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
+    expect(diagnostics, contains('CHATGPT PLANNING SSE DIAGNOSTICS'));
+    expect(diagnostics, contains('"author_role":"system"'));
+    expect(diagnostics, isNot(contains('secret prompt')));
+  });
+  test('formats planning provider diagnostics without exposing raw SSE', () {
+    const sse = 'data: {"p":"/message/content/parts/0","o":"append","v":"{\\"plan_id\\":\\"plan-1\\"}"}';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
+    expect(diagnostics, contains('CHATGPT PLANNING SSE DIAGNOSTICS'));
+    expect(diagnostics, contains('"operation":"append"'));
+    expect(diagnostics, contains('"/message/content/parts/0"'));
+    expect(diagnostics, isNot(contains('"plan_id":"plan-1"')));
+  });
   test('reports JSON null versus string null from raw planning SSE', () {
     const jsonNullSse =
         'data: {"p":"/message/content/parts/0","o":"append","v":"'

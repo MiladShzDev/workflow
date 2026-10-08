@@ -1896,24 +1896,53 @@ class WebViewBridgeService {
 
   @visibleForTesting
   static String inspectChatGPTPlanningRawResponse(String sseText) {
-    return 'CHATGPT PLANNING RAW RESPONSE\\n$sseText';
+    final events = <Map<String, dynamic>>[];
+    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
+      final line = rawLine.trim();
+      if (!line.startsWith('data:')) continue;
+      final payload = line.substring(5).trim();
+      if (payload.isEmpty || payload == '[DONE]') continue;
+      dynamic decoded;
+      try { decoded = jsonDecode(payload); } catch (_) {
+        events.add({'kind': 'unparsed', 'bytes': payload.length}); continue;
+      }
+      events.add(_summarizeChatGPTPlanningEvent(decoded));
+    }
+    return 'CHATGPT PLANNING SSE DIAGNOSTICS ' + jsonEncode({
+      'event_count': events.length, 'events': events,
+    });
   }
 
-  @visibleForTesting
-  static String inspectChatGPTPlanningRoutingThresholds(String sseText) {
-    final matches = RegExp(
-      r'"min_context_capacity"\\s*:\\s*(null|"null"|[-+]?\\d+)',
-    ).allMatches(sseText);
-    if (matches.isEmpty) {
-      return 'min_context_capacity=not-found';
-    }
-    final values = matches.map((match) {
-      final value = match.group(1);
-      if (value == 'null') return 'json-null';
-      if (value == '"null"') return 'string-null';
-      return 'number';
-    }).toList();
-    return 'min_context_capacity=' + values.join(',');
+  static Map<String, dynamic> _summarizeChatGPTPlanningEvent(dynamic value) {
+    if (value is! Map) return {'kind': 'non_object', 'value_type': value.runtimeType.toString()};
+    final patchValue = value['v'];
+    final summary = <String, dynamic>{'operation': value['o'], 'path': value['p'], 'value_type': patchValue.runtimeType.toString()};
+    if (patchValue is Map) {
+      final message = patchValue['message'];
+      if (message is Map) {
+        final author = message['author']; final content = message['content'];
+        summary['author_role'] = author is Map ? author['role'] : null;
+        summary['content_type'] = content is Map ? content['content_type'] : null;
+      }
+      if (patchValue['type'] != null) summary['message_type'] = patchValue['type'];
+      summary['has_prompt_markers'] = _containsPlanningPromptMarkers(jsonEncode(patchValue));
+    } else if (patchValue is String) {
+      summary['fragment_length'] = patchValue.length;
+      summary['fragment_sample'] = _redactPlanningDiagnosticSample(patchValue);
+    } else if (patchValue is List) { summary['patch_count'] = patchValue.length; }
+    return summary;
+  }
+
+  static bool _containsPlanningPromptMarkers(String value) {
+    final normalized = value.toLowerCase();
+    return (normalized.contains('mission_id') && normalized.contains('project_intent')) || normalized.contains('myagent generic project planner') || normalized.contains('required_shape');
+  }
+
+  static String _redactPlanningDiagnosticSample(String value) {
+    var sample = value.replaceAll(RegExp(r'\s+'), ' ').trim();
+    sample = sample.replaceAll(RegExp(r'(conduit_token|resume_conversation_token|authorization|api[_-]?key)\s*[:=]\s*"[^"]*"', caseSensitive: false), r'$1:"<redacted>"');
+    if (sample.length > 240) sample = sample.substring(0, 240) + '…';
+    return sample;
   }
   @visibleForTesting
   static String? extractChatGPTResponseFromSse(String sseText) {
@@ -1926,18 +1955,47 @@ class WebViewBridgeService {
       final payload = line.substring(5).trim();
       if (payload.isEmpty || payload == '[DONE]') continue;
       dynamic decoded;
-      try {
-        decoded = jsonDecode(payload);
-      } catch (_) {
-        collectedText.write(payload);
-        continue;
-      }
-      _appendSemanticStrings(decoded, collectedText);
+      try { decoded = jsonDecode(payload); } catch (_) { continue; }
+      _appendChatGPTAssistantResponseStrings(decoded, collectedText);
     }
     final value = collectedText.toString().trim();
     return value.isEmpty ? null : value;
   }
 
+  static void _appendChatGPTAssistantResponseStrings(dynamic value, StringBuffer output) {
+    if (value is String || value is num || value is bool || value == null) return;
+    if (value is List) {
+      for (final nested in value) _appendChatGPTAssistantResponseStrings(nested, output);
+      return;
+    }
+    if (value is! Map) return;
+    final messageType = value['type'];
+    if (messageType == 'input_message' || messageType == 'resume_conversation_token') return;
+    final operation = value['o']; final path = value['p']; final patchValue = value['v'];
+    if (operation == 'patch' && patchValue is List) {
+      for (final patch in patchValue) _appendChatGPTAssistantResponseStrings(patch, output);
+      return;
+    }
+    if (operation == 'append' || operation == 'replace') {
+      if (path is String && path.startsWith('/message/content/')) {
+        if (patchValue is String) output.write(patchValue);
+        else _appendChatGPTAssistantResponseStrings(patchValue, output);
+      }
+      return;
+    }
+    final message = value['message'];
+    if (message is Map) {
+      final author = message['author']; final role = author is Map ? author['role'] : null;
+      if (role != null && role != 'assistant') return;
+      final content = message['content'];
+      if (content is Map) {
+        if (content['content_type'] == 'model_editable_context') return;
+        final parts = content['parts'];
+        if (parts is List) { for (final part in parts) if (part is String) output.write(part); return; }
+        if (content['text'] is String) output.write(content['text']);
+      }
+    }
+  }
   @visibleForTesting
   static String? extractChatGPTJsonFromSse(String sseText) {
     final raw = sseText.trim();
