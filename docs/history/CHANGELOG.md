@@ -1,3 +1,10 @@
+## 2026-10-08 — Phase 25.7 — Structured Documentation Intent (partial)
+
+- Added required provider planning `documentation_intent` entries with path, purpose, phase/batch/task ownership, content responsibility, and verification expectation.
+- Validates the declared owner against the canonical provider-planned Phase/Batch grouping and binds the documentation path to the owner's complete-file Task output contract; malformed and conflicting entries fail closed.
+- Added focused test cases for ownership mismatch, path mismatch, missing intent, collection bounds, and prompt schema visibility. Tests are not run in this environment.
+- This does not yet persist Documentation Intent in the durable Project control plane and does not close Phase 25.7.
+
 ## 2026-10-08 — Phase 25.7 — Structured Architecture Plan Provider Binding (partial)
 
 - Extended the provider planning response schema with an optional structured `architecture_plan`.
