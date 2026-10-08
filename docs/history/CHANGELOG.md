@@ -1,4 +1,10 @@
 ## 2026-10-08 — Phase 25.7 — Durable Documentation Intent round-trip (partial)
+## 2026-10-08 — Phase 25.7 — Canonical Task output executor adapter (partial)
+
+- Added `TaskOutputContractExecutor`, a `ProjectTaskExecutor` adapter that obtains content from a selected `ProjectTaskContentProvider`, binds it to the persisted per-Task output contract, and delegates mutations to the injected `ActionExecutor`.
+- The adapter fails closed for unsupported partial-file modes, missing contracts, operation identity mismatches, conflicting prebound action paths, provider exceptions, and rejected actions.
+- This is a reusable integration seam, not yet wired into production composition. No local tests were run; Phase 25.7 remains unaccepted pending production composition, checkpoint/resume, and real Desktop E2E.
+
 
 - Extended the existing `ProjectControlPlaneMaterializer` payload to persist and restore structured Documentation Intent via `ProjectManager`; no parallel persistence authority was introduced.
 - Restore revalidates Phase/Batch/Task ownership and requires the declared path and complete-file mode to agree with the canonical Task output contract.
