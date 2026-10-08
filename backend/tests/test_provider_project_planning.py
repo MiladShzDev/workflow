@@ -384,6 +384,8 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"max_tasks": 4', transport.prompt)
         self.assertIn('"schema_version": "1"', transport.prompt)
         self.assertIn('"plan_id": "string"', transport.prompt)
+        self.assertIn('"architecture_plan"', transport.prompt)
+        self.assertIn('"technology_selections"', transport.prompt)
         self.assertIn('"mission_id": "mission-1"', transport.prompt)
         self.assertIn('"project_id": "project-1"', transport.prompt)
         self.assertIn('"workspace_id": "workspace-1"', transport.prompt)
