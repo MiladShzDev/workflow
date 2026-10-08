@@ -448,6 +448,13 @@ class WebViewBridgeService {
               'E2E SEMANTIC_CAPTURE request=${requestId} '
               '${_compactSemanticSummary(networkSemanticResponse)}',
             );
+            if (interactionKind == 'semantic_admission') {
+              debugPrint(
+                'E2E SEMANTIC_CANDIDATE_RAW '
+                'request=${requestId} '
+                'value=${_escapeDiagnosticText(networkSemanticResponse)}',
+              );
+            }
           } else if (
               semanticCaptureAvailable &&
               interactionKind == 'semantic_admission') {
@@ -597,8 +604,7 @@ class WebViewBridgeService {
           try {
             await EventClient.send(event);
             debugPrint('EXECUTION COMPLETED EVENT SENT');
-          } catch (error) {
-            debugPrint('EVENT SEND ERROR: $error');
+          } catch (error) {            debugPrint('EVENT SEND ERROR: $error');
           }
         } else {
           debugPrint(
@@ -615,6 +621,12 @@ class WebViewBridgeService {
 
     debugPrint('OBSERVER TIMEOUT FOR $provider REQUEST $requestId');
     return const _ObservationResult(reason: 'response_timeout');
+  }
+
+  static String _escapeDiagnosticText(String value) {
+    final compact = value.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final truncated = compact.length > 240 ? compact.substring(0, 240) + '…' : compact;
+    return jsonEncode(truncated);
   }
 
   static String _compactSemanticSummary(String response) {
@@ -1197,8 +1209,7 @@ class WebViewBridgeService {
           ? (node.getAttribute('data-message-author-role') || '')
           : '',
       data_role: node.getAttribute ? (node.getAttribute('data-role') || '') : '',
-      data_turn: node.getAttribute ? (node.getAttribute('data-turn') || '') : ''
-    });
+      data_turn: node.getAttribute ? (node.getAttribute('data-turn') || '') : ''    });
   }
 
   function inspectRenderSemantics(root, scope) {
@@ -1797,8 +1808,7 @@ class WebViewBridgeService {
         }
       } catch (_) {
         // Cross-origin frames are intentionally not traversed.
-      }
-    }
+      }    }
   }
 
   installMutationProbe();
@@ -2397,8 +2407,7 @@ class WebViewBridgeService {
       if (decoded is Map<String, dynamic>) {
         final text = decoded['text'];
         if (text is String && text.trim().isNotEmpty) {
-          debugPrint('CHATGPT RESPONSE FOUND: ${text.trim().length}');
-          return text.trim();
+          debugPrint('CHATGPT RESPONSE FOUND: ${text.trim().length}');          return text.trim();
         }
         return null;
       }
