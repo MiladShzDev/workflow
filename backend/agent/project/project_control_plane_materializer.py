@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from typing import Any
 
+from agent.domain.architecture_plan import ProjectArchitecturePlan, TechnologySelection
 from agent.domain.models import Mission, MissionStatus, Project, ProjectStatus, Task, TaskStatus
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest, ReplanPolicy
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
@@ -129,6 +130,35 @@ class ProjectControlPlaneMaterializer:
             "project_intent": validated.project_intent,
             "mission_objective": validated.mission_objective,
             "architecture_intent": list(validated.architecture_intent),
+            "architecture_plan": (
+                {
+                    "plan_id": validated.architecture_plan.plan_id,
+                    "project_id": validated.architecture_plan.project_id,
+                    "workspace_id": validated.architecture_plan.workspace_id,
+                    "technology_selections": [
+                        {"category": item.category, "name": item.name, "version": item.version}
+                        for item in validated.architecture_plan.technology_selections
+                    ],
+                    "structure_constraints": list(validated.architecture_plan.structure_constraints),
+                    "architecture_rules": list(validated.architecture_plan.architecture_rules),
+                    "required_phases": list(validated.architecture_plan.required_phases),
+                    "required_capabilities": list(validated.architecture_plan.required_capabilities),
+                    "verification_expectations": list(validated.architecture_plan.verification_expectations),
+                }
+                if validated.architecture_plan is not None else None
+            ),
+            "documentation_intent": [
+                {
+                    "relative_path": item.relative_path,
+                    "purpose": item.purpose,
+                    "phase_id": item.phase_id,
+                    "batch_id": item.batch_id,
+                    "task_id": item.task_id,
+                    "content_responsibility": item.content_responsibility,
+                    "verification_expectation": item.verification_expectation,
+                }
+                for item in validated.documentation_intent
+            ],
             "execution_constraints": list(validated.execution_constraints),
             "verification_intent": list(validated.verification_intent),
             "output_contracts": [
@@ -277,6 +307,47 @@ class ProjectControlPlaneMaterializer:
                 replan_policy=ReplanPolicy(**payload["replan_policy"]),
             )
 
+        architecture_payload = payload.get("architecture_plan")
+        architecture_plan = None
+        if architecture_payload is not None:
+            if not isinstance(architecture_payload, dict):
+                raise ProjectMaterializationConflict("durable architecture plan is malformed")
+            architecture_plan = ProjectArchitecturePlan(
+                plan_id=architecture_payload["plan_id"],
+                project_id=architecture_payload["project_id"],
+                workspace_id=architecture_payload["workspace_id"],
+                technology_selections=tuple(
+                    TechnologySelection(
+                        category=item["category"], name=item["name"], version=item.get("version")
+                    )
+                    for item in architecture_payload["technology_selections"]
+                ),
+                structure_constraints=tuple(architecture_payload.get("structure_constraints", [])),
+                architecture_rules=tuple(architecture_payload.get("architecture_rules", [])),
+                required_phases=tuple(architecture_payload.get("required_phases", [])),
+                required_capabilities=tuple(architecture_payload.get("required_capabilities", [])),
+                verification_expectations=tuple(architecture_payload.get("verification_expectations", [])),
+            )
+            if not architecture_plan.matches_project(project):
+                raise ProjectMaterializationConflict("durable architecture plan identity conflicts")
+
+        from agent.domain.provider_project_planning import ProjectDocumentationIntent
+        documentation_payload = payload.get("documentation_intent", [])
+        if not isinstance(documentation_payload, list):
+            raise ProjectMaterializationConflict("durable documentation intent is malformed")
+        documentation_intent = tuple(
+            ProjectDocumentationIntent(
+                relative_path=item["relative_path"],
+                purpose=item["purpose"],
+                phase_id=item["phase_id"],
+                batch_id=item["batch_id"],
+                task_id=item["task_id"],
+                content_responsibility=item["content_responsibility"],
+                verification_expectation=item["verification_expectation"],
+            )
+            for item in documentation_payload
+        )
+
         output_contracts = TaskOutputContractBinding(
             contracts=tuple(
                 TaskOutputContract(
@@ -333,6 +404,8 @@ class ProjectControlPlaneMaterializer:
             project_intent=payload["project_intent"],
             mission_objective=payload["mission_objective"],
             architecture_intent=tuple(payload["architecture_intent"]),
+            architecture_plan=architecture_plan,
+            documentation_intent=documentation_intent,
             execution_constraints=tuple(payload["execution_constraints"]),
             verification_intent=tuple(payload["verification_intent"]),
             schema_version=str(payload["schema_version"]),
