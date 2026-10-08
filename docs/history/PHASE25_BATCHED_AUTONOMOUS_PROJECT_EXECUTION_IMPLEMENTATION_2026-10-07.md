@@ -60,6 +60,15 @@ Whole-file modes are executable today:
 
 Regression coverage now includes the production executor boundary: a provider response is bound to the planned target path and written only through the existing ActionExecutor.
 
+## Follow-up implementation slice — provider-backed structured architecture plan
+
+- Extended `ProviderProjectPlanningAdapter` to accept optional structured `architecture_plan` data.
+- Normalizes technology selections and bounded architecture fields through the existing `ProjectArchitecturePlan` domain model/builder.
+- Attaches the resulting plan to the canonical `ProjectPlan`; project/workspace identity mismatch and conflicts with caller-supplied architecture constraints fail closed.
+- Added contract tests for structured materialization, malformed architecture payloads, preservation of a supplied plan, and prompt schema visibility.
+- The existing architecture-plan persistence contract remains the durable persistence authority; this adapter change itself does not add a new persistence path.
+- Structured Documentation Intent is still not modeled or durably bound. Checkpoint/resume acceptance and real Desktop E2E remain pending.
+
 ## Architectural invariants
 
 - TaskGraph remains the dependency authority.
