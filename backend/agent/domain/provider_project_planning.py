@@ -362,6 +362,8 @@ class ProviderProjectPlanningAdapter:
                 raise ValueError("provider architecture plan identity mismatch")
             if request.architecture_plan is not None and architecture_plan != request.architecture_plan:
                 raise ValueError("provider architecture plan conflicts with the requested architecture plan")
+            if request.architecture_rules and request.architecture_rules != architecture_plan.architecture_rules:
+                raise ValueError("provider architecture rules conflict with requested architecture rules")
             effective_request = replace(
                 request,
                 architecture_rules=architecture_plan.architecture_rules,
