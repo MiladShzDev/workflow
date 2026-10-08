@@ -2065,7 +2065,21 @@ class WebViewBridgeService {
     dynamic value,
     StringBuffer output,
   ) {
-    if (value is String || value is num || value is bool || value == null) {
+    if (value is String) {
+      // Some ChatGPT SSE snapshots serialize subsequent content deltas as
+      // JSON strings instead of patch objects. Accept those fragments only
+      // after an assistant content patch has already established a planning
+      // JSON envelope; otherwise arbitrary protocol strings could pollute
+      // the extracted response.
+      final accumulated = output.toString().trimLeft();
+      if (accumulated.startsWith('{') &&
+          (accumulated.contains('"schema_version"') ||
+              accumulated.contains('"plan_id"'))) {
+        output.write(value);
+      }
+      return;
+    }
+    if (value is num || value is bool || value == null) {
       return;
     }
     if (value is List) {
