@@ -1,5 +1,7 @@
 ## 2026-10-08 — Phase 25.7 — Durable Documentation Intent round-trip (partial)
 
+- Added a negative composition regression test proving a prebound Action path that conflicts with the durable Task output contract is blocked before provider content generation; it asserts no provider call, no workspace output, and no Task verification. The test has not been run locally, and is not acceptance evidence.
+
 - `ProjectControlPlaneMaterializer` now persists and restores Documentation Intent using the existing `ProjectManager` control-plane seam.
 - Restore revalidates phase/batch/task ownership and the complete-file Task output contract path; structured architecture-plan selections and architecture rules are preserved too.
 - `GenericProjectExecutionComposition` now optionally routes provider-produced Task content through the durable `TaskOutputContract` and existing `ActionExecutor`, while retaining the existing `ProjectExecutionLoop` as execution authority.
