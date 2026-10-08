@@ -259,6 +259,38 @@ void main() {
     expect(result, isNot(contains('Create Batch25Acceptance with README.md')));
   });
 
+  test('planning candidate diagnostics report incomplete JSON without raw content', () {
+    const response = '{"plan_id":"secret-plan",';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningCandidate(
+      response,
+      streamComplete: false,
+      networkAcceptable: false,
+    );
+
+    expect(diagnostics, contains('CHATGPT PLANNING CANDIDATE DIAGNOSTICS'));
+    expect(diagnostics, contains('"stream_complete":false'));
+    expect(diagnostics, contains('"network_acceptable":false'));
+    expect(diagnostics, contains('"json_parseable":false'));
+    expect(diagnostics, isNot(contains('secret-plan')));
+  });
+
+  test('planning candidate diagnostics report valid JSON object keys only', () {
+    const response = '{"workspace_id":"secret-workspace","plan_id":"secret-plan"}';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningCandidate(
+      response,
+      streamComplete: true,
+      networkAcceptable: false,
+    );
+
+    expect(diagnostics, contains('"stream_complete":true'));
+    expect(diagnostics, contains('"network_acceptable":false'));
+    expect(diagnostics, contains('"json_parseable":true'));
+    expect(diagnostics, contains('"json_type":"object"'));
+    expect(diagnostics, contains('"json_keys":["plan_id","workspace_id"]'));
+    expect(diagnostics, isNot(contains('secret-workspace')));
+    expect(diagnostics, isNot(contains('secret-plan')));
+  });
+
   test('planning diagnostics summarize protocol events without exposing raw stream', () {
     const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["MYAGENT generic Project planner."]}}}}\n';
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
