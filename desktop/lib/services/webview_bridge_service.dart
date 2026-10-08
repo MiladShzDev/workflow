@@ -864,6 +864,9 @@ class WebViewBridgeService {
             latestSse is String &&
             latestSse.trim().isNotEmpty) {
           debugPrint(
+            inspectChatGPTPlanningRawResponse(latestSse),
+          );
+          debugPrint(
             'CHATGPT PLANNING RAW ROUTING '
             'request_capture=' +
             inspectChatGPTPlanningRoutingThresholds(latestSse),
@@ -1889,6 +1892,11 @@ class WebViewBridgeService {
     }
 
     return null;
+  }
+
+  @visibleForTesting
+  static String inspectChatGPTPlanningRawResponse(String sseText) {
+    return 'CHATGPT PLANNING RAW RESPONSE\\n$sseText';
   }
 
   @visibleForTesting

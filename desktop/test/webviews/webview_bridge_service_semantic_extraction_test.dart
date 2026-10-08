@@ -216,6 +216,18 @@ void main() {
     );
   });
 
+  test('formats the full raw planning provider response for diagnostics', () {
+    const sse =
+        'data: {"p":"/message/content/parts/0","o":"append","v":"'
+        '{"plan_id":"plan-1","documentation_intent":[{"task_id":"task-1",'
+        '"relative_path":"README.md"}]}"}';
+
+    expect(
+      WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse),
+      'CHATGPT PLANNING RAW RESPONSE\\n$sse',
+    );
+  });
+
   test('reports JSON null versus string null from raw planning SSE', () {
     const jsonNullSse =
         'data: {"p":"/message/content/parts/0","o":"append","v":"'
