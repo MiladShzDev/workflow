@@ -1,3 +1,11 @@
+## 2026-10-08 — Phase 25.7 focused composition regression — PRE-FIX FAIL / FIXED REMOTELY / RE-RUN PENDING
+
+- Command executed on the developer checkout: `pytest -q backend/tests/test_generic_project_execution_composition.py`
+- Result: **4 failed, 2 passed**.
+- Failure cause: `_ProjectTaskDispatcher` did not define `_logger` while `project_execution_loop.py` invoked it.
+- Canonical branch fix: added `_ProjectTaskDispatcher._logger = logging.getLogger(__name__)`; commit `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- Post-fix local re-run: **PENDING**. This record is failure evidence, not acceptance evidence.
+
 ## 2026-10-06 — Phase 25.7 — Desktop automated validation after ChatGPT SSE semantic extraction fix
 
 - PR: #295.
