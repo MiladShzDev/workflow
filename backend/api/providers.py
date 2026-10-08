@@ -1,3 +1,6 @@
+import hashlib
+import json
+import logging
 import uuid
 
 import httpx
@@ -6,6 +9,9 @@ from pydantic import BaseModel, field_validator
 
 from agent.providers.core.webview_controller import WebViewController
 from core.agent_container import container
+
+
+_logger = logging.getLogger(__name__)
 
 
 router = APIRouter(
@@ -52,6 +58,13 @@ async def flutter_bridge_sender(
                 },
             )
             data = response.json()
+            _logger.info(
+                "BRIDGE RESPONSE BOUNDARY provider=%s request=%s kind=%s diagnostics=%s",
+                provider,
+                request_id,
+                interaction_kind,
+                _response_boundary_diagnostics(data),
+            )
 
             if not data:
                 return {
@@ -71,174 +84,35 @@ async def flutter_bridge_sender(
         }
 
 
-def create_controller(provider: str):
-    controller = WebViewController(provider)
-    controller.attach(
-        lambda prompt, request_id=None, interaction_kind="execution": flutter_bridge_sender(
-            provider,
-            prompt,
-            request_id,
-            interaction_kind,
-        )
-    )
-    return controller
-
-
-@router.get("")
-async def list_providers():
-    return {
-        "providers": manager.list_providers()
+def _response_boundary_diagnostics(data) -> dict[str, object]:
+    """Log response shape only; never log provider response content."""
+    response = data.get("response") if isinstance(data, dict) else None
+    diagnostics: dict[str, object] = {
+        "payload_type": type(data).__name__,
+        "response_type": type(response).__name__,
+        "response_length": len(response) if isinstance(response, str) else None,
+        "json_parseable": False,
+        "json_type": None,
+        "has_intent_class": False,
+        "has_operations": False,
+        "response_hash": None,
     }
-
-
-@router.post("/{provider}/register")
-async def register_provider(provider: str):
-    target = manager.get(provider)
-
-    if target is None:
-        return {
-            "success": False,
-            "provider": provider,
-            "reason": "Provider not found",
-        }
-
-    manager.attach(
-        provider,
-        create_controller(provider),
-    )
-
-    return {
-        "success": True,
-        "provider": provider,
-        "status": target.status(),
-    }
-
-
-@router.post("/{provider}/controller")
-async def update_controller(
-    provider: str,
-    request: ControllerRequest,
-):
-    target = manager.get(provider)
-
-    if target is None:
-        return {
-            "success": False,
-            "provider": provider,
-            "reason": "Provider not found",
-        }
-
-    return {
-        "success": True,
-        "provider": provider,
-        "controller": request.controller,
-        "status": "controller_ready",
-    }
-
-
-@router.post("/{provider}/bridge")
-async def connect_bridge(provider: str):
-    target = manager.get(provider)
-
-    if target is None:
-        return {
-            "success": False,
-            "provider": provider,
-            "reason": "Provider not found",
-        }
-
-    return {
-        "success": True,
-        "provider": provider,
-        "status": target.status(),
-    }
-
-
-@router.post("/{provider}/send")
-async def send_prompt(
-    provider: str,
-    request: PromptRequest,
-):
-    request_id = str(uuid.uuid4())
-
-    request_manager.create(
-        request_id,
-        provider,
-        request.prompt,
-    )
-
-    submitted = await request_worker.submit(
-        request_id=request_id,
-        project_id="default",
-        capability="coding",
-        task=request.prompt,
-        request_manager=request_manager,
-        provider_name=provider,
-    )
-
-    if not submitted:
-        request_manager.set_response(
-            request_id,
-            {
-                "success": False,
-                "status": "failed",
-                "reason": "Request could not be queued",
-            },
-        )
-        state = request_manager.get(request_id) or {}
-        response = state.get("response")
-        reason = (
-            response.get("reason")
-            if isinstance(response, dict)
-            else "Request could not be queued"
-        )
-        return {
-            "success": False,
-            "request_id": request_id,
-            "provider": provider,
-            "status": state.get("status", "failed"),
-            "reason": reason,
-        }
-
-    return {
-        "success": True,
-        "request_id": request_id,
-        "provider": provider,
-        "status": "queued",
-    }
-
-
-@router.get("/request/{request_id}")
-async def get_request_status(request_id: str):
-    state = request_manager.get(request_id)
-
-    if state is None:
-        return {
-            "success": False,
-            "reason": "Request not found",
-        }
-
-    return {
-        "success": True,
-        "request": state,
-    }
-
-
-@router.post("/{provider}/disconnect")
-async def disconnect_provider(provider: str):
-    target = manager.get(provider)
-
-    if target is None:
-        return {
-            "success": False,
-            "provider": provider,
-            "reason": "Provider not found",
-        }
-
-    manager.detach(provider)
-
-    return {
-        "success": True,
-        "provider": provider,
-        "status": target.status(),
-    }
+    if isinstance(response, str):
+        diagnostics["response_hash"] = hashlib.sha256(
+            response.encode("utf-8")
+        ).hexdigest()[:12]
+        try:
+            parsed = json.loads(response)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return diagnostics
+        diagnostics["json_parseable"] = True
+        diagnostics["json_type"] = type(parsed).__name__
+        if isinstance(parsed, dict):
+            diagnostics["has_intent_class"] = "intent_class" in parsed
+            diagnostics["has_operations"] = "operations" in parsed
+    elif isinstance(response, dict):
+        diagnostics["json_parseable"] = True
+        diagnostics["json_type"] = type(response).__name__
+        diagnostics["has_intent_class"] = "intent_class" in response
+        diagnostics["has_operations"] = "operations" in response
+    return diagnostics
