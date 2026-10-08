@@ -1,5 +1,12 @@
 # Canonical Current State — 2026-09-29
 
+## 2026-10-08 — Phase 25.7 structured Documentation Intent (partial)
+
+- Provider planning now requires bounded structured documentation intent entries with artifact path, purpose, owning Phase/Batch/Task, content responsibility, and verification expectation.
+- Entries are validated against the canonical Phase/Batch/Task grouping and must match the owning Task's complete-file output contract path; malformed, duplicate, unbounded, or mismatched bindings fail closed.
+- This is provider-adapter materialization only: durable serialization of Documentation Intent into the persisted Project control plane is still open. Tests have not been run locally; no validation or acceptance is claimed.
+- Phase 25.7 remains NOT ACCEPTED; Desktop E2E and durable checkpoint/resume evidence remain outstanding.
+
 ## 2026-10-08 — Phase 25.7 architecture-contract implementation in progress
 
 - Working branch: `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`; PR #295.
