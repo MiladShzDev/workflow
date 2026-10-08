@@ -1,6 +1,8 @@
 # Canonical Current State — 2026-09-29
 ## 2026-10-08 — Phase 25.7 canonical Task output adapter added (partial)
 
+- Added a negative composition regression test proving a prebound action targeting a path different from the durable Task output contract is blocked before content-provider invocation; the test also asserts neither target is written and Task verification is not called. This test has not been run locally, so it is coverage added, not validation evidence.
+
 - Added `backend/agent/project/task_output_contract_executor.py`: provider-generated content is bound to the persisted `TaskOutputContract` and submitted to the injected canonical `ActionExecutor`, retaining ActionProtocol/ActionValidator as the mutation gate.
 - The adapter does not mutate Workspace directly and fails closed for unsupported partial-file modes and mismatched task/operation/output bindings.
 - `GenericProjectExecutionComposition` now optionally wires the adapter into the existing `ProjectExecutionLoop` when a content provider and canonical `ActionExecutor` are supplied; it uses output contracts restored from the durable plan and fails closed if missing.
