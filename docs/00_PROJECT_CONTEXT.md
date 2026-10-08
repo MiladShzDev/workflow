@@ -1,5 +1,16 @@
 # Canonical Current State — 2026-09-29
 
+## 2026-10-08 — Phase 25.7 architecture-contract implementation in progress
+
+- Working branch: `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`; PR #295.
+- Added an optional structured `architecture_plan` to the provider-planning response schema.
+- Provider architecture selections and bounded architecture fields are normalized through the existing `TechnologySelection`, `ProjectArchitecturePlanRequest`, and `ProjectArchitecturePlanBuilder` contracts.
+- The resulting canonical `ProjectArchitecturePlan` is attached to the existing `ProjectPlan`; project/workspace identity and conflicts with caller-supplied architecture constraints fail closed.
+- Added focused contract tests for structured architecture materialization, malformed architecture data, and preserving a caller-supplied architecture plan. Tests have **not** been run locally in this environment.
+- Still open: structured Documentation Intent with durable binding, complete Task Output Contract production binding audit, checkpoint/resume acceptance, and the real developer-machine Desktop E2E. Batch 25.7 remains **NOT ACCEPTED**.
+- No local validation is claimed; GitHub Actions is not acceptance evidence.
+
+
 ## Phase 25 — Generic Autonomous Project Orchestration
 
 **Current milestone: Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — IMPLEMENTED, LOCALLY VALIDATED, DOCUMENTATION-CLOSED.**
