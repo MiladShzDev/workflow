@@ -99,6 +99,60 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(tuple(item.task_id for item in validated.plan.output_contracts), ("task-1", "task-2"))
         self.assertEqual(validated.schema_version, SUPPORTED_PROVIDER_PLANNING_VERSION)
 
+    def test_materializes_structured_architecture_plan_into_canonical_project_plan(self):
+        architecture = {
+            "technology_selections": [
+                {"category": "language", "name": "Python", "version": "3.14"},
+                {"category": "framework", "name": "FastAPI", "version": None},
+            ],
+            "structure_constraints": ["src layout", "tests required"],
+            "architecture_rules": ["canonical actions", "fail closed"],
+            "required_phases": ["bootstrap", "implementation", "verification"],
+            "required_capabilities": ["coding", "testing"],
+            "verification_expectations": ["unit tests pass"],
+        }
+        validated = self._validated(_payload(architecture_plan=architecture))
+        self.assertIsNotNone(validated.architecture_plan)
+        self.assertEqual(validated.plan.architecture_plan, validated.architecture_plan)
+        self.assertEqual(validated.architecture_plan.project_id, "project-1")
+        self.assertEqual(validated.architecture_plan.required_capabilities, ("coding", "testing"))
+        self.assertEqual(validated.plan.architecture_rules, ("canonical actions", "fail closed"))
+
+    def test_rejects_malformed_structured_architecture_plan(self):
+        with self.assertRaisesRegex(ValueError, "technology_selections"):
+            ProviderProjectPlanningAdapter.normalize_response(
+                _payload(architecture_plan={"technology_selections": []})
+            )
+
+    def test_preserves_requested_architecture_plan_when_provider_omits_it(self):
+        from agent.domain.architecture_plan import (
+            ProjectArchitecturePlanBuilder,
+            ProjectArchitecturePlanRequest,
+            TechnologySelection,
+        )
+
+        request = _request()
+        architecture = ProjectArchitecturePlanBuilder.build(
+            plan_id="architecture-1",
+            request=ProjectArchitecturePlanRequest(
+                project=request.project,
+                technology_selections=(TechnologySelection("language", "Python"),),
+                architecture_rules=("fail closed",),
+            ),
+        )
+        request_with_architecture = type(request)(
+            mission=request.mission,
+            project=request.project,
+            architecture_rules=("fail closed",),
+            max_parallelism=request.max_parallelism,
+            max_tasks=request.max_tasks,
+            max_dependencies_per_task=request.max_dependencies_per_task,
+            architecture_plan=architecture,
+        )
+        response = ProviderProjectPlanningAdapter.normalize_response(_payload())
+        validated = ProviderProjectPlanningAdapter()._materialize(request_with_architecture, response)
+        self.assertEqual(validated.plan.architecture_plan, architecture)
+
     def test_normalization_is_deterministic_for_equivalent_input(self):
         first = ProviderProjectPlanningAdapter.normalize_response(_payload())
         second = ProviderProjectPlanningAdapter.normalize_response(_payload())
