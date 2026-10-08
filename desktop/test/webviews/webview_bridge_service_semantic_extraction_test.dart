@@ -205,6 +205,26 @@ void main() {
     );
   });
 
+  test('reports JSON null versus string null from raw planning SSE', () {
+    const jsonNullSse =
+        'data: {"p":"/message/content/parts/0","o":"append","v":"'
+        '"routing_requirements":[{"min_context_capacity":null}]}"}';
+
+    expect(
+      WebViewBridgeService.inspectChatGPTPlanningRoutingThresholds(jsonNullSse),
+      'min_context_capacity=json-null',
+    );
+
+    const stringNullSse =
+        'data: {"p":"/message/content/parts/0","o":"append","v":"'
+        '"routing_requirements":[{"min_context_capacity":"null"}]}"}';
+
+    expect(
+      WebViewBridgeService.inspectChatGPTPlanningRoutingThresholds(stringNullSse),
+      'min_context_capacity=string-null',
+    );
+  });
+
   test('reads latest generic ChatGPT SSE from the network probe payload', () {
     final payload = {
       'semantic_sse': '',
