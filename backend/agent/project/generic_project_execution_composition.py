@@ -26,6 +26,11 @@ from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import RoutingPolicy
 from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
+from agent.project.task_output_contract_executor import (
+    ProjectTaskContentProvider,
+    TaskOutputContractExecutor,
+)
+from agent.actions.executor import ActionExecutor
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 
 
@@ -73,8 +78,10 @@ class GenericProjectExecutionComposition:
         profiles: dict[str, CapabilityProfile],
         health: ProviderHealthTracker,
         quota: ProviderQuotaTracker,
-        executor: ProjectTaskExecutor,
+        executor: ProjectTaskExecutor | None = None,
         verifier: ProjectTaskVerifier,
+        content_provider: ProjectTaskContentProvider | None = None,
+        action_executor: ActionExecutor | None = None,
         orchestration_policy: ProviderOrchestrationPolicy | None = None,
         routing_policy: RoutingPolicy | None = None,
         recovery_policy: RecoveryPolicy | None = None,
@@ -114,6 +121,18 @@ class GenericProjectExecutionComposition:
         if not validated.routing_requirements.matches_model(model, request.workspace_id):
             raise ValueError("routing requirements do not match durable Project model")
 
+        effective_executor = executor
+        if content_provider is not None and action_executor is not None:
+            if validated.output_contracts is None:
+                raise ValueError("durable Task output contracts are required for contract-backed execution")
+            effective_executor = TaskOutputContractExecutor(
+                contracts=validated.output_contracts.contracts,
+                content_provider=content_provider,
+                action_executor=action_executor,
+            )
+        if not isinstance(effective_executor, ProjectTaskExecutor):
+            raise ValueError("executor or the complete content_provider/action_executor pair is required")
+
         return await self._execution_loop.run(
             model=model,
             workspace_id=request.workspace_id,
@@ -124,7 +143,7 @@ class GenericProjectExecutionComposition:
             profiles=profiles,
             health=health,
             quota=quota,
-            executor=executor,
+            executor=effective_executor,
             verifier=verifier,
             request_id_prefix=request.request_id_prefix,
             orchestration_policy=orchestration_policy,
