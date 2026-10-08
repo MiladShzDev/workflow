@@ -651,6 +651,8 @@ class ProjectExecutionLoop:
 
 
 class _ProjectTaskDispatcher:
+    _logger = logging.getLogger(__name__)
+
     def __init__(
         self,
         *,
