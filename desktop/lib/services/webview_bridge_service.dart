@@ -857,6 +857,15 @@ class WebViewBridgeService {
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
+        if (interactionKind == 'planning' &&
+            latestSse is String &&
+            latestSse.trim().isNotEmpty) {
+          debugPrint(
+            'CHATGPT PLANNING RAW ROUTING '
+            'request_capture=' +
+            inspectChatGPTPlanningRoutingThresholds(latestSse),
+          );
+        }
         final extractedNetworkResponse =
             extractChatGPTNetworkResponseFromProbePayload(
           decoded,
@@ -1879,6 +1888,22 @@ class WebViewBridgeService {
     return null;
   }
 
+  @visibleForTesting
+  static String inspectChatGPTPlanningRoutingThresholds(String sseText) {
+    final matches = RegExp(
+      r'"min_context_capacity"\\s*:\\s*(null|"null"|[-+]?\\d+)',
+    ).allMatches(sseText);
+    if (matches.isEmpty) {
+      return 'min_context_capacity=not-found';
+    }
+    final values = matches.map((match) {
+      final value = match.group(1);
+      if (value == 'null') return 'json-null';
+      if (value == '"null"') return 'string-null';
+      return 'number';
+    }).toList();
+    return 'min_context_capacity=' + values.join(',');
+  }
   @visibleForTesting
   static String? extractChatGPTResponseFromSse(String sseText) {
     final raw = sseText.trim();
