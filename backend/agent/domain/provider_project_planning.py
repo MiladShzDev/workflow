@@ -250,7 +250,7 @@ class ProviderProjectPlanningAdapter:
                         "min_context_capacity": None,
                         "complexity": 0.5,
                         "min_reliability": 0.0,
-                        "None
+                        "max_latency_ms": None,
                     }],
                     "execution_constraints": ["string"],
                     "verification_intent": ["string"],
