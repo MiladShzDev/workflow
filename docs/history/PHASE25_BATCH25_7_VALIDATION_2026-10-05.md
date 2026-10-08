@@ -4,7 +4,7 @@
 
 **OPEN — POST-FIX LOCAL VALIDATION + REAL DEVELOPER-MACHINE DESKTOP E2E PENDING**
 
-- PR #295: open/draft; head `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- PR #295: open/draft; current branch head `d1a786556d71a96b71fd6ac8b38cdf3615bd5d15`; last implementation fix `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
 - Pre-fix focused composition run: **4 failed / 2 passed**, caused by missing `_ProjectTaskDispatcher._logger`.
 - The canonical branch now contains the minimal logger fix; the post-fix focused suite has not yet been run locally.
 - No real Desktop E2E evidence has been recorded.
