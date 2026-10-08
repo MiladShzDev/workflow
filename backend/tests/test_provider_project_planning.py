@@ -170,7 +170,10 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
             "verification_expectation": "Ensure names and paths match implementation"
         }])
         response = ProviderProjectPlanningAdapter.normalize_response(bad)
-        with self.assertRaisesRegex(ValueError, "phase/batch identity"):
+        with self.assertRaisesRegex(
+            ValueError,
+            r"phase/batch identity.*documentation phase_id='phase-2'.*batch_id='batch-1'.*expected_phase_id='phase-1'",
+        ):
             ProviderProjectPlanningAdapter()._materialize(_request(), response)
 
     def test_rejects_documentation_intent_not_bound_to_task_batch_and_output(self):
