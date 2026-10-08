@@ -1,11 +1,11 @@
 # Canonical Current State — 2026-09-29
 
-## 2026-10-08 — Phase 25.7 structured Documentation Intent (partial)
+## 2026-10-08 — Phase 25.7 structured Documentation Intent persisted (partial)
 
-- Provider planning now requires bounded structured documentation intent entries with artifact path, purpose, owning Phase/Batch/Task, content responsibility, and verification expectation.
-- Entries are validated against the canonical Phase/Batch/Task grouping and must match the owning Task's complete-file output contract path; malformed, duplicate, unbounded, or mismatched bindings fail closed.
-- This is provider-adapter materialization only: durable serialization of Documentation Intent into the persisted Project control plane is still open. Tests have not been run locally; no validation or acceptance is claimed.
-- Phase 25.7 remains NOT ACCEPTED; Desktop E2E and durable checkpoint/resume evidence remain outstanding.
+- `ProjectControlPlaneMaterializer` now serializes and restores structured Documentation Intent through the existing `ProjectManager` control-plane persistence seam.
+- Restore validates Phase/Batch/Task ownership and checks each documentation path against its complete-file Task output contract; malformed durable bindings fail closed.
+- The same round-trip now preserves structured `ProjectArchitecturePlan` data and architecture rules.
+- Focused round-trip assertions were added but have not been run locally. End-to-end output binding, checkpoint/resume acceptance, and real Desktop E2E remain open; Phase 25.7 is NOT ACCEPTED.
 
 ## 2026-10-08 — Phase 25.7 architecture-contract implementation in progress
 
