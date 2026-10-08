@@ -116,3 +116,176 @@ def _response_boundary_diagnostics(data) -> dict[str, object]:
         diagnostics["has_intent_class"] = "intent_class" in response
         diagnostics["has_operations"] = "operations" in response
     return diagnostics
+
+
+def create_controller(provider: str):
+    controller = WebViewController(provider)
+    controller.attach(
+        lambda prompt, request_id=None, interaction_kind="execution": flutter_bridge_sender(
+            provider,
+            prompt,
+            request_id,
+            interaction_kind,
+        )
+    )
+    return controller
+
+
+@router.get("")
+async def list_providers():
+    return {
+        "providers": manager.list_providers()
+    }
+
+
+@router.post("/{provider}/register")
+async def register_provider(provider: str):
+    target = manager.get(provider)
+
+    if target is None:
+        return {
+            "success": False,
+            "provider": provider,
+            "reason": "Provider not found",
+        }
+
+    manager.attach(
+        provider,
+        create_controller(provider),
+    )
+
+    return {
+        "success": True,
+        "provider": provider,
+        "status": target.status(),
+    }
+
+
+@router.post("/{provider}/controller")
+async def update_controller(
+    provider: str,
+    request: ControllerRequest,
+):
+    target = manager.get(provider)
+
+    if target is None:
+        return {
+            "success": False,
+            "provider": provider,
+            "reason": "Provider not found",
+        }
+
+    return {
+        "success": True,
+        "provider": provider,
+        "controller": request.controller,
+        "status": "controller_ready",
+    }
+
+
+@router.post("/{provider}/bridge")
+async def connect_bridge(provider: str):
+    target = manager.get(provider)
+
+    if target is None:
+        return {
+            "success": False,
+            "provider": provider,
+            "reason": "Provider not found",
+        }
+
+    return {
+        "success": True,
+        "provider": provider,
+        "status": target.status(),
+    }
+
+
+@router.post("/{provider}/send")
+async def send_prompt(
+    provider: str,
+    request: PromptRequest,
+):
+    request_id = str(uuid.uuid4())
+
+    request_manager.create(
+        request_id,
+        provider,
+        request.prompt,
+    )
+
+    submitted = await request_worker.submit(
+        request_id=request_id,
+        project_id="default",
+        capability="coding",
+        task=request.prompt,
+        request_manager=request_manager,
+        provider_name=provider,
+    )
+
+    if not submitted:
+        request_manager.set_response(
+            request_id,
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "Request could not be queued",
+            },
+        )
+        state = request_manager.get(request_id) or {}
+        response = state.get("response")
+        reason = (
+            response.get("reason")
+            if isinstance(response, dict)
+            else "Request could not be queued"
+        )
+        return {
+            "success": False,
+            "request_id": request_id,
+            "provider": provider,
+            "status": state.get("status", "failed"),
+            "reason": reason,
+        }
+
+    return {
+        "success": True,
+        "request_id": request_id,
+        "provider": provider,
+        "status": "queued",
+    }
+
+
+@router.get("/request/{request_id}")
+async def get_request_status(request_id: str):
+    state = request_manager.get(request_id)
+
+    if state is None:
+        return {
+            "success": False,
+            "reason": "Request not found",
+        }
+
+    return {
+        "success": True,
+        "request": state,
+    }
+
+
+@router.post("/{provider}/disconnect")
+async def disconnect_provider(provider: str):
+    target = manager.get(provider)
+
+    if target is None:
+        return {
+            "success": False,
+            "provider": provider,
+            "reason": "Provider not found",
+        }
+
+    manager.detach(provider)
+
+    return {
+        "success": True,
+        "provider": provider,
+        "status": target.status(),
+    }
