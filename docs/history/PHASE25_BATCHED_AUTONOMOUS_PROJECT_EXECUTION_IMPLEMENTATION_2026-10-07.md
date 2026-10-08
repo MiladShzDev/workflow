@@ -89,3 +89,8 @@ The implementation commits in this slice are source changes only; no Desktop E2E
 GitHub Actions results are informational only and are not treated as acceptance evidence under the project rules.
 
 The required next validation is the developer-machine focused backend test/compile/diff-check suite, followed by the real Desktop E2E acceptance defined by Phase 25.7.
+
+
+## Follow-up — Structured Documentation Intent (2026-10-08)
+
+The provider planning adapter now requires bounded documentation intent entries identifying artifact path, purpose, owning Phase/Batch/Task, content responsibility, and verification expectation. Materialization checks ownership against the canonical Phase/Batch model and requires the documentation artifact path to match the owning Task's complete-file output contract. Focused tests were added but have not been run locally. This slice does not yet serialize Documentation Intent into durable Project control-plane state; Phase 25.7 remains open.
