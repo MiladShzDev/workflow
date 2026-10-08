@@ -2073,7 +2073,9 @@ class WebViewBridgeService {
       // the extracted response.
       final accumulated = output.toString().trimLeft();
       if (accumulated.startsWith('{') &&
-          (accumulated.contains('"schema_version"') ||
+          (accumulated == '{' ||
+              accumulated == '{"' ||
+              accumulated.contains('"schema_version"') ||
               accumulated.contains('"plan_id"'))) {
         output.write(value);
       }
