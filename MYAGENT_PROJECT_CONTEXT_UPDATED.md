@@ -1,3 +1,12 @@
+## 2026-10-08 — Phase 25.7 — Authoritative Remaining Work Snapshot
+
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**; PR #295 is open/draft and the canonical branch head is `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- The current implementation composition includes provider-backed structured Architecture Plan handling, durable Documentation Intent round-trip, canonical Task Output Contract binding through the existing ActionExecutor, and the minimal `_ProjectTaskDispatcher._logger` fix.
+- The pre-fix focused composition run produced **4 failed / 2 passed** because the local checkout exercised the missing `_logger`; the remote branch now contains the fix, but the post-fix suite has not yet been run locally.
+- The required real developer-machine Desktop E2E has not yet been executed. No Phase 25.7 acceptance, completion, or Phase 25 closure is claimed.
+- Remaining work is bounded to post-fix local validation, real Desktop E2E evidence, checkpoint/resume and duplicate-safety evidence where applicable, provider-isolation/domain-independence evidence, and the final acceptance audit.
+- Phase 26 remains undefined until Phase 25 is fully closed.
+
 ## 2026-10-08 — Phase 25.7 — Durable Documentation Intent round-trip (partial)
 
 - Added a negative composition regression test proving a prebound Action path that conflicts with the durable Task output contract is blocked before provider content generation; it asserts no provider call, no workspace output, and no Task verification. The test has not been run locally, and is not acceptance evidence.
