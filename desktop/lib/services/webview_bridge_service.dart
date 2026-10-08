@@ -467,6 +467,17 @@ class WebViewBridgeService {
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
         final response = networkSemanticResponse ?? snapshot.response ?? bodyDelta;
         final finalCandidate = response?.trim() ?? '';
+        final networkResponseAcceptable = networkSemanticResponse != null &&
+            (interactionKind == 'semantic_admission'
+                ? isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse)
+                : isAcceptableChatGPTNetworkResponse(networkSemanticResponse));
+        final responseSource = networkSemanticResponse != null
+            ? 'network'
+            : snapshot.response != null
+                ? 'dom'
+                : bodyDelta != null
+                    ? 'body_delta'
+                    : 'none';
         final candidateRejected = finalCandidate.isNotEmpty
             ? (networkSemanticResponse != null &&
                     interactionKind == 'semantic_admission'
@@ -480,14 +491,24 @@ class WebViewBridgeService {
                   ))
             : false;
 
+        if (interactionKind == 'semantic_admission' &&
+            finalCandidate.isNotEmpty) {
+          debugPrint(
+            'E2E RESPONSE_CANDIDATE_DIAGNOSTICS '
+            'provider=$provider request=$requestId '
+            'source=$responseSource '
+            'network_candidate=${networkSemanticResponse != null} '
+            'network_acceptable=$networkResponseAcceptable '
+            'semantic_capture_available=$semanticCaptureAvailable '
+            'candidate_rejected=$candidateRejected '
+            'bytes=${finalCandidate.length}',
+          );
+        }
+
         // A concrete semantic response captured from ChatGPT's network stream
         // is already a complete protocol payload. Do not make the desktop
         // lifecycle wait for DOM stability when the provider response surface
         // is known to be unreliable.
-        final networkResponseAcceptable = networkSemanticResponse != null &&
-            (interactionKind == 'semantic_admission'
-                ? isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse)
-                : isAcceptableChatGPTNetworkResponse(networkSemanticResponse));
         if (networkSemanticResponse != null &&
             networkResponseAcceptable &&
             !candidateRejected) {
