@@ -41,4 +41,57 @@ void main() {
       );
     },
   );
+  test(
+    'semantic admission waits for an incomplete invalid network candidate',
+    () {
+      expect(
+        WebViewBridgeService.shouldWaitForIncompleteSemanticNetworkCandidate(
+          '"en", "confidence":',
+          false,
+          false,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'semantic admission rejects an invalid candidate after stream completion',
+    () {
+      expect(
+        WebViewBridgeService.shouldWaitForIncompleteSemanticNetworkCandidate(
+          'not-json',
+          false,
+          true,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.shouldRejectInvalidSemanticNetworkCandidate(
+          'not-json',
+          false,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'latest SSE completion is read from the probe payload',
+    () {
+      expect(
+        WebViewBridgeService.extractChatGPTLatestSseCompleteFromProbePayload(
+          {'latest_sse_complete': true},
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.extractChatGPTLatestSseCompleteFromProbePayload(
+          {'latest_sse_complete': false},
+        ),
+        isFalse,
+      );
+    },
+  );
+
 }
