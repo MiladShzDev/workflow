@@ -211,6 +211,12 @@ class ProviderProjectPlanningAdapter:
                     "file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts",
                     "runtime_thresholds": "Use JSON null (not the string 'null') for unspecified modality, min_context_capacity, and max_latency_ms. min_context_capacity must be a positive JSON integer or null; do not infer a threshold.",
                 },
+                "graph_consistency_guidance": {
+                    "rule": "The phases, batches, tasks, documentation_intent, routing_requirements, and output_contracts form one linked graph and must use the exact same IDs.",
+                    "phase_batch_binding": "For every batch, batch.phase_id must exactly equal the id of the phase whose batch_ids contains that batch id. For every documentation_intent item, phase_id must exactly equal the phase referenced by batch_id; never invent, renumber, or normalize these IDs.",
+                    "task_batch_binding": "For every batch, every task_ids entry must exactly identify a task in tasks. For every documentation_intent item, task_id must belong to batch_id through batches[].task_ids. Never use an example task/batch/phase ID unless it is actually present in the corresponding arrays.",
+                    "copy_ids_exactly": "After choosing phase, batch, and task objects, copy their IDs verbatim into all cross-references. Do not synthesize alternate IDs such as phase-1, batch-1, or task-1 when the generated graph uses different IDs.",
+                },
                 "required_shape": {
                     "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
                     "plan_id": "string",
