@@ -120,6 +120,7 @@ class ValidatedProviderProjectPlan:
     mission_objective: str
     architecture_intent: tuple[str, ...]
     architecture_plan: ProjectArchitecturePlan | None
+    documentation_intent: tuple[ProjectDocumentationIntent, ...]
     execution_constraints: tuple[str, ...]
     verification_intent: tuple[str, ...]
     schema_version: str
