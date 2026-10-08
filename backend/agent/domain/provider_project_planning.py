@@ -425,7 +425,10 @@ class ProviderProjectPlanningAdapter:
             ))
 
         def texts(field_name: str) -> tuple[str, ...]:
-            return cls._texts(value.get(field_name, []), f"architecture_plan.{field_name}")
+            items = cls._text_tuple(value.get(field_name, []), f"architecture_plan.{field_name}", allow_empty=True)
+            if len(items) > MAX_PHASES or len(set(items)) != len(items):
+                raise ValueError(f"architecture_plan.{field_name} is invalid")
+            return items
 
         return ProjectArchitecturePlanBuilder.build(
             plan_id=plan_id,
