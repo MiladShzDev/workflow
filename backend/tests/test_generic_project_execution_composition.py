@@ -308,6 +308,84 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse((workspace.root_path / "unexpected.txt").exists())
             self.assertEqual(verifier.calls, ["task-25-5"])
 
+    async def test_conflicting_prebound_output_path_blocks_before_provider_call(self):
+        class CountingContentProvider:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            async def produce(self, *, task, routing, contract):
+                self.calls += 1
+                return "must not be requested"
+
+        from agent.actions.models import ActionRequest
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manager = ProjectManager(base_path=str(root / "projects"))
+            materializer = ProjectControlPlaneMaterializer(manager)
+            plan = build_validated_plan()
+            materializer.materialize(validated_plan=plan)
+            workspace = WorkspaceManager(
+                project_workspaces_root=root / "workspaces"
+            ).create_project_workspace(
+                plan.plan.project.id,
+                plan.plan.project.workspace_id,
+            )
+            state_store = ProjectExecutionStateStore(workspace)
+            registry, profiles, health, quota = build_providers()
+            provider = CountingContentProvider()
+            action_registry = ActionRegistry()
+            action_workspace_manager = WorkspaceManager(
+                project_workspaces_root=root / "action-workspaces"
+            )
+            action_workspace_manager.set_workspace(str(workspace.root_path))
+            action_registry.register(
+                CreateFileAction(FileSystemManager(action_workspace_manager))
+            )
+            action_executor = ActionExecutor(action_registry, action_workspace_manager)
+            verifier = RecordingVerifier()
+            operation_binding = ProjectExecutableOperationBinding.from_model(
+                model=plan.execution_model,
+                workspace_id=plan.plan.project.workspace_id,
+                operation_kinds={
+                    "task-25-5": ProjectExecutableOperationKind.ACTION_EXECUTION,
+                },
+                action_requests={
+                    "task-25-5": ActionRequest(
+                        name="create_file",
+                        parameters={"path": "unexpected.txt", "content": "prebound"},
+                    )
+                },
+            )
+
+            result = await GenericProjectExecutionComposition(
+                materializer=materializer
+            ).execute(
+                request=GenericProjectExecutionRequest(
+                    project_id=plan.plan.project.id,
+                    workspace_id=plan.plan.project.workspace_id,
+                    operation_binding=operation_binding,
+                    request_id_prefix="batch25-7-conflicting-path",
+                ),
+                state_store=state_store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                verifier=verifier,
+                content_provider=provider,
+                action_executor=action_executor,
+            )
+
+            self.assertEqual(provider.calls, 0)
+            self.assertFalse((workspace.root_path / "README.md").exists())
+            self.assertFalse((workspace.root_path / "unexpected.txt").exists())
+            self.assertEqual(verifier.calls, [])
+            self.assertEqual(
+                result.state.task_state("task-25-5").status,
+                TaskStatus.BLOCKED,
+            )
+
     async def test_terminal_project_cannot_be_executed_again_by_composition(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
