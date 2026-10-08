@@ -100,8 +100,14 @@ class GenericProjectExecutionComposition:
             raise TypeError("health must be ProviderHealthTracker")
         if not isinstance(quota, ProviderQuotaTracker):
             raise TypeError("quota must be ProviderQuotaTracker")
-        if not isinstance(executor, ProjectTaskExecutor):
+        if executor is not None and not isinstance(executor, ProjectTaskExecutor):
             raise TypeError("executor must implement ProjectTaskExecutor")
+        if (content_provider is None) != (action_executor is None):
+            raise ValueError("content_provider and action_executor must be supplied together")
+        if content_provider is not None and not isinstance(content_provider, ProjectTaskContentProvider):
+            raise TypeError("content_provider must implement ProjectTaskContentProvider")
+        if action_executor is not None and not isinstance(action_executor, ActionExecutor):
+            raise TypeError("action_executor must be ActionExecutor")
         if not isinstance(verifier, ProjectTaskVerifier):
             raise TypeError("verifier must implement ProjectTaskVerifier")
 
