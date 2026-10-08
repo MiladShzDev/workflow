@@ -240,7 +240,7 @@ void main() {
       'data: ' + jsonEncode(secondFragment),
       'data: ' + jsonEncode(thirdFragment),
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(
       WebViewBridgeService.extractChatGPTResponseFromSse(sse),
