@@ -1,3 +1,12 @@
+## 2026-10-08 — Phase 25.7 — Structured Architecture Plan Provider Binding (partial)
+
+- Extended the provider planning response schema with an optional structured `architecture_plan`.
+- Normalizes technology selections, structure constraints, architecture rules, required phases/capabilities, and verification expectations through the existing canonical `ProjectArchitecturePlan` domain types.
+- Attaches the validated architecture plan to the existing `ProjectPlan`; project/workspace identity mismatches and conflicts with caller-supplied architecture constraints fail closed.
+- Added focused tests for structured materialization, malformed architecture input, preservation of a supplied architecture plan, and prompt schema visibility.
+- Validation is pending on the developer machine. No test pass or real Desktop E2E acceptance is claimed.
+- Structured Documentation Intent and its durable binding remain unimplemented; Phase 25.7 remains open.
+
 ## 2026-10-04 — Provider Management — Grok deterministic text-generation probe validated
 
 - PR #292 completed the bounded Grok catalog-recovery acceptance step.
