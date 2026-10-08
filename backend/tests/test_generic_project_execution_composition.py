@@ -6,6 +6,10 @@ from dataclasses import replace
 from pathlib import Path
 
 from agent.domain.architecture_plan import ProjectArchitecturePlan, TechnologySelection
+from agent.actions.create_file import CreateFileAction
+from agent.actions.executor import ActionExecutor
+from agent.actions.registry import ActionRegistry
+from agent.filesystem import FileSystemManager
 from agent.domain.models import Mission, MissionStatus, Project, TaskStatus
 from agent.domain.planner import ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
@@ -35,6 +39,7 @@ from agent.project.generic_project_execution_composition import (
     GenericProjectExecutionRequest,
 )
 from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
+from agent.project.task_output_contract_executor import ProjectTaskContentProvider
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from agent.project.project_manager import ProjectManager
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
@@ -48,6 +53,11 @@ class RecordingExecutor:
     async def execute(self, *, task, operation, routing):
         self.calls.append((task.id, operation.kind, routing.selected_provider_id))
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
+
+
+class FixedContentProvider:
+    async def produce(self, *, task, routing, contract):
+        return "contract-bound README content"
 
 
 class RecordingVerifier:
@@ -248,6 +258,55 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
             assert persisted is not None
             self.assertEqual(persisted.status, ProjectExecutionStatus.COMPLETED)
             self.assertEqual(persisted.task_state("task-25-5").status, TaskStatus.COMPLETED)
+
+    async def test_contract_backed_execution_writes_only_the_admitted_output_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manager = ProjectManager(base_path=str(root / "projects"))
+            materializer = ProjectControlPlaneMaterializer(manager)
+            plan = build_validated_plan()
+            materializer.materialize(validated_plan=plan)
+            workspace = WorkspaceManager(
+                project_workspaces_root=root / "workspaces"
+            ).create_project_workspace(
+                plan.plan.project.id,
+                plan.plan.project.workspace_id,
+            )
+            state_store = ProjectExecutionStateStore(workspace)
+            registry, profiles, health, quota = build_providers()
+            action_registry = ActionRegistry()
+            workspace_manager = WorkspaceManager(project_workspaces_root=root / "action-workspaces")
+            workspace_manager.set_workspace(str(workspace.root_path))
+            action_registry.register(CreateFileAction(FileSystemManager(workspace_manager)))
+            action_executor = ActionExecutor(action_registry, workspace_manager)
+            verifier = RecordingVerifier()
+
+            result = await GenericProjectExecutionComposition(
+                materializer=materializer
+            ).execute(
+                request=GenericProjectExecutionRequest(
+                    project_id=plan.plan.project.id,
+                    workspace_id=plan.plan.project.workspace_id,
+                    operation_binding=build_operation_binding(plan),
+                    request_id_prefix="batch25-7-contract",
+                ),
+                state_store=state_store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                verifier=verifier,
+                content_provider=FixedContentProvider(),
+                action_executor=action_executor,
+            )
+
+            self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
+            self.assertEqual(
+                (workspace.root_path / "README.md").read_text(encoding="utf-8"),
+                "contract-bound README content",
+            )
+            self.assertFalse((workspace.root_path / "unexpected.txt").exists())
+            self.assertEqual(verifier.calls, ["task-25-5"])
 
     async def test_terminal_project_cannot_be_executed_again_by_composition(self):
         with tempfile.TemporaryDirectory() as directory:
