@@ -4,7 +4,7 @@
 
 **IMPLEMENTATION IN PROGRESS — PARTIAL — VALIDATION PENDING**
 
-The provider-planning adapter accepts and validates structured `architecture_plan` data and now requires structured `documentation_intent` entries bound to the canonical Phase/Batch/Task grouping and complete-file Task output path. This is still partial: Documentation Intent is not yet durably serialized into the Project control plane; end-to-end output binding, checkpoint/resume acceptance, and real Desktop E2E remain open. No acceptance or closure is implied.
+The provider-planning adapter accepts and validates structured `architecture_plan` data and requires structured `documentation_intent` entries bound to the canonical Phase/Batch/Task grouping and complete-file Task output path. The existing `ProjectControlPlaneMaterializer` now persists and restores Documentation Intent and architecture-plan data through `ProjectManager`, with ownership/path validation on restore. This is still partial: end-to-end provider-output binding, local validation, checkpoint/resume acceptance, and real Desktop E2E remain open. No acceptance or closure is implied.
 
 This contract defines the minimum architectural extension required to support large autonomous Projects that are planned into Phases/Batches/Tasks, intentionally stop after a completed Batch, and resume from the next durable Batch checkpoint.
 
