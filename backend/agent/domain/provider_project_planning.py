@@ -258,8 +258,8 @@ class ProviderProjectPlanningAdapter:
                         "task_id": "string",
                         "relative_path": "string",
                         "mode": "create_file",
-                        "section": "string|null",
-                        "symbol": "string|null"
+                        "section": null,
+                        "symbol": null
                     }]
                 },
             },

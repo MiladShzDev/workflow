@@ -452,6 +452,8 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         prompt = json.loads(transport.prompt)
         self.assertEqual(prompt["required_shape"]["output_contracts"][0]["mode"], "create_file")
         self.assertNotIn("|", prompt["required_shape"]["output_contracts"][0]["mode"])
+        self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["section"])
+        self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["symbol"])
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
