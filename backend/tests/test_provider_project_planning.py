@@ -172,6 +172,16 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "task/batch"):
             ProviderProjectPlanningAdapter()._materialize(_request(), response)
 
+    def test_rejects_documentation_output_path_mismatch(self):
+        bad = _payload(documentation_intent=[{
+            "relative_path": "docs/guide.md", "purpose": "Usage",
+            "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
+            "content_responsibility": "Explain usage", "verification_expectation": "Check examples"
+        }])
+        response = ProviderProjectPlanningAdapter.normalize_response(bad)
+        with self.assertRaisesRegex(ValueError, "output contract path"):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
     def test_rejects_missing_documentation_intent(self):
         with self.assertRaisesRegex(ValueError, "documentation_intent"):
             ProviderProjectPlanningAdapter.normalize_response(_payload(documentation_intent=[]))
