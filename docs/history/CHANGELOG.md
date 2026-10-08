@@ -4,7 +4,7 @@
 - Added `TaskOutputContractExecutor`, a `ProjectTaskExecutor` adapter that obtains content from a selected `ProjectTaskContentProvider`, binds it to the persisted per-Task output contract, and delegates mutations to the injected `ActionExecutor`.
 - The adapter fails closed for unsupported partial-file modes, missing contracts, operation identity mismatches, conflicting prebound action paths, provider exceptions, and rejected actions.
 - Wired the adapter as an opt-in executor in `GenericProjectExecutionComposition`, preserving the existing `ProjectExecutionLoop`; contracts come from the durable validated plan and missing contracts fail closed.
-- Added a composition integration test using the real `ActionExecutor`/`CreateFileAction` boundary to assert output lands at the admitted README path; tightened the adapter's Task/operation/routing/project identity checks and explicit protocol conformance. Test has not been run locally; checkpoint/resume and real Desktop E2E remain open, so Phase 25.7 remains unaccepted.
+- Added a composition integration test using the real `ActionExecutor`/`CreateFileAction` boundary to assert output lands at the admitted README path; tightened the adapter's Task/operation/routing/project identity checks and explicit protocol conformance; conflicting prebound action names/paths now fail closed before provider content generation. Test has not been run locally; checkpoint/resume and real Desktop E2E remain open, so Phase 25.7 remains unaccepted.
 
 
 - Extended the existing `ProjectControlPlaneMaterializer` payload to persist and restore structured Documentation Intent via `ProjectManager`; no parallel persistence authority was introduced.
