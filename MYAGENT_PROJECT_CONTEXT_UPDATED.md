@@ -1,3 +1,9 @@
+## 2026-10-08 — Phase 25.7 — Structured Documentation Intent (partial)
+
+- Provider planning now requires structured documentation intent with path, purpose, Phase/Batch/Task ownership, content responsibility, and verification expectation.
+- Ownership is validated against the canonical execution grouping and the documentation path must match the owning Task's complete-file output contract.
+- Durable Project control-plane persistence, local tests, checkpoint/resume acceptance, and real Desktop E2E remain outstanding. Phase 25.7 is not accepted or closed.
+
 ## 2026-10-08 — Phase 25.7 — Provider-backed structured architecture plan (implementation in progress)
 
 - PR #295, branch `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`.
