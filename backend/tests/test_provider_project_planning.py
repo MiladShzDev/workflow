@@ -162,6 +162,17 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         validated = ProviderProjectPlanningAdapter()._materialize(request_with_architecture, response)
         self.assertEqual(validated.plan.architecture_plan, architecture)
 
+    def test_rejects_documentation_intent_phase_batch_identity_mismatch(self):
+        bad = _payload(documentation_intent=[{
+            "relative_path": "src/domain.py", "purpose": "Describe domain model",
+            "phase_id": "phase-2", "batch_id": "batch-1", "task_id": "task-1",
+            "content_responsibility": "Document domain entities and invariants",
+            "verification_expectation": "Ensure names and paths match implementation"
+        }])
+        response = ProviderProjectPlanningAdapter.normalize_response(bad)
+        with self.assertRaisesRegex(ValueError, "phase/batch identity"):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
     def test_rejects_documentation_intent_not_bound_to_task_batch_and_output(self):
         bad = _payload(documentation_intent=[{
             "relative_path": "docs/guide.md", "purpose": "Usage",
