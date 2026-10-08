@@ -2050,47 +2050,79 @@ class WebViewBridgeService {
       final payload = line.substring(5).trim();
       if (payload.isEmpty || payload == '[DONE]') continue;
       dynamic decoded;
-      try { decoded = jsonDecode(payload); } catch (_) { continue; }
+      try {
+        decoded = jsonDecode(payload);
+      } catch (_) {
+        continue;
+      }
       _appendChatGPTAssistantResponseStrings(decoded, collectedText);
     }
     final value = collectedText.toString().trim();
     return value.isEmpty ? null : value;
   }
 
-  static void _appendChatGPTAssistantResponseStrings(dynamic value, StringBuffer output) {
-    if (value is String || value is num || value is bool || value == null) return;
+  static void _appendChatGPTAssistantResponseStrings(
+    dynamic value,
+    StringBuffer output,
+  ) {
+    if (value is String || value is num || value is bool || value == null) {
+      return;
+    }
     if (value is List) {
-      for (final nested in value) _appendChatGPTAssistantResponseStrings(nested, output);
+      for (final nested in value) {
+        _appendChatGPTAssistantResponseStrings(nested, output);
+      }
       return;
     }
     if (value is! Map) return;
     final messageType = value['type'];
-    if (messageType == 'input_message' || messageType == 'resume_conversation_token') return;
-    final operation = value['o']; final path = value['p']; final patchValue = value['v'];
+    if (messageType == 'input_message' ||
+        messageType == 'resume_conversation_token') {
+      return;
+    }
+    final operation = value['o'];
+    final path = value['p'];
+    final patchValue = value['v'];
     if (operation == 'add') {
       _appendChatGPTAssistantResponseStrings(patchValue, output);
       return;
     }
     if (operation == 'patch' && patchValue is List) {
-      for (final patch in patchValue) _appendChatGPTAssistantResponseStrings(patch, output);
+      for (final patch in patchValue) {
+        _appendChatGPTAssistantResponseStrings(patch, output);
+      }
       return;
     }
     if (operation == 'append' || operation == 'replace') {
       if (path is String && path.startsWith('/message/content/')) {
-        if (patchValue is String) output.write(patchValue);
-        else _appendChatGPTAssistantResponseStrings(patchValue, output);
+        // ChatGPT emits both incremental append deltas and replacement
+        // snapshots. Treating a replacement as another delta corrupts the
+        // payload (and can leave the planner with a truncated/non-JSON
+        // candidate). A replacement supersedes the accumulated content.
+        if (operation == 'replace') output.clear();
+        if (patchValue is String) {
+          output.write(patchValue);
+        } else {
+          _appendChatGPTAssistantResponseStrings(patchValue, output);
+        }
       }
       return;
     }
     final message = value['message'];
     if (message is Map) {
-      final author = message['author']; final role = author is Map ? author['role'] : null;
+      final author = message['author'];
+      final role = author is Map ? author['role'] : null;
       if (role != null && role != 'assistant') return;
       final content = message['content'];
       if (content is Map) {
         if (content['content_type'] == 'model_editable_context') return;
         final parts = content['parts'];
-        if (parts is List) { for (final part in parts) if (part is String) output.write(part); return; }
+        if (parts is List) {
+          for (final part in parts) {
+            if (part is String) output.write(part);
+          }
+          return;
+        }
         if (content['text'] is String) output.write(content['text']);
       }
     }
