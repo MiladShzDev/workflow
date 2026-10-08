@@ -68,6 +68,8 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
             raise TypeError("task must be Task")
         if not isinstance(operation, ProjectExecutableOperation):
             raise TypeError("operation must be ProjectExecutableOperation")
+        if not isinstance(routing, ProjectTaskRoutingResult):
+            raise TypeError("routing must be ProjectTaskRoutingResult")
         if operation.task_id != task.id:
             raise ValueError("operation task identity does not match Task")
         if operation.project_id != task.project_id:
