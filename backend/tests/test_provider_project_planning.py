@@ -449,6 +449,9 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"min_context_capacity": null', transport.prompt)
         self.assertIn('"max_latency_ms": null', transport.prompt)
         self.assertNotIn('"min_context_capacity": "integer|null"', transport.prompt)
+        prompt = json.loads(transport.prompt)
+        self.assertEqual(prompt["required_shape"]["output_contracts"][0]["mode"], "create_file")
+        self.assertNotIn("|", prompt["required_shape"]["output_contracts"][0]["mode"])
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
