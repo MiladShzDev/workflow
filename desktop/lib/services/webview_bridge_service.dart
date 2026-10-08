@@ -1978,6 +1978,10 @@ class WebViewBridgeService {
     final messageType = value['type'];
     if (messageType == 'input_message' || messageType == 'resume_conversation_token') return;
     final operation = value['o']; final path = value['p']; final patchValue = value['v'];
+    if (operation == 'add') {
+      _appendChatGPTAssistantResponseStrings(patchValue, output);
+      return;
+    }
     if (operation == 'patch' && patchValue is List) {
       for (final patch in patchValue) _appendChatGPTAssistantResponseStrings(patch, output);
       return;
