@@ -1,44 +1,36 @@
-# Canonical Current State — 2026-09-29
-## 2026-10-08 — Phase 25.7 canonical Task output adapter added (partial)
+# Canonical Current State — 2026-10-08
+## Phase 25.7 — Current authoritative status
 
-- Added a negative composition regression test proving a prebound action targeting a path different from the durable Task output contract is blocked before content-provider invocation; the test also asserts neither target is written and Task verification is not called. This test has not been run locally, so it is coverage added, not validation evidence.
+**Phase 25.7 is OPEN / NOT ACCEPTED. PR #295 is open, draft, and not merged.**
 
-- Added `backend/agent/project/task_output_contract_executor.py`: provider-generated content is bound to the persisted `TaskOutputContract` and submitted to the injected canonical `ActionExecutor`, retaining ActionProtocol/ActionValidator as the mutation gate.
-- The adapter does not mutate Workspace directly and fails closed for unsupported partial-file modes and mismatched task/operation/output bindings.
-- `GenericProjectExecutionComposition` now optionally wires the adapter into the existing `ProjectExecutionLoop` when a content provider and canonical `ActionExecutor` are supplied; it uses output contracts restored from the durable plan and fails closed if missing.
-- Added a focused composition integration test that checks provider content is written to the admitted README path through `ActionExecutor`; the adapter now validates Task/operation/routing/project identity, explicitly implements `ProjectTaskExecutor`, and rejects conflicting prebound action names/paths before invoking the content provider. Tests have not been run locally. Checkpoint/resume and real Desktop E2E remain open; Phase 25.7 is NOT ACCEPTED.
+- Canonical branch: `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`
+- Current head: `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`
+- PR #295: open, draft, mergeable, not merged.
+- The latest implementation work has completed the currently identified planning/materialization/output-binding composition slices, including structured Architecture Plan and durable Documentation Intent round-trip.
+- A concrete composition defect found during developer-machine testing was the missing `_ProjectTaskDispatcher._logger`; the canonical branch was fixed with a minimal class logger declaration in commit `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- The focused composition suite had previously produced **4 failed / 2 passed** on the pre-fix local checkout because of that missing logger. The post-fix suite has **not yet been re-run locally**, so no post-fix PASS is claimed.
+- Real developer-machine Desktop E2E has **not yet been executed/recorded**. Therefore AC-1 through AC-13 are not accepted and Phase 25 remains open.
+- Checkpoint/resume, exactly-once/duplicate-execution, provider-isolation and domain-independence still require acceptance evidence through the defined production composition; implementation/test coverage is not treated as acceptance evidence without local execution.
+- GitHub Actions is informational only; local developer-machine evidence is authoritative.
+- **Phase 26 remains undefined until Phase 25 is fully closed.**
 
+### Remaining bounded work
 
-## 2026-10-08 — Phase 25.7 structured Documentation Intent persisted (partial)
+1. Re-run the focused post-fix backend composition/contract tests locally.
+2. Run the required local compile/diff checks.
+3. Execute the first real unprefixed natural-language PROJECT request through the real Desktop.
+4. Capture the complete evidence record: request/intent/planning/materialization/routing/execution/checkpoint/resume/workspace/verification/terminal state/duplicate-safety/provider-isolation.
+5. If the real E2E exposes a concrete composition defect, fix only that bounded defect and revalidate.
+6. Update the Phase 25.7 validation record with actual developer-machine evidence.
+7. Perform the final Phase 25 acceptance audit; only then convert/merge PR #295 and close Phase 25.
 
-- `ProjectControlPlaneMaterializer` now serializes and restores structured Documentation Intent through the existing `ProjectManager` control-plane persistence seam.
-- Restore validates Phase/Batch/Task ownership and checks each documentation path against its complete-file Task output contract; malformed durable bindings fail closed.
-- The same round-trip now preserves structured `ProjectArchitecturePlan` data and architecture rules.
-- Focused round-trip assertions were added but have not been run locally. End-to-end output binding, checkpoint/resume acceptance, and real Desktop E2E remain open; Phase 25.7 is NOT ACCEPTED.
+### Canonical execution boundary
 
-## 2026-10-08 — Phase 25.7 architecture-contract implementation in progress
+`Desktop UI → Backend → Generic Intent Resolution → Provider Runtime/Contract → Provider-backed Planning → Durable Project Control Plane → Capability/Modality Routing → Existing ProjectExecutionLoop → TaskGraph scheduling → Provider task output → TaskOutputContract/Semantic Binding → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification → Durable Batch Checkpoint/Resume → Completion`
 
-- Working branch: `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`; PR #295.
-- Added an optional structured `architecture_plan` to the provider-planning response schema.
-- Provider architecture selections and bounded architecture fields are normalized through the existing `TechnologySelection`, `ProjectArchitecturePlanRequest`, and `ProjectArchitecturePlanBuilder` contracts.
-- The resulting canonical `ProjectArchitecturePlan` is attached to the existing `ProjectPlan`; project/workspace identity and conflicts with caller-supplied architecture constraints fail closed.
-- Added focused contract tests for structured architecture materialization, malformed architecture data, and preserving a caller-supplied architecture plan. Tests have **not** been run locally in this environment.
-- Still open: structured Documentation Intent with durable binding, complete Task Output Contract production binding audit, checkpoint/resume acceptance, and the real developer-machine Desktop E2E. Batch 25.7 remains **NOT ACCEPTED**.
-- No local validation is claimed; GitHub Actions is not acceptance evidence.
+No second scheduler, ProjectExecutionLoop, task executor, Workspace mutation authority, verifier, recovery engine, or lifecycle authority may be introduced.
 
-
-## Phase 25 — Generic Autonomous Project Orchestration
-
-**Current milestone: Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — IMPLEMENTED, LOCALLY VALIDATED, DOCUMENTATION-CLOSED.**
-
-- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
-- PR #258: open, mergeable, not merged.
-- Validated head: `55ba58e9f649736690b9b1e53481bd4e5057bff7`.
-- Local validation: **53/53 backend + 11/11 Desktop PASS (64/64 targeted tests total)**.
-- Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
-- Batch 25.8 is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
-- Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.
-- Historical sections below remain historical records and are superseded by this canonical current-state section.
+---
 
 ## 2026-09-28 — Phase 25 Batch 25.8 Defined — Desktop Project-Orchestration UX & Lifecycle Observability
 
