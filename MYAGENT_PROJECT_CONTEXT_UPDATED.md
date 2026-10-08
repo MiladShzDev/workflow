@@ -3,7 +3,7 @@
 - `ProjectControlPlaneMaterializer` now persists and restores Documentation Intent using the existing `ProjectManager` control-plane seam.
 - Restore revalidates phase/batch/task ownership and the complete-file Task output contract path; structured architecture-plan selections and architecture rules are preserved too.
 - `GenericProjectExecutionComposition` now optionally routes provider-produced Task content through the durable `TaskOutputContract` and existing `ActionExecutor`, while retaining the existing `ProjectExecutionLoop` as execution authority.
-- A focused integration test asserts that the declared README path receives the content through `ActionExecutor`; the test has not been run locally. Checkpoint/resume acceptance and real Desktop E2E remain open. Phase 25.7 is not accepted or closed.
+- A focused integration test asserts that the declared README path receives the content through `ActionExecutor`; the adapter explicitly implements `ProjectTaskExecutor` and checks Task/operation/routing/project identity before producing content. The test has not been run locally. Checkpoint/resume acceptance and real Desktop E2E remain open. Phase 25.7 is not accepted or closed.
 
 ## 2026-10-08 — Phase 25.7 — Provider-backed structured architecture plan (implementation in progress)
 
