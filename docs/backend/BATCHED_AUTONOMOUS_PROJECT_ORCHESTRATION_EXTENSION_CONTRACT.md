@@ -2,7 +2,9 @@
 
 ## Status
 
-**PROPOSED CONTRACT — EXTENSION ONLY**
+**IMPLEMENTATION IN PROGRESS — PARTIAL — VALIDATION PENDING**
+
+The provider-planning adapter now accepts an optional structured `architecture_plan`, validates it through the existing `ProjectArchitecturePlan` domain contract, and attaches it to the canonical `ProjectPlan`. This is a partial implementation of Section 4.1 only. Structured documentation intent, durable end-to-end binding, batch checkpoint/resume acceptance, and real Desktop E2E remain open. No acceptance or closure is implied.
 
 This contract defines the minimum architectural extension required to support large autonomous Projects that are planned into Phases/Batches/Tasks, intentionally stop after a completed Batch, and resume from the next durable Batch checkpoint.
 
