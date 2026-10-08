@@ -634,7 +634,9 @@ class ProviderProjectPlanningAdapter:
         try:
             mode = TaskOutputMode(mode_value)
         except ValueError as exc:
-            raise ValueError("output contract mode is unsupported") from exc
+            raise ValueError(
+                f"output contract mode is unsupported: {mode_value!r}"
+            ) from exc
         return TaskOutputContract(
             task_id=cls._text(item.get("task_id"), "output contract task_id"),
             relative_path=cls._text(item.get("relative_path"), "output contract relative_path"),
