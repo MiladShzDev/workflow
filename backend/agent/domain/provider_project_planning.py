@@ -37,6 +37,38 @@ MAX_VERIFICATION_INTENT_ITEMS = 32
 MAX_EXECUTION_CONSTRAINT_ITEMS = 32
 MAX_TEXT_CHARS = 400
 
+MAX_DOCUMENTATION_INTENTS = 64
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectDocumentationIntent:
+    """Structured documentation artifact bound to one planned Task and Batch."""
+
+    relative_path: str
+    purpose: str
+    phase_id: str
+    batch_id: str
+    task_id: str
+    content_responsibility: str
+    verification_expectation: str
+
+    def __post_init__(self) -> None:
+        for field_name in (
+            "relative_path", "purpose", "phase_id", "batch_id", "task_id",
+            "content_responsibility", "verification_expectation",
+        ):
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"documentation_intent.{field_name} must not be empty")
+            value = value.strip()
+            if len(value) > 512:
+                raise ValueError(f"documentation_intent.{field_name} exceeds maximum length")
+            object.__setattr__(self, field_name, value)
+        normalized = self.relative_path.replace("\\\\", "/")
+        if normalized.startswith("/") or any(part == ".." for part in normalized.split("/")):
+            raise ValueError("documentation_intent.relative_path must remain workspace-relative")
+
+
 
 class ProviderProjectPlanningTransport(Protocol):
     async def plan(self, *, prompt: str, request_id: str) -> Any:
@@ -69,6 +101,7 @@ class ProviderProjectPlanningResponse:
     mission_objective: str
     architecture_intent: tuple[str, ...]
     architecture_plan: ProjectArchitecturePlan | None
+    documentation_intent: tuple[ProjectDocumentationIntent, ...]
     phases: tuple[ProjectPhase, ...]
     batches: tuple[ProjectBatch, ...]
     tasks: tuple[PlannedTaskSpec, ...]
@@ -194,6 +227,12 @@ class ProviderProjectPlanningAdapter:
                         "required_capabilities": ["string"],
                         "verification_expectations": ["string"]
                     },
+                    "documentation_intent": [{
+                        "relative_path": "docs/README.md", "purpose": "Project usage guide",
+                        "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
+                        "content_responsibility": "Explain setup and usage",
+                        "verification_expectation": "Verify referenced commands and paths"
+                    }],
                     "phases": [{"id": "string", "order": 1, "batch_ids": ["string"]}],
                     "batches": [{"id": "string", "phase_id": "string", "order": 1, "task_ids": ["string"]}],
                     "tasks": [{
@@ -238,7 +277,7 @@ class ProviderProjectPlanningAdapter:
             "plan_id", "mission_id", "project_id", "workspace_id",
             "project_intent", "mission_objective", "architecture_intent", "phases", "batches",
             "tasks", "routing_requirements", "execution_constraints", "verification_intent",
-            "output_contracts",
+            "output_contracts", "documentation_intent",
         )
         if any(key not in data for key in required):
             raise ValueError("provider planning response is missing required fields")
@@ -303,6 +342,8 @@ class ProviderProjectPlanningAdapter:
         if len(routing) != len(routing_raw):
             raise ValueError("routing requirement entries must be objects")
 
+        documentation_intent = cls._documentation_intents(data["documentation_intent"])
+
         output_raw = data["output_contracts"]
         if not isinstance(output_raw, list) or not output_raw:
             raise ValueError("output_contracts must be a non-empty array")
@@ -322,6 +363,7 @@ class ProviderProjectPlanningAdapter:
             mission_objective=objective,
             architecture_intent=architecture_intent,
             architecture_plan=architecture_plan,
+            documentation_intent=documentation_intent,
             phases=phases,
             batches=batches,
             tasks=tasks,
@@ -355,6 +397,21 @@ class ProviderProjectPlanningAdapter:
             raise ValueError("routing requirements must cover every task exactly once")
         if {item.task_id for item in response.output_contracts.contracts} != task_ids:
             raise ValueError("output contracts must cover every task exactly once")
+        phase_by_batch = {batch.id: batch.phase_id for batch in response.batches}
+        task_by_batch = {task_id: batch.id for batch in response.batches for task_id in batch.task_ids}
+        output_by_task = {item.task_id: item for item in response.output_contracts.contracts}
+        documentation_task_ids: set[str] = set()
+        for item in response.documentation_intent:
+            if item.phase_id != phase_by_batch.get(item.batch_id):
+                raise ValueError("documentation intent phase/batch identity mismatch")
+            if task_by_batch.get(item.task_id) != item.batch_id:
+                raise ValueError("documentation intent task/batch assignment mismatch")
+            if item.task_id in documentation_task_ids:
+                raise ValueError("documentation intent task ids must be unique")
+            documentation_task_ids.add(item.task_id)
+            output = output_by_task.get(item.task_id)
+            if output is None or output.relative_path != item.relative_path:
+                raise ValueError("documentation intent must match its Task output contract path")
         architecture_plan = response.architecture_plan or request.architecture_plan
         effective_request = request
         if architecture_plan is not None:
@@ -396,11 +453,36 @@ class ProviderProjectPlanningAdapter:
             mission_objective=response.mission_objective,
             architecture_intent=response.architecture_intent,
             architecture_plan=architecture_plan,
+            documentation_intent=response.documentation_intent,
             execution_constraints=response.execution_constraints,
             verification_intent=response.verification_intent,
             schema_version=response.schema_version,
             output_contracts=response.output_contracts,
         )
+
+
+    @classmethod
+    def _documentation_intents(cls, value: Any) -> tuple[ProjectDocumentationIntent, ...]:
+        if not isinstance(value, list) or not value:
+            raise ValueError("documentation_intent must be a non-empty array")
+        if len(value) > MAX_DOCUMENTATION_INTENTS:
+            raise ValueError("documentation_intent exceeds maximum size")
+        items: list[ProjectDocumentationIntent] = []
+        for item in value:
+            if not isinstance(item, dict):
+                raise ValueError("documentation_intent entries must be objects")
+            items.append(ProjectDocumentationIntent(
+                relative_path=cls._text(item.get("relative_path"), "documentation_intent.relative_path"),
+                purpose=cls._text(item.get("purpose"), "documentation_intent.purpose"),
+                phase_id=cls._text(item.get("phase_id"), "documentation_intent.phase_id"),
+                batch_id=cls._text(item.get("batch_id"), "documentation_intent.batch_id"),
+                task_id=cls._text(item.get("task_id"), "documentation_intent.task_id"),
+                content_responsibility=cls._text(item.get("content_responsibility"), "documentation_intent.content_responsibility"),
+                verification_expectation=cls._text(item.get("verification_expectation"), "documentation_intent.verification_expectation"),
+            ))
+        if len({item.task_id for item in items}) != len(items):
+            raise ValueError("documentation_intent task ids must be unique")
+        return tuple(items)
 
     @classmethod
     def _architecture_plan(
