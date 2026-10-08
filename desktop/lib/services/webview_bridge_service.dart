@@ -995,8 +995,8 @@ class WebViewBridgeService {
           );
           final streamComplete =
               (interactionKind == 'semantic_admission' &&
-                      semanticSse is String &&
-                      semanticSse.trim().isNotEmpty)
+                      sse is String &&
+                      sse.trim().isNotEmpty)
                   ? decoded['semantic_sse_complete'] == true
                   : decoded['latest_sse_complete'] == true;
           return _ChatGPTSemanticObservation(
