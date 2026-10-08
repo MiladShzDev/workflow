@@ -1928,7 +1928,6 @@ class WebViewBridgeService {
       summary['has_prompt_markers'] = _containsPlanningPromptMarkers(jsonEncode(patchValue));
     } else if (patchValue is String) {
       summary['fragment_length'] = patchValue.length;
-      summary['fragment_sample'] = _redactPlanningDiagnosticSample(patchValue);
     } else if (patchValue is List) { summary['patch_count'] = patchValue.length; }
     return summary;
   }
@@ -1938,11 +1937,17 @@ class WebViewBridgeService {
     return (normalized.contains('mission_id') && normalized.contains('project_intent')) || normalized.contains('myagent generic project planner') || normalized.contains('required_shape');
   }
 
-  static String _redactPlanningDiagnosticSample(String value) {
-    var sample = value.replaceAll(RegExp(r'\s+'), ' ').trim();
-    sample = sample.replaceAll(RegExp(r'(conduit_token|resume_conversation_token|authorization|api[_-]?key)\s*[:=]\s*"[^"]*"', caseSensitive: false), r'$1:"<redacted>"');
-    if (sample.length > 240) sample = sample.substring(0, 240) + '…';
-    return sample;
+  @visibleForTesting
+  static String inspectChatGPTPlanningRoutingThresholds(String sseText) {
+    final matches = RegExp(r'"min_context_capacity"\s*:\s*(null|"null"|[-+]?\d+)').allMatches(sseText);
+    if (matches.isEmpty) return 'min_context_capacity=not-found';
+    final values = matches.map((match) {
+      final value = match.group(1);
+      if (value == 'null') return 'json-null';
+      if (value == '"null"') return 'string-null';
+      return 'number';
+    }).toList();
+    return 'min_context_capacity=' + values.join(',');
   }
   @visibleForTesting
   static String? extractChatGPTResponseFromSse(String sseText) {

@@ -235,6 +235,7 @@ void main() {
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
     expect(diagnostics, contains('CHATGPT PLANNING SSE DIAGNOSTICS'));
     expect(diagnostics, contains('"author_role":"system"'));
+    expect(diagnostics, contains('"has_prompt_markers":true'));
     expect(diagnostics, isNot(contains('secret prompt')));
   });
   test('formats planning provider diagnostics without exposing raw SSE', () {
