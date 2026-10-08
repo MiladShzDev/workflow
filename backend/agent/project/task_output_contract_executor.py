@@ -15,7 +15,10 @@ from agent.domain.project_execution_loop import (
     ProjectTaskExecutionResult,
     ProjectTaskExecutor,
 )
-from agent.domain.project_executable_operation import ProjectExecutableOperation
+from agent.domain.project_executable_operation import (
+    ProjectExecutableOperation,
+    ProjectExecutableOperationKind,
+)
 from agent.domain.project_task_routing import ProjectTaskRoutingResult
 from agent.domain.task_output_contract import TaskOutputContract, TaskOutputMode
 
@@ -32,7 +35,7 @@ class ProjectTaskContentProvider(Protocol):
         ...
 
 
-class TaskOutputContractExecutor:
+class TaskOutputContractExecutor(ProjectTaskExecutor):
     """Produce content, bind the admitted target, and execute the canonical action."""
 
     def __init__(
@@ -67,7 +70,15 @@ class TaskOutputContractExecutor:
             raise TypeError("operation must be ProjectExecutableOperation")
         if operation.task_id != task.id:
             raise ValueError("operation task identity does not match Task")
-        if operation.kind.value != "action_execution":
+        if operation.project_id != task.project_id:
+            raise ValueError("operation project identity does not match Task")
+        if routing.task != task:
+            raise ValueError("routing task identity does not match Task")
+        if routing.model.project_id != operation.project_id:
+            raise ValueError("routing model project identity does not match operation")
+        if routing.operation_kind != operation.kind.value:
+            raise ValueError("routing operation kind does not match operation")
+        if operation.kind is not ProjectExecutableOperationKind.ACTION_EXECUTION:
             raise ValueError("Task output contract requires ACTION_EXECUTION")
         contract = self._contracts.get(task.id)
         if contract is None:
