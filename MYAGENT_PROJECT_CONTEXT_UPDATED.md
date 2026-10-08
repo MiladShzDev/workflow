@@ -1,8 +1,8 @@
-## 2026-10-08 — Phase 25.7 — Structured Documentation Intent (partial)
+## 2026-10-08 — Phase 25.7 — Durable Documentation Intent round-trip (partial)
 
-- Provider planning now requires structured documentation intent with path, purpose, Phase/Batch/Task ownership, content responsibility, and verification expectation.
-- Ownership is validated against the canonical execution grouping and the documentation path must match the owning Task's complete-file output contract.
-- Durable Project control-plane persistence, local tests, checkpoint/resume acceptance, and real Desktop E2E remain outstanding. Phase 25.7 is not accepted or closed.
+- `ProjectControlPlaneMaterializer` now persists and restores Documentation Intent using the existing `ProjectManager` control-plane seam.
+- Restore revalidates phase/batch/task ownership and the complete-file Task output contract path; structured architecture-plan selections and architecture rules are preserved too.
+- Round-trip assertions were added but not run locally. End-to-end provider-output binding, checkpoint/resume acceptance, and real Desktop E2E remain open. Phase 25.7 is not accepted or closed.
 
 ## 2026-10-08 — Phase 25.7 — Provider-backed structured architecture plan (implementation in progress)
 
