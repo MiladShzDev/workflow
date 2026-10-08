@@ -192,6 +192,17 @@ void main() {
     );
   });
 
+  test('accepts a request-scoped semantic network response as a complete admission payload', () {
+    const semantic =
+        '{"intent_class":"PROJECT","language":"en","confidence":1.0,'
+        '"goal":"Create Batch25Acceptance","operations":[]}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(semantic),
+      isTrue,
+    );
+  });
+
   test('does not require semantic intent markers for execution responses', () {
     const response = '{"actions":[{"name":"create_file","parameters":{}}]}';
 
