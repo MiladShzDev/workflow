@@ -2,9 +2,14 @@
 
 ## Status
 
-**PENDING REAL DEVELOPER-MACHINE DESKTOP E2E**
+**OPEN — POST-FIX LOCAL VALIDATION + REAL DEVELOPER-MACHINE DESKTOP E2E PENDING**
 
-This document is a runbook/template only. It does not claim acceptance, PASS, or Phase 25 closure.
+- PR #295: open/draft; head `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- Pre-fix focused composition run: **4 failed / 2 passed**, caused by missing `_ProjectTaskDispatcher._logger`.
+- The canonical branch now contains the minimal logger fix; the post-fix focused suite has not yet been run locally.
+- No real Desktop E2E evidence has been recorded.
+- This document remains a runbook/evidence record and does not claim acceptance or Phase 25 closure.
+- GitHub Actions is informational only; developer-machine evidence is authoritative.
 
 ## Scope
 
