@@ -990,7 +990,7 @@ class WebViewBridgeService {
                 : 'CHATGPT NETWORK RESPONSE CAPTURE '
                   'kind=${interactionKind} '
                   'sseLength=${latestSse is String ? latestSse.length : 0} '
-                  'capturedAt=${latestSseAt ?? 0} '
+                  'capturedAt=$latestSseAt '
                   'extracted=true',
           );
           final streamComplete =
@@ -1060,127 +1060,6 @@ class WebViewBridgeService {
     } catch (error) {
       debugPrint('CHATGPT NETWORK SEMANTIC RESPONSE ERROR: $error');
       return const _ChatGPTSemanticObservation();
-    }
-  }
-
-  static Future<String?> _readChatGPTSendDiagnostics(
-    WebViewController controller,
-  ) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
-(() => {
-  const value = window.__myagentSendDiagnostics;
-  return JSON.stringify(value || null);
-})();
-''');
-      final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic>) {
-        return jsonEncode(decoded);
-      }
-      if (decoded is String && decoded.trim().isNotEmpty) {
-        return decoded.trim();
-      }
-      return null;
-    } catch (error) {
-      debugPrint('CHATGPT SEND DIAGNOSTICS READ ERROR: $error');
-      return null;
-    }
-  }
-
-  static Future<String?> _readChatGPTInteractionDiagnostics(
-    WebViewController controller,
-  ) async {
-    try {
-      final result = await controller.runJavaScriptReturningResult('''
-(function () {
-  var body = document.body;
-  var bodyText = body && body.innerText ? String(body.innerText) : "";
-  var active = document.activeElement;
-  var activeTag = active ? active.tagName : "";
-  var activeRole = active ? (active.getAttribute("role") || "") : "";
-  var activeAria = active ? (active.getAttribute("aria-label") || "") : "";
-  var inputs = [];
-  var nodes = document.querySelectorAll(
-    'textarea, input, [contenteditable="true"]'
-  );
-  for (var i = 0; i < nodes.length; i++) {
-    var node = nodes[i];
-    var rect = node.getBoundingClientRect();
-    var value = node.value !== undefined
-        ? String(node.value)
-        : String(node.innerText || node.textContent || "");
-    inputs.push({
-      tag: node.tagName,
-      role: node.getAttribute("role") || "",
-      aria_label: node.getAttribute("aria-label") || "",
-      placeholder: node.getAttribute("placeholder") || "",
-      type: node.getAttribute("type") || "",
-      disabled: !!node.disabled,
-      visible: rect.width > 0 && rect.height > 0,
-      value_length: value.length
-    });
-  }
-
-  var buttons = [];
-  var buttonNodes = document.querySelectorAll("button");
-  for (var j = 0; j < buttonNodes.length; j++) {
-    var button = buttonNodes[j];
-    var aria = button.getAttribute("aria-label") || "";
-    var title = button.getAttribute("title") || "";
-    var testid = button.getAttribute("data-testid") || "";
-    var type = button.getAttribute("type") || "";
-    if (
-      aria.toLowerCase().indexOf("send") >= 0 ||
-      title.toLowerCase().indexOf("send") >= 0 ||
-      testid.toLowerCase().indexOf("send") >= 0 ||
-      type === "submit"
-    ) {
-      var buttonRect = button.getBoundingClientRect();
-      buttons.push({
-        aria_label: aria,
-        title: title,
-        data_testid: testid,
-        type: type,
-        disabled: !!button.disabled,
-        visible: buttonRect.width > 0 && buttonRect.height > 0
-      });
-    }
-  }
-
-  var assistantCount =
-    document.querySelectorAll("[data-message-author-role='assistant']").length +
-    document.querySelectorAll("[data-role='assistant']").length +
-    document.querySelectorAll("[data-message-author='assistant']").length +
-    document.querySelectorAll("article[data-turn='assistant']").length;
-
-  return JSON.stringify({
-    url: String(location.href),
-    title: String(document.title || ""),
-    ready_state: String(document.readyState || ""),
-    body_length: bodyText.length,
-    body_sample: bodyText.slice(0, 160),
-    active_element: {
-      tag: activeTag,
-      role: activeRole,
-      aria_label: activeAria
-    },
-    inputs: inputs,
-    send_buttons: buttons,
-    assistant_count: assistantCount
-  });
-})()
-''');
-      final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic>) {
-        return jsonEncode(decoded);
-      }
-      if (decoded is String && decoded.trim().isNotEmpty) {
-        return decoded.trim();
-      }
-      return null;
-    } catch (error) {
-      debugPrint('CHATGPT DOM DIAGNOSTICS ERROR: $error');
-      return null;
     }
   }
 
