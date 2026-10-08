@@ -91,6 +91,25 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
                 f"Unsupported Task output mode: {contract.mode.value}",
             )
 
+        # Reject a conflicting prebound action before asking a provider to
+        # produce content; the Task contract, not the provider, owns the target.
+        expected_action_name = (
+            "create_file"
+            if contract.mode is TaskOutputMode.CREATE_FILE
+            else "write_file"
+        )
+        if operation.action_request is not None:
+            if operation.action_request.name != expected_action_name:
+                return ProjectTaskExecutionResult(
+                    TaskStatus.BLOCKED,
+                    "prebound action conflicts with Task output contract",
+                )
+            if operation.action_request.parameters.get("path") != contract.relative_path:
+                return ProjectTaskExecutionResult(
+                    TaskStatus.BLOCKED,
+                    "prebound action path conflicts with Task output contract",
+                )
+
         try:
             content = await self._content_provider.produce(
                 task=task,
@@ -98,11 +117,6 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
                 contract=contract,
             )
             action = contract.bind_provider_output(content)
-            if operation.action_request is not None:
-                if operation.action_request.name != action.name:
-                    raise ValueError("prebound action conflicts with Task output contract")
-                if operation.action_request.parameters.get("path") != action.parameters.get("path"):
-                    raise ValueError("prebound action path conflicts with Task output contract")
             result = self._action_executor.execute(action)
         except Exception as exc:
             return ProjectTaskExecutionResult(TaskStatus.FAILED, str(exc)[:2048])
