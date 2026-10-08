@@ -203,6 +203,35 @@ void main() {
     );
   });
 
+  test('rejects incomplete ChatGPT planning network candidates', () {
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse('{'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse('x'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        '{"actions":[]}',
+      ),
+      isFalse,
+    );
+  });
+
+  test('accepts a complete ChatGPT planning network payload', () {
+    const planning =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create Batch25Acceptance"}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(planning),
+      isTrue,
+    );
+  });
+
   test('does not require semantic intent markers for execution responses', () {
     const response = '{"actions":[{"name":"create_file","parameters":{}}]}';
 
