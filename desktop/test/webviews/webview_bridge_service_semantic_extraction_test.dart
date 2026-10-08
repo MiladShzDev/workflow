@@ -223,7 +223,7 @@ void main() {
       {'p':'','o':'add','v':{'message':{'author':{'role':'assistant'},'content':{'content_type':'text','parts':['{"schema_version":"1","plan_id":"plan-1",']}}}},
       {'p':'/message/content/parts/0','o':'append','v':'"project_intent":"Create Batch25Acceptance"}'},
     ];
-    final sse = events.map((event) => 'data: \${jsonEncode(event)}').join('\\n') + '\\ndata: [DONE]\\n';
+    final sse = events.map((event) => 'data: ${jsonEncode(event)}').join('\n') + '\ndata: [DONE]\n';
     final result = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
     expect(result, '{"schema_version":"1","plan_id":"plan-1","project_intent":"Create Batch25Acceptance"}');
     expect(result, isNot(contains('MYAGENT generic Project planner')));
@@ -231,7 +231,7 @@ void main() {
   });
 
   test('planning diagnostics summarize protocol events without exposing raw stream', () {
-    const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["secret prompt"]}}}}\\n';
+    const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["secret prompt"]}}}}\n';
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
     expect(diagnostics, contains('CHATGPT PLANNING SSE DIAGNOSTICS'));
     expect(diagnostics, contains('"author_role":"system"'));
@@ -300,8 +300,8 @@ void main() {
                 'v': fragment,
               }),
         )
-        .join('\\n') +
-        '\\ndata: [DONE]\\n';
+        .join('\n') +
+        '\ndata: [DONE]\n';
 
     final result = WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
       {
