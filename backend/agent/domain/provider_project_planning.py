@@ -257,7 +257,7 @@ class ProviderProjectPlanningAdapter:
                     "output_contracts": [{
                         "task_id": "string",
                         "relative_path": "string",
-                        "mode": "create_file|replace_file|update_file|update_section|update_symbol",
+                        "mode": "create_file",
                         "section": "string|null",
                         "symbol": "string|null"
                     }]
