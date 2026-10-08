@@ -225,6 +225,29 @@ void main() {
     );
   });
 
+  test('reconstructs planning JSON when later SSE deltas are JSON strings', () {
+    const firstFragment =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",';
+    const secondFragment = '"project_id":"project-1","workspace_id":"workspace-1",';
+    const thirdFragment = '"project_intent":"Create Batch25Acceptance"}';
+
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': firstFragment,
+      }),
+      'data: ' + jsonEncode(secondFragment),
+      'data: ' + jsonEncode(thirdFragment),
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      firstFragment + secondFragment + thirdFragment,
+    );
+  });
+
   test('accepts a request-scoped semantic network response as a complete admission payload', () {
     const semantic =
         '{"intent_class":"PROJECT","language":"en","confidence":1.0,'
