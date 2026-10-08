@@ -221,7 +221,7 @@ class ProviderProjectPlanningAdapter:
                     "mission_objective": "string",
                     "architecture_intent": ["string"],
                     "architecture_plan": {
-                        "technology_selections": [{"category": "string", "name": "string", "version": null}],
+                        "technology_selections": [{"category": "string", "name": "string", "version": None}],
                         "structure_constraints": ["string"],
                         "architecture_rules": ["string"],
                         "required_phases": ["string"],
@@ -246,11 +246,11 @@ class ProviderProjectPlanningAdapter:
                     "routing_requirements": [{
                         "task_id": "string",
                         "required_capabilities": ["string"],
-                        "modality": null,
-                        "min_context_capacity": null,
+                        "modality": None,
+                        "min_context_capacity": None,
                         "complexity": 0.5,
                         "min_reliability": 0.0,
-                        "max_latency_ms": null
+                        "None
                     }],
                     "execution_constraints": ["string"],
                     "verification_intent": ["string"],
