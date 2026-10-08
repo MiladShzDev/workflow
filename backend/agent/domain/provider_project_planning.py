@@ -236,7 +236,7 @@ class ProviderProjectPlanningAdapter:
                     },
                     "documentation_intent": [{
                         "relative_path": "docs/README.md", "purpose": "Project usage guide",
-                        "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
+                        "phase_id": "string", "batch_id": "string", "task_id": "string",
                         "content_responsibility": "Explain setup and usage",
                         "verification_expectation": "Verify referenced commands and paths"
                     }],
@@ -409,8 +409,14 @@ class ProviderProjectPlanningAdapter:
         output_by_task = {item.task_id: item for item in response.output_contracts.contracts}
         documentation_task_ids: set[str] = set()
         for item in response.documentation_intent:
-            if item.phase_id != phase_by_batch.get(item.batch_id):
-                raise ValueError("documentation intent phase/batch identity mismatch")
+            expected_phase_id = phase_by_batch.get(item.batch_id)
+            if item.phase_id != expected_phase_id:
+                raise ValueError(
+                    "documentation intent phase/batch identity mismatch: "
+                    f"documentation phase_id={item.phase_id!r}, "
+                    f"batch_id={item.batch_id!r}, "
+                    f"expected_phase_id={expected_phase_id!r}"
+                )
             if task_by_batch.get(item.task_id) != item.batch_id:
                 raise ValueError("documentation intent task/batch assignment mismatch")
             if item.task_id in documentation_task_ids:
