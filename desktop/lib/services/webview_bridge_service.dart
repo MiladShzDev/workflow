@@ -109,6 +109,10 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.semantic_sse_at = 0;
     window.__myagentNetworkRequestProbe.latest_sse = '';
     window.__myagentNetworkRequestProbe.latest_sse_at = 0;
+    window.__myagentNetworkRequestProbe.latest_sse_complete = false;
+    window.__myagentNetworkRequestProbe.latest_sse_complete_at = 0;
+    window.__myagentNetworkRequestProbe.semantic_sse_complete = false;
+    window.__myagentNetworkRequestProbe.semantic_sse_complete_at = 0;
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -434,6 +438,7 @@ class WebViewBridgeService {
 
         String? networkSemanticResponse;
         var semanticCaptureAvailable = false;
+        var semanticStreamComplete = false;
         if (usesChatGPTResponseExtractor(provider)) {
           final semanticObservation =
               await _readChatGPTNetworkSemanticResponse(
@@ -442,6 +447,7 @@ class WebViewBridgeService {
           );
           networkSemanticResponse = semanticObservation.response;
           semanticCaptureAvailable = semanticObservation.captured;
+          semanticStreamComplete = semanticObservation.streamComplete;
           if (networkSemanticResponse != null &&
               networkSemanticResponse.trim().isNotEmpty) {
             debugPrint(
@@ -507,9 +513,25 @@ class WebViewBridgeService {
             'network_candidate=${networkSemanticResponse != null} '
             'network_acceptable=$networkResponseAcceptable '
             'semantic_capture_available=$semanticCaptureAvailable '
+            'stream_complete=$semanticStreamComplete '
             'candidate_rejected=$candidateRejected '
             'bytes=${finalCandidate.length}',
           );
+        }
+
+        if (interactionKind == 'semantic_admission' &&
+            networkSemanticResponse != null &&
+            shouldWaitForIncompleteSemanticNetworkCandidate(
+              networkSemanticResponse,
+              networkResponseAcceptable,
+              semanticStreamComplete,
+            )) {
+          debugPrint(
+            'E2E SEMANTIC_WAIT provider=$provider request=$requestId '
+            'reason=semantic_stream_incomplete '
+            'bytes=' + networkSemanticResponse.length.toString(),
+          );
+          continue;
         }
 
         if (interactionKind == 'semantic_admission' &&
@@ -687,6 +709,17 @@ class WebViewBridgeService {
     bool networkResponseAcceptable,
   ) {
     return response.trim().isNotEmpty && !networkResponseAcceptable;
+  }
+
+  @visibleForTesting
+  static bool shouldWaitForIncompleteSemanticNetworkCandidate(
+    String response,
+    bool networkResponseAcceptable,
+    bool streamComplete,
+  ) {
+    return response.trim().isNotEmpty &&
+        !networkResponseAcceptable &&
+        !streamComplete;
   }
 
   @visibleForTesting
@@ -907,6 +940,14 @@ class WebViewBridgeService {
         : "",
     latest_sse_at: probe && probe.latest_sse_at
         ? Number(probe.latest_sse_at)
+        : 0,
+    latest_sse_complete: probe && probe.latest_sse_complete === true,
+    latest_sse_complete_at: probe && probe.latest_sse_complete_at
+        ? Number(probe.latest_sse_complete_at)
+        : 0,
+    semantic_sse_complete: probe && probe.semantic_sse_complete === true,
+    semantic_sse_complete_at: probe && probe.semantic_sse_complete_at
+        ? Number(probe.semantic_sse_complete_at)
         : 0
   });
 })();
@@ -952,9 +993,16 @@ class WebViewBridgeService {
                   'capturedAt=${latestSseAt ?? 0} '
                   'extracted=true',
           );
+          final streamComplete =
+              (interactionKind == 'semantic_admission' &&
+                      s is String &&
+                      s.trim().isNotEmpty)
+                  ? decoded['semantic_sse_complete'] == true
+                  : decoded['latest_sse_complete'] == true;
           return _ChatGPTSemanticObservation(
             response: extractedNetworkResponse,
             captured: true,
+            streamComplete: streamComplete,
           );
         }
 
@@ -1243,7 +1291,11 @@ class WebViewBridgeService {
         semantic_sse: '',
         semantic_sse_at: 0,
         latest_sse: '',
-        latest_sse_at: 0
+        latest_sse_at: 0,
+        latest_sse_complete: false,
+        latest_sse_complete_at: 0,
+        semantic_sse_complete: false,
+        semantic_sse_complete_at: 0
       };
       var record = function(kind, method, url, status, ok, responseMeta) {
         try {
@@ -1397,8 +1449,14 @@ class WebViewBridgeService {
                             conversationResponseBuffer.isNotEmpty) {
                           state.latest_sse = conversationResponseBuffer;
                           state.latest_sse_at = Date.now();
+                          state.latest_sse_complete = true;
+                          state.latest_sse_complete_at = Date.now();
                         }
                         finalizeSemanticProbe();
+                        if (state.semantic_sse) {
+                          state.semantic_sse_complete = true;
+                          state.semantic_sse_complete_at = Date.now();
+                        }
                         try { reader.releaseLock(); } catch (_) {}
                         streamMeta.likely_sse =
                           streamMeta.likely_sse ||
@@ -1531,6 +1589,8 @@ class WebViewBridgeService {
               ) {
                 state.semantic_sse = xhrText;
                 state.semantic_sse_at = Date.now();
+                state.semantic_sse_complete = true;
+                state.semantic_sse_complete_at = Date.now();
               }
               record(
                 'xhr-response-meta',
@@ -1918,6 +1978,13 @@ class WebViewBridgeService {
     final value = decoded['latest_sse_at'];
     if (value is num) return value.toInt();
     return 0;
+  }
+
+  @visibleForTesting
+  static bool extractChatGPTLatestSseCompleteFromProbePayload(
+    dynamic decoded,
+  ) {
+    return decoded is Map && decoded['latest_sse_complete'] == true;
   }
 
   @visibleForTesting
@@ -2587,10 +2654,12 @@ class WebViewBridgeService {
 class _ChatGPTSemanticObservation {
   final String? response;
   final bool captured;
+  final bool streamComplete;
 
   const _ChatGPTSemanticObservation({
     this.response,
     this.captured = false,
+    this.streamComplete = false,
   });
 }
 
