@@ -231,12 +231,12 @@ void main() {
   });
 
   test('planning diagnostics summarize protocol events without exposing raw stream', () {
-    const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["secret prompt"]}}}}\n';
+    const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["MYAGENT generic Project planner."]}}}}\n';
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
     expect(diagnostics, contains('CHATGPT PLANNING SSE DIAGNOSTICS'));
     expect(diagnostics, contains('"author_role":"system"'));
     expect(diagnostics, contains('"has_prompt_markers":true'));
-    expect(diagnostics, isNot(contains('secret prompt')));
+    expect(diagnostics, isNot(contains('MYAGENT generic Project planner.')));
   });
   test('formats planning provider diagnostics without exposing raw SSE', () {
     const sse = 'data: {"p":"/message/content/parts/0","o":"append","v":"{\\"plan_id\\":\\"plan-1\\"}"}';
