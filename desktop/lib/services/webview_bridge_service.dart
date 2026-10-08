@@ -463,7 +463,8 @@ class WebViewBridgeService {
             }
           } else if (
               semanticCaptureAvailable &&
-              interactionKind == 'semantic_admission') {
+              (interactionKind == 'semantic_admission' ||
+                  interactionKind == 'planning')) {
             debugPrint(
               'E2E SEMANTIC_REJECTED provider=${provider} request=${requestId} '
               'reason=semantic_resolution_failed',
@@ -483,7 +484,9 @@ class WebViewBridgeService {
         final networkResponseAcceptable = networkSemanticResponse != null &&
             (interactionKind == 'semantic_admission'
                 ? isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse)
-                : isAcceptableChatGPTNetworkResponse(networkSemanticResponse));
+                : interactionKind == 'planning'
+                    ? isAcceptableChatGPTPlanningNetworkResponse(networkSemanticResponse)
+                    : isAcceptableChatGPTNetworkResponse(networkSemanticResponse));
         final responseSource = networkSemanticResponse != null
             ? 'network'
             : snapshot.response != null
@@ -519,7 +522,8 @@ class WebViewBridgeService {
           );
         }
 
-        if (interactionKind == 'semantic_admission' &&
+        if ((interactionKind == 'semantic_admission' ||
+                interactionKind == 'planning') &&
             networkSemanticResponse != null &&
             shouldWaitForIncompleteSemanticNetworkCandidate(
               networkSemanticResponse,
@@ -534,7 +538,8 @@ class WebViewBridgeService {
           continue;
         }
 
-        if (interactionKind == 'semantic_admission' &&
+        if ((interactionKind == 'semantic_admission' ||
+                interactionKind == 'planning') &&
             networkSemanticResponse != null &&
             shouldRejectInvalidSemanticNetworkCandidate(
               networkSemanticResponse,
@@ -750,6 +755,34 @@ class WebViewBridgeService {
     if (candidate.isEmpty) return false;
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
+    return true;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableChatGPTPlanningNetworkResponse(String response) {
+    final candidate = response.trim();
+    if (candidate.isEmpty) return false;
+    if (_looksLikeInternalPromptEcho(candidate)) return false;
+    if (_looksLikeTransientProviderState(candidate)) return false;
+
+    try {
+      final decoded = jsonDecode(candidate);
+      if (decoded is! Map) return false;
+      const requiredFields = <String>[
+        'schema_version',
+        'plan_id',
+        'mission_id',
+        'project_id',
+        'workspace_id',
+        'project_intent',
+      ];
+      if (requiredFields.any((field) => !decoded.containsKey(field))) {
+        return false;
+      }
+    } catch (_) {
+      return false;
+    }
+
     return true;
   }
 
