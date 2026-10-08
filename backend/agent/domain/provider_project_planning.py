@@ -64,7 +64,7 @@ class ProjectDocumentationIntent:
             if len(value) > 512:
                 raise ValueError(f"documentation_intent.{field_name} exceeds maximum length")
             object.__setattr__(self, field_name, value)
-        normalized = self.relative_path.replace("\\\\", "/")
+        normalized = self.relative_path.replace(chr(92), "/")
         if normalized.startswith("/") or any(part == ".." for part in normalized.split("/")):
             raise ValueError("documentation_intent.relative_path must remain workspace-relative")
 
@@ -412,6 +412,8 @@ class ProviderProjectPlanningAdapter:
             output = output_by_task.get(item.task_id)
             if output is None or output.relative_path != item.relative_path:
                 raise ValueError("documentation intent must match its Task output contract path")
+            if output.mode not in (TaskOutputMode.CREATE_FILE, TaskOutputMode.REPLACE_FILE):
+                raise ValueError("documentation intent must target a complete-file output contract")
         architecture_plan = response.architecture_plan or request.architecture_plan
         effective_request = request
         if architecture_plan is not None:
