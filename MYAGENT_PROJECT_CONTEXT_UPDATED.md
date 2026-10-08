@@ -1,3 +1,11 @@
+## 2026-10-08 — Phase 25.7 — Provider-backed structured architecture plan (implementation in progress)
+
+- PR #295, branch `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`.
+- Added optional structured `architecture_plan` normalization in `ProviderProjectPlanningAdapter`, reusing the canonical `ProjectArchitecturePlan` domain types and attaching the validated object to the existing `ProjectPlan`.
+- Identity mismatch and conflicts with caller-supplied architecture plans/rules fail closed.
+- Added focused provider-planning tests. They have not been run locally in this environment; no test PASS is claimed.
+- Structured Documentation Intent, end-to-end durable binding, batch checkpoint/resume acceptance, and real Desktop E2E remain pending. Phase 25.7 is not accepted or closed.
+
 ## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
 
 - PR #292 (`phase26-provider-catalog-recovery`) now has developer-machine acceptance evidence for the deterministic Grok `text-generation` probe.
