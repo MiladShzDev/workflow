@@ -20,7 +20,8 @@ from agent.domain.project_execution_state import (
     ProjectExecutionVerificationStatus,
 )
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
-from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
+from agent.domain.provider_project_planning import ProjectDocumentationIntent, ValidatedProviderProjectPlan
+from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition, ProviderType
@@ -119,9 +120,24 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
         project_intent="generic executable project",
         mission_objective=mission.objective,
         architecture_intent=("canonical execution loop",),
+        architecture_plan=None,
+        documentation_intent=(ProjectDocumentationIntent(
+            relative_path="README.md",
+            purpose="Explain the generic project",
+            phase_id="phase-25-5",
+            batch_id="batch-25-5",
+            task_id="task-25-5",
+            content_responsibility="Describe project purpose and execution contract",
+            verification_expectation="Confirm README exists and matches project intent",
+        ),),
         execution_constraints=("max_parallelism=1",),
         verification_intent=("verify terminal task state",),
         schema_version="1",
+        output_contracts=TaskOutputContractBinding(contracts=(TaskOutputContract(
+            task_id="task-25-5",
+            relative_path="README.md",
+            mode=TaskOutputMode.CREATE_FILE,
+        ),)),
     )
 
 
@@ -166,6 +182,11 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
             materializer = ProjectControlPlaneMaterializer(manager)
             plan = build_validated_plan()
             materializer.materialize(validated_plan=plan)
+            restored = materializer.load(project_id=plan.plan.project.id)
+            self.assertIsNotNone(restored)
+            assert restored is not None
+            self.assertEqual(restored.documentation_intent, plan.documentation_intent)
+            self.assertEqual(restored.output_contracts, plan.output_contracts)
 
             workspace = WorkspaceManager(
                 project_workspaces_root=root / "workspaces"
