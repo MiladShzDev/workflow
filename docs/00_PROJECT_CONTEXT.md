@@ -1,4 +1,10 @@
 # Canonical Current State — 2026-09-29
+## 2026-10-08 — Phase 25.7 canonical Task output adapter added (partial)
+
+- Added `backend/agent/project/task_output_contract_executor.py`: provider-generated content is bound to the persisted `TaskOutputContract` and submitted to the injected canonical `ActionExecutor`, retaining ActionProtocol/ActionValidator as the mutation gate.
+- The adapter does not mutate Workspace directly and fails closed for unsupported partial-file modes and mismatched task/operation/output bindings.
+- Not yet wired into production composition; no local test execution is claimed. Checkpoint/resume and real Desktop E2E remain open; Phase 25.7 is NOT ACCEPTED.
+
 
 ## 2026-10-08 — Phase 25.7 structured Documentation Intent persisted (partial)
 
