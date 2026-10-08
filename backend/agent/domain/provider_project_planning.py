@@ -14,6 +14,13 @@ import math
 from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
+from agent.domain.architecture_plan import (
+    ProjectArchitecturePlan,
+    ProjectArchitecturePlanBuilder,
+    ProjectArchitecturePlanRequest,
+    TechnologySelection,
+)
+from agent.domain.models import Project
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
@@ -61,6 +68,7 @@ class ProviderProjectPlanningResponse:
     project_intent: str
     mission_objective: str
     architecture_intent: tuple[str, ...]
+    architecture_plan: ProjectArchitecturePlan | None
     phases: tuple[ProjectPhase, ...]
     batches: tuple[ProjectBatch, ...]
     tasks: tuple[PlannedTaskSpec, ...]
@@ -78,6 +86,7 @@ class ValidatedProviderProjectPlan:
     project_intent: str
     mission_objective: str
     architecture_intent: tuple[str, ...]
+    architecture_plan: ProjectArchitecturePlan | None
     execution_constraints: tuple[str, ...]
     verification_intent: tuple[str, ...]
     schema_version: str
@@ -177,6 +186,15 @@ class ProviderProjectPlanningAdapter:
                     "project_intent": "string",
                     "mission_objective": "string",
                     "architecture_intent": ["string"],
+                    "architecture_plan": {
+                        "technology_selections": [{"category": "string", "name": "string", "version": null}],
+                        "structure_constraints": ["string"],
+                        "architecture_rules": ["string"],
+                        "required_phases": ["string"],
+                        "required_capabilities": ["string"],
+                        "verification_expectations": ["string"]
+                    },
+                    "documentation_intent": [{"relative_path": "string", "purpose": "string", "task_id": "task-id", "content_responsibility": "string", "verification_expectation": "string"}],
                     "phases": [{"id": "string", "order": 1, "batch_ids": ["string"]}],
                     "batches": [{"id": "string", "phase_id": "string", "order": 1, "task_ids": ["string"]}],
                     "tasks": [{
@@ -233,6 +251,10 @@ class ProviderProjectPlanningAdapter:
         project_intent = cls._text(data["project_intent"], "project_intent")
         objective = cls._text(data["mission_objective"], "mission_objective")
         architecture_intent = cls._texts(data["architecture_intent"], "architecture_intent")
+        architecture_plan = cls._architecture_plan(
+            data.get("architecture_plan"), plan_id=plan_id, request_project_id=project_id,
+            request_workspace_id=workspace_id,
+        )
         execution_constraints = cls._texts(data["execution_constraints"], "execution_constraints", MAX_EXECUTION_CONSTRAINT_ITEMS)
         verification_intent = cls._texts(data["verification_intent"], "verification_intent", MAX_VERIFICATION_INTENT_ITEMS)
 
@@ -300,6 +322,7 @@ class ProviderProjectPlanningAdapter:
             project_intent=project_intent,
             mission_objective=objective,
             architecture_intent=architecture_intent,
+            architecture_plan=architecture_plan,
             phases=phases,
             batches=batches,
             tasks=tasks,
@@ -333,9 +356,21 @@ class ProviderProjectPlanningAdapter:
             raise ValueError("routing requirements must cover every task exactly once")
         if {item.task_id for item in response.output_contracts.contracts} != task_ids:
             raise ValueError("output contracts must cover every task exactly once")
+        architecture_plan = response.architecture_plan or request.architecture_plan
+        effective_request = request
+        if architecture_plan is not None:
+            if architecture_plan.project_id != request.project.id or architecture_plan.workspace_id != request.project.workspace_id:
+                raise ValueError("provider architecture plan identity mismatch")
+            if request.architecture_plan is not None and architecture_plan != request.architecture_plan:
+                raise ValueError("provider architecture plan conflicts with the requested architecture plan")
+            effective_request = replace(
+                request,
+                architecture_rules=architecture_plan.architecture_rules,
+                architecture_plan=architecture_plan,
+            )
         plan = ProjectPlanBuilder.build(
             plan_id=response.plan_id,
-            request=request,
+            request=effective_request,
             tasks=response.tasks,
         )
         plan = replace(
@@ -359,10 +394,51 @@ class ProviderProjectPlanningAdapter:
             project_intent=response.project_intent,
             mission_objective=response.mission_objective,
             architecture_intent=response.architecture_intent,
+            architecture_plan=architecture_plan,
             execution_constraints=response.execution_constraints,
             verification_intent=response.verification_intent,
             schema_version=response.schema_version,
             output_contracts=response.output_contracts,
+        )
+
+    @classmethod
+    def _architecture_plan(
+        cls, value: Any, *, plan_id: str, request_project_id: str, request_workspace_id: str,
+    ) -> ProjectArchitecturePlan | None:
+        if value is None:
+            return None
+        if not isinstance(value, dict):
+            raise ValueError("architecture_plan must be an object or null")
+        technologies_raw = value.get("technology_selections")
+        if not isinstance(technologies_raw, list) or not technologies_raw:
+            raise ValueError("architecture_plan.technology_selections must be a non-empty array")
+        technologies: list[TechnologySelection] = []
+        for item in technologies_raw:
+            if not isinstance(item, dict):
+                raise ValueError("architecture_plan technology entries must be objects")
+            version = item.get("version")
+            if version is not None and not isinstance(version, str):
+                raise ValueError("architecture_plan technology version must be a string or null")
+            technologies.append(TechnologySelection(
+                category=cls._text(item.get("category"), "architecture_plan.technology.category"),
+                name=cls._text(item.get("name"), "architecture_plan.technology.name"),
+                version=version,
+            ))
+
+        def texts(field_name: str) -> tuple[str, ...]:
+            return cls._texts(value.get(field_name, []), f"architecture_plan.{field_name}")
+
+        return ProjectArchitecturePlanBuilder.build(
+            plan_id=plan_id,
+            request=ProjectArchitecturePlanRequest(
+                project=Project(id=request_project_id, name="provider-planning", workspace_id=request_workspace_id),
+                technology_selections=tuple(technologies),
+                structure_constraints=texts("structure_constraints"),
+                architecture_rules=texts("architecture_rules"),
+                required_phases=texts("required_phases"),
+                required_capabilities=texts("required_capabilities"),
+                verification_expectations=texts("verification_expectations"),
+            ),
         )
 
     @staticmethod
