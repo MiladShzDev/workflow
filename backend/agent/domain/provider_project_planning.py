@@ -194,7 +194,6 @@ class ProviderProjectPlanningAdapter:
                         "required_capabilities": ["string"],
                         "verification_expectations": ["string"]
                     },
-                    "documentation_intent": [{"relative_path": "string", "purpose": "string", "task_id": "task-id", "content_responsibility": "string", "verification_expectation": "string"}],
                     "phases": [{"id": "string", "order": 1, "batch_ids": ["string"]}],
                     "batches": [{"id": "string", "phase_id": "string", "order": 1, "task_ids": ["string"]}],
                     "tasks": [{
