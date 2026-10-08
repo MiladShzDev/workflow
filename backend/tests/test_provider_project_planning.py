@@ -209,6 +209,46 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
                 ]
             ))
 
+    def test_accepts_json_null_for_optional_routing_thresholds(self):
+        routing = [
+            {
+                "task_id": "task-1",
+                "required_capabilities": ["coding"],
+                "modality": None,
+                "min_context_capacity": None,
+                "complexity": 0.5,
+                "min_reliability": 0.0,
+                "max_latency_ms": None,
+            },
+            {
+                "task_id": "task-2",
+                "required_capabilities": ["reasoning"],
+                "modality": "text",
+                "min_context_capacity": 4096,
+                "complexity": 0.5,
+                "min_reliability": 0.0,
+                "max_latency_ms": 1500,
+            },
+        ]
+        response = ProviderProjectPlanningAdapter.normalize_response(
+            _payload(routing_requirements=routing)
+        )
+        self.assertIsNone(response.routing_requirements[0].min_context_capacity)
+        self.assertIsNone(response.routing_requirements[0].max_latency_ms)
+        self.assertEqual(response.routing_requirements[1].min_context_capacity, 4096)
+        self.assertEqual(response.routing_requirements[1].max_latency_ms, 1500)
+
+    def test_rejects_string_null_for_optional_routing_thresholds(self):
+        routing = [
+            {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text",
+             "min_context_capacity": "null"},
+            {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+        ]
+        with self.assertRaisesRegex(ValueError, "min_context_capacity"):
+            ProviderProjectPlanningAdapter.normalize_response(
+                _payload(routing_requirements=routing)
+            )
+
     def test_rejects_invalid_numeric_routing_values(self):
         for field in ("complexity", "min_reliability", "max_latency_ms"):
             with self.subTest(field=field):
@@ -297,7 +337,10 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"routing_guidance"', transport.prompt)
         self.assertIn('"file_creation": "prefer coding when the task requires generating executable file actions"', transport.prompt)
         self.assertIn('"file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts"', transport.prompt)
-        self.assertIn('"runtime_thresholds": "Use default runtime routing thresholds unless the user explicitly requests a routing constraint: min_reliability=0.0, min_context_capacity=null, max_latency_ms=null."', transport.prompt)
+        self.assertIn('"runtime_thresholds": "Use JSON null (not the string \'null\') for unspecified modality, min_context_capacity, and max_latency_ms. min_context_capacity must be a positive JSON integer or null; do not infer a threshold."', transport.prompt)
+        self.assertIn('"min_context_capacity": null', transport.prompt)
+        self.assertIn('"max_latency_ms": null', transport.prompt)
+        self.assertNotIn('"min_context_capacity": "integer|null"', transport.prompt)
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
