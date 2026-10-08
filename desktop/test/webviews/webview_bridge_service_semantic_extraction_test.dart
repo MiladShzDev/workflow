@@ -214,8 +214,8 @@ void main() {
     ];
     final sse = events
             .map((event) => 'data: ${jsonEncode(event)}')
-            .join('\\n') +
-        '\\ndata: [DONE]\\n';
+            .join('\n') +
+        '\ndata: [DONE]\n';
 
     expect(
       WebViewBridgeService.extractChatGPTResponseFromSse(sse),
