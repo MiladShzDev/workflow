@@ -1,6 +1,8 @@
 ## 2026-10-08 — Phase 25.7 — Durable Documentation Intent round-trip (partial)
 ## 2026-10-08 — Phase 25.7 — Canonical Task output executor adapter (partial)
 
+- Added a negative composition test for a conflicting prebound Action path. It asserts fail-closed Task status, zero provider calls, no output files written, and no verification call. Not locally executed; no test pass is claimed.
+
 - Added `TaskOutputContractExecutor`, a `ProjectTaskExecutor` adapter that obtains content from a selected `ProjectTaskContentProvider`, binds it to the persisted per-Task output contract, and delegates mutations to the injected `ActionExecutor`.
 - The adapter fails closed for unsupported partial-file modes, missing contracts, operation identity mismatches, conflicting prebound action paths, provider exceptions, and rejected actions.
 - Wired the adapter as an opt-in executor in `GenericProjectExecutionComposition`, preserving the existing `ProjectExecutionLoop`; contracts come from the durable validated plan and missing contracts fail closed.
