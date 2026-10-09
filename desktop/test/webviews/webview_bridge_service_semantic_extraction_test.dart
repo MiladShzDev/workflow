@@ -512,6 +512,35 @@ void main() {
       jsonEncode(planning),
     );
   });
+  test('accepts planning string deltas before plan_id appears', () {
+    const initial = '{"workspace_id":"workspace-1",';
+    const routing = '"routing_requirements":[{"min_context_capacity":1000}],';
+    const finalFields = '"schema_version":"1","plan_id":"plan-1"}';
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': [initial],
+            },
+          },
+        },
+      }),
+      'data: ' + jsonEncode(routing),
+      'data: ' + jsonEncode(finalFields),
+      'data: [DONE]',
+    ].join('\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      initial + routing + finalFields,
+    );
+  });
+
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
