@@ -2072,11 +2072,16 @@ class WebViewBridgeService {
       // JSON envelope; otherwise arbitrary protocol strings could pollute
       // the extracted response.
       final accumulated = output.toString().trimLeft();
-      if (accumulated.startsWith('{') &&
-          (accumulated == '{' ||
-              accumulated == '{"' ||
-              accumulated.contains('"schema_version"') ||
-              accumulated.contains('"plan_id"'))) {
+      var accumulatedIsCompleteJson = false;
+      if (accumulated.startsWith('{')) {
+        try {
+          final decoded = jsonDecode(accumulated);
+          accumulatedIsCompleteJson = decoded is Map || decoded is List;
+        } catch (_) {
+          // Streaming JSON is expected to be incomplete between deltas.
+        }
+      }
+      if (accumulated.startsWith('{') && !accumulatedIsCompleteJson) {
         output.write(value);
       }
       return;
