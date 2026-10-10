@@ -69,3 +69,7 @@ ChatGPT network/SSE and DOM snapshot reads cross the WebKit-to-Dart bridge. Keep
 - semantic DOM candidates remain independently bounded before extraction.
 
 These limits bound only bridge transfer payloads; they do not grant trust to provider output or bypass semantic validation. A real macOS WebView run is required to verify that the `FWFEvaluateJavaScriptError` / observer-timeout failure is resolved.
+
+### Interaction-scoped network payload
+
+The bridge returns only the stream relevant to the current interaction: semantic SSE for `semantic_admission`, or latest-response SSE for planning/execution. It does not serialize both buffers into one WebKit result. This reduces transfer size without changing the existing Dart reconstruction/validation contract. Local Flutter regression and real macOS E2E are still required; this mitigation is not yet verified against the observed WebKit error.
