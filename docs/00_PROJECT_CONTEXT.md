@@ -1,3 +1,9 @@
+## Current Phase 25.7 follow-up — 2026-10-10
+
+- The existing ChatGPT SSE extractor now replays nested patch arrays in order even when the outer patch envelope uses replace, for both semantic admission and planning/execution response extraction.
+- Regression coverage has been added for the envelope shape. Local Dart formatting, focused Flutter tests, and real macOS Desktop E2E are pending; this is not acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 # Canonical Current State — 2026-10-08
 
 ## 2026-10-10 — Phase 25.7 — Provider SSE capture diagnosis
