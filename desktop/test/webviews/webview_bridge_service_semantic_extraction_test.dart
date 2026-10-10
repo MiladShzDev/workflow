@@ -12,7 +12,7 @@ void main() {
       'data: ' + secretPayload,
       'data: not-json',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final diagnostics =
         WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
