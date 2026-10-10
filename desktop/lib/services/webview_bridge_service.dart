@@ -2048,7 +2048,35 @@ class WebViewBridgeService {
       summary['has_prompt_markers'] = _containsPlanningPromptMarkers(jsonEncode(patchValue));
     } else if (patchValue is String) {
       summary['fragment_length'] = patchValue.length;
-    } else if (patchValue is List) { summary['patch_count'] = patchValue.length; }
+    } else if (patchValue is List) {
+      summary['patch_count'] = patchValue.length;
+      // ChatGPT often omits repeated operation/path metadata from nested
+      // patches. Record metadata only (never patch contents) so a real
+      // Desktop capture can establish the protocol shape before extraction
+      // behavior is changed.
+      summary['patches'] = patchValue.map((patch) {
+        if (patch is! Map) {
+          return {
+            'kind': 'non_object',
+            'value_type': patch.runtimeType.toString(),
+            'value_length': patch is String ? patch.length : null,
+          };
+        }
+        final nestedValue = patch['v'];
+        return {
+          'operation': patch['o'],
+          'path': patch['p'],
+          'value_type': nestedValue.runtimeType.toString(),
+          'value_length': nestedValue is String
+              ? nestedValue.length
+              : nestedValue is List
+                  ? nestedValue.length
+                  : nestedValue is Map
+                      ? nestedValue.length
+                      : null,
+        };
+      }).toList();
+    }
     return summary;
   }
 
