@@ -3,7 +3,7 @@
 - Real macOS log evidence showed planning SSE events containing a `v` patch array with each nested patch carrying its own `o` and `p`, while the outer event did not consistently declare `o: "patch"`. The prior extractor ignored that shape, leaving a short incomplete candidate despite subsequent content and terminal status patches.
 - Updated `_appendChatGPTAssistantResponseStrings` to process nested patch arrays when the outer operation is absent or is `patch`, while retaining each nested patch's existing operation/path filtering and replacement behavior.
 - Added a regression test reconstructing a complete planning payload from a nested patch array without an outer operation, including a terminal status patch.
-- Added a fail-fast path for a completed non-empty planning SSE stream that yields no extractable response. It reports `planning_extraction_failed` rather than continuing to poll until the 60-second observer timeout.
+- Added a fail-fast path for a completed non-empty planning SSE stream that yields no extractable response. Completion is recognized from the probe completion flag or the captured `/message/status` + `finished_successfully` terminal patch. It reports `planning_extraction_failed` rather than continuing to poll until the 60-second observer timeout.
 - Remote source edits only. No local Dart formatting, Flutter tests, or real macOS Desktop E2E were executable in this environment; **no PASS is claimed**.
 - Validation required on the developer machine:
   - `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`
