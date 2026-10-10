@@ -220,23 +220,37 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
             "intent_class": "PROJECT",
             "evidence": ["The request names a project and concrete file artifacts."],
             "goal": "Create and verify the small Batch25Acceptance project.",
-            "entities": {},
+            "entities": {"project_name": "Batch25Acceptance"},
             "requirements": [],
             "constraints": {},
+            # Match the real Desktop provider shape: several project/file/
+            # inspection operations with no separately populated requirements.
             "operations": [
+                {
+                    "kind": "create_project",
+                    "parameters": {"project_name": "Batch25Acceptance"},
+                },
+                {
+                    "kind": "create_directory",
+                    "parameters": {"path": "Batch25Acceptance"},
+                },
                 {
                     "kind": "create_file",
                     "parameters": {
-                        "path": "Batch25Acceptance/README.md",
+                        "path": "README.md",
                         "content": "Batch 25.7 acceptance artifact.",
                     },
                 },
                 {
                     "kind": "create_file",
                     "parameters": {
-                        "path": "Batch25Acceptance/acceptance.txt",
+                        "path": "acceptance.txt",
                         "content": "PROJECT_E2E_OK",
                     },
+                },
+                {
+                    "kind": "list_files",
+                    "parameters": {"path": "Batch25Acceptance"},
                 },
             ],
         }
