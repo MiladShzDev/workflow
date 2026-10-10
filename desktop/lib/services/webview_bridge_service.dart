@@ -471,13 +471,14 @@ class WebViewBridgeService {
               semanticCaptureAvailable &&
               (interactionKind == 'semantic_admission' ||
                   interactionKind == 'planning')) {
+            final failureReason = interactionKind == 'planning'
+                ? 'planning_extraction_failed'
+                : 'semantic_resolution_failed';
             debugPrint(
               'E2E SEMANTIC_REJECTED provider=${provider} request=${requestId} '
-              'reason=semantic_resolution_failed',
+              'reason=' + failureReason,
             );
-            return const _ObservationResult(
-              reason: 'semantic_resolution_failed',
-            );
+            return _ObservationResult(reason: failureReason);
           }
         }
 
@@ -1074,6 +1075,25 @@ class WebViewBridgeService {
           );
         }
 
+        // A completed planning stream that yielded no response is a
+        // terminal extraction failure, not a reason to poll the WebView for
+        // the full 60-second observer timeout. Report capture/completion to
+        // the observer so it can fail promptly and diagnostically.
+        if (interactionKind == 'planning' &&
+            extractedNetworkResponse == null &&
+            latestSse is String &&
+            latestSse.trim().isNotEmpty &&
+            decoded['latest_sse_complete'] == true) {
+          debugPrint(
+            'CHATGPT PLANNING EXTRACTION FAILED '
+            'reason=completed_stream_without_response '
+            'sseLength=' + latestSse.length.toString(),
+          );
+          return const _ChatGPTSemanticObservation(
+            captured: true,
+            streamComplete: true,
+          );
+        }
         // The semantic_sse is intentionally not used as a planning/execution
         // fallback: it contains the NLU admission envelope, not the provider
         // planning/execution response contract. Falling back to it here would
