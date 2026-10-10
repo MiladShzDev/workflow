@@ -2131,7 +2131,7 @@ class WebViewBridgeService {
     var invalidJsonDataLineCount = 0;
     var doneMarkerCount = 0;
     var lastDataPayloadLength = 0;
-    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       dataLineCount++;
@@ -2164,7 +2164,7 @@ class WebViewBridgeService {
       'invalid_json_data_line_count': invalidJsonDataLineCount,
       'last_data_payload_chars': lastDataPayloadLength,
       'ends_with_line_boundary':
-          sseText.endsWith('\\n') || sseText.endsWith('\\r'),
+          sseText.endsWith('\n') || sseText.endsWith('\r'),
       'extractor_response_chars': extracted?.length ?? 0,
     };
     return 'CHATGPT SSE CAPTURE DIAGNOSTICS ' + jsonEncode(summary);
