@@ -460,8 +460,8 @@ void main() {
     ];
     final semanticSse = semanticEvents
             .map((event) => 'data: ${jsonEncode(event)}')
-            .join('\\n') +
-        '\\ndata: [DONE]\\n';
+            .join('\n') +
+        '\ndata: [DONE]\n';
 
     expect(
       WebViewBridgeService.extractChatGPTJsonFromSse(semanticSse),
