@@ -405,7 +405,8 @@ class NaturalLanguageIntentResolver:
                 and operation["parameters"]["path"].strip()
             ]
             if artifact_paths and all(
-                operation["kind"] in {"create_file", "write_file"}
+                operation["kind"]
+                in {IntentKind.CREATE_PROJECT, "create_file", "write_file"}
                 for operation in operations
             ):
                 requirements = [
