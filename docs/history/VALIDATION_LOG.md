@@ -1,3 +1,14 @@
+## 2026-10-10 — Phase 25.7 — Compact ChatGPT SSE capture and terminal-patch stop / LOCAL VALIDATION PENDING
+
+- Changed the existing WebView Fetch probe to parse complete SSE data lines across network chunk boundaries and retain only assistant message-content plus terminal status/end-turn patches. This avoids returning an arbitrary 64 KiB tail that may omit the initial message patch needed to replay subsequent deltas.
+- The probe now stops consuming the cloned response when a recognized terminal ChatGPT patch is observed, while keeping reader completion distinct from protocol terminal detection. The raw-stream safety ceiling is 2 MiB / 512 chunks; the bridge payload remains bounded to 64 KiB and no response file is introduced.
+- Fixed JavaScript-side use of Dart-only `String.isNotEmpty` checks in this capture path.
+- This is a source-level fix aimed at the observed 65,536-character capture and empty/invalid planning response. It is not yet proven to resolve the real E2E failure.
+- Remote repository edit only. Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT RUN here. Run:
+  `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  Then rerun the Batch25Acceptance Desktop E2E and verify README and acceptance.txt contents from the workspace.
+- Status: FIX APPLIED / LOCAL VALIDATION PENDING. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — Nested SSE patch-batch extraction fix / LOCAL VALIDATION PENDING
 
 - Updated the existing ChatGPT SSE reconstruction path to replay list-valued nested patch records in order even when the outer envelope operation is replace rather than patch or omitted. Applied consistently to planning/execution response extraction and semantic JSON extraction.
