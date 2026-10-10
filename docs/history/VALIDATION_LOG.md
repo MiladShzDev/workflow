@@ -1,3 +1,11 @@
+## 2026-10-10 — Phase 25.7 follow-up — Bound WebView response snapshot DOM traversal / LOCAL VALIDATION PENDING
+
+- The latest macOS log showed repeated `FWFEvaluateJavaScriptError` before the network probe recorded any requests (`records=0`). The snapshot script was doing multiple full-document traversals and inspecting every node for candidates, marker hits, text nodes, render semantics, and topology before the request.
+- Replaced the repeated full-DOM scans with a bounded selector-first scan of assistant-message nodes, conversation-turn nodes, and `main`; each selector is capped at 12 nodes, same-origin iframe traversal is capped at depth 1 / 3 frames, and the existing candidate and body-text bounds remain.
+- This is a targeted reduction of WebKit main-thread/DOM workload, not proof that the JavaScript bridge failure is resolved. The injected JavaScript has not been executed in the real macOS WebView by the remote editor.
+- Validation required on the developer Mac: `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`, focused Flutter test, then Batch25Acceptance Desktop E2E. Inspect new logs for absence of repeated `FWFEvaluateJavaScriptError`, nonzero probe records, successful response extraction, and actual workspace read-back. Do not create a response file.
+- Status: FIX APPLIED / LOCAL VALIDATION PENDING. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — Compact ChatGPT SSE capture and terminal-patch stop / LOCAL VALIDATION PENDING
 
 - Changed the existing WebView Fetch probe to parse complete SSE data lines across network chunk boundaries and retain only assistant message-content plus terminal status/end-turn patches. This avoids returning an arbitrary 64 KiB tail that may omit the initial message patch needed to replay subsequent deltas.
