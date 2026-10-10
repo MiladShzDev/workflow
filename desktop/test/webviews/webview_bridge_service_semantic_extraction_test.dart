@@ -5,6 +5,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('SSE capture diagnostics report bounded metadata without provider content', () {
+    const secretPayload =
+        '{"p":"/message/content/parts/0","o":"append","v":"SECRET_PLAN_TEXT"}';
+    final sse = [
+      'data: ' + secretPayload,
+      'data: not-json',
+      'data: [DONE]',
+    ].join('\\n');
+
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'planning',
+      captureComplete: false,
+    );
+
+    expect(diagnostics, contains('CHATGPT SSE CAPTURE DIAGNOSTICS'));
+    expect(diagnostics, contains('"interaction_kind":"planning"'));
+    expect(diagnostics, contains('"capture_complete":false'));
+    expect(diagnostics, contains('"data_line_count":3'));
+    expect(diagnostics, contains('"valid_json_data_line_count":1'));
+    expect(diagnostics, contains('"invalid_json_data_line_count":1'));
+    expect(diagnostics, contains('"done_marker_count":1'));
+    expect(diagnostics, isNot(contains('SECRET_PLAN_TEXT')));
+  });
+
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
