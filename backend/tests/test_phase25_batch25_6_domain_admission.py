@@ -49,6 +49,22 @@ class _PlanningTransport:
             }],
             "execution_constraints": ["Planning is non-mutating."],
             "verification_intent": ["Verify the generic project."],
+            "documentation_intent": [{
+                "relative_path": "README.md",
+                "purpose": "Project usage guide",
+                "phase_id": "phase-1",
+                "batch_id": "batch-1",
+                "task_id": "task-1",
+                "content_responsibility": "Document project setup and usage",
+                "verification_expectation": "Verify README.md exists",
+            }],
+            "output_contracts": [{
+                "task_id": "task-1",
+                "relative_path": "README.md",
+                "mode": "create_file",
+                "section": None,
+                "symbol": None,
+            }],
         }
 
 
