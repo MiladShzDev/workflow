@@ -2,7 +2,7 @@
 
 - Current source inspection found that `_readChatGPTResponseSnapshot` submits a roughly 40,000-character JavaScript program through one WebView evaluation. The same program defines and invokes `installNetworkRequestProbes(window)` before performing snapshot diagnostics, so a failure there can prevent both snapshot output and probe installation.
 - Added a one-time, minimal JavaScript smoke evaluation per registered WebViewController before the large snapshot. It returns only a small readiness marker and logs either `CHATGPT JS BRIDGE SMOKE PASS` or a bounded error type; it does not read or log page content. This distinguishes a generally unavailable bridge from a failure limited to the large script, but does not itself fix the large-script failure.
-- Commit: `071e6209af4a6273b425d05031809ef4699f9e74`.
+- Commits: `071e6209af4a6273b425d05031809ef4699f9e74` (smoke probe) and `44bf8f3758bb0b4351311166dbb988847740a903` (release controller tracking on unregister).
 - Validation status: Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT RUN here. On the developer Mac, run formatting and the focused semantic-extraction test, then rerun the Batch25Acceptance scenario and inspect the new smoke marker alongside the snapshot/probe logs. If smoke passes but the large snapshot fails, split probe installation from DOM snapshot in a subsequent targeted change; if smoke fails, investigate WebKit content-process/bridge availability first.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 must remain open/draft/unmerged; Phase 26 remains blocked.
 
