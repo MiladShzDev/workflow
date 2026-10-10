@@ -359,3 +359,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Required local validation:
   `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`; then rerun the real unprefixed natural-language PROJECT Desktop E2E and verify both created files by reading them back from the workspace.
 - Status: **REMOTE FIX + REGRESSION TESTS ADDED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — SSE ownership boundary inspection / LOCAL E2E RE-RUN PENDING
+
+- Compared the ChatGPT SSE capture path with FastAPI routes on the canonical Phase 25.7 branch.
+- desktop/lib/services/webview_bridge_service.dart intercepts the provider WebView request to /backend-api/f/conversation, reads a cloned Fetch response stream, and keeps a bounded rolling SSE snapshot. The probe stops reading after 64 chunks or 256 KiB; the Dart bridge then returns at most the last 64 KiB.
+- FastAPI backend/api/events.py exposes MYAGENT internal event publish/WebSocket routes; backend/api/project.py exposes project reads. Neither route generates the ChatGPT provider SSE stream inspected in this failure.
+- The supplied local log reports valid SSE JSON data lines but no terminal marker and a 65,536-character returned capture. This is consistent with Flutter/WebView capture truncation or incomplete stream observation; it does not prove whether the provider stream itself eventually emitted a terminal event.
+- No backend change is justified by current evidence. Next validation: rerun the real macOS Desktop request with the existing metadata-only probe and determine whether capture stops at the 256 KiB/64-chunk reader bound or sees an explicit terminal event. If the reader bound is reached first, adjust only the bounded WebView capture lifecycle and add regression coverage.
+- No local command was run during this repository inspection. This is source/log analysis, not a test PASS. Real Desktop E2E and workspace file read-back remain pending.
+- PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
