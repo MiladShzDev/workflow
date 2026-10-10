@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 follow-up: nested SSE patch-batch extraction fix
+
+- Updated the existing ChatGPT SSE extraction path to replay nested patch arrays in order even when the outer envelope operation is replace; covered both planning/execution response extraction and semantic JSON extraction.
+- Added focused regression coverage for the nested-patch envelope shape. This source-level fix is consistent with the empty bridge response in the latest log, but its causal role is not confirmed until local validation.
+- Dart formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: fail fast after WebKit JavaScript bridge failure
 
 - Updated the ChatGPT SSE observation path to propagate a bounded failure reason when WebKit JavaScript evaluation fails. The observer now stops before attempting further DOM probes against a potentially terminated content process.
