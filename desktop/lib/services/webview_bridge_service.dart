@@ -874,6 +874,14 @@ class WebViewBridgeService {
     return isTransientProviderState(response);
   }
 
+  static const String _chatGPTConversationPath = '/backend-api/f/conversation';
+
+  @visibleForTesting
+  static bool isChatGPTConversationResponseUrl(String url) {
+    final parsed = Uri.tryParse(url);
+    return parsed != null && parsed.path == _chatGPTConversationPath;
+  }
+
   @visibleForTesting
   static bool usesChatGPTResponseExtractor(String provider) {
     return const {'chatgpt', 'openai', 'chatgpt_web'}
@@ -1291,8 +1299,15 @@ class WebViewBridgeService {
                 var contentLength = headers && headers.get ? headers.get('content-length') : '';
                 var clone = response.clone();
                 var body = clone && clone.body;
-                var isChatGPTConversationResponse =
-                    String(url || '').indexOf('/backend-api/f/conversation') >= 0;
+                var isChatGPTConversationResponse = false;
+                try {
+                  var responseUrl = new URL(
+                    String(url || ''),
+                    targetWindow.location.href
+                  );
+                  isChatGPTConversationResponse =
+                    responseUrl.pathname === '${_chatGPTConversationPath}';
+                } catch (_) {}
                 var streamMeta = {
                   content_type: String(contentType || '').slice(0, 160),
                   content_length_header: String(contentLength || '').slice(0, 64),
