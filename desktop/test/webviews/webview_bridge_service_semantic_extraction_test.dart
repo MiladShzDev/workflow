@@ -385,6 +385,35 @@ void main() {
     expect(diagnostics, contains('"has_prompt_markers":true'));
     expect(diagnostics, isNot(contains('MYAGENT generic Project planner.')));
   });
+  test('planning diagnostics summarize nested patch metadata without contents', () {
+    final sse = 'data: ' + jsonEncode({
+      'v': [
+        {
+          'o': 'append',
+          'p': '/message/content/parts/0',
+          'v': 'private assistant fragment',
+        },
+        {
+          'o': 'replace',
+          'p': '/message/status',
+          'v': 'finished_successfully',
+        },
+      ],
+    });
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
+
+    expect(diagnostics, contains('"patch_count":2'));
+    expect(diagnostics, contains('"operation":"append"'));
+    expect(diagnostics, contains('"path":"/message/content/parts/0"'));
+    expect(diagnostics, contains('"operation":"replace"'));
+    expect(diagnostics, contains('"path":"/message/status"'));
+    expect(diagnostics, contains('"value_length":26'));
+    expect(diagnostics, contains('"value_length":19'));
+    expect(diagnostics, isNot(contains('private assistant fragment')));
+    expect(diagnostics, isNot(contains('finished_successfully')));
+  });
+
   test('formats planning provider diagnostics without exposing raw SSE', () {
     const sse = 'data: {"p":"/message/content/parts/0","o":"append","v":"{\\"plan_id\\":\\"plan-1\\"}"}';
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
