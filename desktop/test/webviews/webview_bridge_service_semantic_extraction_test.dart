@@ -177,6 +177,51 @@ void main() {
     );
   });
 
+  test('reconstructs ChatGPT planning from a patch array without outer operation', () {
+    final events = [
+      {
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '{"schema_version":"1","plan_id":"plan-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"mission_id":"mission-1","project_id":"project-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}',
+          },
+          {
+            'p': '/message/status',
+            'o': 'replace',
+            'v': 'finished_successfully',
+          },
+        ],
+      },
+    ];
+
+    final sse = events.map((event) => 'data: ${jsonEncode(event)}').join('\\n') +
+        '\\ndata: [DONE]\\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      '{"schema_version":"1","plan_id":"plan-1",'
+      '"mission_id":"mission-1","project_id":"project-1",'
+      '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}',
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        WebViewBridgeService.extractChatGPTResponseFromSse(sse)!,
+      ),
+      isTrue,
+    );
+  });
+
   test('extracts a generic execution response from ChatGPT delta SSE', () {
     final sse = [
       'data: ${jsonEncode({
