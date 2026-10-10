@@ -404,9 +404,21 @@ class NaturalLanguageIntentResolver:
                 and isinstance(operation["parameters"].get("path"), str)
                 and operation["parameters"]["path"].strip()
             ]
+            # Planning/inspection operations are allowed alongside concrete
+            # artifact declarations. They are still planning input here; this
+            # boundary never executes them. Destructive or command-like
+            # operations deliberately prevent this fallback.
+            requirement_safe_operations = {
+                IntentKind.CREATE_PROJECT,
+                "create_file",
+                "write_file",
+                "create_directory",
+                "list_files",
+                "search_files",
+                "analyze",
+            }
             if artifact_paths and all(
-                operation["kind"]
-                in {IntentKind.CREATE_PROJECT, "create_file", "write_file"}
+                operation["kind"] in requirement_safe_operations
                 for operation in operations
             ):
                 requirements = [
