@@ -1,3 +1,10 @@
+## 2026-10-10 — Phase 25.7 — Bound ChatGPT WebView snapshot traversal (validation pending)
+
+- Replaced repeated full-document DOM walks in the response snapshot with a bounded selector-first scan of assistant-message, conversation-turn, and main nodes.
+- Limits each selector to 12 nodes, same-origin iframe traversal to depth 1 / 3 frames, and preserves existing payload bounds and SSE capture architecture.
+- Trigger: local macOS log showed repeated `FWFEvaluateJavaScriptError` and zero network-probe records before response extraction. The change targets excess DOM traversal but is not yet verified in the actual WebKit process.
+- Local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. Phase 25.7 is not accepted.
+
 ## 2026-10-10 — Phase 25.7 — Compact ChatGPT SSE reconstruction
 
 - Filter the live WebView SSE stream to replayable assistant content and terminal patch events before crossing the bounded WebKit bridge.
