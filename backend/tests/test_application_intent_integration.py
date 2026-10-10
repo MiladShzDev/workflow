@@ -197,6 +197,61 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
         self.assertEqual(result.plan.project.name, "Batch25Acceptance")
 
 
+    async def test_project_file_operations_supply_requirements_when_provider_omits_them(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "PROJECT",
+            "evidence": ["The request names a project and concrete file artifacts."],
+            "goal": "Create and verify the small Batch25Acceptance project.",
+            "entities": {},
+            "requirements": [],
+            "constraints": {},
+            "operations": [
+                {
+                    "kind": "create_file",
+                    "parameters": {
+                        "path": "Batch25Acceptance/README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                },
+                {
+                    "kind": "create_file",
+                    "parameters": {
+                        "path": "Batch25Acceptance/acceptance.txt",
+                        "content": "PROJECT_E2E_OK",
+                    },
+                },
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-missing-requirements",
+            task=(
+                "Create a small Batch25Acceptance project with README.md containing "
+                "'Batch 25.7 acceptance artifact.' and acceptance.txt containing "
+                "'PROJECT_E2E_OK', then verify both files."
+            ),
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertIsNotNone(result.plan)
+        self.assertEqual(result.plan.project.name, "Batch25Acceptance")
+        self.assertEqual(
+            result.plan.mission.acceptance_criteria,
+            (
+                "Create or update Batch25Acceptance/README.md with the requested content.",
+                "Create or update Batch25Acceptance/acceptance.txt with the requested content.",
+                "Verify that Batch25Acceptance/README.md exists and contains the requested content.",
+                "Verify that Batch25Acceptance/acceptance.txt exists and contains the requested content.",
+            ),
+        )
+
     async def test_project_identity_can_be_derived_from_consistent_file_operation_paths(self):
         payload = {
             "language": "en",
