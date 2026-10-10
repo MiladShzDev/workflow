@@ -1043,6 +1043,18 @@ class WebViewBridgeService {
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
+        if ((interactionKind == 'planning' ||
+                interactionKind == 'semantic_admission') &&
+            latestSse is String &&
+            latestSse.trim().isNotEmpty) {
+          debugPrint(
+            inspectChatGPTSseCaptureDiagnostics(
+              latestSse,
+              interactionKind: interactionKind,
+              captureComplete: decoded['latest_sse_complete'] == true,
+            ),
+          );
+        }
         if (interactionKind == 'planning' &&
             latestSse is String &&
             latestSse.trim().isNotEmpty) {
@@ -2104,6 +2116,58 @@ class WebViewBridgeService {
       'json_type': jsonType,
       if (keys != null) 'json_keys': keys,
     });
+  }
+
+  /// Summarizes the captured SSE envelope without logging provider content.
+  /// This is intentionally metadata-only so real desktop traces are safe to share.
+  @visibleForTesting
+  static String inspectChatGPTSseCaptureDiagnostics(
+    String sseText, {
+    required String interactionKind,
+    required bool captureComplete,
+  }) {
+    var dataLineCount = 0;
+    var validJsonDataLineCount = 0;
+    var invalidJsonDataLineCount = 0;
+    var doneMarkerCount = 0;
+    var lastDataPayloadLength = 0;
+    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+      final line = rawLine.trim();
+      if (!line.startsWith('data:')) continue;
+      dataLineCount++;
+      final payload = line.substring(5).trim();
+      lastDataPayloadLength = payload.length;
+      if (payload.isEmpty) continue;
+      if (payload == '[DONE]') {
+        doneMarkerCount++;
+        continue;
+      }
+      try {
+        jsonDecode(payload);
+        validJsonDataLineCount++;
+      } catch (_) {
+        invalidJsonDataLineCount++;
+      }
+    }
+    final extracted = extractChatGPTResponseFromSse(sseText);
+    final terminal = isChatGPTSseTerminal(sseText);
+    final summary = <String, Object>{
+      'interaction_kind': interactionKind,
+      'capture_chars': sseText.length,
+      'at_network_payload_limit':
+          sseText.length >= chatGPTNetworkPayloadLimit,
+      'capture_complete': captureComplete,
+      'terminal_marker_seen': terminal,
+      'done_marker_count': doneMarkerCount,
+      'data_line_count': dataLineCount,
+      'valid_json_data_line_count': validJsonDataLineCount,
+      'invalid_json_data_line_count': invalidJsonDataLineCount,
+      'last_data_payload_chars': lastDataPayloadLength,
+      'ends_with_line_boundary':
+          sseText.endsWith('\\n') || sseText.endsWith('\\r'),
+      'extractor_response_chars': extracted?.length ?? 0,
+    };
+    return 'CHATGPT SSE CAPTURE DIAGNOSTICS ' + jsonEncode(summary);
   }
 
   @visibleForTesting
