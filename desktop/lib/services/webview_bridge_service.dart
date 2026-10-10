@@ -1417,10 +1417,65 @@ class WebViewBridgeService {
                 };
                 if (body && typeof body.getReader === 'function') {                  var reader = body.getReader();
                   var decoder = typeof TextDecoder === 'function' ? new TextDecoder() : null;
-                  var maxChunks = 64;                  var maxBytes = 256 * 1024;
+                  // Filtered captures are small, so allow noisy metadata to pass
+                  // without stopping the reader before its terminal assistant patch.
+                  var maxChunks = 512;
+                  var maxBytes = 2 * 1024 * 1024;
                   var semanticScanBuffer = '';
+                  // Keep only assistant-content/status SSE events for the Dart
+                  // extractor. A raw 64 KiB tail can drop the initial message
+                  // patch needed to replay deltas after large metadata payloads.
                   var conversationResponseBuffer = '';
+                  var conversationLineBuffer = '';
+                  var conversationTerminalSeen = false;
                   var maxSemanticBytes = 64 * 1024;
+                  var maxConversationCaptureBytes = 64 * 1024;
+                  var appendRelevantConversationLine = function(rawLine) {
+                    var line = String(rawLine || '').trim();
+                    if (!line || line.indexOf('data:') !== 0) return;
+                    var payload = line.slice(5).trim();
+                    if (payload === '[DONE]') {
+                      conversationResponseBuffer += line + '\n';
+                      conversationTerminalSeen = true;
+                      return;
+                    }
+                    var event;
+                    try { event = JSON.parse(payload); } catch (_) { return; }
+                    var isRelevantPath = function(path) {
+                      return path === '/message/content' ||
+                        path.indexOf('/message/content/') === 0 ||
+                        path === '/message/status' ||
+                        path === '/message/end_turn';
+                    };
+                    var isRelevantPatch = function(patch) {
+                      if (!patch || typeof patch !== 'object') return false;
+                      if (isRelevantPath(String(patch.p || ''))) return true;
+                      if (String(patch.p || '') === '' && patch.v &&
+                          patch.v.message && patch.v.message.content &&
+                          (!patch.v.message.author ||
+                           patch.v.message.author.role === 'assistant')) return true;
+                      return Array.isArray(patch.v) &&
+                        patch.v.some(isRelevantPatch);
+                    };
+                    if (!isRelevantPatch(event)) return;
+                    conversationResponseBuffer += line + '\n';
+                    if (conversationResponseBuffer.length > maxConversationCaptureBytes) {
+                      var overflow = conversationResponseBuffer.length - maxConversationCaptureBytes;
+                      var nextLineBoundary = conversationResponseBuffer.indexOf('\n', overflow);
+                      conversationResponseBuffer = conversationResponseBuffer.slice(
+                        nextLineBoundary >= 0 ? nextLineBoundary + 1 : overflow
+                      );
+                    }
+                    var visitTerminal = function(patch) {
+                      if (!patch || typeof patch !== 'object') return false;
+                      var path = String(patch.p || '');
+                      if (path === '/message/end_turn' && patch.v === true) return true;
+                      if (path === '/message/status' &&
+                          /finished_successfully|completed|complete/i.test(String(patch.v || ''))) return true;
+                      return Array.isArray(patch.v) && patch.v.some(visitTerminal);
+                    };
+                    if (visitTerminal(event)) conversationTerminalSeen = true;
+                  };
                   var updateSemanticProbe = function(text) {
                     if (!text) return;
                     semanticScanBuffer = (semanticScanBuffer + text).slice(-maxSemanticBytes);
@@ -1452,20 +1507,26 @@ class WebViewBridgeService {
                         } catch (_) {}
                         if (text) {
                           if (isChatGPTConversationResponse) {
-                            conversationResponseBuffer =
-                                (conversationResponseBuffer + text).slice(-maxBytes);
-                            // Publish the latest complete snapshot as chunks arrive.
-                            // ChatGPT may keep the response stream open after the
-                            // assistant content is already consumable; waiting for
-                            // reader.done can make Desktop miss a valid response.
+                            conversationLineBuffer += text;
+                            var lines = conversationLineBuffer.split(/\\r?\\n/);
+                            conversationLineBuffer = lines.pop() || '';
+                            for (var i = 0; i < lines.length; i++) {
+                              var line = lines[i].trim();
+                              if (line.indexOf('data:') === 0) {
+                                streamMeta.data_line_count += 1;
+                                appendRelevantConversationLine(line);
+                              }
+                              if (line.indexOf('event:') === 0) streamMeta.event_line_count += 1;
+                            }
                             state.latest_sse = conversationResponseBuffer;
                             state.latest_sse_at = Date.now();
-                          }
-                          var lines = text.split(/\\r?\\n/);
-                          for (var i = 0; i < lines.length; i++) {
-                            var line = lines[i].trim();
-                            if (line.indexOf('data:') === 0) streamMeta.data_line_count += 1;
-                            if (line.indexOf('event:') === 0) streamMeta.event_line_count += 1;
+                          } else {
+                            var lines = text.split(/\\r?\\n/);
+                            for (var i = 0; i < lines.length; i++) {
+                              var line = lines[i].trim();
+                              if (line.indexOf('data:') === 0) streamMeta.data_line_count += 1;
+                              if (line.indexOf('event:') === 0) streamMeta.event_line_count += 1;
+                            }
                           }
                           if (text.indexOf('[DONE]') >= 0) streamMeta.has_done_marker = true;
                           updateSemanticProbe(text);
@@ -1473,8 +1534,12 @@ class WebViewBridgeService {
                       }
                       if (result && result.done) {
                         streamMeta.read_completed = true;
+                        if (isChatGPTConversationResponse && conversationLineBuffer.trim()) {
+                          appendRelevantConversationLine(conversationLineBuffer);
+                          conversationLineBuffer = '';
+                        }
                         if (isChatGPTConversationResponse &&
-                            conversationResponseBuffer.isNotEmpty) {
+                            conversationResponseBuffer.length > 0) {
                           state.latest_sse = conversationResponseBuffer;
                           state.latest_sse_at = Date.now();
                           state.latest_sse_complete = true;
@@ -1500,12 +1565,29 @@ class WebViewBridgeService {
                         );
                         return;
                       }
+                      if (isChatGPTConversationResponse && conversationTerminalSeen) {
+                        state.latest_sse = conversationResponseBuffer;
+                        state.latest_sse_at = Date.now();
+                        streamMeta.read_stopped_after_terminal = true;
+                        finalizeSemanticProbe();
+                        try { reader.cancel(); } catch (_) {}
+                        try { reader.releaseLock(); } catch (_) {}
+                        record(
+                          'fetch-response-stream-meta',
+                          method,
+                          url,
+                          response && response.status,
+                          response && response.ok,
+                          streamMeta
+                        );
+                        return;
+                      }
                       if (
                         streamMeta.chunk_count >= maxChunks ||
                         streamMeta.total_chunk_bytes >= maxBytes
                       ) {
                         if (isChatGPTConversationResponse &&
-                            conversationResponseBuffer.isNotEmpty) {
+                            conversationResponseBuffer.length > 0) {
                           state.latest_sse = conversationResponseBuffer;
                           state.latest_sse_at = Date.now();
                         }
@@ -1532,10 +1614,15 @@ class WebViewBridgeService {
                   };
                   readNext().catch(function() {
                     streamMeta.read_error = true;
-                    if (isChatGPTConversationResponse &&
-                        conversationResponseBuffer.isNotEmpty) {
-                      state.latest_sse = conversationResponseBuffer;
-                      state.latest_sse_at = Date.now();
+                    if (isChatGPTConversationResponse) {
+                      if (conversationLineBuffer.trim()) {
+                        appendRelevantConversationLine(conversationLineBuffer);
+                        conversationLineBuffer = '';
+                      }
+                      if (conversationResponseBuffer.length > 0) {
+                        state.latest_sse = conversationResponseBuffer;
+                        state.latest_sse_at = Date.now();
+                      }
                     }
                     try { reader.releaseLock(); } catch (_) {}
                     if (streamMeta.semantic_markers_detected) {
