@@ -434,7 +434,41 @@ void main() {
         '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}';
 
     expect(WebViewBridgeService.extractChatGPTResponseFromSse(sse), expected);
-    expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+
+    final semanticEvents = [
+      {
+        'p': '/message',
+        'o': 'replace',
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '{"intent_class":"PROJECT","language":"en","confidence":1.0,',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"evidence":["user requested a project"],"goal":"Create Batch25Acceptance",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"operations":[]}',
+          },
+        ],
+      },
+    ];
+    final semanticSse = semanticEvents
+            .map((event) => 'data: ${jsonEncode(event)}')
+            .join('\\n') +
+        '\\ndata: [DONE]\\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(semanticSse),
+      '{"intent_class":"PROJECT","language":"en","confidence":1.0,'
+      '"evidence":["user requested a project"],"goal":"Create Batch25Acceptance",'
+      '"operations":[]}',
+    );
   });
 
   test('reconstructs planning JSON when later SSE deltas are JSON strings', () {
