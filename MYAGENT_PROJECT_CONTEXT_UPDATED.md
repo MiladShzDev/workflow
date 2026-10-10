@@ -1,3 +1,10 @@
+## 2026-10-10 — Phase 25.7 follow-up: compact ChatGPT SSE capture
+
+- Updated the WebView network probe to preserve replayable assistant content/status/end-turn patch lines rather than only the raw stream's last 64 KiB, and to stop after a recognized terminal patch. The WebKit bridge payload remains bounded; no response file is created.
+- Fixed JavaScript-side checks that used Dart-only `isNotEmpty`.
+- Source edit committed remotely. Formatting, focused Flutter tests, and real macOS Desktop E2E are still pending; this is not acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: nested SSE patch-batch extraction fix
 
 - Updated the existing ChatGPT SSE extraction path to replay nested patch arrays in order even when the outer envelope operation is replace; covered both planning/execution response extraction and semantic JSON extraction.
