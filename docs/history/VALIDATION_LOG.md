@@ -1,3 +1,14 @@
+## 2026-10-10 — Phase 25.7 real Desktop E2E — PROJECT admission regression / REMOTE FIX APPLIED / LOCAL RE-VALIDATION PENDING
+
+- Developer-machine task ID: `89c94c0e-e9b7-4512-8905-83e80120eace`.
+- Real Desktop log evidence: semantic capture completed, `intent=PROJECT`, confidence `1.0`, five operations, and the semantic JSON parsed successfully. The backend task nevertheless ended `failed` with `Natural-language project intent is insufficient or ambiguous.`; no actions were recorded.
+- Root cause identified in the canonical admission code: the requirements fallback accepted only `create_project` / `create_file` / `write_file`, and the application adapter also rejected safe project setup/inspection operations such as `create_directory` and `list_files`. A realistic multi-operation provider graph therefore failed admission despite concrete file artifacts.
+- Remote fix on the PR branch: NLU now derives acceptance criteria from validated artifact paths when only allowlisted, non-destructive project/file/inspection planning operations are present; the canonical application adapter admits the same safe operation kinds while still excluding command/computer-use and destructive operations.
+- Regression test updated to model a five-operation PROJECT graph with empty provider requirements and root-level artifact paths.
+- Local validation command: **NOT RUN in this environment**. Developer must run the focused test file before retrying Desktop E2E.
+- Status: **FAILURE EVIDENCE RECORDED; REMOTE FIX APPLIED; VALIDATION PENDING. Batch 25.7 remains OPEN / NOT ACCEPTED.**
+- This record does not claim the files were created or verified.
+
 ## 2026-10-08 — Phase 25.7 focused composition regression — PRE-FIX FAIL / FIXED REMOTELY / RE-RUN PENDING
 
 - Command executed on the developer checkout: `pytest -q backend/tests/test_generic_project_execution_composition.py`
