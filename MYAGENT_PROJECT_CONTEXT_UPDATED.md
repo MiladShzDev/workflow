@@ -1,3 +1,11 @@
+## 2026-10-10 — Phase 25.7 — Nested ChatGPT planning patch extraction fix
+
+- The latest real macOS log showed ChatGPT planning SSE events where `v` contained nested patch records but the outer event omitted its operation. The extractor has been updated to process the nested records and preserve their operation/path semantics.
+- Added a focused regression test for complete planning JSON reconstruction from an operation-less outer patch-array event.
+- Added fail-fast handling for a completed, non-empty planning stream that cannot be extracted, avoiding the full observer timeout and reporting `planning_extraction_failed`.
+- Source and test changes are committed remotely; developer-machine Dart formatting, Flutter regression tests, and real macOS Desktop E2E remain **PENDING**. No test PASS or workspace mutation/read-back success is claimed.
+- PR #295 remains open/draft and unmerged. Phase 25.7 remains **OPEN / NOT ACCEPTED** until real Desktop E2E and workspace file read-back evidence are supplied. Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — WebKit bridge payload failure follow-up
 
 - Latest macOS Desktop log showed repeated `FWFEvaluateJavaScriptError` during ChatGPT semantic/SSE and DOM snapshot reads, then an empty response after observer timeout.
