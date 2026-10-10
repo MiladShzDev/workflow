@@ -1205,10 +1205,28 @@ class WebViewBridgeService {
     }
   }
 
+  static final Set<WebViewController> _chatGPTJsSmokeCheckedControllers = {};
+
   static Future<_ProviderResponseSnapshot> _readChatGPTResponseSnapshot(
     WebViewController controller,
   ) async {
     try {
+      // Distinguish a dead/unavailable WebKit JavaScript bridge from a failure
+      // in the large diagnostic snapshot script. Run this tiny probe once per
+      // controller and never return page content or user data from it.
+      if (_chatGPTJsSmokeCheckedControllers.add(controller)) {
+        try {
+          await controller.runJavaScriptReturningResult(
+            'JSON.stringify({ok: true, ready: document.readyState})',
+          );
+          debugPrint('CHATGPT JS BRIDGE SMOKE PASS');
+        } catch (error) {
+          debugPrint(
+            'CHATGPT JS BRIDGE SMOKE ERROR: ${error.runtimeType}',
+          );
+          return const _ProviderResponseSnapshot();
+        }
+      }
       // Keep the WebKit evaluation deliberately small. ChatGPT's desktop
       // shell can host the actual conversation inside a same-origin iframe;
       // inspect that document explicitly instead of treating the iframe count
