@@ -5,6 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('bounds ChatGPT payloads crossing the WebKit bridge', () {
+    expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
+    expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
+  });
+
   test('extracts semantic JSON from a raw ChatGPT response body', () {
     const semantic = {
       'intent_class': 'PROJECT',
