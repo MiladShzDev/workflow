@@ -469,8 +469,14 @@ class WebViewBridgeService {
             }
           } else if (
               semanticCaptureAvailable &&
+              semanticStreamComplete &&
               (interactionKind == 'semantic_admission' ||
                   interactionKind == 'planning')) {
+            // A live SSE snapshot can end between deltas or in the middle of
+            // a JSON string. Do not treat a temporarily unextractable snapshot
+            // as a terminal provider failure: keep polling until the probe
+            // confirms completion, then fail promptly if the final stream
+            // still cannot be reconstructed.
             final failureReason = interactionKind == 'planning'
                 ? 'planning_extraction_failed'
                 : 'semantic_resolution_failed';
@@ -479,6 +485,16 @@ class WebViewBridgeService {
               'reason=' + failureReason,
             );
             return _ObservationResult(reason: failureReason);
+          } else if (
+              semanticCaptureAvailable &&
+              !semanticStreamComplete &&
+              (interactionKind == 'semantic_admission' ||
+                  interactionKind == 'planning')) {
+            debugPrint(
+              'E2E SEMANTIC_WAIT provider=${provider} request=${requestId} '
+              'reason=awaiting_stream_completion '
+              'response_extracted=${networkSemanticResponse != null}',
+            );
           }
         }
 
