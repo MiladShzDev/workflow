@@ -137,9 +137,15 @@ class CanonicalApplicationIntentAdapter:
         # PROJECT is the high-level admission decision. Concrete artifact
         # operations may be present as project requirements, but they are not
         # executed at this boundary; Project planning owns their decomposition.
+        # These are semantic planning declarations, not executable actions
+        # at this boundary. Keep command/computer-use/destructive operations
+        # excluded so a mixed provider graph cannot gain Project admission.
         allowed_operations = CanonicalApplicationIntentAdapter._ALLOWED_PROJECT_OPERATIONS | {
             "create_file",
             "write_file",
+            "create_directory",
+            "list_files",
+            "search_files",
         }
         if any(
             not isinstance(operation, dict)
