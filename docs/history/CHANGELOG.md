@@ -179,3 +179,5 @@
 - Compared the Flutter WebView capture path against the FastAPI route definitions. ChatGPT SSE is read directly from the WebView's /backend-api/f/conversation response; FastAPI's project and internal event routes do not produce that provider stream.
 - Identified a concrete Flutter-side observation bound: the cloned Fetch reader stops after 64 chunks or 256 KiB, while the Dart bridge returns a 64 KiB tail. The supplied log's 65,536-character capture without a terminal marker is consistent with incomplete capture, but does not yet prove the provider's eventual terminal event was absent.
 - No FastAPI change made; further change must be driven by a fresh local Desktop trace showing the reader bound or terminal-event handling is the failure point. Local validation and real Desktop E2E remain pending.
+
+- 2026-10-10: Bounded recursive ChatGPT WebView network-probe iframe traversal (depth one, at most three frames) after the new macOS log continued to show repeated JavaScript-evaluation errors and zero probe records. This is unvalidated mitigation; local tests and real Desktop E2E remain pending.
