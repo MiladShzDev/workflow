@@ -451,6 +451,15 @@ class WebViewBridgeService {
             controller,
             interactionKind: interactionKind,
           );
+          if (semanticObservation.failureReason != null) {
+            debugPrint(
+              'E2E SEMANTIC_OBSERVER_ABORT provider=${provider} '
+              'request=${requestId} reason=${semanticObservation.failureReason}',
+            );
+            return _ObservationResult(
+              reason: semanticObservation.failureReason,
+            );
+          }
           networkSemanticResponse = semanticObservation.response;
           semanticCaptureAvailable = semanticObservation.captured;
           semanticStreamComplete = semanticObservation.streamComplete;
@@ -1183,8 +1192,16 @@ class WebViewBridgeService {
       }
       return const _ChatGPTSemanticObservation();
     } catch (error) {
-      debugPrint('CHATGPT NETWORK SEMANTIC RESPONSE ERROR: $error');
-      return const _ChatGPTSemanticObservation();
+      // A failed WebKit JavaScript bridge call can mean the content process
+      // has terminated. Do not continue with DOM probes on the same dead
+      // process or turn a definitive bridge failure into a 60-second timeout.
+      debugPrint(
+        'CHATGPT NETWORK SEMANTIC RESPONSE ERROR: '
+        '${error.runtimeType}',
+      );
+      return const _ChatGPTSemanticObservation(
+        failureReason: 'chatgpt_webview_javascript_unavailable',
+      );
     }
   }
 
@@ -2905,11 +2922,13 @@ class _ChatGPTSemanticObservation {
   final String? response;
   final bool captured;
   final bool streamComplete;
+  final String? failureReason;
 
   const _ChatGPTSemanticObservation({
     this.response,
     this.captured = false,
     this.streamComplete = false,
+    this.failureReason,
   });
 }
 
