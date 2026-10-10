@@ -27,7 +27,10 @@ class WebViewBridgeService {
   }
 
   static void unregister(String provider) {
-    _controllers.remove(provider);
+    final controller = _controllers.remove(provider);
+    if (controller != null) {
+      _chatGPTJsSmokeCheckedControllers.remove(controller);
+    }
   }
 
   static bool exists(String provider) {
