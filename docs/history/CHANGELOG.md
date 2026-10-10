@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 — Compact ChatGPT SSE reconstruction
+
+- Filter the live WebView SSE stream to replayable assistant content and terminal patch events before crossing the bounded WebKit bridge.
+- Stop reading the cloned stream on a recognized terminal patch; keep the hard raw-stream safety ceiling and existing SSE architecture.
+- Validation pending: local Dart formatting, focused Flutter regression tests, and real macOS Desktop E2E have not been run here.
+
 ## 2026-10-10 — Phase 25.7 — Replay nested SSE patch batches (validation pending)
 
 - ChatGPT SSE extraction now replays list-valued nested patch records in order regardless of the outer envelope operation name, for both planning/execution response text and semantic JSON.
