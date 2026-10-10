@@ -1,3 +1,10 @@
+## 2026-10-10 — Phase 25.7 follow-up: bounded WebView snapshot traversal
+
+- Latest local log showed repeated `FWFEvaluateJavaScriptError` with `records=0`, before SSE extraction could run. The response snapshot was traversing the entire DOM repeatedly across candidate, marker, text-node, render-semantic, and topology diagnostics.
+- Replaced that work with bounded selector-first candidate extraction (assistant message, conversation turn, and main selectors; up to 12 nodes each; iframe depth 1 and at most 3 frames). Existing bridge payload limits remain; no response file is introduced.
+- This is a targeted workload reduction, not a confirmed root-cause resolution. Local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: compact ChatGPT SSE capture
 
 - Updated the WebView network probe to preserve replayable assistant content/status/end-turn patch lines rather than only the raw stream's last 64 KiB, and to stop after a recognized terminal patch. The WebKit bridge payload remains bounded; no response file is created.
