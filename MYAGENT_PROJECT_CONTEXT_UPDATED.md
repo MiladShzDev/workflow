@@ -1,3 +1,11 @@
+## 2026-10-10 — Phase 25.7 follow-up: wait for terminal SSE before extraction failure
+
+- Fixed an observer timing flaw: a non-terminal SSE snapshot that cannot yet be parsed no longer immediately fails planning/semantic admission. The observer keeps polling while the stream is incomplete and only returns the extraction failure after the capture is marked complete.
+- Implementation commit: `80b7830687a3c254ea6f1040379498b082120bfc`.
+- Validation-log commit: `9d167c11560dd07b69d57d766e35a6d5dc0f4da6`.
+- No local Flutter tests or real macOS Desktop E2E were run by the remote editor. Local validation remains pending.
+- PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — Nested ChatGPT planning patch extraction fix
 
 - The latest real macOS log showed ChatGPT planning SSE events where `v` contained nested patch records but the outer event omitted its operation. The extractor has been updated to process the nested records and preserve their operation/path semantics.
