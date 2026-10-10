@@ -121,6 +121,22 @@ class _ProviderPlanningTransport:
             }],
             "execution_constraints": ["Do not mutate workspace during planning."],
             "verification_intent": ["Verify inventory creation and listing."],
+            "documentation_intent": [{
+                "relative_path": "README.md",
+                "purpose": "Project usage guide",
+                "phase_id": "phase-provider",
+                "batch_id": "batch-provider",
+                "task_id": "task-provider",
+                "content_responsibility": "Document project setup and usage",
+                "verification_expectation": "Verify README.md exists",
+            }],
+            "output_contracts": [{
+                "task_id": "task-provider",
+                "relative_path": "README.md",
+                "mode": "create_file",
+                "section": None,
+                "symbol": None,
+            }],
         }
 
 
