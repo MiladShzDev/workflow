@@ -1,3 +1,11 @@
+## 2026-10-10 — Phase 25.7 — metadata-only SSE capture tracing / LOCAL VALIDATION PENDING
+
+- Added a bounded `CHATGPT SSE CAPTURE DIAGNOSTICS` record for planning and semantic-admission snapshots. It reports capture length/limit status, stream-completion and terminal-marker state, SSE data-line counts, JSON parseable/unparseable line counts, final payload length, line-boundary state, and extracted response length; it never prints provider payload contents.
+- Added a focused unit test proving the summary includes framing/parse metadata and omits a sentinel response fragment.
+- The trace is intended to distinguish an incomplete/capped SSE snapshot from a completed stream that cannot be reconstructed, without changing extraction behavior or persisting responses to files.
+- Remote repository edits only. Dart formatting, Flutter tests, and real macOS Desktop E2E have **NOT RUN here**; no PASS is claimed. Run the commands below locally and share the resulting log for diagnosis.
+- Status: **TRACE INSTRUMENTATION APPLIED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — wait for terminal SSE before rejecting partial extraction / LOCAL VALIDATION PENDING
 
 - The observer previously returned `planning_extraction_failed` / `semantic_resolution_failed` as soon as an available SSE snapshot produced no extractable response, even when the stream was still incomplete. A snapshot can legitimately end between deltas or inside a JSON string.
