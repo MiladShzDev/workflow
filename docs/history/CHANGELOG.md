@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 — Metadata-only SSE capture tracing (validation pending)
+
+- Added a bounded trace for ChatGPT planning and semantic-admission SSE snapshots. It records framing/parse counts, capture length and cap-boundary status, terminal/completion signals, and extracted response length without logging provider response content.
+- Added a focused regression test for the diagnostic summary and content redaction. This is instrumentation only; extraction behavior and the existing SSE approach are unchanged.
+- Local formatting, Flutter tests, and real macOS Desktop E2E remain pending; Phase 25.7 is not accepted.
+
 ## 2026-10-10 — Phase 25.7 — Bounded macOS WebKit bridge payloads (validation pending)
 
 - Capped ChatGPT semantic/latest SSE bridge fields at 64 KiB and DOM body text at 24 KiB to avoid oversized WebKit evaluation results.
