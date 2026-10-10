@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 follow-up — compact SSE capture / validation pending
+
+- The WebView Fetch probe now keeps relevant assistant-content/status/end-turn SSE patch lines and stops on a recognized terminal patch, rather than passing a raw tail that may omit the initial patch needed for reconstruction.
+- The 64 KiB WebKit bridge bound remains. Dart formatting, focused Flutter tests, and real macOS Desktop E2E have not run remotely; no success is claimed.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## Current Phase 25.7 follow-up — 2026-10-10
 
 - The existing ChatGPT SSE extractor now replays nested patch arrays in order even when the outer patch envelope uses replace, for both semantic admission and planning/execution response extraction.
