@@ -290,3 +290,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 ## 2026-09-29 — Phase 25 Batch 25.1B — Live Admission Closure
 
 - Branch: `phase25-batch25-1b-live-admission-closure`.
+
+## 2026-10-10 — Phase 25.7 — Interaction-scoped ChatGPT SSE bridge payload / LOCAL RE-VALIDATION PENDING
+
+- Follow-up source inspection found the WebKit probe returned both the semantic SSE buffer and the latest-response SSE buffer on every poll, even though the extractor selects only one according to interaction kind. Each field was individually capped, but the combined JSON result could still be large after escaping.
+- Remote change at commit `11cc27146b64103e50f9a8878052e5194d9b7a2c`: return semantic SSE only for `semantic_admission`; return latest-response SSE for planning/execution. Existing Dart reconstruction and semantic validation remain unchanged.
+- This is a bounded payload reduction based on inspected code, not proof of the WebKit root cause. The prior local log did not include the underlying `FWFEvaluateJavaScriptError` detail.
+- Local Flutter test and real macOS Desktop E2E have **not** been rerun after this commit. No successful planning, workspace mutation, file read-back, or Phase 25.7 acceptance is claimed.
+- Next local validation: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then rerun the Batch25Acceptance Desktop E2E and verify both file contents from the workspace.
+- Status: **REMOTE MITIGATION APPLIED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft; Phase 25.7 remains **OPEN / NOT ACCEPTED**. Phase 26 remains blocked.
