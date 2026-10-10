@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 follow-up: metadata-only SSE capture trace
+
+- Added metadata-only diagnostics around the captured ChatGPT SSE snapshot for planning and semantic admission. The trace records capture length and 64 KiB boundary status, completion/terminal markers, SSE line and JSON parse counts, final data payload length, line-boundary state, and extracted response length without logging response contents.
+- Added a regression test that verifies the trace does not expose a sentinel response fragment. This is instrumentation only and does not change extraction decisions or write response data to a new file.
+- Remote edit only: local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. PR #295 stays open/draft/unmerged; Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: wait for terminal SSE before extraction failure
 
 - Fixed an observer timing flaw: a non-terminal SSE snapshot that cannot yet be parsed no longer immediately fails planning/semantic admission. The observer keeps polling while the stream is incomplete and only returns the extraction failure after the capture is marked complete.
