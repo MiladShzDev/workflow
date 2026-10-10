@@ -1,3 +1,11 @@
+## 2026-10-10 — Phase 25.7 — macOS WebKit response payload bound / LOCAL RE-VALIDATION PENDING
+
+- Real Desktop log for task `35be2032-87d9-49dd-958e-3752367ab550` showed repeated `FWFEvaluateJavaScriptError` from both ChatGPT network-semantic extraction and response snapshot extraction, followed by a 60-second observer timeout and an empty provider response.
+- The network probe retained up to 256 KiB of latest SSE and returned it together with semantic SSE; the DOM snapshot also returned the full hydrated page text plus diagnostics. These unbounded bridge results are a plausible cause of WebKit result-serialization failure; the log does not expose the underlying NSError detail, so this is a hypothesis to verify on-device.
+- Remote fix: cap each network SSE field returned over the WebKit bridge to 64 KiB and cap returned body text to the last 24 KiB. Added a focused Flutter regression assertion for these limits.
+- Local Flutter tests and real macOS Desktop E2E: **NOT RUN in this environment**. Re-run the focused Flutter test and the real Desktop acceptance task to verify whether the WebKit evaluation errors are resolved.
+- Status: **REMOTE FIX APPLIED / LOCAL VALIDATION PENDING**. Phase 25.7 remains **OPEN / NOT ACCEPTED**; no file creation/read-back is claimed.
+
 ## 2026-10-10 — Phase 25.7 real Desktop E2E — PROJECT admission regression / REMOTE FIX APPLIED / LOCAL RE-VALIDATION PENDING
 
 - Developer-machine task ID: `89c94c0e-e9b7-4512-8905-83e80120eace`.
