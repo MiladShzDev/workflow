@@ -1515,6 +1515,6 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 
 - The ChatGPT WebView bridge now derives stream completion from explicit terminal SSE markers (`[DONE]`, `/message/status = finished_successfully`, `/message/end_turn = true`) as well as Fetch reader completion.
 - Four focused regression cases cover nested terminal patches, CRLF framing, false-positive avoidance, and extraction from an open SSE snapshot.
-- Implementation/test commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7`, `97f45091a7bd4d8121a1a0d0a773a1bb86500291`, `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03`, `88b3ca65377eede7df6410537619ed6ac008dd82`.
+- Implementation/test commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7`, `97f45091a7bd4d8121a1a0d0a773a1bb86500291`, `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03`, `88b3ca65377eede7df6410537619ed6ac008dd82`, `499a3a30a3350d8f6290641cbc882bd1e2d44a03`.
 - Validation-log update: `9993c2576ef9647340d71eba387efbcd5111ff0a`.
 - Local formatting/focused Flutter tests and real macOS Desktop E2E have not yet been run after these changes. Phase 25.7 remains **OPEN / NOT ACCEPTED**; PR #295 remains draft and unmerged; Phase 26 remains blocked.
