@@ -59,3 +59,13 @@ If a bounded semantic capture has been finalized but cannot be canonicalized, `s
 ### ChatGPT delta-patch reconstruction
 
 The bridge reconstructs `p`/`o`/`v` conversation delta patches and extracts text from content-bearing fields while excluding unrelated protocol metadata. This is required for streamed semantic JSON reconstruction before schema validation.
+
+## WebKit response payload limits
+
+ChatGPT network/SSE and DOM snapshot reads cross the WebKit-to-Dart bridge. Keep those return values bounded to avoid serialization/evaluation failures on large hydrated conversations:
+
+- network semantic/latest SSE returned to Dart: at most 64 KiB per field;
+- hydrated page body text returned to Dart: at most the trailing 24 KiB;
+- semantic DOM candidates remain independently bounded before extraction.
+
+These limits bound only bridge transfer payloads; they do not grant trust to provider output or bypass semantic validation. A real macOS WebView run is required to verify that the `FWFEvaluateJavaScriptError` / observer-timeout failure is resolved.
