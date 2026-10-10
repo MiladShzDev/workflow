@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 follow-up — bounded WebView snapshot traversal
+
+- Reduced ChatGPT response snapshot work from repeated full-DOM scans to bounded selector-first candidate extraction. The change targets repeated WebKit JavaScript evaluation failures logged before network probe records appeared.
+- Validation remains pending on the developer Mac: format Dart, run the focused Flutter test, and rerun the real Desktop E2E. This source change is not acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up — compact SSE capture / validation pending
 
 - The WebView Fetch probe now keeps relevant assistant-content/status/end-turn SSE patch lines and stops on a recognized terminal patch, rather than passing a raw tail that may omit the initial patch needed for reconstruction.
