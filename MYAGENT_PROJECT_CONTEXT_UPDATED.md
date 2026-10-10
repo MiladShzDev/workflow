@@ -1510,3 +1510,11 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - Follow-up inspection found that every poll serialized both ChatGPT SSE buffers even though only one is relevant for a given interaction. The bridge now returns only semantic SSE for semantic admission and latest-response SSE for planning/execution.
 - Commit: `11cc27146b64103e50f9a8878052e5194d9b7a2c`.
 - This is a payload-size mitigation, not a verified root-cause fix. Local focused Flutter test and real macOS Desktop E2E must be rerun. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 SSE completion follow-up
+
+- The ChatGPT WebView bridge now derives stream completion from explicit terminal SSE markers (`[DONE]`, `/message/status = finished_successfully`, `/message/end_turn = true`) as well as Fetch reader completion.
+- Four focused regression cases cover nested terminal patches, CRLF framing, false-positive avoidance, and extraction from an open SSE snapshot.
+- Implementation/test commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7`, `97f45091a7bd4d8121a1a0d0a773a1bb86500291`, `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03`, `88b3ca65377eede7df6410537619ed6ac008dd82`.
+- Validation-log update: `9993c2576ef9647340d71eba387efbcd5111ff0a`.
+- Local formatting/focused Flutter tests and real macOS Desktop E2E have not yet been run after these changes. Phase 25.7 remains **OPEN / NOT ACCEPTED**; PR #295 remains draft and unmerged; Phase 26 remains blocked.
