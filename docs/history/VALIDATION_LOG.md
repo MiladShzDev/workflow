@@ -398,3 +398,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - No backend change is justified by current evidence. Next validation: rerun the real macOS Desktop request with the existing metadata-only probe and determine whether capture stops at the 256 KiB/64-chunk reader bound or sees an explicit terminal event. If the reader bound is reached first, adjust only the bounded WebView capture lifecycle and add regression coverage.
 - No local command was run during this repository inspection. This is source/log analysis, not a test PASS. Real Desktop E2E and workspace file read-back remain pending.
 - PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — Bound recursive WebView network-probe frame traversal / LOCAL VALIDATION PENDING
+
+- New macOS run still reports repeated `FWFEvaluateJavaScriptError` from `_readChatGPTResponseSnapshot` and `CHATGPT NETWORK PROBE DIAGNOSTICS records=0`; the prior DOM-scan bound did not resolve the observed failure. The separate “Failed to foreground app” message is not established as the blocker.
+- Source inspection found `installNetworkRequestProbes` recursively traversed every iframe without a depth or frame-count bound. Updated it to inspect the root and at most three iframes at depth one, with a self-window guard. This is a bounded mitigation hypothesis, not a proven root-cause fix.
+- Changed file: `desktop/lib/services/webview_bridge_service.dart`. Commit: `7212e0a6b065ec26f55d2fca49ab8d4392a2df31`.
+- No local format/test command or real Desktop E2E was run by the assistant. Rebuild from the updated branch, then run the focused Flutter test and repeat the real Desktop task. Confirm JavaScript errors stop, probe records become nonzero, and read back both workspace files. If the error persists, capture the first WebKit error with the updated build before further edits.
+- Status: **SOURCE CHANGE COMMITTED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
