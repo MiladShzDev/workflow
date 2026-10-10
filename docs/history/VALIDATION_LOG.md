@@ -333,7 +333,7 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 
 ## 2026-10-10 — Phase 25.7 follow-up: provider terminal SSE markers / LOCAL VALIDATION PENDING
 
-- Implementation commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7` (terminal-event completion detection), `97f45091a7bd4d8121a1a0d0a773a1bb86500291` (SSE line-framing correction), `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03` (four regression cases), `88b3ca65377eede7df6410537619ed6ac008dd82` (test framing correction).
+- Implementation commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7` (terminal-event completion detection), `97f45091a7bd4d8121a1a0d0a773a1bb86500291` (SSE line-framing correction), `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03` (four regression cases), `88b3ca65377eede7df6410537619ed6ac008dd82`, `499a3a30a3350d8f6290641cbc882bd1e2d44a03` (test framing correction).
 - The WebView bridge now treats explicit ChatGPT SSE terminal events (`[DONE]`, `/message/status = finished_successfully`, or `/message/end_turn = true`) as completion evidence even if Fetch `reader.read().done` has not fired. Existing response extraction remains unchanged.
 - Regression coverage added for nested terminal patches, CRLF framing, false positives in ordinary response content, and extraction from an open SSE snapshot whose `latest_sse_complete` flag is false.
 - This is code/test coverage added remotely; **the focused Flutter test has not been executed in the developer's local environment**, and no test result is claimed here.
