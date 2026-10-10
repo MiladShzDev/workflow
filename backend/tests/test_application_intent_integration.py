@@ -275,10 +275,10 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
         self.assertEqual(
             result.plan.mission.acceptance_criteria,
             (
-                "Create or update Batch25Acceptance/README.md with the requested content.",
-                "Create or update Batch25Acceptance/acceptance.txt with the requested content.",
-                "Verify that Batch25Acceptance/README.md exists and contains the requested content.",
-                "Verify that Batch25Acceptance/acceptance.txt exists and contains the requested content.",
+                "Create or update README.md with the requested content.",
+                "Create or update acceptance.txt with the requested content.",
+                "Verify that README.md exists and contains the requested content.",
+                "Verify that acceptance.txt exists and contains the requested content.",
             ),
         )
 
