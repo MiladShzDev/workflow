@@ -15,6 +15,12 @@ class WebViewBridgeService {
   static const Duration responseTimeout = Duration(seconds: 60);
   static const Duration responsePollInterval = Duration(seconds: 1);
   static const int requiredStableSamples = 3;
+  // Keep WebKit-to-Dart return values bounded. WKWebView can reject large
+  // evaluateJavaScript results before Dart gets a value to decode.
+  @visibleForTesting
+  static const int chatGPTNetworkPayloadLimit = 64 * 1024;
+  @visibleForTesting
+  static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
   static void register(String provider, WebViewController controller) {
     _controllers[provider] = controller;
@@ -985,13 +991,13 @@ class WebViewBridgeService {
   const probe = window.__myagentNetworkRequestProbe;
   return JSON.stringify({
     semantic_sse: probe && typeof probe.semantic_sse === "string"
-        ? probe.semantic_sse
+        ? probe.semantic_sse.slice(-$chatGPTNetworkPayloadLimit)
         : "",
     semantic_sse_at: probe && probe.semantic_sse_at
         ? Number(probe.semantic_sse_at)
         : 0,
     latest_sse: probe && typeof probe.latest_sse === "string"
-        ? probe.latest_sse
+        ? probe.latest_sse.slice(-$chatGPTNetworkPayloadLimit)
         : "",
     latest_sse_at: probe && probe.latest_sse_at
         ? Number(probe.latest_sse_at)
@@ -1819,7 +1825,9 @@ class WebViewBridgeService {
     text: candidates.length ? candidates[candidates.length - 1] : '',
     candidate_text: candidates.length ? candidates[candidates.length - 1] : '',
     extraction_mode: candidates.length ? 'dom-candidate' : 'dart-body-text',
-    body_text: text,
+    // ChatGPT can hydrate a large transcript; bound the bridge payload.
+    // Candidate JSON is separately capped and inspected above.
+    body_text: text.slice(-$chatGPTBodyTextPayloadLimit),
     body_text_length: text.length,
     shadow_root_count: shadowRootCount,
     same_origin_iframe_count: sameOriginIframeCount,
