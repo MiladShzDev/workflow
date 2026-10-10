@@ -137,3 +137,9 @@
 - Batch 25.1 remains open until its canonical closure evidence is finalized; Phase 25 remains open.
 
 ## 2026-09-29 — Phase 25 Final Acceptance Audit — BLOCKED
+
+## 2026-10-10 — Phase 25.7 — Reduce duplicate ChatGPT WebKit SSE payload
+
+- The ChatGPT network probe now returns only the SSE buffer selected by the current interaction kind rather than serializing semantic and latest-response buffers together.
+- Existing extraction/reconstruction and validation rules are unchanged.
+- Local validation and real Desktop E2E are pending; no acceptance claim is made.
