@@ -396,6 +396,47 @@ void main() {
     );
   });
 
+  test('replays nested ChatGPT patch batches regardless of outer operation', () {
+    final events = [
+      {
+        'p': '/message',
+        'o': 'replace',
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '{"schema_version":"1","plan_id":"plan-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"mission_id":"mission-1","project_id":"project-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}',
+          },
+          {
+            'p': '/message/status',
+            'o': 'replace',
+            'v': 'finished_successfully',
+          },
+        ],
+      },
+    ];
+    final sse = events
+            .map((event) => 'data: ${jsonEncode(event)}')
+            .join('\\n') +
+        '\\ndata: [DONE]\\n';
+    const expected = '{"schema_version":"1","plan_id":"plan-1",'
+        '"mission_id":"mission-1","project_id":"project-1",'
+        '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}';
+
+    expect(WebViewBridgeService.extractChatGPTResponseFromSse(sse), expected);
+    expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+  });
+
   test('reconstructs planning JSON when later SSE deltas are JSON strings', () {
     const firstFragment =
         '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",';
