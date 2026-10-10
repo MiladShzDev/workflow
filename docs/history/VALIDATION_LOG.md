@@ -1,3 +1,11 @@
+## 2026-10-10 — Phase 25.7 — wait for terminal SSE before rejecting partial extraction / LOCAL VALIDATION PENDING
+
+- The observer previously returned `planning_extraction_failed` / `semantic_resolution_failed` as soon as an available SSE snapshot produced no extractable response, even when the stream was still incomplete. A snapshot can legitimately end between deltas or inside a JSON string.
+- Changed the observer to keep polling while the semantic capture is present but not terminal; it now fails fast only when the capture is marked complete and extraction still yields no response. This preserves the existing stream-based approach and does not introduce file persistence or increase the WebKit bridge payload limit.
+- Commit: `80b7830687a3c254ea6f1040379498b082120bfc`.
+- Flutter formatting/tests and real macOS Desktop E2E have **NOT RUN here**. Run the focused semantic extraction test, then repeat the real planning/Desktop E2E and inspect whether the final complete capture reconstructs the plan.
+- Status: **REMOTE FIX APPLIED / LOCAL VALIDATION PENDING**. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — nested ChatGPT planning patch extraction / LOCAL VALIDATION PENDING
 
 - Real macOS log evidence showed planning SSE events containing a `v` patch array with each nested patch carrying its own `o` and `p`, while the outer event did not consistently declare `o: "patch"`. The prior extractor ignored that shape, leaving a short incomplete candidate despite subsequent content and terminal status patches.
