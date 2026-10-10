@@ -384,6 +384,39 @@ class NaturalLanguageIntentResolver:
                 ),
             )
 
+        if (
+            first_kind == IntentKind.CREATE_PROJECT
+            and phase25_kind == Phase25IntentKind.PROJECT
+            and not any(
+                isinstance(requirement, str) and requirement.strip()
+                for requirement in requirements
+            )
+        ):
+            # A provider may classify a concrete project correctly but omit
+            # the separate requirements array. For file-backed projects, derive
+            # minimal acceptance criteria from the validated artifact operations
+            # rather than rejecting an otherwise actionable PROJECT intent.
+            artifact_paths = [
+                operation["parameters"]["path"]
+                for operation in operations
+                if operation["kind"] in {"create_file", "write_file"}
+                and isinstance(operation.get("parameters"), dict)
+                and isinstance(operation["parameters"].get("path"), str)
+                and operation["parameters"]["path"].strip()
+            ]
+            if artifact_paths and all(
+                operation["kind"] in {"create_file", "write_file"}
+                for operation in operations
+            ):
+                requirements = [
+                    f"Create or update {path} with the requested content."
+                    for path in dict.fromkeys(artifact_paths)
+                ]
+                requirements.extend(
+                    f"Verify that {path} exists and contains the requested content."
+                    for path in dict.fromkeys(artifact_paths)
+                )
+
         if first_kind == IntentKind.CREATE_PROJECT:
             scalar_parameters = {
                 str(key): str(value)
