@@ -2344,8 +2344,17 @@ class WebViewBridgeService {
     // whose outer operation is `replace` while `v` still contains the ordered
     // per-path patch list. Always replay list-valued patch batches in order;
     // otherwise a valid final message can be observed but extract as empty.
-    if (patchValue is List) {
-      for (final patch in patchValue) {
+    final isNestedPatchBatch = patchValue is List &&
+        (operation == null ||
+            operation == 'patch' ||
+            patchValue.every(
+              (patch) =>
+                  patch is Map &&
+                  patch.containsKey('p') &&
+                  patch.containsKey('o'),
+            ));
+    if (isNestedPatchBatch) {
+      for (final patch in patchValue as List) {
         _appendChatGPTAssistantResponseStrings(patch, output);
       }
       return;
@@ -2507,8 +2516,17 @@ class WebViewBridgeService {
 
       // Nested records carry their own operation and path. Do not discard
       // them because the outer envelope used another operation name.
-      if (patchValue is List) {
-        for (final patch in patchValue) {
+      final isNestedPatchBatch = patchValue is List &&
+          (operation == null ||
+              operation == 'patch' ||
+              patchValue.every(
+                (patch) =>
+                    patch is Map &&
+                    patch.containsKey('p') &&
+                    patch.containsKey('o'),
+              ));
+      if (isNestedPatchBatch) {
+        for (final patch in patchValue as List) {
           _appendSemanticStrings(patch, output);
         }
         return;
