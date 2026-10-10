@@ -1,3 +1,16 @@
+## 2026-10-10 — Phase 25.7 — nested ChatGPT planning patch extraction / LOCAL VALIDATION PENDING
+
+- Real macOS log evidence showed planning SSE events containing a `v` patch array with each nested patch carrying its own `o` and `p`, while the outer event did not consistently declare `o: "patch"`. The prior extractor ignored that shape, leaving a short incomplete candidate despite subsequent content and terminal status patches.
+- Updated `_appendChatGPTAssistantResponseStrings` to process nested patch arrays when the outer operation is absent or is `patch`, while retaining each nested patch's existing operation/path filtering and replacement behavior.
+- Added a regression test reconstructing a complete planning payload from a nested patch array without an outer operation, including a terminal status patch.
+- Added a fail-fast path for a completed non-empty planning SSE stream that yields no extractable response. It reports `planning_extraction_failed` rather than continuing to poll until the 60-second observer timeout.
+- Remote source edits only. No local Dart formatting, Flutter tests, or real macOS Desktop E2E were executable in this environment; **no PASS is claimed**.
+- Validation required on the developer machine:
+  - `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  - `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  - Then rerun the real Batch25Acceptance Desktop E2E and verify created files and read-back contents from the intended workspace.
+- Status: **IMPLEMENTED REMOTELY / LOCAL VALIDATION PENDING**. PR #295 remains open/draft and unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**. Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — nested ChatGPT planning patch diagnostics / LOCAL VALIDATION PENDING
 
 - Follow-up analysis of the real macOS log indicates the planning extractor may be dropping ChatGPT patch-array entries whose nested `o` / `p` fields are omitted. The captured stream also exceeds the current 64 KiB returned-tail window, and completion handling may wait until the full observer timeout when extraction returns no candidate. These are code/log-backed hypotheses; the exact nested patch sequence still needs a fresh real Desktop capture.
