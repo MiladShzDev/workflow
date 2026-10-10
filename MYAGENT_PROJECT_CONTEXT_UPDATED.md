@@ -1529,3 +1529,9 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - Implementation/test commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7`, `97f45091a7bd4d8121a1a0d0a773a1bb86500291`, `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03`, `88b3ca65377eede7df6410537619ed6ac008dd82`, `499a3a30a3350d8f6290641cbc882bd1e2d44a03`.
 - Validation-log update: `9993c2576ef9647340d71eba387efbcd5111ff0a`.
 - Local formatting/focused Flutter tests and real macOS Desktop E2E have not yet been run after these changes. Phase 25.7 remains **OPEN / NOT ACCEPTED**; PR #295 remains draft and unmerged; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: provider SSE ownership boundary inspection
+
+- Repository inspection confirms ChatGPT SSE is observed directly from the WebView's /backend-api/f/conversation Fetch response by desktop/lib/services/webview_bridge_service.dart. FastAPI's project and internal event routes do not generate this provider stream.
+- The current WebView clone reader stops at 64 chunks or 256 KiB; only a 64 KiB tail is returned over the Dart bridge. The supplied log's missing terminal marker and 65,536-character capture are consistent with an incomplete Flutter/WebView observation, but do not conclusively prove the provider never emitted a terminal event.
+- No FastAPI code change is warranted from current evidence. The next local Desktop trace should establish whether the WebView reader bound is reached before terminal SSE. Real E2E, workspace file read-back, and local regression validation remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
