@@ -1,4 +1,11 @@
 # Canonical Current State — 2026-10-08
+
+## 2026-10-10 — Phase 25.7 — Provider SSE capture diagnosis
+
+- Current code inspection confirms ChatGPT SSE is captured directly from the WebView Fetch response at /backend-api/f/conversation; FastAPI's project and internal event routes do not produce this provider stream.
+- The Flutter-side probe stops reading the cloned stream at 64 chunks or 256 KiB, and returns a 64 KiB tail through the WebKit bridge. The local log's 65,536-character snapshot with no terminal marker is consistent with incomplete capture but does not yet prove whether the provider emitted a terminal event after the probe stopped.
+- No FastAPI change is justified by current evidence. Fresh local Desktop trace and real E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## Phase 25.7 — Current authoritative status
 
 **Phase 25.7 is OPEN / NOT ACCEPTED. PR #295 is open, draft, and not merged.**
