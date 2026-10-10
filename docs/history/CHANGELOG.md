@@ -154,3 +154,9 @@
 - The ChatGPT network probe now returns only the SSE buffer selected by the current interaction kind rather than serializing semantic and latest-response buffers together.
 - Existing extraction/reconstruction and validation rules are unchanged.
 - Local validation and real Desktop E2E are pending; no acceptance claim is made.
+
+## 2026-10-10 — Phase 25.7 — Confirm provider SSE ownership boundary
+
+- Compared the Flutter WebView capture path against the FastAPI route definitions. ChatGPT SSE is read directly from the WebView's /backend-api/f/conversation response; FastAPI's project and internal event routes do not produce that provider stream.
+- Identified a concrete Flutter-side observation bound: the cloned Fetch reader stops after 64 chunks or 256 KiB, while the Dart bridge returns a 64 KiB tail. The supplied log's 65,536-character capture without a terminal marker is consistent with incomplete capture, but does not yet prove the provider's eventual terminal event was absent.
+- No FastAPI change made; further change must be driven by a fresh local Desktop trace showing the reader bound or terminal-event handling is the failure point. Local validation and real Desktop E2E remain pending.
