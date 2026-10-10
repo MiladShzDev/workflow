@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 — Bounded macOS WebKit bridge payloads (validation pending)
+
+- Capped ChatGPT semantic/latest SSE bridge fields at 64 KiB and DOM body text at 24 KiB to avoid oversized WebKit evaluation results.
+- Added a focused Flutter test for the declared payload limits and documented the bridge boundary.
+- Root-cause status remains provisional until local Flutter tests and a real macOS Desktop E2E confirm the fix.
+
 ## 2026-10-08 — Phase 25.7 — Current-state reconciliation
 
 - Synchronized the canonical project context and validation records with the actual Phase 25.7 state.
