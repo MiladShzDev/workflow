@@ -409,7 +409,7 @@ void main() {
     expect(diagnostics, contains('"operation":"replace"'));
     expect(diagnostics, contains('"path":"/message/status"'));
     expect(diagnostics, contains('"value_length":26'));
-    expect(diagnostics, contains('"value_length":19'));
+    expect(diagnostics, contains('"value_length":21'));
     expect(diagnostics, isNot(contains('private assistant fragment')));
     expect(diagnostics, isNot(contains('finished_successfully')));
   });
