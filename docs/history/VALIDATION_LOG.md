@@ -1,3 +1,13 @@
+## 2026-10-10 — Phase 25.7 — fail fast on WebKit JavaScript bridge failure / LOCAL VALIDATION PENDING
+
+- The latest real macOS log showed the WebKit content process terminating, followed by repeated JavaScript evaluation failures and an observer timeout. The prior catch path converted the failed network probe to an empty observation, allowing the observer to continue with DOM probes against the unavailable WebView.
+- Changed the ChatGPT network observation to surface a bounded failure reason when its JavaScript bridge evaluation fails. The response observer now returns `chatgpt_webview_javascript_unavailable` immediately rather than attempting more JavaScript probes and waiting for the full observer timeout.
+- This reduces repeated work after a bridge failure; it does **not** establish why WebKit terminated or prove that planning now succeeds.
+- Remote source edit only. Dart formatting, focused Flutter tests, and real macOS Desktop E2E have **NOT RUN here**. Validate locally with:
+  `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  Then rerun the real Batch25Acceptance Desktop E2E and verify both file contents from the workspace.
+- Status: **FAIL-FAST MITIGATION APPLIED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — metadata-only SSE capture tracing / LOCAL VALIDATION PENDING
 
 - Added a bounded `CHATGPT SSE CAPTURE DIAGNOSTICS` record for planning and semantic-admission snapshots. It reports capture length/limit status, stream-completion and terminal-marker state, SSE data-line counts, JSON parseable/unparseable line counts, final payload length, line-boundary state, and extracted response length; it never prints provider payload contents.
