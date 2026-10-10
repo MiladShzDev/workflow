@@ -10,6 +10,76 @@ void main() {
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
   });
 
+  test('detects a terminal status patch even when the reader is not done', () {
+    final sse = 'data: ' + jsonEncode({
+      'v': [
+        {
+          'o': 'append',
+          'p': '/message/content/parts/0',
+          'v': '{"plan_id":"plan-1"}',
+        },
+        {
+          'o': 'replace',
+          'p': '/message/status',
+          'v': 'finished_successfully',
+        },
+      ],
+    });
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+  });
+
+  test('detects terminal markers across CRLF SSE framing and end_turn patches', () {
+    final sse = 'data: ' +
+        jsonEncode({
+          'o': 'replace',
+          'p': '/message/end_turn',
+          'v': true,
+        }) +
+        '\\r\\n\\r\\n';
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+    expect(
+      WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/content/parts/0","o":"append","v":"finished_successfully"}\\n'),
+      isFalse,
+    );
+  });
+
+  test('recognizes the standard SSE DONE marker without reader completion', () {
+    expect(WebViewBridgeService.isChatGPTSseTerminal('data: [DONE]\\n'), isTrue);
+    expect(WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/status","o":"replace","v":"in_progress"}\\n'), isFalse);
+  });
+
+  test('extracts response from an open SSE snapshot with a terminal event', () {
+    final response = '{"schema_version":"1","plan_id":"plan-1"}';
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': response,
+      }),
+      'data: ' + jsonEncode({
+        'v': [
+          {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
+        ],
+      }),
+    ].join('\\n');
+
+    final payload = {
+      'semantic_sse': '',
+      'latest_sse': sse,
+      'latest_sse_complete': false,
+    };
+    expect(
+      WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+        payload,
+        interactionKind: 'planning',
+      ),
+      response,
+    );
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+  });
+
   test('extracts semantic JSON from a raw ChatGPT response body', () {
     const semantic = {
       'intent_class': 'PROJECT',
