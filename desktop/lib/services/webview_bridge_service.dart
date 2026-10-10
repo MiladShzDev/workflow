@@ -2162,6 +2162,17 @@ class WebViewBridgeService {
     final operation = value['o'];
     final path = value['p'];
     final patchValue = value['v'];
+    // Some ChatGPT events wrap an array of JSON-patch records in `v`
+    // without setting the outer operation to "patch". Process those nested
+    // records by their own operation/path; otherwise assistant content deltas
+    // are silently dropped and the planner sees only the initial fragment.
+    if (patchValue is List &&
+        (operation == null || operation == 'patch')) {
+      for (final patch in patchValue) {
+        _appendChatGPTAssistantResponseStrings(patch, output);
+      }
+      return;
+    }
     if (operation == 'add') {
       _appendChatGPTAssistantResponseStrings(patchValue, output);
       return;
