@@ -1,3 +1,13 @@
+## 2026-10-10 — Phase 25.7 — nested ChatGPT planning patch diagnostics / LOCAL VALIDATION PENDING
+
+- Follow-up analysis of the real macOS log indicates the planning extractor may be dropping ChatGPT patch-array entries whose nested `o` / `p` fields are omitted. The captured stream also exceeds the current 64 KiB returned-tail window, and completion handling may wait until the full observer timeout when extraction returns no candidate. These are code/log-backed hypotheses; the exact nested patch sequence still needs a fresh real Desktop capture.
+- Applied a diagnostics-only change to `_summarizeChatGPTPlanningEvent`: for each nested patch, report operation, path, value type, and value length without logging patch contents.
+- Added a focused regression test asserting nested patch metadata is visible while assistant/provider contents remain redacted.
+- Deliberately did **not** change extraction semantics, stream buffering, or timeout behavior before observing the real nested patch structure.
+- Remote commits: `1ebd3729984e5f353f16f563dfa4da1a4659cca8` (diagnostics), `3dfe75d4bff30f9c018f76e14bc59874e78ca25d` (test), `0b812af6bf4647ffa9820f3a23a096abb7ca5c11` (assertion correction).
+- Flutter tests and real macOS E2E have **NOT RUN in this environment**. Run the focused test and then repeat the real Desktop acceptance request to capture the new metadata-only diagnostics.
+- Status: **DIAGNOSTIC INSTRUMENTATION APPLIED / LOCAL VALIDATION PENDING**. Phase 25.7 remains **OPEN / NOT ACCEPTED**; no file creation/read-back is claimed. GitHub Actions is not acceptance evidence.
+
 ## 2026-10-10 — Phase 25.7 — macOS WebKit response payload bound / LOCAL RE-VALIDATION PENDING
 
 - Real Desktop log for task `35be2032-87d9-49dd-958e-3752367ab550` showed repeated `FWFEvaluateJavaScriptError` from both ChatGPT network-semantic extraction and response snapshot extraction, followed by a 60-second observer timeout and an empty provider response.
