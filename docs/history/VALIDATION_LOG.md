@@ -330,3 +330,14 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Local Flutter test and real macOS Desktop E2E have **not** been rerun after this commit. No successful planning, workspace mutation, file read-back, or Phase 25.7 acceptance is claimed.
 - Next local validation: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then rerun the Batch25Acceptance Desktop E2E and verify both file contents from the workspace.
 - Status: **REMOTE MITIGATION APPLIED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft; Phase 25.7 remains **OPEN / NOT ACCEPTED**. Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: provider terminal SSE markers / LOCAL VALIDATION PENDING
+
+- Implementation commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7` (terminal-event completion detection), `97f45091a7bd4d8121a1a0d0a773a1bb86500291` (SSE line-framing correction), `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03` (four regression cases), `88b3ca65377eede7df6410537619ed6ac008dd82` (test framing correction).
+- The WebView bridge now treats explicit ChatGPT SSE terminal events (`[DONE]`, `/message/status = finished_successfully`, or `/message/end_turn = true`) as completion evidence even if Fetch `reader.read().done` has not fired. Existing response extraction remains unchanged.
+- Regression coverage added for nested terminal patches, CRLF framing, false positives in ordinary response content, and extraction from an open SSE snapshot whose `latest_sse_complete` flag is false.
+- This is code/test coverage added remotely; **the focused Flutter test has not been executed in the developer's local environment**, and no test result is claimed here.
+- The real macOS Desktop E2E, workspace materialization, and file read-back are still pending. The bounded 64 KiB WebKit return cap remains in place; these changes do not establish that the full end-to-end failure is fixed.
+- Required local validation:
+  `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`; then rerun the real unprefixed natural-language PROJECT Desktop E2E and verify both created files by reading them back from the workspace.
+- Status: **REMOTE FIX + REGRESSION TESTS ADDED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
