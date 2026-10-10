@@ -1,3 +1,10 @@
+## 2026-10-10 — Phase 25.7 — WebKit bridge payload failure follow-up
+
+- Latest macOS Desktop log showed repeated `FWFEvaluateJavaScriptError` during ChatGPT semantic/SSE and DOM snapshot reads, then an empty response after observer timeout.
+- Remote branch bounds returned ChatGPT network/SSE payload fields to 64 KiB and page body text to 24 KiB. Flutter regression assertion and Desktop bridge documentation were added.
+- Root-cause attribution is provisional: the local macOS Flutter test and real Desktop E2E must confirm the fix. No success, file creation, or read-back is claimed.
+- PR #295 remains open/draft; Phase 25.7 remains **OPEN / NOT ACCEPTED**. Phase 26 remains blocked until Phase 25 is closed.
+
 ## 2026-10-08 — Phase 25.7 — Authoritative Remaining Work Snapshot
 
 - Phase 25.7 remains **OPEN / NOT ACCEPTED**; PR #295 is open/draft and the canonical branch head after documentation synchronization is `d1a786556d71a96b71fd6ac8b38cdf3615bd5d15`. The last implementation fix is `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
