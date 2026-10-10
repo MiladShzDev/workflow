@@ -1,3 +1,8 @@
+## 2026-10-10 — Phase 25.7 — Fail fast after WebKit bridge evaluation failure (validation pending)
+
+- ChatGPT network observation now propagates a bounded bridge-unavailable failure reason to the response observer, preventing repeated DOM JavaScript probes and a full observer timeout after a JavaScript evaluation error.
+- Root cause remains unconfirmed. Local formatting, Flutter regression tests, and real macOS Desktop E2E are pending; no Phase 25.7 acceptance is claimed.
+
 ## 2026-10-10 — Phase 25.7 — Metadata-only SSE capture tracing (validation pending)
 
 - Added a bounded trace for ChatGPT planning and semantic-admission SSE snapshots. It records framing/parse counts, capture length and cap-boundary status, terminal/completion signals, and extracted response length without logging provider response content.
