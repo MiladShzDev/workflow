@@ -2339,8 +2339,12 @@ class WebViewBridgeService {
     // without setting the outer operation to "patch". Process those nested
     // records by their own operation/path; otherwise assistant content deltas
     // are silently dropped and the planner sees only the initial fragment.
-    if (patchValue is List &&
-        (operation == null || operation == 'patch')) {
+    // The outer envelope's operation describes its own JSON-patch target,
+    // not necessarily the nested patch records. ChatGPT has emitted batches
+    // whose outer operation is `replace` while `v` still contains the ordered
+    // per-path patch list. Always replay list-valued patch batches in order;
+    // otherwise a valid final message can be observed but extract as empty.
+    if (patchValue is List) {
       for (final patch in patchValue) {
         _appendChatGPTAssistantResponseStrings(patch, output);
       }
@@ -2501,7 +2505,9 @@ class WebViewBridgeService {
       final path = value['p'];
       final patchValue = value['v'];
 
-      if (operation == 'patch' && patchValue is List) {
+      // Nested records carry their own operation and path. Do not discard
+      // them because the outer envelope used another operation name.
+      if (patchValue is List) {
         for (final patch in patchValue) {
           _appendSemanticStrings(patch, output);
         }
