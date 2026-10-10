@@ -1108,8 +1108,7 @@ class WebViewBridgeService {
             latestSse is String &&
             latestSse.trim().isNotEmpty &&
             (decoded['latest_sse_complete'] == true ||
-                (latestSse.contains('/message/status') &&
-                    latestSse.contains('finished_successfully')))) {
+                isChatGPTSseTerminal(latestSse))) {
           debugPrint(
             'CHATGPT PLANNING EXTRACTION FAILED '
             'reason=completed_stream_without_response '
