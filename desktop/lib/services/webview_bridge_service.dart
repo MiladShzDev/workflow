@@ -1727,16 +1727,20 @@ class WebViewBridgeService {
     } catch (_) {}
   }
 
-  function installNetworkRequestProbes(rootWindow) {
+  // WebKit pages can contain many nested frames. Bound traversal so a
+  // response snapshot cannot recursively instrument the entire frame tree.
+  function installNetworkRequestProbes(rootWindow, depth) {
+    if (!rootWindow || (depth || 0) > 1) return;
     var sharedState = targetWindowProbeState();
     installNetworkRequestProbe(rootWindow, sharedState);
     try {
       var frames = rootWindow.document ? rootWindow.document.querySelectorAll('iframe') : [];
-      for (var i = 0; i < frames.length; i++) {
+      var limit = Math.min(frames.length, 3);
+      for (var i = 0; i < limit; i++) {
         try {
           var frameWindow = frames[i].contentWindow;
-          if (frameWindow) {
-            installNetworkRequestProbes(frameWindow);
+          if (frameWindow && frameWindow !== rootWindow) {
+            installNetworkRequestProbes(frameWindow, (depth || 0) + 1);
           }
         } catch (_) {}
       }
