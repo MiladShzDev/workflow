@@ -36,18 +36,18 @@ void main() {
           'p': '/message/end_turn',
           'v': true,
         }) +
-        '\\r\\n\\r\\n';
+        '\r\n\r\n';
 
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
     expect(
-      WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/content/parts/0","o":"append","v":"finished_successfully"}\\n'),
+      WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/content/parts/0","o":"append","v":"finished_successfully"}\n'),
       isFalse,
     );
   });
 
   test('recognizes the standard SSE DONE marker without reader completion', () {
-    expect(WebViewBridgeService.isChatGPTSseTerminal('data: [DONE]\\n'), isTrue);
-    expect(WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/status","o":"replace","v":"in_progress"}\\n'), isFalse);
+    expect(WebViewBridgeService.isChatGPTSseTerminal('data: [DONE]\n'), isTrue);
+    expect(WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/status","o":"replace","v":"in_progress"}\n'), isFalse);
   });
 
   test('extracts response from an open SSE snapshot with a terminal event', () {
@@ -63,7 +63,7 @@ void main() {
           {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
         ],
       }),
-    ].join('\\n');
+    ].join('\n');
 
     final payload = {
       'semantic_sse': '',
