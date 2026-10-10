@@ -1,3 +1,13 @@
+## 2026-10-10 — Phase 25.7 — Nested SSE patch-batch extraction fix / LOCAL VALIDATION PENDING
+
+- Updated the existing ChatGPT SSE reconstruction path to replay list-valued nested patch records in order even when the outer envelope operation is replace rather than patch or omitted. Applied consistently to planning/execution response extraction and semantic JSON extraction.
+- Added a focused regression case covering both a planning response and a semantic-admission response wrapped in an outer replace envelope with nested append/status records.
+- This directly addresses a source-level extraction gap consistent with the latest log's empty bridge response, but the local log alone cannot prove this was the only cause.
+- Remote source/test edits only. Dart formatting and focused Flutter tests have NOT RUN here; real macOS Desktop E2E, workspace materialization, and file read-back remain pending.
+- Required local validation:
+  cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart
+- Status: FIX + REGRESSION COVERAGE ADDED / LOCAL VALIDATION PENDING. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — fail fast on WebKit JavaScript bridge failure / LOCAL VALIDATION PENDING
 
 - The latest real macOS log showed the WebKit content process terminating, followed by repeated JavaScript evaluation failures and an observer timeout. The prior catch path converted the failed network probe to an empty observation, allowing the observer to continue with DOM probes against the unavailable WebView.
