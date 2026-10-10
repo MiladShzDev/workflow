@@ -1964,30 +1964,66 @@ class WebViewBridgeService {
     }
   }
 
-  function inspectDocument(doc) {
-    if (!doc || !doc.querySelectorAll || candidates.length >= 3) return;
+  // Keep the snapshot probe bounded. The previous implementation walked
+  // every DOM node several times (including text, markers, render semantics,
+  // and topology) before sending a request. On a large ChatGPT transcript this
+  // can overwhelm WebKit and make all subsequent JavaScript bridge calls fail.
+  function inspectDocument(doc, depth) {
+    if (!doc || !doc.querySelectorAll || candidates.length >= 3 || depth > 1) return;
     searchedRootCount += 1;
-    inspectRoot(doc);
-    inspectMarkers(doc, String(doc.URL || doc.location || 'document'));
-    inspectRenderSemantics(doc, String(doc.URL || doc.location || 'document'));
-    inspectResponseContainerTopology(doc, String(doc.URL || doc.location || 'document'));
-
-    var frames = doc.querySelectorAll('iframe');
-    for (var i = 0; i < frames.length && candidates.length < 3; i++) {
-      addIframeDiagnostic(frames[i], String(doc.URL || doc.location || 'document'));
-      try {
-        var frameDocument = frames[i].contentDocument;
-        if (frameDocument) {
-          searchedIframeCount += 1;
-          inspectDocument(frameDocument);
+    var scope = String(doc.URL || doc.location || 'document');
+    var selectors = [
+      '[data-message-author-role="assistant"]',
+      '[data-testid*="conversation-turn"]',
+      'main'
+    ];
+    for (var s = 0; s < selectors.length && candidates.length < 3; s++) {
+      var selected = [];
+      try { selected = doc.querySelectorAll(selectors[s]); } catch (_) {}
+      var limit = Math.min(selected.length, 12);
+      for (var i = 0; i < limit && candidates.length < 3; i++) {
+        var node = selected[i];
+        addCandidate(node.innerText || node.textContent || '');
+        if (responseMarkerHits.length < 12) {
+          var nodeText = String(node.innerText || node.textContent || '').trim();
+          ['Response complete', 'Latest response', 'intent_class', 'operations'].forEach(function(marker) {
+            if (nodeText.toLowerCase().indexOf(marker.toLowerCase()) >= 0 &&
+                responseMarkerHits.length < 12) {
+              responseMarkerHits.push({
+                scope: scope,
+                marker: marker,
+                tag: node.tagName || '',
+                text_length: nodeText.length,
+                text_sample: nodeText.slice(0, 300)
+              });
+            }
+          });
         }
-      } catch (_) {
-        // Cross-origin frames are intentionally not traversed.
-      }    }
+      }
+    }
+    if (candidates.length === 0 && doc.body) {
+      addCandidate(doc.body.innerText || doc.body.textContent || '');
+    }
+    if (depth === 0) {
+      var frames = [];
+      try { frames = doc.querySelectorAll('iframe'); } catch (_) {}
+      for (var j = 0; j < Math.min(frames.length, 3) && candidates.length < 3; j++) {
+        addIframeDiagnostic(frames[j], scope);
+        try {
+          var frameDocument = frames[j].contentDocument;
+          if (frameDocument) {
+            searchedIframeCount += 1;
+            inspectDocument(frameDocument, depth + 1);
+          }
+        } catch (_) {
+          // Cross-origin frames are intentionally not traversed.
+        }
+      }
+    }
   }
 
   installMutationProbe();
-  inspectDocument(document);
+  inspectDocument(document, 0);
   return JSON.stringify({
     count: candidates.length,
     text: candidates.length ? candidates[candidates.length - 1] : '',
