@@ -1078,12 +1078,20 @@ class WebViewBridgeService {
                   'capturedAt=$latestSseAt '
                   'extracted=true',
           );
-          final streamComplete =
-              (interactionKind == 'semantic_admission' &&
-                      sse is String &&
-                      sse.trim().isNotEmpty)
-                  ? decoded['semantic_sse_complete'] == true
-                  : decoded['latest_sse_complete'] == true;
+          final semanticSseComplete =
+              interactionKind == 'semantic_admission' &&
+              sse is String &&
+              sse.trim().isNotEmpty &&
+              (decoded['semantic_sse_complete'] == true ||
+                  isChatGPTSseTerminal(sse));
+          final latestSseComplete =
+              latestSse is String &&
+              latestSse.trim().isNotEmpty &&
+              (decoded['latest_sse_complete'] == true ||
+                  isChatGPTSseTerminal(latestSse));
+          final streamComplete = interactionKind == 'semantic_admission'
+              ? semanticSseComplete
+              : latestSseComplete;
           return _ChatGPTSemanticObservation(
             response: extractedNetworkResponse,
             captured: true,
@@ -2008,6 +2016,53 @@ class WebViewBridgeService {
     }
 
     return null;
+  }
+
+  /// Returns true when the captured SSE itself carries a provider terminal
+  /// marker. This is intentionally independent of Fetch ReadableStream
+  /// completion: some providers emit a final message patch while the reader
+  /// remains open.
+  @visibleForTesting
+  static bool isChatGPTSseTerminal(String sseText) {
+    bool isTerminalPatch(dynamic value) {
+      if (value is List) {
+        return value.any(isTerminalPatch);
+      }
+      if (value is! Map) return false;
+
+      final path = value['p'];
+      final operation = value['o'];
+      final patchValue = value['v'];
+      if (path == '/message/status' &&
+          operation is String &&
+          (operation == 'replace' || operation == 'add' || operation == 'patch') &&
+          patchValue == 'finished_successfully') {
+        return true;
+      }
+      if (path == '/message/end_turn' &&
+          patchValue == true &&
+          (operation == 'replace' || operation == 'add' || operation == 'patch')) {
+        return true;
+      }
+      if (patchValue is List && patchValue.any(isTerminalPatch)) {
+        return true;
+      }
+      return false;
+    }
+
+    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+      final line = rawLine.trim();
+      if (!line.startsWith('data:')) continue;
+      final payload = line.substring(5).trim();
+      if (payload == '[DONE]') return true;
+      if (payload.isEmpty) continue;
+      try {
+        if (isTerminalPatch(jsonDecode(payload))) return true;
+      } catch (_) {
+        // Incomplete SSE snapshots are expected while the stream is active.
+      }
+    }
+    return false;
   }
 
   @visibleForTesting
