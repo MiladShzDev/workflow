@@ -1488,3 +1488,9 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 - Final validated implementation head: `3b95d222c14f41be42d0b9995b7aa281ec3e9857`.
 - History: `docs/history/PHASE24_BATCH24_3_VERSIONING_OWNERSHIP_CONFLICT_2026-09-27.md`.
 - Batch 24.3 is closed and will be merged to `main` before Batch 24.4 starts.
+
+## 2026-10-10 — Phase 25.7 follow-up: interaction-scoped WebKit SSE payload
+
+- Follow-up inspection found that every poll serialized both ChatGPT SSE buffers even though only one is relevant for a given interaction. The bridge now returns only semantic SSE for semantic admission and latest-response SSE for planning/execution.
+- Commit: `11cc27146b64103e50f9a8878052e5194d9b7a2c`.
+- This is a payload-size mitigation, not a verified root-cause fix. Local focused Flutter test and real macOS Desktop E2E must be rerun. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
