@@ -1,3 +1,8 @@
+## 2026-10-10 — Phase 25.7 follow-up: fail fast after WebKit JavaScript bridge failure
+
+- Updated the ChatGPT SSE observation path to propagate a bounded failure reason when WebKit JavaScript evaluation fails. The observer now stops before attempting further DOM probes against a potentially terminated content process.
+- This is a reliability mitigation based on the latest log, not a confirmed root-cause fix. Local Dart formatting, focused Flutter tests, and real macOS Desktop E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: metadata-only SSE capture trace
 
 - Added metadata-only diagnostics around the captured ChatGPT SSE snapshot for planning and semantic admission. The trace records capture length and 64 KiB boundary status, completion/terminal markers, SSE line and JSON parse counts, final data payload length, line-boundary state, and extracted response length without logging response contents.
