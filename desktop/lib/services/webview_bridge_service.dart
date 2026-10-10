@@ -2050,7 +2050,7 @@ class WebViewBridgeService {
       return false;
     }
 
-    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       final payload = line.substring(5).trim();
