@@ -1083,7 +1083,9 @@ class WebViewBridgeService {
             extractedNetworkResponse == null &&
             latestSse is String &&
             latestSse.trim().isNotEmpty &&
-            decoded['latest_sse_complete'] == true) {
+            (decoded['latest_sse_complete'] == true ||
+                (latestSse.contains('/message/status') &&
+                    latestSse.contains('finished_successfully')))) {
           debugPrint(
             'CHATGPT PLANNING EXTRACTION FAILED '
             'reason=completed_stream_without_response '
