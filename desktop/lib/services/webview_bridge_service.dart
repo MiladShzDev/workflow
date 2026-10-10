@@ -990,16 +990,23 @@ class WebViewBridgeService {
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
   return JSON.stringify({
-    semantic_sse: probe && typeof probe.semantic_sse === "string"
+    // Return only the stream used by this interaction. Sending both SSE
+    // buffers doubles the WebKit bridge payload, and JSON escaping can expand
+    // each buffer substantially before WKWebView serializes the result.
+    semantic_sse: "$interactionKind" === "semantic_admission" &&
+        probe && typeof probe.semantic_sse === "string"
         ? probe.semantic_sse.slice(-$chatGPTNetworkPayloadLimit)
         : "",
-    semantic_sse_at: probe && probe.semantic_sse_at
+    semantic_sse_at: "$interactionKind" === "semantic_admission" &&
+        probe && probe.semantic_sse_at
         ? Number(probe.semantic_sse_at)
         : 0,
-    latest_sse: probe && typeof probe.latest_sse === "string"
+    latest_sse: "$interactionKind" !== "semantic_admission" &&
+        probe && typeof probe.latest_sse === "string"
         ? probe.latest_sse.slice(-$chatGPTNetworkPayloadLimit)
         : "",
-    latest_sse_at: probe && probe.latest_sse_at
+    latest_sse_at: "$interactionKind" !== "semantic_admission" &&
+        probe && probe.latest_sse_at
         ? Number(probe.latest_sse_at)
         : 0,
     latest_sse_complete: probe && probe.latest_sse_complete === true,
