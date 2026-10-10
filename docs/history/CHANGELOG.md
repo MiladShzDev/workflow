@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 — Replay nested SSE patch batches (validation pending)
+
+- ChatGPT SSE extraction now replays list-valued nested patch records in order regardless of the outer envelope operation name, for both planning/execution response text and semantic JSON.
+- Added a focused regression case for planning and semantic SSE events wrapped in an outer replace operation.
+- Local Dart formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. Phase 25.7 is not accepted.
+
 ## 2026-10-10 — Phase 25.7 — Fail fast after WebKit bridge evaluation failure (validation pending)
 
 - ChatGPT network observation now propagates a bounded bridge-unavailable failure reason to the response observer, preventing repeated DOM JavaScript probes and a full observer timeout after a JavaScript evaluation error.
