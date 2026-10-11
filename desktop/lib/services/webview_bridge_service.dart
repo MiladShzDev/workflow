@@ -1222,6 +1222,9 @@ class WebViewBridgeService {
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
+  // This marker distinguishes JavaScript parse/evaluation failure from a
+  // runtime failure after the installer begins executing.
+  window.__myagentNetworkProbeInstallerEntered = true;
   function installNetworkRequestProbe(targetWindow, sharedState) {
     var installStage = 'entry';
     try {
@@ -1683,11 +1686,25 @@ class WebViewBridgeService {
   }
 
 
-  installNetworkRequestProbes(window, 0);
+  var installProbesStage = 'frame-traversal';
+  try {
+    installNetworkRequestProbes(window, 0);
+  } catch (error) {
+    try {
+      window.__myagentNetworkProbeTopLevelError = {
+        stage: installProbesStage,
+        name: String(error && error.name || 'Error').slice(0, 80),
+        message: String(error && error.message || '').slice(0, 120)
+      };
+    } catch (_) {}
+  }
   const probe = window.__myagentNetworkRequestProbe;
   return JSON.stringify({
     installed: Boolean(probe),
-    installed_at: probe ? Number(probe.installed_at || 0) : 0
+    installed_at: probe ? Number(probe.installed_at || 0) : 0,
+    installer_entered: Boolean(window.__myagentNetworkProbeInstallerEntered),
+    installer_error: window.__myagentNetworkProbeInstallError || null,
+    top_level_error: window.__myagentNetworkProbeTopLevelError || null
   });
 })();
 ''');
@@ -1725,7 +1742,9 @@ class WebViewBridgeService {
       urlType: typeof window.URL,
       iframeCount: document.querySelectorAll('iframe').length,
       probePresent: Boolean(window.__myagentNetworkRequestProbe),
-      probeInstallError: window.__myagentNetworkProbeInstallError || null
+      installerEntered: Boolean(window.__myagentNetworkProbeInstallerEntered),
+      probeInstallError: window.__myagentNetworkProbeInstallError || null,
+      probeTopLevelError: window.__myagentNetworkProbeTopLevelError || null
     });
   } catch (error) {
     return JSON.stringify({
