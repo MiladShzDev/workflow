@@ -1,4 +1,8 @@
-## 2026-10-11 — Phase 25.7 — reconcile source/evidence mismatch (REMOTE DOCUMENTATION EDIT; LOCAL VALIDATION BLOCKED)
+## 2026-10-11 — Phase 25.7 — installer-size diagnostic added (remote edit; local validation pending)
+- Source commit `d07cc35f634ea20793915da9000ac94e65c7a1ab` adds the generated installer character count to the bounded WebView install error log. It is diagnostic instrumentation only; no root cause or fix is established.
+- Runtime evidence still shows `FWFEvaluateJavaScriptError`, `installerEntered=false`, no installer metadata, and zero probe records. Local format/analyze/tests and real macOS Desktop E2E have not run after this edit.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 - Repository inspection at PR head `94d13f2fcf7953029b6722b940f7549a960f5276` found a mismatch: this context and validation log describe a guarded installer wrapper that returns bounded parse/evaluation errors, but the current `desktop/lib/services/webview_bridge_service.dart` still directly evaluates `installerScript` with `runJavaScriptReturningResult(installerScript)`. The claimed wrapper is therefore not present in the inspected source at this branch head.
 - The current installer also contains existing stage markers, but the supplied macOS evidence still reports `installerEntered=false`, no install error metadata, and zero records. This remains consistent with a failure before the first JavaScript statement, but does not identify the cause.
 - No production code fix is claimed in this update. Do not treat Node/static parsing, old 35/35 tests, analyzer output, or CI as proof of WebKit runtime success. The container has no repository checkout and cannot run macOS Flutter/WebKit, so local format/analyze/tests and real Desktop E2E remain required on the developer Mac.
