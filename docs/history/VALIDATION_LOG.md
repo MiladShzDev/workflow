@@ -1,3 +1,11 @@
+## 2026-10-10 — Phase 25.7 — isolate network probe installation (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- The developer's latest macOS run showed `CHATGPT JS BRIDGE SMOKE PASS`, followed by repeated `FWFEvaluateJavaScriptError` from the response snapshot and `CHATGPT NETWORK PROBE DIAGNOSTICS records=0`. The backend rejected semantic admission with `provider_response_unsuccessful`.
+- Moved the existing bounded Fetch/XHR probe installer into a separate WebView JavaScript evaluation, before the DOM snapshot evaluation. This prevents a failure in the snapshot script from also preventing probe installation; it does not yet establish why the snapshot evaluation fails.
+- Added bounded install-stage markers: `CHATGPT NETWORK PROBE INSTALL PASS` or `CHATGPT NETWORK PROBE INSTALL ERROR: <runtime type>`. No response body/content is logged by these markers.
+- Source commit: `46873fdb28efe58bc806d5da31e2d75acf324dde`.
+- Validation: local Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT RUN for this change. Do not treat the diagnostic separation as a root-cause fix or acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 ## 2026-10-10 — Phase 25.7 — isolate JavaScript bridge availability (REMOTE EDIT / LOCAL VALIDATION PENDING)
 
 - Current source inspection found that `_readChatGPTResponseSnapshot` submits a roughly 40,000-character JavaScript program through one WebView evaluation. The same program defines and invokes `installNetworkRequestProbes(window)` before performing snapshot diagnostics, so a failure there can prevent both snapshot output and probe installation.
