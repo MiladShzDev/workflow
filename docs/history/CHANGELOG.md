@@ -1,3 +1,8 @@
+## 2026-10-11 — Phase 25.7 — reconcile installer diagnostic documentation with source
+
+- Repository inspection found the current bridge source directly evaluates `installerScript`, while the preceding context/validation entry describes a guarded parse/evaluation wrapper that is not present in the inspected file.
+- Recorded the mismatch and validation gate. No production code fix, local validation, or E2E acceptance is claimed.
+
 ## 2026-10-10 — Phase 25.7 — Bound probe-install retries and expose error detail (validation pending)
 
 - The latest macOS run shows probe installation fails with PlatformException while the basic JS smoke check passes. The focused semantic extraction test suite passed all 35 tests before this latest diagnostic-only edit; real E2E remains failing.
