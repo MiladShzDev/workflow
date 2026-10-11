@@ -30,6 +30,7 @@ class WebViewBridgeService {
     final controller = _controllers.remove(provider);
     if (controller != null) {
       _chatGPTJsSmokeCheckedControllers.remove(controller);
+      _chatGPTNetworkProbeInstalledControllers.remove(controller);
     }
   }
 
@@ -1210,120 +1211,15 @@ class WebViewBridgeService {
 
   static final Set<WebViewController> _chatGPTJsSmokeCheckedControllers = {};
 
-  static Future<_ProviderResponseSnapshot> _readChatGPTResponseSnapshot(
+  static final Set<WebViewController> _chatGPTNetworkProbeInstalledControllers = {};
+
+  static Future<void> _installChatGPTNetworkRequestProbes(
     WebViewController controller,
   ) async {
+    if (_chatGPTNetworkProbeInstalledControllers.contains(controller)) return;
     try {
-      // Distinguish a dead/unavailable WebKit JavaScript bridge from a failure
-      // in the large diagnostic snapshot script. Run this tiny probe once per
-      // controller and never return page content or user data from it.
-      if (_chatGPTJsSmokeCheckedControllers.add(controller)) {
-        try {
-          await controller.runJavaScriptReturningResult(
-            'JSON.stringify({ok: true, ready: document.readyState})',
-          );
-          debugPrint('CHATGPT JS BRIDGE SMOKE PASS');
-        } catch (error) {
-          debugPrint(
-            'CHATGPT JS BRIDGE SMOKE ERROR: ${error.runtimeType}',
-          );
-          return const _ProviderResponseSnapshot();
-        }
-      }
-      // Keep the WebKit evaluation deliberately small. ChatGPT's desktop
-      // shell can host the actual conversation inside a same-origin iframe;
-      // inspect that document explicitly instead of treating the iframe count
-      // as diagnostic-only metadata.
       final result = await controller.runJavaScriptReturningResult('''
-(function() {
-  var body = document.body;
-  var text = body ? String(body.innerText || '') : '';
-  var candidates = [];
-  var shadowRootCount = 0;
-  var searchedRootCount = 1;
-  var sameOriginIframeCount = document.querySelectorAll('iframe').length;
-  var searchedIframeCount = 0;
-  var responseMarkerHits = [];
-  var renderTextNodeHits = [];
-  var renderSemanticAttributeHits = [];
-  var iframeDiagnostics = [];
-  var responseContainerDiagnostics = [];
-  var canvasCount = 0;
-  var svgCount = 0;
-
-  function addRenderTextNodeHit(value, scope) {
-    if (renderTextNodeHits.length >= 12) return;
-    var textValue = String(value || '').replace(/\s+/g, ' ').trim();
-    if (textValue.length < 12) return;
-    renderTextNodeHits.push({
-      scope: scope,
-      length: textValue.length,
-      sample: textValue.slice(0, 500)
-    });
-  }
-
-  function inspectTextNodes(root, scope) {
-    if (!root || !root.createTreeWalker || renderTextNodeHits.length >= 12) return;
-    try {
-      var walker = root.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      var node;
-      while ((node = walker.nextNode()) && renderTextNodeHits.length < 12) {
-        addRenderTextNodeHit(node.nodeValue, scope);
-      }
-    } catch (_) {}
-  }
-
-  function addSemanticAttributeHit(node, scope) {
-    if (!node || renderSemanticAttributeHits.length >= 16) return;
-    var values = [
-      node.getAttribute ? node.getAttribute('aria-label') : '',
-      node.getAttribute ? node.getAttribute('role') : '',
-      node.getAttribute ? node.getAttribute('data-testid') : '',
-      node.getAttribute ? node.getAttribute('data-message-author-role') : '',
-      node.getAttribute ? node.getAttribute('data-role') : '',
-      node.getAttribute ? node.getAttribute('data-turn') : '',
-      node.id || '',
-      String(node.className || '')
-    ];
-    var joined = values.join(' ').toLowerCase();
-    if (!/(assistant|message|response|conversation|turn)/.test(joined)) return;
-    renderSemanticAttributeHits.push({
-      scope: scope,
-      tag: node.tagName || '',
-      id: node.id || '',
-      class_name: String(node.className || '').slice(0, 160),
-      role: node.getAttribute ? (node.getAttribute('role') || '') : '',
-      aria_label: node.getAttribute ? (node.getAttribute('aria-label') || '') : '',
-      data_testid: node.getAttribute ? (node.getAttribute('data-testid') || '') : '',
-      data_message_author_role: node.getAttribute
-          ? (node.getAttribute('data-message-author-role') || '')
-          : '',
-      data_role: node.getAttribute ? (node.getAttribute('data-role') || '') : '',
-      data_turn: node.getAttribute ? (node.getAttribute('data-turn') || '') : ''    });
-  }
-
-  function inspectRenderSemantics(root, scope) {
-    if (!root || !root.querySelectorAll) return;
-    var nodes = root.querySelectorAll('*');
-    for (var i = 0; i < nodes.length && renderSemanticAttributeHits.length < 16; i++) {
-      addSemanticAttributeHit(nodes[i], scope);
-    }
-    inspectTextNodes(root, scope);
-    canvasCount += root.querySelectorAll('canvas').length;
-    svgCount += root.querySelectorAll('svg').length;
-  }
-
-  function addMutationSample(state, value, kind) {
-    if (!value || state.samples.length >= 20) return;
-    var textValue = String(value).replace(/\s+/g, ' ').trim();
-    if (!textValue) return;
-    state.samples.push({
-      kind: kind,
-      length: textValue.length,
-      sample: textValue.slice(0, 500)
-    });
-  }
-
+(() => {
   function installNetworkRequestProbe(targetWindow, sharedState) {
     try {
       if (targetWindow.__myagentNetworkRequestProbe) return;
@@ -1772,6 +1668,147 @@ class WebViewBridgeService {
     return window.__myagentNetworkRequestProbe || null;
   }
 
+
+  installNetworkRequestProbes(window, 0);
+  const probe = window.__myagentNetworkRequestProbe;
+  return JSON.stringify({
+    installed: Boolean(probe),
+    installed_at: probe ? Number(probe.installed_at || 0) : 0
+  });
+})();
+''');
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic> && decoded['installed'] == true) {
+        _chatGPTNetworkProbeInstalledControllers.add(controller);
+        debugPrint('CHATGPT NETWORK PROBE INSTALL PASS');
+      } else {
+        debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: unexpected_result');
+      }
+    } catch (error) {
+      debugPrint(
+        'CHATGPT NETWORK PROBE INSTALL ERROR: ${error.runtimeType}',
+      );
+    }
+  }
+
+  static Future<_ProviderResponseSnapshot> _readChatGPTResponseSnapshot(
+    WebViewController controller,
+  ) async {
+    try {
+      // Distinguish a dead/unavailable WebKit JavaScript bridge from a failure
+      // in the large diagnostic snapshot script. Run this tiny probe once per
+      // controller and never return page content or user data from it.
+      if (_chatGPTJsSmokeCheckedControllers.add(controller)) {
+        try {
+          await controller.runJavaScriptReturningResult(
+            'JSON.stringify({ok: true, ready: document.readyState})',
+          );
+          debugPrint('CHATGPT JS BRIDGE SMOKE PASS');
+        } catch (error) {
+          debugPrint(
+            'CHATGPT JS BRIDGE SMOKE ERROR: ${error.runtimeType}',
+          );
+          return const _ProviderResponseSnapshot();
+        }
+      }
+      // Install the Fetch/XHR observer in its own bounded evaluation. Keeping
+      // it outside the DOM snapshot means a snapshot syntax/evaluation failure
+      // cannot prevent network capture from being installed.
+      await _installChatGPTNetworkRequestProbes(controller);
+      // Keep the WebKit evaluation deliberately small. ChatGPT's desktop
+      // shell can host the actual conversation inside a same-origin iframe;
+      // inspect that document explicitly instead of treating the iframe count
+      // as diagnostic-only metadata.
+      final result = await controller.runJavaScriptReturningResult('''
+(function() {
+  var body = document.body;
+  var text = body ? String(body.innerText || '') : '';
+  var candidates = [];
+  var shadowRootCount = 0;
+  var searchedRootCount = 1;
+  var sameOriginIframeCount = document.querySelectorAll('iframe').length;
+  var searchedIframeCount = 0;
+  var responseMarkerHits = [];
+  var renderTextNodeHits = [];
+  var renderSemanticAttributeHits = [];
+  var iframeDiagnostics = [];
+  var responseContainerDiagnostics = [];
+  var canvasCount = 0;
+  var svgCount = 0;
+
+  function addRenderTextNodeHit(value, scope) {
+    if (renderTextNodeHits.length >= 12) return;
+    var textValue = String(value || '').replace(/\s+/g, ' ').trim();
+    if (textValue.length < 12) return;
+    renderTextNodeHits.push({
+      scope: scope,
+      length: textValue.length,
+      sample: textValue.slice(0, 500)
+    });
+  }
+
+  function inspectTextNodes(root, scope) {
+    if (!root || !root.createTreeWalker || renderTextNodeHits.length >= 12) return;
+    try {
+      var walker = root.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode()) && renderTextNodeHits.length < 12) {
+        addRenderTextNodeHit(node.nodeValue, scope);
+      }
+    } catch (_) {}
+  }
+
+  function addSemanticAttributeHit(node, scope) {
+    if (!node || renderSemanticAttributeHits.length >= 16) return;
+    var values = [
+      node.getAttribute ? node.getAttribute('aria-label') : '',
+      node.getAttribute ? node.getAttribute('role') : '',
+      node.getAttribute ? node.getAttribute('data-testid') : '',
+      node.getAttribute ? node.getAttribute('data-message-author-role') : '',
+      node.getAttribute ? node.getAttribute('data-role') : '',
+      node.getAttribute ? node.getAttribute('data-turn') : '',
+      node.id || '',
+      String(node.className || '')
+    ];
+    var joined = values.join(' ').toLowerCase();
+    if (!/(assistant|message|response|conversation|turn)/.test(joined)) return;
+    renderSemanticAttributeHits.push({
+      scope: scope,
+      tag: node.tagName || '',
+      id: node.id || '',
+      class_name: String(node.className || '').slice(0, 160),
+      role: node.getAttribute ? (node.getAttribute('role') || '') : '',
+      aria_label: node.getAttribute ? (node.getAttribute('aria-label') || '') : '',
+      data_testid: node.getAttribute ? (node.getAttribute('data-testid') || '') : '',
+      data_message_author_role: node.getAttribute
+          ? (node.getAttribute('data-message-author-role') || '')
+          : '',
+      data_role: node.getAttribute ? (node.getAttribute('data-role') || '') : '',
+      data_turn: node.getAttribute ? (node.getAttribute('data-turn') || '') : ''    });
+  }
+
+  function inspectRenderSemantics(root, scope) {
+    if (!root || !root.querySelectorAll) return;
+    var nodes = root.querySelectorAll('*');
+    for (var i = 0; i < nodes.length && renderSemanticAttributeHits.length < 16; i++) {
+      addSemanticAttributeHit(nodes[i], scope);
+    }
+    inspectTextNodes(root, scope);
+    canvasCount += root.querySelectorAll('canvas').length;
+    svgCount += root.querySelectorAll('svg').length;
+  }
+
+  function addMutationSample(state, value, kind) {
+    if (!value || state.samples.length >= 20) return;
+    var textValue = String(value).replace(/\s+/g, ' ').trim();
+    if (!textValue) return;
+    state.samples.push({
+      kind: kind,
+      length: textValue.length,
+      sample: textValue.slice(0, 500)
+    });
+  }
+
   function collectNetworkRenderState() {
     var entries = [];
     try {
@@ -1856,7 +1893,7 @@ class WebViewBridgeService {
     } catch (_) {}
   }
 
-  installNetworkRequestProbes(window);
+
 
   function addIframeDiagnostic(frame, scope) {
     if (iframeDiagnostics.length >= 8) return;
