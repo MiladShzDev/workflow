@@ -1659,3 +1659,11 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - The user reported `flutter test` passing all 265 tests before the latest source edit.
 - Commit `bedd76d2bc8cd0e35b59ca7c588686658562b1a4` restores bounded Network Probe installer-size logging with a variable declared outside the catch scope. This is a diagnostic change, not a confirmed fix, and local validation after the edit is pending.
 - Acceptance remains OPEN / NOT ACCEPTED: the real Desktop path has not yet been shown creating and reading back `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`. PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 third reported macOS run
+
+- New user-provided trace repeats the same unresolved installer boundary: `script_chars=22953` evaluation fails with `FWFEvaluateJavaScriptError`, while inert 4–32 KiB comment scripts, bridge smoke, and WebKit preflight pass.
+- Diagnostics: `iframeCount=1`, installer entry/probe absent, zero network records, semantic-admission observer timeout, empty non-JSON bridge response. HTTP 200 on `/send` is not task-success evidence.
+- The task prompt again has `PROJECT_EE_OK`, but acceptance requires exactly `PROJECT_E2E_OK`. Desktop-driven artifact creation plus exact-content read-back remains unproven.
+- No code change or root-cause claim from this trace. Next diagnostic: capture the exact generated installer and complete native NSError details on the same live WebView, then isolate only if reproduced. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
