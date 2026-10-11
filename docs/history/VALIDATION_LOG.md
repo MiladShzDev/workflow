@@ -1,3 +1,14 @@
+## 2026-10-11 — Phase 25.7 — diagnose WebKit bridge after probe-install failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Static syntax checks of the currently committed network-probe installer (21,843 characters after resolving the Dart interpolation) and response snapshot (15,572 characters) passed in a JavaScript parser. This does not prove WebKit runtime execution succeeds.
+- Added an immediate follow-up JavaScript smoke evaluation after probe installation throws. It has a two-second timeout and logs only whether the bridge responds or the error runtime type; it does not read or log page/response content.
+- Diagnostic interpretation on the next developer-machine run:
+  - `CHATGPT JS BRIDGE POST-INSTALL-FAILURE PASS`: the bridge is still responding, so investigate the installer evaluation/runtime specifically.
+  - `CHATGPT JS BRIDGE POST-INSTALL-FAILURE ERROR: ...`: the bridge is unavailable or unresponsive immediately after the failed installer evaluation.
+- Source commit: `54dfb3dc4b4227ed8a7c714135953e47cd08bff3`.
+- Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT been run after this remote edit. This is diagnostic instrumentation, not a root-cause fix or acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — expose probe-install failure detail (REMOTE EDIT / LOCAL VALIDATION PENDING)
 
 - Latest local evidence: `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart` formatted both files; `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` passed all 35 tests. This was run before the current error-detail logging change.
