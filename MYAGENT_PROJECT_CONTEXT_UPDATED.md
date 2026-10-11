@@ -1,3 +1,9 @@
+## 2026-10-11 — Phase 25.7: top-level WebKit installer error capture (LOCAL VALIDATION PENDING)
+- Latest developer-machine run: source formatting and no-change format check passed, focused semantic extraction tests passed **35/35**, and `flutter analyze` reported 62 info/warning diagnostics with no errors shown. The macOS app built, but the Network Probe install still throws `FWFEvaluateJavaScriptError`; follow-up JS evaluation succeeds, `probePresent=false`, and probe records remain zero.
+- The task text used `PROJECT_EE_OK`; acceptance requires `PROJECT_E2E_OK`. No created-file/read-back evidence was supplied.
+- Source commit: `d2f2fe168c08815262c8883fd35f409d7c6accaf`. Added a top-level installer-entry marker and bounded capture for exceptions thrown outside the inner per-window catch; the follow-up diagnostic exposes both. Remote source edit is not yet locally validated and is not claimed as a fix.
+- Next: locally validate the latest branch revision, then repeat real macOS E2E with the exact acceptance task. Use `installerEntered`, `probeInstallError`, and `probeTopLevelError` to determine whether failure is parse/evaluation-level or a caught runtime exception. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7: swallowed probe installer exception instrumentation (LOCAL VALIDATION PENDING)
 
 - Local focused WebView tests passed (35 tests). `flutter analyze` emitted 59 info/warning diagnostics in the supplied output, with no errors shown. The formatter reported the source file needs formatting; the developer must run `dart format lib/services/webview_bridge_service.dart` and repeat the no-change format check.
