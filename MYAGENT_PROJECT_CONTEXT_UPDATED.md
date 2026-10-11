@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 follow-up: isolate network probe installation
+
+- Latest local macOS evidence: the basic JS smoke check passes; the response snapshot still fails with a WebView JavaScript evaluation error; probe diagnostics report zero records; backend semantic admission rejects the provider response.
+- The existing Fetch/XHR probe installer was moved into a separate evaluation before the DOM snapshot. This isolates probe setup from snapshot failure but does not prove the snapshot root cause is fixed.
+- Source commit: 46873fdb28efe58bc806d5da31e2d75acf324dde. Local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. PR #295 stays open/draft/unmerged; Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: bounded WebView snapshot traversal
 
 - Latest local log showed repeated `FWFEvaluateJavaScriptError` with `records=0`, before SSE extraction could run. The response snapshot was traversing the entire DOM repeatedly across candidate, marker, text-node, render-semantic, and topology diagnostics.
