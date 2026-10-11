@@ -1,3 +1,12 @@
+## 2026-10-10 — Phase 25.7 — expose probe-install failure detail (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Latest local evidence: `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart` formatted both files; `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` passed all 35 tests. This was run before the current error-detail logging change.
+- The macOS E2E still reports `CHATGPT NETWORK PROBE INSTALL ERROR: PlatformException`, repeated zero-record diagnostics, and a disconnected Flutter device. The basic JS smoke check passes, so this points to failure in the separate probe evaluation or result handling; the actual native/JavaScript error message was not logged yet.
+- Added a single-attempt guard per controller to avoid retrying the same failed installer on every polling cycle, and bounded error-detail logging (up to 240 characters; no page/response content) to reveal the WebKit failure on the next local run.
+- Source commits: `14797a9d055fd7a10002881d1b1acdc948625336`, `5f9bde6a9f6c5c825179740e1499c047846c34e0`.
+- The current logging/guard change has NOT been locally formatted or tested yet. Real macOS Desktop E2E remains failing/unaccepted. Do not infer that this diagnostic change fixes the root cause.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 — isolate network probe installation (REMOTE EDIT / LOCAL VALIDATION PENDING)
 
 - The developer's latest macOS run showed the basic JavaScript smoke check passing, followed by repeated WebView JavaScript evaluation failures from the response snapshot and network-probe diagnostics reporting zero records. The backend rejected semantic admission as provider_response_unsuccessful.
