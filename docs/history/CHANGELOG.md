@@ -275,3 +275,10 @@
 - Inspection of the captured installer found three JavaScript string-literal newline escapes inside a non-raw Dart triple-quoted template that Dart would convert to physical line feeds, causing invalid JavaScript before the installer-entry marker.
 - Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` doubles the backslashes for both newline appends and the line-boundary lookup. Source-based diagnosis only; formatter, analyzer, tests, macOS runtime, and E2E acceptance remain unverified.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; exact Workspace artifact creation/read-back is required; Phase 26 remains blocked.
+
+
+### 2026-10-11 — Existing-workspace artifact task admission (validation pending)
+
+- The latest desktop log shows semantic admission accepted, but only one provider `/send` interaction is recorded; no provider-planning interaction or artifact read-back is evidenced. The existing integration can reject a PROJECT-classified request before planning when it targets an existing workspace and supplies root-relative file operations without a Project identity.
+- The new bounded fallback routes only PROJECT-classified requests composed of allowlisted file/workspace UI operations, with at least one create/write-file operation and validated relative paths, to the ordinary provider execution path. Provider output still goes through the existing ActionProtocol validation boundary; this fallback does not execute NLU operations directly.
+- Local tests, formatting, analyzer, and real desktop E2E have not been run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
