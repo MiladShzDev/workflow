@@ -205,3 +205,11 @@
 - The installer is a self-contained IIFE that already returns `JSON.stringify({installed, ...})`, so the wrapper was unnecessary; the install check now reads `decoded['installed']`. Existing error diagnostics, fetch/XHR hooks, SSE collection, response extraction, semantic filters, and terminal-event logic are unchanged.
 - Changed file: `desktop/lib/services/webview_bridge_service.dart`. Commit: `29b3b4219ac516ebc2e807d2dee3f9aee4462d6c`. Local validation on this branch: focused Flutter test 35/35 PASS, `flutter analyze` 0 errors / 0 new warnings, `git diff --check` clean.
 - Real macOS Desktop E2E, workspace materialization, and `Batch25Acceptance` file read-back remain pending on the developer machine; the backend could not be started in the review environment (PyPI unreachable). Phase 25.7 is not accepted.
+
+### 2026-10-11 — follow-up: full desktop regression suite and backend workspace-path probe
+
+- Ran the full desktop suite on this branch: `flutter test` → **265/265 PASS** (webview subset 67/67). `flutter analyze` re-run → 0 errors, 2 pre-existing warnings, 0 new diagnostics.
+- Started the MyAgent backend locally (CPython 3.12 venv, installed via a PyPI mirror) and confirmed the app's configured workspace is `/Users/milad/MyAgentWorkSpaces`.
+- Exercised the backend workspace API directly to confirm the artifact write/read path works, producing byte-exact `README.md` (`Batch 25.7 acceptance artifact.`) and `acceptance.txt` (`PROJECT_E2E_OK`). This was an infrastructure probe only: the files were written by the probe, not by the ChatGPT model through the desktop app, so it is **not** Phase 25.7 acceptance. The probe files were removed afterwards so the real E2E starts clean.
+- Backend startup rewrote three pre-existing `backend/data/requests/*.json` fixtures via its request-recovery pass; those are backend-owned files, unrelated to the installer fix, and left out of the fix commits.
+- Still pending and unresolved: the interactive authenticated `flutter run -d macos` E2E and the `CHATGPT NETWORK PROBE INSTALL PASS` log check. Phase 25.7 is not accepted.
