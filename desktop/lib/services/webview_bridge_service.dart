@@ -1736,8 +1736,7 @@ class WebViewBridgeService {
           ? diagnostic.substring(0, 240)
           : diagnostic;
       debugPrint(
-        'CHATGPT NETWORK PROBE INSTALL ERROR '
-        'script_chars=${installerScript.length}: $boundedDiagnostic',
+        'CHATGPT NETWORK PROBE INSTALL ERROR: $boundedDiagnostic',
       );
 
       // A successful smoke check before installation does not tell us whether
