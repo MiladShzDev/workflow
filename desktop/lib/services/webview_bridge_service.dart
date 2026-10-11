@@ -1700,12 +1700,40 @@ class WebViewBridgeService {
       // tiny, bounded follow-up evaluation to distinguish an installer-specific
       // failure from a lost/unresponsive WebKit JavaScript bridge.
       try {
-        await controller
-            .runJavaScriptReturningResult(
-              'JSON.stringify({ok: true, ready: document.readyState})',
-            )
+        final bridgeDiagnostic = await controller
+            .runJavaScriptReturningResult('''
+(() => {
+  try {
+    return JSON.stringify({
+      ok: true,
+      ready: document.readyState,
+      fetchType: typeof window.fetch,
+      xhrType: typeof window.XMLHttpRequest,
+      textDecoderType: typeof window.TextDecoder,
+      urlType: typeof window.URL,
+      iframeCount: document.querySelectorAll('iframe').length,
+      probePresent: Boolean(window.__myagentNetworkRequestProbe)
+    });
+  } catch (error) {
+    return JSON.stringify({
+      ok: false,
+      errorName: String(error && error.name || 'Error').slice(0, 80)
+    });
+  }
+})()
+''')
             .timeout(const Duration(seconds: 2));
-        debugPrint('CHATGPT JS BRIDGE POST-INSTALL-FAILURE PASS');
+        final diagnosticText = bridgeDiagnostic.toString().replaceAll(
+          RegExp(r'\\s+'),
+          ' ',
+        );
+        final boundedBridgeDiagnostic = diagnosticText.length > 240
+            ? diagnosticText.substring(0, 240)
+            : diagnosticText;
+        debugPrint(
+          'CHATGPT JS BRIDGE POST-INSTALL-FAILURE DIAGNOSTICS '
+          '$boundedBridgeDiagnostic',
+        );
       } catch (bridgeError) {
         debugPrint(
           'CHATGPT JS BRIDGE POST-INSTALL-FAILURE ERROR: '
