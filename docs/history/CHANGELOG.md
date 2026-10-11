@@ -1,3 +1,8 @@
+## 2026-10-10 — Phase 25.7 — Isolate network probe installation (validation pending)
+
+- Moved the existing bounded ChatGPT Fetch/XHR network-probe installer to its own WebView JavaScript evaluation before the DOM snapshot evaluation.
+- Added an install-stage marker so local logs can distinguish probe installation failure from snapshot evaluation failure. Existing SSE capture behavior and bounded payload handling are retained.
+- Source commit: `46873fdb28efe58bc806d5da31e2d75acf324dde`. Local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending; Phase 25.7 is not accepted.
 ## 2026-10-10 — Phase 25.7 — Bound ChatGPT WebView snapshot traversal (validation pending)
 
 - Replaced repeated full-document DOM walks in the response snapshot with a bounded selector-first scan of assistant-message, conversation-turn, and main nodes.
