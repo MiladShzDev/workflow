@@ -634,3 +634,14 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Together with the prior host-engine static parse result, the evidence narrows but does not resolve the fault: inert WebKit evaluations work and the extracted installer parses in the available host engine, yet the live WebKit installer evaluation fails before its entry marker. Do not infer CSP, payload cap, or a specific syntax/runtime cause without the native error and exact generated script.
 - No application-code change is made from this repeated log alone. Next discriminating run: on the developer Mac and current branch, log the full generated script (or a safely captured local artifact plus hash), run it on the same WebView/page while preserving the complete native NSError details, and compare against the extracted source; only then isolate installer sections. Avoid `eval`/`new Function` workarounds.
 - Validation after latest source edits is not established by the supplied run. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — third reported macOS run (NOT ACCEPTED)
+
+- The user supplied another `flutter run -d macos` log. Build and ChatGPT page load succeed; bridge smoke and WebKit preflight pass.
+- Network Probe installer evaluation again fails at `script_chars=22953` with `FWFEvaluateJavaScriptError`. Inert comment-only scripts of 4096, 8192, 16384, 24576, and 32768 characters all pass.
+- Post-failure diagnostics report `iframeCount=1`, `probePresent=false`, `installerEntered=false`, `probeInstallError=null`, and `probeTopLevelError=null`. Probe records remain zero throughout repeated polling; the semantic-admission observer times out.
+- The bridge response is an empty string (`response_length=0`, not JSON, no intent class or operations; hash `811c9dc5`). `POST /send [200]` confirms only the HTTP request status, not successful task execution.
+- The task prompt still asks for the incorrect sentinel `PROJECT_EE_OK`; required exact content is `PROJECT_E2E_OK`. No successful desktop-driven Workspace creation and exact-content read-back is shown.
+- Compared with the previous run, iframe count differs (1 vs 2), but the failure boundary and outcome are unchanged. The available evidence still does not identify a root cause. No code change is justified from this log alone; capture the exact generated installer and full native NSError details on the same WebView/page before section isolation. Do not add `eval`/`new Function` workarounds.
+- Validation of source edits and acceptance remain unproven. Phase 25.7 is OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
