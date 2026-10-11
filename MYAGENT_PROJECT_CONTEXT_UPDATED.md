@@ -1,3 +1,8 @@
+## 2026-10-11 — Phase 25.7: capture JavaScript parse/evaluation error from probe installer (REMOTE EDIT / LOCAL VALIDATION PENDING)
+- The latest local run reports `installerEntered=false`, both inner/top-level installer errors are null, and the follow-up WebKit JavaScript evaluation succeeds. This narrows the observed failure to before the installer marker executes, but does not prove the exact cause.
+- Source commit: `7626ee80d46ae94f55bf85ccb76d42cf4a8b49ef`. The installer source is now evaluated inside a small outer JavaScript wrapper so a caught parse/evaluation exception can be returned as bounded `error_name` / `error_message` metadata. Successful installation still requires the inner result to report `installed=true`.
+- This is diagnostic instrumentation, not a confirmed fix. It has not been locally formatted, analyzed, tested, or run on macOS. No workspace file creation/read-back evidence exists. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7: top-level WebKit installer error capture (LOCAL VALIDATION PENDING)
 - Latest developer-machine run: source formatting and no-change format check passed, focused semantic extraction tests passed **35/35**, and `flutter analyze` reported 62 info/warning diagnostics with no errors shown. The macOS app built, but the Network Probe install still throws `FWFEvaluateJavaScriptError`; follow-up JS evaluation succeeds, `probePresent=false`, and probe records remain zero.
 - The task text used `PROJECT_EE_OK`; acceptance requires `PROJECT_E2E_OK`. No created-file/read-back evidence was supplied.
