@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 follow-up: bounded probe-install diagnostics
+
+- Latest local validation evidence: Dart formatting completed and the focused semantic extraction suite passed all 35 tests, but the real macOS run still fails. Basic JS smoke passes; separate probe installation throws PlatformException; diagnostics remain at zero records; Flutter disconnects.
+- Added a one-attempt-per-controller guard and bounded native/JS error logging (up to 240 characters, no page/response content) so the next local run can reveal the underlying error. This latest source change has not yet been locally formatted or tested.
+- The latest task text used `PROJECT_EE_OK`; acceptance requires exact `PROJECT_E2E_OK`. PR #295 stays open/draft/unmerged, Phase 25.7 stays OPEN / NOT ACCEPTED, and Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: isolate network probe installation
 
 - Latest local macOS evidence: the basic JS smoke check passes; the response snapshot still fails with a WebView JavaScript evaluation error; probe diagnostics report zero records; backend semantic admission rejects the provider response.
