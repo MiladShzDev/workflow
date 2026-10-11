@@ -574,3 +574,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Consequence: the direct-evaluation fix is contract-compatible with the platform implementation on both possible shapes, and the wrapper is not needed for return-value handling either.
 - Evidence-collection tooling added outside the repository (`/Users/milad/Documents/deepseek-harness/default-workspace/run_desktop_e2e.sh`): runs `flutter run -d macos`, tees the full console to `/tmp/phase25-7-desktop-e2e-<timestamp>.log`, then counts each acceptance marker, lists every `CHATGPT NETWORK PROBE DIAGNOSTICS records=N` value seen, prints the first install-error line if present, and invokes the artifact verifier. It was validated with `bash -n`, a synthetic PASS log, and a synthetic FAIL log reproducing the old `EvalError` plus `records=0` pattern; both classifications were correct.
 - Status: **FIX + REGRESSION + WEBKIT PROOF + BUILD PASS + PLATFORM RETURN-CONTRACT VERIFIED / INTERACTIVE DESKTOP E2E PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — restore installer-size diagnostic (remote source edit; local validation pending)
+- Source commit: `bedd76d2bc8cd0e35b59ca7c588686658562b1a4`.
+- The catch log now reports the generated installer character count using a counter declared outside the `try` scope. This avoids the previous compile-time scope error while retaining bounded error text and omitting page/response content.
+- Purpose: collect evidence on the next macOS run; this is diagnostic only and does not establish script size as the root cause or fix WebKit evaluation.
+- User-reported local validation before this edit: `flutter test` passed all 265 tests. That result predates this source edit and does not validate it.
+- Pending on the developer Mac: `dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart`, focused WebView tests, `flutter analyze`, app build/run, and real Desktop E2E. GitHub Actions is not validation evidence.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; required workspace files have not been confirmed created and read back; PR #295 remains draft/unmerged; Phase 26 remains blocked.
