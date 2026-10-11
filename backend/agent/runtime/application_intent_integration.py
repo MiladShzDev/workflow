@@ -22,6 +22,7 @@ from agent.domain.provider_project_planning import (
     ValidatedProviderProjectPlan,
 )
 from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBoundary
+from agent.semantic.models import SemanticOperation, StructuredIntent
 from agent.semantic.nlu import Phase25IntentKind
 from agent.semantic.nlu import (
     NaturalLanguageIntent,
@@ -177,7 +178,11 @@ class ApplicationIntentIntegrationBoundary:
             )
 
         if phase25.kind == Phase25IntentKind.TASK:
-            return ApplicationIntentIntegrationResult(handled=False)
+            executable_intent = self._local_execution_intent(resolved)
+            return ApplicationIntentIntegrationResult(
+                handled=False,
+                resolved_intent=executable_intent,
+            )
 
         if phase25.kind in {
             Phase25IntentKind.CHAT,
@@ -209,7 +214,7 @@ class ApplicationIntentIntegrationBoundary:
                 )
                 return ApplicationIntentIntegrationResult(
                     handled=False,
-                    resolved_intent=resolved,
+                    resolved_intent=self._local_execution_intent(resolved),
                 )
             return ApplicationIntentIntegrationResult(
                 handled=True,
@@ -242,6 +247,50 @@ class ApplicationIntentIntegrationBoundary:
             handled=True,
             plan=provider_plan.plan,
             provider_plan=provider_plan,
+        )
+
+    @staticmethod
+    def _local_execution_intent(intent) -> StructuredIntent | None:
+        """Adapt admitted NLU operations to the existing ActionProtocol path.
+
+        NaturalLanguageIntent is an admission graph, not an executable intent
+        for ExecutionEngine. Convert only supported local action kinds to the
+        canonical StructuredIntent consumed by IntentConverter/ActionMapper;
+        ActionProtocol and ActionValidator remain the execution boundary.
+        """
+        if not isinstance(intent, NaturalLanguageIntent) or not intent.operations:
+            return None
+
+        executable_kinds = {
+            "create_file",
+            "write_file",
+            "create_directory",
+            "list_files",
+            "search_files",
+            "delete_file",
+            "move_file",
+            "computer_use",
+        }
+        operations = []
+        for operation in intent.operations:
+            if not isinstance(operation, dict):
+                return None
+            kind = operation.get("kind")
+            parameters = operation.get("parameters", {})
+            if kind not in executable_kinds or not isinstance(parameters, dict):
+                return None
+            operations.append(
+                SemanticOperation(name=kind, parameters=dict(parameters))
+            )
+
+        if not operations:
+            return None
+        return StructuredIntent(
+            intent=intent.kind,
+            requires_execution=True,
+            operations=operations,
+            explanation=intent.goal,
+            metadata={"intent_resolution": "provider_nlu"},
         )
 
     @staticmethod
