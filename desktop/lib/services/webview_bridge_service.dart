@@ -1707,38 +1707,24 @@ class WebViewBridgeService {
     top_level_error: window.__myagentNetworkProbeTopLevelError || null
   });
 })();''';
-      final result = await controller.runJavaScriptReturningResult('''
-(() => {
-  try {
-    const installResult = eval(${jsonEncode(installerScript)});
-    return JSON.stringify({ eval_ok: true, install_result: JSON.parse(installResult) });
-  } catch (error) {
-    return JSON.stringify({
-      eval_ok: false,
-      error_name: String(error && error.name || 'Error').slice(0, 80),
-      error_message: String(error && error.message || '').slice(0, 160)
-    });
-  }
-})()
-''');
+      // Evaluate the installer directly. It is a self-contained IIFE that
+      // returns a JSON string, so it needs no eval()-based wrapper. ChatGPT's
+      // Content Security Policy refuses eval/unsafe-eval on the page, which
+      // previously rejected the wrapper before the installer could run.
+      // _decodeJavaScriptResult accepts either the JSON string this returns or
+      // an already-decoded object, so both shapes stay supported.
+      final result = await controller.runJavaScriptReturningResult(
+        installerScript,
+      );
       final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic> && decoded['eval_ok'] == false) {
+      if (decoded is Map<String, dynamic> && decoded['installed'] == true) {
+        _chatGPTNetworkProbeInstalledControllers.add(controller);
+        debugPrint('CHATGPT NETWORK PROBE INSTALL PASS');
+      } else if (decoded is Map<String, dynamic>) {
         debugPrint(
-          'CHATGPT NETWORK PROBE JAVASCRIPT EVALUATION ERROR '
-          '${jsonEncode(decoded)}',
+          'CHATGPT NETWORK PROBE INSTALL ERROR: '
+          'unexpected_result ${jsonEncode(decoded)}',
         );
-      } else if (decoded is Map<String, dynamic> &&
-          decoded['eval_ok'] == true) {
-        final installResult = decoded['install_result'];
-        if (installResult is Map && installResult['installed'] == true) {
-          _chatGPTNetworkProbeInstalledControllers.add(controller);
-          debugPrint('CHATGPT NETWORK PROBE INSTALL PASS');
-        } else {
-          debugPrint(
-            'CHATGPT NETWORK PROBE INSTALL ERROR: '
-            'unexpected_result ${jsonEncode(installResult)}',
-          );
-        }
       } else {
         debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: unexpected_result');
       }
