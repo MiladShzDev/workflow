@@ -1,3 +1,13 @@
+## 2026-10-11 — Phase 25.7 — CI result after bridge diagnostic (REMOTE CHECK / INVESTIGATION BLOCKED)
+
+- GitHub Actions for branch head `8ee06452621b0e5c5da10bf8cd612901be326947` report both Desktop CI and Backend CI as **FAILURE**:
+  - Desktop job: `114412680854`, completed in about 9 seconds.
+  - Backend job: `114412680996`, completed in about 2 seconds.
+- The connected GitHub interface returned empty job-step summaries, and downloading the job logs returned `BlobNotFound`; the failing step/annotation could not be established from the available result.
+- These CI failures are not acceptance evidence and must not be treated as passing tests. No workflow rerun was requested because the failure cause is not yet known.
+- Next action: obtain the actual failed-step annotation/log or run local `dart format`, `flutter analyze`, focused Flutter tests, and backend tests on the developer machine before making further implementation edits.
+- Real macOS Desktop E2E and exact workspace file read-back remain unverified. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — diagnose WebKit bridge after probe-install failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
 
 - Static syntax checks of the currently committed network-probe installer (21,843 characters after resolving the Dart interpolation) and response snapshot (15,572 characters) passed in a JavaScript parser. This does not prove WebKit runtime execution succeeds.
