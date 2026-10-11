@@ -1,3 +1,10 @@
+
+## 2026-10-11 — Phase 25.7 — macOS payload-size ladder results (NOT ACCEPTED)
+- User's latest macOS log shows all inert comment-only WebKit evaluations (4, 8, 16, 24, 32 KiB) pass, while the generated 22,953-character Network Probe installer still fails with `FWFEvaluateJavaScriptError`.
+- The small preflight and post-failure diagnostic pass, but `installerEntered=false`, `probePresent=false`, and records remain zero. This weakens a simple payload-size-limit hypothesis but does not distinguish installer-specific parse/evaluation failure from another WebKit error.
+- No application-code change is justified from these results alone. Next discriminator is an exact-current-installer evaluation on the same developer Mac WebView with native error detail, followed by controlled section isolation if reproducible. Do not use `eval` or `new Function`.
+- The request prompt used `PROJECT_EE_OK`, not the acceptance value `PROJECT_E2E_OK`; there is still no evidence of successful task execution or exact-content Workspace file read-back. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — inert WebKit payload-size diagnostic
 
 Commit `2c1a0b7357498e367a15028f5171e4c3e9f84063` adds an inert comment-only payload-size ladder after a failed Network Probe installer evaluation (approximately 4, 8, 16, 24, and 32 KiB). It records bounded PASS/FAIL lines to help distinguish a general WebKit source-size limit from an installer-specific failure. This diagnostic does not execute or parse the installer and does not establish a root cause. No `eval` or `new Function` workaround was introduced. Local formatting, tests, analysis, macOS runtime, and acceptance are pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
