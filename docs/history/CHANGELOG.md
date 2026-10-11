@@ -282,3 +282,10 @@
 - The latest desktop log shows semantic admission accepted, but only one provider `/send` interaction is recorded; no provider-planning interaction or artifact read-back is evidenced. The existing integration can reject a PROJECT-classified request before planning when it targets an existing workspace and supplies root-relative file operations without a Project identity.
 - The new bounded fallback routes only PROJECT-classified requests composed of allowlisted file/workspace UI operations, with at least one create/write-file operation and validated relative paths, to the ordinary provider execution path. Provider output still goes through the existing ActionProtocol validation boundary; this fallback does not execute NLU operations directly.
 - Local tests, formatting, analyzer, and real desktop E2E have not been run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-11 — Preserve canonical semantic artifact paths and content
+
+- Fixed `IntentConverter._extract_parameters` so text-based filename/content heuristics only fill missing canonical values; they no longer overwrite explicit per-operation `path` or `content`.
+- Added a regression for the Batch 25.7 acceptance request with `README.md` and `acceptance.txt`, guarding against both paths being replaced by the version token `25.7`.
+- Remote branch edit only. Local tests and actual Desktop UI E2E have not been run; Phase 25.7 remains OPEN / NOT ACCEPTED until both required artifacts are created and read back exactly.
