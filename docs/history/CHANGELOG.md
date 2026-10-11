@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 — Bound probe-install retries and expose error detail (validation pending)
+
+- The latest macOS run shows probe installation fails with PlatformException while the basic JS smoke check passes. The focused semantic extraction test suite passed all 35 tests before this latest diagnostic-only edit; real E2E remains failing.
+- Added a per-controller attempted guard to prevent repeating the same failing probe installation on every response poll, and log up to 240 characters of the native/JS error string without logging page or response content.
+- Source commits: 14797a9d055fd7a10002881d1b1acdc948625336 and 5f9bde6a9f6c5c825179740e1499c047846c34e0. Current edit requires local formatting, focused tests, and a new macOS run.
+
 ## 2026-10-10 — Phase 25.7 — Isolate network probe installation (validation pending)
 
 - Moved the existing bounded ChatGPT Fetch/XHR network-probe installer to its own WebView JavaScript evaluation before the DOM snapshot evaluation.
