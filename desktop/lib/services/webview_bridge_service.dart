@@ -1694,6 +1694,24 @@ class WebViewBridgeService {
           ? diagnostic.substring(0, 240)
           : diagnostic;
       debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: $boundedDiagnostic');
+
+      // A successful smoke check before installation does not tell us whether
+      // WebKit remains alive after this evaluation fails. Immediately run one
+      // tiny, bounded follow-up evaluation to distinguish an installer-specific
+      // failure from a lost/unresponsive WebKit JavaScript bridge.
+      try {
+        await controller
+            .runJavaScriptReturningResult(
+              'JSON.stringify({ok: true, ready: document.readyState})',
+            )
+            .timeout(const Duration(seconds: 2));
+        debugPrint('CHATGPT JS BRIDGE POST-INSTALL-FAILURE PASS');
+      } catch (bridgeError) {
+        debugPrint(
+          'CHATGPT JS BRIDGE POST-INSTALL-FAILURE ERROR: '
+          '${bridgeError.runtimeType}',
+        );
+      }
     }
   }
 
