@@ -1,3 +1,10 @@
+## 2026-10-11 — Phase 25.7 — source/evidence reconciliation (remote repository inspection; not local validation)
+- Inspected PR #295 head `94d13f2fcf7953029b6722b940f7549a960f5276` and current `desktop/lib/services/webview_bridge_service.dart`. The implementation directly evaluates the generated installer script; the guarded parse/evaluation wrapper described in the preceding log entry is absent from this file at the inspected head.
+- This is a source/documentation consistency defect, not a confirmed runtime root cause. The supplied runtime symptom remains `FWFEvaluateJavaScriptError`, `installerEntered=false`, no error metadata, and zero probe records.
+- No source fix or local validation is claimed. Repository clone was unavailable in this environment and macOS WebKit cannot be exercised here. Do not use GitHub Actions as project validation.
+- Next: implement a source-consistent diagnostic/fix only after establishing a reproducible local script-level failure; run Dart formatting, focused Flutter tests, `flutter analyze`, and real macOS Desktop E2E locally. Then use the exact required file contents and read back both files from the intended workspace.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — catch probe-installer JavaScript evaluation errors (REMOTE EDIT / LOCAL VALIDATION PENDING)
 - Local evidence for the preceding revision: formatter no-change check passed after formatting, the focused WebView semantic extraction suite passed **35/35**, `flutter analyze` reported 62 info/warning diagnostics with no errors shown, and the macOS app built. The probe installer still failed with `installerEntered=false`; the follow-up bridge diagnostic succeeded but found no installed probe.
 - Source commit: `7626ee80d46ae94f55bf85ccb76d42cf4a8b49ef`. The installer is evaluated inside a guarded wrapper that reports bounded JavaScript error name/message if parsing/evaluation throws before the installer marker runs.
