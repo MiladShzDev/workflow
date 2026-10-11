@@ -1,3 +1,9 @@
+## 2026-10-10 — Phase 25.7 follow-up — bounded probe-install diagnostics
+
+- The latest local focused Flutter test run passed all 35 semantic extraction tests, but the real macOS run still fails: the basic JS smoke check passes, separate network-probe installation throws PlatformException, diagnostics remain at zero records, and the Flutter device disconnects.
+- Added one-attempt-per-controller behavior and bounded error detail logging (up to 240 characters without page content) to help identify the exact WebKit error. This latest source change has not yet been locally formatted or tested.
+- The task text in the latest run used `PROJECT_EE_OK`, which differs from the required acceptance content `PROJECT_E2E_OK`; any later acceptance run must use the exact required string. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 stays open/draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up — isolate WebView network probe installation
 
 - The latest local run showed the basic JavaScript smoke check passing while the response snapshot evaluation failed and network-probe diagnostics reported zero records. Backend semantic admission rejected the provider response.
