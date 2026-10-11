@@ -82,6 +82,35 @@ class ExecutionEngine:
             else None
         )
 
+        if (
+            coding_plan is None
+            and semantic_intent is not None
+            and self._is_canonical_local_intent(semantic_intent)
+        ):
+            local_actions = self.action_mapper.map(semantic_intent)
+            if local_actions:
+                return await self._execute_actions(
+                    project_id,
+                    task,
+                    request_id,
+                    "local",
+                    {"provider": provider_name or "local", "reason": "Handled by admitted Semantic Layer intent"},
+                    local_actions,
+                    task_index,
+                    context,
+                    {
+                        "result": "",
+                        "metadata": {},
+                        "raw": None,
+                        "semantic": semantic_intent,
+                    },
+                    "action_executed",
+                    "local_execution_started",
+                    "local execution completed",
+                    "local action execution failed",
+                    capability=capability,
+                )
+
         if coding_plan is None and semantic_intent is None:
             try:
                 local_actions, semantic_intent = await self._build_local_actions_async(
