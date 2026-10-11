@@ -1,4 +1,9 @@
-## 2026-10-11 — Phase 25.7 — source/evidence reconciliation (remote repository inspection; not local validation)
+## 2026-10-11 — Phase 25.7 — installer-size diagnostic (remote edit; validation pending)
+- **Change:** commit `d07cc35f634ea20793915da9000ac94e65c7a1ab` adds `installerScript.length` to the bounded log emitted when WebKit rejects the network-probe installer evaluation.
+- **Rationale:** supplied runtime evidence shows the basic JavaScript bridge remains responsive after `FWFEvaluateJavaScriptError`, but `installerEntered=false`; script size is now recorded to help distinguish a size-related evaluation limit from other causes. This is diagnostic only and does not prove either explanation.
+- **Validation:** no local command run for this remote edit. Dart format/no-change check, focused Flutter tests, `flutter analyze`, and macOS Desktop E2E are **PENDING**. GitHub Actions is not project validation evidence.
+- **Acceptance:** no workspace artifact/read-back evidence. Required `README.md` content is `Batch 25.7 acceptance artifact.` and `acceptance.txt` content is `PROJECT_E2E_OK`. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 - Inspected PR #295 head `94d13f2fcf7953029b6722b940f7549a960f5276` and current `desktop/lib/services/webview_bridge_service.dart`. The implementation directly evaluates the generated installer script; the guarded parse/evaluation wrapper described in the preceding log entry is absent from this file at the inspected head.
 - This is a source/documentation consistency defect, not a confirmed runtime root cause. The supplied runtime symptom remains `FWFEvaluateJavaScriptError`, `installerEntered=false`, no error metadata, and zero probe records.
 - No source fix or local validation is claimed. Repository clone was unavailable in this environment and macOS WebKit cannot be exercised here. Do not use GitHub Actions as project validation.
