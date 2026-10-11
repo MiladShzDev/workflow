@@ -645,3 +645,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The task prompt still asks for the incorrect sentinel `PROJECT_EE_OK`; required exact content is `PROJECT_E2E_OK`. No successful desktop-driven Workspace creation and exact-content read-back is shown.
 - Compared with the previous run, iframe count differs (1 vs 2), but the failure boundary and outcome are unchanged. The available evidence still does not identify a root cause. No code change is justified from this log alone; capture the exact generated installer and full native NSError details on the same WebView/page before section isolation. Do not add `eval`/`new Function` workarounds.
 - Validation of source edits and acceptance remain unproven. Phase 25.7 is OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — exact WebKit installer source and native error capture (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Source commit: `f4e6f20548e85959201cb3700fc27ecf94eeb603`.
+- On installer evaluation failure, debug builds now emit the exact generated installer as indexed JSON-string chunks (with begin/end markers and character/chunk counts). Reconstruct by ordering `CHATGPT NETWORK PROBE INSTALLER SOURCE CHUNK` lines by zero-based `index`, JSON-decoding each `json` string, and concatenating them. This records the runtime-generated source rather than a manually extracted approximation.
+- When the channel throws Flutter `PlatformException`, the bridge now logs bounded structured `code`, `message`, and `details` fields before the existing payload-size probes. Non-platform errors retain a bounded diagnostic. Source capture is restricted to debug builds and does not include prompt or provider response content.
+- This is diagnostic instrumentation only; it does not establish the root cause or change installer behavior. The change has **not** been locally formatted, analyzed, tested, built, or run on macOS in this environment.
+- Required developer-machine validation: run `dart format` and its no-change check, focused WebView tests, `flutter analyze`, then reproduce the same macOS run and provide the native-error line plus all indexed source chunks. Inspect the reconstructed exact source and native NSError payload before changing installer logic.
+- Phase 25.7 remains OPEN / NOT ACCEPTED. Workspace acceptance still requires creation through the desktop task and exact read-back of `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`; Phase 26 remains blocked.
