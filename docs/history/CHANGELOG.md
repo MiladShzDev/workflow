@@ -268,3 +268,10 @@
 - Developer macOS build reported `Undefined name 'installerScript'` in the catch block that emits diagnostic chunks. The variable had been declared inside the `try`, so it was out of scope in `catch`.
 - Commit `ac87ff271e701869c76b67355c6500aaf2913b3d` declares the string before `try` and assigns the generated installer inside `try`, making the same value available to the failure logger. This fixes the reported scope error by source inspection only; formatting, analysis, tests, and a macOS build are still pending.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Workspace exact-content creation/read-back is still outstanding and Phase 26 remains blocked.
+
+
+### 2026-10-11 — Phase 25.7: installer newline escaping fix (validation pending)
+
+- Inspection of the captured installer found three JavaScript string-literal newline escapes inside a non-raw Dart triple-quoted template that Dart would convert to physical line feeds, causing invalid JavaScript before the installer-entry marker.
+- Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` doubles the backslashes for both newline appends and the line-boundary lookup. Source-based diagnosis only; formatter, analyzer, tests, macOS runtime, and E2E acceptance remain unverified.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; exact Workspace artifact creation/read-back is required; Phase 26 remains blocked.
