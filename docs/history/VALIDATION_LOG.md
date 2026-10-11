@@ -613,3 +613,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - No `eval`/ `new Function` browser workaround was added to the application, and no production source was changed based on this result.
 - Next required discriminator is a developer-macOS run using the exact current branch with a tiny direct WebKit evaluation that returns a value, followed by an installer evaluation with only the installer body (same controller/page), capturing the full native error and confirming whether the entry marker changes. Then continue reducing the installer only if that run reproduces the failure. Do not treat a host-engine parse as WebKit proof.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; workspace artifact creation/read-back is still unproven; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — developer macOS inert payload-size probe results (NOT ACCEPTED)
+
+- User-provided `flutter run -d macos` log: app build and ChatGPT page load succeeded; JavaScript bridge smoke and WebKit preflight passed.
+- The installer evaluation still fails at `script_chars=22953` with `FWFEvaluateJavaScriptError`. All inert comment-only evaluations at 4096, 8192, 16384, 24576, and 32768 characters passed.
+- The size ladder makes a simple maximum-source-size explanation less likely, but it does not parse or execute the installer body and cannot establish the failure's cause. Post-failure diagnostics still report `installerEntered=false`, `probePresent=false`, and no installer errors; probe records remain zero and the observer times out.
+- No production-code change is justified by this evidence alone. Next discriminator: on the developer Mac, evaluate the exact current generated installer body on the same WebView controller/page with native error detail preserved, then isolate sections only if the failure reproduces. Do not use `eval` or `new Function` as a workaround.
+- The submitted task text used `PROJECT_EE_OK`; acceptance requires `PROJECT_E2E_OK`. The log does not show successful task execution or exact-content Workspace read-back. The HTTP 200 for `POST /send` is not acceptance evidence.
+- Local formatting, focused tests, `flutter analyze`, and app validation after the latest source edits are not established by this log. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
