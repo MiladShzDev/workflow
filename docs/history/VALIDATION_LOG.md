@@ -679,3 +679,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Source inspection found that a PROJECT-classified graph with root-relative file operations and no resolvable Project identity is rejected before `ProviderProjectPlanningAdapter.plan()`; the planning-prompt change alone cannot address this path. A fail-closed fallback now allows only bounded artifact/UI operation sets to continue through ordinary provider execution when Project adaptation is unavailable. Destructive/command operations are excluded and relative paths reject absolute paths and dot-segments.
 - Validation not run in this environment. On the developer checkout, run `cd backend && python -m pytest tests/test_application_intent_integration.py -q`, then the relevant backend suite and local formatting/static checks. Re-run the actual macOS desktop scenario and inspect for `NLU_EXISTING_WORKSPACE_TASK`, a second provider execution send, both exact file read-backs, and the final E2E status.
 - Acceptance remains **NOT ACCEPTED** until the actual desktop UI creates and reads back `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`. Phase 25.7 remains OPEN; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Semantic artifact parameter preservation (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Source inspection confirmed that `IntentConverter._extract_parameters` overwrote a validated explicit file path with the first dot-containing token from the full request. For the acceptance prompt this token is `25.7`, matching the two incorrect action paths in the recorded request.
+- Changed path/content heuristics to act only as fallbacks when canonical operation parameters are absent. Added a regression that checks both exact paths and exact contents for the two Batch 25.7 artifacts.
+- No local command was run in this remote-edit environment. Required local validation: `cd backend && python -m pytest tests/test_semantic_nlu_integration.py -q`, then relevant backend regression tests and `git diff --check`.
+- Desktop UI E2E has not been run and no acceptance is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED until both files are created and their exact contents read back through the actual Desktop UI.
