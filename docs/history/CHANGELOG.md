@@ -1,4 +1,8 @@
-## 2026-10-11 — Phase 25.7 — reconcile installer diagnostic documentation with source
+## 2026-10-11 — Phase 25.7 — add installer-size failure diagnostic (validation pending)
+
+- Added the generated installer character count to the bounded WebView evaluation-error log to help investigate `FWFEvaluateJavaScriptError` occurring before the installer-entry marker.
+- Source commit: `d07cc35f634ea20793915da9000ac94e65c7a1ab`. This is diagnostic instrumentation only; local formatting, focused tests, analyzer, and macOS E2E remain pending. Phase 25.7 remains open and unaccepted.
+
 
 - Repository inspection found the current bridge source directly evaluates `installerScript`, while the preceding context/validation entry describes a guarded parse/evaluation wrapper that is not present in the inspected file.
 - Recorded the mismatch and validation gate. No production code fix, local validation, or E2E acceptance is claimed.
