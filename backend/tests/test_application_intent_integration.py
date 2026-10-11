@@ -511,6 +511,63 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
 
+    async def test_existing_workspace_artifact_task_bypasses_project_creation(self):
+        class UnexpectedPlanningTransport:
+            def __init__(self):
+                self.calls = 0
+
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                raise AssertionError("existing-workspace tasks must not invoke Project planning")
+
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "PROJECT",
+            "evidence": ["The request targets an existing workspace and concrete artifacts."],
+            "goal": "Create and verify files in the existing Batch25Acceptance workspace.",
+            "entities": {"workspace_name": "Batch25Acceptance"},
+            "requirements": [
+                "Create README.md with the exact acceptance sentence.",
+                "Create acceptance.txt with the exact acceptance token.",
+                "Read both files back and verify exact contents.",
+            ],
+            "constraints": {},
+            "operations": [
+                {"kind": "create_file", "parameters": {
+                    "path": "README.md",
+                    "content": "Batch 25.7 acceptance artifact.",
+                }},
+                {"kind": "create_file", "parameters": {
+                    "path": "acceptance.txt",
+                    "content": "PROJECT_E2E_OK",
+                }},
+                {"kind": "list_files", "parameters": {"path": "."}},
+                {"kind": "computer_use", "parameters": {"goal": "Read both files in the desktop UI"}},
+            ],
+        }
+        transport = UnexpectedPlanningTransport()
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(
+                _SemanticInterpreter(payload)
+            ),
+            project_planner=ProviderProjectPlanningAdapter(transport=transport),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-existing-workspace-artifacts",
+            task=(
+                "Use the actual desktop UI in the existing Batch25Acceptance workspace "
+                "to create README.md and acceptance.txt, then read both back."
+            ),
+        )
+
+        self.assertFalse(result.handled)
+        self.assertIsNone(result.decision)
+        self.assertIsNotNone(result.resolved_intent)
+        self.assertEqual(result.resolved_intent.phase25_kind, "PROJECT")
+        self.assertEqual(transport.calls, 0)
+
     async def test_contradictory_project_identity_fails_closed(self):
         payload = _project_payload()
         payload["operations"][0]["parameters"]["project_name"] = "billing"
