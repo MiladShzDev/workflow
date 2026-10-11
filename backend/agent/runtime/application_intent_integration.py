@@ -23,7 +23,7 @@ from agent.domain.provider_project_planning import (
 )
 from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBoundary
 from agent.semantic.nlu import Phase25IntentKind
-from agent.semantic.nlu import NaturalLanguageIntentResolver, ProviderRequiredError
+from agent.semantic.nlu import NaturalLanguageIntent, NaturalLanguageIntentResolver, ProviderRequiredError
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 
 
