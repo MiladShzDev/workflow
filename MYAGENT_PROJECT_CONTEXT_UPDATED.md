@@ -1672,3 +1672,6 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Commit `f4e6f20548e85959201cb3700fc27ecf94eeb603` adds debug-only logging of the exact runtime-generated installer in indexed JSON-string chunks after evaluation failure, plus bounded structured Flutter `PlatformException` fields. This is intended to expose the actual input and native channel error for the next macOS reproduction; it does not prove a root cause.
 - No local formatting, tests, analysis, build, or macOS runtime was available for this remote edit. The developer must run local validation and provide the native-error line and complete ordered source chunks before further code changes.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; exact Workspace artifact creation/read-back remains outstanding, PR #295 remains draft/unmerged, and Phase 26 remains blocked.
+
+### Diagnostic follow-up
+- Commit `680199a81c400f85d899dfa41ce218c20b9b1aa6` makes structured native error logging resilient to non-JSON platform detail objects. This remains an unvalidated diagnostic-only edit; Phase 25.7 acceptance status is unchanged.
