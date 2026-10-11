@@ -1735,7 +1735,10 @@ class WebViewBridgeService {
       final boundedDiagnostic = diagnostic.length > 240
           ? diagnostic.substring(0, 240)
           : diagnostic;
-      debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: $boundedDiagnostic');
+      debugPrint(
+        'CHATGPT NETWORK PROBE INSTALL ERROR '
+        'script_chars=${installerScript.length}: $boundedDiagnostic',
+      );
 
       // A successful smoke check before installation does not tell us whether
       // WebKit remains alive after this evaluation fails. Immediately run one
