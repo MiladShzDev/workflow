@@ -1,3 +1,8 @@
+## 2026-10-11 — Phase 25.7 — repeated macOS reproduction
+- A second developer-provided macOS run reproduces the 22,953-character installer evaluation failure (`FWFEvaluateJavaScriptError`) despite successful bridge smoke, preflight, and inert 4–32 KiB comment payloads. Post-failure state: `iframeCount=2`, `installerEntered=false`, `probePresent=false`, zero captured records, observer timeout, empty non-JSON response.
+- The available host-engine parse of extracted installer source does not establish WebKit compatibility or byte-for-byte identity with the generated runtime string. Root cause remains unknown; no source fix is justified without complete native NSError details and the exact generated script from the current branch.
+- Latest prompt again uses `PROJECT_EE_OK`, while acceptance requires exact `PROJECT_E2E_OK`. No successful execution or exact-content Workspace read-back is evidenced. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 
 ## 2026-10-11 — Phase 25.7 — macOS payload-size ladder results (NOT ACCEPTED)
 - User's latest macOS log shows all inert comment-only WebKit evaluations (4, 8, 16, 24, 32 KiB) pass, while the generated 22,953-character Network Probe installer still fails with `FWFEvaluateJavaScriptError`.
