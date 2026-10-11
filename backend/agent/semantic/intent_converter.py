@@ -146,23 +146,19 @@ class IntentConverter:
             " ",
         ).split()
 
-        for word in words:
+        if not result.get("path"):
+            for word in words:
+                candidate = word.strip(".,:؛،")
+                if "." in candidate:
+                    result["path"] = candidate
+                    break
 
-            candidate = word.strip(
-                ".,:؛،"
-            )
-
-            if "." in candidate:
-
-                result["path"] = candidate
-                break
-
-        content = self._extract_content(
-            raw
-        )
-
-        if content:
-            result["content"] = content
+        # Explicit canonical content is authoritative, including the empty
+        # string. Text heuristics are only a fallback for legacy raw intents.
+        if "content" not in result:
+            content = self._extract_content(raw)
+            if content:
+                result["content"] = content
 
         return result
 
