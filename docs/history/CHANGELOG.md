@@ -220,3 +220,9 @@
 - JavaScriptCore executed it cleanly and it returned `installed: true`. Under a real WKWebView whose page carried `Content-Security-Policy: ... script-src 'self' 'unsafe-inline'` (no `unsafe-eval`), page-level `eval` was refused with the exact reported `EvalError`, while the installer executed as an allowed inline script and again reported `installed: true`.
 - Conclusion: the only `eval()` on the failing path was the removed Dart wrapper; the installer itself contains none, so the CSP directive that refused the wrapper cannot refuse the installer.
 - This is engine-level proof of the installer path, not the desktop E2E. The interactive authenticated run and the workspace artifact check remain pending, so Phase 25.7 is still not accepted.
+
+### 2026-10-11 — follow-up: macOS Desktop build verified
+
+- `flutter build macos --debug` on this branch succeeded: `✓ Built build/macos/Build/Products/Debug/desktop.app`, 126 MB, code-signed. The bundle was produced after commit `29b3b421`, so it embeds the corrected installer call. This satisfies the "app builds" criterion only.
+- Build-tool side effects (`analysis_options.yaml` analyzer excludes and `MACOSX_DEPLOYMENT_TARGET` 10.15 → 12.0) were reverted to HEAD and intentionally not committed, keeping the fix diff minimal. Those same edits already existed uncommitted on the developer machine; the newer `webview_flutter_wkwebview` requires the bumped deployment target to build.
+- Still not satisfied: app runs, WebView loads, probe installs, and the `Batch25Acceptance` artifact criteria. Phase 25.7 remains not accepted.
