@@ -1,3 +1,10 @@
+## 2026-10-11 — Phase 25.7 — capture top-level WebKit installer failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
+- Developer-machine evidence supplied for the preceding source revision: `dart format` write mode followed by no-change format check passed; focused semantic extraction tests passed **35/35**; `flutter analyze` reported 62 info/warning diagnostics, with no analyzer errors shown. The real macOS app built and launched, but Network Probe installation still failed, post-failure JS diagnostics showed the bridge responsive and `probePresent=false`, and repeated diagnostics remained `records=0`.
+- The task run used `PROJECT_EE_OK`, not the acceptance contract's exact `PROJECT_E2E_OK`; no workspace artifact/read-back acceptance is established.
+- Source commit `d2f2fe168c08815262c8883fd35f409d7c6accaf` adds an installer-entry marker and bounded top-level exception metadata (`stage`, error name/message), and exposes both in the existing follow-up diagnostic. This is diagnostic instrumentation only; it has not been locally formatted, analyzed, tested, or run in macOS after the edit.
+- Next local run: pull the branch, run `dart format lib/services/webview_bridge_service.dart`, verify no formatting changes, run `flutter analyze` and the focused test, then repeat the Desktop scenario using the exact task text and provide the post-install diagnostic line. If `installerEntered=false`, investigate parse/evaluation failure; if true, use `probeTopLevelError` / `probeInstallError` to choose the next fix.
+- GitHub Actions must not be used as project validation. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — isolate swallowed probe installer exception (REMOTE EDIT / LOCAL VALIDATION PENDING)
 
 - Local validation evidence: the focused WebView semantic extraction suite passed 35 tests. `flutter analyze` completed with 59 info/warning diagnostics and no reported errors in the pasted output. `dart format --output=none --set-exit-if-changed` reported that the Dart file changed formatting; the formatter must be run in write mode and then the format check repeated.
