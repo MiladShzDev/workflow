@@ -297,3 +297,6 @@
 - Kept the original `NaturalLanguageIntent` separately for admission diagnostics; the provider-supplied graph is not executed directly.
 - Added regression coverage for exact multi-file paths/content and the bounded existing-workspace artifact route.
 - Validation is pending on the developer machine; Phase 25.7 remains OPEN / NOT ACCEPTED until the real macOS desktop UI creates and reads back both exact artifacts.
+
+- Follow-up source review found that `ExecutionEngine` previously ignored a supplied canonical `semantic_intent` for local execution and proceeded to provider routing. It now maps and executes pre-admitted `StructuredIntent` through the existing local action path before provider routing.
+- Added focused regression coverage for this execution handoff.
