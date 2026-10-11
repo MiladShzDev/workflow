@@ -1667,3 +1667,8 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Diagnostics: `iframeCount=1`, installer entry/probe absent, zero network records, semantic-admission observer timeout, empty non-JSON bridge response. HTTP 200 on `/send` is not task-success evidence.
 - The task prompt again has `PROJECT_EE_OK`, but acceptance requires exactly `PROJECT_E2E_OK`. Desktop-driven artifact creation plus exact-content read-back remains unproven.
 - No code change or root-cause claim from this trace. Next diagnostic: capture the exact generated installer and complete native NSError details on the same live WebView, then isolate only if reproduced. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — exact installer capture added (NOT ACCEPTED)
+- Commit `f4e6f20548e85959201cb3700fc27ecf94eeb603` adds debug-only logging of the exact runtime-generated installer in indexed JSON-string chunks after evaluation failure, plus bounded structured Flutter `PlatformException` fields. This is intended to expose the actual input and native channel error for the next macOS reproduction; it does not prove a root cause.
+- No local formatting, tests, analysis, build, or macOS runtime was available for this remote edit. The developer must run local validation and provide the native-error line and complete ordered source chunks before further code changes.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; exact Workspace artifact creation/read-back remains outstanding, PR #295 remains draft/unmerged, and Phase 26 remains blocked.
