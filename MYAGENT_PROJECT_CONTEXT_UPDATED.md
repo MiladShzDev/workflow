@@ -1,3 +1,11 @@
+## 2026-10-11 — Phase 25.7: probe-failure follow-up bridge diagnostic (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Static JavaScript syntax parsing passed for the current network-probe installer and response-snapshot scripts after resolving Dart interpolation; this does not establish WebKit runtime success.
+- Added a tiny JavaScript bridge check immediately after a probe-install evaluation failure, with a two-second timeout. Its bounded log distinguishes a still-responsive bridge from a bridge that fails/unresponsive after installation failure.
+- Source commit: `54dfb3dc4b4227ed8a7c714135953e47cd08bff3`; validation log commit: `50191c6cddae9dc1a20f83b0afec24bcebc613f6`.
+- No local formatting, focused Flutter tests, or real macOS Desktop E2E has been run after this edit. Run formatting + the focused test, then the real Batch25Acceptance task and inspect both new and existing probe markers.
+- Acceptance remains pending until the exact files are created and read back from the expected workspace. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-10 — Phase 25.7 follow-up: bounded probe-install diagnostics
 
 - Latest local validation evidence: Dart formatting completed and the focused semantic extraction suite passed all 35 tests, but the real macOS run still fails. Basic JS smoke passes; separate probe installation throws PlatformException; diagnostics remain at zero records; Flutter disconnects.
