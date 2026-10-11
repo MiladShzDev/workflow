@@ -262,3 +262,9 @@
 ### Follow-up — diagnostic serialization safety
 - Hardened native `PlatformException.details` serialization with a string fallback so logging an unexpected platform object does not suppress the source capture.
 - Commit: `680199a81c400f85d899dfa41ce218c20b9b1aa6`; validation pending.
+
+
+### Compile-fix follow-up — installer source capture scope
+- Developer macOS build reported `Undefined name 'installerScript'` in the catch block that emits diagnostic chunks. The variable had been declared inside the `try`, so it was out of scope in `catch`.
+- Commit `ac87ff271e701869c76b67355c6500aaf2913b3d` declares the string before `try` and assigns the generated installer inside `try`, making the same value available to the failure logger. This fixes the reported scope error by source inspection only; formatting, analysis, tests, and a macOS build are still pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Workspace exact-content creation/read-back is still outstanding and Phase 26 remains blocked.
