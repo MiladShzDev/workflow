@@ -1,3 +1,9 @@
+## 2026-10-11 — Phase 25.7 — direct WebKit preflight instrumentation (NOT ACCEPTED)
+- Commit `7d5b9605437bda2a39f207d6a8688ba36c9eacec` adds a tiny `runJavaScriptReturningResult` preflight immediately before the generated ChatGPT Network Probe installer. It logs `CHATGPT WEBKIT PREFLIGHT PASS` with a marker/readiness/fetch-type result, or a bounded `CHATGPT WEBKIT PREFLIGHT FAIL` error.
+- A preflight failure does not prevent the installer attempt. Compare preflight outcome with the installer error and post-failure diagnostic to distinguish general WebKit evaluation failure from an installer-specific failure.
+- This is diagnostic instrumentation only; no root cause or fix is established. Remote source edit has not been locally formatted, analyzed, tested, or run on macOS. The next required evidence is a developer-Mac rerun on this branch.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; required Workspace files still need exact-content creation and read-back. PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
 - Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
 - The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
