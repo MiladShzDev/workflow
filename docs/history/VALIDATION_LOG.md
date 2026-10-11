@@ -589,3 +589,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - User-reported local validation before this edit: `flutter test` passed all 265 tests. That result predates this source edit and does not validate it.
 - Pending on the developer Mac: `dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart`, focused WebView tests, `flutter analyze`, app build/run, and real Desktop E2E. GitHub Actions is not validation evidence.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; required workspace files have not been confirmed created and read back; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — installer static parse isolation (NOT ACCEPTED)
+
+- Read the current branch's exact `desktop/lib/services/webview_bridge_service.dart` installer source and extracted the `installerScript` triple-quoted JavaScript body.
+- The only Dart-style interpolation in that body is `${_chatGPTConversationPath}`; substituting the current expected route literal and compiling the body without executing it in the available host JavaScript engine succeeds (`PARSE_OK`, 22,973 characters after substitution).
+- This narrows the evidence: the current body is syntactically accepted by the available host engine, but this is **not** a JavaScriptCore/WebKit parse test and does not establish that the developer-machine generated script is byte-for-byte identical to the extracted source. It does not explain the reported `FWFEvaluateJavaScriptError`; WebKit-specific syntax/runtime behavior and environment differences remain open.
+- No `eval`/ `new Function` browser workaround was added to the application, and no production source was changed based on this result.
+- Next required discriminator is a developer-macOS run using the exact current branch with a tiny direct WebKit evaluation that returns a value, followed by an installer evaluation with only the installer body (same controller/page), capturing the full native error and confirming whether the entry marker changes. Then continue reducing the installer only if that run reproduces the failure. Do not treat a host-engine parse as WebKit proof.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; workspace artifact creation/read-back is still unproven; PR #295 remains draft/unmerged; Phase 26 remains blocked.
