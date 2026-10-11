@@ -1724,7 +1724,7 @@ class WebViewBridgeService {
 ''')
             .timeout(const Duration(seconds: 2));
         final diagnosticText = bridgeDiagnostic.toString().replaceAll(
-          RegExp(r'\\s+'),
+          RegExp(r'\s+'),
           ' ',
         );
         final boundedBridgeDiagnostic = diagnosticText.length > 240
