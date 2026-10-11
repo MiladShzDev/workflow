@@ -1220,7 +1220,7 @@ class WebViewBridgeService {
   ) async {
     if (!_chatGPTNetworkProbeAttemptedControllers.add(controller)) return;
     try {
-      final result = await controller.runJavaScriptReturningResult('''
+      final installerScript = '''
 (() => {
   // This marker distinguishes JavaScript parse/evaluation failure from a
   // runtime failure after the installer begins executing.
@@ -1706,12 +1706,39 @@ class WebViewBridgeService {
     installer_error: window.__myagentNetworkProbeInstallError || null,
     top_level_error: window.__myagentNetworkProbeTopLevelError || null
   });
-})();
+})();''';
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  try {
+    const installResult = eval(${jsonEncode(installerScript)});
+    return JSON.stringify({ eval_ok: true, install_result: JSON.parse(installResult) });
+  } catch (error) {
+    return JSON.stringify({
+      eval_ok: false,
+      error_name: String(error && error.name || 'Error').slice(0, 80),
+      error_message: String(error && error.message || '').slice(0, 160)
+    });
+  }
+})()
 ''');
       final decoded = _decodeJavaScriptResult(result);
-      if (decoded is Map<String, dynamic> && decoded['installed'] == true) {
-        _chatGPTNetworkProbeInstalledControllers.add(controller);
-        debugPrint('CHATGPT NETWORK PROBE INSTALL PASS');
+      if (decoded is Map<String, dynamic> && decoded['eval_ok'] == false) {
+        debugPrint(
+          'CHATGPT NETWORK PROBE JAVASCRIPT EVALUATION ERROR '
+          '${jsonEncode(decoded)}',
+        );
+      } else if (decoded is Map<String, dynamic> &&
+          decoded['eval_ok'] == true) {
+        final installResult = decoded['install_result'];
+        if (installResult is Map && installResult['installed'] == true) {
+          _chatGPTNetworkProbeInstalledControllers.add(controller);
+          debugPrint('CHATGPT NETWORK PROBE INSTALL PASS');
+        } else {
+          debugPrint(
+            'CHATGPT NETWORK PROBE INSTALL ERROR: '
+            'unexpected_result ${jsonEncode(installResult)}',
+          );
+        }
       } else {
         debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: unexpected_result');
       }
