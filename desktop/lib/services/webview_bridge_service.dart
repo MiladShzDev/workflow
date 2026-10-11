@@ -31,6 +31,7 @@ class WebViewBridgeService {
     if (controller != null) {
       _chatGPTJsSmokeCheckedControllers.remove(controller);
       _chatGPTNetworkProbeInstalledControllers.remove(controller);
+      _chatGPTNetworkProbeAttemptedControllers.remove(controller);
     }
   }
 
@@ -1212,11 +1213,12 @@ class WebViewBridgeService {
   static final Set<WebViewController> _chatGPTJsSmokeCheckedControllers = {};
 
   static final Set<WebViewController> _chatGPTNetworkProbeInstalledControllers = {};
+  static final Set<WebViewController> _chatGPTNetworkProbeAttemptedControllers = {};
 
   static Future<void> _installChatGPTNetworkRequestProbes(
     WebViewController controller,
   ) async {
-    if (_chatGPTNetworkProbeInstalledControllers.contains(controller)) return;
+    if (!_chatGPTNetworkProbeAttemptedControllers.add(controller)) return;
     try {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
@@ -1685,9 +1687,13 @@ class WebViewBridgeService {
         debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: unexpected_result');
       }
     } catch (error) {
-      debugPrint(
-        'CHATGPT NETWORK PROBE INSTALL ERROR: ${error.runtimeType}',
-      );
+      // Keep enough native/JavaScript error detail to diagnose WebKit failures,
+      // while bounding logs and never including page or response content.
+      final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ');
+      final boundedDiagnostic = diagnostic.length > 240
+          ? diagnostic.substring(0, 240)
+          : diagnostic;
+      debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: $boundedDiagnostic');
     }
   }
 
