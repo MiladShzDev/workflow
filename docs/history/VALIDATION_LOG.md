@@ -1,3 +1,12 @@
+## 2026-10-11 — Phase 25.7 — bounded WebKit capability diagnostics after probe-install failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Developer-machine output shows the full network-probe evaluation fails, while a separate minimal JavaScript evaluation succeeds. This narrows the symptom to the installer evaluation or its interaction with the page; it does not establish the exact cause.
+- Expanded the post-failure follow-up evaluation to return only bounded metadata: document ready state, availability types for fetch/XHR/TextDecoder/URL, top-level iframe count, and whether the probe global exists. Error output remains capped and excludes page/response content.
+- This is diagnostic instrumentation only. It does not claim to fix installation or satisfy acceptance.
+- Required local checks before another E2E attempt: `dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart`, `flutter analyze`, and focused WebView bridge tests. Do not use GitHub Actions as the project test/acceptance mechanism.
+- Next runtime evidence: capture the new `CHATGPT JS BRIDGE POST-INSTALL-FAILURE DIAGNOSTICS` line, then select the next change from observed metadata. The task must use the exact expected file content `PROJECT_E2E_OK`; a run using `PROJECT_EE_OK` does not match the acceptance contract.
+- PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — CI result after bridge diagnostic (REMOTE CHECK / INVESTIGATION BLOCKED)
 
 - GitHub Actions for branch head `8ee06452621b0e5c5da10bf8cd612901be326947` report both Desktop CI and Backend CI as **FAILURE**:
