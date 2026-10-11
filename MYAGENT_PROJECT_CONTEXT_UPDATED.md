@@ -1,3 +1,11 @@
+## 2026-10-11 — Phase 25.7: swallowed probe installer exception instrumentation (LOCAL VALIDATION PENDING)
+
+- Local focused WebView tests passed (35 tests). `flutter analyze` emitted 59 info/warning diagnostics in the supplied output, with no errors shown. The formatter reported the source file needs formatting; the developer must run `dart format lib/services/webview_bridge_service.dart` and repeat the no-change format check.
+- The new runtime diagnostic proves JavaScript evaluation still works after the failed installer, browser APIs are available, there is one top-level iframe, and the root probe global is absent. The exact failure remains unknown because the installer catches and discards exceptions.
+- Added stage labels and bounded error-name capture around the installer’s existing catch; the follow-up diagnostic includes the captured stage/name, without logging page or response content.
+- Source commit: `f1bc733fb0be2e3f22b61c2e42e4174c51c9426b`. This remote source edit has not been locally validated; no GitHub Actions run is to be used as project test evidence.
+- Next: pull the change, format locally, repeat format check, analyze and run focused tests, then repeat Desktop E2E with the exact `PROJECT_E2E_OK` task text. Acceptance is still pending until both expected files are created and read back from the intended workspace.
+
 ## 2026-10-11 — Phase 25.7: follow-up diagnostic based on developer-machine output (LOCAL VALIDATION PENDING)
 
 - New developer-machine evidence supersedes the earlier absence of runtime output: the app builds, the basic JavaScript smoke probe passes, the network-probe evaluation throws `PlatformException(FWFEvaluateJavaScriptError)`, and a tiny post-failure evaluation succeeds. This suggests the WebView bridge remains responsive immediately after the failed installer evaluation, but does not identify the precise installer failure.
