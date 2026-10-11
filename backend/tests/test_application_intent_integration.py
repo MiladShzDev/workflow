@@ -511,6 +511,62 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
 
+    async def test_task_file_operations_are_forwarded_as_canonical_execution_intent(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "TASK",
+            "evidence": ["The request contains exact file operations."],
+            "goal": "Create two acceptance files.",
+            "entities": {"workspace_name": "Batch25Acceptance"},
+            "requirements": ["Create exact acceptance artifacts."],
+            "constraints": {},
+            "operations": [
+                {"kind": "create_file", "parameters": {
+                    "path": "Batch25Acceptance/README.md",
+                    "content": "Batch 25.7 acceptance artifact.",
+                }},
+                {"kind": "create_file", "parameters": {
+                    "path": "Batch25Acceptance/acceptance.txt",
+                    "content": "PROJECT_E2E_OK",
+                }},
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(
+                _SemanticInterpreter(payload)
+            ),
+            project_planner=ProviderProjectPlanningAdapter(
+                transport=_SemanticPlanningTransport()
+            ),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-task-artifacts",
+            task="Create the two exact acceptance files in Batch25Acceptance.",
+        )
+
+        self.assertFalse(result.handled)
+        self.assertEqual(result.resolved_intent.phase25_kind, "TASK")
+        self.assertIsNotNone(result.execution_intent)
+        self.assertTrue(result.execution_intent.requires_execution)
+        self.assertEqual(
+            [
+                (operation.name, operation.parameters)
+                for operation in result.execution_intent.operations
+            ],
+            [
+                ("create_file", {
+                    "path": "Batch25Acceptance/README.md",
+                    "content": "Batch 25.7 acceptance artifact.",
+                }),
+                ("create_file", {
+                    "path": "Batch25Acceptance/acceptance.txt",
+                    "content": "PROJECT_E2E_OK",
+                }),
+            ],
+        )
+
     async def test_existing_workspace_artifact_task_bypasses_project_creation(self):
         class UnexpectedPlanningTransport:
             def __init__(self):
@@ -566,6 +622,11 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         self.assertIsNone(result.decision)
         self.assertIsNotNone(result.resolved_intent)
         self.assertEqual(result.resolved_intent.phase25_kind, "PROJECT")
+        self.assertIsNotNone(result.execution_intent)
+        self.assertEqual(
+            [operation.name for operation in result.execution_intent.operations],
+            ["create_file", "create_file", "list_files", "computer_use"],
+        )
         self.assertEqual(transport.calls, 0)
 
     async def test_contradictory_project_identity_fails_closed(self):
