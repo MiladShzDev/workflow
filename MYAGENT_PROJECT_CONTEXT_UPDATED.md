@@ -1,3 +1,12 @@
+## 2026-10-11 — Phase 25.7: follow-up diagnostic based on developer-machine output (LOCAL VALIDATION PENDING)
+
+- New developer-machine evidence supersedes the earlier absence of runtime output: the app builds, the basic JavaScript smoke probe passes, the network-probe evaluation throws `PlatformException(FWFEvaluateJavaScriptError)`, and a tiny post-failure evaluation succeeds. This suggests the WebView bridge remains responsive immediately after the failed installer evaluation, but does not identify the precise installer failure.
+- Added a bounded post-failure metadata probe for document readiness, fetch/XHR/TextDecoder/URL availability, top-level iframe count, and whether the probe global exists. It excludes page and response content and does not claim to fix installation.
+- Source commits: `db9258b4377c81ed62f6a37a7fc2c5d5e5f94e61` (diagnostic) and `2d49461d16921aadbe15719b3c879b5a4e7b3622` (whitespace normalization). Validation log commit: `be875b4e1461c7bd1ef145813f2e57240b8d91f7`.
+- Local format/analyze/focused Flutter tests have not been run after this diagnostic; run them on the developer Mac before the next E2E attempt. Do not use GitHub Actions as project test/acceptance evidence.
+- The shown task used `PROJECT_EE_OK`, but the acceptance contract requires exact `PROJECT_E2E_OK`. Correct the task text before the next run.
+- No acceptance evidence exists yet for creating and reading back both expected files. PR #295 stays open/draft/unmerged; Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7: CI failed after bridge diagnostic (LOCAL VALIDATION REQUIRED)
 
 - CI checked code head: `8ee06452621b0e5c5da10bf8cd612901be326947`. The subsequent documentation-only commits record the failure and validation gate; they do not represent code validation.
