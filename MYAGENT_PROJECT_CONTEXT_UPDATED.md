@@ -1,3 +1,7 @@
+## 2026-10-11 — Phase 25.7 — inert WebKit payload-size diagnostic
+
+Commit `2c1a0b7357498e367a15028f5171e4c3e9f84063` adds an inert comment-only payload-size ladder after a failed Network Probe installer evaluation (approximately 4, 8, 16, 24, and 32 KiB). It records bounded PASS/FAIL lines to help distinguish a general WebKit source-size limit from an installer-specific failure. This diagnostic does not execute or parse the installer and does not establish a root cause. No `eval` or `new Function` workaround was introduced. Local formatting, tests, analysis, macOS runtime, and acceptance are pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — direct WebKit preflight instrumentation (NOT ACCEPTED)
 - Commit `7d5b9605437bda2a39f207d6a8688ba36c9eacec` adds a tiny `runJavaScriptReturningResult` preflight immediately before the generated ChatGPT Network Probe installer; follow-up commit `c6f5cbba14edebf60ecc228556f18a4be7429471` corrects whitespace normalization in its bounded error log. It logs `CHATGPT WEBKIT PREFLIGHT PASS` with a marker/readiness/fetch-type result, or `CHATGPT WEBKIT PREFLIGHT FAIL`.
 - A preflight failure does not prevent the installer attempt. Compare preflight outcome with the installer error and post-failure diagnostic to distinguish general WebKit evaluation failure from an installer-specific failure.
