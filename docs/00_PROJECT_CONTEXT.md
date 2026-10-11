@@ -3,6 +3,12 @@
 - The latest local run showed the basic JavaScript smoke check passing while the response snapshot evaluation failed and network-probe diagnostics reported zero records. Backend semantic admission rejected the provider response.
 - The Fetch/XHR probe installation now runs separately before the DOM snapshot, so snapshot failure no longer necessarily prevents probe installation. This is a diagnostic isolation step, not a confirmed root-cause fix.
 - Local formatting, focused Flutter tests, and real macOS Desktop E2E are pending. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up — isolate WebView network probe installation
+
+- The latest local run showed the basic JavaScript smoke check passing while the response snapshot evaluation failed and network-probe diagnostics reported zero records. Backend semantic admission rejected the provider response.
+- The Fetch/XHR probe installation now runs separately before the DOM snapshot, so snapshot failure no longer necessarily prevents probe installation. This is a diagnostic isolation step, not a confirmed root-cause fix.
+- Local formatting, focused Flutter tests, and real macOS Desktop E2E are pending. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 ## 2026-10-10 — Phase 25.7 follow-up — bounded WebView snapshot traversal
 
 - Reduced ChatGPT response snapshot work from repeated full-DOM scans to bounded selector-first candidate extraction. The change targets repeated WebKit JavaScript evaluation failures logged before network probe records appeared.
