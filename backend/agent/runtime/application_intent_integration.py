@@ -44,6 +44,7 @@ class ApplicationIntentIntegrationResult:
     plan: object | None = None
     provider_plan: ValidatedProviderProjectPlan | None = None
     resolved_intent: object | None = None
+    execution_intent: object | None = None
 
     @property
     def kind(self) -> str | None:
@@ -181,7 +182,8 @@ class ApplicationIntentIntegrationBoundary:
             executable_intent = self._local_execution_intent(resolved)
             return ApplicationIntentIntegrationResult(
                 handled=False,
-                resolved_intent=executable_intent,
+                resolved_intent=resolved,
+                execution_intent=executable_intent,
             )
 
         if phase25.kind in {
@@ -214,7 +216,8 @@ class ApplicationIntentIntegrationBoundary:
                 )
                 return ApplicationIntentIntegrationResult(
                     handled=False,
-                    resolved_intent=self._local_execution_intent(resolved),
+                    resolved_intent=resolved,
+                    execution_intent=self._local_execution_intent(resolved),
                 )
             return ApplicationIntentIntegrationResult(
                 handled=True,
