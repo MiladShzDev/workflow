@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'event_client.dart';
@@ -1754,16 +1755,58 @@ JSON.stringify({
         debugPrint('CHATGPT NETWORK PROBE INSTALL ERROR: unexpected_result');
       }
     } catch (error) {
-      // Keep enough native/JavaScript error detail to diagnose WebKit failures,
-      // while bounding logs and never including page or response content.
-      final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ');
-      final boundedDiagnostic = diagnostic.length > 240
-          ? diagnostic.substring(0, 240)
-          : diagnostic;
-      debugPrint(
-        'CHATGPT NETWORK PROBE INSTALL ERROR '
-        'script_chars=$installerScriptLength: $boundedDiagnostic',
-      );
+      // Capture the native channel fields before running secondary probes. The
+      // platform exception can carry NSError details that toString() omits.
+      if (error is PlatformException) {
+        final nativeDetails = jsonEncode({
+          'code': error.code,
+          'message': error.message,
+          'details': error.details,
+        });
+        final boundedNativeDetails = nativeDetails.length > 3000
+            ? nativeDetails.substring(0, 3000)
+            : nativeDetails;
+        debugPrint(
+          'CHATGPT NETWORK PROBE NATIVE ERROR '
+          'script_chars=$installerScriptLength details=$boundedNativeDetails',
+        );
+      } else {
+        final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ');
+        final boundedDiagnostic = diagnostic.length > 1000
+            ? diagnostic.substring(0, 1000)
+            : diagnostic;
+        debugPrint(
+          'CHATGPT NETWORK PROBE INSTALL ERROR '
+          'script_chars=$installerScriptLength type=${error.runtimeType}: $boundedDiagnostic',
+        );
+      }
+
+      // The failing input is generated locally and contains no prompt or page
+      // response. In debug builds, emit it as indexed JSON-string chunks so the
+      // exact source can be reconstructed from terminal logs without new eval
+      // paths or a filesystem side effect. Concatenate decoded chunks by index.
+      if (kDebugMode) {
+        const sourceChunkSize = 700;
+        final sourceChunkCount =
+            (installerScript.length / sourceChunkSize).ceil();
+        debugPrint(
+          'CHATGPT NETWORK PROBE INSTALLER SOURCE BEGIN '
+          'chars=${installerScript.length} chunks=$sourceChunkCount',
+        );
+        for (var offset = 0, index = 0;
+            offset < installerScript.length;
+            offset += sourceChunkSize, index++) {
+          final end = offset + sourceChunkSize < installerScript.length
+              ? offset + sourceChunkSize
+              : installerScript.length;
+          debugPrint(
+            'CHATGPT NETWORK PROBE INSTALLER SOURCE CHUNK '
+            'index=$index total=$sourceChunkCount '
+            'json=${jsonEncode(installerScript.substring(offset, end))}',
+          );
+        }
+        debugPrint('CHATGPT NETWORK PROBE INSTALLER SOURCE END');
+      }
 
       // Probe WebKit's source-size handling with inert, syntactically valid
       // comment-only scripts. This does not parse or execute the failed
