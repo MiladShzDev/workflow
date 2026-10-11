@@ -241,3 +241,8 @@
 - Verified from the installed plugin source that the installer's return value survives the real `webview_flutter_wkwebview` channel: the native delegate forwards `String`/`NSNumber` results unchanged, `runJavaScriptReturningResult` returns that value unchanged, and `_decodeJavaScriptResult` decodes the nested JSON string into the `Map` the new branch inspects. The direct-evaluation fix is therefore contract-compatible on both possible return shapes.
 - Added `run_desktop_e2e.sh` outside the repository to run the Desktop E2E, capture the console log, count acceptance markers, list `CHATGPT NETWORK PROBE DIAGNOSTICS records=N` values, and run the artifact verifier. Validated against synthetic PASS and FAIL logs.
 - Interactive `flutter run -d macos` E2E and the workspace artifact check remain pending. Phase 25.7 is not accepted.
+
+
+## 2026-10-11 — Phase 25.7 diagnostics
+- Restored a bounded `script_chars` field to the Network Probe installer failure log, with the counter declared outside the `try` block so the catch handler compiles.
+- Diagnostic only; no root cause or E2E acceptance is claimed. Local validation after this edit is pending.
