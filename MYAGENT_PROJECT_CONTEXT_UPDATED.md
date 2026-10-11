@@ -1625,3 +1625,9 @@ Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented,
 
 
 Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows repeated WebKit JavaScript-evaluation errors and `records=0`. Commit `7212e0a6b065ec26f55d2fca49ab8d4392a2df31` bounds recursive iframe instrumentation. This has not been locally validated; real Desktop E2E and workspace file read-back remain required. Phase 25.7 is OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+### Phase 25.7 status update — 2026-10-11
+- The user reported `flutter test` passing all 265 tests before the latest source edit.
+- Commit `bedd76d2bc8cd0e35b59ca7c588686658562b1a4` restores bounded Network Probe installer-size logging with a variable declared outside the catch scope. This is a diagnostic change, not a confirmed fix, and local validation after the edit is pending.
+- Acceptance remains OPEN / NOT ACCEPTED: the real Desktop path has not yet been shown creating and reading back `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`. PR #295 remains draft/unmerged; Phase 26 remains blocked.
