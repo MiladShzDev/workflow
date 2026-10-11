@@ -213,3 +213,10 @@
 - Exercised the backend workspace API directly to confirm the artifact write/read path works, producing byte-exact `README.md` (`Batch 25.7 acceptance artifact.`) and `acceptance.txt` (`PROJECT_E2E_OK`). This was an infrastructure probe only: the files were written by the probe, not by the ChatGPT model through the desktop app, so it is **not** Phase 25.7 acceptance. The probe files were removed afterwards so the real E2E starts clean.
 - Backend startup rewrote three pre-existing `backend/data/requests/*.json` fixtures via its request-recovery pass; those are backend-owned files, unrelated to the installer fix, and left out of the fix commits.
 - Still pending and unresolved: the interactive authenticated `flutter run -d macos` E2E and the `CHATGPT NETWORK PROBE INSTALL PASS` log check. Phase 25.7 is not accepted.
+
+### 2026-10-11 — follow-up: engine-level proof that the CSP refusal belonged to the removed wrapper
+
+- Extracted the probe installer from the Dart source (22,956 bytes / 486 lines, no escape left undecoded) and ran it on real engines without touching any repository file.
+- JavaScriptCore executed it cleanly and it returned `installed: true`. Under a real WKWebView whose page carried `Content-Security-Policy: ... script-src 'self' 'unsafe-inline'` (no `unsafe-eval`), page-level `eval` was refused with the exact reported `EvalError`, while the installer executed as an allowed inline script and again reported `installed: true`.
+- Conclusion: the only `eval()` on the failing path was the removed Dart wrapper; the installer itself contains none, so the CSP directive that refused the wrapper cannot refuse the installer.
+- This is engine-level proof of the installer path, not the desktop E2E. The interactive authenticated run and the workspace artifact check remain pending, so Phase 25.7 is still not accepted.
