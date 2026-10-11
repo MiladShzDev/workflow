@@ -1219,6 +1219,7 @@ class WebViewBridgeService {
     WebViewController controller,
   ) async {
     if (!_chatGPTNetworkProbeAttemptedControllers.add(controller)) return;
+    var installerScriptLength = 0;
     try {
       final installerScript = '''
 (() => {
@@ -1707,6 +1708,7 @@ class WebViewBridgeService {
     top_level_error: window.__myagentNetworkProbeTopLevelError || null
   });
 })();''';
+      installerScriptLength = installerScript.length;
       // Evaluate the installer directly. It is a self-contained IIFE that
       // returns a JSON string, so it needs no eval()-based wrapper. ChatGPT's
       // Content Security Policy refuses eval/unsafe-eval on the page, which
@@ -1736,7 +1738,8 @@ class WebViewBridgeService {
           ? diagnostic.substring(0, 240)
           : diagnostic;
       debugPrint(
-        'CHATGPT NETWORK PROBE INSTALL ERROR: $boundedDiagnostic',
+        'CHATGPT NETWORK PROBE INSTALL ERROR '
+        'script_chars=$installerScriptLength: $boundedDiagnostic',
       );
 
       // A successful smoke check before installation does not tell us whether
