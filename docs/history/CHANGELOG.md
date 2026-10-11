@@ -226,3 +226,9 @@
 - `flutter build macos --debug` on this branch succeeded: `✓ Built build/macos/Build/Products/Debug/desktop.app`, 126 MB, code-signed. The bundle was produced after commit `29b3b421`, so it embeds the corrected installer call. This satisfies the "app builds" criterion only.
 - Build-tool side effects (`analysis_options.yaml` analyzer excludes and `MACOSX_DEPLOYMENT_TARGET` 10.15 → 12.0) were reverted to HEAD and intentionally not committed, keeping the fix diff minimal. Those same edits already existed uncommitted on the developer machine; the newer `webview_flutter_wkwebview` requires the bumped deployment target to build.
 - Still not satisfied: app runs, WebView loads, probe installs, and the `Batch25Acceptance` artifact criteria. Phase 25.7 remains not accepted.
+
+### 2026-10-11 — follow-up: platform return-value contract verified
+
+- Verified from the installed plugin source that the installer's return value survives the real `webview_flutter_wkwebview` channel: the native delegate forwards `String`/`NSNumber` results unchanged, `runJavaScriptReturningResult` returns that value unchanged, and `_decodeJavaScriptResult` decodes the nested JSON string into the `Map` the new branch inspects. The direct-evaluation fix is therefore contract-compatible on both possible return shapes.
+- Added `run_desktop_e2e.sh` outside the repository to run the Desktop E2E, capture the console log, count acceptance markers, list `CHATGPT NETWORK PROBE DIAGNOSTICS records=N` values, and run the artifact verifier. Validated against synthetic PASS and FAIL logs.
+- Interactive `flutter run -d macos` E2E and the workspace artifact check remain pending. Phase 25.7 is not accepted.
