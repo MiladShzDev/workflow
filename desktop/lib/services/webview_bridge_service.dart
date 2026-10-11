@@ -1758,11 +1758,14 @@ JSON.stringify({
       // Capture the native channel fields before running secondary probes. The
       // platform exception can carry NSError details that toString() omits.
       if (error is PlatformException) {
-        final nativeDetails = jsonEncode({
-          'code': error.code,
-          'message': error.message,
-          'details': error.details,
-        });
+        final nativeDetails = jsonEncode(
+          {
+            'code': error.code,
+            'message': error.message,
+            'details': error.details,
+          },
+          toEncodable: (value) => value.toString(),
+        );
         final boundedNativeDetails = nativeDetails.length > 3000
             ? nativeDetails.substring(0, 3000)
             : nativeDetails;
