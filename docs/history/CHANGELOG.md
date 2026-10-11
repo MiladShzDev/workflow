@@ -258,3 +258,7 @@
 
 - Added debug-only indexed JSON chunks of the exact generated Network Probe installer on evaluation failure, plus bounded structured Flutter `PlatformException` fields (`code`, `message`, `details`).
 - Source commit: `f4e6f20548e85959201cb3700fc27ecf94eeb603`. Diagnostic only; no root cause or E2E acceptance is claimed. Local formatting, focused tests, analyzer, and macOS E2E remain pending.
+
+### Follow-up — diagnostic serialization safety
+- Hardened native `PlatformException.details` serialization with a string fallback so logging an unexpected platform object does not suppress the source capture.
+- Commit: `680199a81c400f85d899dfa41ce218c20b9b1aa6`; validation pending.
