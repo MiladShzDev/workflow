@@ -477,6 +477,40 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertGreaterEqual(evidence.latency_ms, 0)
 
 
+    def test_explicit_provider_failure_preserves_original_reason(self):
+        provider = MockProvider()
+
+        async def send_failure(prompt, request_id, interaction_kind="execution"):
+            return {
+                "success": False,
+                "reason": "Server disconnected without sending a response.",
+                "response": "",
+            }
+
+        provider.send = send_failure
+        init_registry(MockManager(provider))
+        bridge = ProviderBridge()
+
+        with patch.object(bridge.response_pipeline, "process") as process:
+            result = asyncio.run(
+                bridge.execute(
+                    "mock",
+                    "test prompt",
+                    "request-provider-failure-envelope",
+                )
+            )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["reason"],
+            "Server disconnected without sending a response.",
+        )
+        self.assertEqual(
+            result["raw"]["reason"],
+            "Server disconnected without sending a response.",
+        )
+        process.assert_not_called()
+
     def test_provider_bridge_response_pipeline(
         self,
     ):
