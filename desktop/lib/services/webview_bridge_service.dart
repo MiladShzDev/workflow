@@ -1221,8 +1221,9 @@ class WebViewBridgeService {
   ) async {
     if (!_chatGPTNetworkProbeAttemptedControllers.add(controller)) return;
     var installerScriptLength = 0;
+    var installerScript = '';
     try {
-      final installerScript = '''
+      installerScript = '''
 (() => {
   // This marker distinguishes JavaScript parse/evaluation failure from a
   // runtime failure after the installer begins executing.
