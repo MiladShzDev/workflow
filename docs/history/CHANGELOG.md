@@ -198,3 +198,10 @@
 - No FastAPI change made; further change must be driven by a fresh local Desktop trace showing the reader bound or terminal-event handling is the failure point. Local validation and real Desktop E2E remain pending.
 
 - 2026-10-10: Bounded recursive ChatGPT WebView network-probe iframe traversal (depth one, at most three frames) after the new macOS log continued to show repeated JavaScript-evaluation errors and zero probe records. This is unvalidated mitigation; local tests and real Desktop E2E remain pending.
+
+## 2026-10-11 — Phase 25.7 — Remove eval-based wrapper from the ChatGPT network-probe installer
+
+- Removed the `eval(${jsonEncode(installerScript)})` wrapper from `_installChatGPTNetworkRequestProbes` and passed `installerScript` directly to `runJavaScriptReturningResult`. ChatGPT's Content Security Policy has no `unsafe-eval`, so WebKit rejected the wrapper with `EvalError` before the installer ran.
+- The installer is a self-contained IIFE that already returns `JSON.stringify({installed, ...})`, so the wrapper was unnecessary; the install check now reads `decoded['installed']`. Existing error diagnostics, fetch/XHR hooks, SSE collection, response extraction, semantic filters, and terminal-event logic are unchanged.
+- Changed file: `desktop/lib/services/webview_bridge_service.dart`. Commit: `29b3b4219ac516ebc2e807d2dee3f9aee4462d6c`. Local validation on this branch: focused Flutter test 35/35 PASS, `flutter analyze` 0 errors / 0 new warnings, `git diff --check` clean.
+- Real macOS Desktop E2E, workspace materialization, and `Batch25Acceptance` file read-back remain pending on the developer machine; the backend could not be started in the review environment (PyPI unreachable). Phase 25.7 is not accepted.
