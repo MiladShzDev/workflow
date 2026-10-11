@@ -1688,3 +1688,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - The latest macOS log fails at `FWFEvaluateJavaScriptError` before the installer-entry marker. Reviewing the exact installer template exposed three newline escapes inside a non-raw Dart triple-quoted string that were not doubled for Dart; Dart would turn them into physical line feeds inside JavaScript single-quoted literals, explaining the pre-entry syntax failure.
 - Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` corrects the two appended separators and the line-boundary lookup. This diagnosis is source-based and needs a new macOS run to confirm.
 - Acceptance still requires desktop-driven creation in `Batch25Acceptance` and read-back verifying `README.md` exactly `Batch 25.7 acceptance artifact.` and `acceptance.txt` exactly `PROJECT_E2E_OK`. The prompt's `PROJECT_EE_OK` is incorrect. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Existing-workspace artifact task admission (validation pending)
+
+- The latest `log.txt` shows semantic admission succeeded, but it contains only the provider send for `semantic_admission`; it does not show provider planning, file creation/read-back, or final acceptance. The task-status response bodies are absent, so the exact terminal state remains unverified.
+- Source inspection found that a PROJECT-classified request with root-relative artifact operations and no Project identity can be rejected before provider planning. A bounded fallback now sends eligible artifact/UI tasks through ordinary provider execution and preserves ActionProtocol validation; it does not execute provider-supplied operations directly.
+- Local tests and desktop runtime validation are pending. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked. Required exact artifacts remain `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`.
