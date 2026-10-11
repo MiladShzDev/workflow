@@ -1,3 +1,11 @@
+## 2026-10-11 — Phase 25.7 — inert WebKit payload-size ladder (REMOTE DIAGNOSTIC EDIT / LOCAL VALIDATION PENDING)
+
+- Source commit: `2c1a0b7357498e367a15028f5171e4c3e9f84063`.
+- After the Network Probe installer evaluation fails, the desktop bridge now evaluates inert, comment-only JavaScript payloads at approximately 4, 8, 16, 24, and 32 KiB and logs a bounded PASS/FAIL result for each. Each probe is syntactically simple and contains no page access, network calls, user content, `eval`, or `new Function`.
+- Purpose: determine whether WebKit rejects source payloads near the generated installer size. This ladder does **not** parse or execute the failed installer and cannot prove that size is the cause; if all sizes pass, the failure remains specific to the installer body or its runtime context.
+- This remote source edit has not been locally formatted, analyzed, tested, built, or run on macOS. Run Dart format/no-change check, focused WebView tests, `flutter analyze`, then rerun the exact macOS desktop scenario and capture every `CHATGPT WEBKIT PAYLOAD SIZE PROBE` line.
+- Acceptance remains unproven: required Workspace files are `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`, and both must be read back from the intended workspace. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — direct WebKit preflight instrumentation (NOT ACCEPTED)
 - Commit `7d5b9605437bda2a39f207d6a8688ba36c9eacec` adds a tiny `runJavaScriptReturningResult` preflight immediately before the generated ChatGPT Network Probe installer; follow-up commit `c6f5cbba14edebf60ecc228556f18a4be7429471` corrects whitespace normalization in its bounded error log. It logs `CHATGPT WEBKIT PREFLIGHT PASS` with a marker/readiness/fetch-type result, or `CHATGPT WEBKIT PREFLIGHT FAIL`.
 - A preflight failure does not prevent the installer attempt. Compare preflight outcome with the installer error and post-failure diagnostic to distinguish general WebKit evaluation failure from an installer-specific failure.
