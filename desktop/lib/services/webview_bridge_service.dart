@@ -1715,6 +1715,29 @@ class WebViewBridgeService {
       // previously rejected the wrapper before the installer could run.
       // _decodeJavaScriptResult accepts either the JSON string this returns or
       // an already-decoded object, so both shapes stay supported.
+      // Run a tiny direct WebKit evaluation immediately before the large
+      // installer. This separates controller/page evaluation failures from
+      // failures specific to the generated installer script. Never block the
+      // installer attempt on a failed preflight; log bounded error detail.
+      try {
+        final preflight = await controller
+            .runJavaScriptReturningResult('''
+JSON.stringify({
+  marker: 'MYAGENT_WEBKIT_PREFLIGHT_OK',
+  ready: document.readyState,
+  fetchType: typeof window.fetch
+})
+''')
+            .timeout(const Duration(seconds: 3));
+        debugPrint('CHATGPT WEBKIT PREFLIGHT PASS: $preflight');
+      } catch (error) {
+        final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ');
+        final boundedDiagnostic = diagnostic.length > 240
+            ? diagnostic.substring(0, 240)
+            : diagnostic;
+        debugPrint('CHATGPT WEBKIT PREFLIGHT FAIL: $boundedDiagnostic');
+      }
+
       final result = await controller.runJavaScriptReturningResult(
         installerScript,
       );
