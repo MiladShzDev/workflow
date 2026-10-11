@@ -687,3 +687,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Changed path/content heuristics to act only as fallbacks when canonical operation parameters are absent. Added a regression that checks both exact paths and exact contents for the two Batch 25.7 artifacts.
 - No local command was run in this remote-edit environment. Required local validation: `cd backend && python -m pytest tests/test_semantic_nlu_integration.py -q`, then relevant backend regression tests and `git diff --check`.
 - Desktop UI E2E has not been run and no acceptance is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED until both files are created and their exact contents read back through the actual Desktop UI.
+
+
+## 2026-10-11 — Existing-workspace task execution handoff (remote draft; validation pending)
+
+- Changed `ApplicationIntentIntegrationBoundary` to preserve admitted TASK intent and provide a separate canonical `StructuredIntent` for supported local operations. Bounded existing-workspace artifact PROJECT requests use the same handoff after passing admission checks.
+- Changed `TaskRunner` to pass the canonical execution intent to `ExecutionEngine`, while retaining the original admitted intent for reporting.
+- Added a regression test asserting both exact relative paths and exact contents survive admission unchanged, plus assertions for the existing-workspace fallback.
+- Tests were not run in this environment. Required developer validation: `cd backend && python -m pytest tests/test_application_intent_integration.py -q`, then relevant backend regressions, then the actual macOS desktop E2E with response-body read-back from the active workspace.
+- Acceptance is NOT claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked until exact desktop-created artifacts are read back from `Batch25Acceptance`.
