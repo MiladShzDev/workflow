@@ -1363,7 +1363,7 @@ class WebViewBridgeService {
                     if (!line || line.indexOf('data:') !== 0) return;
                     var payload = line.slice(5).trim();
                     if (payload === '[DONE]') {
-                      conversationResponseBuffer += line + '\n';
+                      conversationResponseBuffer += line + '\\n';
                       conversationTerminalSeen = true;
                       return;
                     }
@@ -1386,10 +1386,10 @@ class WebViewBridgeService {
                         patch.v.some(isRelevantPatch);
                     };
                     if (!isRelevantPatch(event)) return;
-                    conversationResponseBuffer += line + '\n';
+                    conversationResponseBuffer += line + '\\n';
                     if (conversationResponseBuffer.length > maxConversationCaptureBytes) {
                       var overflow = conversationResponseBuffer.length - maxConversationCaptureBytes;
-                      var nextLineBoundary = conversationResponseBuffer.indexOf('\n', overflow);
+                      var nextLineBoundary = conversationResponseBuffer.indexOf('\\n', overflow);
                       conversationResponseBuffer = conversationResponseBuffer.slice(
                         nextLineBoundary >= 0 ? nextLineBoundary + 1 : overflow
                       );
