@@ -289,3 +289,11 @@
 - Fixed `IntentConverter._extract_parameters` so text-based filename/content heuristics only fill missing canonical values; they no longer overwrite explicit per-operation `path` or `content`.
 - Added a regression for the Batch 25.7 acceptance request with `README.md` and `acceptance.txt`, guarding against both paths being replaced by the version token `25.7`.
 - Remote branch edit only. Local tests and actual Desktop UI E2E have not been run; Phase 25.7 remains OPEN / NOT ACCEPTED until both required artifacts are created and read back exactly.
+
+
+## 2026-10-11 — Preserve admitted file-task operations through execution
+
+- Fixed the handoff gap between semantic admission and execution: admitted TASK operations and bounded existing-workspace artifact PROJECT operations are now adapted to a canonical `StructuredIntent` and passed to the existing ActionProtocol/ActionValidator execution path.
+- Kept the original `NaturalLanguageIntent` separately for admission diagnostics; the provider-supplied graph is not executed directly.
+- Added regression coverage for exact multi-file paths/content and the bounded existing-workspace artifact route.
+- Validation is pending on the developer machine; Phase 25.7 remains OPEN / NOT ACCEPTED until the real macOS desktop UI creates and reads back both exact artifacts.
