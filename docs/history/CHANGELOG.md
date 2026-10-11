@@ -253,3 +253,8 @@
 - Recorded another developer `flutter run -d macos` trace: build/page load, bridge smoke, preflight, and inert 4–32 KiB payload probes pass, but the 22,953-character installer evaluation still fails before its entry marker.
 - Probe records remain zero, the semantic-admission observer times out, and the bridge returns an empty non-JSON response. The varying iframe count (1 in this run, 2 in the previous run) does not change the observed failure boundary.
 - No implementation fix or E2E acceptance is claimed. Exact generated-script capture and full native NSError detail remain the next diagnostic requirement; Phase 25.7 stays OPEN / NOT ACCEPTED, PR #295 draft/unmerged, Phase 26 blocked.
+
+## 2026-10-11 — Phase 25.7 — capture exact installer source and native WebKit error (validation pending)
+
+- Added debug-only indexed JSON chunks of the exact generated Network Probe installer on evaluation failure, plus bounded structured Flutter `PlatformException` fields (`code`, `message`, `details`).
+- Source commit: `f4e6f20548e85959201cb3700fc27ecf94eeb603`. Diagnostic only; no root cause or E2E acceptance is claimed. Local formatting, focused tests, analyzer, and macOS E2E remain pending.
