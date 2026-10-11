@@ -696,3 +696,5 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Added a regression test asserting both exact relative paths and exact contents survive admission unchanged, plus assertions for the existing-workspace fallback.
 - Tests were not run in this environment. Required developer validation: `cd backend && python -m pytest tests/test_application_intent_integration.py -q`, then relevant backend regressions, then the actual macOS desktop E2E with response-body read-back from the active workspace.
 - Acceptance is NOT claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked until exact desktop-created artifacts are read back from `Batch25Acceptance`.
+
+- Follow-up review extended the fix into `ExecutionEngine`: pre-admitted `StructuredIntent` now reaches `ActionMapper` and `_execute_actions` rather than falling through to provider routing. Added a focused test for this branch. This is source-level change only; tests remain unrun here.
