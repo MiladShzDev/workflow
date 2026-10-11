@@ -1765,6 +1765,30 @@ JSON.stringify({
         'script_chars=$installerScriptLength: $boundedDiagnostic',
       );
 
+      // Probe WebKit's source-size handling with inert, syntactically valid
+      // comment-only scripts. This does not parse or execute the failed
+      // installer, but can show whether a payload near its size is rejected.
+      // Keep each result bounded and continue after an individual failure.
+      for (final targetSize in <int>[4096, 8192, 16384, 24576, 32768]) {
+        try {
+          final paddingLength = targetSize > 10 ? targetSize - 10 : 0;
+          final paddedScript =
+              '/*${List<String>.filled(paddingLength, 'x').join()}*/ true;';
+          await controller
+              .runJavaScriptReturningResult(paddedScript)
+              .timeout(const Duration(seconds: 2));
+          debugPrint(
+            'CHATGPT WEBKIT PAYLOAD SIZE PROBE PASS '
+            'script_chars=${paddedScript.length}',
+          );
+        } catch (sizeError) {
+          debugPrint(
+            'CHATGPT WEBKIT PAYLOAD SIZE PROBE FAIL '
+            'script_chars=$targetSize error_type=${sizeError.runtimeType}',
+          );
+        }
+      }
+
       // A successful smoke check before installation does not tell us whether
       // WebKit remains alive after this evaluation fails. Immediately run one
       // tiny, bounded follow-up evaluation to distinguish an installer-specific
