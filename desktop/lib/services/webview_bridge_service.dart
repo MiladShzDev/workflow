@@ -1731,7 +1731,7 @@ JSON.stringify({
             .timeout(const Duration(seconds: 3));
         debugPrint('CHATGPT WEBKIT PREFLIGHT PASS: $preflight');
       } catch (error) {
-        final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ');
+        final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ');
         final boundedDiagnostic = diagnostic.length > 240
             ? diagnostic.substring(0, 240)
             : diagnostic;
