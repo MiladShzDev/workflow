@@ -1223,8 +1223,10 @@ class WebViewBridgeService {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
   function installNetworkRequestProbe(targetWindow, sharedState) {
+    var installStage = 'entry';
     try {
       if (targetWindow.__myagentNetworkRequestProbe) return;
+      installStage = 'state-init';
       var state = sharedState || {
         records: [],
         installed_at: Date.now(),
@@ -1285,6 +1287,7 @@ class WebViewBridgeService {
           likely_json: lowerContentType.indexOf('application/json') >= 0
         };
       };
+      installStage = 'fetch-hook';
       var originalFetch = targetWindow.fetch;
       if (typeof originalFetch === 'function') {
         targetWindow.fetch = function(input, init) {
@@ -1594,6 +1597,7 @@ class WebViewBridgeService {
           });
         };
       }
+      installStage = 'xhr-hook';
       var OriginalXHR = targetWindow.XMLHttpRequest;
       if (OriginalXHR && OriginalXHR.prototype) {
         var originalOpen = OriginalXHR.prototype.open;
@@ -1642,8 +1646,16 @@ class WebViewBridgeService {
           return originalSend.apply(this, arguments);
         };
       }
+      installStage = 'publish-state';
       targetWindow.__myagentNetworkRequestProbe = state;
-    } catch (_) {}
+    } catch (error) {
+      try {
+        targetWindow.__myagentNetworkProbeInstallError = {
+          stage: installStage,
+          name: String(error && error.name || 'Error').slice(0, 80)
+        };
+      } catch (_) {}
+    }
   }
 
   // WebKit pages can contain many nested frames. Bound traversal so a
@@ -1712,7 +1724,8 @@ class WebViewBridgeService {
       textDecoderType: typeof window.TextDecoder,
       urlType: typeof window.URL,
       iframeCount: document.querySelectorAll('iframe').length,
-      probePresent: Boolean(window.__myagentNetworkRequestProbe)
+      probePresent: Boolean(window.__myagentNetworkRequestProbe),
+      probeInstallError: window.__myagentNetworkProbeInstallError || null
     });
   } catch (error) {
     return JSON.stringify({
