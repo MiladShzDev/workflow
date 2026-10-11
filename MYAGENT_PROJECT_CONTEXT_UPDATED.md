@@ -1,3 +1,11 @@
+## 2026-10-11 — Phase 25.7: CI failed after bridge diagnostic (LOCAL VALIDATION REQUIRED)
+
+- Current branch head after documentation: `6728f1a089c3be9ff4086185e2ff754330c82469`.
+- GitHub Actions reports Desktop CI and Backend CI failed for code head `8ee06452621b0e5c5da10bf8cd612901be326947`; jobs completed unusually quickly (about 9 seconds and 2 seconds). Available connector output did not expose job steps or logs (`BlobNotFound`), so the actual failure cause is unknown.
+- Do not infer these checks failed because of the Dart diagnostic change without the missing annotations/logs. Do not rerun blindly or add more code until the failure is understood.
+- Next: obtain actual failed-step output, then run local `dart format`, `flutter analyze`, focused Flutter tests and backend tests; after that, rerun the real macOS Batch25Acceptance scenario.
+- Phase 25.7 remains OPEN / NOT ACCEPTED, PR #295 remains open/draft/unmerged, and Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7: probe-failure follow-up bridge diagnostic (REMOTE EDIT / LOCAL VALIDATION PENDING)
 
 - Static JavaScript syntax parsing passed for the current network-probe installer and response-snapshot scripts after resolving Dart interpolation; this does not establish WebKit runtime success.
