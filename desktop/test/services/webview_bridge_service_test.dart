@@ -94,4 +94,61 @@ void main() {
     },
   );
 
+
+  test(
+    'planning SSE reconstructs content patches and ignores protocol metadata',
+    () {
+      const expected =
+          '{"schema_version":"1","plan_id":"p1","mission_id":"m1",'
+          '"project_id":"p1","workspace_id":"w1","project_intent":"create"}';
+      final events = <Map<String, dynamic>>[
+        {
+          'p': '',
+          'o': 'patch',
+          'v': [
+            {
+              'p': '/message/content/parts/0',
+              'o': 'append',
+              'v': '{"schema_version":"1","plan_id":"p1",'
+                  '"mission_id":"m1",',
+            },
+            {
+              'p': '/message/metadata',
+              'o': 'append',
+              'v': 'SHOULD_NOT_APPEAR',
+            },
+            {
+              'p': '/message/content/parts/0',
+              'o': 'append',
+              'v': '"project_id":"p1","workspace_id":"w1",'
+                  '"project_intent":"create"}',
+            },
+          ],
+        },
+        {
+          'p': '/message/status',
+          'o': 'replace',
+          'v': 'finished_successfully',
+        },
+        {
+          'p': '/message/end_turn',
+          'o': 'replace',
+          'v': true,
+        },
+      ];
+      final sse = events.map((event) => 'data: ${jsonEncode(event)}').join(
+            '\n\n',
+          );
+
+      expect(
+        WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+        expected,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTSseTerminal(sse),
+        isTrue,
+      );
+    },
+  );
+
 }
