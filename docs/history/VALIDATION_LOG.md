@@ -1,3 +1,12 @@
+## 2026-10-11 — Phase 25.7 — isolate swallowed probe installer exception (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Local validation evidence: the focused WebView semantic extraction suite passed 35 tests. `flutter analyze` completed with 59 info/warning diagnostics and no reported errors in the pasted output. `dart format --output=none --set-exit-if-changed` reported that the Dart file changed formatting; the formatter must be run in write mode and then the format check repeated.
+- Runtime diagnostic shows the WebView JS bridge remains responsive and browser APIs are present, but the root probe global is absent after installation failure. This still does not reveal the installer’s swallowed exception.
+- Added internal installation-stage tracking (`entry`, `state-init`, `fetch-hook`, `xhr-hook`, `publish-state`) and records only the stage plus bounded JavaScript error name on the target window. The existing post-failure diagnostic now reports this metadata without page/response content.
+- Source commit: `f1bc733fb0be2e3f22b61c2e42e4174c51c9426b`. This is diagnostic instrumentation only; it has not been validated locally and does not claim a fix.
+- Do not use GitHub Actions for project validation. Pull the branch change, run local formatter in write mode, repeat format check, `flutter analyze`, and the focused WebView tests. Then rerun Desktop and provide the `CHATGPT JS BRIDGE POST-INSTALL-FAILURE DIAGNOSTICS` line.
+- Acceptance task must use exact `PROJECT_E2E_OK`; the pasted run used `PROJECT_EE_OK`. Workspace file creation/read-back is still unverified. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — bounded WebKit capability diagnostics after probe-install failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
 
 - Developer-machine output shows the full network-probe evaluation fails, while a separate minimal JavaScript evaluation succeeds. This narrows the symptom to the installer evaluation or its interaction with the page; it does not establish the exact cause.
