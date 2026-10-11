@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import logging
 
 from agent.domain.canonical_application_intent import CanonicalApplicationIntentAdapter
 from agent.domain.intake import MissionIntakeRequest
@@ -24,6 +25,9 @@ from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBounda
 from agent.semantic.nlu import Phase25IntentKind
 from agent.semantic.nlu import NaturalLanguageIntentResolver, ProviderRequiredError
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
+
+
+_logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,6 +197,16 @@ class ApplicationIntentIntegrationBoundary:
         if application_intent is None:
             if resolved.kind == "create_file":
                 return ApplicationIntentIntegrationResult(handled=False)
+            if self._is_existing_workspace_task(resolved):
+                _logger.info(
+                    "NLU_EXISTING_WORKSPACE_TASK request_id=%s operations=%s",
+                    request_id,
+                    sorted({operation["kind"] for operation in resolved.operations}),
+                )
+                return ApplicationIntentIntegrationResult(
+                    handled=False,
+                    resolved_intent=resolved,
+                )
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
@@ -225,6 +239,63 @@ class ApplicationIntentIntegrationBoundary:
             plan=provider_plan.plan,
             provider_plan=provider_plan,
         )
+
+    @staticmethod
+    def _is_existing_workspace_task(intent) -> bool:
+        """Route bounded artifact/UI tasks to normal execution when no Project identity exists.
+
+        A PROJECT classification alone must not force Project creation for a task
+        that targets an existing workspace. These operations still pass through
+        the ordinary provider execution and ActionProtocol validation boundary;
+        this predicate never executes the provider-supplied operation graph.
+        """
+        if not isinstance(intent, NaturalLanguageIntent):
+            return False
+        if intent.phase25_kind != Phase25IntentKind.PROJECT or not intent.operations:
+            return False
+
+        allowed_operations = {
+            "create_file",
+            "write_file",
+            "create_directory",
+            "list_files",
+            "search_files",
+            "computer_use",
+        }
+        if any(
+            not isinstance(operation, dict)
+            or operation.get("kind") not in allowed_operations
+            or not isinstance(operation.get("parameters", {}), dict)
+            for operation in intent.operations
+        ):
+            return False
+
+        artifact_operations = [
+            operation
+            for operation in intent.operations
+            if operation["kind"] in {"create_file", "write_file"}
+        ]
+        if not artifact_operations:
+            return False
+
+        for operation in intent.operations:
+            kind = operation["kind"]
+            parameters = operation.get("parameters", {})
+            if kind in {"create_file", "write_file", "create_directory"}:
+                path = parameters.get("path")
+                if not isinstance(path, str) or not path.strip():
+                    return False
+                normalized = path.strip().replace("\\", "/")
+                if normalized.startswith("/") or any(
+                    part in {".", ".."} for part in normalized.split("/")
+                ):
+                    return False
+                if kind in {"create_file", "write_file"} and not isinstance(
+                    parameters.get("content"), str
+                ):
+                    return False
+
+        return True
 
     @staticmethod
     def _canonical_project_plan_request(
