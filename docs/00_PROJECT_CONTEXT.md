@@ -1,3 +1,9 @@
+## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
+- Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
+- The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
+- No production-code change is justified by this log alone. Next diagnostic must isolate the generated installer failure without relying on CSP-blocked `eval`/`new Function`; then rerun on macOS with the exact acceptance contents and read back both files.
+- Local validation was not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — installer-size diagnostic added (remote edit; local validation pending)
 - Source commit `d07cc35f634ea20793915da9000ac94e65c7a1ab` adds the generated installer character count to the bounded WebView install error log. It is diagnostic instrumentation only; no root cause or fix is established.
 - Runtime evidence still shows `FWFEvaluateJavaScriptError`, `installerEntered=false`, no installer metadata, and zero probe records. Local format/analyze/tests and real macOS Desktop E2E have not run after this edit.
