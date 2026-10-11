@@ -1689,7 +1689,7 @@ class WebViewBridgeService {
     } catch (error) {
       // Keep enough native/JavaScript error detail to diagnose WebKit failures,
       // while bounding logs and never including page or response content.
-      final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ');
+      final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ');
       final boundedDiagnostic = diagnostic.length > 240
           ? diagnostic.substring(0, 240)
           : diagnostic;
