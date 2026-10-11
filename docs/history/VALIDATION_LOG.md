@@ -654,3 +654,7 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - This is diagnostic instrumentation only; it does not establish the root cause or change installer behavior. The change has **not** been locally formatted, analyzed, tested, built, or run on macOS in this environment.
 - Required developer-machine validation: run `dart format` and its no-change check, focused WebView tests, `flutter analyze`, then reproduce the same macOS run and provide the native-error line plus all indexed source chunks. Inspect the reconstructed exact source and native NSError payload before changing installer logic.
 - Phase 25.7 remains OPEN / NOT ACCEPTED. Workspace acceptance still requires creation through the desktop task and exact read-back of `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`; Phase 26 remains blocked.
+
+### Diagnostic follow-up — serialization hardening
+- Commit `680199a81c400f85d899dfa41ce218c20b9b1aa6` adds a `toEncodable` fallback to native error-detail serialization so unexpected platform detail objects cannot abort the diagnostic path before the installer source is captured.
+- Still unvalidated locally; no test or macOS runtime pass is claimed.
