@@ -623,3 +623,14 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - No production-code change is justified by this evidence alone. Next discriminator: on the developer Mac, evaluate the exact current generated installer body on the same WebView controller/page with native error detail preserved, then isolate sections only if the failure reproduces. Do not use `eval` or `new Function` as a workaround.
 - The submitted task text used `PROJECT_EE_OK`; acceptance requires `PROJECT_E2E_OK`. The log does not show successful task execution or exact-content Workspace read-back. The HTTP 200 for `POST /send` is not acceptance evidence.
 - Local formatting, focused tests, `flutter analyze`, and app validation after the latest source edits are not established by this log. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — repeated developer macOS run (NOT ACCEPTED)
+
+- Second user-provided `flutter run -d macos` log reproduces the same boundary: app build and ChatGPT page load pass; bridge smoke and WebKit preflight pass; the 22,953-character Network Probe installer evaluation throws `FWFEvaluateJavaScriptError`.
+- Inert comment-only payload probes at 4, 8, 16, 24, and 32 KiB pass again. Post-failure diagnostics show `iframeCount=2`, `probePresent=false`, `installerEntered=false`, and no probe errors; semantic probe records remain zero and the observer times out.
+- The request was submitted to the provider (`POST /send [200]`), but the bridge boundary contains an empty, non-JSON response (`response_length=0`, `json_parseable=false`). This is a failed E2E run, not acceptance evidence.
+- The prompt again contains the wrong sentinel `PROJECT_EE_OK`; required acceptance content is exactly `PROJECT_E2E_OK`. No successful Workspace artifact creation or exact-content read-back appears in this log.
+- Together with the prior host-engine static parse result, the evidence narrows but does not resolve the fault: inert WebKit evaluations work and the extracted installer parses in the available host engine, yet the live WebKit installer evaluation fails before its entry marker. Do not infer CSP, payload cap, or a specific syntax/runtime cause without the native error and exact generated script.
+- No application-code change is made from this repeated log alone. Next discriminating run: on the developer Mac and current branch, log the full generated script (or a safely captured local artifact plus hash), run it on the same WebView/page while preserving the complete native NSError details, and compare against the extracted source; only then isolate installer sections. Avoid `eval`/`new Function` workarounds.
+- Validation after latest source edits is not established by the supplied run. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
