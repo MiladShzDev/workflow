@@ -772,3 +772,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Developer ran `flutter analyze` from `desktop/`: completed with **59 issues** (infos/warnings, including deprecated `withOpacity`, `avoid_print`, interpolation/style lints, and unnecessary casts); no analyzer error was shown in the supplied output.
 - These results validate the focused service tests and analyzer execution only. The actual macOS Desktop Batch 25.7 E2E has not yet been reported, so the WebView content-process termination/root cause is not confirmed resolved.
 - Phase 25.7 remains **OPEN / NOT ACCEPTED** until the actual Desktop Agent creates and reads back exact contents: `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`. Phase 26 remains blocked.
+
+## 2026-10-12 — WebKit process termination follow-up (REMOTE CODE CHANGE / VALIDATION PENDING)
+
+- Latest supplied macOS trace confirms the installer and preflight both pass, then Fetch probes observe `/backend-api/f/conversation`; before semantic extraction completes, WebKit reports `webContentProcessTerminated`, and the bridge returns `chatgpt_webview_javascript_unavailable`. The backend records `provider_response_unsuccessful`; `POST /send` HTTP 200 is not task success.
+- The prior change stopped cloning unrelated ChatGPT responses, but this trace still terminates during the conversation request. That narrows the suspected pressure source to reading a cloned streaming conversation response, although the log alone cannot prove causation.
+- Commits `9f1b58ae3b2532c05275408f1df2e9bbe49c7825` and `1530ce2df2f4cf413fe8f27493f0c33497b4b310` make Fetch observation metadata-only: no response cloning or body reader; existing DOM snapshot and XHR observation paths remain. This intentionally trades Fetch-SSE capture for avoiding clone/tee buffering in WebKit.
+- Local Dart formatting, focused tests, `flutter analyze`, macOS runtime and actual Desktop E2E are **pending**. Do not claim this fixes the process termination until a fresh macOS run confirms the WebContent process remains alive and the two artifacts are created/read back.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
