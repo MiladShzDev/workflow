@@ -21,6 +21,10 @@ class WebViewBridgeService {
   @visibleForTesting
   static const int chatGPTNetworkPayloadLimit = 64 * 1024;
   @visibleForTesting
+  static const int chatGPTNetworkPayloadChunkSize = 12 * 1024;
+  @visibleForTesting
+  static const int chatGPTSseCaptureByteLimit = 128 * 1024;
+  @visibleForTesting
   static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
   static void register(String provider, WebViewController controller) {
@@ -1021,24 +1025,21 @@ class WebViewBridgeService {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
+  const semanticMode = "$interactionKind" === "semantic_admission";
+  const semanticText = semanticMode && probe &&
+      typeof probe.semantic_sse === "string" ? probe.semantic_sse : "";
+  const latestText = !semanticMode && probe &&
+      typeof probe.latest_sse === "string" ? probe.latest_sse : "";
+  // Send only one small chunk per WebKit bridge call. A JSON-escaped 64 KiB
+  // SSE string can exceed WKWebView's safe evaluateJavaScript return size.
   return JSON.stringify({
-    // Return only the stream used by this interaction. Sending both SSE
-    // buffers doubles the WebKit bridge payload, and JSON escaping can expand
-    // each buffer substantially before WKWebView serializes the result.
-    semantic_sse: "$interactionKind" === "semantic_admission" &&
-        probe && typeof probe.semantic_sse === "string"
-        ? probe.semantic_sse.slice(-$chatGPTNetworkPayloadLimit)
-        : "",
-    semantic_sse_at: "$interactionKind" === "semantic_admission" &&
-        probe && probe.semantic_sse_at
+    semantic_sse: semanticText.slice(0, $chatGPTNetworkPayloadChunkSize),
+    semantic_sse_length: semanticText.length,
+    semantic_sse_at: semanticMode && probe && probe.semantic_sse_at
         ? Number(probe.semantic_sse_at)
         : 0,
-    latest_sse: "$interactionKind" !== "semantic_admission" &&
-        probe && typeof probe.latest_sse === "string"
-        ? probe.latest_sse.slice(-$chatGPTNetworkPayloadLimit)
-        : "",
-    latest_sse_at: "$interactionKind" !== "semantic_admission" &&
-        probe && probe.latest_sse_at
+    latest_sse: latestText.slice(-$chatGPTNetworkPayloadLimit),
+    latest_sse_at: !semanticMode && probe && probe.latest_sse_at
         ? Number(probe.latest_sse_at)
         : 0,
     latest_sse_complete: probe && probe.latest_sse_complete === true,
@@ -1054,6 +1055,36 @@ class WebViewBridgeService {
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
+        // Reassemble semantic-admission SSE with bounded bridge returns. Keep
+        // the original event framing intact by concatenating consecutive
+        // slices from the page's captured buffer before running the parser.
+        if (interactionKind == 'semantic_admission') {
+          final firstChunk = decoded['semantic_sse'];
+          final totalLength = decoded['semantic_sse_length'];
+          if (firstChunk is String && totalLength is num) {
+            final assembled = StringBuffer(firstChunk);
+            var offset = firstChunk.length;
+            while (offset < totalLength) {
+              final chunkEnd = (offset + chatGPTNetworkPayloadChunkSize)
+                  .clamp(0, totalLength.toInt());
+              final chunkResult = await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  const value = probe && typeof probe.semantic_sse === "string"
+      ? probe.semantic_sse
+      : "";
+  return JSON.stringify(value.slice($offset, $chunkEnd));
+})();
+''');
+              final chunk = _decodeJavaScriptString(chunkResult);
+              if (chunk == null || chunk.isEmpty) break;
+              assembled.write(chunk);
+              offset += chunk.length;
+            }
+            decoded['semantic_sse'] = assembled.toString();
+            decoded['semantic_sse_length'] = offset;
+          }
+        }
         final sse = decoded['semantic_sse'];
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
@@ -1308,9 +1339,11 @@ class WebViewBridgeService {
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
             // Capture only the ChatGPT conversation SSE stream, asynchronously,
-            // from a clone that is cancelled at a strict byte limit. Never read
-            // unrelated Fetch bodies, and never await this reader before
-            // returning the original response to ChatGPT's UI.
+            // from a clone with a bounded 128 KiB byte budget. Transfer captured
+            // text to Dart in small chunks so the WebKit bridge never needs to
+            // serialize the full stream in one evaluateJavaScript result. Never
+            // read unrelated Fetch bodies or await this reader before returning
+            // the original response to ChatGPT's UI.
             try {
               var parsedUrl = new URL(String(url || ''), targetWindow.location.href);
               if (
@@ -1329,7 +1362,7 @@ class WebViewBridgeService {
                     var decoder = new TextDecoder();
                     var completed = false;
                     try {
-                      while (capturedBytes < 65536) {
+                      while (capturedBytes < $chatGPTSseCaptureByteLimit) {
                         var item = await reader.read();
                         if (item.done) {
                           completed = true;
@@ -1340,7 +1373,7 @@ class WebViewBridgeService {
                         // Keep the capture bounded even if a provider response
                         // is unexpectedly large. A truncated stream is never
                         // marked complete and therefore cannot be accepted.
-                        if (capturedBytes >= 65536) {
+                        if (capturedBytes >= $chatGPTSseCaptureByteLimit) {
                           try { await reader.cancel(); } catch (_) {}
                           break;
                         }
