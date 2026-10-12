@@ -148,22 +148,36 @@ class ExecutionEngine:
                             "context": context.get_context(),
                         }
             except Exception as exc:
-                context.update_task(
-                    task_index,
-                    "failed",
-                    "natural-language understanding failed",
-                    {"reason": str(exc)},
-                    [],
-                )
-                return {
-                    "success": False,
-                    "project": project_id,
-                    "task": task,
-                    "status": "semantic_resolution_failed",
-                    "reason": str(exc),
-                    "route": {"provider": None, "reason": "semantic_resolution_failed"},
-                    "context": context.get_context(),
-                }
+                if provider_name:
+                    # Explicit provider selection is an intentional fallback
+                    # boundary for any local semantic-resolution failure, not
+                    # only ProviderRequiredError. Do not bypass provider action
+                    # validation or execution checks below.
+                    self._logger.warning(
+                        "Local semantic resolution failed; continuing with explicit provider "
+                        "request_id=%s provider=%s error=%s",
+                        request_id,
+                        provider_name,
+                        exc,
+                    )
+                    local_actions, semantic_intent = [], None
+                else:
+                    context.update_task(
+                        task_index,
+                        "failed",
+                        "natural-language understanding failed",
+                        {"reason": str(exc)},
+                        [],
+                    )
+                    return {
+                        "success": False,
+                        "project": project_id,
+                        "task": task,
+                        "status": "semantic_resolution_failed",
+                        "reason": str(exc),
+                        "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                        "context": context.get_context(),
+                    }
 
             if local_actions and self._is_canonical_local_intent(semantic_intent):
                 return await self._execute_actions(
