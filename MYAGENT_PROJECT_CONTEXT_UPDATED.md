@@ -1731,3 +1731,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 ## 2026-10-12 — WebView process termination follow-up
 
 The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PASS`, then Fetch observation of `/backend-api/f/conversation`, followed by `webContentProcessTerminated` and semantic observer abort (`chatgpt_webview_javascript_unavailable`). `/send` HTTP 200 did not mean execution succeeded; backend logged `provider_response_unsuccessful`. The latest source commits (`9f1b58ae3b2532c05275408f1df2e9bbe49c7825`, `1530ce2df2f4cf413fe8f27493f0c33497b4b310`) remove Fetch response cloning/body consumption and keep only metadata observation, while leaving DOM snapshot and XHR observation paths. This is an unvalidated mitigation; no claim of E2E success. Require local Flutter tests/analyzer and actual macOS Desktop run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 blocked until both exact acceptance artifacts are created and read back through the real UI.
+
+
+## 2026-10-12 — Bounded ChatGPT SSE capture follow-up (validation pending)
+
+- Latest `log.txt` shows the conversation Fetch returned HTTP 200, but the metadata-only probe recorded no SSE payload; the observer timed out with an empty response and the backend rejected the provider result. This confirms the previous mitigation left no usable network response for this run, while the original WebKit termination cause remains unconfirmed.
+- Commit `190c0b6a71b6cfd43c993ae56c86830ec289c34f` adds a background reader for a clone of only `/backend-api/f/conversation`, capped at 64 KiB; the original Fetch response is returned immediately and other response bodies are not read. This remains unvalidated.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until Desktop UI creates and reads back `README.md` exactly `Batch 25.7 acceptance artifact.` and `acceptance.txt` exactly `PROJECT_E2E_OK`. Phase 26 remains blocked.
