@@ -9,7 +9,7 @@ import unittest
 from types import SimpleNamespace
 from pathlib import Path
 
-from agent.domain.models import Mission, MissionStatus, Project, Task
+from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatus
 from agent.actions.create_file import CreateFileAction
 from agent.actions.command import CommandAction
 from agent.actions.models import ActionRequest
