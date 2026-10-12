@@ -1,3 +1,18 @@
+## 2026-10-12 — Focused execution/provider validation — PASS
+
+- Developer-local command, run from `backend/` after fast-forward pull of `fix/existing-workspace-task-admission`:
+  ```bash
+  python -m pytest \
+    tests/test_execution_engine_coding_routing.py \
+    tests/test_execution_engine_false_positive_completion.py \
+    tests/test_provider_action_validation_e2e.py \
+    -q
+  ```
+- User-reported result: `5 passed in 0.08s` (`..... [100%]`).
+- This validates the three focused pytest modules for coding routing, false-positive completion, and provider action validation on the pulled revision. It does not establish that the full backend suite passes.
+- The prior pending entries above are superseded for this focused command by this reported passing run; no independent execution was performed in this editing environment.
+- Phase 25.7 Desktop E2E remains OPEN / NOT ACCEPTED until the actual Desktop agent creates and reads back `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK` from `/Users/milad/MyAgentWorkSpaces/Batch25Acceptance/`. Phase 26 remains blocked.
+
 ## 2026-10-12 — Provider action validation fixture follow-up — PENDING
 
 - Latest local run: 4 passed, 1 failed in the focused routing/provider-action suite. The failure now asserts zero actions because the test's `MockProvider` did not match the current `ProviderBridge` adapter contract: `send` lacked keyword-only `interaction_kind`, and `capabilities()` was absent.
