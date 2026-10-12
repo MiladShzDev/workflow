@@ -1,3 +1,8 @@
+## 2026-10-13 — Phase 25.7 — local file verification path implemented (validation pending)
+- TASK semantic graphs with supported file mutations/read-back are now routed into the canonical local ActionProtocol path rather than rejected solely because they include verification nodes.
+- Exact file content is checked against the content returned by a successful `read_file` action. Requested Desktop UI visibility remains explicitly `not_verified`; it is not inferred from backend filesystem evidence, and the overall request remains unsuccessful while that evidence is missing.
+- Source changes are committed remotely; local tests and actual Desktop E2E have not run after these changes. Phase 25.7 remains OPEN / NOT ACCEPTED until both required artifacts are read back exactly and visible in Desktop without restart. Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
 - Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
 - The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
