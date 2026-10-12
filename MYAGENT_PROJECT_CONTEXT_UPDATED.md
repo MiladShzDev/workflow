@@ -1738,3 +1738,10 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 - Latest `log.txt` shows the conversation Fetch returned HTTP 200, but the metadata-only probe recorded no SSE payload; the observer timed out with an empty response and the backend rejected the provider result. This confirms the previous mitigation left no usable network response for this run, while the original WebKit termination cause remains unconfirmed.
 - Commit `190c0b6a71b6cfd43c993ae56c86830ec289c34f` adds a background reader for a clone of only `/backend-api/f/conversation`, capped at 64 KiB; the original Fetch response is returned immediately and other response bodies are not read. This remains unvalidated.
 - Phase 25.7 remains OPEN / NOT ACCEPTED until Desktop UI creates and reads back `README.md` exactly `Batch 25.7 acceptance artifact.` and `acceptance.txt` exactly `PROJECT_E2E_OK`. Phase 26 remains blocked.
+
+
+## 2026-10-12 — Chunked SSE transfer follow-up (validation pending)
+
+- The latest log.txt shows a 70,473-character ChatGPT text/event-stream response with intent_class and operations markers, but semantic_admission still times out with an empty response. Focused Flutter tests passed before the latest code edit; flutter analyze reported 61 info/warning issues with no analyzer error shown. The real Desktop E2E failed.
+- Commit fbc2787a8c01fd879773e5c56a8a9c80a8d5067b changes semantic SSE transport to consecutive 12 KiB bridge chunks reassembled in Dart and raises the bounded capture budget to 128 KiB. Commit 9808b2448bfc600ee59ac0a2b32afb863d45c8de adds assertions for these bounds. Validation after these edits is pending; this is not a confirmed fix.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back README.md = 'Batch 25.7 acceptance artifact.' and acceptance.txt = 'PROJECT_E2E_OK'. Phase 26 remains blocked.
