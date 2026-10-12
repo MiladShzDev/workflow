@@ -1,3 +1,11 @@
+## 2026-10-12 — Latest Desktop E2E status (source revision unresolved)
+
+- Latest developer-provided `log.txt`: focused Flutter tests passed (7 and 35 tests); `flutter analyze` completed with 61 info/warning diagnostics and no analyzer errors shown; macOS app launched and basic bridge/preflight/probe markers passed.
+- Real E2E still FAILS: WebKit main-frame content process terminated, semantic observer aborted because JavaScript became unavailable, bridge response length was 0, and backend rejected semantic admission. HTTP 200 is not acceptance.
+- The local fast-forward pull from `c3e165c9` to remote `31a3a01d` was aborted because the local WebView bridge file has uncommitted changes. Therefore the exact source revision used in this run is unresolved.
+- The current log does not prove unrelated Fetch response bodies were consumed in this run, and the WebKit termination root cause is still unknown. Review/preserve the local diff and reconcile with the remote branch before making another code change.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until both exact-content files are created and read back through the real Desktop UI; Phase 26 remains blocked.
+
 ## 2026-10-12 — Desktop WebView investigation (validation pending)
 
 - Reviewed the latest macOS `log.txt`: the probe read unrelated ChatGPT fetch bodies (including a 94,250-byte sentinel response) before the WebKit content process terminated.
