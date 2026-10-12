@@ -689,9 +689,11 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             )
             execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
             execution_workspace.set_workspace(str(workspace.root_path))
+            registry = ActionRegistry()
+            registry.register(CreateFileAction(FileSystemManager(execution_workspace)))
             executor = _ProductionTaskExecutor(
                 ActionExecutor(
-                    ActionRegistry(),
+                    registry,
                     workspace_manager=execution_workspace,
                     command_executor=CommandExecutor(),
                 ),
