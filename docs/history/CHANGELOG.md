@@ -330,3 +330,10 @@
 
 - The latest macOS trace shows `webContentProcessTerminated` while the ChatGPT conversation Fetch response is being observed. The Fetch probe no longer clones or reads response bodies; it records request/result metadata only, leaving DOM snapshot and XHR observation in place.
 - This is a targeted mitigation based on the trace, not a confirmed root-cause fix. Local tests, analyzer and Desktop E2E remain pending.
+
+
+### 2026-10-12 — Restore bounded conversation SSE capture (validation pending)
+
+- The latest Desktop trace showed that metadata-only Fetch observation avoided body reads but left semantic capture empty, causing observer timeout and `provider_response_unsuccessful` despite conversation HTTP 200.
+- Added asynchronous clone-reader capture only for `/backend-api/f/conversation`, bounded to 64 KiB and not awaited by the original Fetch response. Unrelated Fetch bodies remain metadata-only; a capped/truncated stream is not considered complete.
+- Commit: `190c0b6a71b6cfd43c993ae56c86830ec289c34f`. Validation and actual Desktop E2E are pending; no acceptance claim is made.
