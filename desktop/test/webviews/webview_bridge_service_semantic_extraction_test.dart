@@ -39,11 +39,11 @@ void main() {
     expect(WebViewBridgeService.chatGPTSseCaptureMaximumByteLimit, 8 * 1024 * 1024);
     expect(
       WebViewBridgeService.chatGPTSseCaptureMinimumByteLimit,
-      lessThanOrEqualTo: WebViewBridgeService.chatGPTSseCaptureByteLimit,
+      lessThanOrEqualTo(WebViewBridgeService.chatGPTSseCaptureByteLimit),
     );
     expect(
       WebViewBridgeService.chatGPTSseCaptureByteLimit,
-      lessThanOrEqualTo: WebViewBridgeService.chatGPTSseCaptureMaximumByteLimit,
+      lessThanOrEqualTo(WebViewBridgeService.chatGPTSseCaptureMaximumByteLimit),
     );
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
   });
