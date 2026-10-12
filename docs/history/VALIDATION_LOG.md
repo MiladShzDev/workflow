@@ -1,3 +1,10 @@
+## 2026-10-12 — Provider action validation fixture follow-up — PENDING
+
+- Latest local run: 4 passed, 1 failed in the focused routing/provider-action suite. The failure now asserts zero actions because the test's `MockProvider` did not match the current `ProviderBridge` adapter contract: `send` lacked keyword-only `interaction_kind`, and `capabilities()` was absent.
+- Updated the mock fixture to conform to that contract; production path-traversal validation was not weakened or bypassed.
+- Source commit: `d732812770b420f1803996d5da1a40e18b0e2a24`.
+- Re-run the focused pytest command before claiming validation. Phase 25.7 Desktop E2E remains separately OPEN / NOT ACCEPTED.
+
 ## 2026-10-12 — Explicit provider fallback — follow-up regression — PENDING
 
 - Follow-up to local test failure: generic exceptions from `_build_local_actions_async()` also need to fall through when `provider_name` is explicitly supplied. The earlier change handled only the `ProviderRequiredError` branch.
