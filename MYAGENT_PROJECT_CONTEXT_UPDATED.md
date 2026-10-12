@@ -1,3 +1,12 @@
+## 2026-10-12 — Backend execution routing regression fix (local validation pending)
+
+- Updated `ExecutionEngine.execute()` so an explicitly named provider remains eligible when local semantic resolution raises after the async NLU path requests provider fallback. Provider actions still flow through strict ActionProtocol normalization and normal action validation/execution.
+- Prevented a coding task with no executable actions from being marked completed solely due to a semantic `requires_execution: false` response.
+- Updated routing tests to mock `ExecutionEngine._select_provider()`, matching the current implementation instead of the obsolete router method.
+- Source commits: `8f803911c0aa5d3ded3e67d71dd3d2d553c3b6af`, `6bca5ddd543cb6fa41721be4bf74c319865f274d`, `3d9d47cc0ebbc7875d90d400d89859855faa0fab`.
+- Local focused tests have not been run here. Do not treat this change as validated until the developer runs the focused pytest suite and supplies the result.
+- Phase 25.7 remains OPEN / NOT ACCEPTED on its separate macOS Desktop E2E criteria; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — repeated macOS reproduction
 - A second developer-provided macOS run reproduces the 22,953-character installer evaluation failure (`FWFEvaluateJavaScriptError`) despite successful bridge smoke, preflight, and inert 4–32 KiB comment payloads. Post-failure state: `iframeCount=2`, `installerEntered=false`, `probePresent=false`, zero captured records, observer timeout, empty non-JSON response.
 - The available host-engine parse of extracted installer source does not establish WebKit compatibility or byte-for-byte identity with the generated runtime string. Root cause remains unknown; no source fix is justified without complete native NSError details and the exact generated script from the current branch.
