@@ -1,3 +1,9 @@
+## 2026-10-12 — Desktop WebView probe scope reduction (local validation pending)
+
+- The supplied macOS log shows the network probe consuming and recording responses unrelated to the assistant conversation, including a 94,250-byte ChatGPT sentinel response, before the WebKit content process terminates. This is a concrete source of unnecessary WebView work; the log alone does not prove it is the sole crash cause.
+- Narrowed response-body cloning/stream inspection to `/backend-api/f/conversation`; other ChatGPT fetch responses now retain only bounded request/result metadata and are not cloned or read by the probe.
+- Source commit: `dd8ad441152056231105ff8d005c96861f667c28`. Local Flutter test/analyzer and macOS Desktop E2E are still required; no fix validation or acceptance is claimed.
+
 ## 2026-10-12 — Provider action validation test fixture contract
 
 - The latest focused run reached the provider bridge but the test double did not implement the bridge's `send(..., interaction_kind=...)` contract; its missing `capabilities()` method also caused local semantic-resolution noise.
