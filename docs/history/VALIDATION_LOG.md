@@ -1,3 +1,13 @@
+## 2026-10-12 — Execution routing regression fix — LOCAL VALIDATION PENDING
+
+- Changed explicit-provider behavior so local semantic-resolution failure falls through to the explicitly requested provider, while provider actions still pass through strict ActionProtocol normalization and the normal action validation/execution boundary.
+- Guarded against false-positive coding completion when a provider returns no executable actions and marks the semantic response as `requires_execution: false`.
+- Updated tests to mock the current `_select_provider()` method used by `ExecutionEngine.execute()`.
+- Source commits: `8f803911c0aa5d3ded3e67d71dd3d2d553c3b6af`, `6bca5ddd543cb6fa41721be4bf74c319865f274d`, `3d9d47cc0ebbc7875d90d400d89859855faa0fab`.
+- **Command:** not run in this environment. **Result:** pending developer-local execution of the focused pytest suite. **Status:** PENDING, not PASS.
+- Required local command from repository root: `python -m pytest backend/tests/test_execution_engine_coding_routing.py backend/tests/test_execution_engine_false_positive_completion.py backend/tests/test_provider_action_validation_e2e.py -q` (if running from `backend/`, omit the `backend/` prefix).
+- Desktop Phase 25.7 E2E acceptance is unrelated to this backend patch and remains OPEN / NOT ACCEPTED until its separate exact-file creation/read-back criteria are met.
+
 ## 2026-10-11 — Phase 25.7 — inert WebKit payload-size ladder (REMOTE DIAGNOSTIC EDIT / LOCAL VALIDATION PENDING)
 
 - Source commit: `2c1a0b7357498e367a15028f5171e4c3e9f84063`.
