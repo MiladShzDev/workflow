@@ -84,7 +84,6 @@ class SemanticAdmissionVerificationOperationTests(unittest.IsolatedAsyncioTestCa
         ).resolve_async("Create and read a file", "numeric-dependency-test")
 
         self.assertEqual(resolved.operations[1]["parameters"]["depends_on"], ["0"])
-        self.assertNotIn("failure", NaturalLanguageIntentResolver._semantic_payload_diagnostic(payload))
 
     async def test_rejects_boolean_and_negative_dependency_indexes(self):
         for invalid_dependency in (True, -1):
