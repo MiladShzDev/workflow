@@ -34,8 +34,22 @@ void main() {
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
-    expect(WebViewBridgeService.chatGPTSseCaptureByteLimit, 128 * 1024);
+    expect(WebViewBridgeService.chatGPTSseCaptureByteLimit, 256 * 1024);
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
+  });
+
+  test('SSE diagnostics distinguish bridge chunk size from capture limit', () {
+    final limit = WebViewBridgeService.chatGPTSseCaptureByteLimit;
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      'x' * (limit + 1),
+      interactionKind: 'semantic_admission',
+      captureComplete: false,
+    );
+
+    expect(diagnostics, contains('"at_network_payload_limit":true'));
+    expect(diagnostics, contains('"at_capture_limit":true'));
+    expect(diagnostics, contains('"capture_complete":false'));
   });
 
   test('detects a terminal status patch even when the reader is not done', () {
