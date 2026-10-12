@@ -696,6 +696,71 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertFalse(result.handled)
 
+    async def test_verification_graph_fails_closed_until_verification_is_executable(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "TASK",
+            "evidence": ["The request requires file creation and independent verification."],
+            "goal": "Create and verify the acceptance files.",
+            "entities": {},
+            "requirements": ["Read back and verify the exact file contents."],
+            "constraints": {},
+            "operations": [
+                {
+                    "kind": "create_file",
+                    "parameters": {
+                        "path": "Batch25Acceptance/README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                    "constraints": {},
+                    "depends_on": [],
+                },
+                {
+                    "kind": "read_file",
+                    "parameters": {"path": "Batch25Acceptance/README.md"},
+                    "constraints": {},
+                    "depends_on": ["0"],
+                },
+                {
+                    "kind": "verify_file_content",
+                    "parameters": {
+                        "path": "Batch25Acceptance/README.md",
+                        "expected_content": "Batch 25.7 acceptance artifact.",
+                    },
+                    "constraints": {},
+                    "depends_on": ["1"],
+                },
+                {
+                    "kind": "verify_workspace_ui_visibility",
+                    "parameters": {"path": "Batch25Acceptance/README.md"},
+                    "constraints": {},
+                    "depends_on": ["2"],
+                },
+                {
+                    "kind": "report_operation_results",
+                    "parameters": {
+                        "operation_indexes": [0, 1, 2, 3],
+                        "only_report_verified_results": True,
+                    },
+                    "constraints": {},
+                    "depends_on": ["3"],
+                },
+            ],
+        }
+        boundary = await self._boundary(payload)
+
+        result = await boundary.evaluate_async(
+            request_id="request-verification-graph-fail-closed",
+            task="Create the acceptance file, read it back, verify exact content, and confirm it is visible in Desktop.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.execution_intent)
+        self.assertIn("verification steps", result.decision.reason)
+        self.assertIn("No workspace mutation was attempted", result.decision.reason)
+
     async def test_provider_json_with_unescaped_inner_quote_is_recovered(self):
         malformed = (
             '{"language":"en","confidence":1.0,"intent_class":"CHAT",'
