@@ -23,7 +23,10 @@ class ProviderActionValidationE2ETests(unittest.IsolatedAsyncioTestCase):
             def status(self):
                 return {"connected": True}
 
-            async def send(self, prompt, request_id):
+            def capabilities(self):
+                return ["coding", "text-generation"]
+
+            async def send(self, prompt, request_id, *, interaction_kind="execution"):
                 return {
                     "result": """```json
 {
