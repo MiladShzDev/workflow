@@ -1,3 +1,11 @@
+## 2026-10-12 — Canonical semantic dependency normalization
+
+- The latest Desktop E2E graph used integer dependency indexes, while the canonicalizer accepted only non-blank strings and rejected the entire graph.
+- Kept the canonical representation as strings but added a narrow compatibility normalization for non-negative integer indexes; booleans, negative integers, blank strings, and other types remain rejected. Updated the NLU prompt to prefer string indexes and documented the accepted compatibility form.
+- Added regression coverage for numeric-index normalization and rejection of boolean/negative indexes. Source edits are not locally executed here; run the focused unittest and repeat the real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-12 — Canonical validation diagnostics follow-up
 
 The latest Desktop E2E log showed that operation kinds now pass the allowlist, but semantic admission still rejects the provider graph during canonicalization. Added non-relaxing diagnostics to identify invalid evidence entries, dependency value types, malformed create/write-file parameters, or an empty graph. Rerun Desktop E2E to capture the specific reason. This is not execution proof; Phase 25.7 remains OPEN / NOT ACCEPTED until both files are created, read back exactly, and visible in the UI without restart.
