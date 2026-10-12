@@ -853,3 +853,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Source review found semantic admission returned only the last 65,536 characters of captured SSE, potentially dropping framing/content needed by extraction, while the reader cancelled at 64 KiB and marked the stream incomplete. The bridge now requests captured SSE in 12 KiB chunks and reassembles it in Dart; the background capture budget is bounded at 128 KiB.
 - Remote code commit fbc2787a8c01fd879773e5c56a8a9c80a8d5067b; regression assertion commit 9808b2448bfc600ee59ac0a2b32afb863d45c8de. These are source-level changes only. Formatting, Flutter tests, analyzer, macOS runtime, and actual E2E have not been run after this edit.
 - Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back README.md exactly 'Batch 25.7 acceptance artifact.' and acceptance.txt exactly 'PROJECT_E2E_OK'. Phase 26 remains blocked.
+
+
+## 2026-10-13 — File verification graph execution path (NOT LOCALLY VALIDATED)
+
+- Code changed: `backend/agent/runtime/application_intent_integration.py`, `backend/agent/execution/execution_engine.py`, and `backend/tests/test_application_intent_integration.py`.
+- Intended validation: run the focused application-intent integration tests and the relevant ExecutionEngine/action-result tests locally; then run the exact Phase 25.7 acceptance flow in the macOS Desktop application.
+- Command result: NOT RUN in this editing environment. No PASS is claimed. Exact read-back comparison and UI evidence still require local validation. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
