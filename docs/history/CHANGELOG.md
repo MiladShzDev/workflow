@@ -325,3 +325,8 @@
 
 - Follow-up source review found that `ExecutionEngine` previously ignored a supplied canonical `semantic_intent` for local execution and proceeded to provider routing. It now maps and executes pre-admitted `StructuredIntent` through the existing local action path before provider routing.
 - Added focused regression coverage for this execution handoff.
+
+### Fixed — Reduce WebKit pressure from Fetch stream probes (validation pending)
+
+- The latest macOS trace shows `webContentProcessTerminated` while the ChatGPT conversation Fetch response is being observed. The Fetch probe no longer clones or reads response bodies; it records request/result metadata only, leaving DOM snapshot and XHR observation in place.
+- This is a targeted mitigation based on the trace, not a confirmed root-cause fix. Local tests, analyzer and Desktop E2E remain pending.
