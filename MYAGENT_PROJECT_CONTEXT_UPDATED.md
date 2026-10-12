@@ -1,3 +1,10 @@
+## 2026-10-12 — Semantic admission accepts verification graph operations (validation pending)
+
+- The supplied Desktop log shows a valid nine-step TASK graph rejected at indexes 3–8 because `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` were absent from the semantic resolver's allowed operation kinds.
+- Updated the semantic admission allowlist and provider prompt to recognize those explicit read-back, verification, visibility, and reporting steps. They remain declarative semantic steps; this change does not itself execute them or authorize reporting unverified success.
+- Added a regression test for the exact nine-operation shape from the acceptance scenario.
+- Validation: not run in this editing environment. Run the focused backend unittest and the real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked until real UI creation and exact-content read-back succeed.
+
 ## 2026-10-12 — Latest Desktop E2E status (source revision unresolved)
 
 - Latest developer-provided `log.txt`: focused Flutter tests passed (7 and 35 tests); `flutter analyze` completed with 61 info/warning diagnostics and no analyzer errors shown; macOS app launched and basic bridge/preflight/probe markers passed.
