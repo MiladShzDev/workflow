@@ -1,3 +1,12 @@
+## 2026-10-13 — Execute file read-back verification through the local boundary (validation pending)
+
+- The TASK admission path no longer rejects a whole request merely because its semantic graph includes `read_file`, exact-content verification, UI-visibility verification, or a verified-results reporting step. Supported file actions are converted to canonical `StructuredIntent` and still pass through ActionProtocol/ActionValidator/ActionExecutor.
+- `verify_file_content` is represented as a local `read_file` action plus an exact expected-content postcondition. `ExecutionEngine` compares the actual read-back content byte-for-character at the decoded text level and marks mismatches as failure.
+- UI visibility is deliberately not inferred from filesystem read-back: when requested, the execution result records `workspace_ui_visibility.status=not_verified` and remains unsuccessful until independent Desktop evidence exists.
+- Added regression coverage for semantic graph adaptation. Local tests were not run in this editing environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-12 — WebKit semantic bridge failure diagnostics (validation pending)
 
 - Latest developer-provided `log.txt`: focused backend unittest passed 3/3, but the macOS Desktop E2E failed after `WebResourceErrorType.webContentProcessTerminated`. The semantic observer then failed with `chatgpt_webview_javascript_unavailable`; the backend saw an unsuccessful Provider envelope and logged only `provider_response_unsuccessful`.
