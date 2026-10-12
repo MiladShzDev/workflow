@@ -1,3 +1,9 @@
+## 2026-10-12 — Canonical validation diagnostics follow-up
+
+The latest Desktop E2E log showed that operation kinds now pass the allowlist, but semantic admission still rejects the provider graph during canonicalization. Added non-relaxing diagnostics to identify invalid evidence entries, dependency value types, malformed create/write-file parameters, or an empty graph. Rerun Desktop E2E to capture the specific reason. This is not execution proof; Phase 25.7 remains OPEN / NOT ACCEPTED until both files are created, read back exactly, and visible in the UI without restart.
+
+---
+
 ## 2026-10-12 — Semantic admission accepts verification graph operations (validation pending)
 
 - The supplied Desktop log shows a valid nine-step TASK graph rejected at indexes 3–8 because `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` were absent from the semantic resolver's allowed operation kinds.
