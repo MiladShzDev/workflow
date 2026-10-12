@@ -85,6 +85,25 @@ class SemanticAdmissionVerificationOperationTests(unittest.IsolatedAsyncioTestCa
 
         self.assertEqual(resolved.operations[1]["parameters"]["depends_on"], ["0"])
 
+    def test_diagnostic_preserves_bounded_provider_failure_reason(self):
+        payload = {
+            "success": False,
+            "provider": "chatgpt",
+            "request_id": "webview-failure-test",
+            "reason": "chatgpt_webview_javascript_unavailable",
+            "response": "",
+        }
+
+        diagnostic = NaturalLanguageIntentResolver._semantic_payload_diagnostic(payload)
+
+        self.assertEqual(diagnostic["failure"], "provider_response_unsuccessful")
+        self.assertEqual(
+            diagnostic["provider_failure_reason"],
+            "chatgpt_webview_javascript_unavailable",
+        )
+        self.assertEqual(diagnostic["provider"], "chatgpt")
+        self.assertNotIn("response", diagnostic)
+
     async def test_rejects_boolean_and_negative_dependency_indexes(self):
         for invalid_dependency in (True, -1):
             with self.subTest(invalid_dependency=invalid_dependency):
