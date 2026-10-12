@@ -1,3 +1,9 @@
+## 2026-10-12 — Canonical semantic rejection diagnostics
+
+- Added field-level diagnostic reasons for canonical semantic graph failures, including invalid evidence entries, dependency values, file operation parameters, and empty graphs. Validation remains strict; no execution behavior changed.
+
+---
+
 ## 2026-10-12 — Semantic admission accepts verification graph operations (validation pending)
 
 - The supplied Desktop log shows a valid nine-step TASK graph rejected at indexes 3–8 because `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` were absent from the semantic resolver's allowed operation kinds.
