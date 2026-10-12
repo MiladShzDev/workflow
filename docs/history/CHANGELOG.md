@@ -1,3 +1,9 @@
+## 2026-10-12 — Record unresolved macOS WebView process termination
+
+- Recorded the latest developer-local Desktop run: focused Flutter tests passed (7 + 35), analyzer completed with info/warning diagnostics, but real macOS E2E failed after the WebKit main-frame content process terminated and the bridge response was empty.
+- The local fast-forward pull was blocked by an uncommitted edit to `desktop/lib/services/webview_bridge_service.dart`; the exact tested revision is unresolved. No production fix is claimed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-12 — Desktop WebView probe scope reduction (local validation pending)
 
 - The supplied macOS log shows the network probe consuming and recording responses unrelated to the assistant conversation, including a 94,250-byte ChatGPT sentinel response, before the WebKit content process terminates. This is a concrete source of unnecessary WebView work; the log alone does not prove it is the sole crash cause.
