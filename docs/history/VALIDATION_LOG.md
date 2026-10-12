@@ -1,3 +1,11 @@
+## 2026-10-12 — Add field-level diagnostics for canonical semantic rejection
+
+- The latest Desktop log advanced beyond operation-shape validation but still reported `canonical_validation_failed`, which did not identify the field rejected by the canonicalizer.
+- Updated the semantic admission diagnostic to distinguish invalid evidence items, dependency values (including their runtime types), malformed create/write-file parameters, and an empty semantic graph. This is diagnostic-only and does not relax validation or claim execution.
+- Next validation: rerun the same Desktop E2E request and inspect the new `SEMANTIC_ADMISSION_REJECT` failure detail. Phase 25.7 remains OPEN / NOT ACCEPTED until actual file read-backs and UI visibility are evidenced.
+
+---
+
 ## 2026-10-12 — Semantic admission accepts verification graph operations (validation pending)
 
 - The supplied Desktop log shows a valid nine-step TASK graph rejected at indexes 3–8 because `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` were absent from the semantic resolver's allowed operation kinds.
