@@ -133,6 +133,22 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
                     }],
                     "execution_constraints": ["Planning is non-mutating."],
                     "verification_intent": ["Verify the inventory application."],
+                    "documentation_intent": [{
+                        "relative_path": f"{payload['project_name']}/README.md",
+                        "purpose": "Inventory project usage guide",
+                        "phase_id": "phase-1",
+                        "batch_id": "batch-1",
+                        "task_id": "task-1",
+                        "content_responsibility": "Explain inventory setup and usage",
+                        "verification_expectation": "Verify the README exists",
+                    }],
+                    "output_contracts": [{
+                        "task_id": "task-1",
+                        "relative_path": f"{payload['project_name']}/README.md",
+                        "mode": "create_file",
+                        "section": None,
+                        "symbol": None,
+                    }],
                 }
 
         boundary = ApplicationIntentIntegrationBoundary(
