@@ -780,3 +780,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Commits `9f1b58ae3b2532c05275408f1df2e9bbe49c7825` and `1530ce2df2f4cf413fe8f27493f0c33497b4b310` make Fetch observation metadata-only: no response cloning or body reader; existing DOM snapshot and XHR observation paths remain. This intentionally trades Fetch-SSE capture for avoiding clone/tee buffering in WebKit.
 - Local Dart formatting, focused tests, `flutter analyze`, macOS runtime and actual Desktop E2E are **pending**. Do not claim this fixes the process termination until a fresh macOS run confirms the WebContent process remains alive and the two artifacts are created/read back.
 - Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+
+## 2026-10-12 — Empty semantic capture after metadata-only Fetch probe (REMOTE CODE CHANGE / VALIDATION PENDING)
+
+- Latest developer `log.txt` shows the WebKit preflight and probe install passing; `/backend-api/f/conversation` returns HTTP 200, but no response-body metadata or SSE content is captured. The observer then times out with an empty bridge response (`response_length: 0`) and backend rejects `provider_response_unsuccessful`. No acceptance artifacts were verified.
+- Source inspection confirmed the preceding metadata-only change had removed the only Fetch SSE capture path; DOM/XHR fallbacks did not produce a usable response in this run. This explains the empty observation but does not prove the earlier WebKit termination's root cause.
+- Commit `190c0b6a71b6cfd43c993ae56c86830ec289c34f` adds an asynchronous, clone-only reader for `/backend-api/f/conversation`, capped at 64 KiB and not awaited by the original Fetch promise. Unrelated response bodies remain unread; a truncated stream is not marked complete. This is a bounded mitigation hypothesis, not a validated fix.
+- Local `dart format`, focused Flutter tests, `flutter analyze`, and a fresh actual macOS Desktop E2E are pending. Phase 25.7 remains **OPEN / NOT ACCEPTED** until the UI creates and reads back both exact artifacts; Phase 26 remains blocked.
