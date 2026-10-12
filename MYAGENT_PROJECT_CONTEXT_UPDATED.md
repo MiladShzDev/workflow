@@ -1,3 +1,10 @@
+## 2026-10-12 — Desktop WebView investigation (validation pending)
+
+- Reviewed the latest macOS `log.txt`: the probe read unrelated ChatGPT fetch bodies (including a 94,250-byte sentinel response) before the WebKit content process terminated.
+- Limited response-body capture to `/backend-api/f/conversation` in `desktop/lib/services/webview_bridge_service.dart` to reduce instrumentation overhead. This is a targeted hypothesis-driven fix, not yet locally validated; the log does not prove this is the only cause.
+- Source commit: `dd8ad441152056231105ff8d005c96861f667c28`.
+- Next: run focused Flutter tests/analyzer, then retry the real macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-12 — Provider action validation fixture follow-up (validation pending)
 
 - The latest focused local run was 4 passed / 1 failed. Inspection showed the test double's `send` signature did not accept the `interaction_kind` keyword used by `ProviderBridge`, and it lacked the provider `capabilities()` contract.
