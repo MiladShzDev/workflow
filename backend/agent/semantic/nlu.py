@@ -266,7 +266,52 @@ class NaturalLanguageIntentResolver:
                         diagnostic["failure"] = "operation_shape_invalid"
                         diagnostic["invalid_operation_indexes"] = invalid_operations
                     else:
-                        diagnostic["failure"] = "canonical_validation_failed"
+                        # Mirror the remaining canonicalizer rejection checks so
+                        # real provider failures identify the exact invalid field.
+                        evidence = response.get("evidence", [])
+                        if evidence is None:
+                            evidence = []
+                        if any(not isinstance(item, str) or not item.strip() for item in evidence):
+                            diagnostic["failure"] = "evidence_item_invalid"
+                        elif any(
+                            any(not isinstance(dep, str) or not dep.strip() for dep in item.get("depends_on", []))
+                            for item in operations
+                        ):
+                            diagnostic["failure"] = "dependency_value_invalid"
+                            diagnostic["dependency_value_types"] = [
+                                {
+                                    "operation_index": index,
+                                    "types": [type(dep).__name__ for dep in item.get("depends_on", [])],
+                                }
+                                for index, item in enumerate(operations)
+                                if isinstance(item, dict)
+                                and isinstance(item.get("depends_on", []), list)
+                                and any(not isinstance(dep, str) or not dep.strip() for dep in item.get("depends_on", []))
+                            ]
+                        elif any(
+                            item.get("kind") in {"create_file", "write_file"}
+                            and (
+                                not isinstance(item.get("parameters", {}).get("path"), str)
+                                or not item.get("parameters", {}).get("path", "").strip()
+                                or not isinstance(item.get("parameters", {}).get("content"), str)
+                            )
+                            for item in operations
+                        ):
+                            diagnostic["failure"] = "file_operation_parameters_invalid"
+                            diagnostic["invalid_file_operation_indexes"] = [
+                                index for index, item in enumerate(operations)
+                                if isinstance(item, dict)
+                                and item.get("kind") in {"create_file", "write_file"}
+                                and (
+                                    not isinstance(item.get("parameters", {}).get("path"), str)
+                                    or not item.get("parameters", {}).get("path", "").strip()
+                                    or not isinstance(item.get("parameters", {}).get("content"), str)
+                                )
+                            ]
+                        elif not operations and not response.get("goal", "").strip() and not response.get("requirements", []):
+                            diagnostic["failure"] = "semantic_graph_empty"
+                        else:
+                            diagnostic["failure"] = "canonical_validation_failed"
         return diagnostic
 
     def resolve(self, text: str) -> NaturalLanguageIntent | None:
