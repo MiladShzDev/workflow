@@ -23,7 +23,15 @@ class WebViewBridgeService {
   @visibleForTesting
   static const int chatGPTNetworkPayloadChunkSize = 12 * 1024;
   @visibleForTesting
-  static const int chatGPTSseCaptureByteLimit = 128 * 1024;
+  // Fallback for WebKit builds that do not expose deviceMemory. When the
+  // browser does expose a trustworthy coarse memory tier, the reader scales
+  // within these safety bounds instead of assuming every machine is identical.
+  @visibleForTesting
+  static const int chatGPTSseCaptureByteLimit = 4 * 1024 * 1024;
+  @visibleForTesting
+  static const int chatGPTSseCaptureMinimumByteLimit = 1024 * 1024;
+  @visibleForTesting
+  static const int chatGPTSseCaptureMaximumByteLimit = 8 * 1024 * 1024;
   @visibleForTesting
   static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
@@ -1384,8 +1392,22 @@ class WebViewBridgeService {
                     var capturedBytes = 0;
                     var decoder = new TextDecoder();
                     var completed = false;
+                    var terminalSeen = false;
+                    var captureByteLimit = $chatGPTSseCaptureByteLimit;
+                    var reportedMemory = Number(
+                      targetWindow.navigator && targetWindow.navigator.deviceMemory
+                    );
+                    if (isFinite(reportedMemory) && reportedMemory > 0) {
+                      captureByteLimit = Math.max(
+                        $chatGPTSseCaptureMinimumByteLimit,
+                        Math.min(
+                          $chatGPTSseCaptureMaximumByteLimit,
+                          Math.floor(reportedMemory * 512 * 1024)
+                        )
+                      );
+                    }
                     try {
-                      while (capturedBytes < $chatGPTSseCaptureByteLimit) {
+                      while (capturedBytes < captureByteLimit) {
                         var item = await reader.read();
                         if (item.done) {
                           completed = true;
@@ -1393,10 +1415,21 @@ class WebViewBridgeService {
                         }
                         capturedBytes += item.value ? item.value.byteLength : 0;
                         captured += decoder.decode(item.value || new Uint8Array(), {stream: true});
-                        // Keep the capture bounded even if a provider response
-                        // is unexpectedly large. A truncated stream is never
-                        // marked complete and therefore cannot be accepted.
-                        if (capturedBytes >= $chatGPTSseCaptureByteLimit) {
+                        // Stop when the provider's own SSE protocol declares
+                        // the response terminal; do not wait for a reader that
+                        // may remain open after the final semantic event.
+                        terminalSeen =
+                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured) ||
+                          /"status"\\s*:\\s*"finished_successfully"/.test(captured) ||
+                          /"end_turn"\\s*:\\s*true/.test(captured);
+                        if (terminalSeen) {
+                          completed = true;
+                          try { await reader.cancel(); } catch (_) {}
+                          break;
+                        }
+                        // Hitting the safety cap is an incomplete capture, not
+                        // a successful completion.
+                        if (capturedBytes >= captureByteLimit) {
                           try { await reader.cancel(); } catch (_) {}
                           break;
                         }
@@ -1405,7 +1438,7 @@ class WebViewBridgeService {
                         state.latest_sse = captured;
                         state.latest_sse_at = Date.now();
                       }
-                      if (completed) captured += decoder.decode();
+                      if (completed && !terminalSeen) captured += decoder.decode();
                       state.semantic_sse = captured;
                       state.semantic_sse_at = Date.now();
                       state.latest_sse = captured;
