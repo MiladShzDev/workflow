@@ -1370,7 +1370,7 @@ class WebViewBridgeService {
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
             // Capture only the ChatGPT conversation SSE stream, asynchronously,
-            // from a clone with a bounded 128 KiB byte budget. Transfer captured
+            // from a clone with a bounded adaptive byte budget. Transfer captured
             // text to Dart in small chunks so the WebKit bridge never needs to
             // serialize the full stream in one evaluateJavaScript result. Never
             // read unrelated Fetch bodies or await this reader before returning
@@ -1419,9 +1419,7 @@ class WebViewBridgeService {
                         // the response terminal; do not wait for a reader that
                         // may remain open after the final semantic event.
                         terminalSeen =
-                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured) ||
-                          /"status"\\s*:\\s*"finished_successfully"/.test(captured) ||
-                          /"end_turn"\\s*:\\s*true/.test(captured);
+                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured);
                         if (!terminalSeen) {
                           var lines = captured.split(/\\r?\\n/);
                           for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
@@ -1431,16 +1429,27 @@ class WebViewBridgeService {
                             if (!payload || payload === '[DONE]') continue;
                             try {
                               var eventData = JSON.parse(payload);
+                              var message = eventData && eventData.message;
                               var patches = eventData && Array.isArray(eventData.v)
                                 ? eventData.v
                                 : [];
-                              if (patches.some(function(patch) {
-                                return patch && (
-                                  (patch.p === '/message/status' &&
-                                    patch.v === 'finished_successfully') ||
-                                  (patch.p === '/message/end_turn' && patch.v === true)
-                                );
-                              })) {
+                              if (
+                                (eventData && (
+                                  eventData.status === 'finished_successfully' ||
+                                  eventData.end_turn === true
+                                )) ||
+                                (message && (
+                                  message.status === 'finished_successfully' ||
+                                  message.end_turn === true
+                                )) ||
+                                patches.some(function(patch) {
+                                  return patch && (
+                                    (patch.p === '/message/status' &&
+                                      patch.v === 'finished_successfully') ||
+                                    (patch.p === '/message/end_turn' && patch.v === true)
+                                  );
+                                })
+                              ) {
                                 terminalSeen = true;
                                 break;
                               }
