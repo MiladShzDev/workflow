@@ -1307,15 +1307,6 @@ class WebViewBridgeService {
           var promise = originalFetch.apply(this, arguments);
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
-            var isChatGPTConversationResponse = false;
-            try {
-              var responseUrl = new URL(
-                String(url || ''),
-                targetWindow.location.href
-              );
-              isChatGPTConversationResponse =
-                responseUrl.pathname === '${_chatGPTConversationPath}';
-            } catch (_) {}
             // Do not clone or read Fetch response bodies inside WebKit.
             // Even a filtered clone can tee an unbounded streaming conversation
             // response; the supplied macOS trace shows the WebContent process
@@ -1323,7 +1314,7 @@ class WebViewBridgeService {
             // metadata-only and let the existing DOM snapshot/XHR observer run.
             // A status record is useful diagnostically but is not semantic
             // acceptance evidence.
-                        return response;
+            return response;
           }, function(error) {
             record('fetch-error', method, url, null, false);
             throw error;
