@@ -93,6 +93,12 @@ or use single quotes inside the JSON string instead.
   ]
 }}
 
+Dependency contract:
+- Each dependency identifies a zero-based operation index.
+- Prefer JSON strings such as "depends_on": ["0", "2"].
+- For compatibility with providers that emit JSON numbers, non-negative integer indexes are normalized to decimal strings by the canonicalizer.
+- Do not emit negative numbers, booleans, nulls, objects, or blank strings as dependencies.
+
 For literal file creation use:
 kind=create_file
 parameters={{"path":"relative/path","content":"exact content"}}
@@ -274,7 +280,13 @@ class NaturalLanguageIntentResolver:
                         if any(not isinstance(item, str) or not item.strip() for item in evidence):
                             diagnostic["failure"] = "evidence_item_invalid"
                         elif any(
-                            any(not isinstance(dep, str) or not dep.strip() for dep in item.get("depends_on", []))
+                            any(
+                                not (
+                                    (isinstance(dep, int) and not isinstance(dep, bool) and dep >= 0)
+                                    or (isinstance(dep, str) and dep.strip())
+                                )
+                                for dep in item.get("depends_on", [])
+                            )
                             for item in operations
                         ):
                             diagnostic["failure"] = "dependency_value_invalid"
@@ -286,7 +298,13 @@ class NaturalLanguageIntentResolver:
                                 for index, item in enumerate(operations)
                                 if isinstance(item, dict)
                                 and isinstance(item.get("depends_on", []), list)
-                                and any(not isinstance(dep, str) or not dep.strip() for dep in item.get("depends_on", []))
+                                and any(
+                                    not (
+                                        (isinstance(dep, int) and not isinstance(dep, bool) and dep >= 0)
+                                        or (isinstance(dep, str) and dep.strip())
+                                    )
+                                    for dep in item.get("depends_on", [])
+                                )
                             ]
                         elif any(
                             item.get("kind") in {"create_file", "write_file"}
@@ -383,16 +401,25 @@ class NaturalLanguageIntentResolver:
                 continue
             if not isinstance(parameters, dict) or not isinstance(operation_constraints, dict):
                 return None
-            if not isinstance(depends_on, list) or any(
-                not isinstance(value, str) or not value.strip() for value in depends_on
-            ):
+            if not isinstance(depends_on, list):
                 return None
+            canonical_dependencies: list[str] = []
+            for value in depends_on:
+                # Provider models sometimes serialize zero-based operation indexes
+                # as JSON numbers. Accept only non-negative integers (not bool) and
+                # normalize them to the canonical string representation.
+                if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+                    canonical_dependencies.append(str(value))
+                elif isinstance(value, str) and value.strip():
+                    canonical_dependencies.append(value)
+                else:
+                    return None
 
             canonical_parameters = dict(parameters)
             if operation_constraints:
                 canonical_parameters["constraints"] = dict(operation_constraints)
-            if depends_on:
-                canonical_parameters["depends_on"] = list(depends_on)
+            if canonical_dependencies:
+                canonical_parameters["depends_on"] = canonical_dependencies
 
             if kind in {"create_file", "write_file"}:
                 path = canonical_parameters.get("path")
