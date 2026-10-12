@@ -1307,22 +1307,27 @@ class WebViewBridgeService {
           var promise = originalFetch.apply(this, arguments);
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
+            var isChatGPTConversationResponse = false;
             try {
-              if (response && response.clone) {
+              var responseUrl = new URL(
+                String(url || ''),
+                targetWindow.location.href
+              );
+              isChatGPTConversationResponse =
+                responseUrl.pathname === '${_chatGPTConversationPath}';
+            } catch (_) {}
+            // Do not clone or consume every response from ChatGPT. Authentication,
+            // telemetry, task-list and other large streams are unrelated to the
+            // assistant message and duplicating their readers adds substantial
+            // WebKit memory/CPU pressure. Only inspect the conversation stream
+            // that the response extractor actually consumes.
+            try {
+              if (response && response.clone && isChatGPTConversationResponse) {
                 var headers = response.headers;
                 var contentType = headers && headers.get ? headers.get('content-type') : '';
                 var contentLength = headers && headers.get ? headers.get('content-length') : '';
                 var clone = response.clone();
                 var body = clone && clone.body;
-                var isChatGPTConversationResponse = false;
-                try {
-                  var responseUrl = new URL(
-                    String(url || ''),
-                    targetWindow.location.href
-                  );
-                  isChatGPTConversationResponse =
-                    responseUrl.pathname === '${_chatGPTConversationPath}';
-                } catch (_) {}
                 var streamMeta = {
                   content_type: String(contentType || '').slice(0, 160),
                   content_length_header: String(contentLength || '').slice(0, 64),
