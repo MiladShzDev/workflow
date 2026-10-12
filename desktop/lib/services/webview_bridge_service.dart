@@ -1307,13 +1307,74 @@ class WebViewBridgeService {
           var promise = originalFetch.apply(this, arguments);
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
-            // Do not clone or read Fetch response bodies inside WebKit.
-            // Even a filtered clone can tee an unbounded streaming conversation
-            // response; the supplied macOS trace shows the WebContent process
-            // terminating while that reader is active. Keep Fetch observation
-            // metadata-only and let the existing DOM snapshot/XHR observer run.
-            // A status record is useful diagnostically but is not semantic
-            // acceptance evidence.
+            // Capture only the ChatGPT conversation SSE stream, asynchronously,
+            // from a clone that is cancelled at a strict byte limit. Never read
+            // unrelated Fetch bodies, and never await this reader before
+            // returning the original response to ChatGPT's UI.
+            try {
+              var parsedUrl = new URL(String(url || ''), targetWindow.location.href);
+              if (
+                parsedUrl.pathname === '/backend-api/f/conversation' &&
+                response && response.ok &&
+                typeof response.clone === 'function'
+              ) {
+                var clone = response.clone();
+                var reader = clone.body && clone.body.getReader
+                    ? clone.body.getReader()
+                    : null;
+                if (reader) {
+                  (async function() {
+                    var captured = '';
+                    var capturedBytes = 0;
+                    var decoder = new TextDecoder();
+                    var completed = false;
+                    try {
+                      while (capturedBytes < 65536) {
+                        var item = await reader.read();
+                        if (item.done) {
+                          completed = true;
+                          break;
+                        }
+                        capturedBytes += item.value ? item.value.byteLength : 0;
+                        captured += decoder.decode(item.value || new Uint8Array(), {stream: true});
+                        // Keep the capture bounded even if a provider response
+                        // is unexpectedly large. A truncated stream is never
+                        // marked complete and therefore cannot be accepted.
+                        if (capturedBytes >= 65536) {
+                          try { await reader.cancel(); } catch (_) {}
+                          break;
+                        }
+                        state.semantic_sse = captured;
+                        state.semantic_sse_at = Date.now();
+                        state.latest_sse = captured;
+                        state.latest_sse_at = Date.now();
+                      }
+                      if (completed) captured += decoder.decode();
+                      state.semantic_sse = captured;
+                      state.semantic_sse_at = Date.now();
+                      state.latest_sse = captured;
+                      state.latest_sse_at = Date.now();
+                      state.semantic_sse_complete = completed;
+                      state.semantic_sse_complete_at = completed ? Date.now() : 0;
+                      state.latest_sse_complete = completed;
+                      state.latest_sse_complete_at = completed ? Date.now() : 0;
+                      record(
+                        'fetch-response-meta',
+                        method,
+                        url,
+                        response.status,
+                        response.ok,
+                        inspectResponseText(captured, response.headers && response.headers.get
+                          ? response.headers.get('content-type')
+                          : '')
+                      );
+                    } catch (_) {
+                      try { await reader.cancel(); } catch (_) {}
+                    }
+                  })();
+                }
+              }
+            } catch (_) {}
             return response;
           }, function(error) {
             record('fetch-error', method, url, null, false);
