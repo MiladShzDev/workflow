@@ -49,10 +49,10 @@ class SemanticAdmissionVerificationOperationTests(unittest.IsolatedAsyncioTestCa
         ])
 
 
-    async def test_diagnoses_non_string_dependency_values_after_shape_validation(self):
+    async def test_normalizes_non_negative_integer_dependency_indexes(self):
         payload = {
             "success": True,
-            "request_id": "diagnostic-test",
+            "request_id": "numeric-dependency-test",
             "response": {
                 "language": "en",
                 "confidence": 1.0,
@@ -65,18 +65,56 @@ class SemanticAdmissionVerificationOperationTests(unittest.IsolatedAsyncioTestCa
                 "operations": [
                     {
                         "kind": "create_file",
-                        "parameters": {"path": "sample.txt", "content": "ok"},
+                        "parameters": {"path": "first.txt", "content": "first"},
+                        "constraints": {},
+                        "depends_on": [],
+                    },
+                    {
+                        "kind": "read_file",
+                        "parameters": {"path": "first.txt"},
                         "constraints": {},
                         "depends_on": [0],
-                    }
+                    },
                 ],
             },
         }
 
-        diagnostic = NaturalLanguageIntentResolver._semantic_payload_diagnostic(payload)
+        resolved = await NaturalLanguageIntentResolver(
+            _Interpreter(payload)
+        ).resolve_async("Create and read a file", "numeric-dependency-test")
 
-        self.assertEqual(diagnostic["failure"], "dependency_value_invalid")
-        self.assertEqual(diagnostic["dependency_value_types"][0]["types"], ["int"])
+        self.assertEqual(resolved.operations[1]["parameters"]["depends_on"], ["0"])
+        self.assertNotIn("failure", NaturalLanguageIntentResolver._semantic_payload_diagnostic(payload))
+
+    async def test_rejects_boolean_and_negative_dependency_indexes(self):
+        for invalid_dependency in (True, -1):
+            with self.subTest(invalid_dependency=invalid_dependency):
+                payload = {
+                    "success": True,
+                    "request_id": "invalid-dependency-test",
+                    "response": {
+                        "language": "en",
+                        "confidence": 1.0,
+                        "intent_class": "TASK",
+                        "evidence": ["explicit dependency graph"],
+                        "goal": "Create and verify files",
+                        "entities": {},
+                        "requirements": ["Create files and verify exact content"],
+                        "constraints": {},
+                        "operations": [
+                            {
+                                "kind": "create_file",
+                                "parameters": {"path": "sample.txt", "content": "ok"},
+                                "constraints": {},
+                                "depends_on": [invalid_dependency],
+                            }
+                        ],
+                    },
+                }
+
+                diagnostic = NaturalLanguageIntentResolver._semantic_payload_diagnostic(payload)
+
+                self.assertEqual(diagnostic["failure"], "dependency_value_invalid")
 
 if __name__ == "__main__":
     unittest.main()
