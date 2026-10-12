@@ -1422,6 +1422,31 @@ class WebViewBridgeService {
                           /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured) ||
                           /"status"\\s*:\\s*"finished_successfully"/.test(captured) ||
                           /"end_turn"\\s*:\\s*true/.test(captured);
+                        if (!terminalSeen) {
+                          var lines = captured.split(/\\r?\\n/);
+                          for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+                            var line = lines[lineIndex].trim();
+                            if (line.indexOf('data:') !== 0) continue;
+                            var payload = line.slice(5).trim();
+                            if (!payload || payload === '[DONE]') continue;
+                            try {
+                              var eventData = JSON.parse(payload);
+                              var patches = eventData && Array.isArray(eventData.v)
+                                ? eventData.v
+                                : [];
+                              if (patches.some(function(patch) {
+                                return patch && (
+                                  (patch.p === '/message/status' &&
+                                    patch.v === 'finished_successfully') ||
+                                  (patch.p === '/message/end_turn' && patch.v === true)
+                                );
+                              })) {
+                                terminalSeen = true;
+                                break;
+                              }
+                            } catch (_) {}
+                          }
+                        }
                         if (terminalSeen) {
                           completed = true;
                           try { await reader.cancel(); } catch (_) {}
