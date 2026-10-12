@@ -1753,3 +1753,12 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 - The latest log.txt shows a 70,473-character ChatGPT text/event-stream response with intent_class and operations markers, but semantic_admission still times out with an empty response. Focused Flutter tests passed before the latest code edit; flutter analyze reported 61 info/warning issues with no analyzer error shown. The real Desktop E2E failed.
 - Commit fbc2787a8c01fd879773e5c56a8a9c80a8d5067b changes semantic SSE transport to consecutive 12 KiB bridge chunks reassembled in Dart and raises the bounded capture budget to 128 KiB. Commit 9808b2448bfc600ee59ac0a2b32afb863d45c8de adds assertions for these bounds. Validation after these edits is pending; this is not a confirmed fix.
 - Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back README.md = 'Batch 25.7 acceptance artifact.' and acceptance.txt = 'PROJECT_E2E_OK'. Phase 26 remains blocked.
+
+
+## 2026-10-12 — Workspace UI refresh fix submitted for local validation
+
+- Investigated the reported behavior where agent-created folders/files appeared only after restarting Desktop. `AgentShell` previously refreshed the sidebar only on workspace initialization/selection; `WorkspaceExplorer` loaded its list at initialization or after its own direct UI mutations, so external agent task mutations left both views stale.
+- Added a task-terminal refresh that rescans the active workspace, updates sidebar entries, and increments an explorer refresh token. The explorer responds by rescanning without recreating its editor state.
+- Added `desktop/test/screens/workspace_explorer_refresh_test.dart` to verify that a new scan result appears after the refresh token changes.
+- Change branch: `fix/workspace-ui-auto-refresh`. Local Flutter tests, analyzer, and macOS verification are pending; do not treat this as validated until the developer runs them.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending actual Desktop UI exact-content create/read-back evidence; Phase 26 remains blocked.
