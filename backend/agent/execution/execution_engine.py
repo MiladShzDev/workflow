@@ -123,23 +123,30 @@ class ExecutionEngine:
                 try:
                     local_actions, semantic_intent = self._build_local_actions(task)
                 except Exception as exc:
-                    reason = str(exc)
-                    context.update_task(
-                        task_index,
-                        "failed",
-                        "natural-language understanding failed",
-                        {"reason": reason},
-                        [],
-                    )
-                    return {
-                        "success": False,
-                        "project": project_id,
-                        "task": task,
-                        "status": "semantic_resolution_failed",
-                        "reason": reason,
-                        "route": {"provider": None, "reason": "semantic_resolution_failed"},
-                        "context": context.get_context(),
-                    }
+                    if provider_name:
+                        # An explicitly selected provider can still handle the
+                        # task when local semantic resolution is unavailable.
+                        # Provider actions remain subject to ActionProtocol and
+                        # the normal action validation/execution boundary.
+                        local_actions, semantic_intent = [], None
+                    else:
+                        reason = str(exc)
+                        context.update_task(
+                            task_index,
+                            "failed",
+                            "natural-language understanding failed",
+                            {"reason": reason},
+                            [],
+                        )
+                        return {
+                            "success": False,
+                            "project": project_id,
+                            "task": task,
+                            "status": "semantic_resolution_failed",
+                            "reason": reason,
+                            "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                            "context": context.get_context(),
+                        }
             except Exception as exc:
                 context.update_task(
                     task_index,
@@ -482,6 +489,7 @@ class ExecutionEngine:
             explanation_only = (
                 isinstance(semantic, dict)
                 and semantic.get("requires_execution") is False
+                and capability != "coding"
             )
             if explanation_only:
                 execution = {
