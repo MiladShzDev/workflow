@@ -203,6 +203,14 @@ class NaturalLanguageIntentResolver:
         if payload.get("success") is not True:
             diagnostic["failure"] = "provider_response_unsuccessful"
             diagnostic["success"] = payload.get("success")
+            # Preserve the bounded, machine-readable failure code from the
+            # provider bridge. Never include the response body or prompt here.
+            reason = payload.get("reason")
+            if isinstance(reason, str) and reason.strip():
+                diagnostic["provider_failure_reason"] = reason.strip()[:120]
+            provider = payload.get("provider")
+            if isinstance(provider, str) and provider.strip():
+                diagnostic["provider"] = provider.strip()[:80]
             return diagnostic
 
         response = payload.get("response")
