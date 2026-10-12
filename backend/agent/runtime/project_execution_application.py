@@ -364,6 +364,8 @@ class _ProductionTaskExecutor:
 class _ProductionTaskVerifier:
     """Verify concrete workspace evidence after an authorized operation."""
 
+    _logger = logging.getLogger(__name__)
+
     def __init__(
         self,
         workspace_manager: WorkspaceManager,
