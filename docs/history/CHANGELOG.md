@@ -337,3 +337,10 @@
 - The latest Desktop trace showed that metadata-only Fetch observation avoided body reads but left semantic capture empty, causing observer timeout and `provider_response_unsuccessful` despite conversation HTTP 200.
 - Added asynchronous clone-reader capture only for `/backend-api/f/conversation`, bounded to 64 KiB and not awaited by the original Fetch response. Unrelated Fetch bodies remain metadata-only; a capped/truncated stream is not considered complete.
 - Commit: `190c0b6a71b6cfd43c993ae56c86830ec289c34f`. Validation and actual Desktop E2E are pending; no acceptance claim is made.
+
+
+### 2026-10-12 — Transfer full captured SSE through bounded WebKit bridge chunks (validation pending)
+
+- The latest Desktop log records a 70,473-character ChatGPT SSE response containing intent/operation markers, but the semantic observer still returns an empty response and times out. The existing 64 KiB tail slice can discard response framing/content needed by extraction, and the capture reader can terminate before a larger response completes.
+- Changed semantic-admission transport to retrieve consecutive 12 KiB slices and reassemble them in Dart before parsing; increased the bounded background capture budget to 128 KiB. Added test assertions for the chunk and capture limits.
+- Commits: fbc2787a8c01fd879773e5c56a8a9c80a8d5067b, 9808b2448bfc600ee59ac0a2b32afb863d45c8de. Not locally validated; no claim of runtime fix or acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
