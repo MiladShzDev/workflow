@@ -5,9 +5,10 @@ import '../services/workspace_service.dart';
 class WorkspaceExplorer extends StatefulWidget {
   final String? filePath;
   final String? content;
+  final int refreshToken;
   final Function(String path, String content)? onFileOpen;
 
-  const WorkspaceExplorer({super.key, this.filePath, this.content, this.onFileOpen});
+  const WorkspaceExplorer({super.key, this.filePath, this.content, this.refreshToken = 0, this.onFileOpen});
 
   @override
   State<WorkspaceExplorer> createState() => _WorkspaceExplorerState();
@@ -35,6 +36,9 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   @override
   void didUpdateWidget(covariant WorkspaceExplorer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.refreshToken != oldWidget.refreshToken) {
+      loadFiles();
+    }
     if (widget.filePath != oldWidget.filePath || widget.content != oldWidget.content) {
       _selectedPath = widget.filePath;
       _selectedType = widget.filePath == null ? null : 'file';
