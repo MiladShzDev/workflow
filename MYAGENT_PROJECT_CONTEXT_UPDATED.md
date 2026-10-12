@@ -1,3 +1,10 @@
+## 2026-10-12 — Provider action validation fixture follow-up (validation pending)
+
+- The latest focused local run was 4 passed / 1 failed. Inspection showed the test double's `send` signature did not accept the `interaction_kind` keyword used by `ProviderBridge`, and it lacked the provider `capabilities()` contract.
+- Updated only the provider test fixture to match the runtime bridge contract; strict action normalization and workspace path validation remain unchanged.
+- Commit: `d732812770b420f1803996d5da1a40e18b0e2a24`. Local rerun pending; no pass is claimed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending actual Desktop artifact creation/read-back; Phase 26 remains blocked.
+
 ## 2026-10-12 — Explicit provider fallback follow-up (validation pending)
 
 - Local test evidence showed that a generic exception from local semantic resolution, rather than `ProviderRequiredError`, still stopped a request despite explicit `provider_name`.
