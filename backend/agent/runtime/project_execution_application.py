@@ -81,6 +81,7 @@ class ProjectExecutionApplicationResult:
 
 class _ProductionTaskExecutor:
     """Execute admitted project operations through the canonical Action boundary."""
+    _logger = logging.getLogger(__name__)
 
     def __init__(
         self,
