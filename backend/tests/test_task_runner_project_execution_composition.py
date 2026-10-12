@@ -146,12 +146,25 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             project_execution_application=None,
         )
 
-        result = asyncio.run(
-            runner.run("Build an unprefixed inventory application.")
-        )
+        async def submit_and_wait_for_admission():
+            result = await runner.run("Build an unprefixed inventory application.")
+            self.assertTrue(result["success"])
+            self.assertEqual(result["status"], "queued")
+            request_id = result["id"]
+            for _ in range(100):
+                state = runner.request_manager.get(request_id)
+                if state and state.get("status") != "queued":
+                    break
+                await asyncio.sleep(0)
+            state = runner.request_manager.get(request_id)
+            self.assertIsNotNone(state)
+            self.assertEqual(state["status"], "intelligence_proposed")
+            return result
+
+        result = asyncio.run(submit_and_wait_for_admission())
 
         self.assertTrue(result["success"])
-        self.assertEqual(result["status"], "intelligence_proposed")
+        self.assertEqual(result["status"], "queued")
         self.assertTrue(intent.async_called)
         self.assertFalse(intent.sync_called)
 
@@ -216,7 +229,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                 new=fake_execution_loop_run,
             ):
                 result = asyncio.run(
-                    runner.run("Create and run a Flutter counter project.")
+                    runner.run("mission: Create and run a Flutter counter project.")
                 )
 
             self.assertTrue(result["success"], result)
