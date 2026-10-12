@@ -49,5 +49,34 @@ class SemanticAdmissionVerificationOperationTests(unittest.IsolatedAsyncioTestCa
         ])
 
 
+    async def test_diagnoses_non_string_dependency_values_after_shape_validation(self):
+        payload = {
+            "success": True,
+            "request_id": "diagnostic-test",
+            "response": {
+                "language": "en",
+                "confidence": 1.0,
+                "intent_class": "TASK",
+                "evidence": ["explicit dependency graph"],
+                "goal": "Create and verify files",
+                "entities": {},
+                "requirements": ["Create files and verify exact content"],
+                "constraints": {},
+                "operations": [
+                    {
+                        "kind": "create_file",
+                        "parameters": {"path": "sample.txt", "content": "ok"},
+                        "constraints": {},
+                        "depends_on": [0],
+                    }
+                ],
+            },
+        }
+
+        diagnostic = NaturalLanguageIntentResolver._semantic_payload_diagnostic(payload)
+
+        self.assertEqual(diagnostic["failure"], "dependency_value_invalid")
+        self.assertEqual(diagnostic["dependency_value_types"][0]["types"], ["int"])
+
 if __name__ == "__main__":
     unittest.main()
