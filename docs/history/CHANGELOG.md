@@ -1,3 +1,10 @@
+## 2026-10-12 — Execution routing — explicit provider fallback and coding completion guard
+
+- When local semantic resolution fails, an explicitly named provider can now continue through the existing provider execution path; provider output remains subject to strict ActionProtocol normalization and the normal action execution/validation boundary.
+- Coding tasks can no longer be marked complete solely because a semantic response says `requires_execution: false` when no executable action exists.
+- Updated routing tests to mock the current `ExecutionEngine._select_provider()` seam rather than the obsolete `engine.router.select_provider` seam.
+- Source commits: `8f803911c0aa5d3ded3e67d71dd3d2d553c3b6af`, `6bca5ddd543cb6fa41721be4bf74c319865f274d`, `3d9d47cc0ebbc7875d90d400d89859855faa0fab`. Local validation is pending; no test pass is claimed.
+
 ## 2026-10-11 — Phase 25.7 — add installer-size failure diagnostic (validation pending)
 
 - Added the generated installer character count to the bounded WebView evaluation-error log to help investigate `FWFEvaluateJavaScriptError` occurring before the installer-entry marker.
