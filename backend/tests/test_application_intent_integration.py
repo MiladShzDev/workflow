@@ -696,7 +696,7 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertFalse(result.handled)
 
-    async def test_verification_graph_fails_closed_until_verification_is_executable(self):
+    async def test_verification_graph_routes_file_checks_to_local_execution(self):
         payload = {
             "language": "en",
             "confidence": 1.0,
@@ -751,15 +751,26 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         boundary = await self._boundary(payload)
 
         result = await boundary.evaluate_async(
-            request_id="request-verification-graph-fail-closed",
+            request_id="request-verification-graph-local",
             task="Create the acceptance file, read it back, verify exact content, and confirm it is visible in Desktop.",
         )
 
-        self.assertTrue(result.handled)
-        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
-        self.assertIsNone(result.execution_intent)
-        self.assertIn("verification steps", result.decision.reason)
-        self.assertIn("No workspace mutation was attempted", result.decision.reason)
+        self.assertFalse(result.handled)
+        self.assertIsNone(result.decision)
+        self.assertIsNotNone(result.execution_intent)
+        self.assertEqual(
+            [operation.name for operation in result.execution_intent.operations],
+            ["create_file", "read_file", "read_file"],
+        )
+        self.assertEqual(
+            result.execution_intent.metadata["expected_file_contents"],
+            {"Batch25Acceptance/README.md": "Batch 25.7 acceptance artifact."},
+        )
+        self.assertEqual(
+            result.execution_intent.metadata["ui_visibility_paths"],
+            ["Batch25Acceptance/README.md"],
+        )
+        self.assertTrue(result.execution_intent.metadata["report_verified_results"])
 
     async def test_provider_json_with_unescaped_inner_quote_is_recovered(self):
         malformed = (
