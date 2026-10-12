@@ -33,6 +33,8 @@ void main() {
 
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
+    expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
+    expect(WebViewBridgeService.chatGPTSseCaptureByteLimit, 128 * 1024);
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
   });
 
