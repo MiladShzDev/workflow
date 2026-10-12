@@ -1,3 +1,19 @@
+## 2026-10-12 — Latest macOS Desktop E2E rerun — FAIL / source revision unresolved
+
+- Evidence source: developer-provided `log.txt`.
+- Sync status: `git pull --ff-only origin fix/existing-workspace-task-admission` fetched remote updates from `c3e165c9` to `31a3a01d`, but aborted because the local working tree has uncommitted changes in `desktop/lib/services/webview_bridge_service.dart`. The E2E run therefore cannot be attributed to the current remote branch head until the local diff is reviewed and reconciled.
+- Local commands/results reported in the log:
+  - `dart format lib/services/webview_bridge_service.dart`: formatted 1 file, 0 changed.
+  - `flutter test test/services/webview_bridge_service_test.dart`: 7 passed.
+  - `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`: 35 passed.
+  - `flutter analyze`: completed; 61 info/warning diagnostics reported, with no analyzer errors shown in the supplied output.
+  - `flutter run -d macos`: app launched; JavaScript bridge smoke, WebKit preflight, and probe installation markers passed.
+- E2E result: **FAIL**. The main-frame WebKit content process terminated (`webContentProcessTerminated`); subsequent JavaScript access raised `PlatformException`, observer aborted with `chatgpt_webview_javascript_unavailable`, and the bridge response was empty (`response_length: 0`). Backend `POST /send` returned HTTP 200 but semantic admission rejected the provider result as `provider_response_unsuccessful`.
+- The probe diagnostics in this run list Fetch request/response metadata with null body fields for unrelated requests. This log alone does not prove that unrelated bodies were consumed in this run, nor does it establish the cause of the WebKit process termination. Do not treat the prior body-capture hypothesis as confirmed.
+- Acceptance artifacts were not verified. Required exact contents remain `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`, both created and read back through the actual desktop UI.
+- Next action: preserve and inspect the local diff (`git diff -- desktop/lib/services/webview_bridge_service.dart`), then reconcile it with the fetched remote branch without discarding local work. Repeat the same focused tests and real macOS E2E only after the tested source revision is known. Do not make another production-code change until the local diff and current remote implementation are compared.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. These are developer-reported local results, not independently run in this editing environment.
+
 ## 2026-10-12 — Desktop WebView probe scope reduction — PENDING
 
 - Evidence reviewed: developer-provided `log.txt` shows the probe reading/recording unrelated ChatGPT fetch bodies, including `/backend-api/sentinel/chat-requirements/prepare` with `total_chunk_bytes=94250`, followed by `WebResourceErrorType.webContentProcessTerminated` and `chatgpt_webview_javascript_unavailable`.
