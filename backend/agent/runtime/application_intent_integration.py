@@ -179,6 +179,34 @@ class ApplicationIntentIntegrationBoundary:
             )
 
         if phase25.kind == Phase25IntentKind.TASK:
+            verification_kinds = {
+                "read_file",
+                "verify_file_content",
+                "verify_workspace_ui_visibility",
+                "report_operation_results",
+            }
+            if any(
+                isinstance(operation, dict)
+                and operation.get("kind") in verification_kinds
+                for operation in resolved.operations
+            ):
+                # These graph nodes describe required evidence, not executable
+                # ActionProtocol actions. Do not fall back to provider prose,
+                # which could otherwise be mistaken for completed file work.
+                return ApplicationIntentIntegrationResult(
+                    handled=True,
+                    decision=IntelligenceDecision(
+                        kind=IntelligenceDecisionKind.REJECT,
+                        reason=(
+                            "The request includes verification steps that are not "
+                            "implemented by the current execution boundary. No "
+                            "workspace mutation was attempted; refusing to report "
+                            "unverified completion."
+                        ),
+                    ),
+                    resolved_intent=resolved,
+                )
+
             executable_intent = self._local_execution_intent(resolved)
             return ApplicationIntentIntegrationResult(
                 handled=False,
