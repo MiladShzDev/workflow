@@ -1,3 +1,12 @@
+## 2026-10-12 — Explicit provider fallback follow-up (validation pending)
+
+- Local test evidence showed that a generic exception from local semantic resolution, rather than `ProviderRequiredError`, still stopped a request despite explicit `provider_name`.
+- Updated the generic exception path to allow fallback only when a provider was explicitly named; requests without one remain fail-closed.
+- Provider ActionProtocol normalization and the normal action execution/validation boundary remain in place.
+- Source commit: `6d7934b9f87c8eb0b9b59ad26c3fd3f580b59ba9`.
+- Focused local tests must be rerun; no passing result is claimed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending separate macOS Desktop E2E acceptance; Phase 26 remains blocked.
+
 ## 2026-10-12 — Backend execution routing regression fix (local validation pending)
 
 - Updated `ExecutionEngine.execute()` so an explicitly named provider remains eligible when local semantic resolution raises after the async NLU path requests provider fallback. Provider actions still flow through strict ActionProtocol normalization and normal action validation/execution.
