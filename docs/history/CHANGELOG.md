@@ -1,3 +1,9 @@
+## 2026-10-12 — Provider action validation test fixture contract
+
+- The latest focused run reached the provider bridge but the test double did not implement the bridge's `send(..., interaction_kind=...)` contract; its missing `capabilities()` method also caused local semantic-resolution noise.
+- Updated the mock provider to expose capabilities and accept the keyword-only interaction kind, so the regression exercises path-traversal rejection at the real ActionProtocol/ActionExecutor boundary rather than failing due to a malformed test double.
+- Test execution is still pending after this change; no passing result is claimed.
+
 ## 2026-10-12 — Explicit provider fallback — generic semantic errors
 
 - Extended the explicit-provider fallback to ordinary exceptions from local semantic resolution, not just `ProviderRequiredError`. Without an explicitly named provider, the existing fail-closed `semantic_resolution_failed` behavior is preserved.
