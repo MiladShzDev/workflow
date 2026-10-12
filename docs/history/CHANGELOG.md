@@ -389,3 +389,11 @@
 - The latest Desktop log records a 70,473-character ChatGPT SSE response containing intent/operation markers, but the semantic observer still returns an empty response and times out. The existing 64 KiB tail slice can discard response framing/content needed by extraction, and the capture reader can terminate before a larger response completes.
 - Changed semantic-admission transport to retrieve consecutive 12 KiB slices and reassemble them in Dart before parsing; increased the bounded background capture budget to 128 KiB. Added test assertions for the chunk and capture limits.
 - Commits: fbc2787a8c01fd879773e5c56a8a9c80a8d5067b, 9808b2448bfc600ee59ac0a2b32afb863d45c8de. Not locally validated; no claim of runtime fix or acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-13 — Route file verification graphs through local execution (validation pending)
+
+- Removed the blanket TASK rejection for semantic graphs containing verification steps, replacing it with a fail-closed local-action adapter: unsupported operation kinds still reject before mutation.
+- `read_file` is now an admitted local action; `verify_file_content` creates a local read-back action and records an exact-content postcondition for `ExecutionEngine` to check.
+- Desktop UI visibility remains a separate evidence requirement. When requested, the result is explicitly unsuccessful with `workspace_ui_visibility.status=not_verified`; backend filesystem access alone cannot satisfy Desktop UI acceptance.
+- Added regression assertions for graph adaptation and verification metadata. Tests have not been run in this editing environment; Phase 25.7 remains OPEN / NOT ACCEPTED.
