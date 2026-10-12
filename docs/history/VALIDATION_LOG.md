@@ -788,3 +788,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Source inspection confirmed the preceding metadata-only change had removed the only Fetch SSE capture path; DOM/XHR fallbacks did not produce a usable response in this run. This explains the empty observation but does not prove the earlier WebKit termination's root cause.
 - Commit `190c0b6a71b6cfd43c993ae56c86830ec289c34f` adds an asynchronous, clone-only reader for `/backend-api/f/conversation`, capped at 64 KiB and not awaited by the original Fetch promise. Unrelated response bodies remain unread; a truncated stream is not marked complete. This is a bounded mitigation hypothesis, not a validated fix.
 - Local `dart format`, focused Flutter tests, `flutter analyze`, and a fresh actual macOS Desktop E2E are pending. Phase 25.7 remains **OPEN / NOT ACCEPTED** until the UI creates and reads back both exact artifacts; Phase 26 remains blocked.
+
+
+## 2026-10-12 — Chunked SSE bridge transfer (REMOTE EDIT / VALIDATION PENDING)
+
+- Developer-provided macOS log confirms the ChatGPT conversation response is HTTP 200 and the probe sees a 70,473-character text/event-stream with intent_class and operations, yet semantic admission times out with response_length: 0. Focused Flutter service tests passed (7 tests); analyzer reported 61 info/warning issues and no analyzer error in the supplied output. The real Desktop E2E failed.
+- Source review found semantic admission returned only the last 65,536 characters of captured SSE, potentially dropping framing/content needed by extraction, while the reader cancelled at 64 KiB and marked the stream incomplete. The bridge now requests captured SSE in 12 KiB chunks and reassembles it in Dart; the background capture budget is bounded at 128 KiB.
+- Remote code commit fbc2787a8c01fd879773e5c56a8a9c80a8d5067b; regression assertion commit 9808b2448bfc600ee59ac0a2b32afb863d45c8de. These are source-level changes only. Formatting, Flutter tests, analyzer, macOS runtime, and actual E2E have not been run after this edit.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back README.md exactly 'Batch 25.7 acceptance artifact.' and acceptance.txt exactly 'PROJECT_E2E_OK'. Phase 26 remains blocked.
