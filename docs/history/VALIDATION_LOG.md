@@ -812,3 +812,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Source review found semantic admission returned only the last 65,536 characters of captured SSE, potentially dropping framing/content needed by extraction, while the reader cancelled at 64 KiB and marked the stream incomplete. The bridge now requests captured SSE in 12 KiB chunks and reassembles it in Dart; the background capture budget is bounded at 128 KiB.
 - Remote code commit fbc2787a8c01fd879773e5c56a8a9c80a8d5067b; regression assertion commit 9808b2448bfc600ee59ac0a2b32afb863d45c8de. These are source-level changes only. Formatting, Flutter tests, analyzer, macOS runtime, and actual E2E have not been run after this edit.
 - Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back README.md exactly 'Batch 25.7 acceptance artifact.' and acceptance.txt exactly 'PROJECT_E2E_OK'. Phase 26 remains blocked.
+
+
+## 2026-10-12 — Workspace UI refresh after task completion — PENDING LOCAL VALIDATION
+
+- Root cause identified in Desktop UI state flow: the sidebar's `workspaceEntries` was loaded during workspace initialization/selection only, and the embedded `WorkspaceExplorer` scanned on initialization or its own manual mutations. External agent task mutations did not trigger either view to refresh. This explains why a restart made new entries visible.
+- Added a refresh token to `WorkspaceExplorer`; changing it triggers a fresh workspace scan without destroying the selected-file/editor widget state.
+- After each terminal task result, `AgentShell` now rescans workspace entries, updates the sidebar list, and increments the explorer refresh token.
+- Added a widget regression test that changes the scan result and verifies the new file appears when the refresh token changes.
+- Local validation has not been run in this editing environment. Required: `cd desktop && flutter test test/screens/workspace_explorer_refresh_test.dart test/screens/agent_shell_workspace_file_race_test.dart`, followed by `flutter analyze` and manual macOS verification. No test pass is claimed.
+- This fix addresses UI freshness only; it does not establish Phase 25.7 read-back acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
