@@ -153,7 +153,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             request_id = result["id"]
             for _ in range(100):
                 state = runner.request_manager.get(request_id)
-                if state and state.get("status") != "queued":
+                if state and state.get("status") == "intelligence_proposed":
                     break
                 await asyncio.sleep(0)
             state = runner.request_manager.get(request_id)
