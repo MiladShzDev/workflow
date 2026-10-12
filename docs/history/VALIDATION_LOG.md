@@ -1,3 +1,13 @@
+## 2026-10-12 — Explicit provider fallback — follow-up regression — PENDING
+
+- Follow-up to local test failure: generic exceptions from `_build_local_actions_async()` also need to fall through when `provider_name` is explicitly supplied. The earlier change handled only the `ProviderRequiredError` branch.
+- Added explicit-provider fallback for the generic semantic-resolution exception branch. Requests without an explicit provider retain the existing fail-closed response.
+- Provider action normalization/validation is unchanged.
+- Source commit: `6d7934b9f87c8eb0b9b59ad26c3fd3f580b59ba9`.
+- **Local validation:** pending. The previous focused run was 4 passed, 1 failed; do not treat the suite as passing until rerun.
+- Run from `backend/`: `python -m pytest tests/test_execution_engine_coding_routing.py tests/test_execution_engine_false_positive_completion.py tests/test_provider_action_validation_e2e.py -q`.
+- Phase 25.7 Desktop E2E acceptance remains OPEN / NOT ACCEPTED pending its separate exact-file creation/read-back test.
+
 ## 2026-10-12 — Execution routing regression fix — LOCAL VALIDATION PENDING
 
 - Changed explicit-provider behavior so local semantic-resolution failure falls through to the explicitly requested provider, while provider actions still pass through strict ActionProtocol normalization and the normal action validation/execution boundary.
