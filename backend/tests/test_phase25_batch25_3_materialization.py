@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 import tempfile
 import unittest
@@ -87,6 +88,11 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
             ),
         },
     )
+    output_contracts = TaskOutputContractBinding(contracts=(
+        TaskOutputContract(task_id="task-1", relative_path="control-plane.json", mode=TaskOutputMode.CREATE_FILE),
+        TaskOutputContract(task_id="task-2", relative_path="control-plane-check.txt", mode=TaskOutputMode.CREATE_FILE),
+    ))
+    plan = replace(plan, output_contracts=output_contracts.contracts)
     return ValidatedProviderProjectPlan(
         plan=plan,
         execution_model=model,
@@ -99,10 +105,7 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
         execution_constraints=("bounded",),
         verification_intent=("reload persisted state",),
         schema_version="1",
-        output_contracts=TaskOutputContractBinding(contracts=(
-            TaskOutputContract(task_id="task-1", relative_path="control-plane.json", mode=TaskOutputMode.CREATE_FILE),
-            TaskOutputContract(task_id="task-2", relative_path="control-plane-check.txt", mode=TaskOutputMode.CREATE_FILE),
-        )),
+        output_contracts=output_contracts,
     )
 
 
