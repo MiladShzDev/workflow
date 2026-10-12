@@ -261,5 +261,47 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             )
 
 
+    def test_unexecutable_resolved_intent_is_not_forwarded_to_request_worker(self):
+        class CapturingRequestWorker:
+            def __init__(self):
+                self.kwargs = None
+
+            async def submit(self, **kwargs):
+                self.kwargs = kwargs
+                return True
+
+        class IntentIntegration:
+            async def evaluate_async(self, *, request_id, task):
+                return ApplicationIntentIntegrationResult(
+                    handled=False,
+                    resolved_intent=SimpleNamespace(
+                        phase25_kind="TASK",
+                        operations=[],
+                    ),
+                    execution_intent=None,
+                )
+
+        worker = CapturingRequestWorker()
+        runner = TaskRunner(
+            workspace_manager=None,
+            orchestrator=None,
+            planner=None,
+            request_worker=worker,
+            context=None,
+            request_manager=RequestStateManager(),
+            intent_integration=IntentIntegration(),
+            project_mission_initialization=None,
+            project_execution_application=None,
+        )
+
+        result = asyncio.run(
+            runner.run("Create an acceptance file.", _deferred=True)
+        )
+
+        self.assertTrue(result["success"], result)
+        self.assertIsNotNone(worker.kwargs)
+        self.assertIsNone(worker.kwargs["semantic_intent"])
+
+
 if __name__ == "__main__":
     unittest.main()
