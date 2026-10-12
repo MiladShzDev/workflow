@@ -355,7 +355,7 @@ class TaskRunner:
             "LIFECYCLE execution_submit START request_id=%s semantic_intent=%s",
             request_id,
             (
-                intent_result.resolved_intent is not None
+                intent_result.execution_intent is not None
                 if self.intent_integration is not None
                 else False
             ),
@@ -373,10 +373,7 @@ class TaskRunner:
             provider_name=provider_name,
             provider_names=provider_names,
             semantic_intent=(
-                (
-                    intent_result.execution_intent
-                    or intent_result.resolved_intent
-                )
+                intent_result.execution_intent
                 if self.intent_integration is not None
                 and not intent_result.handled
                 else None
