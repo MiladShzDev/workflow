@@ -36,3 +36,11 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 
 ## Security
 Action payload untrusted است؛ arguments و paths باید policy و Workspace boundary را پاس کنند.
+
+
+## Semantic file-verification postconditions
+
+- `verify_file_content` is not a provider-authorized filesystem action. The semantic adapter translates it to `read_file` through the canonical ActionProtocol path and stores the expected content as a postcondition.
+- ExecutionEngine may report exact-content verification only after a successful local `read_file` result provides both the canonical path and returned content. Missing read-back or any content mismatch makes the task unsuccessful.
+- `verify_workspace_ui_visibility` is not equivalent to filesystem existence/read-back. The backend must report it as `not_verified` without independent Desktop UI evidence and must not mark the overall task successful when that evidence is required.
+- Unsupported semantic operations remain fail-closed before local mutation. The `report_operation_results` semantic node does not itself authorize a success claim.
