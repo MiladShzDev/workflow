@@ -1,3 +1,9 @@
+## 2026-10-12 — Explicit provider fallback — generic semantic errors
+
+- Extended the explicit-provider fallback to ordinary exceptions from local semantic resolution, not just `ProviderRequiredError`. Without an explicitly named provider, the existing fail-closed `semantic_resolution_failed` behavior is preserved.
+- Provider responses still pass through strict `ActionProtocol.normalize_many_strict` and the existing action execution boundary.
+- Source commit: `6d7934b9f87c8eb0b9b59ad26c3fd3f580b59ba9`. Local validation pending; no test pass is claimed.
+
 ## 2026-10-12 — Execution routing — explicit provider fallback and coding completion guard
 
 - When local semantic resolution fails, an explicitly named provider can now continue through the existing provider execution path; provider output remains subject to strict ActionProtocol normalization and the normal action execution/validation boundary.
