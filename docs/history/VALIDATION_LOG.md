@@ -1,3 +1,10 @@
+## 2026-10-12 — Correct dependency normalization regression assertion
+
+- Developer-run focused unittest result: 2 tests passed and the numeric dependency normalization test failed only on an assertion against the diagnostic helper. The resolver had already successfully normalized `[0]` to `["0"]`; the diagnostic helper is intended to explain rejection paths and returns a generic fallback for otherwise valid payloads when invoked directly.
+- Removed the invalid assertion about the diagnostic helper's generic fallback; retained the behavioral assertion on the canonical resolved operation. The corrected focused test has not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-12 — Canonical semantic dependency normalization
 
 - The latest Desktop E2E graph used integer dependency indexes, while the canonicalizer accepted only non-blank strings and rejected the entire graph.
