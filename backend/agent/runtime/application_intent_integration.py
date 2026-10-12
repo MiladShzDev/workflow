@@ -179,35 +179,20 @@ class ApplicationIntentIntegrationBoundary:
             )
 
         if phase25.kind == Phase25IntentKind.TASK:
-            verification_kinds = {
-                "read_file",
-                "verify_file_content",
-                "verify_workspace_ui_visibility",
-                "report_operation_results",
-            }
-            if any(
-                isinstance(operation, dict)
-                and operation.get("kind") in verification_kinds
-                for operation in resolved.operations
-            ):
-                # These graph nodes describe required evidence, not executable
-                # ActionProtocol actions. Do not fall back to provider prose,
-                # which could otherwise be mistaken for completed file work.
+            executable_intent = self._local_execution_intent(resolved)
+            if executable_intent is None:
                 return ApplicationIntentIntegrationResult(
                     handled=True,
                     decision=IntelligenceDecision(
                         kind=IntelligenceDecisionKind.REJECT,
                         reason=(
-                            "The request includes verification steps that are not "
-                            "implemented by the current execution boundary. No "
-                            "workspace mutation was attempted; refusing to report "
-                            "unverified completion."
+                            "The task graph contains an operation that is not "
+                            "supported by the local execution boundary. No "
+                            "workspace mutation was attempted."
                         ),
                     ),
                     resolved_intent=resolved,
                 )
-
-            executable_intent = self._local_execution_intent(resolved)
             return ApplicationIntentIntegrationResult(
                 handled=False,
                 resolved_intent=resolved,
@@ -295,6 +280,7 @@ class ApplicationIntentIntegrationBoundary:
         executable_kinds = {
             "create_file",
             "write_file",
+            "read_file",
             "create_directory",
             "list_files",
             "search_files",
@@ -302,14 +288,49 @@ class ApplicationIntentIntegrationBoundary:
             "move_file",
             "computer_use",
         }
+        verification_kinds = {
+            "verify_file_content",
+            "verify_workspace_ui_visibility",
+            "report_operation_results",
+        }
         operations = []
+        expected_file_contents = {}
+        ui_visibility_paths = []
+        saw_report_step = False
         for operation in intent.operations:
             if not isinstance(operation, dict):
                 return None
             kind = operation.get("kind")
             parameters = operation.get("parameters", {})
-            if kind not in executable_kinds or not isinstance(parameters, dict):
+            if not isinstance(parameters, dict):
                 return None
+            if kind == "verify_file_content":
+                path = parameters.get("path")
+                expected = parameters.get("expected_content")
+                if not isinstance(path, str) or not path.strip() or not isinstance(expected, str):
+                    return None
+                expected_file_contents[path.strip()] = expected
+                # A read is an executable action; exact comparison is performed
+                # after the local ActionProtocol pipeline returns its read-back.
+                operations.append(SemanticOperation(name="read_file", parameters={"path": path.strip()}))
+                continue
+            if kind == "verify_workspace_ui_visibility":
+                path = parameters.get("path")
+                if not isinstance(path, str) or not path.strip():
+                    return None
+                ui_visibility_paths.append(path.strip())
+                continue
+            if kind == "report_operation_results":
+                if parameters.get("only_report_verified_results") is not True:
+                    return None
+                saw_report_step = True
+                continue
+            if kind not in executable_kinds:
+                return None
+            if kind == "read_file":
+                path = parameters.get("path")
+                if not isinstance(path, str) or not path.strip():
+                    return None
             operations.append(
                 SemanticOperation(name=kind, parameters=dict(parameters))
             )
@@ -321,7 +342,12 @@ class ApplicationIntentIntegrationBoundary:
             requires_execution=True,
             operations=operations,
             explanation=intent.goal,
-            metadata={"intent_resolution": "provider_nlu"},
+            metadata={
+                "intent_resolution": "provider_nlu",
+                "expected_file_contents": expected_file_contents,
+                "ui_visibility_paths": ui_visibility_paths,
+                "report_verified_results": saw_report_step,
+            },
         )
 
     @staticmethod
