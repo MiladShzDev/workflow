@@ -765,3 +765,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Acceptance is NOT claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked until exact desktop-created artifacts are read back from `Batch25Acceptance`.
 
 - Follow-up review extended the fix into `ExecutionEngine`: pre-admitted `StructuredIntent` now reaches `ActionMapper` and `_execute_actions` rather than falling through to provider routing. Added a focused test for this branch. This is source-level change only; tests remain unrun here.
+
+## 2026-10-12 — WebView probe filtering (developer-reported validation)
+
+- Developer pulled commit `bf05693eff674e5e67056f268f59e9d0ef730e7b` and ran `flutter test test/services/webview_bridge_service_test.dart` from `desktop/`: **7 tests passed**.
+- Developer ran `flutter analyze` from `desktop/`: completed with **59 issues** (infos/warnings, including deprecated `withOpacity`, `avoid_print`, interpolation/style lints, and unnecessary casts); no analyzer error was shown in the supplied output.
+- These results validate the focused service tests and analyzer execution only. The actual macOS Desktop Batch 25.7 E2E has not yet been reported, so the WebView content-process termination/root cause is not confirmed resolved.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED** until the actual Desktop Agent creates and reads back exact contents: `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`. Phase 26 remains blocked.
