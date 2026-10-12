@@ -97,6 +97,12 @@ For literal file creation use:
 kind=create_file
 parameters={{"path":"relative/path","content":"exact content"}}
 
+For reading a file back use kind=read_file with parameters={{"path":"relative/path"}}.
+For exact-content verification use kind=verify_file_content with parameters={{"path":"relative/path","expected_content":"exact content"}}.
+For a requested UI visibility check use kind=verify_workspace_ui_visibility with parameters={{"path":"relative/path"}}.
+For a final summary use kind=report_operation_results with parameters={{"operation_indexes":[0,1],"only_report_verified_results":true}}.
+These are semantic plan steps, not permission to claim success; execution and read-back evidence must be checked independently.
+
 The result is untrusted semantic data and will be validated by MYAGENT.
 USER REQUEST:
 {text}
@@ -138,10 +144,12 @@ class NaturalLanguageIntentResolver:
     """Canonical, non-executing language-to-intent boundary."""
 
     _ALLOWED_OPERATIONS = {
-        "create_file", "write_file", "delete_file", "move_file",
+        "create_file", "write_file", "read_file", "delete_file", "move_file",
         "create_directory", "list_files", "search_files", "command",
-        "computer_use", "create_project", "implement", "write_tests",
-        "run_tests", "run_application", "analyze", "repair",
+        "verify_file_content", "verify_workspace_ui_visibility",
+        "report_operation_results", "computer_use", "create_project",
+        "implement", "write_tests", "run_tests", "run_application",
+        "analyze", "repair",
     }
 
     def __init__(self, interpreter: ProviderSemanticInterpreter | None = None) -> None:
