@@ -1,3 +1,14 @@
+## 2026-10-12 — WebKit semantic bridge failure diagnostics (validation pending)
+
+- Latest developer-provided `log.txt`: focused backend unittest passed 3/3, but the macOS Desktop E2E failed after `WebResourceErrorType.webContentProcessTerminated`. The semantic observer then failed with `chatgpt_webview_javascript_unavailable`; the backend saw an unsuccessful Provider envelope and logged only `provider_response_unsuccessful`.
+- Backend semantic-admission diagnostics now preserve the bounded Provider `reason` and provider name for unsuccessful envelopes, without logging response bodies.
+- The WebKit semantic-response catch now logs bounded native `PlatformException` metadata (code/message/details) or a bounded error string, without logging prompt or response content. This is diagnostic hardening, not a claimed fix for the WebKit process termination.
+- Added a regression test for preserving the Provider failure reason. Commits: `51c3926e47f6e8d40bae05efdd65663ffc33eeb5`, `2188e5dcd3709ad495388c982f20231554ba739e`, `d101b1a340df133743e55efb656f75d6c8155567`.
+- Validation: not run in this editing environment. Run the focused backend unittest, `flutter test test/services/webview_bridge_service_test.dart`, `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, and `flutter analyze` locally; then reproduce the real macOS Desktop E2E and inspect the new native error detail.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until both exact-content files are created, read back through the application's normal actions, and visible in the Desktop UI without restart. Phase 26 remains blocked.
+
+---
+
 ## 2026-10-12 — Correct dependency normalization regression assertion
 
 - Developer-run focused unittest result: 2 tests passed and the numeric dependency normalization test failed only on an assertion against the diagnostic helper. The resolver had already successfully normalized `[0]` to `["0"]`; the diagnostic helper is intended to explain rejection paths and returns a generic fallback for otherwise valid payloads when invoked directly.
