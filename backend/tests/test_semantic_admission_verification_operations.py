@@ -1,0 +1,53 @@
+from __future__ import annotations
+
+import unittest
+
+from agent.semantic.nlu import NaturalLanguageIntentResolver
+
+
+class _Interpreter:
+    def __init__(self, payload):
+        self.payload = payload
+
+    async def interpret(self, *, text: str, request_id: str):
+        return self.payload
+
+
+class SemanticAdmissionVerificationOperationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_accepts_file_create_read_verify_visibility_and_report_graph(self):
+        operations = [
+            {"kind": "create_directory", "parameters": {"path": "Batch25Acceptance"}, "constraints": {}, "depends_on": []},
+            {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/README.md", "content": "Batch 25.7 acceptance artifact."}, "constraints": {}, "depends_on": ["0"]},
+            {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "content": "PROJECT_E2E_OK"}, "constraints": {}, "depends_on": ["0"]},
+            {"kind": "read_file", "parameters": {"path": "Batch25Acceptance/README.md"}, "constraints": {}, "depends_on": ["1"]},
+            {"kind": "read_file", "parameters": {"path": "Batch25Acceptance/acceptance.txt"}, "constraints": {}, "depends_on": ["2"]},
+            {"kind": "verify_file_content", "parameters": {"path": "Batch25Acceptance/README.md", "expected_content": "Batch 25.7 acceptance artifact."}, "constraints": {}, "depends_on": ["3"]},
+            {"kind": "verify_file_content", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "expected_content": "PROJECT_E2E_OK"}, "constraints": {}, "depends_on": ["4"]},
+            {"kind": "verify_workspace_ui_visibility", "parameters": {"path": "Batch25Acceptance"}, "constraints": {}, "depends_on": ["1", "2"]},
+            {"kind": "report_operation_results", "parameters": {"operation_indexes": list(range(8)), "only_report_verified_results": True}, "constraints": {}, "depends_on": ["5", "6", "7"]},
+        ]
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "TASK",
+            "evidence": ["explicit file creation and read-back requirements"],
+            "goal": "Create and verify the Batch25Acceptance directory and its two files",
+            "entities": {},
+            "requirements": ["Create both files and verify their exact content"],
+            "constraints": {},
+            "operations": operations,
+        }
+
+        resolved = await NaturalLanguageIntentResolver(
+            _Interpreter(payload)
+        ).resolve_async("Create and verify acceptance files", "semantic-admission-acceptance-graph")
+
+        self.assertEqual([item["kind"] for item in resolved.operations], [
+            "create_directory", "create_file", "create_file", "read_file",
+            "read_file", "verify_file_content", "verify_file_content",
+            "verify_workspace_ui_visibility", "report_operation_results",
+        ])
+
+
+if __name__ == "__main__":
+    unittest.main()
