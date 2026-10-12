@@ -1419,7 +1419,7 @@ class WebViewBridgeService {
                         // the response terminal; do not wait for a reader that
                         // may remain open after the final semantic event.
                         terminalSeen =
-                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured);
+                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|\$)/.test(captured);
                         if (!terminalSeen) {
                           var lines = captured.split(/\\r?\\n/);
                           for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
