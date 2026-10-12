@@ -803,6 +803,7 @@ class GenericTaskSubmissionAcknowledgementTests(unittest.IsolatedAsyncioTestCase
                 return SimpleNamespace(
                     handled=False,
                     resolved_intent={"intent_class": "CHAT"},
+                    execution_intent=None,
                 )
 
         class Worker:
