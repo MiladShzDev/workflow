@@ -1,3 +1,20 @@
+## 2026-10-12 — Focused project execution and intent-admission validation — PASS
+
+- Developer-local command, run from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_actions \
+    tests.test_phase21_batch21_1_project_mission_initialization \
+    tests.test_project_execution_application \
+    tests.test_phase25_batch25_1_intent_resolution \
+    tests.test_phase25_batch25_6_domain_admission \
+    -v
+  ```
+- User-reported result: **54 tests passed** in 0.441s; unittest ended with `OK`. The malformed provider-classification test emitted its expected `SEMANTIC_ADMISSION_REJECT` diagnostic and passed.
+- This confirms these five named unittest modules only. It does not establish that the complete backend suite passes; no independent execution was performed in this editing environment.
+- The earlier focused pytest result (5 passed) remains separately recorded above.
+- Phase 25.7 Desktop E2E remains OPEN / NOT ACCEPTED until the actual Desktop agent creates and reads back `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK` from `/Users/milad/MyAgentWorkSpaces/Batch25Acceptance/`. Phase 26 remains blocked.
+
 ## 2026-10-12 — Focused execution/provider validation — PASS
 
 - Developer-local command, run from `backend/` after fast-forward pull of `fix/existing-workspace-task-admission`:
