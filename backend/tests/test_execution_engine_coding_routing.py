@@ -11,10 +11,12 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
         engine.context = Mock()
         engine.context.get_context.return_value = {"tasks": [{}]}
         engine.context_tracker = Mock()
-        engine.router = Mock()
-        engine.router.select_provider.return_value = {
-            "provider": "mock_provider",
-        }
+        engine._select_provider = Mock(
+            return_value={
+                "provider": "mock_provider",
+                "reason": "test route",
+            }
+        )
         engine.bridge = Mock()
         engine.bridge.execute = AsyncMock(
             return_value={
@@ -55,7 +57,7 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["status"], "completed")
-        engine.router.select_provider.assert_called_once()
+        engine._select_provider.assert_called_once()
         engine.bridge.execute.assert_awaited_once()
 
         provider_actions = engine._execute_actions.await_args.args[5]
