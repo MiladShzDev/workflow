@@ -73,3 +73,8 @@ These limits bound only bridge transfer payloads; they do not grant trust to pro
 ### Interaction-scoped network payload
 
 The bridge returns only the stream relevant to the current interaction: semantic SSE for `semantic_admission`, or latest-response SSE for planning/execution. It does not serialize both buffers into one WebKit result. This reduces transfer size without changing the existing Dart reconstruction/validation contract. Local Flutter regression and real macOS E2E are still required; this mitigation is not yet verified against the observed WebKit error.
+
+### WebKit process termination diagnostics
+
+When a semantic response read fails with a `PlatformException`, the bridge logs bounded native error metadata (code/message/details) but never the prompt or response body. The backend rejection diagnostic retains the Provider's bounded `reason` field, allowing a failure such as `chatgpt_webview_javascript_unavailable` to remain distinguishable from an invalid semantic graph. These changes improve observability only; a WebKit content-process termination remains an E2E failure until a local macOS reproduction demonstrates recovery and acceptance artifacts are verified.
+
