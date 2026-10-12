@@ -1,3 +1,11 @@
+## 2026-10-12 — Desktop WebView probe scope reduction — PENDING
+
+- Evidence reviewed: developer-provided `log.txt` shows the probe reading/recording unrelated ChatGPT fetch bodies, including `/backend-api/sentinel/chat-requirements/prepare` with `total_chunk_bytes=94250`, followed by `WebResourceErrorType.webContentProcessTerminated` and `chatgpt_webview_javascript_unavailable`.
+- Code change: `desktop/lib/services/webview_bridge_service.dart` now clones/reads only the exact `/backend-api/f/conversation` response; unrelated fetch responses are no longer cloned or consumed by the instrumentation.
+- Commit: `dd8ad441152056231105ff8d005c96861f667c28`.
+- Status: **PENDING local validation**. No Flutter test, analyzer, or macOS E2E was run in this environment. Run focused Desktop tests/analyzer and reproduce the actual Desktop acceptance flow before concluding whether this removes the crash.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until the real Desktop agent creates and reads back the exact required files; Phase 26 remains blocked.
+
 ## 2026-10-12 — Focused project execution and intent-admission validation — PASS
 
 - Developer-local command, run from `backend/`:
