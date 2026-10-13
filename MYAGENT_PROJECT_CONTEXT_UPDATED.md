@@ -2042,3 +2042,9 @@ User validation after pulling commit `4de8eb0c`: semantic extraction tests 47/47
 ### 2026-10-13 — Semantic constants extraction diagnostics (validation pending)
 
 The latest Desktop E2E still captures a complete 17,160-character SSE stream with 18 valid JSON data lines, but semantic extraction returns zero characters and admission fails. Added content-free instrumentation at the assistant-owned, allowlisted `model_dil_v2/constants` extraction branch. It records whether the trusted branch was reached, whether direct/encoded semantic candidates were found, and bounded string-shape counters only; it does not log constant values, map keys, or response text. Commit: `e05c340aded590aa981cb1ef21c6fa7c95ad3540`. This is diagnostic instrumentation, not a confirmed fix. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+## 2026-10-13 — Cross-channel join diagnostics (validation pending)
+
+- Added content-free telemetry for the combined assistant-text and assistant-owned constants candidate: length, required semantic-marker presence, and complete semantic-object extraction success.
+- Added regression assertions for successful and unsuccessful joins while ensuring diagnostic output does not contain the semantic goal text.
+- This does not fix or prove the E2E root cause. Local formatter, focused Flutter tests, analyzer, and real macOS Desktop E2E have not run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
