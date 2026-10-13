@@ -870,3 +870,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 
 ---
 
+
+
+## 2026-10-13 — ChatGPT SSE capture publication ordering (NOT LOCALLY VALIDATED)
+
+- Evidence: supplied macOS log records HTTP 200 for /backend-api/f/conversation, an SSE content type and 7,882-character body with semantic markers, followed by response_length: 0 and response_timeout. The log does not expose the captured-buffer length or prove the exact cause.
+- Change: publish terminal capture state before calling reader.cancel(); cancellation is best-effort/non-blocking. On byte-cap exhaustion, publish partial content while keeping both completion flags false before requesting cancellation.
+- Validation status: NOT RUN here — no Dart formatter, focused Flutter test, analyzer, or macOS Desktop E2E result is claimed. Next run: dart format --set-exit-if-changed desktop/lib/services/webview_bridge_service.dart desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart; cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart; flutter test test/services/webview_bridge_service_test.dart; flutter analyze; then repeat the exact Phase 25.7 Desktop acceptance request and inspect capture/terminal/Bridge logs.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. PR #302 remains Draft/unmerged.
