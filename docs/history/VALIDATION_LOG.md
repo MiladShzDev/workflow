@@ -1,3 +1,11 @@
+## 2026-10-13 — WebKit content-process termination recovery (NOT VALIDATED)
+
+- Scope: `desktop/lib/webviews/ai_webview.dart`, `desktop/lib/webviews/ai_webview_manager.dart`, `desktop/lib/webviews/provider_runtime.dart`, `desktop/lib/services/webview_bridge_service.dart`, and `desktop/test/webviews/ai_webview_manager_test.dart`.
+- Changes are present on branch `fix/adaptive-chatgpt-sse-capture`; regression tests were added for recovery state and stale-generation callback rejection.
+- Local command: NOT RUN — this editing environment has no checked-out repository or Flutter/Dart executables. `dart format`, the focused `flutter test`, and `flutter analyze` have not been executed. GitHub Actions are not being substituted for local validation.
+- Real macOS Desktop E2E: NOT RUN. No runtime recovery, exact artifact read-back, or UI visibility pass is claimed.
+- Result: NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-13 — Fresh semantic fallback baseline gate corrected (validation pending)
 
 - The new log proves the completed-SSE fallback branch was reached, but the observer emitted no candidate diagnostics before timing out. Removed the requirement that the initial snapshot must contain an assistant-response signature; increased assistant-message count remains mandatory. If a baseline exists, matching content is rejected.
