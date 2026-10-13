@@ -1,3 +1,8 @@
+## 2026-10-13 — Require a baseline signature for semantic DOM fallback
+
+- Tightened semantic fallback freshness: the baseline response must be known, the message count must increase, and the candidate must differ from the baseline and prompt. Missing baseline evidence is rejected.
+- Regression coverage updated. Validation pending; Phase 25.7 remains unaccepted.
+
 ## 2026-10-13 — Fail-closed fresh DOM fallback for semantic admission
 
 - Removed the early observer rejection that skipped DOM/body-delta inspection after a completed SSE stream with no extractable semantic response.
