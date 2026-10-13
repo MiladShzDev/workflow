@@ -1,3 +1,9 @@
+### Semantic-looking SSE string location diagnostics — 2026-10-13 (validation pending)
+
+When the complete capture contains semantic-looking string values but no extractable semantic graph, diagnostics include a bounded list of structural locations. Each entry contains the SSE data-event index, decoded root type, nesting depth, a fixed scope category, string length, required-marker booleans, and whether an assistant text message was already active before that event. Property names and string values are never emitted. This instrumentation does not alter extraction, ownership, freshness, schema, or template admission gates. Focused Flutter tests, formatting, analyzer, and macOS E2E have NOT RUN.
+
+---
+
 ### Interaction-specific prompt marker diagnostics — 2026-10-13 (validation pending)
 
 The `has_prompt_markers` field in SSE event diagnostics is now interaction-specific. For `planning`, it retains the existing planner markers. For `semantic_admission`, it checks for the NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations`. Only a boolean is logged; the prompt and user task are never emitted. This corrects the previous false-negative signal where planning-only markers were applied to an NLU prompt. A positive marker result proves the prompt text appeared in the captured user message, not that the assistant followed it. A negative result still requires checking the captured message shape and prompt-injection lifecycle. Regression tests added; formatting, tests, analyzer, and macOS E2E remain NOT RUN.
