@@ -1,3 +1,8 @@
+## 2026-10-13 — Prevent stale DOM from masking semantic body-delta fallback
+
+- Semantic fallback now validates DOM response and body delta independently and uses a fresh valid candidate when available. Stale/invalid candidates remain rejected.
+- Added focused regression tests. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-13 — Normalize semantic fallback baseline and tighten regression coverage
 
 - Baseline signature comparison uses the observer's normalization. Prompt-echo and invalid-schema rejection tests now cover cases with otherwise-valid freshness evidence.
