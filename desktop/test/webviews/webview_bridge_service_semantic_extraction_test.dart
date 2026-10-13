@@ -881,6 +881,7 @@ void main() {
             'last_chunk_bytes': 1024,
             'read_count': 4,
             'capture_stage': 'state-published',
+            'capture_stop_reason': 'terminal-marker',
             'terminal_seen': true,
             'capture_complete': true,
             'semantic_state_length': 7882,
@@ -896,6 +897,7 @@ void main() {
       expect(diagnostics, contains('"chunk_count":3'));
       expect(diagnostics, contains('"total_chunk_bytes":7882'));
       expect(diagnostics, contains('"capture_stage":"state-published"'));
+      expect(diagnostics, contains('"capture_stop_reason":"terminal-marker"'));
       expect(diagnostics, contains('"capture_complete":true'));
       expect(diagnostics, isNot(contains('SECRET')));
       expect(diagnostics, isNot(contains('SECRET_RESPONSE_BODY')));
