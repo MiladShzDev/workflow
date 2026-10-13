@@ -303,20 +303,30 @@ void main() {
       '"operations":[{"kind":"create_file"}]}',
     ];
 
-    final sse = fragments
-            .map(
-              (fragment) => 'data: ${jsonEncode({
-                'message': {
-                  'author': {'role': 'assistant'},
-                  'content': {
-                    'content_type': 'text',
-                    'parts': [fragment],
-                  },
-                },
-              })}',
-            )
-            .join('\n') +
-        '\ndata: [DONE]\n';
+    final events = <String>[
+      'data: \${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': [fragments.first],
+            },
+          },
+        },
+      })}',
+      ...fragments.skip(1).map(
+        (fragment) => 'data: \${jsonEncode({
+          'p': '/message/content/parts/0',
+          'o': 'append',
+          'v': fragment,
+        })}',
+      ),
+      'data: [DONE]',
+    ];
+    final sse = events.join('\n');
 
     expect(
       WebViewBridgeService.extractChatGPTJsonFromSse(sse),
