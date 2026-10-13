@@ -3190,9 +3190,19 @@ JSON.stringify({
   }
 
   static String? _extractSemanticJsonFromEncodedText(String text) {
-    var candidateText = text;
+    // The provider may expose the semantic object as a JSON string nested
+    // inside one or more JSON/SSE serialization layers. Try each bounded
+    // decoding/normalization variant, accepting only a parsed semantic object.
+    final pending = <String>[text];
+    final visited = <String>{};
+    final slash = String.fromCharCode(92);
+    var attempts = 0;
 
-    for (var pass = 0; pass < 5; pass++) {
+    while (pending.isNotEmpty && attempts < 32) {
+      final candidateText = pending.removeAt(0);
+      if (!visited.add(candidateText)) continue;
+      attempts++;
+
       final direct = _extractSemanticJsonObjectFromText(candidateText);
       if (direct != null) return direct;
 
@@ -3201,19 +3211,30 @@ JSON.stringify({
         if (decoded is Map || decoded is List) {
           final nested = _findSemanticJson(decoded);
           if (nested != null) return nested;
-        }
-        if (decoded is String && decoded != candidateText) {
-          candidateText = decoded;
-          continue;
+        } else if (decoded is String && decoded != candidateText) {
+          pending.add(decoded);
         }
       } catch (_) {}
 
-      final normalized = candidateText.replaceAll(r'\"', '"');
-      if (normalized == candidateText) break;
-      candidateText = normalized;
+      // Try one serialization layer at a time. These variants are only
+      // accepted after the extracted substring passes jsonDecode and the
+      // semantic-key checks in _extractSemanticJsonObjectFromText.
+      final variants = <String>[
+        candidateText.replaceAll('$slash"', '"'),
+        candidateText.replaceAll('$slash$slash', slash),
+        candidateText.replaceAll(r'\u0022', '"'),
+        candidateText
+            .replaceAll(r'\u007B', '{')
+            .replaceAll(r'\u007D', '}'),
+      ];
+      for (final variant in variants) {
+        if (variant != candidateText && !visited.contains(variant)) {
+          pending.add(variant);
+        }
+      }
     }
 
-    return _extractSemanticJsonObjectFromText(candidateText);
+    return null;
   }
 
   static String? _extractSemanticJsonObjectFromText(String text) {
