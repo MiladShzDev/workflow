@@ -1,3 +1,9 @@
+## 2026-10-13 — Latest Desktop semantic-admission failure and source-revision caveat
+
+- The latest `log.txt` reports request `c3373d4d-fd9f-4f04-9def-b26b1f48583d` failing with `semantic_resolution_failed`, despite a complete 15,847-character capture and 17 valid JSON data lines. The batched constants patch carries a Map value; extraction produced no semantic response.
+- The run did not record the Git SHA, so it is not possible to tell whether it exercised commit `88e967ebef76bed37a9018d0dc615965eccbab19`, which moves allowlisted constants-path handling ahead of recursive Map descent.
+- Required: validate the current branch locally and rerun the actual Desktop E2E. This entry records failure evidence only; it does not claim the fix is validated or Phase 25.7 accepted.
+
 ## 2026-10-13 — Preserve structured semantic objects in constants patch
 
 - Semantic extraction now checks assistant-owned `model_dil_v2/constants` map values for an explicit nested semantic object before flattening strings. Added a regression test. Formatting, focused tests, analyzer, and real macOS E2E remain pending.
