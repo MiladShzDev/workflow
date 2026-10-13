@@ -436,6 +436,7 @@ class WebViewBridgeService {
     String? lastSignature;
     String? lastResponse;
     int stableCount = 0;
+    var semanticFallbackDiagnosticsLogged = false;
 
     while (DateTime.now().isBefore(deadline)) {
       if (_isCancelled(requestId)) {
@@ -539,6 +540,29 @@ class WebViewBridgeService {
                   )
                 : snapshot.response ?? bodyDelta);
         final finalCandidate = response?.trim() ?? '';
+        if (interactionKind == 'semantic_admission' &&
+            semanticCaptureAvailable &&
+            semanticStreamComplete &&
+            networkSemanticResponse == null &&
+            !semanticFallbackDiagnosticsLogged) {
+          semanticFallbackDiagnosticsLogged = true;
+          debugPrint(
+            'E2E SEMANTIC_FALLBACK_SNAPSHOT provider=$provider '
+            'request=$requestId '
+            'initial_message_count=${initialMessageCount ?? -1} '
+            'current_message_count=${snapshot.messageCount ?? -1} '
+            'baseline_response_present=${initialSignature?.isNotEmpty == true} '
+            'dom_response_present=${snapshot.response?.trim().isNotEmpty == true} '
+            'dom_response_chars=${snapshot.response?.length ?? 0} '
+            'body_text_present=${snapshot.bodyText?.isNotEmpty == true} '
+            'body_text_chars=${snapshot.bodyText?.length ?? 0} '
+            'body_delta_present=${bodyDelta?.trim().isNotEmpty == true} '
+            'body_delta_chars=${bodyDelta?.length ?? 0} '
+            'candidate_present=${finalCandidate.isNotEmpty} '
+            'candidate_chars=${finalCandidate.length} '
+            'extraction_mode=${snapshot.extractionMode ?? 'unknown'}',
+          );
+        }
         final networkResponseAcceptable = networkSemanticResponse != null &&
             (interactionKind == 'semantic_admission'
                 ? isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse)
@@ -856,14 +880,19 @@ class WebViewBridgeService {
     // not be a replay of the prior assistant response or the submitted prompt.
     if (initialMessageCount == null ||
         currentMessageCount == null ||
-        currentMessageCount <= initialMessageCount ||
-        initialSignature == null ||
-        initialSignature.isEmpty) {
+        currentMessageCount <= initialMessageCount) {
       return false;
     }
     final signature = _normalize(candidate);
     if (signature == _normalize(prompt)) return false;
-    if (signature == _normalize(initialSignature)) return false;
+    // A baseline response is useful for rejecting replayed content, but a
+    // fresh assistant-message count is sufficient freshness evidence when a
+    // provider's initial snapshot has no assistant response (new chat).
+    if (initialSignature != null &&
+        initialSignature.isNotEmpty &&
+        signature == _normalize(initialSignature)) {
+      return false;
+    }
     return true;
   }
 
