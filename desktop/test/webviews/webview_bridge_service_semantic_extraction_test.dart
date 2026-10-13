@@ -1038,6 +1038,40 @@ void main() {
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), semantic);
   });
 
+  test('extracts unicode-escaped semantic JSON from assistant-owned constants', () {
+    final semantic = {
+      'intent_class': 'TASK',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'create acceptance files',
+      'operations': <dynamic>[],
+    };
+    final encoded = jsonEncode(semantic).replaceAll('"', r'\u0022');
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {'content_type': 'text', 'parts': ['Proceeding.']},
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '/message/metadata/model_dil_v2/constants',
+        'o': 'append',
+        'v': {'payload': encoded},
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+
+    expect(extracted, isNotNull);
+    expect(jsonDecode(extracted!), equals(semantic));
+  });
+
   test('extracts nested semantic object from constants map', () {
     const semantic = {
       'intent_class': 'TASK',
