@@ -1,3 +1,12 @@
+## 2026-10-13 — Prefer a fresh body delta over stale DOM for semantic fallback (validation pending)
+
+- The semantic-admission fallback now evaluates DOM response and body delta independently. A stale/invalid DOM response cannot mask a fresh, valid body delta; when neither candidate meets schema and freshness gates, no fallback candidate is returned.
+- Regression tests cover stale DOM plus fresh body delta and the case where both candidates are invalid/stale.
+- Source commit: `38cc3acb2fb05ce1be9645497b44afd8a1aca6b7`; test commit: `29736232984acd2575e2251f8a64a01dfb52f8db`.
+- Validation NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Fresh semantic DOM fallback implemented (validation pending)
 
 - A completed ChatGPT SSE capture that yields no semantic graph now proceeds to the existing DOM/body-delta observer instead of returning before checking the rendered response.
