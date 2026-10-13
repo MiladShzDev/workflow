@@ -1177,3 +1177,11 @@ Latest E2E evidence shows the constants patch value contains no semantic markers
 - Added content-free diagnostic fields `assistant_owned_semantic_markers_present` and `completed_stream_missing_assistant_semantic_payload` to distinguish absent provider output from parser decode failure.
 - Added a regression fixture for a completed assistant patch batch that contains only ordinary text and asserts extraction remains null and diagnostic output excludes the text itself.
 - This does not fix the upstream reason the provider failed to emit a semantic graph. Local formatting/tests/analyzer and real macOS Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-13 — Integrated regression fixture for context-vs-assistant ownership (validation pending)
+
+- Reviewed the latest E2E capture: the semantic-looking string containing both marker names is at scope=root with assistant_text_active_before_event=false; it is not evidence of an assistant response. The completed assistant text and constants contain intent_class but not operations, so the stream has no admissible semantic graph.
+- Added one integrated regression fixture covering both observed conditions: malformed semantic-looking content in unrelated context and an incomplete assistant-owned response across text/constants. It asserts extraction remains fail-closed and diagnostics distinguish the locations without exposing private values.
+- This is a diagnostic/regression step, not a provider behavior fix. A retry or prompt repair should not be added until its semantics and bounded retry conditions are separately designed and tested.
+- Local dart format, focused Flutter test, flutter analyze, and real macOS E2E: NOT RUN in this environment. Result: NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
