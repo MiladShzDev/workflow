@@ -1,3 +1,10 @@
+## 2026-10-13 — Count assistant messages across inspected same-origin frames
+
+- Fixed a DOM freshness blind spot: assistant-role elements are now counted across the top document and inspected same-origin iframes, not just the top-level shell. The DOM walker keeps counting frames even when semantic candidate collection has reached its cap.
+- Added regression coverage ensuring an explicit zero assistant count is not replaced by a semantic-candidate count. Validation pending; no test pass is claimed.
+
+---
+
 ## 2026-10-13 — Count assistant messages independently from semantic DOM candidates
 
 - Corrected the semantic fallback freshness signal: assistant message count is now measured independently from the number of semantic JSON candidates extracted from the DOM. This avoids treating “no semantic candidate found” as “no new assistant message.”
