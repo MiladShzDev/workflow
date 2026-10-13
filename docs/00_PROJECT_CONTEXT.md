@@ -1,3 +1,11 @@
+## 2026-10-13 — Role-scoped semantic diagnostics (validation pending)
+
+- Latest Desktop E2E request `5e52ef42-10e4-401c-ac93-1116bf2dc08b` failed with `semantic_resolution_failed` after a complete 17,039-character capture containing 17 valid JSON data lines. The constants payload had no semantic-marker string; whole-stream marker counts may reflect context rather than assistant output.
+- Added assistant-owned text/metadata shape diagnostics and a regression fixture to disambiguate these cases. Commits: source `c4bafdfce4a7d7aa2dbfae15f548c43db08b03d2`; tests `59f7537973a0fc6636ae9a1af0794b433be08e3a`, `99783e73f2901b8fe69b1a70c663a07f3cd8f7ce`.
+- Validation is pending; this does not claim a production fix. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Deep-escape semantic extraction follow-up (validation pending)
 
 - Latest Desktop E2E failed after a complete 20,549-character capture with 18 valid JSON data lines; a semantic-looking encoded string was present, but outer-layer JSON decoding failed and extraction returned zero chars.
