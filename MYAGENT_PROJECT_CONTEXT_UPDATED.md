@@ -1,3 +1,11 @@
+## 2026-10-13 — ChatGPT SSE capture publication ordering (validation pending)
+
+- The latest Desktop log still shows a successful ChatGPT SSE response but an empty Bridge response followed by observer timeout. The capture reader now publishes terminal content/completion before requesting clone cancellation; byte-cap partial content is also published before non-blocking cancellation and remains explicitly incomplete.
+- This is a bounded robustness fix for a possible cancellation/observer race, not a confirmed root-cause diagnosis. Flutter tests, analyzer, and real macOS Desktop E2E have not run in this editing environment.
+- PR #302 remains Draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — PR #302 follow-up: nested ChatGPT SSE terminal detection (validation pending)
 
 - Runtime capture and the Dart regression helper now recursively inspect bounded nested patch/message envelopes for terminal status and end-turn markers; capture remains incomplete when the byte budget is reached without a terminal marker.
