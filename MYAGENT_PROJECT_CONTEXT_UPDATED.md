@@ -1,3 +1,12 @@
+## 2026-10-13 — Deep-escape semantic extraction follow-up (validation pending)
+
+- Latest Desktop E2E request `e81b42a1-43ea-428f-9755-3734167da26b` failed with `semantic_resolution_failed`. Capture was 20,549 chars, 18 valid JSON data lines, complete, with a constants patch; extraction returned zero chars. The content-free probe found a semantic-looking string but direct outer-layer JSON decoding failed.
+- Updated semantic-text normalization to collapse one-or-more serialization backslashes before quotes and Unicode-escaped quote/brace tokens in a single candidate, reducing the risk that bounded variant search exhausts its budget before reaching a valid JSON object. Added a regression test with six nested JSON string-serialization layers in the assistant-owned constants path.
+- Commits: implementation `4f88f3881fc37639ad84d5480a1c0b2aa8ac0ea7`; test `916f9573a7ff33431ce319d899bf75d1a7c975f7`.
+- This is a targeted parser correction based on the new evidence, not yet a confirmed fix for the production payload. Formatter, Flutter tests, analyzer, and Desktop E2E remain unrun here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Semantic decode failure diagnostics (validation pending)
 
 - Added content-free diagnostics for semantic-looking strings inside captured SSE: bounded JSON decode depth, decoded root types, discovered semantic-map/template counts, extractor success, outer-layer decode failure, and bounded failure categories. No provider string or semantic content is logged.
