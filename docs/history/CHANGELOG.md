@@ -1,3 +1,11 @@
+## 2026-10-13 — Reconstruct assistant-owned model_dil_v2 semantic constants
+
+- Added a narrowly scoped semantic extraction source for `/message/metadata/model_dil_v2/constants`, gated by active assistant text-message ownership. User/system/context messages clear the candidate buffers; `fallbackMarkdown` is not accepted as semantic data.
+- Added regression tests for the observed metadata patch path and rejection when constants appear only after a context-only message.
+- Validation pending: formatting, focused Flutter tests, analyzer, and real macOS Desktop E2E have not been run in this editing environment.
+
+---
+
 ## 2026-10-13 — ChatGPT semantic string decoding
 
 - Extended ChatGPT semantic extraction to try bounded nested JSON decoding and escaping variants, including Unicode-escaped quotes/braces. Candidate acceptance remains guarded by JSON parsing, required semantic keys, and canonical-template rejection.
