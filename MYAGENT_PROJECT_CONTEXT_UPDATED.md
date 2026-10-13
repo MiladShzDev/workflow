@@ -1,3 +1,12 @@
+## 2026-10-13 — Nested semantic JSON extraction correction (validation pending)
+
+- Latest Desktop `log.txt` shows a complete 11,573-character capture with 7 valid JSON data events, but zero semantic maps and one encoded string containing both semantic key names. Extraction still returns null; Phase 25.7 is not accepted.
+- Extended the semantic extractor to try a bounded set of nested JSON decoding and escaping variants, including Unicode-escaped quotes/braces. A candidate is returned only if it parses as a JSON object with both required semantic keys and is not the canonical template.
+- Added a regression test for a semantic object embedded in a Unicode-escaped provider string. The edit is remote and has not yet been formatted or tested locally. Re-run the focused Flutter test, service test, and real macOS Desktop E2E.
+- PR #302 remains Draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Semantic SSE shape diagnostics (validation pending)
 
 - Latest macOS trace shows the capture is complete (7,882 chars; three valid JSON data events; terminal marker detected), but semantic extraction still returns null. This disproves a transport timeout as the current failure and localizes the remaining issue to the captured event shape or semantic-candidate filtering.
