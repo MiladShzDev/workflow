@@ -1033,7 +1033,7 @@ void main() {
         'v': 'Proceeding.',
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), semantic);
   });
@@ -1062,7 +1062,7 @@ void main() {
         'v': semantic,
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
   });
