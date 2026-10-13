@@ -1395,9 +1395,22 @@ class WebViewBridgeService {
                     ? clone.body.getReader()
                     : null;
                 if (reader) {
+                  record(
+                    'fetch-capture-start',
+                    method,
+                    url,
+                    response.status,
+                    response.ok,
+                    {'capture_stage': 'reader-acquired'}
+                  );
                   (async function() {
                     var captured = '';
                     var capturedBytes = 0;
+                    var chunkCount = 0;
+                    var totalChunkBytes = 0;
+                    var lastChunkBytes = 0;
+                    var readCount = 0;
+                    var captureStage = 'reader-acquired';
                     var decoder = new TextDecoder();
                     var completed = false;
                     var terminalSeen = false;
@@ -1416,12 +1429,19 @@ class WebViewBridgeService {
                     }
                     try {
                       while (capturedBytes < captureByteLimit) {
+                        captureStage = 'reader-read-pending';
+                        readCount += 1;
                         var item = await reader.read();
                         if (item.done) {
                           completed = true;
+                          captureStage = 'reader-done';
                           break;
                         }
-                        capturedBytes += item.value ? item.value.byteLength : 0;
+                        lastChunkBytes = item.value ? item.value.byteLength : 0;
+                        chunkCount += 1;
+                        totalChunkBytes += lastChunkBytes;
+                        capturedBytes += lastChunkBytes;
+                        captureStage = 'reader-read';
                         captured += decoder.decode(item.value || new Uint8Array(), {stream: true});
                         // Stop when the provider's own SSE protocol declares
                         // the response terminal; do not wait for a reader that
@@ -1470,6 +1490,7 @@ class WebViewBridgeService {
                         }
                         if (terminalSeen) {
                           completed = true;
+                          captureStage = 'terminal-marker';
                           // Publish the terminal payload before cancelling the
                           // clone. WebKit may delay stream cancellation; response
                           // observation must not depend on that cleanup finishing.
@@ -1494,6 +1515,7 @@ class WebViewBridgeService {
                         // before requesting cancellation so the observer can
                         // diagnose it without treating it as complete.
                         if (capturedBytes >= captureByteLimit) {
+                          captureStage = 'byte-limit';
                           state.semantic_sse = captured;
                           state.semantic_sse_at = Date.now();
                           state.latest_sse = captured;
@@ -1524,15 +1546,37 @@ class WebViewBridgeService {
                       state.semantic_sse_complete_at = completed ? Date.now() : 0;
                       state.latest_sse_complete = completed;
                       state.latest_sse_complete_at = completed ? Date.now() : 0;
+                      captureStage = 'state-published';
+                      var captureMeta = inspectResponseText(
+                        captured,
+                        response.headers && response.headers.get
+                          ? response.headers.get('content-type')
+                          : ''
+                      );
+                      captureMeta.capture_bytes = capturedBytes;
+                      captureMeta.capture_byte_limit = captureByteLimit;
+                      captureMeta.chunk_count = chunkCount;
+                      captureMeta.total_chunk_bytes = totalChunkBytes;
+                      captureMeta.last_chunk_bytes = lastChunkBytes;
+                      captureMeta.read_count = readCount;
+                      captureMeta.capture_stage = captureStage;
+                      captureMeta.terminal_seen = terminalSeen;
+                      captureMeta.capture_complete = completed;
+                      captureMeta.semantic_state_length =
+                        typeof state.semantic_sse === 'string'
+                          ? state.semantic_sse.length
+                          : 0;
+                      captureMeta.latest_state_length =
+                        typeof state.latest_sse === 'string'
+                          ? state.latest_sse.length
+                          : 0;
                       record(
                         'fetch-response-meta',
                         method,
                         url,
                         response.status,
                         response.ok,
-                        inspectResponseText(captured, response.headers && response.headers.get
-                          ? response.headers.get('content-type')
-                          : '')
+                        captureMeta
                       );
                     } catch (captureError) {
                       // Keep reader failures observable without logging SSE or
@@ -1549,6 +1593,19 @@ class WebViewBridgeService {
                           'capture_byte_limit': captureByteLimit,
                           'terminal_seen': terminalSeen,
                           'capture_complete': completed,
+                          'chunk_count': chunkCount,
+                          'total_chunk_bytes': totalChunkBytes,
+                          'last_chunk_bytes': lastChunkBytes,
+                          'read_count': readCount,
+                          'capture_stage': captureStage,
+                          'semantic_state_length':
+                            typeof state.semantic_sse === 'string'
+                              ? state.semantic_sse.length
+                              : 0,
+                          'latest_state_length':
+                            typeof state.latest_sse === 'string'
+                              ? state.latest_sse.length
+                              : 0,
                           'error_name': String(
                             captureError && captureError.name || 'Error'
                           ).slice(0, 80)
@@ -1562,9 +1619,32 @@ class WebViewBridgeService {
                       } catch (_) {}
                     }
                   })();
+                } else {
+                  record(
+                    'fetch-capture-unavailable',
+                    method,
+                    url,
+                    response.status,
+                    response.ok,
+                    {'capture_stage': 'reader-unavailable'}
+                  );
                 }
               }
-            } catch (_) {}
+            } catch (captureSetupError) {
+              record(
+                'fetch-capture-setup-error',
+                method,
+                url,
+                response && response.status,
+                false,
+                {
+                  'capture_stage': 'clone-or-reader-setup',
+                  'error_name': String(
+                    captureSetupError && captureSetupError.name || 'Error'
+                  ).slice(0, 80)
+                }
+              );
+            }
             return response;
           }, function(error) {
             record('fetch-error', method, url, null, false);
@@ -2531,6 +2611,8 @@ JSON.stringify({
         'capture_stage': metaMap['capture_stage'],
         'last_chunk_bytes': metaMap['last_chunk_bytes'],
         'read_count': metaMap['read_count'],
+        'chunk_count': metaMap['chunk_count'],
+        'total_chunk_bytes': metaMap['total_chunk_bytes'],
         'semantic_state_length': metaMap['semantic_state_length'],
         'latest_state_length': metaMap['latest_state_length'],
         'error_name': metaMap['error_name'],
