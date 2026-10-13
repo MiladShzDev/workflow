@@ -860,4 +860,35 @@ void main() {
       isNull,
     );
   });
+
+  test('probe diagnostics expose bounded capture failures without query or body data', () {
+    final diagnostics = WebViewBridgeService.inspectChatGPTNetworkProbeDiagnostics([
+      {
+        'kind': 'fetch-capture-error',
+        'method': 'GET',
+        'status': null,
+        'url': 'https://chatgpt.com/backend-api/f/conversation?token=SECRET_QUERY#fragment',
+        'at': 12345,
+        'response_meta': {
+          'capture_bytes': 7880,
+          'capture_byte_limit': 4194304,
+          'terminal_seen': true,
+          'capture_complete': false,
+          'error_name': 'TypeError',
+          'response_body': 'SECRET_RESPONSE_BODY',
+        },
+      },
+    ]);
+
+    expect(diagnostics, contains('fetch-capture-error'));
+    expect(diagnostics, contains('"capture_bytes":7880'));
+    expect(diagnostics, contains('"terminal_seen":true'));
+    expect(diagnostics, contains('"capture_complete":false'));
+    expect(diagnostics, contains('"error_name":"TypeError"'));
+    expect(diagnostics, contains('https://chatgpt.com/backend-api/f/conversation'));
+    expect(diagnostics, isNot(contains('SECRET_QUERY')));
+    expect(diagnostics, isNot(contains('SECRET_RESPONSE_BODY')));
+    expect(diagnostics, isNot(contains('#fragment')));
+  });
+
 }
