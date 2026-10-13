@@ -1,3 +1,9 @@
+## 2026-10-13 — Fail-closed fresh DOM fallback for semantic admission
+
+- Removed the early observer rejection that skipped DOM/body-delta inspection after a completed SSE stream with no extractable semantic response.
+- Added a freshness- and schema-gated semantic fallback plus regression tests for stale, prompt-echo, malformed, and unverifiable candidates.
+- Validation pending; this change does not establish Phase 25.7 acceptance.
+
 ## 2026-10-13 — Separate assistant-owned semantic evidence from context markers
 
 - Added content-free SSE diagnostics for semantic markers found in assistant-owned text and allowlisted metadata, separate from whole-stream scans that can include system/user context.
