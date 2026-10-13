@@ -152,6 +152,68 @@ void main() {
     expect(diagnostics, isNot(contains(undecodable)));
   });
 
+  test('semantic diagnostics scope markers to assistant-owned output', () {
+    const contextText =
+        'Context schema mentions intent_class and operations but is not output.';
+    const assistantText = 'I will proceed with the request.';
+    final sse = [
+      'data: ' +
+          jsonEncode({
+            'p': '',
+            'o': 'add',
+            'v': {
+              'message': {
+                'author': {'role': 'system'},
+                'content': {
+                  'content_type': 'text',
+                  'parts': [contextText],
+                },
+              },
+            },
+          }),
+      'data: ' +
+          jsonEncode({
+            'p': '',
+            'o': 'add',
+            'v': {
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {
+                  'content_type': 'text',
+                  'parts': [assistantText],
+                },
+              },
+            },
+          }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('"has_intent_class_key":true'));
+    expect(diagnostics, contains('"has_operations_key":true'));
+    expect(
+      diagnostics,
+      contains('"assistant_text_chars":${assistantText.length}'),
+    );
+    expect(
+      diagnostics,
+      contains('"assistant_text_has_intent_class_marker":false'),
+    );
+    expect(
+      diagnostics,
+      contains('"assistant_text_has_operations_marker":false'),
+    );
+    expect(diagnostics, contains('"assistant_metadata_chars":0'));
+    expect(diagnostics, isNot(contains(contextText)));
+    expect(diagnostics, isNot(contains(assistantText)));
+  });
+
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
