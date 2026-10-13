@@ -98,6 +98,45 @@ void main() {
   );
 
   test(
+    'semantic fallback selects a fresh body delta when the DOM response is stale',
+    () {
+      const stale =
+          '{"intent_class":"create_project","operations":[{"type":"create_file"}]}';
+      const fresh =
+          '{"intent_class":"create_project","operations":[{"type":"read_file"}]}';
+
+      expect(
+        WebViewBridgeService.selectFreshChatGPTSemanticFallbackCandidate(
+          stale,
+          fresh,
+          'Create the acceptance files',
+          stale,
+          4,
+          6,
+        ),
+        fresh,
+      );
+    },
+  );
+
+  test(
+    'semantic fallback returns null when neither DOM nor body delta is fresh and valid',
+    () {
+      expect(
+        WebViewBridgeService.selectFreshChatGPTSemanticFallbackCandidate(
+          'old response',
+          '{"goal":"create files"}',
+          'Create the acceptance files',
+          'old response',
+          4,
+          6,
+        ),
+        isNull,
+      );
+    },
+  );
+
+  test(
     'semantic DOM fallback rejects stale, unchanged, prompt, and invalid candidates',
     () {
       const candidate =
