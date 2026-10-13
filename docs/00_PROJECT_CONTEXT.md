@@ -2,7 +2,7 @@
 
 - Added metadata-only diagnostics to distinguish nested JSON decode depth, decoded root types, semantic-map/template discovery, extractor success, and bounded decode failure categories for semantic-looking SSE strings.
 - Added regression tests for multiply encoded constants and malformed semantic-looking strings; diagnostics must not reveal payload text.
-- Commits: source `eaf38d280bbd492e69d3863bb4a0730353758dd5`; tests `c25a6df6e445e52ec5c9b5c583ad92df4fcb7fe6`.
+- Commits: source `eaf38d280bbd492e69d3863bb4a0730353758dd5`; tests `2e6b3daf2300ac7beac1156af174f3483a27265d`.
 - Validation has not run here. This instrumentation helps identify the remaining mismatch but does not claim to fix the real Desktop failure. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
 ---
