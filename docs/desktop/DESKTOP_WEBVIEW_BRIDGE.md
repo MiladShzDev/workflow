@@ -1,3 +1,9 @@
+### Semantic fallback freshness counter — 2026-10-13 (validation pending)
+
+The DOM snapshot previously exposed the number of extracted semantic candidates as its message count. That made the freshness gate unable to distinguish a new assistant message with no semantic candidate from no new assistant message. The snapshot now separately counts elements marked with `data-message-author-role="assistant"`; semantic candidate count remains a separate field. Freshness still requires a newly observed assistant message and a valid, non-template semantic graph, and all existing schema/prompt/stale-response rejection gates remain in force. Local tests, formatting, analyzer, and Desktop E2E have not run.
+
+---
+
 ### Cross-channel semantic reconstruction — 2026-10-13 (validation pending)
 
 The latest Desktop log showed a complete 17,926-character SSE capture with terminal marker, while assistant text and assistant-owned model_dil_v2 constants each contained only partial semantic markers. The extractor now performs one final bounded reconstruction attempt by joining those two assistant-owned channels only after each has independently failed. The joined candidate must still parse as complete JSON, contain both `intent_class` and `operations`, and not be the known template. User/system/context events are not included. Regression tests cover successful split reconstruction and rejection of malformed joins.
