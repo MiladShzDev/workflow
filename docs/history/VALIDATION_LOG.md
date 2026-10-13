@@ -1117,3 +1117,10 @@ Latest E2E evidence shows the constants patch value contains no semantic markers
 - Regression coverage: valid joined semantic object reports extraction success; incomplete/malformed joined content reports failure; goal/payload text is not emitted in diagnostics.
 - Commands: `dart format`, focused `flutter test`, and `flutter analyze` — NOT RUN (no local checkout or Dart/Flutter executables in this environment). Real macOS Desktop E2E — NOT RUN.
 - Result: NOT VALIDATED. This is instrumentation, not a production fix; the raw provider payload remains unavailable, so the exact failure boundary is still unconfirmed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+## 2026-10-13 — Classify completed streams with no assistant semantic payload (NOT VALIDATED)
+
+- The latest `log.txt` structural event summary shows a completed 17-event SSE stream with assistant text and fallbackMarkdown fragments, but the assistant-owned text and allowlisted constants contain no `intent_class`/`operations` pair. The constants payload is fallback text only; the semantic extractor correctly returns no candidate rather than manufacturing a graph.
+- Added content-free diagnostic fields `assistant_owned_semantic_markers_present` and `completed_stream_missing_assistant_semantic_payload` to distinguish absent provider output from parser decode failure.
+- Added a regression fixture for a completed assistant patch batch that contains only ordinary text and asserts extraction remains null and diagnostic output excludes the text itself.
+- This does not fix the upstream reason the provider failed to emit a semantic graph. Local formatting/tests/analyzer and real macOS Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
