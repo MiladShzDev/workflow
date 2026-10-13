@@ -1325,6 +1325,63 @@ void main() {
     expect(jsonDecode(extracted!), equals(semantic));
   });
 
+  test('reports completed assistant stream with no semantic markers', () {
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': ['Proceeding with the request.'],
+            },
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'patch',
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': 'Proceeding with the request.',
+          },
+          {
+            'p': '/message/metadata/model_dil_v2/constants',
+            'o': 'append',
+            'v': {'payload': 'fallback text only'},
+          },
+          {
+            'p': '/message/metadata/model_dil_v2/fallbackMarkdown',
+            'o': 'append',
+            'v': 'Proceeding with the request.',
+          },
+        ],
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+    expect(
+      diagnostics,
+      contains('"assistant_owned_semantic_markers_present":false'),
+    );
+    expect(
+      diagnostics,
+      contains('"completed_stream_missing_assistant_semantic_payload":true'),
+    );
+    expect(diagnostics, isNot(contains('Proceeding with the request.')));
+  });
+
   test('reconstructs semantic JSON split across assistant text and constants', () {
     const semantic =
         '{"intent_class":"TASK","language":"en","confidence":0.99,'
