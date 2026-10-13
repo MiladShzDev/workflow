@@ -236,7 +236,7 @@ void main() {
       'p': '/message/metadata/model_dil_v2/constants',
       'o': 'append',
       'v': {'payload': '{"intent_class":"TASK","goal":"${secret}"}'},
-    })}\\ndata: [DONE]\\n';
+    })}\ndata: [DONE]\n';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
       sse,
