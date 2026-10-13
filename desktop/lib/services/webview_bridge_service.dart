@@ -2512,8 +2512,12 @@ JSON.stringify({
 
   installMutationProbe();
   inspectDocument(document, 0);
+  const assistantMessageCount = document.querySelectorAll(
+    '[data-message-author-role="assistant"]'
+  ).length;
   return JSON.stringify({
     count: candidates.length,
+    assistant_message_count: assistantMessageCount,
     text: candidates.length ? candidates[candidates.length - 1] : '',
     candidate_text: candidates.length ? candidates[candidates.length - 1] : '',
     extraction_mode: candidates.length ? 'dom-candidate' : 'dart-body-text',
@@ -2552,9 +2556,7 @@ JSON.stringify({
             _extractChatGPTJsonFromBodyText(body);
         return _ProviderResponseSnapshot(
           response: extracted,
-          messageCount: decoded['count'] is num
-              ? (decoded['count'] as num).toInt()
-              : null,
+          messageCount: extractProviderSnapshotMessageCount(decoded),
           extractionMode: extracted == null
               ? (candidate.isEmpty ? 'dart-body-text-empty' : 'dom-candidate-empty')
               : (candidate.isEmpty ? 'dart-body-text-json' : 'dom-candidate-json'),
@@ -2598,6 +2600,15 @@ JSON.stringify({
       debugPrint('CHATGPT RESPONSE SNAPSHOT ERROR: $error');
       return const _ProviderResponseSnapshot();
     }
+  }
+
+  @visibleForTesting
+  static int? extractProviderSnapshotMessageCount(dynamic decoded) {
+    if (decoded is! Map) return null;
+    final assistantCount = decoded['assistant_message_count'];
+    if (assistantCount is num) return assistantCount.toInt();
+    final legacyCandidateCount = decoded['count'];
+    return legacyCandidateCount is num ? legacyCandidateCount.toInt() : null;
   }
 
   @visibleForTesting
