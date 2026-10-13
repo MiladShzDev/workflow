@@ -1890,3 +1890,8 @@ The latest real Desktop rerun passed the targeted Flutter tests (41 and 7 tests)
 ### 2026-10-13 — Assistant-scoped semantic SSE extraction (validation pending)
 
 The latest macOS Desktop run captured a complete stream but failed semantic extraction (semantic_resolution_failed). Diagnostics showed user/system context and an assistant model_editable_context, not a verified generated semantic response. Semantic extraction now scopes SSE delta reconstruction to assistant-authored text messages and their subsequent content patches, rejecting context-only decoys. Regression tests were added, but local formatting/tests/analyzer and real Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains open/draft/unmerged.
+
+
+### 2026-10-13 — Compile blocker correction
+
+The user's local Flutter test run found `_findSemanticJson` undefined at three call sites. Restored the helper in commit f3aa8585598c7793360df49106db8a780ae38271 with a recursion-depth guard and semantic-template rejection. This is a compile fix, not validation evidence; targeted tests, analyzer, and Desktop E2E remain pending.
