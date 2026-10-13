@@ -466,3 +466,8 @@
 - On a terminal SSE event, publish the captured text and terminal completion flags before requesting cancellation of the cloned response reader. Cancellation is now best-effort/non-blocking so observer visibility does not depend on cleanup completing.
 - When the byte cap is reached, publish the captured partial text with completion flags false before best-effort cancellation; byte-cap exhaustion remains incomplete and cannot be accepted as a complete response.
 - This addresses a possible cancellation/observer race suggested by the latest Desktop log; root cause is not confirmed. Flutter tests, analyzer, and real macOS Desktop E2E have not run here.
+
+
+### 2026-10-13 — Semantic admission diagnostics follow-up
+
+The latest real macOS Desktop run still captures a complete ChatGPT stream but fails semantic extraction (`semantic_resolution_failed`). Added content-safe diagnostics for semantic-admission event structure, including bounded decoding of nested JSON-string layers. This does not establish a fix; local formatting, focused tests, and another real Desktop E2E run are pending. Phase 25.7 remains OPEN / NOT ACCEPTED, Phase 26 remains blocked, and PR #302 remains open and unmerged.
