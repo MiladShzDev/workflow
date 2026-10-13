@@ -964,7 +964,7 @@ void main() {
       },
     ];
     final contextOnlySse =
-        events.map((event) => 'data: ${jsonEncode(event)}').join('\\n');
+        events.map((event) => 'data: ${jsonEncode(event)}').join('\n');
 
     expect(
       WebViewBridgeService.extractChatGPTJsonFromSse(contextOnlySse),
@@ -988,7 +988,7 @@ void main() {
         'v': '"language":"en","confidence":1.0,"goal":"assistant response","operations":[]}',
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(
       WebViewBridgeService.extractChatGPTJsonFromSse(assistantSse),
