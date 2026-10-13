@@ -1105,6 +1105,57 @@ void main() {
     );
   });
 
+  test('extracts multiply encoded constants from a batched assistant patch', () {
+    final semantic = {
+      'intent_class': 'TASK',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'create acceptance files',
+      'operations': <dynamic>[],
+    };
+    // Mirror the production shape: one patch batch containing the assistant
+    // message, a constants Map, and fallbackMarkdown. The semantic JSON is
+    // wrapped in multiple JSON string-serialization layers.
+    final encoded = jsonEncode(jsonEncode(jsonEncode(semantic)));
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'patch',
+        'v': [
+          {
+            'p': '',
+            'o': 'add',
+            'v': {
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {
+                  'content_type': 'text',
+                  'parts': ['Proceeding.'],
+                },
+              },
+            },
+          },
+          {
+            'p': '/message/metadata/model_dil_v2/constants',
+            'o': 'append',
+            'v': {'payload': encoded},
+          },
+          {
+            'p': '/message/metadata/model_dil_v2/fallbackMarkdown',
+            'o': 'append',
+            'v': 'Proceeding.',
+          },
+        ],
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+
+    expect(extracted, isNotNull);
+    expect(jsonDecode(extracted!), equals(semantic));
+  });
+
   test('does not admit model_dil_v2 constants from context-only messages', () {
     const semantic =
         '{"intent_class":"TASK","language":"en","confidence":1.0,'
