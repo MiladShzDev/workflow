@@ -1255,7 +1255,7 @@ void main() {
         'v': {'payload': encoded},
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
 
