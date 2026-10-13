@@ -1,3 +1,14 @@
+## 2026-10-13 — Interaction-specific semantic prompt markers (NOT VALIDATED)
+
+- Evidence review: the supplied E2E log reports `has_prompt_markers=false` for the captured user message, but the diagnostic implementation was calling `_containsPlanningPromptMarkers`, which recognizes only planning-specific terms. This value did not establish that the NLU prompt was missing.
+- Change: choose prompt-marker detection based on `interactionKind`. Semantic admission checks NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations`; planning behavior remains unchanged. Diagnostics log no prompt/task content.
+- Regression tests added for positive NLU prompt detection, absence of sensitive prompt text in diagnostics, and planning-only marker rejection in semantic-admission mode.
+- Commits: source `b1e9e168017a4aed7ca6b88461bf3aeeb7e56ba2`; test `abcbb7434757b5210d4b171ff0995a28da299a9a`.
+- Command: NOT RUN in this editing environment (no local repository checkout or Flutter/Dart toolchain available here). Required local follow-up: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`; then run Dart formatting/analyzer and the real macOS E2E.
+- Result: NOT RUN. This corrects a diagnostic false-negative, not the underlying missing semantic response. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Classify completed semantic stream with no admissible payload (NOT VALIDATED)
 
 - Trace: `AgentHome` prompt → `sendMessage` → `TaskService.queueTask` → `POST /api/v1/task` → `TaskRunner` deferred generic intake → `ApplicationIntentIntegrationBoundary.evaluate_async` → `NaturalLanguageIntentResolver` → internal JSON-only `_build_prompt` → Provider `send(... semantic_admission)` → `WebViewBridgeService._observeResponse`.
