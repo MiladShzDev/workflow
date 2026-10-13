@@ -1,3 +1,12 @@
+## 2026-10-13 — Deep-escape semantic extraction follow-up (validation pending)
+
+- Latest Desktop E2E failed after a complete 20,549-character capture with 18 valid JSON data lines; a semantic-looking encoded string was present, but outer-layer JSON decoding failed and extraction returned zero chars.
+- Semantic string normalization now collapses repeated serialization escapes in one step before bounded candidate search. Added a regression test for six nested JSON serialization layers in assistant-owned constants.
+- Commits: implementation `4f88f3881fc37639ad84d5480a1c0b2aa8ac0ea7`; test `916f9573a7ff33431ce319d899bf75d1a7c975f7`.
+- Validation is pending; this is not yet a confirmed production fix. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Semantic decode failure diagnostics (validation pending)
 
 - Added metadata-only diagnostics to distinguish nested JSON decode depth, decoded root types, semantic-map/template discovery, extractor success, and bounded decode failure categories for semantic-looking SSE strings.
