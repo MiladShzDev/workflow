@@ -3215,6 +3215,30 @@ JSON.stringify({
     }
 
     final patchValue = value['v'];
+    final path = value['p'];
+    final operation = value['o'];
+
+    // Handle the allowlisted semantic constants path before recursively
+    // descending into a Map-valued patch payload. Otherwise the recursion
+    // loses the parent path, so the structured constants payload is never
+    // written to metadataOutput (the observed production event shape).
+    if (assistantTextActive &&
+        path is String &&
+        path.startsWith('/message/metadata/model_dil_v2/constants') &&
+        (operation == 'append' || operation == 'replace') &&
+        metadataOutput != null) {
+      if (operation == 'replace') metadataOutput.clear();
+      final semanticObject = _findSemanticJson(patchValue);
+      if (semanticObject != null) {
+        metadataOutput
+          ..clear()
+          ..write(semanticObject);
+      } else {
+        _appendSemanticStrings(patchValue, metadataOutput);
+      }
+      return assistantTextActive;
+    }
+
     if (patchValue is List) {
       var active = assistantTextActive;
       for (final patch in patchValue) {
@@ -3236,31 +3260,13 @@ JSON.stringify({
       );
     }
 
-    final path = value['p'];
-    final operation = value['o'];
     if (assistantTextActive &&
         path is String &&
-        (operation == 'append' || operation == 'replace')) {
-      if (path.startsWith('/message/content/parts/') && patchValue is String) {
-        if (operation == 'replace') output.clear();
-        output.write(patchValue);
-      } else if (path.startsWith(
-            '/message/metadata/model_dil_v2/constants',
-          ) &&
-          metadataOutput != null) {
-        if (operation == 'replace') metadataOutput.clear();
-        // The constants patch may be a structured map whose semantic payload
-        // is nested as an object or encoded JSON string. Preserve the actual
-        // object instead of flattening its values into unrelated fragments.
-        final semanticObject = _findSemanticJson(patchValue);
-        if (semanticObject != null) {
-          metadataOutput
-            ..clear()
-            ..write(semanticObject);
-        } else {
-          _appendSemanticStrings(patchValue, metadataOutput);
-        }
-      }
+        (operation == 'append' || operation == 'replace') &&
+        path.startsWith('/message/content/parts/') &&
+        patchValue is String) {
+      if (operation == 'replace') output.clear();
+      output.write(patchValue);
     }
     return assistantTextActive;
   }
