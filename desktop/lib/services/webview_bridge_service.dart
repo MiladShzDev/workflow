@@ -2710,7 +2710,7 @@ JSON.stringify({
       'has_intent_class_key': sseText.contains('intent_class'),
       'has_operations_key': sseText.contains('operations'),
       'ends_with_line_boundary':
-          sseText.endsWith('\\n') || sseText.endsWith('\\r'),
+          sseText.endsWith('\n') || sseText.endsWith('\r'),
       'extractor_response_chars': extracted?.length ?? 0,
     };
     return 'CHATGPT SSE CAPTURE DIAGNOSTICS ' + jsonEncode(summary);
