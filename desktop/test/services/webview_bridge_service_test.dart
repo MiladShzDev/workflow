@@ -88,7 +88,7 @@ void main() {
         WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
           candidate,
           'Create the acceptance files',
-          null,
+          'previous response signature',
           4,
           6,
         ),
@@ -108,6 +108,16 @@ void main() {
           candidate,
           'Create the acceptance files',
           candidate,
+          4,
+          6,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+          candidate,
+          'Create the acceptance files',
+          null,
           4,
           6,
         ),
