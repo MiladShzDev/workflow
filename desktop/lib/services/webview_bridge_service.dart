@@ -2641,8 +2641,6 @@ JSON.stringify({
         'has_intent_class': metaMap['has_intent_class'],
         'has_operations': metaMap['has_operations'],
         'data_line_count': metaMap['data_line_count'],
-        'chunk_count': metaMap['chunk_count'],
-        'total_chunk_bytes': metaMap['total_chunk_bytes'],
       };
     }).toList();
     return 'CHATGPT NETWORK PROBE DIAGNOSTICS ' + jsonEncode(summary);
