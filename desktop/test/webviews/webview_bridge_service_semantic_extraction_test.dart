@@ -23,7 +23,7 @@ void main() {
 
     expect(diagnostics, contains('CHATGPT SSE CAPTURE DIAGNOSTICS'));
     expect(diagnostics, contains('"interaction_kind":"planning"'));
-    expect(diagnostics, contains('"capture_complete":false'));
+      expect(diagnostics, contains('"capture_complete":false'));
     expect(diagnostics, contains('"data_line_count":3'));
     expect(diagnostics, contains('"valid_json_data_line_count":1'));
     expect(diagnostics, contains('"invalid_json_data_line_count":1'));
@@ -861,8 +861,11 @@ void main() {
     );
   });
 
-  test('probe diagnostics expose bounded capture failures without query or body data', () {
-    final diagnostics = WebViewBridgeService.inspectChatGPTNetworkProbeDiagnostics([
+  test(
+    'probe diagnostics expose bounded capture failures without query or body data',
+    () {
+      final diagnostics =
+          WebViewBridgeService.inspectChatGPTNetworkProbeDiagnostics([
       {
         'kind': 'fetch-capture-error',
         'method': 'GET',
@@ -878,17 +881,20 @@ void main() {
           'response_body': 'SECRET_RESPONSE_BODY',
         },
       },
-    ]);
+          ]);
 
-    expect(diagnostics, contains('fetch-capture-error'));
-    expect(diagnostics, contains('"capture_bytes":7880'));
-    expect(diagnostics, contains('"terminal_seen":true'));
+      expect(diagnostics, contains('fetch-capture-error'));
+      expect(diagnostics, contains('"capture_bytes":7880'));
+      expect(diagnostics, contains('"terminal_seen":true'));
     expect(diagnostics, contains('"capture_complete":false'));
-    expect(diagnostics, contains('"error_name":"TypeError"'));
-    expect(diagnostics, contains('https://chatgpt.com/backend-api/f/conversation'));
-    expect(diagnostics, isNot(contains('SECRET_QUERY')));
-    expect(diagnostics, isNot(contains('SECRET_RESPONSE_BODY')));
-    expect(diagnostics, isNot(contains('#fragment')));
-  });
-
+      expect(diagnostics, contains('"error_name":"TypeError"'));
+      expect(
+        diagnostics,
+        contains('https://chatgpt.com/backend-api/f/conversation'),
+      );
+      expect(diagnostics, isNot(contains('SECRET_QUERY')));
+      expect(diagnostics, isNot(contains('SECRET_RESPONSE_BODY')));
+      expect(diagnostics, isNot(contains('#fragment')));
+    },
+  );
 }
