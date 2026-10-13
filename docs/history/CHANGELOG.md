@@ -517,3 +517,8 @@ The latest real Desktop rerun passed the targeted Flutter tests (41 and 7 tests)
 - Added bounded recursive decoding for encoded string values within assistant-owned `model_dil_v2/constants` patches and a regression test for a batched, multiply encoded payload.
 - Code commit: `38883c34c20a64cb6adfe33320b2c454c437be61`; regression test: `06beef1a048f6687f8a1cb9e6e970ab884d62f1e`.
 - Local formatting/tests/analyzer and real Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-13 — Local focused tests passed; Desktop E2E pending
+
+The user reports 47 passing semantic extraction tests and 7 passing WebViewBridgeService tests after pulling the multiply encoded constants fix. `flutter analyze` completed with 68 issues, including 3 warnings in the service file, so analyzer is not clean. No fresh Desktop E2E result is available yet. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
