@@ -1876,3 +1876,8 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 ### 2026-10-13 — Semantic admission diagnostics follow-up
 
 The latest real macOS Desktop run still captures a complete ChatGPT stream but fails semantic extraction (`semantic_resolution_failed`). Added content-safe diagnostics for semantic-admission event structure, including bounded decoding of nested JSON-string layers. This does not establish a fix; local formatting, focused tests, and another real Desktop E2E run are pending. Phase 25.7 remains OPEN / NOT ACCEPTED, Phase 26 remains blocked, and PR #302 remains open and unmerged.
+
+
+### 2026-10-13 — Prevent premature ChatGPT semantic stream termination
+
+The latest E2E trace showed a user-role message patch in the captured stream. The adaptive reader could stop on a `finished_successfully` / `end_turn` marker without confirming an assistant message had begun, causing semantic extraction to fail before workspace actions. The reader now ignores terminal-shaped patches until an assistant role has been observed; semantic-admission completion relies on the reader's completion flag. Local format/tests and real Desktop E2E are still pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains open/draft/unmerged.
