@@ -1,5 +1,12 @@
 
 
+### Semantic fallback with an empty initial assistant baseline — 2026-10-13 (validation pending)
+
+A new ChatGPT conversation may have no assistant response in the initial snapshot. Semantic DOM/body-delta fallback therefore does not require an initial response signature, but it does require the assistant-message count to increase and the candidate to pass the non-template semantic JSON gate (`intent_class` and `operations`). If a baseline signature exists, replayed content is rejected; prompt echoes and invalid candidates remain rejected. One bounded diagnostic per request records message counts, candidate presence/lengths, and extraction mode without logging provider response text.
+
+Source commit: `f347efbefe68ae944bd1500274e9e8c1981fbf09`; test commit: `66db9289ebf4137245a2493a27e3f9781aa6234d`. Flutter/Dart validation and real Desktop E2E remain pending.
+
+
 ### Semantic fallback candidate selection refinement — 2026-10-13 (validation pending)
 
 DOM response and body delta are now validated independently. A stale or invalid DOM response does not shadow a fresh body delta; the selector returns no candidate unless one of them passes semantic schema checks and the freshness gate. Regression tests cover stale-DOM/fresh-delta selection and fail-closed behavior when neither candidate is valid.
