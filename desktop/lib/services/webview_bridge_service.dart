@@ -3108,7 +3108,7 @@ JSON.stringify({
       // constants while the visible fallbackMarkdown is only a short string.
       // Read this metadata only after an assistant text message establishes
       // ownership; never promote metadata found in user/system/context events.
-      final metadataCandidate = _extractSemanticJsonObjectFromText(
+      final metadataCandidate = _extractSemanticJsonFromEncodedText(
         assistantSemanticMetadata.toString(),
       );
       if (metadataCandidate != null) return metadataCandidate;
@@ -3126,7 +3126,7 @@ JSON.stringify({
     final assistantCandidate =
         _extractSemanticJsonObjectFromText(assistantText.toString());
     if (assistantCandidate != null) return assistantCandidate;
-    final assistantMetadataCandidate = _extractSemanticJsonObjectFromText(
+    final assistantMetadataCandidate = _extractSemanticJsonFromEncodedText(
       assistantSemanticMetadata.toString(),
     );
     if (assistantMetadataCandidate != null) return assistantMetadataCandidate;
