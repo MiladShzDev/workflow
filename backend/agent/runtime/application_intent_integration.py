@@ -325,6 +325,28 @@ class ApplicationIntentIntegrationBoundary:
                     return None
                 saw_report_step = True
                 continue
+            if kind == "create_project":
+                # Provider NLU sometimes emits create_project as a high-level
+                # label even when the request targets the active workspace.
+                # Do not create project metadata or a second workspace here:
+                # safely interpret a single-segment project name as the folder
+                # requested by subsequent file operations, through ActionProtocol.
+                project_name = parameters.get("project_name")
+                if (
+                    not isinstance(project_name, str)
+                    or not project_name.strip()
+                    or project_name.strip() in {".", ".."}
+                    or "/" in project_name.strip()
+                    or "\\" in project_name.strip()
+                ):
+                    return None
+                operations.append(
+                    SemanticOperation(
+                        name="create_directory",
+                        parameters={"path": project_name.strip()},
+                    )
+                )
+                continue
             if kind not in executable_kinds:
                 return None
             if kind == "read_file":
