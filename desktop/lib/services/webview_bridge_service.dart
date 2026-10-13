@@ -142,6 +142,7 @@ class WebViewBridgeService {
 (() => {
   const text = '$escaped';
   if (window.__myagentNetworkRequestProbe) {
+    window.__myagentNetworkRequestProbe.expected_user_prompt = text;
     window.__myagentNetworkRequestProbe.semantic_sse = '';
     window.__myagentNetworkRequestProbe.semantic_sse_at = 0;
     window.__myagentNetworkRequestProbe.latest_sse = '';
@@ -1602,6 +1603,13 @@ class WebViewBridgeService {
                     var terminalSeen = false;
                     var userMessageSeen = false;
                     var assistantResponseTextSeen = false;
+                    var normalizePromptText = function(value) {
+                      return String(value || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+                    };
+                    var expectedUserPrompt = normalizePromptText(
+                      targetWindow.__myagentNetworkRequestProbe &&
+                      targetWindow.__myagentNetworkRequestProbe.expected_user_prompt
+                    );
                     var captureByteLimit = $chatGPTSseCaptureByteLimit;
                     var reportedMemory = Number(
                       targetWindow.navigator && targetWindow.navigator.deviceMemory
@@ -1683,7 +1691,29 @@ class WebViewBridgeService {
                               // statuses. First observe this request's user text, then wait for a
                               // subsequent assistant text message; role-only/context events do not
                               // establish that the current response has begun.
-                              var userTextInEvent = containsTextMessageForRole(eventData, 'user', 0);
+                              var containsExpectedUserMessage = function(value, depth) {
+                                if (!value || typeof value !== 'object' || depth > 32) return false;
+                                if (Array.isArray(value)) return value.some(function(item) {
+                                  return containsExpectedUserMessage(item, depth + 1);
+                                });
+                                var author = value.author && typeof value.author === 'object'
+                                  ? String(value.author.role || '').toLowerCase()
+                                  : String(value.author_role || value.role || '').toLowerCase();
+                                var content = value.content && typeof value.content === 'object'
+                                  ? value.content
+                                  : value;
+                                var contentType = String(content.content_type || value.content_type || '').toLowerCase();
+                                var parts = content.parts;
+                                var text = Array.isArray(parts)
+                                  ? parts.filter(function(part) { return typeof part === 'string'; }).join('')
+                                  : (typeof content.text === 'string' ? content.text : '');
+                                if (author === 'user' && contentType === 'text' && expectedUserPrompt &&
+                                    normalizePromptText(text) === expectedUserPrompt) return true;
+                                return Object.keys(value).some(function(key) {
+                                  return containsExpectedUserMessage(value[key], depth + 1);
+                                });
+                              };
+                              var userTextInEvent = containsExpectedUserMessage(eventData, 0);
                               var assistantTextInEvent = containsTextMessageForRole(eventData, 'assistant', 0);
                               var assistantResponseSeenBeforeEvent = assistantResponseTextSeen;
                               if (userTextInEvent) userMessageSeen = true;
