@@ -1125,11 +1125,15 @@ class WebViewBridgeService {
             ),
           );
         }
-        if (interactionKind == 'planning' &&
+        if ((interactionKind == 'planning' ||
+                interactionKind == 'semantic_admission') &&
             latestSse is String &&
             latestSse.trim().isNotEmpty) {
           debugPrint(
-            inspectChatGPTPlanningRawResponse(latestSse),
+            inspectChatGPTPlanningRawResponse(
+              latestSse,
+              interactionKind: interactionKind,
+            ),
           );
           debugPrint(
             'CHATGPT PLANNING RAW ROUTING '
@@ -2768,7 +2772,10 @@ JSON.stringify({
   }
 
   @visibleForTesting
-  static String inspectChatGPTPlanningRawResponse(String sseText) {
+  static String inspectChatGPTPlanningRawResponse(
+    String sseText, {
+    String interactionKind = 'planning',
+  }) {
     final events = <Map<String, dynamic>>[];
     for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
@@ -2776,13 +2783,33 @@ JSON.stringify({
       final payload = line.substring(5).trim();
       if (payload.isEmpty || payload == '[DONE]') continue;
       dynamic decoded;
-      try { decoded = jsonDecode(payload); } catch (_) {
-        events.add({'kind': 'unparsed', 'bytes': payload.length}); continue;
+      try {
+        decoded = jsonDecode(payload);
+      } catch (_) {
+        events.add({'kind': 'unparsed', 'bytes': payload.length});
+        continue;
       }
-      events.add(_summarizeChatGPTPlanningEvent(decoded));
+      // Some ChatGPT events wrap the actual patch/event JSON in one or more
+      // JSON strings. Summarize decoded layers without emitting content.
+      var layers = 0;
+      while (decoded is String && layers < 4) {
+        try {
+          decoded = jsonDecode(decoded);
+          layers++;
+        } catch (_) {
+          break;
+        }
+      }
+      final summary = _summarizeChatGPTPlanningEvent(decoded);
+      if (layers > 0) summary['decoded_json_string_layers'] = layers;
+      events.add(summary);
     }
-    return 'CHATGPT PLANNING SSE DIAGNOSTICS ' + jsonEncode({
-      'event_count': events.length, 'events': events,
+    final label = interactionKind == 'semantic_admission'
+        ? 'CHATGPT SEMANTIC ADMISSION SSE DIAGNOSTICS '
+        : 'CHATGPT PLANNING SSE DIAGNOSTICS ';
+    return label + jsonEncode({
+      'event_count': events.length,
+      'events': events,
     });
   }
 
