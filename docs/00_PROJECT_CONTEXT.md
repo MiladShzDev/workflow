@@ -1,3 +1,13 @@
+## 2026-10-13 — WebKit process-termination recovery added (validation pending)
+
+- The Desktop WebView now reports `webContentProcessTerminated` to the manager; recovery is guarded by lifecycle generation and controller identity and uses a generation-specific AIWebView key.
+- Hidden ProviderRuntime rebuilds only for explicit recovery-pending state. Bridge snapshot acquisition is covered by request cleanup, and the prompt is not submitted if its controller was unregistered while the snapshot was read.
+- Regression tests were added for recovery state and stale-generation callback rejection. Local Dart formatting, focused Flutter tests, analyzer, and real macOS Desktop E2E have NOT run in this environment.
+- Implementation is on `fix/adaptive-chatgpt-sse-capture`; see `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and ADR-042.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Fresh semantic fallback when the initial snapshot has no assistant response (validation pending)
 
 - Based on the failed E2E log, the completed-SSE fallback was reached but no candidate was admitted before timeout. The initial response signature must not be mandatory for a new conversation.
