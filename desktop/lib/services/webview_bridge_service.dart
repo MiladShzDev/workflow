@@ -1462,13 +1462,44 @@ class WebViewBridgeService {
                         }
                         if (terminalSeen) {
                           completed = true;
-                          try { await reader.cancel(); } catch (_) {}
+                          // Publish the terminal payload before cancelling the
+                          // clone. WebKit may delay stream cancellation; response
+                          // observation must not depend on that cleanup finishing.
+                          state.semantic_sse = captured;
+                          state.semantic_sse_at = Date.now();
+                          state.latest_sse = captured;
+                          state.latest_sse_at = Date.now();
+                          state.semantic_sse_complete = true;
+                          state.semantic_sse_complete_at = Date.now();
+                          state.latest_sse_complete = true;
+                          state.latest_sse_complete_at = Date.now();
+                          try {
+                            var cancelPromise = reader.cancel();
+                            if (cancelPromise && typeof cancelPromise.catch === 'function') {
+                              cancelPromise.catch(function() {});
+                            }
+                          } catch (_) {}
                           break;
                         }
                         // Hitting the safety cap is an incomplete capture, not
-                        // a successful completion.
+                        // a successful completion. Publish the partial payload
+                        // before requesting cancellation so the observer can
+                        // diagnose it without treating it as complete.
                         if (capturedBytes >= captureByteLimit) {
-                          try { await reader.cancel(); } catch (_) {}
+                          state.semantic_sse = captured;
+                          state.semantic_sse_at = Date.now();
+                          state.latest_sse = captured;
+                          state.latest_sse_at = Date.now();
+                          state.semantic_sse_complete = false;
+                          state.semantic_sse_complete_at = 0;
+                          state.latest_sse_complete = false;
+                          state.latest_sse_complete_at = 0;
+                          try {
+                            var cancelPromise = reader.cancel();
+                            if (cancelPromise && typeof cancelPromise.catch === 'function') {
+                              cancelPromise.catch(function() {});
+                            }
+                          } catch (_) {}
                           break;
                         }
                         state.semantic_sse = captured;
