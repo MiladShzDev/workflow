@@ -3328,9 +3328,24 @@ JSON.stringify({
       // single JSON-object strings, but a quoted serialization layer can hide
       // the object from that traversal. Decode nested strings only here,
       // after assistant ownership and the allowlisted metadata path are proven.
-      final semanticObject =
-          _findSemanticJson(patchValue) ??
-          _findSemanticJsonInEncodedValues(patchValue);
+      final directSemanticObject = _findSemanticJson(patchValue);
+      final encodedSemanticObject =
+          directSemanticObject == null
+              ? _findSemanticJsonInEncodedValues(patchValue)
+              : null;
+      final semanticObject = directSemanticObject ?? encodedSemanticObject;
+      debugPrint(
+        'CHATGPT SEMANTIC CONSTANTS EXTRACTION ' +
+        jsonEncode({
+          'assistant_owned': true,
+          'operation': operation,
+          'payload_type': patchValue.runtimeType.toString(),
+          'payload_summary': _summarizeSemanticConstantsPayload(patchValue),
+          'direct_candidate_found': directSemanticObject != null,
+          'encoded_candidate_found': encodedSemanticObject != null,
+          'candidate_found': semanticObject != null,
+        }),
+      );
       if (semanticObject != null) {
         metadataOutput
           ..clear()
@@ -3458,6 +3473,69 @@ JSON.stringify({
       normalized = next;
     }
     output.write(normalized);
+  }
+
+  /// Emits content-free shape metadata for assistant-owned constants.
+  /// Never logs constant values, object keys, or provider response text.
+  static Map<String, Object> _summarizeSemanticConstantsPayload(
+    dynamic value,
+  ) {
+    var visitedNodes = 0;
+    var stringCount = 0;
+    var semanticMarkerStringCount = 0;
+    var jsonDecodeSuccessCount = 0;
+    var encodedExtractorSuccessCount = 0;
+    var maxStringLength = 0;
+    var stringsWithLiteralObjectStart = 0;
+    var stringsWithUnicodeObjectStart = 0;
+    var stringsWithEscapedQuotes = 0;
+
+    void visit(dynamic node, [int depth = 0]) {
+      if (depth > 12 || visitedNodes >= 256) return;
+      visitedNodes++;
+      if (node is String) {
+        stringCount++;
+        if (node.length > maxStringLength) maxStringLength = node.length;
+        if (node.contains('{')) stringsWithLiteralObjectStart++;
+        if (node.contains(r'\\u007B') || node.contains(r'\u007B')) {
+          stringsWithUnicodeObjectStart++;
+        }
+        if (node.contains(r'\\"') || node.contains(r'\"')) {
+          stringsWithEscapedQuotes++;
+        }
+        if (node.contains('intent_class') && node.contains('operations')) {
+          semanticMarkerStringCount++;
+          try {
+            jsonDecode(node);
+            jsonDecodeSuccessCount++;
+          } catch (_) {}
+          if (_extractSemanticJsonFromEncodedText(node) != null) {
+            encodedExtractorSuccessCount++;
+          }
+        }
+      } else if (node is Map) {
+        for (final nested in node.values) {
+          visit(nested, depth + 1);
+        }
+      } else if (node is List) {
+        for (final nested in node) {
+          visit(nested, depth + 1);
+        }
+      }
+    }
+
+    visit(value);
+    return {
+      'visited_nodes': visitedNodes,
+      'string_count': stringCount,
+      'semantic_marker_string_count': semanticMarkerStringCount,
+      'json_decode_success_count': jsonDecodeSuccessCount,
+      'encoded_extractor_success_count': encodedExtractorSuccessCount,
+      'max_string_length': maxStringLength,
+      'strings_with_literal_object_start': stringsWithLiteralObjectStart,
+      'strings_with_unicode_object_start': stringsWithUnicodeObjectStart,
+      'strings_with_escaped_quotes': stringsWithEscapedQuotes,
+    };
   }
 
   /// Searches encoded string values inside an already trusted payload.
