@@ -1,3 +1,12 @@
+## 2026-10-13 — Semantic decode failure diagnostics (validation pending)
+
+- Added content-free diagnostics for semantic-looking strings inside captured SSE: bounded JSON decode depth, decoded root types, discovered semantic-map/template counts, extractor success, outer-layer decode failure, and bounded failure categories. No provider string or semantic content is logged.
+- Added regression tests for multiply encoded constants and undecodable semantic-looking strings, including assertions that sensitive payload text is absent from diagnostics.
+- Source commit: `eaf38d280bbd492e69d3863bb4a0730353758dd5`; test commit: `c25a6df6e445e52ec5c9b5c583ad92df4fcb7fe6`.
+- This is targeted diagnostic instrumentation, not yet a proven root-cause fix for the latest Desktop failure. Formatter, Flutter tests, analyzer, and real macOS Desktop E2E have not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Latest Desktop E2E evidence and next validation
 
 - Request `c3373d4d-fd9f-4f04-9def-b26b1f48583d` failed semantic admission: complete 15,847-character SSE capture, 17 valid JSON data lines, constants patch observed as a Map, but extractor response length was 0.
