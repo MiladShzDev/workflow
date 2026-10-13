@@ -1,3 +1,11 @@
+## 2026-10-13 — Final semantic fallback guard/test refinement (validation pending)
+
+- Baseline response comparison now uses the same normalization as the observer. Regression tests now independently exercise prompt-echo and invalid-schema rejection when freshness metadata is otherwise valid.
+- Source commit: `29c9959f8ccb6222634661f8a0aa599e0cba8d20`; test commit: `636eeffec68002df326b6582434fb19eebbebf9e`.
+- Validation command: NOT RUN in this environment. No formatter, Flutter test, analyzer, or Desktop E2E pass is claimed.
+
+---
+
 ## 2026-10-13 — Semantic fallback freshness baseline tightened (validation pending)
 
 - Hardened the fallback gate to require a known initial response signature in addition to an increased message count, valid non-template semantic JSON, and non-equality with the baseline response and prompt. Missing baseline evidence now fails closed.
