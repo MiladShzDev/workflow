@@ -2717,6 +2717,12 @@ JSON.stringify({
     final semanticStringDecodedRootTypes = <String>{};
     final rootJsonTypes = <String>{};
     final patchShapes = <String>{};
+    // Keep role-scoped extraction diagnostics separate from whole-stream
+    // marker scans: system/user context can contain the schema words without
+    // the assistant having returned a semantic object.
+    final assistantText = StringBuffer();
+    final assistantMetadata = StringBuffer();
+    var assistantTextActive = false;
 
     void inspectEncodedSemanticString(String value) {
       if (semanticStringProbeCount >= 8 ||
@@ -2845,6 +2851,12 @@ JSON.stringify({
                     : decoded.runtimeType.toString();
         rootJsonTypes.add(rootType);
         inspectShape(decoded);
+        assistantTextActive = _appendAssistantSemanticEvent(
+          decoded,
+          assistantText,
+          assistantTextActive,
+          metadataOutput: assistantMetadata,
+        );
       } catch (_) {
         invalidJsonDataLineCount++;
       }
@@ -2887,6 +2899,20 @@ JSON.stringify({
       'patch_shapes': patchShapes.toList()..sort(),
       'has_intent_class_key': sseText.contains('intent_class'),
       'has_operations_key': sseText.contains('operations'),
+      'assistant_text_chars': assistantText.length,
+      'assistant_text_has_intent_class_marker':
+          assistantText.toString().contains('intent_class'),
+      'assistant_text_has_operations_marker':
+          assistantText.toString().contains('operations'),
+      'assistant_text_semantic_object_found':
+          _extractSemanticJsonObjectFromText(assistantText.toString()) != null,
+      'assistant_metadata_chars': assistantMetadata.length,
+      'assistant_metadata_has_intent_class_marker':
+          assistantMetadata.toString().contains('intent_class'),
+      'assistant_metadata_has_operations_marker':
+          assistantMetadata.toString().contains('operations'),
+      'assistant_metadata_semantic_object_found':
+          _extractSemanticJsonFromEncodedText(assistantMetadata.toString()) != null,
       'ends_with_line_boundary':
           sseText.endsWith('\n') || sseText.endsWith('\r'),
       'extractor_response_chars': extracted?.length ?? 0,
