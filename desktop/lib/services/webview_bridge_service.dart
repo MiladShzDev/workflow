@@ -2690,7 +2690,10 @@ JSON.stringify({
         invalidJsonDataLineCount++;
       }
     }
-    final extracted = extractChatGPTResponseFromSse(sseText);
+    final semanticAdmission = interactionKind == 'semantic_admission';
+    final extracted = semanticAdmission
+        ? extractChatGPTJsonFromSse(sseText)
+        : extractChatGPTResponseFromSse(sseText);
     final terminal = isChatGPTSseTerminal(sseText);
     final summary = <String, Object>{
       'interaction_kind': interactionKind,
@@ -2704,8 +2707,10 @@ JSON.stringify({
       'valid_json_data_line_count': validJsonDataLineCount,
       'invalid_json_data_line_count': invalidJsonDataLineCount,
       'last_data_payload_chars': lastDataPayloadLength,
+      'has_intent_class_key': sseText.contains('intent_class'),
+      'has_operations_key': sseText.contains('operations'),
       'ends_with_line_boundary':
-          sseText.endsWith('\n') || sseText.endsWith('\r'),
+          sseText.endsWith('\\n') || sseText.endsWith('\\r'),
       'extractor_response_chars': extracted?.length ?? 0,
     };
     return 'CHATGPT SSE CAPTURE DIAGNOSTICS ' + jsonEncode(summary);
