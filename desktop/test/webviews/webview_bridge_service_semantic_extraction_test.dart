@@ -82,6 +82,76 @@ void main() {
     expect(diagnostics, isNot(contains('"intent_class":"TASK')));
   });
 
+  test('semantic diagnostics expose nested decode depth without payload content', () {
+    final semantic = {
+      'intent_class': 'TASK',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'SECRET_NESTED_GOAL',
+      'operations': <dynamic>[],
+    };
+    final multiplyEncoded = jsonEncode(jsonEncode(jsonEncode(semantic)));
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'patch',
+        'v': [
+          {
+            'p': '',
+            'o': 'add',
+            'v': {
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {
+                  'content_type': 'text',
+                  'parts': ['Proceeding.'],
+                },
+              },
+            },
+          },
+          {
+            'p': '/message/metadata/model_dil_v2/constants',
+            'o': 'append',
+            'v': {'payload': multiplyEncoded},
+          },
+        ],
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('"semantic_string_probe_count":1'));
+    expect(diagnostics, contains('"semantic_string_decode_max_layers":3'));
+    expect(diagnostics, contains('"semantic_string_extractor_success_count":1'));
+    expect(diagnostics, contains('"semantic_string_decoded_semantic_map_count":1'));
+    expect(diagnostics, isNot(contains('SECRET_NESTED_GOAL')));
+  });
+
+  test('semantic diagnostics classify undecodable semantic-looking strings safely', () {
+    const undecodable = 'PREFIX_SECRET intent_class TASK operations SECRET_PAYLOAD';
+    final sse = 'data: ${jsonEncode({
+      'p': '/message/metadata/model_dil_v2/constants',
+      'o': 'append',
+      'v': {'payload': undecodable},
+    })}\\ndata: [DONE]\\n';
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('"semantic_string_probe_count":1'));
+    expect(diagnostics, contains('"semantic_string_failure_reasons":["json_decode_failed_at_outer_layer"]'));
+    expect(diagnostics, isNot(contains('SECRET_PAYLOAD')));
+    expect(diagnostics, isNot(contains(undecodable)));
+  });
+
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
