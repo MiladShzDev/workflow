@@ -904,7 +904,7 @@ void main() {
       'operations': <dynamic>[],
     };
     final unicodeEscaped = jsonEncode(semantic).replaceAll('"', r'\u0022');
-    final sse = 'data: ' + jsonEncode(unicodeEscaped) + '\\ndata: [DONE]\\n';
+    final sse = 'data: ' + jsonEncode(unicodeEscaped) + '\ndata: [DONE]\n';
 
     final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
 
