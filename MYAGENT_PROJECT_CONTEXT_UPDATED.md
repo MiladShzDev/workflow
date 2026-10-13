@@ -1,3 +1,13 @@
+## 2026-10-13 — Add privacy-safe constants payload shape diagnostics (validation pending)
+
+- Added metadata-only diagnostics scoped to `/message/metadata/model_dil_v2/constants`: patch count, root value type, aggregate map-entry/string counts, maximum string length, semantic marker counts in string values, and count of explicit semantic maps.
+- No constants keys or string contents are emitted. Added a regression test that asserts the expected map/string shape and verifies the private goal text is absent from diagnostics.
+- This change is diagnostic only; it does not loosen extraction or semantic admission gates.
+- Source commit: `fb5a4998c9f73293d8b2ad2fd2c2e8727b531f27`; test commit: `83d0654ce90b724030661785bb07d426bcae1d`.
+- Formatting, focused Flutter tests, analyzer, and real macOS E2E have NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Correct semantic-admission prompt diagnostics (validation pending)
 
 - The latest macOS log's `has_prompt_markers=false` was not evidence that the NLU prompt was absent: the diagnostic incorrectly used planning-only markers (`mission_id`, `project_intent`, planner label, `required_shape`) for semantic admission.
