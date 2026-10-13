@@ -53,6 +53,33 @@ void main() {
     expect(diagnostics, isNot(contains('SECRET_GOAL_TEXT')));
   });
 
+  test('semantic diagnostics report SSE structure without provider text', () {
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '{"intent_class":"TASK",',
+      }),
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '"operations":[]}',
+      }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('\\"json_root_types\\":[\\"object\\"]'));
+    expect(diagnostics, contains('\\"patch_shapes\\"'));
+    expect(diagnostics, contains('/message/content/parts/0'));
+    expect(diagnostics, contains('\\"semantic_encoded_string_count\\":'));
+    expect(diagnostics, isNot(contains('intent_class\\":\\"TASK')));
+  });
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
