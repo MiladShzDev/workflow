@@ -2979,6 +2979,9 @@ JSON.stringify({
         invalidJsonDataLineCount++;
       }
     }
+    final crossChannelText = assistantText.toString() + assistantMetadata.toString();
+    final crossChannelCandidate =
+        _extractSemanticJsonObjectFromText(crossChannelText);
     final semanticAdmission = interactionKind == 'semantic_admission';
     final extracted = semanticAdmission
         ? extractChatGPTJsonFromSse(sseText)
@@ -3031,6 +3034,16 @@ JSON.stringify({
           assistantMetadata.toString().contains('operations'),
       'assistant_metadata_semantic_object_found':
           _extractSemanticJsonFromEncodedText(assistantMetadata.toString()) != null,
+      // Report only metadata about the exact final fallback candidate. This
+      // distinguishes incomplete/corrupted channel joins from earlier
+      // extraction failures without ever logging provider content.
+      'assistant_cross_channel_join_chars': crossChannelText.length,
+      'assistant_cross_channel_join_has_intent_class_marker':
+          crossChannelText.contains('intent_class'),
+      'assistant_cross_channel_join_has_operations_marker':
+          crossChannelText.contains('operations'),
+      'assistant_cross_channel_join_semantic_object_found':
+          crossChannelCandidate != null,
       'ends_with_line_boundary':
           sseText.endsWith('\n') || sseText.endsWith('\r'),
       'extractor_response_chars': extracted?.length ?? 0,
