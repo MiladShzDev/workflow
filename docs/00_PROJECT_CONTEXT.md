@@ -1,3 +1,13 @@
+## 2026-10-13 — Fresh semantic fallback when the initial snapshot has no assistant response (validation pending)
+
+- Based on the failed E2E log, the completed-SSE fallback was reached but no candidate was admitted before timeout. The initial response signature must not be mandatory for a new conversation.
+- Fallback still requires a new assistant message count and valid non-template semantic JSON. When a baseline signature exists it blocks replayed content; prompt echoes and invalid candidates remain rejected.
+- Added one bounded diagnostic per failed fallback request reporting only message counts, presence/lengths, and extraction mode—not response contents.
+- Source commit: `f347efbefe68ae944bd1500274e9e8c1981fbf09`; test commit: `66db9289ebf4137245a2493a27e3f9781aa6234d`.
+- Validation NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Prefer a fresh body delta over stale DOM for semantic fallback (validation pending)
 
 - The semantic-admission fallback now evaluates DOM response and body delta independently. A stale/invalid DOM response cannot mask a fresh, valid body delta; when neither candidate meets schema and freshness gates, no fallback candidate is returned.
