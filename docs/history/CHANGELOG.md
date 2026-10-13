@@ -1,3 +1,9 @@
+## 2026-10-13 — Preserve structured semantic objects in constants patch
+
+- Semantic extraction now checks assistant-owned `model_dil_v2/constants` map values for an explicit nested semantic object before flattening strings. Added a regression test. Formatting, focused tests, analyzer, and real macOS E2E remain pending.
+
+---
+
 ## 2026-10-13 — Reconstruct assistant-owned model_dil_v2 semantic constants
 
 - Added a narrowly scoped semantic extraction source for `/message/metadata/model_dil_v2/constants`, gated by active assistant text-message ownership. User/system/context messages clear the candidate buffers; `fallbackMarkdown` is not accepted as semantic data.
