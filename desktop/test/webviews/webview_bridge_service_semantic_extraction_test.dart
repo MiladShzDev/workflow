@@ -186,7 +186,7 @@ void main() {
             },
           }),
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final diagnostics =
         WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
