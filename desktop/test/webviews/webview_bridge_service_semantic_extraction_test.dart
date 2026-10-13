@@ -23,7 +23,7 @@ void main() {
 
     expect(diagnostics, contains('CHATGPT SSE CAPTURE DIAGNOSTICS'));
     expect(diagnostics, contains('"interaction_kind":"planning"'));
-      expect(diagnostics, contains('"capture_complete":false'));
+        expect(diagnostics, contains('"capture_complete":false'));
     expect(diagnostics, contains('"data_line_count":3'));
     expect(diagnostics, contains('"valid_json_data_line_count":1'));
     expect(diagnostics, contains('"invalid_json_data_line_count":1'));
@@ -866,25 +866,26 @@ void main() {
     () {
       final diagnostics =
           WebViewBridgeService.inspectChatGPTNetworkProbeDiagnostics([
-      {
-        'kind': 'fetch-capture-error',
-        'method': 'GET',
-        'status': null,
-        'url': 'https://chatgpt.com/backend-api/f/conversation?token=SECRET_QUERY#fragment',
-        'at': 12345,
-        'response_meta': {
-          'capture_bytes': 7880,
-          'capture_byte_limit': 4194304,
-          'terminal_seen': true,
-          'capture_complete': false,
-          'error_name': 'TypeError',
-          'response_body': 'SECRET_RESPONSE_BODY',
+        {
+          'kind': 'fetch-capture-error',
+          'method': 'GET',
+          'status': null,
+          'url':
+              'https://chatgpt.com/backend-api/f/conversation?token=SECRET_QUERY#fragment',
+          'at': 12345,
+          'response_meta': {
+            'capture_bytes': 7880,
+            'capture_byte_limit': 4194304,
+            'terminal_seen': true,
+            'capture_complete': false,
+            'error_name': 'TypeError',
+            'response_body': 'SECRET_RESPONSE_BODY',
+          },
         },
-      },
-          ]);
+      ]);
 
       expect(diagnostics, contains('fetch-capture-error'));
-      expect(diagnostics, contains('"capture_bytes":7880'));
+        expect(diagnostics, contains('"capture_bytes":7880'));
       expect(diagnostics, contains('"terminal_seen":true'));
     expect(diagnostics, contains('"capture_complete":false'));
       expect(diagnostics, contains('"error_name":"TypeError"'));
