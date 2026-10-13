@@ -3044,6 +3044,7 @@ JSON.stringify({
     if (raw.isEmpty) return null;
 
     final assistantText = StringBuffer();
+    final assistantSemanticMetadata = StringBuffer();
     var assistantTextActive = false;
     final lines = raw.split(RegExp(r'\r?\n'));
     final hasDataFrames = lines.any(
@@ -3098,10 +3099,19 @@ JSON.stringify({
         decoded,
         assistantText,
         assistantTextActive,
+        metadataOutput: assistantSemanticMetadata,
       );
       final candidate =
           _extractSemanticJsonObjectFromText(assistantText.toString());
       if (candidate != null) return candidate;
+      // ChatGPT can carry structured assistant output in model_dil_v2
+      // constants while the visible fallbackMarkdown is only a short string.
+      // Read this metadata only after an assistant text message establishes
+      // ownership; never promote metadata found in user/system/context events.
+      final metadataCandidate = _extractSemanticJsonObjectFromText(
+        assistantSemanticMetadata.toString(),
+      );
+      if (metadataCandidate != null) return metadataCandidate;
 
       // A top-level semantic object in an event is a direct response. Do not
       // recursively discover one inside user/system/context envelopes.
@@ -3116,6 +3126,10 @@ JSON.stringify({
     final assistantCandidate =
         _extractSemanticJsonObjectFromText(assistantText.toString());
     if (assistantCandidate != null) return assistantCandidate;
+    final assistantMetadataCandidate = _extractSemanticJsonObjectFromText(
+      assistantSemanticMetadata.toString(),
+    );
+    if (assistantMetadataCandidate != null) return assistantMetadataCandidate;
 
     // Non-SSE XHR bodies have no event role metadata. Support only explicit
     // standalone semantic objects or encoded response strings in that case.
@@ -3155,12 +3169,18 @@ JSON.stringify({
   static bool _appendAssistantSemanticEvent(
     dynamic value,
     StringBuffer output,
-    bool assistantTextActive,
-  ) {
+    bool assistantTextActive, {
+    StringBuffer? metadataOutput,
+  }) {
     if (value is List) {
       var active = assistantTextActive;
       for (final item in value) {
-        active = _appendAssistantSemanticEvent(item, output, active);
+        active = _appendAssistantSemanticEvent(
+          item,
+          output,
+          active,
+          metadataOutput: metadataOutput,
+        );
       }
       return active;
     }
@@ -3174,12 +3194,14 @@ JSON.stringify({
       final contentType = content is Map ? content['content_type'] : null;
       if (role != 'assistant' || contentType == 'model_editable_context') {
         output.clear();
+        metadataOutput?.clear();
         return false;
       }
       if (content is Map && contentType == 'text') {
         // A new assistant message supersedes any prior message text. Subsequent
         // JSON-patch deltas are then appended to this message only.
         output.clear();
+        metadataOutput?.clear();
         final parts = content['parts'];
         if (parts is List) {
           for (final part in parts) {
@@ -3205,6 +3227,7 @@ JSON.stringify({
         patchValue,
         output,
         assistantTextActive,
+        metadataOutput: metadataOutput,
       );
     }
 
@@ -3212,11 +3235,17 @@ JSON.stringify({
     final operation = value['o'];
     if (assistantTextActive &&
         path is String &&
-        path.startsWith('/message/content/parts/') &&
-        (operation == 'append' || operation == 'replace') &&
-        patchValue is String) {
-      if (operation == 'replace') output.clear();
-      output.write(patchValue);
+        (operation == 'append' || operation == 'replace')) {
+      if (path.startsWith('/message/content/parts/') && patchValue is String) {
+        if (operation == 'replace') output.clear();
+        output.write(patchValue);
+      } else if (path.startsWith(
+            '/message/metadata/model_dil_v2/constants',
+          ) &&
+          metadataOutput != null) {
+        if (operation == 'replace') metadataOutput.clear();
+        _appendSemanticStrings(patchValue, metadataOutput);
+      }
     }
     return assistantTextActive;
   }
