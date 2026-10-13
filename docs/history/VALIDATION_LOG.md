@@ -1,3 +1,14 @@
+## 2026-10-13 — Classify completed semantic stream with no admissible payload (NOT VALIDATED)
+
+- Trace: `AgentHome` prompt → `sendMessage` → `TaskService.queueTask` → `POST /api/v1/task` → `TaskRunner` deferred generic intake → `ApplicationIntentIntegrationBoundary.evaluate_async` → `NaturalLanguageIntentResolver` → internal JSON-only `_build_prompt` → Provider `send(... semantic_admission)` → `WebViewBridgeService._observeResponse`.
+- The internal NLU prompt already requests `intent_class` and `operations`; the user does not define this prompt. In the supplied log, capture completion and valid SSE lines are present, but assistant-owned text/metadata have no semantic markers and extraction returns zero characters. This supports “required semantic payload missing from captured assistant response,” not a proven explanation for why the provider produced that response.
+- Change: after three completed-stream observations with no valid fresh semantic fallback, return `semantic_payload_missing`; if a candidate exists but is rejected, return `semantic_fallback_rejected`. A valid fresh candidate continues through the existing stability and semantic validation gates.
+- Regression tests added for the three-miss threshold, incomplete-stream behavior, valid candidates, and rejected candidates.
+- Source commit: `1202e1a87e93f3ec5e0582ab9c76a69d0b1647b9`; test commit: `d754c3615d4d331c429bf7d190a7eddda06ab4d4`.
+- Commands: Dart formatter / focused Flutter test / `flutter analyze` — NOT RUN (no local Flutter/Dart toolchain in this editing environment). Real macOS Desktop E2E — NOT RUN. Result: NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Count assistant messages across inspected same-origin frames (NOT VALIDATED)
 
 - The failed Desktop run reported `initial_message_count=0` and `current_message_count=0`, while the snapshot body contained only 66 characters and no DOM candidate. Inspection found that the DOM walker inspects same-origin iframes, but `assistant_message_count` was counted only in the top-level document. This made the freshness gate blind to assistant messages hosted in an inspected frame.
