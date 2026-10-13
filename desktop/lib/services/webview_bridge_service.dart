@@ -1195,20 +1195,33 @@ class WebViewBridgeService {
           );
         }
 
-        // A completed planning stream that yielded no response is a
-        // terminal extraction failure, not a reason to poll the WebView for
-        // the full 60-second observer timeout. Report capture/completion to
-        // the observer so it can fail promptly and diagnostically.
-        if (interactionKind == 'planning' &&
+        // A completed stream with no extractable response is terminal for
+        // both planning and semantic admission. Otherwise the outer observer
+        // polls until response_timeout and hides the completed capture.
+        final selectedCapture = interactionKind == 'semantic_admission' ? sse : latestSse;
+        final selectedCaptureComplete = interactionKind == 'semantic_admission'
+            ? decoded['semantic_sse_complete'] == true
+            : decoded['latest_sse_complete'] == true;
+        if ((interactionKind == 'planning' || interactionKind == 'semantic_admission') &&
             extractedNetworkResponse == null &&
-            latestSse is String &&
-            latestSse.trim().isNotEmpty &&
-            (decoded['latest_sse_complete'] == true ||
-                isChatGPTSseTerminal(latestSse))) {
+            selectedCapture is String &&
+            selectedCapture.trim().isNotEmpty &&
+            (selectedCaptureComplete || isChatGPTSseTerminal(selectedCapture))) {
           debugPrint(
-            'CHATGPT PLANNING EXTRACTION FAILED '
-            'reason=completed_stream_without_response '
-            'sseLength=' + latestSse.length.toString(),
+            interactionKind == 'semantic_admission'
+                ? inspectChatGPTSseCaptureDiagnostics(
+                    selectedCapture,
+                    interactionKind: interactionKind,
+                    captureComplete: selectedCaptureComplete,
+                  )
+                : 'CHATGPT PLANNING EXTRACTION FAILED '
+                    'reason=completed_stream_without_response '
+                    'sseLength=' + selectedCapture.length.toString(),
+          );
+          debugPrint(
+            'CHATGPT NETWORK EXTRACTION FAILED '
+            'kind=' + interactionKind + ' reason=completed_stream_without_response '
+            'captureLength=' + selectedCapture.length.toString(),
           );
           return const _ChatGPTSemanticObservation(
             captured: true,
