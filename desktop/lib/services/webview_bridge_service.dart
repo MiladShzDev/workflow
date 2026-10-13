@@ -2757,7 +2757,7 @@ JSON.stringify({
     String expectedPrompt,
   ) {
     String normalize(String value) =>
-        value.replaceAll(RegExp(r'\\s+'), ' ').trim().toLowerCase();
+        value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
     final expected = normalize(expectedPrompt);
     if (expected.isEmpty) return false;
 
