@@ -1113,33 +1113,34 @@ class WebViewBridgeService {
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
+        final diagnosticSse = interactionKind == 'semantic_admission'
+            ? sse
+            : latestSse;
         if ((interactionKind == 'planning' ||
                 interactionKind == 'semantic_admission') &&
-            latestSse is String &&
-            latestSse.trim().isNotEmpty) {
+            diagnosticSse is String &&
+            diagnosticSse.trim().isNotEmpty) {
           debugPrint(
             inspectChatGPTSseCaptureDiagnostics(
-              latestSse,
+              diagnosticSse,
               interactionKind: interactionKind,
-              captureComplete: decoded['latest_sse_complete'] == true,
+              captureComplete: interactionKind == 'semantic_admission'
+                  ? decoded['semantic_sse_complete'] == true
+                  : decoded['latest_sse_complete'] == true,
             ),
           );
-        }
-        if ((interactionKind == 'planning' ||
-                interactionKind == 'semantic_admission') &&
-            latestSse is String &&
-            latestSse.trim().isNotEmpty) {
           debugPrint(
             inspectChatGPTPlanningRawResponse(
-              latestSse,
+              diagnosticSse,
               interactionKind: interactionKind,
             ),
           );
-          debugPrint(
-            'CHATGPT PLANNING RAW ROUTING '
-            'request_capture=' +
-            inspectChatGPTPlanningRoutingThresholds(latestSse),
-          );
+          if (interactionKind == 'planning') {
+            debugPrint(
+              'CHATGPT PLANNING RAW ROUTING request_capture=' +
+                  inspectChatGPTPlanningRoutingThresholds(diagnosticSse),
+            );
+          }
         }
         final extractedNetworkResponse =
             extractChatGPTNetworkResponseFromProbePayload(
