@@ -1,4 +1,8 @@
-# Desktop WebView & Bridge
+
+
+### Structured constants patch follow-up — 2026-10-13
+
+The next real Desktop run showed that the `model_dil_v2/constants` patch value is a `Map` (`value_length=1` in the current diagnostic), while the candidate counters still reported no semantic map. Flattening the map into a string buffer can lose the object boundary. The Bridge now searches this assistant-owned constants value for an explicit semantic object before falling back to bounded string reconstruction. A regression test covers a nested semantic object in a constants map. This is still unvalidated locally and does not establish Phase 25.7 acceptance.# Desktop WebView & Bridge
 
 ## Responsibility
 Provider WebView فقط رابط تعامل با UI Provider است. Bridge پیام‌ها را به requestهای backend منتقل و identity/lifecycle را حفظ می‌کند.
