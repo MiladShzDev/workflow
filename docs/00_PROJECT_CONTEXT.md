@@ -1,3 +1,10 @@
+## 2026-10-13 — ChatGPT SSE capture publication ordering (validation pending)
+- Latest Desktop evidence shows an HTTP 200 SSE body (7,882 characters) but the Bridge response remains empty and the observer times out. The reader now publishes captured terminal content before requesting clone cancellation and publishes byte-cap content as incomplete before cancellation.
+- This mitigates a possible observer/cancellation race but does not prove the root cause. Local Flutter validation and real macOS Desktop E2E remain pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft and unmerged.
+
+---
+
 ## 2026-10-13 — PR #302 follow-up: nested ChatGPT SSE terminal detection (validation pending)
 
 - Runtime capture and the Dart regression helper now recursively inspect bounded nested patch/message envelopes for terminal status and end-turn markers; capture remains incomplete when the byte budget is reached without a terminal marker.
