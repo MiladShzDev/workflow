@@ -5,6 +5,75 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('completed semantic stream with no admissible fallback fails before timeout', () {
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 1,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 2,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 3,
+      ),
+      isTrue,
+    );
+  });
+
+  test('incomplete stream or valid fresh fallback does not fail as missing payload', () {
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: false,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 3,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: true,
+        candidateRejected: false,
+        consecutiveMisses: 3,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: true,
+        candidateRejected: true,
+        consecutiveMisses: 2,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: true,
+        candidateRejected: true,
+        consecutiveMisses: 3,
+      ),
+      isTrue,
+    );
+  });
+
   test('uses assistant message count rather than semantic candidate count for freshness', () {
     final snapshot = {
       'count': 0,
