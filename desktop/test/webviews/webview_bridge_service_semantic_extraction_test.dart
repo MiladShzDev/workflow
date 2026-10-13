@@ -5,6 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('uses assistant message count rather than semantic candidate count for freshness', () {
+    final snapshot = {
+      'count': 0,
+      'assistant_message_count': 3,
+      'candidate_text': '',
+    };
+
+    expect(
+      WebViewBridgeService.extractProviderSnapshotMessageCount(snapshot),
+      3,
+    );
+  });
+
+  test('supports legacy snapshots when assistant message count is absent', () {
+    expect(
+      WebViewBridgeService.extractProviderSnapshotMessageCount({'count': 2}),
+      2,
+    );
+    expect(WebViewBridgeService.extractProviderSnapshotMessageCount(null), isNull);
+  });
   test('SSE capture diagnostics report bounded metadata without provider content', () {
     const secretPayload =
         '{"p":"/message/content/parts/0","o":"append","v":"SECRET_PLAN_TEXT"}';
