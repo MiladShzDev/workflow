@@ -1,3 +1,9 @@
+### Assistant message freshness across same-origin frames — 2026-10-13 (validation pending)
+
+The bounded DOM snapshot walker can inspect the top-level document and same-origin iframe documents. Its assistant-message freshness count must cover the same inspected documents; counting only the top-level shell can report zero even when the conversation lives in a frame. The snapshot now accumulates `[data-message-author-role="assistant"]` elements as each document is inspected, while keeping semantic-candidate count separate. Frame traversal continues for counting after the candidate collection limit is reached. This does not relax semantic JSON/schema or stale-response gates. Tests, formatting, analyzer, and real Desktop E2E remain NOT RUN.
+
+---
+
 ### Semantic fallback freshness counter — 2026-10-13 (validation pending)
 
 The DOM snapshot previously exposed the number of extracted semantic candidates as its message count. That made the freshness gate unable to distinguish a new assistant message with no semantic candidate from no new assistant message. The snapshot now separately counts elements marked with `data-message-author-role="assistant"`; semantic candidate count remains a separate field. Freshness still requires a newly observed assistant message and a valid, non-template semantic graph, and all existing schema/prompt/stale-response rejection gates remain in force. Local tests, formatting, analyzer, and Desktop E2E have not run.
