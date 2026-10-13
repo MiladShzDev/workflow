@@ -3085,6 +3085,15 @@ JSON.stringify({
         }
       }
 
+      if (decoded is String) {
+        // A standalone SSE data event may itself be an encoded semantic
+        // response. Accept it only if the whole string decodes to a valid
+        // semantic object; never search strings nested in role-bearing
+        // envelopes this way.
+        final standalone = _extractSemanticJsonFromEncodedText(decoded);
+        if (standalone != null) return standalone;
+      }
+
       assistantTextActive = _appendAssistantSemanticEvent(
         decoded,
         assistantText,
