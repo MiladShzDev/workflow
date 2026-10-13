@@ -1,3 +1,11 @@
+## 2026-10-13 — Normalize baseline comparison and strengthen fallback regression tests (validation pending)
+
+- Normalized the baseline response before comparison, matching the existing response-signature normalization contract. Updated tests so prompt-echo and invalid-schema rejection are exercised with freshness evidence present, rather than failing only because the baseline is missing.
+- Source commit: `29c9959f8ccb6222634661f8a0aa599e0cba8d20`; test commit: `636eeffec68002df326b6582434fb19eebbebf9e`.
+- Validation remains pending: no local Flutter/Dart tests, formatter, analyzer, or Desktop E2E has run here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Tighten semantic DOM fallback freshness proof (validation pending)
 
 - Follow-up hardening: the fallback now also requires a known initial response signature. If the initial snapshot cannot establish a baseline response, DOM fallback is rejected rather than risking acceptance of stale content. The current message count must increase and the candidate must differ from both baseline response and prompt.
