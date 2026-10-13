@@ -1064,7 +1064,7 @@ void main() {
         'v': {'payload': encoded},
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
 
@@ -1097,7 +1097,7 @@ void main() {
         'v': {'semantic_payload': semantic},
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(
       WebViewBridgeService.extractChatGPTJsonFromSse(sse),
