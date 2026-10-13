@@ -1933,3 +1933,8 @@ The user's local Flutter test run found `_findSemanticJson` undefined at three c
 ### 2026-10-13 — Semantic constants extraction follow-up (validation pending)
 
 A fresh Desktop run captured 20,431 characters and 17 valid JSON events but returned no semantic response; the patch batch included `/message/metadata/model_dil_v2/constants`. Added bounded decoding of multiply encoded string values under the assistant-owned, allowlisted constants path and a batched-patch regression test. Code commit `38883c34c20a64cb6adfe33320b2c454c437be61`; test commit `06beef1a048f6687f8a1cb9e6e970ab884d62f1e`. Local validation and real Desktop rerun remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-13 — Local validation results for semantic constants extraction
+
+User validation after pulling commit `4de8eb0c`: semantic extraction tests 47/47 pass; WebViewBridgeService tests 7/7 pass. Flutter analyzer reports 68 issues, including 3 service warnings, and is not clean. Actual Desktop E2E still needs to be rerun; no acceptance is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
