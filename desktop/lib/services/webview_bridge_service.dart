@@ -3423,6 +3423,31 @@ JSON.stringify({
     );
     if (assistantMetadataCandidate != null) return assistantMetadataCandidate;
 
+    // Some ChatGPT responses split one assistant-authored semantic document
+    // across visible text and model_dil_v2 constants. Only attempt this
+    // final reconstruction after both trusted assistant-owned channels have
+    // independently failed. The joined candidate still must decode as a
+    // complete JSON object containing the required semantic keys; never
+    // combine text from user/system/context envelopes.
+    if (assistantText.isNotEmpty && assistantSemanticMetadata.isNotEmpty) {
+      final combinedCandidate = _extractSemanticJsonObjectFromText(
+        '${assistantText.toString()}${assistantSemanticMetadata.toString()}',
+      );
+      if (combinedCandidate != null) {
+        try {
+          final decodedCombined = jsonDecode(combinedCandidate);
+          if (decodedCombined is Map &&
+              decodedCombined.containsKey('intent_class') &&
+              decodedCombined.containsKey('operations') &&
+              !_isSemanticTemplateCandidate(decodedCombined)) {
+            return jsonEncode(decodedCombined);
+          }
+        } catch (_) {
+          // A cross-channel candidate is admitted only as valid JSON.
+        }
+      }
+    }
+
     // Non-SSE XHR bodies have no event role metadata. Support only explicit
     // standalone semantic objects or encoded response strings in that case.
     if (!hasDataFrames) {
