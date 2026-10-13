@@ -1,3 +1,12 @@
+## 2026-10-13 — Cross-channel semantic extraction fallback (validation pending)
+
+- Reviewed the latest `log.txt`: SSE capture completed (17,926 chars; terminal marker; 19 valid JSON data lines), but semantic extraction returned zero chars and the assistant text/metadata channels each lacked one required marker.
+- Added a final parse-gated join of assistant-visible text and assistant-owned model_dil_v2 constants, only after independent extraction fails. Requires valid complete JSON with `intent_class` and `operations`; rejects the known template and never combines user/system/context content.
+- Added regression tests for a valid split semantic document and malformed joined content.
+- Raw provider response is not in the log, so the suspected split is not confirmed. Formatting, focused tests, analyzer, and Desktop E2E have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — WebKit process-termination recovery added (validation pending)
 
 - Added an explicit Desktop recovery path for WebKit content-process termination. Lifecycle generation and controller identity guard against stale callbacks; the hidden provider runtime recreates a new generation without automatically replaying the interrupted prompt.
