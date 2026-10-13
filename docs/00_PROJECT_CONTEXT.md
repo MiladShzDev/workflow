@@ -1,3 +1,13 @@
+## 2026-10-13 — Fresh semantic DOM fallback implemented (validation pending)
+
+- A completed ChatGPT SSE capture that yields no semantic graph now proceeds to the existing DOM/body-delta observer instead of returning before checking the rendered response.
+- Fallback is fail-closed: candidate must be a non-template JSON object with `intent_class` and `operations`; a known initial response signature is required; the current message count must increase; and the candidate must differ from both baseline response and prompt. The stable response is rechecked before acceptance.
+- Regression tests cover a valid fresh candidate and rejection of stale/unchanged candidates, missing baseline, prompt echo, invalid schema, and unknown freshness.
+- Source commits: `7d8703aa46d7e3233f7fa42ee76dfe52f853f368`, `05e45fcfd806dd99cfa131c86289baf99e78b900`, `29c9959f8ccb6222634661f8a0aa599e0cba8d20`; test commits: `2b2ca9b8ccfd8600b715459121d097f1530bc1cc`, `ac6fa28d69de11ca2d14c3250ab64710ee19545a`, `636eeffec68002df326b6582434fb19eebbebf9e`.
+- Validation NOT RUN in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Role-scoped semantic diagnostics (validation pending)
 
 - Latest Desktop E2E request `5e52ef42-10e4-401c-ac93-1116bf2dc08b` failed with `semantic_resolution_failed` after a complete 17,039-character capture containing 17 valid JSON data lines. The constants payload had no semantic-marker string; whole-stream marker counts may reflect context rather than assistant output.
