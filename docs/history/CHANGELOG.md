@@ -1,3 +1,10 @@
+## 2026-10-13 — Add privacy-safe locations for semantic-looking SSE strings
+
+- Added bounded structural locations for decoded SSE strings containing either semantic schema marker. Diagnostics report event index, root type, nesting depth, a fixed scope category, length, marker booleans, and assistant-text-active state without emitting property names or payload values.
+- Added regression coverage for location reporting and payload privacy. Validation has not run; extraction/admission gates are unchanged and the E2E failure is not claimed fixed.
+
+---
+
 ## 2026-10-13 — Use semantic-admission-specific prompt markers
 
 - Corrected SSE diagnostics that incorrectly evaluated an NLU prompt using planning-only markers. Semantic-admission diagnostics now recognize the NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations` without logging prompt contents.
