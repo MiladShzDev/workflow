@@ -3,7 +3,7 @@
 - Added an explicit Desktop recovery path for WebKit content-process termination. Lifecycle generation and controller identity guard against stale callbacks; the hidden provider runtime recreates a new generation without automatically replaying the interrupted prompt.
 - Bridge initial-snapshot acquisition now runs inside request cleanup, and a controller identity check prevents prompt submission through an unregistered controller.
 - Added recovery/stale-callback regression tests and synchronized ADR-042, Desktop bridge documentation, changelog, and validation log.
-- Remote source/test commits: `b4e95413db4d49f02ee345d13a5eda46d687ea77`, `40e2ec25528f4a0d14984c883ac0f6ef584e73f7`, `f949c281bd94be1a142e890fdd95e831cbcada8a`, `ea288f80cefe1d7a5d12de799a0655f479d84cab`, `173d9d4488a4b49a0ceb29b2dc68d14772717859`, `a4d7e12d83b0c8773f559d63af813e14304401dd`, `40547e5828f9d7919460394ec0e704330bb60e55`.
+- Remote source/test commits: `b4e95413db4d49f02ee345d13a5eda46d687ea77`, `40e2ec25528f4a0d14984c883ac0f6ef584e73f7`, `f949c281bd94be1a142e890fdd95e831cbcada8a`, `ea288f80cefe1d7a5d12de799a0655f479d84cab`, `173d9d4488a4b49a0ceb29b2dc68d14772717859`, `a4d7e12d83b0c8773f559d63af813e14304401dd`, `40547e5828f9d7919460394ec0e704330bb60e55`, `eb06dadbf65d36eafad2ac6a339736cca743d18a`.
 - Validation NOT RUN locally: no checkout or Flutter/Dart executables in this editing environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
 
 ---
