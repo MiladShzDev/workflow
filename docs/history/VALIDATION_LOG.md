@@ -1,3 +1,12 @@
+## 2026-10-13 — Deep-escape extraction correction (validation pending)
+
+- Evidence: request `e81b42a1-43ea-428f-9755-3734167da26b` returned a complete 20,549-character capture with 18 valid JSON data lines and a constants patch, but semantic extraction returned zero chars. Diagnostic probing saw a semantic-looking string and failed JSON decoding at its outer layer.
+- Changed normalization to collapse repeated backslash escaping around quotes and Unicode-escaped quote/brace tokens before bounded search. Added a six-layer nested-serialization regression test for assistant-owned constants.
+- Commits: implementation `4f88f3881fc37639ad84d5480a1c0b2aa8ac0ea7`; test `916f9573a7ff33431ce319d899bf75d1a7c975f7`.
+- Validation status: NOT RUN here. Do not infer test success or Phase 25.7 acceptance from the code change.
+
+---
+
 ## 2026-10-13 — Semantic decode diagnostics added; validation pending
 
 - Added bounded, content-free metadata for strings containing both semantic key names: maximum nested JSON decode layers, decoded root types, semantic-map/template counts, extractor success, decode failure count, and coarse failure reasons.
