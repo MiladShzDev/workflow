@@ -1216,6 +1216,12 @@ class WebViewBridgeService {
                 'method': entry['method'],
                 'status': entry['status'],
                 'url': entry['url'],
+                'at': entry['at'],
+                'capture_bytes': metaMap['capture_bytes'],
+                'capture_byte_limit': metaMap['capture_byte_limit'],
+                'terminal_seen': metaMap['terminal_seen'],
+                'capture_complete': metaMap['capture_complete'],
+                'error_name': metaMap['error_name'],
                 'content_type': metaMap['content_type'],
                 'body_length': metaMap['body_length'],
                 'likely_sse': metaMap['likely_sse'],
@@ -1526,8 +1532,32 @@ class WebViewBridgeService {
                           ? response.headers.get('content-type')
                           : '')
                       );
-                    } catch (_) {
-                      try { await reader.cancel(); } catch (_) {}
+                    } catch (captureError) {
+                      // Keep reader failures observable without logging SSE or
+                      // provider content. The observer can retrieve this record
+                      // while the WebKit content process remains available.
+                      record(
+                        'fetch-capture-error',
+                        method,
+                        url,
+                        null,
+                        false,
+                        {
+                          'capture_bytes': capturedBytes,
+                          'capture_byte_limit': captureByteLimit,
+                          'terminal_seen': terminalSeen,
+                          'capture_complete': completed,
+                          'error_name': String(
+                            captureError && captureError.name || 'Error'
+                          ).slice(0, 80)
+                        }
+                      );
+                      try {
+                        var cancelPromise = reader.cancel();
+                        if (cancelPromise && typeof cancelPromise.catch === 'function') {
+                          cancelPromise.catch(function() {});
+                        }
+                      } catch (_) {}
                     }
                   })();
                 }
