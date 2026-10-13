@@ -1,3 +1,12 @@
+## 2026-10-13 — Assistant-owned semantic constants extraction (validation pending)
+
+- Latest Desktop evidence shows semantic markers in a completed capture, with a short assistant text fragment and subsequent `model_dil_v2/constants` metadata patch. The text-only extractor did not resolve a semantic candidate.
+- Updated the Desktop Bridge to consider that allowlisted constants patch only while an assistant-authored text message is active. Context-only metadata is rejected; the fallbackMarkdown patch is not treated as semantic input. Added two regression tests.
+- Remote implementation/test commits: `16c790dd5f9487bc52ca0dd0b93abc68d9a4c003`, `78cb74edf0de5342595d5a3a1ed6c19696be9f6d`, `fe7e792d9357e4b26e1ca273b21a2bd00c750596`, `1b496472e83b341d1a798bcd714d57c20b9aacb0`, `83ef27001f0cc89ea3b919de08fae0531d2e6f32`.
+- Validation NOT RUN after these edits. Phase 25.7 remains OPEN / NOT ACCEPTED until exact artifact creation, read-back, content comparison, and Desktop UI visibility pass; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Nested semantic JSON extraction correction (validation pending)
 
 - Latest Desktop `log.txt` shows a complete 11,573-character capture with 7 valid JSON data events, but zero semantic maps and one encoded string containing both semantic key names. Extraction still returns null; Phase 25.7 is not accepted.
