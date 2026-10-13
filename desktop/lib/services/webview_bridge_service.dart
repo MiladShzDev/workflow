@@ -3218,7 +3218,12 @@ JSON.stringify({
     if (patchValue is List) {
       var active = assistantTextActive;
       for (final patch in patchValue) {
-        active = _appendAssistantSemanticEvent(patch, output, active);
+        active = _appendAssistantSemanticEvent(
+          patch,
+          output,
+          active,
+          metadataOutput: metadataOutput,
+        );
       }
       return active;
     }
