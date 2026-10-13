@@ -539,3 +539,8 @@ The latest real Desktop rerun passed the targeted Flutter tests (41 and 7 tests)
 ### 2026-10-13 — Local focused tests passed; Desktop E2E pending
 
 The user reports 47 passing semantic extraction tests and 7 passing WebViewBridgeService tests after pulling the multiply encoded constants fix. `flutter analyze` completed with 68 issues, including 3 warnings in the service file, so analyzer is not clean. No fresh Desktop E2E result is available yet. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-13 — Add targeted semantic constants extraction diagnostics
+
+Added content-free diagnostics at the allowlisted assistant-owned `model_dil_v2/constants` extraction branch after the latest complete Desktop SSE capture still failed semantic extraction. Logs include branch reachability, direct/encoded candidate success, and bounded string-shape counters; no provider payload values or keys are logged. Commit: `e05c340aded590aa981cb1ef21c6fa7c95ad3540`. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
