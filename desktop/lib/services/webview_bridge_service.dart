@@ -2937,7 +2937,60 @@ JSON.stringify({
   }
 
   static Map<String, dynamic> _summarizeChatGPTPlanningEvent(dynamic value) {
-    if (value is! Map) return {'kind': 'non_object', 'value_type': value.runtimeType.toString()};
+    if (value is String) {
+      var backslashCount = 0;
+      var quoteCount = 0;
+      var openBraceCount = 0;
+      var closeBraceCount = 0;
+      for (final codeUnit in value.codeUnits) {
+        if (codeUnit == 92) backslashCount++;
+        if (codeUnit == 34) quoteCount++;
+        if (codeUnit == 123) openBraceCount++;
+        if (codeUnit == 125) closeBraceCount++;
+      }
+      var current = value;
+      var decodedLayers = 0;
+      final decodedRootTypes = <String>{};
+      while (decodedLayers < 8) {
+        try {
+          final decoded = jsonDecode(current);
+          decodedLayers++;
+          decodedRootTypes.add(
+            decoded is Map
+                ? 'object'
+                : decoded is List
+                    ? 'array'
+                    : decoded is String
+                        ? 'string'
+                        : decoded.runtimeType.toString(),
+          );
+          if (decoded is! String) break;
+          current = decoded;
+        } catch (_) {
+          break;
+        }
+      }
+      return {
+        'kind': 'non_object_string',
+        'value_type': 'String',
+        'value_length': value.length,
+        'has_intent_class_marker': value.contains('intent_class'),
+        'has_operations_marker': value.contains('operations'),
+        'literal_open_brace_count': openBraceCount,
+        'literal_close_brace_count': closeBraceCount,
+        'quote_count': quoteCount,
+        'backslash_count': backslashCount,
+        'json_decode_layers': decodedLayers,
+        'decoded_root_types': decodedRootTypes.toList(),
+        'direct_object_extractor_success':
+            _extractSemanticJsonObjectFromText(value) != null,
+        'encoded_extractor_success':
+            _extractSemanticJsonFromEncodedText(value) != null,
+      };
+    }
+    if (value is! Map) {
+      return {'kind': 'non_object', 'value_type': value.runtimeType.toString()};
+    }
     final patchValue = value['v'];
     final summary = <String, dynamic>{'operation': value['o'], 'path': value['p'], 'value_type': patchValue.runtimeType.toString()};
     if (patchValue is Map) {
