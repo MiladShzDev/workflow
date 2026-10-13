@@ -1362,7 +1362,7 @@ void main() {
         ],
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
     final diagnostics =
