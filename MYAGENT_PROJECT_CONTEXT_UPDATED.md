@@ -1928,3 +1928,8 @@ The user's local Flutter test run found `_findSemanticJson` undefined at three c
 - Added a regression case for Unicode-escaped semantic JSON nested in the allowlisted constants patch. Corrected newline framing in the constants SSE fixtures so events are separated by actual line boundaries.
 - Remote commits: `e63032e7f667781a23cbc6dbae64c973a335951a`, `cd31d7da59a7277cabfd2597f5d839404bc8f684`, `d0e19c9f56df8f90373bcc239ecc9435226bc006`.
 - Validation has not been run in this editing environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+
+### 2026-10-13 — Semantic constants extraction follow-up (validation pending)
+
+A fresh Desktop run captured 20,431 characters and 17 valid JSON events but returned no semantic response; the patch batch included `/message/metadata/model_dil_v2/constants`. Added bounded decoding of multiply encoded string values under the assistant-owned, allowlisted constants path and a batched-patch regression test. Code commit `38883c34c20a64cb6adfe33320b2c454c437be61`; test commit `06beef1a048f6687f8a1cb9e6e970ab884d62f1e`. Local validation and real Desktop rerun remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
