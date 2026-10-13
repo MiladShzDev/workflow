@@ -1179,12 +1179,13 @@ class WebViewBridgeService {
                   'capturedAt=$latestSseAt '
                   'extracted=true',
           );
+          // User-message patches can be terminal before the assistant reply.
+          // Semantic admission trusts the reader completion flag, not patch shape.
           final semanticSseComplete =
               interactionKind == 'semantic_admission' &&
               sse is String &&
               sse.trim().isNotEmpty &&
-              (decoded['semantic_sse_complete'] == true ||
-                  isChatGPTSseTerminal(sse));
+              decoded['semantic_sse_complete'] == true;
           final latestSseComplete =
               latestSse is String &&
               latestSse.trim().isNotEmpty &&
@@ -1211,7 +1212,9 @@ class WebViewBridgeService {
             extractedNetworkResponse == null &&
             selectedCapture is String &&
             selectedCapture.trim().isNotEmpty &&
-            (selectedCaptureComplete || isChatGPTSseTerminal(selectedCapture))) {
+            (interactionKind == 'semantic_admission'
+                ? selectedCaptureComplete
+                : (selectedCaptureComplete || isChatGPTSseTerminal(selectedCapture)))) {
           debugPrint(
             interactionKind == 'semantic_admission'
                 ? inspectChatGPTSseCaptureDiagnostics(
@@ -1433,6 +1436,7 @@ class WebViewBridgeService {
                     var decoder = new TextDecoder();
                     var completed = false;
                     var terminalSeen = false;
+                    var assistantMessageSeen = false;
                     var captureByteLimit = $chatGPTSseCaptureByteLimit;
                     var reportedMemory = Number(
                       targetWindow.navigator && targetWindow.navigator.deviceMemory
@@ -1479,7 +1483,7 @@ class WebViewBridgeService {
                         // the response terminal; do not wait for a reader that
                         // may remain open after the final semantic event.
                         terminalSeen =
-                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|\$)/.test(captured);
+                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured);
                         if (!terminalSeen) {
                           var lines = captured.split(/\\r?\\n/);
                           for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
@@ -1489,31 +1493,34 @@ class WebViewBridgeService {
                             if (!payload || payload === '[DONE]') continue;
                             try {
                               var eventData = JSON.parse(payload);
+                              var containsAssistantRole = function(value, depth) {
+                                if (!value || typeof value !== 'object' || depth > 32) return false;
+                                if (Array.isArray(value)) return value.some(function(item) {
+                                  return containsAssistantRole(item, depth + 1);
+                                });
+                                var author = value.author;
+                                if (author && typeof author === 'object' &&
+                                    String(author.role || '').toLowerCase() === 'assistant') return true;
+                                if (String(value.author_role || '').toLowerCase() === 'assistant' ||
+                                    String(value.role || '').toLowerCase() === 'assistant') return true;
+                                return Object.keys(value).some(function(key) {
+                                  return containsAssistantRole(value[key], depth + 1);
+                                });
+                              };
+                              if (containsAssistantRole(eventData, 0)) assistantMessageSeen = true;
                               var isTerminalEvent = function(value, depth) {
-                                if (!value || typeof value !== 'object' || depth > 32) {
-                                  return false;
-                                }
-                                if (
-                                  value.status === 'finished_successfully' ||
-                                  value.end_turn === true ||
-                                  (value.p === '/message/status' &&
-                                    value.v === 'finished_successfully') ||
-                                  (value.p === '/message/end_turn' && value.v === true)
-                                ) {
-                                  return true;
-                                }
-                                if (Array.isArray(value)) {
-                                  return value.some(function(item) {
-                                    return isTerminalEvent(item, depth + 1);
-                                  });
-                                }
-                                // ChatGPT terminal patches can be nested in v arrays
-                                // or message envelopes. Avoid walking arbitrary content
-                                // fields and cap recursion for untrusted provider data.
+                                if (!value || typeof value !== 'object' || depth > 32) return false;
+                                if (value.status === 'finished_successfully' || value.end_turn === true ||
+                                    (value.p === '/message/status' && value.v === 'finished_successfully') ||
+                                    (value.p === '/message/end_turn' && value.v === true)) return true;
+                                if (Array.isArray(value)) return value.some(function(item) {
+                                  return isTerminalEvent(item, depth + 1);
+                                });
                                 return isTerminalEvent(value.v, depth + 1) ||
                                   isTerminalEvent(value.message, depth + 1);
                               };
-                              if (isTerminalEvent(eventData, 0)) {
+                              // User-message patches can be terminal before the assistant reply.
+                              if (assistantMessageSeen && isTerminalEvent(eventData, 0)) {
                                 terminalSeen = true;
                                 break;
                               }
