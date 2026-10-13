@@ -1148,7 +1148,7 @@ void main() {
         ],
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
 
