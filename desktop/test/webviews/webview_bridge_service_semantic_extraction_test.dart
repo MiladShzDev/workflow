@@ -1525,7 +1525,7 @@ void main() {
         'v': {'payload': '{"intent_class":"${privateValue}"}'},
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final diagnostics =
         WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
