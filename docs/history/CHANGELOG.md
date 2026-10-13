@@ -544,3 +544,8 @@ The user reports 47 passing semantic extraction tests and 7 passing WebViewBridg
 ### 2026-10-13 — Add targeted semantic constants extraction diagnostics
 
 Added content-free diagnostics at the allowlisted assistant-owned `model_dil_v2/constants` extraction branch after the latest complete Desktop SSE capture still failed semantic extraction. Logs include branch reachability, direct/encoded candidate success, and bounded string-shape counters; no provider payload values or keys are logged. Commit: `e05c340aded590aa981cb1ef21c6fa7c95ad3540`. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-13 — SSE string-event diagnostics
+
+Added content-free structural diagnostics for string-valued SSE events after the latest capture showed the constants patch itself does not contain the semantic markers. Commit: 93812896e2d077f69c7a15be3496c38e011fcfb6. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
