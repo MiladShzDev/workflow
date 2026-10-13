@@ -2895,6 +2895,17 @@ JSON.stringify({
     final semanticStringDecodedRootTypes = <String>{};
     final rootJsonTypes = <String>{};
     final patchShapes = <String>{};
+    // Privacy-safe shape diagnostics for the assistant-owned constants patch.
+    // Record value types and bounded structural counts only; never emit keys
+    // or payload strings because constants may contain user/task data.
+    var semanticConstantsPatchCount = 0;
+    var semanticConstantsMapEntryCount = 0;
+    var semanticConstantsStringCount = 0;
+    var semanticConstantsMaxStringLength = 0;
+    var semanticConstantsIntentMarkerStringCount = 0;
+    var semanticConstantsOperationsMarkerStringCount = 0;
+    var semanticConstantsSemanticMapCount = 0;
+    final semanticConstantsRootTypes = <String>{};
     // Keep role-scoped extraction diagnostics separate from whole-stream
     // marker scans: system/user context can contain the schema words without
     // the assistant having returned a semantic object.
@@ -2986,6 +2997,46 @@ JSON.stringify({
         }
         final operation = value['o'];
         final patchPath = value['p'];
+        if (patchPath == '/message/metadata/model_dil_v2/constants' &&
+            value.containsKey('v')) {
+          semanticConstantsPatchCount++;
+          final constantsValue = value['v'];
+          semanticConstantsRootTypes.add(
+            constantsValue is Map ? 'object' :
+            constantsValue is List ? 'array' :
+            constantsValue is String ? 'string' :
+            constantsValue == null ? 'null' : constantsValue.runtimeType.toString(),
+          );
+          void inspectConstants(dynamic node, [int constantsDepth = 0]) {
+            if (constantsDepth > 12) return;
+            if (node is Map) {
+              semanticConstantsMapEntryCount += node.length;
+              if (node.containsKey('intent_class') &&
+                  node.containsKey('operations')) {
+                semanticConstantsSemanticMapCount++;
+              }
+              for (final child in node.values) {
+                inspectConstants(child, constantsDepth + 1);
+              }
+            } else if (node is List) {
+              for (final child in node) {
+                inspectConstants(child, constantsDepth + 1);
+              }
+            } else if (node is String) {
+              semanticConstantsStringCount++;
+              if (node.length > semanticConstantsMaxStringLength) {
+                semanticConstantsMaxStringLength = node.length;
+              }
+              if (node.contains('intent_class')) {
+                semanticConstantsIntentMarkerStringCount++;
+              }
+              if (node.contains('operations')) {
+                semanticConstantsOperationsMarkerStringCount++;
+              }
+            }
+          }
+          inspectConstants(constantsValue);
+        }
         if (operation is String &&
             patchPath is String &&
             patchPath.startsWith('/message/')) {
@@ -3078,6 +3129,14 @@ JSON.stringify({
       'semantic_string_failure_reasons':
           semanticStringFailureReasons.toList()..sort(),
       'patch_shapes': patchShapes.toList()..sort(),
+      'semantic_constants_patch_count': semanticConstantsPatchCount,
+      'semantic_constants_root_types': semanticConstantsRootTypes.toList()..sort(),
+      'semantic_constants_map_entry_count': semanticConstantsMapEntryCount,
+      'semantic_constants_string_count': semanticConstantsStringCount,
+      'semantic_constants_max_string_length': semanticConstantsMaxStringLength,
+      'semantic_constants_intent_marker_string_count': semanticConstantsIntentMarkerStringCount,
+      'semantic_constants_operations_marker_string_count': semanticConstantsOperationsMarkerStringCount,
+      'semantic_constants_semantic_map_count': semanticConstantsSemanticMapCount,
       'has_intent_class_key': sseText.contains('intent_class'),
       'has_operations_key': sseText.contains('operations'),
       'assistant_text_chars': assistantText.length,
