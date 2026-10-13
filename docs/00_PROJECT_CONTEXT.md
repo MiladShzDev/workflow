@@ -1,3 +1,11 @@
+## 2026-10-13 — Nested semantic JSON extraction correction (validation pending)
+
+- Runtime evidence: 11,573-character capture, 7 valid JSON data events, `json_root_types=[object,string]`, `semantic_map_count=0`, `semantic_encoded_string_count=1`, and extraction failure.
+- Added bounded nested JSON/string decoding variants, including Unicode-escaped quote and brace normalization, and a regression fixture. Candidates remain fail-closed: they must parse and contain `intent_class` plus `operations`.
+- Local formatting/tests and macOS E2E have not been run after this change. PR #302 remains Draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 blocked.
+
+---
+
 ## 2026-10-13 — Semantic SSE shape diagnostics (validation pending)
 
 - Latest macOS trace shows the capture is complete (7,882 chars; three valid JSON data events; terminal marker detected), but semantic extraction still returns null. This disproves a transport timeout as the current failure and localizes the remaining issue to the captured event shape or semantic-candidate filtering.
