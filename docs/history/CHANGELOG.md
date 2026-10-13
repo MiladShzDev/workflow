@@ -407,3 +407,10 @@
 
 ---
 
+
+
+## 2026-10-13 — Publish ChatGPT SSE capture before cancellation (validation pending)
+
+- On a terminal SSE event, publish the captured text and terminal completion flags before requesting cancellation of the cloned response reader. Cancellation is now best-effort/non-blocking so observer visibility does not depend on cleanup completing.
+- When the byte cap is reached, publish the captured partial text with completion flags false before best-effort cancellation; byte-cap exhaustion remains incomplete and cannot be accepted as a complete response.
+- This addresses a possible cancellation/observer race suggested by the latest Desktop log; root cause is not confirmed. Flutter tests, analyzer, and real macOS Desktop E2E have not run here.
