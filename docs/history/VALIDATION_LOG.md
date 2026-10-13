@@ -1,3 +1,12 @@
+## 2026-10-13 — Semantic fallback source selection hardened (validation pending)
+
+- DOM response and body delta are now checked independently; a stale/invalid DOM response cannot shadow a fresh valid body delta. No candidate is returned unless schema and freshness requirements pass.
+- Added regression coverage for stale DOM plus fresh body delta and fail-closed behavior when neither candidate is acceptable.
+- Source commit: `38cc3acb2fb05ce1be9645497b44afd8a1aca6b7`; test commit: `29736232984acd2575e2251f8a64a01dfb52f8db`.
+- Validation command: NOT RUN in this environment. No local Flutter/Dart test or Desktop E2E pass is claimed.
+
+---
+
 ## 2026-10-13 — Final semantic fallback guard/test refinement (validation pending)
 
 - Baseline response comparison now uses the same normalization as the observer. Regression tests now independently exercise prompt-echo and invalid-schema rejection when freshness metadata is otherwise valid.
