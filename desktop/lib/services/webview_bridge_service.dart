@@ -2480,7 +2480,9 @@ JSON.stringify({
         } catch (_) {
           safeUrl = rawUrl.split('?').first.split('#').first;
         }
-        if (safeUrl.length > 300) safeUrl = safeUrl.substring(0, 300);
+        if (safeUrl != null && safeUrl.length > 300) {
+          safeUrl = safeUrl.substring(0, 300);
+        }
       }
       return <String, Object?>{
         'kind': entry['kind'],
