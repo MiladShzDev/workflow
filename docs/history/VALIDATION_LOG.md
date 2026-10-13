@@ -1,3 +1,11 @@
+## 2026-10-13 — Cross-channel semantic extraction fallback (NOT VALIDATED)
+
+- Evidence reviewed from `log.txt`: complete SSE capture (17,926 chars; terminal marker seen; 19/19 data lines valid JSON); `semantic_map_count=0`; assistant text and assistant metadata each had an `intent_class` marker but no `operations` marker; extractor returned zero characters; WebKit later terminated. The raw provider content is intentionally absent from diagnostics.
+- Change: after separate assistant-text and assistant-owned constants extraction both fail, try their concatenation once. Admit only if the result parses as a complete JSON object containing `intent_class` and `operations`, and is not the known template. No user/system/context data is merged.
+- Regression tests added for a semantic document split across the two assistant-owned channels and for malformed combined content remaining rejected.
+- Commands: `dart format`, focused `flutter test`, and `flutter analyze` — NOT RUN; this editing environment still has no local checkout or Flutter/Dart executables. Real macOS Desktop E2E — NOT RUN.
+- Result: NOT VALIDATED; this fallback is not evidence of fixing the production failure until tests and a fresh Desktop run pass. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-13 — WebKit content-process termination recovery (NOT VALIDATED)
 
 - Scope: `desktop/lib/webviews/ai_webview.dart`, `desktop/lib/webviews/ai_webview_manager.dart`, `desktop/lib/webviews/provider_runtime.dart`, `desktop/lib/services/webview_bridge_service.dart`, and `desktop/test/webviews/ai_webview_manager_test.dart`.
