@@ -1,5 +1,12 @@
 
 
+### Semantic fallback candidate selection refinement — 2026-10-13 (validation pending)
+
+DOM response and body delta are now validated independently. A stale or invalid DOM response does not shadow a fresh body delta; the selector returns no candidate unless one of them passes semantic schema checks and the freshness gate. Regression tests cover stale-DOM/fresh-delta selection and fail-closed behavior when neither candidate is valid.
+
+Source commit: `38cc3acb2fb05ce1be9645497b44afd8a1aca6b7`; test commit: `29736232984acd2575e2251f8a64a01dfb52f8db`. Local Flutter/Dart validation and Desktop E2E remain pending.
+
+
 ### Fresh semantic DOM fallback — 2026-10-13 (validation pending)
 
 When a completed ChatGPT SSE capture contains no extractable semantic graph, the observer now continues to the existing provider DOM/body-delta snapshot instead of aborting before checking the rendered response. This fallback is allowed only for semantic admission and only when the candidate is valid non-template JSON containing `intent_class` and `operations`, the initial response signature is known, the current message count exceeds the initial count, and the candidate differs from both the baseline response and submitted prompt. The final stable candidate is checked again before returning it. Missing freshness evidence fails closed.
