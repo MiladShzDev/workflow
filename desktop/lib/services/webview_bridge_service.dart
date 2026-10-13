@@ -2707,8 +2707,88 @@ JSON.stringify({
     var semanticMapCount = 0;
     var semanticTemplateCandidateCount = 0;
     var semanticEncodedStringCount = 0;
+    var semanticStringProbeCount = 0;
+    var semanticStringDecodeMaxLayers = 0;
+    var semanticStringDecodedSemanticMapCount = 0;
+    var semanticStringDecodedTemplateCount = 0;
+    var semanticStringExtractorSuccessCount = 0;
+    var semanticStringDecodeFailureCount = 0;
+    final semanticStringFailureReasons = <String>{};
+    final semanticStringDecodedRootTypes = <String>{};
     final rootJsonTypes = <String>{};
     final patchShapes = <String>{};
+
+    void inspectEncodedSemanticString(String value) {
+      if (semanticStringProbeCount >= 8 ||
+          !value.contains('intent_class') ||
+          !value.contains('operations')) {
+        return;
+      }
+      semanticStringProbeCount++;
+      dynamic current = value;
+      var layers = 0;
+      var decodeFailed = false;
+      var decodedSemanticMaps = 0;
+      var decodedTemplates = 0;
+      while (current is String && layers < 8) {
+        try {
+          final decoded = jsonDecode(current);
+          layers++;
+          current = decoded;
+          final type = decoded is Map
+              ? 'object'
+              : decoded is List
+                  ? 'array'
+                  : decoded is String
+                      ? 'string'
+                      : decoded.runtimeType.toString();
+          semanticStringDecodedRootTypes.add(type);
+          void inspectDecoded(dynamic node, [int depth = 0]) {
+            if (depth > 16) return;
+            if (node is Map) {
+              if (node.containsKey('intent_class') &&
+                  node.containsKey('operations')) {
+                decodedSemanticMaps++;
+                if (_isSemanticTemplateCandidate(node)) decodedTemplates++;
+              }
+              for (final nested in node.values) {
+                inspectDecoded(nested, depth + 1);
+              }
+            } else if (node is List) {
+              for (final nested in node) {
+                inspectDecoded(nested, depth + 1);
+              }
+            }
+          }
+          inspectDecoded(decoded);
+          if (decoded is! String) break;
+        } catch (_) {
+          decodeFailed = true;
+          break;
+        }
+      }
+      if (layers > semanticStringDecodeMaxLayers) {
+        semanticStringDecodeMaxLayers = layers;
+      }
+      semanticStringDecodedSemanticMapCount += decodedSemanticMaps;
+      semanticStringDecodedTemplateCount += decodedTemplates;
+      if (decodeFailed) semanticStringDecodeFailureCount++;
+      if (_extractSemanticJsonFromEncodedText(value) != null) {
+        semanticStringExtractorSuccessCount++;
+      } else if (decodedTemplates > 0 && decodedTemplates == decodedSemanticMaps) {
+        semanticStringFailureReasons.add('template_candidate_rejected');
+      } else if (decodedSemanticMaps > 0) {
+        semanticStringFailureReasons.add('semantic_map_found_but_extractor_rejected');
+      } else if (layers >= 8 && current is String) {
+        semanticStringFailureReasons.add('nested_string_decode_limit');
+      } else if (decodeFailed && layers == 0) {
+        semanticStringFailureReasons.add('json_decode_failed_at_outer_layer');
+      } else if (decodedSemanticMaps == 0) {
+        semanticStringFailureReasons.add('no_semantic_map_after_decode');
+      } else {
+        semanticStringFailureReasons.add('unclassified');
+      }
+    }
 
     void inspectShape(dynamic value, [int depth = 0]) {
       if (depth > 32) return;
@@ -2737,6 +2817,7 @@ JSON.stringify({
       } else if (value is String) {
         if (value.contains('intent_class') && value.contains('operations')) {
           semanticEncodedStringCount++;
+          inspectEncodedSemanticString(value);
         }
       }
     }
@@ -2789,6 +2870,20 @@ JSON.stringify({
       'semantic_map_count': semanticMapCount,
       'semantic_template_candidate_count': semanticTemplateCandidateCount,
       'semantic_encoded_string_count': semanticEncodedStringCount,
+      'semantic_string_probe_count': semanticStringProbeCount,
+      'semantic_string_decode_max_layers': semanticStringDecodeMaxLayers,
+      'semantic_string_decoded_root_types':
+          semanticStringDecodedRootTypes.toList()..sort(),
+      'semantic_string_decoded_semantic_map_count':
+          semanticStringDecodedSemanticMapCount,
+      'semantic_string_decoded_template_count':
+          semanticStringDecodedTemplateCount,
+      'semantic_string_extractor_success_count':
+          semanticStringExtractorSuccessCount,
+      'semantic_string_decode_failure_count':
+          semanticStringDecodeFailureCount,
+      'semantic_string_failure_reasons':
+          semanticStringFailureReasons.toList()..sort(),
       'patch_shapes': patchShapes.toList()..sort(),
       'has_intent_class_key': sseText.contains('intent_class'),
       'has_operations_key': sseText.contains('operations'),
