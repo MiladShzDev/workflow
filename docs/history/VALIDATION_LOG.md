@@ -1,3 +1,14 @@
+## 2026-10-13 — Locate semantic-looking SSE strings (NOT VALIDATED)
+
+- Evidence: latest E2E diagnostics show `semantic_constants_patch_count=0`, while the general encoded-string probe reports one semantic-looking string and outer-layer JSON decode failure. The log does not establish which event/tree location contains that string.
+- Change: diagnostics now record up to 12 content-free locations for strings containing either required marker: event index, root JSON type, nesting depth, a bounded scope category (`root`, `constants`, `assistant_text`, or `message_patch`), string length, marker booleans, and assistant-text-active state before that event. No property names or payload text are emitted.
+- Added a regression test asserting location/scope/marker reporting and ensuring private payload text is absent. Extraction/admission gates are unchanged.
+- Commits: source `1ca599e15eba67e29f964e01c78970cce52bc74c`; test `cdd590ea7ee7c985023fe70f9be1edc6115c38e5`; SSE framing correction `3abc36fc25b1a24b9be60800a54e2f7e3378de45`.
+- Command: NOT RUN here (no local Flutter/Dart toolchain or checkout). Required local validation: `dart format --set-exit-if-changed desktop/lib/services/webview_bridge_service.dart desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`; `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`; then run the related bridge service tests, `flutter analyze`, and the same macOS E2E.
+- Result: NOT VALIDATED. This is diagnostic instrumentation, not a confirmed root-cause fix. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Interaction-specific semantic prompt markers (NOT VALIDATED)
 
 - Evidence review: the supplied E2E log reports `has_prompt_markers=false` for the captured user message, but the diagnostic implementation was calling `_containsPlanningPromptMarkers`, which recognizes only planning-specific terms. This value did not establish that the NLU prompt was missing.
