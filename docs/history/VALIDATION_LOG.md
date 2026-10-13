@@ -1036,3 +1036,8 @@ The user's macOS validation exposed a compile failure: `_findSemanticJson` was r
 - Added content-free diagnostics inside the assistant-owned allowlisted constants path to distinguish ownership/path reachability, direct versus encoded candidate success, and bounded value-shape statistics without logging payload content or keys.
 - Commit: `e05c340aded590aa981cb1ef21c6fa7c95ad3540`.
 - Flutter/Dart tests have not been run in this editing environment. This commit does not claim the E2E failure is fixed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+
+## 2026-10-13 — SSE string-event diagnostics
+
+Latest E2E evidence shows the constants patch value contains no semantic markers, while one semantic-marker string appears elsewhere in the capture. Added content-free structural diagnostics for string-valued SSE events. Commit: 93812896e2d077f69c7a15be3496c38e011fcfb6. Validation remains pending; Phase 25.7 is OPEN / NOT ACCEPTED.
