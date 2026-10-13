@@ -948,6 +948,62 @@ void main() {
     expect(diagnostics, isNot(contains('secret-plan')));
   });
 
+  test('semantic-admission diagnostics identify the actual NLU prompt without exposing it', () {
+    const prompt =
+        "You are MYAGENT's Natural Language Understanding layer.\\n"
+        "Return ONLY valid JSON with intent_class and operations.\\n"
+        "USER REQUEST:\\nSENSITIVE_TASK_SENTINEL";
+    final sse = 'data: ' + jsonEncode({
+      'p': '',
+      'o': 'add',
+      'v': {
+        'message': {
+          'author': {'role': 'user'},
+          'content': {
+            'content_type': 'text',
+            'parts': [prompt],
+          },
+        },
+      },
+    });
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
+      sse,
+      interactionKind: 'semantic_admission',
+    );
+
+    expect(diagnostics, contains('CHATGPT SEMANTIC ADMISSION SSE DIAGNOSTICS'));
+    expect(diagnostics, contains('"author_role":"user"'));
+    expect(diagnostics, contains('"has_prompt_markers":true'));
+    expect(diagnostics, isNot(contains('SENSITIVE_TASK_SENTINEL')));
+    expect(diagnostics, isNot(contains('Natural Language Understanding layer')));
+  });
+
+  test('semantic-admission diagnostics do not mistake planning prompt markers for NLU prompt', () {
+    const planningPrompt = 'MYAGENT generic Project planner required_shape mission_id project_intent';
+    final sse = 'data: ' + jsonEncode({
+      'p': '',
+      'o': 'add',
+      'v': {
+        'message': {
+          'author': {'role': 'user'},
+          'content': {
+            'content_type': 'text',
+            'parts': [planningPrompt],
+          },
+        },
+      },
+    });
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
+      sse,
+      interactionKind: 'semantic_admission',
+    );
+
+    expect(diagnostics, contains('"has_prompt_markers":false'));
+    expect(diagnostics, isNot(contains(planningPrompt)));
+  });
+
   test('planning diagnostics summarize protocol events without exposing raw stream', () {
     const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["MYAGENT generic Project planner."]}}}}\n';
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
