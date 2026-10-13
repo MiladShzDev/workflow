@@ -1,3 +1,9 @@
+### Interaction-specific prompt marker diagnostics — 2026-10-13 (validation pending)
+
+The `has_prompt_markers` field in SSE event diagnostics is now interaction-specific. For `planning`, it retains the existing planner markers. For `semantic_admission`, it checks for the NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations`. Only a boolean is logged; the prompt and user task are never emitted. This corrects the previous false-negative signal where planning-only markers were applied to an NLU prompt. A positive marker result proves the prompt text appeared in the captured user message, not that the assistant followed it. A negative result still requires checking the captured message shape and prompt-injection lifecycle. Regression tests added; formatting, tests, analyzer, and macOS E2E remain NOT RUN.
+
+---
+
 ### Completed semantic stream without an admissible fallback — 2026-10-13 (validation pending)
 
 For `semantic_admission`, the upstream NLU prompt is constructed by the backend and requests a JSON semantic graph; the user-entered task is inserted into that prompt. When the SSE stream is complete but extraction returns no graph, the bridge still checks the DOM/body fallback. If three completed-stream samples provide no valid fresh candidate, it returns `semantic_payload_missing`; if a candidate exists but fails the semantic/freshness gates, it returns `semantic_fallback_rejected`. This prevents a known semantic-output failure from being mislabeled as a generic 60-second response timeout. Valid candidates still require the existing schema, freshness, and stability checks.
