@@ -2752,6 +2752,48 @@ JSON.stringify({
   /// completion: some providers emit a final message patch while the reader
   /// remains open.
   @visibleForTesting
+  static bool matchesExpectedChatGPTUserMessage(
+    dynamic eventData,
+    String expectedPrompt,
+  ) {
+    String normalize(String value) =>
+        value.replaceAll(RegExp(r'\\s+'), ' ').trim().toLowerCase();
+    final expected = normalize(expectedPrompt);
+    if (expected.isEmpty) return false;
+
+    bool visit(dynamic value, [int depth = 0]) {
+      if (depth > 32) return false;
+      if (value is List) {
+        return value.any((item) => visit(item, depth + 1));
+      }
+      if (value is! Map) return false;
+
+      final author = value['author'];
+      final role = author is Map
+          ? author['role']
+          : value['author_role'] ?? value['role'];
+      final content = value['content'] is Map
+          ? value['content'] as Map
+          : value;
+      final contentType = content['content_type'] ?? value['content_type'];
+      final parts = content['parts'];
+      final text = parts is List
+          ? parts.whereType<String>().join()
+          : content['text'] is String
+              ? content['text'] as String
+              : '';
+      if (role == 'user' &&
+          contentType == 'text' &&
+          normalize(text) == expected) {
+        return true;
+      }
+      return value.values.any((nested) => visit(nested, depth + 1));
+    }
+
+    return visit(eventData);
+  }
+
+  @visibleForTesting
   static bool isChatGPTSseTerminal(String sseText) {
     bool isTerminalPatch(dynamic value, [int depth = 0]) {
       if (depth > 32) return false;
