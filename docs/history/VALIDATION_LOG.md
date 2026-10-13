@@ -1028,3 +1028,11 @@ The user's macOS validation exposed a compile failure: `_findSemanticJson` was r
 - `flutter analyze` completed with **68 issues**, including 3 warnings in `lib/services/webview_bridge_service.dart`; therefore analyzer is not clean. The supplied output showed no compile errors.
 - These results validate the local focused test suites only. The real macOS Desktop E2E has not yet been rerun against this code, so semantic admission and Phase 25.7 acceptance remain unverified.
 - Next: repeat the original semantic-admission request in the Desktop app and provide the new request ID/log. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+
+## 2026-10-13 — Semantic constants extraction follow-up diagnostics
+
+- Latest Desktop log: capture complete, 17,160 characters, 18 valid JSON data lines, below network payload limit; extraction returned zero characters and semantic admission failed.
+- Added content-free diagnostics inside the assistant-owned allowlisted constants path to distinguish ownership/path reachability, direct versus encoded candidate success, and bounded value-shape statistics without logging payload content or keys.
+- Commit: `e05c340aded590aa981cb1ef21c6fa7c95ad3540`.
+- Flutter/Dart tests have not been run in this editing environment. This commit does not claim the E2E failure is fixed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
