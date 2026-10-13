@@ -1,3 +1,13 @@
+## 2026-10-13 — Run Task prompt flow and missing semantic payload (validation pending)
+
+The home screen's prompt field is in `desktop/lib/main.dart` (`AgentHome`). `sendMessage()` forwards the entered text to `TaskService.queueTask()`, which posts it as `task` to `/api/v1/task`. For generic natural-language requests, `TaskRunner` starts deferred processing through `ApplicationIntentIntegrationBoundary.evaluate_async()`; `NaturalLanguageIntentResolver` constructs the internal JSON-only NLU prompt and sends it through the selected Provider with `interaction_kind="semantic_admission"`. The user does not need to author that internal prompt.
+
+The latest failure log proves the SSE capture completed but the assistant-owned response lacked the required semantic markers, so no semantic graph was extracted. The underlying reason the provider returned a non-semantic response is not proven. The bridge now classifies a completed stream with no admissible DOM/body fallback after three misses as `semantic_payload_missing` (or `semantic_fallback_rejected`) rather than obscuring it as a generic response timeout. This improves failure diagnosis and does not claim semantic generation is fixed.
+
+Source commit: `1202e1a87e93f3ec5e0582ab9c76a69d0b1647b9`; regression test commit: `d754c3615d4d331c429bf7d190a7eddda06ab4d4`. Local validation NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — DOM freshness count includes inspected frames (validation pending)
 
 The failed Desktop log showed zero initial/current assistant counts while the snapshot walker searched same-origin frames. The assistant-message counter now aggregates marked assistant elements across inspected documents, separately from semantic-candidate count. Regression coverage prevents explicit zero from falling back to candidate count. Validation is NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
