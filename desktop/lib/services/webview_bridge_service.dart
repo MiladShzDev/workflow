@@ -3044,6 +3044,18 @@ JSON.stringify({
           crossChannelText.contains('operations'),
       'assistant_cross_channel_join_semantic_object_found':
           crossChannelCandidate != null,
+      'assistant_owned_semantic_markers_present':
+          (assistantText.toString().contains('intent_class') &&
+              assistantText.toString().contains('operations')) ||
+          (assistantMetadata.toString().contains('intent_class') &&
+              assistantMetadata.toString().contains('operations')),
+      'completed_stream_missing_assistant_semantic_payload':
+          captureComplete &&
+          assistantTextActive &&
+          !((assistantText.toString().contains('intent_class') &&
+                  assistantText.toString().contains('operations')) ||
+              (assistantMetadata.toString().contains('intent_class') &&
+                  assistantMetadata.toString().contains('operations'))),
       'ends_with_line_boundary':
           sseText.endsWith('\n') || sseText.endsWith('\r'),
       'extractor_response_chars': extracted?.length ?? 0,
