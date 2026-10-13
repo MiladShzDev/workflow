@@ -984,3 +984,11 @@ A follow-up change on `fix/adaptive-chatgpt-sse-capture` now requires a user tex
 ### 2026-10-13 — Follow-up compile blocker correction (validation pending)
 
 The user's macOS validation exposed a compile failure: `_findSemanticJson` was referenced by the extraction path but absent after the SSE extractor refactor. Restored the bounded recursive helper, with a depth limit and canonical semantic-template rejection. Fix commit: f3aa8585598c7793360df49106db8a780ae38271. This corrects the reported undefined-method blocker only; tests/analyzer have not yet been rerun after the fix, and no Desktop E2E acceptance is claimed.
+
+
+## 2026-10-13 — Batched assistant constants with multiply encoded semantic payload (VALIDATION PENDING)
+
+- Local macOS evidence from request `07be86d6-06e3-4e9e-96ea-97e5f9ea5935`: capture completed at 20,431 characters; 17 data lines parsed as valid JSON; the patch batch included `/message/metadata/model_dil_v2/constants`, but `semantic_map_count=0`, `extractor_response_chars=0`, and the backend rejected `semantic_resolution_failed`. No workspace operations or acceptance artifact read-back were evidenced.
+- Updated assistant-owned, allowlisted constants extraction to recursively attempt bounded decoding on nested encoded string values before falling back to string reconstruction. The assistant ownership gate and allowlisted metadata path remain mandatory.
+- Added a regression fixture matching the batched patch shape with a multiply JSON-encoded semantic payload. Code commit: `38883c34c20a64cb6adfe33320b2c454c437be61`; regression fixture commit: `06beef1a048f6687f8a1cb9e6e970ab884d62f1e`.
+- Validation has **not** been run after these commits. Run Dart formatting, the focused semantic extraction test, the related bridge service test, and `flutter analyze` locally; then repeat the actual macOS Desktop request. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
