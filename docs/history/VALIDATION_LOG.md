@@ -3,6 +3,7 @@
 - Added bounded, metadata-only capture stage records for reader acquisition and each pending stream read. Completed/error metadata now includes byte/chunk counters, stop reason, terminal/completion flags, and published-state lengths; no SSE response body is logged.
 - Added Bridge-side state and extraction summaries (probe present, capture lengths, completion flags, final record kind, and extraction result) to distinguish reader progress from Dart read-back/extraction failure.
 - Added regression coverage for safe visibility of reader counters and stop reason, including query/body redaction. This is instrumentation only; the root cause of the empty Bridge response is not yet established.
+- Source/test commits for this diagnostic slice: `5c9438f17347d069e7b20d22c162f3c260ef9b6b`, `f150b615f8a91fee14e6b46a2d079174aa1e7a48`, `6fd7780bcbbe3bf42173e5d24c4fb0ebb96b0ab7`, `e196ebd529e98e89dbe45f7934cafdb7e8a5a493`, `2fb61b0188a40e01127d6560599cee5a27e61cea`, `6b8967cbcf70f627e0a7f31d53654bac21f3435c`, and `2b8ea3524541a73e03e2a50589db37985f061276`.
 - Local formatting, Flutter tests, analyzer, and real macOS Desktop E2E have not been run after these edits. PR #302 remains Draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
 ---
