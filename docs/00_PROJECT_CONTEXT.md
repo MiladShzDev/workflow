@@ -928,3 +928,7 @@ The latest real Desktop rerun passed the targeted Flutter tests (41 and 7 tests)
 ### 2026-10-13 — Assistant-scoped semantic SSE extraction (validation pending)
 
 The latest macOS Desktop run captured a complete stream but failed semantic extraction (semantic_resolution_failed). Diagnostics showed user/system context and an assistant model_editable_context, not a verified generated semantic response. Semantic extraction now scopes SSE delta reconstruction to assistant-authored text messages and their subsequent content patches, rejecting context-only decoys. Regression tests were added, but local formatting/tests/analyzer and real Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains open/draft/unmerged.
+
+## Latest Desktop validation status — 2026-10-13
+
+The current SSE follow-up adds content-free diagnostics for the assistant-text/constants join candidate to help identify whether the next real Desktop capture contains an incomplete, malformed, template, or valid semantic object. This change is not locally validated and does not establish the root cause. Local Flutter/Dart validation and real macOS Desktop E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. See [Desktop WebView Bridge](desktop/DESKTOP_WEBVIEW_BRIDGE.md) and [Validation Log](history/VALIDATION_LOG.md).
