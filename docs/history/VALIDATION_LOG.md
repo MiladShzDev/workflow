@@ -2,7 +2,7 @@
 
 - Added bounded, content-free metadata for strings containing both semantic key names: maximum nested JSON decode layers, decoded root types, semantic-map/template counts, extractor success, decode failure count, and coarse failure reasons.
 - Added tests for triple-encoded semantic constants and undecodable semantic-looking strings; tests assert the diagnostic output does not contain secret payload text.
-- Commits: source `eaf38d280bbd492e69d3863bb4a0730353758dd5`; test `c25a6df6e445e52ec5c9b5c583ad92df4fcb7fe6`.
+- Commits: source `eaf38d280bbd492e69d3863bb4a0730353758dd5`; test `2e6b3daf2300ac7beac1156af174f3483a27265d`.
 - Validation status: NOT RUN. No formatter, focused Flutter tests, analyzer, or real macOS Desktop E2E result is claimed. This is diagnostic instrumentation only; the exact root cause of the latest production payload remains unproven. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
 
 ---
