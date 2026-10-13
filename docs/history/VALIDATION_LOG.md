@@ -929,3 +929,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Latest macOS Desktop E2E still fails: the ChatGPT capture is complete (7 data lines, 7 valid JSON lines, 7,882 chars, terminal marker seen), but semantic extraction returns no response and backend rejects `semantic_resolution_failed`.
 - Added metadata-only diagnostics for semantic-admission events. Diagnostics decode up to four nested JSON-string layers and report event/patch shape and lengths without logging provider content.
 - This is a diagnostic step, not a fix or acceptance. Format/tests and a new real Desktop E2E run remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains open and unmerged.
+
+
+### 2026-10-13 — Prevent premature ChatGPT semantic stream termination
+
+- E2E evidence showed the captured stream contained a ChatGPT `add` patch with `author_role=user`, while extraction failed and no workspace operations ran. The adaptive capture loop treated any nested `finished_successfully` / `end_turn` marker as final, without checking whether an assistant message had started; this can truncate the stream at the user's own message.
+- Updated the capture loop to continue past terminal-shaped user-message patches and stop on such a patch only after an assistant role is observed. Semantic-admission completion now trusts the network reader's completion flag rather than inferring completion from any terminal-shaped patch.
+- Change is committed remotely but not formatted or tested locally. Must run focused Flutter tests and real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 blocked; PR #302 remains open/draft/unmerged.
