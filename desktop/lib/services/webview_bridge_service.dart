@@ -2466,9 +2466,13 @@ JSON.stringify({
   /// Summarizes bounded network-probe records without response bodies.
   /// URL query/fragment values are removed before diagnostics are emitted.
   @visibleForTesting
-  static String inspectChatGPTNetworkProbeDiagnostics(List<dynamic> records) {
+  static String inspectChatGPTNetworkProbeDiagnostics(
+    List<dynamic> records,
+  ) {
     final summary = records.take(20).map((entry) {
-      if (entry is! Map) return const <String, Object?>{'kind': 'invalid_record'};
+      if (entry is! Map) {
+        return const <String, Object?>{'kind': 'invalid_record'};
+      }
       final meta = entry['response_meta'];
       final metaMap = meta is Map ? meta : const {};
       final rawUrl = entry['url'];
