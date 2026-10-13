@@ -1,3 +1,11 @@
+## 2026-10-13 — Tighten semantic DOM fallback freshness proof (validation pending)
+
+- Follow-up hardening: the fallback now also requires a known initial response signature. If the initial snapshot cannot establish a baseline response, DOM fallback is rejected rather than risking acceptance of stale content. The current message count must increase and the candidate must differ from both baseline response and prompt.
+- Source commit: `05e45fcfd806dd99cfa131c86289baf99e78b900`; regression test commit: `ac6fa28d69de11ca2d14c3250ab64710ee19545a`.
+- Flutter/Dart validation and real Desktop E2E remain NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Fresh DOM fallback for semantic admission (validation pending)
 
 - Fixed the Desktop observer control flow so a completed SSE capture with no extracted semantic graph proceeds to the existing DOM/body-delta snapshot path instead of returning `semantic_resolution_failed` before inspecting the UI.
