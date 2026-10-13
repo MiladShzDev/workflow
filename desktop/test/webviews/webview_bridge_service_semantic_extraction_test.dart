@@ -1356,9 +1356,23 @@ void main() {
     ].join('\n');
 
     final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
 
     expect(extracted, isNotNull);
     expect(jsonDecode(extracted!), equals(jsonDecode(semantic)));
+    expect(
+      diagnostics,
+      contains('"assistant_cross_channel_join_semantic_object_found":true'),
+    );
+    expect(
+      diagnostics,
+      isNot(contains('Create acceptance artifacts')),
+    );
   });
 
   test('does not combine unrelated assistant channels into invalid JSON', () {
@@ -1385,6 +1399,16 @@ void main() {
     ].join('\n');
 
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+    expect(
+      diagnostics,
+      contains('"assistant_cross_channel_join_semantic_object_found":false'),
+    );
   });
 
   test('does not admit model_dil_v2 constants from context-only messages', () {
