@@ -1,3 +1,12 @@
+## 2026-10-13 — ChatGPT SSE reader failure diagnostics (validation pending)
+
+- Added metadata-only `fetch-capture-error` records when the cloned conversation SSE reader throws. The record includes captured byte count, configured cap, terminal/completion flags, event time, and bounded error name; it never records the response body.
+- Probe diagnostic output now removes URL query strings/fragments and exposes the capture-error metadata needed to distinguish reader failure from an empty capture. This does not explain or fix a WebKit content-process termination if the process dies before the record can be read.
+- Added a focused regression test for metadata visibility and query/body redaction. No local formatter, Flutter test, analyzer, or macOS Desktop E2E was run in this editing environment.
+- PR #302 remains Draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — ChatGPT SSE capture publication ordering (validation pending)
 - Latest Desktop evidence shows an HTTP 200 SSE body (7,882 characters) but the Bridge response remains empty and the observer times out. The reader now publishes captured terminal content before requesting clone cancellation and publishes byte-cap content as incomplete before cancellation.
 - This mitigates a possible observer/cancellation race but does not prove the root cause. Local Flutter validation and real macOS Desktop E2E remain pending.
