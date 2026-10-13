@@ -79,6 +79,84 @@ void main() {
   );
 
   test(
+    'semantic DOM fallback accepts only a fresh valid semantic graph',
+    () {
+      const candidate =
+          '{"intent_class":"create_project","operations":[{"type":"create_file"}]}';
+
+      expect(
+        WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+          candidate,
+          'Create the acceptance files',
+          null,
+          4,
+          6,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'semantic DOM fallback rejects stale, unchanged, prompt, and invalid candidates',
+    () {
+      const candidate =
+          '{"intent_class":"create_project","operations":[{"type":"create_file"}]}';
+
+      expect(
+        WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+          candidate,
+          'Create the acceptance files',
+          candidate,
+          4,
+          6,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+          candidate,
+          'Create the acceptance files',
+          null,
+          4,
+          4,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+          'Create the acceptance files',
+          'Create the acceptance files',
+          null,
+          4,
+          6,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+          '{"goal":"create files"}',
+          'Create the acceptance files',
+          null,
+          4,
+          6,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+          candidate,
+          'Create the acceptance files',
+          null,
+          null,
+          6,
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test(
     'latest SSE completion is read from the probe payload',
     () {
       expect(
