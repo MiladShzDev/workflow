@@ -3043,18 +3043,20 @@ JSON.stringify({
     final raw = sseText.trim();
     if (raw.isEmpty) return null;
 
-    // A standalone semantic payload is already an explicit response. For
-    // event-framed SSE, however, arbitrary nested objects are not trusted:
-    // user/system/context envelopes can contain unrelated planner-like text.
-    final direct = _extractSemanticJsonFromEncodedText(raw);
-    if (direct != null) return direct;
-
     final assistantText = StringBuffer();
     var assistantTextActive = false;
     final lines = raw.split(RegExp(r'\r?\n'));
     final hasDataFrames = lines.any(
       (line) => line.trimLeft().startsWith('data:'),
     );
+
+    // A standalone semantic payload is already an explicit response. For
+    // event-framed SSE, arbitrary nested objects are not trusted: user,
+    // system, and context envelopes may contain planner-like strings.
+    if (!hasDataFrames) {
+      final direct = _extractSemanticJsonFromEncodedText(raw);
+      if (direct != null) return direct;
+    }
 
     for (final rawLine in lines) {
       final line = rawLine.trim();
