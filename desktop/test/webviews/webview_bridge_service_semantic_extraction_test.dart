@@ -117,7 +117,7 @@ void main() {
         ],
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
       sse,
@@ -138,7 +138,7 @@ void main() {
       'p': '/message/metadata/model_dil_v2/constants',
       'o': 'append',
       'v': {'payload': undecodable},
-    })}\\ndata: [DONE]\\n';
+    })}\ndata: [DONE]\n';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
       sse,
