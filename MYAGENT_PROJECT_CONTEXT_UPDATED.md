@@ -2,7 +2,7 @@
 
 - Added content-free diagnostics for semantic-looking strings inside captured SSE: bounded JSON decode depth, decoded root types, discovered semantic-map/template counts, extractor success, outer-layer decode failure, and bounded failure categories. No provider string or semantic content is logged.
 - Added regression tests for multiply encoded constants and undecodable semantic-looking strings, including assertions that sensitive payload text is absent from diagnostics.
-- Source commit: `eaf38d280bbd492e69d3863bb4a0730353758dd5`; test commit: `c25a6df6e445e52ec5c9b5c583ad92df4fcb7fe6`.
+- Source commit: `eaf38d280bbd492e69d3863bb4a0730353758dd5`; test commit: `2e6b3daf2300ac7beac1156af174f3483a27265d`.
 - This is targeted diagnostic instrumentation, not yet a proven root-cause fix for the latest Desktop failure. Formatter, Flutter tests, analyzer, and real macOS Desktop E2E have not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
 
 ---
