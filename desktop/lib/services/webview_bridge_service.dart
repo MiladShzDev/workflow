@@ -3249,7 +3249,17 @@ JSON.stringify({
           ) &&
           metadataOutput != null) {
         if (operation == 'replace') metadataOutput.clear();
-        _appendSemanticStrings(patchValue, metadataOutput);
+        // The constants patch may be a structured map whose semantic payload
+        // is nested as an object or encoded JSON string. Preserve the actual
+        // object instead of flattening its values into unrelated fragments.
+        final semanticObject = _findSemanticJson(patchValue);
+        if (semanticObject != null) {
+          metadataOutput
+            ..clear()
+            ..write(semanticObject);
+        } else {
+          _appendSemanticStrings(patchValue, metadataOutput);
+        }
       }
     }
     return assistantTextActive;
