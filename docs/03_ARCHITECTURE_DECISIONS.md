@@ -1,3 +1,28 @@
+## ADR-042 — WebKit Content-Process Termination Recovery
+
+**Status:** Proposed — implementation committed remotely; local validation and real Desktop acceptance pending.
+
+**Context**
+
+The Desktop E2E trace recorded `WebResourceErrorType.webContentProcessTerminated`, followed by an unavailable WebView JavaScript bridge. The existing provider lifecycle did not explicitly invalidate the dead controller or ensure the hidden startup runtime recreated its WebView.
+
+**Decision**
+
+Treat a WebKit content-process termination as a provider-runtime lifecycle failure. The active AIWebView reports the event to `AIWebViewManager`; the manager accepts it only for the current lifecycle generation and controller identity, invalidates the controller/bridge registration, advances the generation, and notifies listeners. The hidden `ProviderRuntime` recreates the view only when recovery is pending. A new generation is part of the AIWebView key so Flutter cannot reuse the dead State/controller. A request interrupted by termination fails closed and is not automatically replayed.
+
+**Rationale**
+
+Generation and identity checks prevent delayed callbacks from an old platform view from invalidating a replacement. Keeping the initial response snapshot inside the request's `try/finally` ensures active-request bookkeeping is cleared when snapshot acquisition throws.
+
+**Consequences**
+
+- Recovery allows a subsequent new request but never resubmits the interrupted prompt.
+- Provider semantic validation and the ActionProtocol/ActionValidator/ActionExecutor boundary are unchanged.
+- Local Dart formatting, focused tests, analysis, and real macOS Desktop E2E are required before this decision can be Accepted.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## ADR-041 — Copilot Embedded Authentication Boundary
 
 **Status:** Proposed — embedded authentication unresolved; external-browser fallback removed.
