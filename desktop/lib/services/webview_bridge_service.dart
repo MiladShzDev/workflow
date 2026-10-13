@@ -527,7 +527,17 @@ class WebViewBridgeService {
         final bodyDelta = snapshot.bodyText == null
             ? null
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
-        final response = networkSemanticResponse ?? snapshot.response ?? bodyDelta;
+        final response = networkSemanticResponse ??
+            (interactionKind == 'semantic_admission'
+                ? selectFreshChatGPTSemanticFallbackCandidate(
+                    snapshot.response,
+                    bodyDelta,
+                    prompt,
+                    initialSignature,
+                    initialMessageCount,
+                    snapshot.messageCount,
+                  )
+                : snapshot.response ?? bodyDelta);
         final finalCandidate = response?.trim() ?? '';
         final networkResponseAcceptable = networkSemanticResponse != null &&
             (interactionKind == 'semantic_admission'
@@ -804,6 +814,30 @@ class WebViewBridgeService {
     return response.trim().isNotEmpty &&
         !networkResponseAcceptable &&
         !streamComplete;
+  }
+
+  @visibleForTesting
+  static String? selectFreshChatGPTSemanticFallbackCandidate(
+    String? domResponse,
+    String? bodyDelta,
+    String prompt,
+    String? initialSignature,
+    int? initialMessageCount,
+    int? currentMessageCount,
+  ) {
+    for (final candidate in <String?>[domResponse, bodyDelta]) {
+      if (candidate != null &&
+          isAcceptableFreshChatGPTSemanticFallback(
+            candidate,
+            prompt,
+            initialSignature,
+            initialMessageCount,
+            currentMessageCount,
+          )) {
+        return candidate;
+      }
+    }
+    return null;
   }
 
   @visibleForTesting
