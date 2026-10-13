@@ -1,3 +1,8 @@
+## 2026-10-13 — Deep-escape semantic JSON normalization
+
+- Improved bounded semantic JSON candidate normalization for repeated serialization escapes; added a six-layer nested encoding regression test.
+- Validation pending; real Desktop E2E is not yet confirmed fixed.
+
 ## 2026-10-13 — Safe nested semantic decode diagnostics
 
 - Added bounded metadata-only diagnostics for nested decode depth, decoded JSON root types, semantic map/template discovery, extraction success, and coarse decode failure reasons.
