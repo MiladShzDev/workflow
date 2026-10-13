@@ -16,6 +16,15 @@ void main() {
       WebViewBridgeService.extractProviderSnapshotMessageCount(snapshot),
       3,
     );
+    // An explicit zero assistant count must not fall back to the semantic
+    // candidate count; that would make stale/empty DOM state look fresh.
+    expect(
+      WebViewBridgeService.extractProviderSnapshotMessageCount({
+        'count': 3,
+        'assistant_message_count': 0,
+      }),
+      0,
+    );
   });
 
   test('supports legacy snapshots when assistant message count is absent', () {
