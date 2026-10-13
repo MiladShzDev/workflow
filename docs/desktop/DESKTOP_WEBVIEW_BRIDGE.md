@@ -1,3 +1,11 @@
+### Completed semantic stream without an admissible fallback — 2026-10-13 (validation pending)
+
+For `semantic_admission`, the upstream NLU prompt is constructed by the backend and requests a JSON semantic graph; the user-entered task is inserted into that prompt. When the SSE stream is complete but extraction returns no graph, the bridge still checks the DOM/body fallback. If three completed-stream samples provide no valid fresh candidate, it returns `semantic_payload_missing`; if a candidate exists but fails the semantic/freshness gates, it returns `semantic_fallback_rejected`. This prevents a known semantic-output failure from being mislabeled as a generic 60-second response timeout. Valid candidates still require the existing schema, freshness, and stability checks.
+
+This change improves failure classification only. A completed stream with no assistant-owned semantic markers is evidence that the required graph was absent from the captured assistant output, but it does not establish why the provider did not follow the internal prompt. Local formatting, focused tests, analyzer, and real macOS E2E remain NOT RUN.
+
+---
+
 ### Assistant message freshness across same-origin frames — 2026-10-13 (validation pending)
 
 The bounded DOM snapshot walker can inspect the top-level document and same-origin iframe documents. Its assistant-message freshness count must cover the same inspected documents; counting only the top-level shell can report zero even when the conversation lives in a frame. The snapshot now accumulates `[data-message-author-role="assistant"]` elements as each document is inspected, while keeping semantic-candidate count separate. Frame traversal continues for counting after the candidate collection limit is reached. This does not relax semantic JSON/schema or stale-response gates. Tests, formatting, analyzer, and real Desktop E2E remain NOT RUN.
