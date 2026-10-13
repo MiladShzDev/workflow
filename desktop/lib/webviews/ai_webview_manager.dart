@@ -180,6 +180,10 @@ class AIWebViewManager extends ChangeNotifier {
         _statuses[provider] == ProviderRuntimeStatus.loading;
   }
 
+  @visibleForTesting
+  int lifecycleGenerationForTesting(String provider) =>
+      _lifecycleGenerations[provider] ?? 0;
+
   Future<void> _registerProvider(String provider, int generation) async {
     if (!_isCurrentGeneration(provider, generation) ||
         _registered[provider] == true ||
