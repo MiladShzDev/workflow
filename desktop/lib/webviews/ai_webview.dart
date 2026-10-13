@@ -158,6 +158,15 @@ class _AIWebViewState extends State<AIWebView> {
               'url=${url == null ? '<unavailable>' : AIWebViewDiagnostics.sanitizeUrl(url)} '
               'description=${error.description}',
             );
+
+            if (error.errorType ==
+                WebResourceErrorType.webContentProcessTerminated) {
+              debugPrint(
+                'AIWebView WebKit content process terminated: '
+                'provider=${widget.provider}',
+              );
+              widget.onWebContentProcessTerminated?.call(controller);
+            }
           },
         ),
       )
