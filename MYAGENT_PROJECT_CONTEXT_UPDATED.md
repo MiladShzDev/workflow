@@ -1,3 +1,11 @@
+## 2026-10-13 — DOM freshness count includes inspected frames (validation pending)
+
+- Corrected the DOM snapshot counter to aggregate assistant-role elements across the top-level document and inspected same-origin iframes. The semantic candidate cap no longer stops frame counting.
+- Added a regression assertion that an explicit zero assistant count is not replaced by the semantic-candidate count.
+- Validation has NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Semantic fallback freshness count corrected (validation pending)
 
 The DOM snapshot now reports assistant-message count independently from the number of extracted semantic candidates, so an empty candidate list no longer masquerades as an unchanged message count. Semantic JSON/schema and freshness admission gates remain strict. Validation has NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
