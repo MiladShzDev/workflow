@@ -1,3 +1,9 @@
+## 2026-10-13 — Semantic-admission prompt diagnostic correction (validation pending)
+
+The failed E2E log's `has_prompt_markers=false` field was produced by a diagnostic helper that only recognized planning prompt markers. It therefore could not establish whether the semantic-admission NLU prompt had been sent. The bridge now selects markers by interaction kind and recognizes the NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations`, while logging only a boolean. Regression tests cover true detection, privacy, and rejection of planning-only markers. This improves evidence quality but does not fix or explain the absent assistant semantic payload. Local validation has NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-13 — Run Task prompt flow and missing semantic payload (validation pending)
 
 The home screen's prompt field is in `desktop/lib/main.dart` (`AgentHome`). `sendMessage()` forwards the entered text to `TaskService.queueTask()`, which posts it as `task` to `/api/v1/task`. For generic natural-language requests, `TaskRunner` starts deferred processing through `ApplicationIntentIntegrationBoundary.evaluate_async()`; `NaturalLanguageIntentResolver` constructs the internal JSON-only NLU prompt and sends it through the selected Provider with `interaction_kind="semantic_admission"`. The user does not need to author that internal prompt.
