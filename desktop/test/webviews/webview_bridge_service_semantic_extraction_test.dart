@@ -1353,7 +1353,7 @@ void main() {
         'v': {'payload': metadataFragment},
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
 
@@ -1382,7 +1382,7 @@ void main() {
         'v': {'payload': '"operations":[]}'},
       })}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
   });
