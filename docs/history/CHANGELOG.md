@@ -597,3 +597,9 @@ Added content-free diagnostics at the allowlisted assistant-owned `model_dil_v2/
 ### 2026-10-13 — SSE string-event diagnostics
 
 Added content-free structural diagnostics for string-valued SSE events after the latest capture showed the constants patch itself does not contain the semantic markers. Commit: 93812896e2d077f69c7a15be3496c38e011fcfb6. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-13 — Diagnose cross-channel semantic reconstruction (validation pending)
+
+- Added content-free diagnostics for the exact combined assistant-text and assistant-owned constants candidate: character count, presence of required semantic markers, and whether a complete non-template semantic JSON object can be extracted.
+- Added regression assertions for valid and invalid cross-channel joins; diagnostics are tested not to expose semantic goal text.
+- This is diagnostic-only and does not prove the production payload's shape or fix the E2E failure. Dart formatting, focused Flutter tests, analyzer, and real macOS Desktop E2E have NOT RUN in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
