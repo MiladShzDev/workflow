@@ -1,3 +1,11 @@
+## 2026-10-13 — Completed ChatGPT semantic capture failure handling (validation pending)
+
+- Completed semantic-admission captures that cannot be parsed now fail promptly rather than timing out after 60 seconds.
+- Semantic diagnostics now use the semantic JSON extractor and report bounded metadata only. Added regression coverage for the diagnostic selection and response-content redaction.
+- The actual parser mismatch remains unresolved pending local test execution and a new Desktop log. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Completed ChatGPT semantic capture now fails fast (validation pending)
 
 - Latest `log.txt` proves the fetch reader completed: HTTP 200, 7,880 captured bytes, 3 SSE data lines, terminal marker seen, and capture state published. Dart extraction still returned null despite the body containing the `intent_class` and `operations` key strings.
