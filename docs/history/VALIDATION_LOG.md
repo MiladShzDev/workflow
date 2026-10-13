@@ -1,3 +1,11 @@
+## 2026-10-13 — Semantic fallback freshness baseline tightened (validation pending)
+
+- Hardened the fallback gate to require a known initial response signature in addition to an increased message count, valid non-template semantic JSON, and non-equality with the baseline response and prompt. Missing baseline evidence now fails closed.
+- Source commit: `05e45fcfd806dd99cfa131c86289baf99e78b900`; regression test commit: `ac6fa28d69de11ca2d14c3250ab64710ee19545a`.
+- Command: NOT RUN — no local Flutter/Dart runtime in this environment. Result: NOT VALIDATED; no tests or E2E are claimed as passing. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-13 — Fresh semantic DOM fallback implemented (validation pending)
 
 - Changed the Desktop observer to continue from a completed but unextractable SSE capture into the existing provider-response snapshot path.
