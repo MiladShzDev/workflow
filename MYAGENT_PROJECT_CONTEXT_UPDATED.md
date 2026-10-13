@@ -1,3 +1,9 @@
+## 2026-10-13 — Semantic fallback freshness count corrected (validation pending)
+
+The DOM snapshot now reports assistant-message count independently from the number of extracted semantic candidates, so an empty candidate list no longer masquerades as an unchanged message count. Semantic JSON/schema and freshness admission gates remain strict. Validation has NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Cross-channel semantic extraction fallback (validation pending)
 
 - Reviewed the latest `log.txt`: SSE capture completed (17,926 chars; terminal marker; 19 valid JSON data lines), but semantic extraction returned zero chars and the assistant text/metadata channels each lacked one required marker.
