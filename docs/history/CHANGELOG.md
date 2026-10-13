@@ -1,3 +1,9 @@
+## 2026-10-13 — Safe nested semantic decode diagnostics
+
+- Added bounded metadata-only diagnostics for nested decode depth, decoded JSON root types, semantic map/template discovery, extraction success, and coarse decode failure reasons.
+- Added regression coverage for multiply encoded constants and malformed semantic-looking strings. Payload contents remain redacted.
+- Validation pending; this does not claim the real Desktop semantic-admission failure is fixed.
+
 ## 2026-10-13 — Latest Desktop semantic-admission failure and source-revision caveat
 
 - The latest `log.txt` reports request `c3373d4d-fd9f-4f04-9def-b26b1f48583d` failing with `semantic_resolution_failed`, despite a complete 15,847-character capture and 17 valid JSON data lines. The batched constants patch carries a Map value; extraction produced no semantic response.
