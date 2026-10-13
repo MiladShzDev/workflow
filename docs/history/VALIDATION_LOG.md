@@ -1110,3 +1110,10 @@ The user's macOS validation exposed a compile failure: `_findSemanticJson` was r
 ## 2026-10-13 — SSE string-event diagnostics
 
 Latest E2E evidence shows the constants patch value contains no semantic markers, while one semantic-marker string appears elsewhere in the capture. Added content-free structural diagnostics for string-valued SSE events. Commit: 93812896e2d077f69c7a15be3496c38e011fcfb6. Validation remains pending; Phase 25.7 is OPEN / NOT ACCEPTED.
+
+## 2026-10-13 — Cross-channel join diagnostics (NOT VALIDATED)
+
+- Source change: report the joined assistant-text/constants candidate length, required-marker presence, and semantic-object extraction result without logging provider content.
+- Regression coverage: valid joined semantic object reports extraction success; incomplete/malformed joined content reports failure; goal/payload text is not emitted in diagnostics.
+- Commands: `dart format`, focused `flutter test`, and `flutter analyze` — NOT RUN (no local checkout or Dart/Flutter executables in this environment). Real macOS Desktop E2E — NOT RUN.
+- Result: NOT VALIDATED. This is instrumentation, not a production fix; the raw provider payload remains unavailable, so the exact failure boundary is still unconfirmed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
