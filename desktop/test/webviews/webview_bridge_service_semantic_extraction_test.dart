@@ -930,7 +930,7 @@ void main() {
       expect(diagnostics, contains('fetch-capture-error'));
       expect(diagnostics, contains('"capture_bytes":7880'));
       expect(diagnostics, contains('"terminal_seen":true'));
-    expect(diagnostics, contains('"capture_complete":false'));
+      expect(diagnostics, contains('"capture_complete":false'));
       expect(diagnostics, contains('"error_name":"TypeError"'));
       expect(
         diagnostics,
