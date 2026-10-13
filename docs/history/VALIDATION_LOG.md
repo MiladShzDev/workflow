@@ -922,3 +922,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Change: publish terminal capture state before calling reader.cancel(); cancellation is best-effort/non-blocking. On byte-cap exhaustion, publish partial content while keeping both completion flags false before requesting cancellation.
 - Validation status: NOT RUN here — no Dart formatter, focused Flutter test, analyzer, or macOS Desktop E2E result is claimed. Next run: dart format --set-exit-if-changed desktop/lib/services/webview_bridge_service.dart desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart; cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart; flutter test test/services/webview_bridge_service_test.dart; flutter analyze; then repeat the exact Phase 25.7 Desktop acceptance request and inspect capture/terminal/Bridge logs.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. PR #302 remains Draft/unmerged.
+
+
+### 2026-10-13 — Semantic admission E2E follow-up
+
+- Latest macOS Desktop E2E still fails: the ChatGPT capture is complete (7 data lines, 7 valid JSON lines, 7,882 chars, terminal marker seen), but semantic extraction returns no response and backend rejects `semantic_resolution_failed`.
+- Added metadata-only diagnostics for semantic-admission events. Diagnostics decode up to four nested JSON-string layers and report event/patch shape and lengths without logging provider content.
+- This is a diagnostic step, not a fix or acceptance. Format/tests and a new real Desktop E2E run remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains open and unmerged.
