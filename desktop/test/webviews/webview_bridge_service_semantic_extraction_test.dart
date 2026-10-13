@@ -1542,6 +1542,63 @@ void main() {
     expect(diagnostics, isNot(contains(privateValue)));
   });
 
+  test('rejects context semantic markers when completed assistant payload is incomplete', () {
+    const privateContext = 'PRIVATE_CONTEXT_VALUE';
+    const assistantText = '{"intent_class":"TASK","goal":"unfinished';
+    const assistantConstants = '{"intent_class":"TASK"}';
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'user'},
+            'content': {'content_type': 'text', 'parts': ['USER REQUEST: create a file']},
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'context': {
+          'nested': 'prefix {"intent_class":"TASK","operations":[broken ${privateContext}',
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {'content_type': 'text', 'parts': ['Working on it.']},
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'patch',
+        'v': [
+          {'p': '/message/content/parts/0', 'o': 'append', 'v': assistantText},
+          {'p': '/message/metadata/model_dil_v2/constants', 'o': 'append', 'v': {'payload': assistantConstants}},
+          {'p': '/message/metadata/model_dil_v2/fallbackMarkdown', 'o': 'append', 'v': 'Working on it.'},
+        ],
+      })}',
+    ].join('\n');
+
+    expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+    expect(diagnostics, contains('"scope":"root"'));
+    expect(diagnostics, contains('"assistant_text_active_before_event":false'));
+    expect(diagnostics, contains('"scope":"assistant_text"'));
+    expect(diagnostics, contains('"scope":"constants"'));
+    expect(diagnostics, contains('"completed_stream_missing_assistant_semantic_payload":true'));
+    expect(diagnostics, isNot(contains(privateContext)));
+    expect(diagnostics, isNot(contains('Working on it.')));
+  });
+
   test('reports completed assistant stream with no semantic markers', () {
     final sse = [
       'data: ${jsonEncode({
