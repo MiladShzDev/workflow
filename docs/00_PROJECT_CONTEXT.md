@@ -838,3 +838,8 @@ Current state: Phase 18 remains active. The next batch is not predefined and mus
 - Latest user-reported local result before the newest source edit: `flutter test` passed all 265 tests.
 - Latest source commit `bedd76d2bc8cd0e35b59ca7c588686658562b1a4` restores a bounded installer character-count diagnostic. It is not yet locally validated.
 - Real macOS WebView installer failure remains unresolved. Phase 25.7 is OPEN / NOT ACCEPTED, PR #295 remains draft/unmerged, and Phase 26 remains blocked until real Desktop E2E creates and reads back the exact required workspace files.
+
+
+### 2026-10-13 — Semantic admission diagnostics follow-up
+
+The latest real macOS Desktop run still captures a complete ChatGPT stream but fails semantic extraction (`semantic_resolution_failed`). Added content-safe diagnostics for semantic-admission event structure, including bounded decoding of nested JSON-string layers. This does not establish a fix; local formatting, focused tests, and another real Desktop E2E run are pending. Phase 25.7 remains OPEN / NOT ACCEPTED, Phase 26 remains blocked, and PR #302 remains open and unmerged.
