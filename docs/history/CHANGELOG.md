@@ -1,3 +1,10 @@
+## 2026-10-13 — Use semantic-admission-specific prompt markers
+
+- Corrected SSE diagnostics that incorrectly evaluated an NLU prompt using planning-only markers. Semantic-admission diagnostics now recognize the NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations` without logging prompt contents.
+- Added regression tests for marker recognition and privacy. Local validation has not run; this improves diagnostics and does not claim the semantic response failure is fixed.
+
+---
+
 ## 2026-10-13 — Fail fast on completed semantic stream without admissible payload
 
 - Traced the home-screen prompt through task submission, generic intent admission, internal JSON-only NLU prompt construction, Provider send, and Desktop SSE/DOM extraction.
