@@ -78,3 +78,10 @@ The bridge returns only the stream relevant to the current interaction: semantic
 
 When a semantic response read fails with a `PlatformException`, the bridge logs bounded native error metadata (code/message/details) but never the prompt or response body. The backend rejection diagnostic retains the Provider's bounded `reason` field, allowing a failure such as `chatgpt_webview_javascript_unavailable` to remain distinguishable from an invalid semantic graph. These changes improve observability only; a WebKit content-process termination remains an E2E failure until a local macOS reproduction demonstrates recovery and acceptance artifacts are verified.
 
+
+
+### Semantic-admission SSE ownership boundary — 2026-10-13
+
+For data-framed ChatGPT SSE, semantic admission must not recursively promote planner-like JSON found inside user messages, system envelopes, or model_editable_context. Reconstruction is now scoped to an assistant-authored message with author.role == assistant and content_type == text; path-only /message/content/parts/* deltas are accepted only while that assistant text message is active. A user/system/context message clears the active message buffer. Standalone semantic payloads and non-SSE raw bodies retain their separate compatibility path.
+
+Regression coverage now includes rejecting user/system/context-only semantic decoys and reconstructing assistant text split across message and patch events. The source/test changes have been committed remotely but have NOT yet been formatted or run locally. This is not acceptance evidence; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
