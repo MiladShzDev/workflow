@@ -992,3 +992,12 @@ The user's macOS validation exposed a compile failure: `_findSemanticJson` was r
 - Updated assistant-owned, allowlisted constants extraction to recursively attempt bounded decoding on nested encoded string values before falling back to string reconstruction. The assistant ownership gate and allowlisted metadata path remain mandatory.
 - Added a regression fixture matching the batched patch shape with a multiply JSON-encoded semantic payload. Code commit: `38883c34c20a64cb6adfe33320b2c454c437be61`; regression fixture commit: `06beef1a048f6687f8a1cb9e6e970ab884d62f1e`.
 - Validation has **not** been run after these commits. Run Dart formatting, the focused semantic extraction test, the related bridge service test, and `flutter analyze` locally; then repeat the actual macOS Desktop request. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+
+## 2026-10-13 — Local validation of multiply encoded semantic constants fix
+
+- User pulled branch `fix/adaptive-chatgpt-sse-capture` through commit `4de8eb0c` and ran the focused semantic extraction test: **47 passed**.
+- User ran `flutter test test/services/webview_bridge_service_test.dart`: **7 passed**.
+- `flutter analyze` completed with **68 issues**, including 3 warnings in `lib/services/webview_bridge_service.dart`; therefore analyzer is not clean. The supplied output showed no compile errors.
+- These results validate the local focused test suites only. The real macOS Desktop E2E has not yet been rerun against this code, so semantic admission and Phase 25.7 acceptance remain unverified.
+- Next: repeat the original semantic-admission request in the Desktop app and provide the new request ID/log. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
