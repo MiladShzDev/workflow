@@ -1,3 +1,12 @@
+## 2026-10-13 — Semantic SSE shape diagnostics (validation pending)
+
+- Latest macOS trace shows the capture is complete (7,882 chars; three valid JSON data events; terminal marker detected), but semantic extraction still returns null. This disproves a transport timeout as the current failure and localizes the remaining issue to the captured event shape or semantic-candidate filtering.
+- Added content-free diagnostics for parsed JSON root types, count of objects containing both semantic keys, count of template-shaped candidates rejected by the extractor, encoded strings containing both key names, and observed ChatGPT message patch operation/path pairs. No response text is emitted.
+- Added a regression test for patch-fragment structure diagnostics. It has not been run in this environment. Re-run focused Flutter tests and the same Desktop E2E; use the new metadata to implement the exact parser correction.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Completed ChatGPT semantic capture failure handling (validation pending)
 
 - Completed semantic-admission captures that cannot be parsed now fail promptly rather than timing out after 60 seconds.
