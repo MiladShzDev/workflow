@@ -1,3 +1,13 @@
+## 2026-10-13 — Permit fresh semantic fallback without an initial assistant response (validation pending)
+
+- The failed E2E log shows the completed SSE fallback path was entered, but no DOM/body-delta candidate was admitted and the observer timed out. The baseline signature requirement was over-restrictive for a new conversation whose initial snapshot contains no assistant response.
+- Relaxed the fallback freshness gate: an increased assistant-message count is required; a known baseline signature, when present, still rejects replayed content; prompt echoes and invalid semantic graphs remain rejected.
+- Added one privacy-preserving fallback snapshot diagnostic per request with message counts, response/body/delta presence and lengths, and extraction mode. It does not log provider response content.
+- Source commit: `f347efbefe68ae944bd1500274e9e8c1981fbf09`; test commit: `66db9289ebf4137245a2493a27e3f9781aa6234d`.
+- Flutter formatting/tests/analyzer and real Desktop E2E have not been run here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Prevent stale DOM from masking a fresh semantic body delta (validation pending)
 
 - Semantic fallback selection now evaluates the latest DOM response and body delta independently. A stale/invalid DOM candidate no longer shadows a fresh, valid body delta; if neither candidate proves freshness and schema validity, the fallback returns no candidate.
