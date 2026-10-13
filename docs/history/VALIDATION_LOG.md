@@ -1,3 +1,12 @@
+## 2026-10-13 — Fresh semantic fallback baseline gate corrected (validation pending)
+
+- The new log proves the completed-SSE fallback branch was reached, but the observer emitted no candidate diagnostics before timing out. Removed the requirement that the initial snapshot must contain an assistant-response signature; increased assistant-message count remains mandatory. If a baseline exists, matching content is rejected.
+- Added bounded, content-free diagnostics for initial/current message counts, DOM/body/delta presence and lengths, candidate length, and extraction mode.
+- Source commit: `f347efbefe68ae944bd1500274e9e8c1981fbf09`; test commit: `66db9289ebf4137245a2493a27e3f9781aa6234d`.
+- Validation command: NOT RUN in this environment. No Flutter test, analyzer, or Desktop E2E pass is claimed.
+
+---
+
 ## 2026-10-13 — Semantic fallback source selection hardened (validation pending)
 
 - DOM response and body delta are now checked independently; a stale/invalid DOM response cannot shadow a fresh valid body delta. No candidate is returned unless schema and freshness requirements pass.
