@@ -3228,7 +3228,14 @@ JSON.stringify({
         (operation == 'append' || operation == 'replace') &&
         metadataOutput != null) {
       if (operation == 'replace') metadataOutput.clear();
-      final semanticObject = _findSemanticJson(patchValue);
+      // Constants may hold a semantic payload as a multiply JSON-encoded
+      // string inside a map. _findSemanticJson handles structured objects and
+      // single JSON-object strings, but a quoted serialization layer can hide
+      // the object from that traversal. Decode nested strings only here,
+      // after assistant ownership and the allowlisted metadata path are proven.
+      final semanticObject =
+          _findSemanticJson(patchValue) ??
+          _findSemanticJsonInEncodedValues(patchValue);
       if (semanticObject != null) {
         metadataOutput
           ..clear()
@@ -3356,6 +3363,41 @@ JSON.stringify({
       normalized = next;
     }
     output.write(normalized);
+  }
+
+  /// Searches encoded string values inside an already trusted payload.
+  ///
+  /// This deliberately does not establish trust itself. Its production caller
+  /// is restricted to assistant-owned model_dil_v2/constants patches.
+  static String? _findSemanticJsonInEncodedValues(
+    dynamic value, {
+    int depth = 0,
+  }) {
+    if (depth > 12) return null;
+
+    if (value is String) {
+      return _extractSemanticJsonFromEncodedText(value);
+    }
+    if (value is Map) {
+      for (final nested in value.values) {
+        final candidate = _findSemanticJsonInEncodedValues(
+          nested,
+          depth: depth + 1,
+        );
+        if (candidate != null) return candidate;
+      }
+      return null;
+    }
+    if (value is List) {
+      for (final nested in value) {
+        final candidate = _findSemanticJsonInEncodedValues(
+          nested,
+          depth: depth + 1,
+        );
+        if (candidate != null) return candidate;
+      }
+    }
+    return null;
   }
 
   /// Finds an explicit semantic object inside an already trusted payload.
