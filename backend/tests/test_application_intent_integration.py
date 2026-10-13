@@ -708,6 +708,12 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
             "constraints": {},
             "operations": [
                 {
+                    "kind": "create_project",
+                    "parameters": {"project_name": "Batch25Acceptance"},
+                    "constraints": {},
+                    "depends_on": [],
+                },
+                {
                     "kind": "create_file",
                     "parameters": {
                         "path": "Batch25Acceptance/README.md",
@@ -760,7 +766,11 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         self.assertIsNotNone(result.execution_intent)
         self.assertEqual(
             [operation.name for operation in result.execution_intent.operations],
-            ["create_file", "read_file", "read_file"],
+            ["create_directory", "create_file", "read_file", "read_file"],
+        )
+        self.assertEqual(
+            result.execution_intent.operations[0].parameters,
+            {"path": "Batch25Acceptance"},
         )
         self.assertEqual(
             result.execution_intent.metadata["expected_file_contents"],
@@ -771,6 +781,40 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
             ["Batch25Acceptance/README.md"],
         )
         self.assertTrue(result.execution_intent.metadata["report_verified_results"])
+
+    async def test_create_project_marker_rejects_path_traversal(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "TASK",
+            "evidence": ["The task creates artifacts in the active workspace."],
+            "goal": "Create acceptance artifacts.",
+            "entities": {},
+            "requirements": [],
+            "constraints": {},
+            "operations": [{
+                "kind": "create_project",
+                "parameters": {"project_name": "../outside"},
+                "constraints": {},
+                "depends_on": [],
+            }, {
+                "kind": "create_file",
+                "parameters": {
+                    "path": "Batch25Acceptance/README.md",
+                    "content": "Batch 25.7 acceptance artifact.",
+                },
+                "constraints": {},
+                "depends_on": [],
+            }],
+        }
+        boundary = await self._boundary(payload)
+        result = await boundary.evaluate_async(
+            request_id="request-create-project-traversal",
+            task="Create acceptance artifacts in the active workspace.",
+        )
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.execution_intent)
 
     async def test_provider_json_with_unescaped_inner_quote_is_recovered(self):
         malformed = (
