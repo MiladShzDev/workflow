@@ -1,3 +1,12 @@
+## 2026-10-13 — Desktop E2E rerun: source revision unresolved; constants-path fix requires local validation
+
+- Latest developer-provided `log.txt`, request `c3373d4d-fd9f-4f04-9def-b26b1f48583d`: capture completed at 15,847 characters with 17 valid JSON data lines; the batched event included `append:/message/metadata/model_dil_v2/constants` with a Map value, but semantic extraction returned 0 characters and Backend rejected the request as `semantic_resolution_failed`.
+- The log does not record the checked-out Git SHA, so it cannot establish whether the run included source commit `88e967ebef76bed37a9018d0dc615965eccbab19`.
+- That source commit handles the allowlisted constants parent path before recursively descending into a Map payload, preserving the path context required to extract the semantic object. It is present on `fix/adaptive-chatgpt-sse-capture`; this run is not evidence that the fix was tested.
+- Next validation: fast-forward the local branch to the latest remote head, confirm the source revision, run the focused semantic extraction and bridge service Flutter tests, then repeat the real macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Fix structured constants path handling (validation pending)
 
 - Source review identified a control-flow defect in `_appendAssistantSemanticEvent`: Map-valued patch payloads were recursively processed before their parent JSON-patch path was handled, losing the `/message/metadata/model_dil_v2/constants` path. This matches the observed production shape where constants arrived as a Map but semantic extraction returned null.
