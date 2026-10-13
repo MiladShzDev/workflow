@@ -1,3 +1,8 @@
+## 2026-10-13 — Normalize semantic fallback baseline and tighten regression coverage
+
+- Baseline signature comparison uses the observer's normalization. Prompt-echo and invalid-schema rejection tests now cover cases with otherwise-valid freshness evidence.
+- Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-13 — Require a baseline signature for semantic DOM fallback
 
 - Tightened semantic fallback freshness: the baseline response must be known, the message count must increase, and the candidate must differ from the baseline and prompt. Missing baseline evidence is rejected.
