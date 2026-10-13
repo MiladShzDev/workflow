@@ -39,7 +39,7 @@ void main() {
       'goal': 'SECRET_GOAL_TEXT',
       'operations': <dynamic>[],
     };
-    final sse = 'data: ' + jsonEncode(semantic) + '\\n\\ndata: [DONE]\\n';
+    final sse = 'data: ' + jsonEncode(semantic) + '\n\ndata: [DONE]\n';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
       sse,
@@ -47,11 +47,12 @@ void main() {
       captureComplete: true,
     );
 
-    expect(diagnostics, contains('\\"has_intent_class_key\\":true'));
-    expect(diagnostics, contains('\\"has_operations_key\\":true'));
-    expect(diagnostics, contains('\\"extractor_response_chars\\":'));
+    expect(diagnostics, contains('"has_intent_class_key":true'));
+    expect(diagnostics, contains('"has_operations_key":true'));
+    expect(diagnostics, contains('"extractor_response_chars":${WebViewBridgeService.extractChatGPTJsonFromSse(sse)!.length}'));
     expect(diagnostics, isNot(contains('SECRET_GOAL_TEXT')));
   });
+
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
