@@ -1,3 +1,12 @@
+## 2026-10-13 — Locate semantic-looking SSE strings without exposing payloads (validation pending)
+
+- The latest E2E diagnostics reported no constants patch but did report one encoded semantic-looking string. Added a bounded list of structural locations for strings containing either required marker: event index, root type, nesting depth, allowlisted scope category, string length, marker booleans, and whether assistant text was already active.
+- No property names or string values are emitted; extraction/admission behavior and schema gates are unchanged. Added a privacy regression test for a constants-scoped string containing only one marker.
+- Source commit: `1ca599e15eba67e29f964e01c78970cce52bc74c`; test commits: `cdd590ea7ee7c985023fe70f9be1edc6115c38e5`, `3abc36fc25b1a24b9be60800a54e2f7e3378de45`.
+- Formatting, focused Flutter tests, analyzer, and real macOS E2E have NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Add privacy-safe constants payload shape diagnostics (validation pending)
 
 - Added metadata-only diagnostics scoped to `/message/metadata/model_dil_v2/constants`: patch count, root value type, aggregate map-entry/string counts, maximum string length, semantic marker counts in string values, and count of explicit semantic maps.
