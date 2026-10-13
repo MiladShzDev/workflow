@@ -829,7 +829,7 @@ class WebViewBridgeService {
     }
     final signature = _normalize(candidate);
     if (signature == _normalize(prompt)) return false;
-    if (signature == initialSignature) return false;
+    if (signature == _normalize(initialSignature)) return false;
     return true;
   }
 
