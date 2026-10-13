@@ -1,3 +1,8 @@
+## 2026-10-13 — Fix empty-baseline semantic fallback and add bounded diagnostics
+
+- A fresh semantic DOM/body-delta fallback no longer requires an initial assistant response signature; it still requires a higher assistant-message count and valid semantic graph, while rejecting known replays and prompt echoes.
+- Added privacy-preserving fallback diagnostics for snapshot availability and lengths. Validation pending; Phase 25.7 remains unaccepted.
+
 ## 2026-10-13 — Prevent stale DOM from masking semantic body-delta fallback
 
 - Semantic fallback now validates DOM response and body delta independently and uses a fresh valid candidate when available. Stale/invalid candidates remain rejected.
