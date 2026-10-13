@@ -1,3 +1,12 @@
+## 2026-10-13 — Role-scoped semantic diagnostics (validation pending)
+
+- Latest macOS run `5e52ef42-10e4-401c-ac93-1116bf2dc08b` captured a complete 17,039-character SSE stream with 17 valid JSON data lines, but extraction returned zero chars. Whole-stream diagnostics found semantic key strings, while the assistant-owned constants payload contained no semantic-marker string; those whole-stream markers therefore do not prove the assistant returned a semantic graph.
+- Added content-free diagnostics for assistant-owned text and allowlisted semantic metadata separately from whole-stream marker counts, plus a regression fixture where system context contains both marker names but assistant output does not.
+- Source commit: `c4bafdfce4a7d7aa2dbfae15f548c43db08b03d2`; test commits: `59f7537973a0fc6636ae9a1af0794b433be08e3a` and `99783e73f2901b8fe69b1a70c663a07f3cd8f7ce`.
+- Validation status: NOT RUN locally. No Flutter formatting/test result or E2E pass is claimed. This improves diagnosis only; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Deep-escape extraction correction (validation pending)
 
 - Evidence: request `e81b42a1-43ea-428f-9755-3734167da26b` returned a complete 20,549-character capture with 18 valid JSON data lines and a constants patch, but semantic extraction returned zero chars. Diagnostic probing saw a semantic-looking string and failed JSON decoding at its outer layer.
