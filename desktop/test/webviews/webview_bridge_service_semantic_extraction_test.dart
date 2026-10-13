@@ -23,7 +23,7 @@ void main() {
 
     expect(diagnostics, contains('CHATGPT SSE CAPTURE DIAGNOSTICS'));
     expect(diagnostics, contains('"interaction_kind":"planning"'));
-        expect(diagnostics, contains('"capture_complete":false'));
+          expect(diagnostics, contains('"capture_complete":false'));
     expect(diagnostics, contains('"data_line_count":3'));
     expect(diagnostics, contains('"valid_json_data_line_count":1'));
     expect(diagnostics, contains('"invalid_json_data_line_count":1'));
@@ -885,7 +885,7 @@ void main() {
       ]);
 
       expect(diagnostics, contains('fetch-capture-error'));
-        expect(diagnostics, contains('"capture_bytes":7880'));
+      expect(diagnostics, contains('"capture_bytes":7880'));
       expect(diagnostics, contains('"terminal_seen":true'));
     expect(diagnostics, contains('"capture_complete":false'));
       expect(diagnostics, contains('"error_name":"TypeError"'));
