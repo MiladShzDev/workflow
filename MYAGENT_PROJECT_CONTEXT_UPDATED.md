@@ -1912,3 +1912,10 @@ The latest macOS Desktop run captured a complete stream but failed semantic extr
 ### 2026-10-13 — Compile blocker correction
 
 The user's local Flutter test run found `_findSemanticJson` undefined at three call sites. Restored the helper in commit f3aa8585598c7793360df49106db8a780ae38271 with a recursion-depth guard and semantic-template rejection. This is a compile fix, not validation evidence; targeted tests, analyzer, and Desktop E2E remain pending.
+
+## 2026-10-13 — Encoded assistant-owned semantic constants extraction (validation pending)
+
+- Semantic extraction now applies the existing bounded JSON decoding/escaping recovery to the already assistant-owned constants metadata buffer, rather than only attempting plain JSON-object substring extraction. The assistant-role ownership gate and canonical semantic schema checks remain unchanged.
+- Added a regression case for Unicode-escaped semantic JSON nested in the allowlisted constants patch. Corrected newline framing in the constants SSE fixtures so events are separated by actual line boundaries.
+- Remote commits: `e63032e7f667781a23cbc6dbae64c973a335951a`, `cd31d7da59a7277cabfd2597f5d839404bc8f684`, `d0e19c9f56df8f90373bcc239ecc9435226bc006`.
+- Validation has not been run in this editing environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
