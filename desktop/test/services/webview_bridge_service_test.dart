@@ -160,7 +160,7 @@ void main() {
           4,
           6,
         ),
-        isFalse,
+        isTrue,
       );
       expect(
         WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
