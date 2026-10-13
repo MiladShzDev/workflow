@@ -1,3 +1,14 @@
+## 2026-10-13 — Fix structured constants path handling (validation pending)
+
+- Source review identified a control-flow defect in `_appendAssistantSemanticEvent`: Map-valued patch payloads were recursively processed before their parent JSON-patch path was handled, losing the `/message/metadata/model_dil_v2/constants` path. This matches the observed production shape where constants arrived as a Map but semantic extraction returned null.
+- Moved the allowlisted constants-path handling ahead of recursive descent. The assistant-text ownership gate, template rejection, and required `intent_class` + `operations` checks remain in place.
+- Existing focused regression tests cover both a nested semantic object in a constants Map and a Unicode-escaped semantic JSON string in a constants Map.
+- Source commit: `88e967ebef76bed37a9018d0dc615965eccbab19`.
+- Validation status: source diff reviewed; Dart/Flutter executables and a project checkout are unavailable in this editing environment, so formatter, focused Flutter tests, analyzer, and macOS Desktop E2E were NOT run. GitHub Actions were not used as a test method. Do not treat this change as validated until local tests run.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Preserve nested semantic object in constants patch (validation pending)
 
 - Latest macOS run: capture completed at 20,437 characters with 17 valid JSON data lines; observed patch batch includes `append:/message/metadata/model_dil_v2/constants` whose value is a Map. Extractor still returned zero characters and Backend rejected the provider response as `semantic_resolution_failed`.
