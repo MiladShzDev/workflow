@@ -1,3 +1,9 @@
+## 2026-10-13 — Semantic fallback freshness count corrected (validation pending)
+
+The DOM fallback now tracks assistant-message count separately from semantic-candidate count. This fixes a false-negative freshness gate when a new assistant message exists but no candidate has yet been extracted; semantic schema and freshness admission checks remain mandatory. Validation is NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Cross-channel semantic extraction fallback (validation pending)
 
 The extractor now has a last-resort path to reconstruct a semantic JSON document split across assistant-visible text and assistant-owned model_dil_v2 constants. The candidate must be complete valid JSON with `intent_class` and `operations`, and cannot be the known template. User/system/context content is not combined. Regression tests cover split recovery and malformed-join rejection. This change is based on content-free log diagnostics; the raw provider payload did not establish the exact split. Dart formatting, focused Flutter tests, analyzer, and real Desktop E2E remain NOT RUN. Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 stays blocked.
