@@ -894,6 +894,24 @@ void main() {
     );
   });
 
+  test('extracts semantic JSON nested in unicode-escaped provider strings', () {
+    final semantic = {
+      'intent_class': 'TASK',
+      'language': 'en',
+      'confidence': 0.99,
+      'evidence': ['user requested file creation'],
+      'goal': 'Create and verify files',
+      'operations': <dynamic>[],
+    };
+    final unicodeEscaped = jsonEncode(semantic).replaceAll('"', r'\u0022');
+    final sse = 'data: ' + jsonEncode(unicodeEscaped) + '\\ndata: [DONE]\\n';
+
+    final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+
+    expect(extracted, isNotNull);
+    expect(jsonDecode(extracted!), equals(semantic));
+  });
+
   test('rejects the canonical semantic schema template', () {
     const template = {
       'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
