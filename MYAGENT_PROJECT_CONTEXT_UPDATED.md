@@ -1,3 +1,11 @@
+## 2026-10-13 — Latest Desktop E2E evidence and next validation
+
+- Request `c3373d4d-fd9f-4f04-9def-b26b1f48583d` failed semantic admission: complete 15,847-character SSE capture, 17 valid JSON data lines, constants patch observed as a Map, but extractor response length was 0.
+- The supplied log does not include the checked-out Git SHA. Source commit `88e967ebef76bed37a9018d0dc615965eccbab19` addresses the matching control-flow defect by processing the allowlisted `model_dil_v2/constants` path before recursive descent. Local tests and a new Desktop E2E are still required to validate it.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Fix structured constants path handling (validation pending)
 
 - Code review found that Map-valued SSE patch payloads were recursively traversed before handling their parent path, dropping the allowlisted `/message/metadata/model_dil_v2/constants` context. This is consistent with the observed Map-valued constants event and null semantic extraction.
