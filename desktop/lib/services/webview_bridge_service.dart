@@ -822,16 +822,14 @@ class WebViewBridgeService {
     // not be a replay of the prior assistant response or the submitted prompt.
     if (initialMessageCount == null ||
         currentMessageCount == null ||
-        currentMessageCount <= initialMessageCount) {
+        currentMessageCount <= initialMessageCount ||
+        initialSignature == null ||
+        initialSignature.isEmpty) {
       return false;
     }
     final signature = _normalize(candidate);
     if (signature == _normalize(prompt)) return false;
-    if (initialSignature != null &&
-        initialSignature.isNotEmpty &&
-        signature == initialSignature) {
-      return false;
-    }
+    if (signature == initialSignature) return false;
     return true;
   }
 
