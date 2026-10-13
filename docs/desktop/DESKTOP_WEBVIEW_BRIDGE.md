@@ -134,3 +134,7 @@ The latest Desktop trace shows a generated assistant text message followed by pa
 ### Cross-channel join diagnostics — 2026-10-13 (validation pending)
 
 The content-free SSE diagnostics now report the combined assistant-text/constants candidate length, whether each required semantic marker appears in that combined candidate, and whether it forms a complete non-template semantic JSON object. This is intended to distinguish a malformed/incomplete join from a candidate that passes the semantic-object parser on the next Desktop run. No provider content is logged. This is diagnostic instrumentation only; it does not establish the production root cause or acceptance. Local formatting, focused Flutter tests, analyzer, and real macOS Desktop E2E remain unrun.
+
+### Completed stream with no semantic payload — 2026-10-13
+
+A complete SSE stream can contain syntactically valid events without containing a semantic graph in assistant-owned output. The bridge now distinguishes that case from a parser failure using content-free booleans. It continues to reject such captures; diagnostics never include assistant text. This classifies the observed failure but does not repair the upstream generation/prompt path. Validation remains pending.
