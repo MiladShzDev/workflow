@@ -1,3 +1,9 @@
+## 2026-10-13 — DOM freshness count includes inspected frames (validation pending)
+
+The failed Desktop log showed zero initial/current assistant counts while the snapshot walker searched same-origin frames. The assistant-message counter now aggregates marked assistant elements across inspected documents, separately from semantic-candidate count. Regression coverage prevents explicit zero from falling back to candidate count. Validation is NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Semantic fallback freshness count corrected (validation pending)
 
 The DOM fallback now tracks assistant-message count separately from semantic-candidate count. This fixes a false-negative freshness gate when a new assistant message exists but no candidate has yet been extracted; semantic schema and freshness admission checks remain mandatory. Validation is NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
