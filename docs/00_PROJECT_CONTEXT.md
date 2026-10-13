@@ -852,3 +852,8 @@ The latest E2E trace showed a user-role message patch in the captured stream. Th
 ## 2026-10-13 — SSE capture follow-up
 
 The latest real Desktop rerun passed the targeted Flutter tests (41 and 7 tests) but failed Phase 25.7 acceptance. The capture completed at 14,207 characters with 9 valid JSON events and no extractable semantic response; the final observed assistant event was `model_editable_context`, not generated response text. The prior role-only terminal guard was insufficient. Follow-up commit `d5334dc66ee4d95f93bdc86479489c876e00d857` requires a user text event followed by a subsequent assistant text event before terminal status is actionable. The new change remains unvalidated locally and by E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-13 — Assistant-scoped semantic SSE extraction (validation pending)
+
+The latest macOS Desktop run captured a complete stream but failed semantic extraction (semantic_resolution_failed). Diagnostics showed user/system context and an assistant model_editable_context, not a verified generated semantic response. Semantic extraction now scopes SSE delta reconstruction to assistant-authored text messages and their subsequent content patches, rejecting context-only decoys. Regression tests were added, but local formatting/tests/analyzer and real Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains open/draft/unmerged.
