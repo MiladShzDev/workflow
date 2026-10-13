@@ -3043,12 +3043,20 @@ JSON.stringify({
     final raw = sseText.trim();
     if (raw.isEmpty) return null;
 
-    // ChatGPT capture is transport-agnostic: semantic_sse may contain a
-    // conventional SSE body, a raw XHR/fetch response, or JSON containing
-    // streamed text. Parse all supported representations through the same
-    // semantic contract instead of assuming every capture is line-framed SSE.
-    final collectedText = StringBuffer();
-    for (final rawLine in raw.split(RegExp(r'\r?\n'))) {
+    // A standalone semantic payload is already an explicit response. For
+    // event-framed SSE, however, arbitrary nested objects are not trusted:
+    // user/system/context envelopes can contain unrelated planner-like text.
+    final direct = _extractSemanticJsonFromEncodedText(raw);
+    if (direct != null) return direct;
+
+    final assistantText = StringBuffer();
+    var assistantTextActive = false;
+    final lines = raw.split(RegExp(r'\r?\n'));
+    final hasDataFrames = lines.any(
+      (line) => line.trimLeft().startsWith('data:'),
+    );
+
+    for (final rawLine in lines) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       final payload = line.substring(5).trim();
@@ -3058,78 +3066,145 @@ JSON.stringify({
       try {
         decoded = jsonDecode(payload);
       } catch (_) {
-        collectedText.write(payload);
+        if (assistantTextActive) assistantText.write(payload);
+        final candidate =
+            _extractSemanticJsonObjectFromText(assistantText.toString());
+        if (candidate != null) return candidate;
         continue;
       }
 
-      final candidate = _findSemanticJson(decoded);
-      if (candidate != null) return candidate;
-
-      _appendSemanticStrings(decoded, collectedText);
-      final streamedCandidate =
-          _extractSemanticJsonObjectFromText(collectedText.toString());
-      if (streamedCandidate != null) return streamedCandidate;
-    }
-
-    final framedCandidate =
-        _extractSemanticJsonObjectFromText(collectedText.toString());
-    if (framedCandidate != null) return framedCandidate;
-
-    // The network probe also stores raw XHR/fetch bodies. Those bodies do not
-    // necessarily contain "data:" records, so inspect the captured body
-    // directly before declaring semantic extraction unsuccessful.
-    try {
-      final decodedRaw = jsonDecode(raw);
-      final decodedCandidate = _findSemanticJson(decodedRaw);
-      if (decodedCandidate != null) return decodedCandidate;
-      final decodedStrings = StringBuffer();
-      _appendSemanticStrings(decodedRaw, decodedStrings);
-      final nestedCandidate =
-          _extractSemanticJsonObjectFromText(decodedStrings.toString());
-      if (nestedCandidate != null) return nestedCandidate;
-    } catch (_) {
-      // Raw capture is not necessarily a standalone JSON document.
-    }
-
-    final rawCandidates = <String>[
-      raw,
-      raw.replaceAll(r'\"', '"'),
-      raw.replaceAll(r'\\n', '\\n').replaceAll(r'\\r', '\\r'),
-    ];
-
-    for (final candidateText in rawCandidates) {
-      final candidate = _extractSemanticJsonFromEncodedText(candidateText);
-      if (candidate != null) return candidate;
-    }
-
-    return null;
-  }
-
-  static String? _findSemanticJson(dynamic value) {
-    if (value is Map) {
-      if (value.containsKey('intent_class') &&
-          value.containsKey('operations')) {
+      var layers = 0;
+      while (decoded is String && layers < 4) {
         try {
-          if (!_isSemanticTemplateCandidate(value)) {
-            return jsonEncode(value);
-          }
-        } catch (_) {}
+          decoded = jsonDecode(decoded);
+          layers++;
+        } catch (_) {
+          break;
+        }
       }
-      for (final nested in value.values) {
-        final candidate = _findSemanticJson(nested);
+
+      assistantTextActive = _appendAssistantSemanticEvent(
+        decoded,
+        assistantText,
+        assistantTextActive,
+      );
+      final candidate =
+          _extractSemanticJsonObjectFromText(assistantText.toString());
+      if (candidate != null) return candidate;
+
+      // A top-level semantic object in an event is a direct response. Do not
+      // recursively discover one inside user/system/context envelopes.
+      if (decoded is Map &&
+          decoded.containsKey('intent_class') &&
+          decoded.containsKey('operations')) {
+        final directEvent = _findSemanticJson(decoded);
+        if (directEvent != null) return directEvent;
+      }
+    }
+
+    final assistantCandidate =
+        _extractSemanticJsonObjectFromText(assistantText.toString());
+    if (assistantCandidate != null) return assistantCandidate;
+
+    // Non-SSE XHR bodies have no event role metadata. Support only explicit
+    // standalone semantic objects or encoded response strings in that case.
+    if (!hasDataFrames) {
+      try {
+        final decodedRaw = jsonDecode(raw);
+        if (decodedRaw is Map &&
+            decodedRaw.containsKey('intent_class') &&
+            decodedRaw.containsKey('operations')) {
+          return _findSemanticJson(decodedRaw);
+        }
+        final decodedStrings = StringBuffer();
+        _appendSemanticStrings(decodedRaw, decodedStrings);
+        final nestedCandidate =
+            _extractSemanticJsonObjectFromText(decodedStrings.toString());
+        if (nestedCandidate != null) return nestedCandidate;
+      } catch (_) {
+        // Raw capture is not necessarily a standalone JSON document.
+      }
+
+      final rawCandidates = <String>[
+        raw,
+        raw.replaceAll(r'\"', '"'),
+        raw.replaceAll(r'\\n', '\n').replaceAll(r'\\r', '\r'),
+      ];
+      for (final candidateText in rawCandidates) {
+        final candidate = _extractSemanticJsonFromEncodedText(candidateText);
         if (candidate != null) return candidate;
       }
-    } else if (value is List) {
-      for (final nested in value) {
-        final candidate = _findSemanticJson(nested);
-        if (candidate != null) return candidate;
-      }
-    } else if (value is String) {
-      return _extractSemanticJsonFromEncodedText(value);
     }
     return null;
   }
 
+  /// Reconstruct assistant-authored text only. The return value tracks
+  /// ownership of subsequent path-only deltas; user/system/context envelopes
+  /// clear that ownership instead of contributing their strings to the plan.
+  static bool _appendAssistantSemanticEvent(
+    dynamic value,
+    StringBuffer output,
+    bool assistantTextActive,
+  ) {
+    if (value is List) {
+      var active = assistantTextActive;
+      for (final item in value) {
+        active = _appendAssistantSemanticEvent(item, output, active);
+      }
+      return active;
+    }
+    if (value is! Map) return assistantTextActive;
+
+    final message = value['message'];
+    if (message is Map) {
+      final author = message['author'];
+      final role = author is Map ? author['role'] : null;
+      final content = message['content'];
+      final contentType = content is Map ? content['content_type'] : null;
+      if (role != 'assistant' || contentType == 'model_editable_context') {
+        return false;
+      }
+      if (content is Map && contentType == 'text') {
+        final parts = content['parts'];
+        if (parts is List) {
+          for (final part in parts) {
+            if (part is String) output.write(part);
+          }
+        } else if (content['text'] is String) {
+          output.write(content['text'] as String);
+        }
+        return true;
+      }
+    }
+
+    final patchValue = value['v'];
+    if (patchValue is List) {
+      var active = assistantTextActive;
+      for (final patch in patchValue) {
+        active = _appendAssistantSemanticEvent(patch, output, active);
+      }
+      return active;
+    }
+    if (patchValue is Map) {
+      return _appendAssistantSemanticEvent(
+        patchValue,
+        output,
+        assistantTextActive,
+      );
+    }
+
+    final path = value['p'];
+    final operation = value['o'];
+    if (assistantTextActive &&
+        path is String &&
+        path.startsWith('/message/content/parts/') &&
+        (operation == 'append' || operation == 'replace') &&
+        patchValue is String) {
+      if (operation == 'replace') output.clear();
+      output.write(patchValue);
+    }
+    return assistantTextActive;
+  }
   static void _appendSemanticStrings(dynamic value, StringBuffer output) {
     if (value is String) {
       _writeNormalizedSemanticFragment(value, output);
