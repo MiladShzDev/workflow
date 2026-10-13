@@ -509,3 +509,11 @@ The latest real Desktop rerun passed the targeted Flutter tests (41 and 7 tests)
 - Restored `_findSemanticJson`, which was still referenced by semantic extraction but had been omitted during the SSE refactor.
 - Added a recursion-depth guard and retained canonical semantic-template rejection.
 - Fix commit: f3aa8585598c7793360df49106db8a780ae38271. Local test/analyzer validation remains pending.
+
+
+### 2026-10-13 — Recover multiply encoded semantic payloads in assistant constants (validation pending)
+
+- The real Desktop run captured a complete 20,431-character SSE stream with 17 valid JSON data events, but semantic extraction returned an empty response. The event batch included the allowlisted assistant constants path.
+- Added bounded recursive decoding for encoded string values within assistant-owned `model_dil_v2/constants` patches and a regression test for a batched, multiply encoded payload.
+- Code commit: `38883c34c20a64cb6adfe33320b2c454c437be61`; regression test: `06beef1a048f6687f8a1cb9e6e970ab884d62f1e`.
+- Local formatting/tests/analyzer and real Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
