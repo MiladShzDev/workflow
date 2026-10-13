@@ -1,3 +1,9 @@
+## 2026-10-13 — Cross-channel semantic extraction fallback (validation pending)
+
+The extractor now has a last-resort path to reconstruct a semantic JSON document split across assistant-visible text and assistant-owned model_dil_v2 constants. The candidate must be complete valid JSON with `intent_class` and `operations`, and cannot be the known template. User/system/context content is not combined. Regression tests cover split recovery and malformed-join rejection. This change is based on content-free log diagnostics; the raw provider payload did not establish the exact split. Dart formatting, focused Flutter tests, analyzer, and real Desktop E2E remain NOT RUN. Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 stays blocked.
+
+---
+
 ## 2026-10-13 — WebKit process-termination recovery added (validation pending)
 
 - The Desktop WebView now reports `webContentProcessTerminated` to the manager; recovery is guarded by lifecycle generation and controller identity and uses a generation-specific AIWebView key.
