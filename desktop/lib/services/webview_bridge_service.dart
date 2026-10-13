@@ -3152,7 +3152,10 @@ JSON.stringify({
           break;
         }
       }
-      final summary = _summarizeChatGPTPlanningEvent(decoded);
+      final summary = _summarizeChatGPTPlanningEvent(
+        decoded,
+        interactionKind: interactionKind,
+      );
       if (layers > 0) summary['decoded_json_string_layers'] = layers;
       events.add(summary);
     }
@@ -3165,7 +3168,10 @@ JSON.stringify({
     });
   }
 
-  static Map<String, dynamic> _summarizeChatGPTPlanningEvent(dynamic value) {
+  static Map<String, dynamic> _summarizeChatGPTPlanningEvent(
+    dynamic value, {
+    String interactionKind = 'planning',
+  }) {
     if (value is String) {
       var backslashCount = 0;
       var quoteCount = 0;
@@ -3230,7 +3236,9 @@ JSON.stringify({
         summary['content_type'] = content is Map ? content['content_type'] : null;
       }
       if (patchValue['type'] != null) summary['message_type'] = patchValue['type'];
-      summary['has_prompt_markers'] = _containsPlanningPromptMarkers(jsonEncode(patchValue));
+      summary['has_prompt_markers'] = interactionKind == 'semantic_admission'
+          ? _containsSemanticAdmissionPromptMarkers(jsonEncode(patchValue))
+          : _containsPlanningPromptMarkers(jsonEncode(patchValue));
     } else if (patchValue is String) {
       summary['fragment_length'] = patchValue.length;
     } else if (patchValue is List) {
@@ -3268,6 +3276,14 @@ JSON.stringify({
   static bool _containsPlanningPromptMarkers(String value) {
     final normalized = value.toLowerCase();
     return (normalized.contains('mission_id') && normalized.contains('project_intent')) || normalized.contains('myagent generic project planner') || normalized.contains('required_shape');
+  }
+
+  static bool _containsSemanticAdmissionPromptMarkers(String value) {
+    final normalized = value.toLowerCase();
+    return normalized.contains('natural language understanding layer') &&
+        normalized.contains('user request:') &&
+        normalized.contains('intent_class') &&
+        normalized.contains('operations');
   }
 
   @visibleForTesting
