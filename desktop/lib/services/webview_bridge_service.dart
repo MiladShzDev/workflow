@@ -3594,6 +3594,15 @@ JSON.stringify({
       // accepted after the extracted substring passes jsonDecode and the
       // semantic-key checks in _extractSemanticJsonObjectFromText.
       final variants = <String>[
+        // Collapse any number of serialization escapes in one step. The
+        // previous single-layer substitutions could expand into a broad
+        // search tree and exhaust the 32-candidate budget before reaching
+        // the normalized semantic object.
+        candidateText.replaceAll(RegExp(r'\\+"'), '"'),
+        candidateText
+            .replaceAll(RegExp(r'\\+u0022'), '"')
+            .replaceAll(RegExp(r'\\+u007B'), '{')
+            .replaceAll(RegExp(r'\\+u007D'), '}'),
         candidateText.replaceAll('$slash"', '"'),
         candidateText.replaceAll('$slash$slash', slash),
         candidateText.replaceAll(r'\u0022', '"'),
