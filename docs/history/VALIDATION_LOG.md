@@ -1,3 +1,12 @@
+## 2026-10-13 — Assistant-owned semantic metadata reconstruction (validation pending)
+
+- Latest real Desktop evidence: the completed capture still contains semantic key markers but no extractable semantic map. The event sequence includes an assistant text message and patches to `/message/content/parts/0`, `/message/metadata/model_dil_v2/constants`, and `/message/metadata/model_dil_v2/fallbackMarkdown`.
+- Source change: reconstruct semantic candidate text from the allowlisted `model_dil_v2/constants` patch only while an assistant-authored text message is active. The visible fallbackMarkdown is not parsed as semantic data; user/system/context events clear ownership and metadata accumulation. Added two regression cases for the constants path and context-only rejection.
+- Remote commits: source `16c790dd5f9487bc52ca0dd0b93abc68d9a4c003`, recursive ownership fix `78cb74edf0de5342595d5a3a1ed6c19696be9f6d`; tests `fe7e792d9357e4b26e1ca273b21a2bd00c750596` and newline framing correction `83ef27001f0cc89ea3b919de08fae0531d2e6f32`.
+- Validation: NOT RUN here. Do not treat previous test results as validation of these edits. Run formatter, the focused semantic extraction test, bridge service test, analyzer, then the real macOS Desktop acceptance task. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Semantic JSON string extraction follow-up (PENDING)
 
 - Input evidence from the latest `log.txt`: focused Flutter tests passed before this change (40 semantic extraction tests and 7 service tests); real macOS E2E failed. Capture was complete at 11,573 chars with 7 valid JSON data events, but semantic extraction returned null (`semantic_map_count=0`, `semantic_encoded_string_count=1`).
