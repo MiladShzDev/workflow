@@ -1,3 +1,12 @@
+## 2026-10-13 — Preserve nested semantic object in constants patch (validation pending)
+
+- Latest macOS run: capture completed at 20,437 characters with 17 valid JSON data lines; observed patch batch includes `append:/message/metadata/model_dil_v2/constants` whose value is a Map. Extractor still returned zero characters and Backend rejected the provider response as `semantic_resolution_failed`.
+- Follow-up source change: inspect the assistant-owned constants patch for an explicit semantic object before flattening nested values; added a regression test for a nested semantic object in a constants map.
+- Commits: source `0f1ca79f80b7c835039d53be44ddf6958d6b3c9c`; test `ef64f9f666787f18a1268107e514eb9ec2e5dfac`.
+- Validation NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Assistant-owned semantic metadata reconstruction (validation pending)
 
 - Latest real Desktop evidence: the completed capture still contains semantic key markers but no extractable semantic map. The event sequence includes an assistant text message and patches to `/message/content/parts/0`, `/message/metadata/model_dil_v2/constants`, and `/message/metadata/model_dil_v2/fallbackMarkdown`.
