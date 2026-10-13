@@ -230,6 +230,30 @@ void main() {
     expect(diagnostics, isNot(contains('SECRET_NESTED_GOAL')));
   });
 
+  test('semantic constants diagnostics report value shape without payload content', () {
+    const secret = 'PRIVATE_GOAL';
+    final sse = 'data: ${jsonEncode({
+      'p': '/message/metadata/model_dil_v2/constants',
+      'o': 'append',
+      'v': {'payload': '{"intent_class":"TASK","goal":"${secret}"}'},
+    })}\\ndata: [DONE]\\n';
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('"semantic_constants_patch_count":1'));
+    expect(diagnostics, contains('"semantic_constants_root_types":["object"]'));
+    expect(diagnostics, contains('"semantic_constants_map_entry_count":1'));
+    expect(diagnostics, contains('"semantic_constants_string_count":1'));
+    expect(diagnostics, contains('"semantic_constants_intent_marker_string_count":1'));
+    expect(diagnostics, contains('"semantic_constants_operations_marker_string_count":0'));
+    expect(diagnostics, isNot(contains(secret)));
+    expect(diagnostics, isNot(contains('PRIVATE_GOAL')));
+  });
+
   test('semantic diagnostics classify undecodable semantic-looking strings safely', () {
     const undecodable = 'PREFIX_SECRET intent_class TASK operations SECRET_PAYLOAD';
     final sse = 'data: ${jsonEncode({
