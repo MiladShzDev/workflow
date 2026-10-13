@@ -450,6 +450,7 @@ class WebViewBridgeService {
     String? lastResponse;
     int stableCount = 0;
     var semanticFallbackDiagnosticsLogged = false;
+    var completedSemanticFallbackMissSamples = 0;
 
     while (DateTime.now().isBefore(deadline)) {
       if (_isCancelled(requestId)) {
@@ -609,6 +610,39 @@ class WebViewBridgeService {
                         snapshot.messageCount,
                       ))
             : false;
+
+        // A completed SSE stream is terminal evidence. If it has no semantic
+        // payload and the DOM/body fallback cannot provide a fresh valid graph,
+        // do not misreport the known semantic-admission failure as a 60-second
+        // transport timeout. Allow a short bounded window for UI rendering.
+        if (interactionKind == 'semantic_admission' &&
+            semanticCaptureAvailable &&
+            semanticStreamComplete &&
+            networkSemanticResponse == null) {
+          if (finalCandidate.isEmpty || candidateRejected) {
+            completedSemanticFallbackMissSamples++;
+          } else {
+            completedSemanticFallbackMissSamples = 0;
+          }
+          if (shouldFailCompletedSemanticFallback(
+            streamComplete: semanticStreamComplete,
+            candidatePresent: finalCandidate.isNotEmpty,
+            candidateRejected: candidateRejected,
+            consecutiveMisses: completedSemanticFallbackMissSamples,
+          )) {
+            final reason = finalCandidate.isEmpty
+                ? 'semantic_payload_missing'
+                : 'semantic_fallback_rejected';
+            debugPrint(
+              'E2E SEMANTIC_FALLBACK_TERMINAL_FAILURE provider=$provider '
+              'request=$requestId reason=$reason '
+              'miss_samples=$completedSemanticFallbackMissSamples',
+            );
+            return _ObservationResult(reason: reason);
+          }
+        } else {
+          completedSemanticFallbackMissSamples = 0;
+        }
 
         if ((interactionKind == 'semantic_admission' ||
                 interactionKind == 'planning') &&
@@ -832,6 +866,18 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool emitsExecutionCompletion(String interactionKind) {
     return interactionKind == 'execution';
+  }
+
+  @visibleForTesting
+  static bool shouldFailCompletedSemanticFallback({
+    required bool streamComplete,
+    required bool candidatePresent,
+    required bool candidateRejected,
+    required int consecutiveMisses,
+  }) {
+    return streamComplete &&
+        (!candidatePresent || candidateRejected) &&
+        consecutiveMisses >= 3;
   }
 
   @visibleForTesting
