@@ -1,3 +1,11 @@
+## 2026-10-13 — Completed ChatGPT semantic capture failure handling (validation pending)
+
+- Latest log confirms capture completion (HTTP 200, 7,880 bytes, three data lines, terminal marker) but semantic extraction returns null.
+- The observer now reports completed semantic-admission extraction failure immediately instead of masking it as a 60-second response timeout. Safe diagnostics use the semantic extractor and report metadata only.
+- Regression coverage added. The underlying parser mismatch is not yet proven or fixed. No local formatter, Flutter test, analyzer, or macOS Desktop E2E was run. PR #302 remains Draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — ChatGPT SSE capture/readback diagnostics (validation pending)
 
 - Added bounded, metadata-only capture stage records for reader acquisition and each pending stream read. Completed/error metadata now includes byte/chunk counters, stop reason, terminal/completion flags, and published-state lengths; no SSE response body is logged.
