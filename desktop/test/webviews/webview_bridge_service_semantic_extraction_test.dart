@@ -862,6 +862,47 @@ void main() {
   });
 
   test(
+    'probe diagnostics expose SSE reader counters and completion metadata',
+    () {
+      final diagnostics =
+          WebViewBridgeService.inspectChatGPTNetworkProbeDiagnostics([
+        {
+          'kind': 'fetch-response-meta',
+          'method': 'POST',
+          'status': 200,
+          'url': 'https://chatgpt.com/backend-api/f/conversation?token=SECRET',
+          'at': 12346,
+          'response_meta': {
+            'body_length': 7882,
+            'capture_bytes': 7882,
+            'capture_byte_limit': 4194304,
+            'chunk_count': 3,
+            'total_chunk_bytes': 7882,
+            'last_chunk_bytes': 1024,
+            'read_count': 4,
+            'capture_stage': 'state-published',
+            'terminal_seen': true,
+            'capture_complete': true,
+            'semantic_state_length': 7882,
+            'latest_state_length': 7882,
+            'response_body': 'SECRET_RESPONSE_BODY',
+          },
+        },
+      ]);
+
+      expect(diagnostics, contains('fetch-response-meta'));
+      expect(diagnostics, contains('"body_length":7882'));
+      expect(diagnostics, contains('"capture_bytes":7882'));
+      expect(diagnostics, contains('"chunk_count":3'));
+      expect(diagnostics, contains('"total_chunk_bytes":7882'));
+      expect(diagnostics, contains('"capture_stage":"state-published"'));
+      expect(diagnostics, contains('"capture_complete":true'));
+      expect(diagnostics, isNot(contains('SECRET')));
+      expect(diagnostics, isNot(contains('SECRET_RESPONSE_BODY')));
+    },
+  );
+
+  test(
     'probe diagnostics expose bounded capture failures without query or body data',
     () {
       final diagnostics =
