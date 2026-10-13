@@ -1,3 +1,8 @@
+### Cross-channel semantic reconstruction — 2026-10-13 (validation pending)
+
+The latest Desktop log showed a complete 17,926-character SSE capture with terminal marker, while assistant text and assistant-owned model_dil_v2 constants each contained only partial semantic markers. The extractor now performs one final bounded reconstruction attempt by joining those two assistant-owned channels only after each has independently failed. The joined candidate must still parse as complete JSON, contain both `intent_class` and `operations`, and not be the known template. User/system/context events are not included. Regression tests cover successful split reconstruction and rejection of malformed joins.
+
+This is a hypothesis-driven fallback based on content-free diagnostics; the raw provider payload was not logged, so the exact original fragment boundary is not confirmed. Local Dart formatting, focused Flutter tests, analyzer, and Desktop E2E remain unrun.
 ### WebKit content-process termination recovery — 2026-10-13 (validation pending)
 
 The AIWebView now reports `WebResourceErrorType.webContentProcessTerminated` to the provider manager. The manager guards recovery by lifecycle generation and controller identity, unregisters the dead bridge controller, clears registration/runtime state, and advances the generation. The generation is included in the AIWebView key so recovery creates a new State/controller. ProviderRuntime listens for the explicit recovery-pending state and rebuilds the hidden provider view without replacing healthy views on ordinary ready/status notifications.
