@@ -68,8 +68,12 @@ class AIWebViewManager extends ChangeNotifier {
     // that would synchronously request another build and trigger Flutter's
     // "setState() or markNeedsBuild() called during build" assertion.
     _startLoading(provider);
+    final generation = _lifecycleGenerations[provider]!;
     return AIWebView(
-      key: ValueKey('ai-webview-$provider'),
+      // A new generation must create a new State/controller after WebKit
+      // terminates its content process; a provider-only key would reuse the
+      // dead controller's State.
+      key: ValueKey('ai-webview-$provider-$generation'),
       provider: provider,
       url: url,
       hidden: hidden,
@@ -77,6 +81,14 @@ class AIWebViewManager extends ChangeNotifier {
         await _handleControllerReady(
           provider,
           controller,
+          generation,
+        );
+      },
+      onWebContentProcessTerminated: (controller) {
+        handleWebContentProcessTerminated(
+          provider,
+          controller,
+          generation,
         );
       },
     );
@@ -95,11 +107,12 @@ class AIWebViewManager extends ChangeNotifier {
   Future<void> _handleControllerReady(
     String provider,
     WebViewController controller,
+    int generation,
   ) async {
-    if (_disposed) return;
-
-    final generation = _lifecycleGenerations[provider] ?? 0;
-    if (_disconnectedProviders.contains(provider)) return;
+    if (!_isCurrentGeneration(provider, generation) ||
+        _disconnectedProviders.contains(provider)) {
+      return;
+    }
 
     _createdProviders.add(provider);
     _controllers[provider] = controller;
@@ -107,8 +120,7 @@ class AIWebViewManager extends ChangeNotifier {
 
     if (!_isCurrentGeneration(provider, generation) ||
         _disconnectedProviders.contains(provider)) {
-      WebViewBridgeService.unregister(provider);
-      _controllers.remove(provider);
+      _unregisterControllerIfCurrent(provider, controller);
       return;
     }
 
@@ -116,10 +128,7 @@ class AIWebViewManager extends ChangeNotifier {
 
     if (!_isCurrentGeneration(provider, generation) ||
         _disconnectedProviders.contains(provider)) {
-      WebViewBridgeService.unregister(provider);
-      if (_controllers[provider] == controller) {
-        _controllers.remove(provider);
-      }
+      _unregisterControllerIfCurrent(provider, controller);
       return;
     }
 
@@ -129,6 +138,46 @@ class AIWebViewManager extends ChangeNotifier {
       _statuses[provider] = ProviderRuntimeStatus.error;
       notifyListeners();
     }
+  }
+
+  void _unregisterControllerIfCurrent(
+    String provider,
+    WebViewController controller,
+  ) {
+    if (!identical(_controllers[provider], controller)) return;
+    _controllers.remove(provider);
+    WebViewBridgeService.unregister(provider);
+  }
+
+  /// Invalidates a terminated WebKit controller without replaying its request.
+  ///
+  /// The generation and controller identity checks ensure a delayed error from
+  /// an old platform view cannot tear down a replacement controller.
+  void handleWebContentProcessTerminated(
+    String provider,
+    WebViewController controller,
+    int generation,
+  ) {
+    if (!_isCurrentGeneration(provider, generation)) return;
+
+    final current = _controllers[provider];
+    if (current != null && !identical(current, controller)) return;
+
+    _advanceGeneration(provider);
+    _controllers.remove(provider);
+    _registered.remove(provider);
+    _createdProviders.remove(provider);
+    _disconnectedProviders.remove(provider);
+    _statuses[provider] = ProviderRuntimeStatus.loading;
+    WebViewBridgeService.unregister(provider);
+    notifyListeners();
+  }
+
+  /// True only while a process-termination recovery needs the hidden view
+  /// subtree to create a fresh AIWebView.
+  bool needsRuntimeRebuild(String provider) {
+    return !_createdProviders.contains(provider) &&
+        _statuses[provider] == ProviderRuntimeStatus.loading;
   }
 
   Future<void> _registerProvider(String provider, int generation) async {
