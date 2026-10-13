@@ -936,3 +936,9 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - E2E evidence showed the captured stream contained a ChatGPT `add` patch with `author_role=user`, while extraction failed and no workspace operations ran. The adaptive capture loop treated any nested `finished_successfully` / `end_turn` marker as final, without checking whether an assistant message had started; this can truncate the stream at the user's own message.
 - Updated the capture loop to continue past terminal-shaped user-message patches and stop on such a patch only after an assistant role is observed. Semantic-admission completion now trusts the network reader's completion flag rather than inferring completion from any terminal-shaped patch.
 - Change is committed remotely but not formatted or tested locally. Must run focused Flutter tests and real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 blocked; PR #302 remains open/draft/unmerged.
+
+## 2026-10-13 — SSE capture follow-up after failed Phase 25.7 rerun
+
+The local rerun passed the two targeted Flutter test files (41 and 7 tests), but the real Desktop acceptance attempt still failed: capture contained 14,207 characters / 9 valid JSON data events, reported complete, and yielded no semantic object. Diagnostics show the final observed assistant event was `model_editable_context`, not the generated text response. This invalidates the prior assumption that observing any assistant role is sufficient to authorize terminal detection.
+
+A follow-up change on `fix/adaptive-chatgpt-sse-capture` now requires a user text event followed by a subsequent assistant text event before a terminal status can complete capture; role-only/context events are insufficient. Commit: `d5334dc66ee4d95f93bdc86479489c876e00d857`. This change has **not** yet been run through Dart formatting, Flutter tests, or real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
