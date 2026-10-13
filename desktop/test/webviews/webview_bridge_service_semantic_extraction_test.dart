@@ -304,7 +304,7 @@ void main() {
     ];
 
     final events = <String>[
-      'data: \${jsonEncode({
+      'data: ${jsonEncode({
         'p': '',
         'o': 'add',
         'v': {
@@ -318,7 +318,7 @@ void main() {
         },
       })}',
       ...fragments.skip(1).map(
-        (fragment) => 'data: \${jsonEncode({
+        (fragment) => 'data: ${jsonEncode({
           'p': '/message/content/parts/0',
           'o': 'append',
           'v': fragment,
