@@ -1,3 +1,12 @@
+## 2026-10-13 — Prevent stale DOM from masking a fresh semantic body delta (validation pending)
+
+- Semantic fallback selection now evaluates the latest DOM response and body delta independently. A stale/invalid DOM candidate no longer shadows a fresh, valid body delta; if neither candidate proves freshness and schema validity, the fallback returns no candidate.
+- Added regression tests for fresh body-delta selection behind a stale DOM response and fail-closed behavior when both candidates are unusable.
+- Source commit: `38cc3acb2fb05ce1be9645497b44afd8a1aca6b7`; test commit: `29736232984acd2575e2251f8a64a01dfb52f8db`.
+- Local formatting, Flutter tests, analyzer, and Desktop E2E remain NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Normalize baseline comparison and strengthen fallback regression tests (validation pending)
 
 - Normalized the baseline response before comparison, matching the existing response-signature normalization contract. Updated tests so prompt-echo and invalid-schema rejection are exercised with freshness evidence present, rather than failing only because the baseline is missing.
