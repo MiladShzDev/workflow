@@ -1,3 +1,12 @@
+## 2026-10-13 — Role-scoped semantic diagnostics (validation pending)
+
+- Latest Desktop E2E request `5e52ef42-10e4-401c-ac93-1116bf2dc08b` failed with `semantic_resolution_failed` after a complete 17,039-character capture and 17 valid JSON data lines. The assistant-owned constants payload contained no semantic-marker string; whole-stream marker counts may reflect context, not assistant output.
+- Added content-free diagnostics for assistant-owned text/metadata separately from whole-stream markers, plus regression coverage for semantic schema terms present only in system context.
+- Commits: source `c4bafdfce4a7d7aa2dbfae15f548c43db08b03d2`; tests `59f7537973a0fc6636ae9a1af0794b433be08e3a`, `99783e73f2901b8fe69b1a70c663a07f3cd8f7ce`.
+- Validation is pending; no Flutter tests or real Desktop E2E pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Deep-escape semantic extraction follow-up (validation pending)
 
 - Latest Desktop E2E request `e81b42a1-43ea-428f-9755-3734167da26b` failed with `semantic_resolution_failed`. Capture was 20,549 chars, 18 valid JSON data lines, complete, with a constants patch; extraction returned zero chars. The content-free probe found a semantic-looking string but direct outer-layer JSON decoding failed.
