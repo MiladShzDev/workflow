@@ -1,3 +1,11 @@
+## 2026-10-13 — Fail fast on completed semantic stream without admissible payload
+
+- Traced the home-screen prompt through task submission, generic intent admission, internal JSON-only NLU prompt construction, Provider send, and Desktop SSE/DOM extraction.
+- Added a bounded terminal failure classification after three completed-stream fallback misses: `semantic_payload_missing` or `semantic_fallback_rejected`, rather than waiting for a generic response timeout. Semantic schema, freshness, and template checks are unchanged.
+- Added regression tests for the threshold and fail-closed cases. Validation is pending; this does not claim the provider's missing semantic response is fixed.
+
+---
+
 ## 2026-10-13 — Count assistant messages across inspected same-origin frames
 
 - Fixed a DOM freshness blind spot: assistant-role elements are now counted across the top document and inspected same-origin iframes, not just the top-level shell. The DOM walker keeps counting frames even when semantic candidate collection has reached its cap.
