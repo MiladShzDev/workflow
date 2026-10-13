@@ -1,3 +1,13 @@
+## 2026-10-13 — Fresh DOM fallback for semantic admission (validation pending)
+
+- Fixed the Desktop observer control flow so a completed SSE capture with no extracted semantic graph proceeds to the existing DOM/body-delta snapshot path instead of returning `semantic_resolution_failed` before inspecting the UI.
+- DOM/body-delta fallback is fail-closed: the candidate must pass semantic JSON checks (`intent_class` and `operations`, non-template), the message count must increase from the initial snapshot, and the candidate must not equal the previous response or submitted prompt. The stable candidate is checked again before acceptance.
+- Added regression tests for valid fresh fallback and rejection of stale, unchanged, prompt-echo, invalid-schema, and unprovable-freshness candidates.
+- Source commit: `7d8703aa46d7e3233f7fa42ee76dfe52f853f368`; test commit: `2b2ca9b8ccfd8600b715459121d097f1530bc1cc`.
+- Validation is pending: no local Flutter formatter/test/analyzer or real Desktop E2E has been run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Role-scoped semantic diagnostics (validation pending)
 
 - Latest Desktop E2E request `5e52ef42-10e4-401c-ac93-1116bf2dc08b` failed with `semantic_resolution_failed` after a complete 17,039-character capture and 17 valid JSON data lines. The assistant-owned constants payload contained no semantic-marker string; whole-stream marker counts may reflect context, not assistant output.
