@@ -1,3 +1,13 @@
+## 2026-10-13 — Correct semantic-admission prompt diagnostics (validation pending)
+
+- The latest macOS log's `has_prompt_markers=false` was not evidence that the NLU prompt was absent: the diagnostic incorrectly used planning-only markers (`mission_id`, `project_intent`, planner label, `required_shape`) for semantic admission.
+- Updated event summarization to use interaction-specific markers. Semantic admission now checks for the NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations`; diagnostics emit only a boolean and never the prompt/task content.
+- Added regression tests for a correctly recognized NLU prompt, privacy-safe diagnostics, and rejection of planning-only markers as NLU evidence.
+- Commits: implementation `b1e9e168017a4aed7ca6b88461bf3aeeb7e56ba2`; tests `abcbb7434757b5210d4b171ff0995a28da299a9a`.
+- This corrects misleading instrumentation, not the missing semantic response itself. Local formatting, focused Flutter tests, analyzer, and real macOS E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Trace Run Task prompt flow and classify missing semantic payload (validation pending)
 
 - Traced the visible prompt field in `desktop/lib/main.dart` (`AgentHome` TextField) through `sendMessage()` → `TaskService.queueTask()` → `POST /api/v1/task` → `TaskRunner.run()` → `ApplicationIntentIntegrationBoundary.evaluate_async()` → `NaturalLanguageIntentResolver.resolve_async()`.
