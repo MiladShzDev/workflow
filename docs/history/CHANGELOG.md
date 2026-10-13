@@ -397,3 +397,13 @@
 - `read_file` is now an admitted local action; `verify_file_content` creates a local read-back action and records an exact-content postcondition for `ExecutionEngine` to check.
 - Desktop UI visibility remains a separate evidence requirement. When requested, the result is explicitly unsuccessful with `workspace_ui_visibility.status=not_verified`; backend filesystem access alone cannot satisfy Desktop UI acceptance.
 - Added regression assertions for graph adaptation and verification metadata. Tests have not been run in this editing environment; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-13 — Nested ChatGPT SSE terminal detection (validation pending)
+
+- The live WebKit capture reader previously inspected only top-level `eventData.v` patches. Terminal status/end-turn patches nested inside patch values or message envelopes could be missed, causing capture to wait until the byte cap and remain incomplete.
+- Runtime terminal detection and the Dart regression helper now inspect nested `v` and `message` structures with a depth bound of 32; existing finite byte limits and the rule that byte-cap exhaustion is incomplete remain unchanged.
+- Added regression cases for nested status patches, nested message status, nested end-turn patches, and non-terminal status.
+- Validation: not run in this remote-editing environment. Run `dart format`, the focused semantic extraction Flutter test, bridge service tests, `flutter analyze`, and real macOS Desktop E2E locally. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+

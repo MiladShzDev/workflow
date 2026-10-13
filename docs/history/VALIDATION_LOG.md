@@ -860,3 +860,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Code changed: `backend/agent/runtime/application_intent_integration.py`, `backend/agent/execution/execution_engine.py`, and `backend/tests/test_application_intent_integration.py`.
 - Intended validation: run the focused application-intent integration tests and the relevant ExecutionEngine/action-result tests locally; then run the exact Phase 25.7 acceptance flow in the macOS Desktop application.
 - Command result: NOT RUN in this editing environment. No PASS is claimed. Exact read-back comparison and UI evidence still require local validation. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-13 — Nested ChatGPT SSE terminal detection (validation pending)
+
+- The live WebKit capture reader previously inspected only top-level `eventData.v` patches. Terminal status/end-turn patches nested inside patch values or message envelopes could be missed, causing capture to wait until the byte cap and remain incomplete.
+- Runtime terminal detection and the Dart regression helper now inspect nested `v` and `message` structures with a depth bound of 32; existing finite byte limits and the rule that byte-cap exhaustion is incomplete remain unchanged.
+- Added regression cases for nested status patches, nested message status, nested end-turn patches, and non-terminal status.
+- Validation: not run in this remote-editing environment. Run `dart format`, the focused semantic extraction Flutter test, bridge service tests, `flutter analyze`, and real macOS Desktop E2E locally. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+

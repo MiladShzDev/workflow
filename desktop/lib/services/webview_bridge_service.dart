@@ -1429,27 +1429,31 @@ class WebViewBridgeService {
                             if (!payload || payload === '[DONE]') continue;
                             try {
                               var eventData = JSON.parse(payload);
-                              var message = eventData && eventData.message;
-                              var patches = eventData && Array.isArray(eventData.v)
-                                ? eventData.v
-                                : [];
-                              if (
-                                (eventData && (
-                                  eventData.status === 'finished_successfully' ||
-                                  eventData.end_turn === true
-                                )) ||
-                                (message && (
-                                  message.status === 'finished_successfully' ||
-                                  message.end_turn === true
-                                )) ||
-                                patches.some(function(patch) {
-                                  return patch && (
-                                    (patch.p === '/message/status' &&
-                                      patch.v === 'finished_successfully') ||
-                                    (patch.p === '/message/end_turn' && patch.v === true)
-                                  );
-                                })
-                              ) {
+                              var isTerminalEvent = function(value, depth) {
+                                if (!value || typeof value !== 'object' || depth > 32) {
+                                  return false;
+                                }
+                                if (
+                                  value.status === 'finished_successfully' ||
+                                  value.end_turn === true ||
+                                  (value.p === '/message/status' &&
+                                    value.v === 'finished_successfully') ||
+                                  (value.p === '/message/end_turn' && value.v === true)
+                                ) {
+                                  return true;
+                                }
+                                if (Array.isArray(value)) {
+                                  return value.some(function(item) {
+                                    return isTerminalEvent(item, depth + 1);
+                                  });
+                                }
+                                // ChatGPT terminal patches can be nested in v arrays
+                                // or message envelopes. Avoid walking arbitrary content
+                                // fields and cap recursion for untrusted provider data.
+                                return isTerminalEvent(value.v, depth + 1) ||
+                                  isTerminalEvent(value.message, depth + 1);
+                              };
+                              if (isTerminalEvent(eventData, 0)) {
                                 terminalSeen = true;
                                 break;
                               }
@@ -2335,30 +2339,38 @@ JSON.stringify({
   /// remains open.
   @visibleForTesting
   static bool isChatGPTSseTerminal(String sseText) {
-    bool isTerminalPatch(dynamic value) {
+    bool isTerminalPatch(dynamic value, [int depth = 0]) {
+      if (depth > 32) return false;
       if (value is List) {
-        return value.any(isTerminalPatch);
+        return value.any((item) => isTerminalPatch(item, depth + 1));
       }
       if (value is! Map) return false;
+
+      if (value['status'] == 'finished_successfully' ||
+          value['end_turn'] == true) {
+        return true;
+      }
 
       final path = value['p'];
       final operation = value['o'];
       final patchValue = value['v'];
+      final validOperation = operation is String &&
+          (operation == 'replace' || operation == 'add' || operation == 'patch');
       if (path == '/message/status' &&
-          operation is String &&
-          (operation == 'replace' || operation == 'add' || operation == 'patch') &&
+          validOperation &&
           patchValue == 'finished_successfully') {
         return true;
       }
       if (path == '/message/end_turn' &&
-          patchValue == true &&
-          (operation == 'replace' || operation == 'add' || operation == 'patch')) {
+          validOperation &&
+          patchValue == true) {
         return true;
       }
-      if (patchValue is List && patchValue.any(isTerminalPatch)) {
-        return true;
-      }
-      return false;
+
+      // Match the runtime observer: terminal metadata may be nested in a
+      // patch value or message envelope. The depth bound protects against
+      // unexpectedly deep provider-controlled JSON.
+      return value.values.any((nested) => isTerminalPatch(nested, depth + 1));
     }
 
     for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {

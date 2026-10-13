@@ -1,3 +1,11 @@
+## 2026-10-13 — PR #302 follow-up: nested ChatGPT SSE terminal detection (validation pending)
+
+- Runtime capture and the Dart regression helper now recursively inspect bounded nested patch/message envelopes for terminal status and end-turn markers; capture remains incomplete when the byte budget is reached without a terminal marker.
+- Added focused regression cases. No local formatter, Flutter test, analyzer, or macOS Desktop E2E result is claimed from this editing environment.
+- PR #302 remains Draft and unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Phase 25.7 — local file verification path implemented (validation pending)
 - TASK semantic graphs with supported file mutations/read-back are now routed into the canonical local ActionProtocol path rather than rejected solely because they include verification nodes.
 - Exact file content is checked against the content returned by a successful `read_file` action. Requested Desktop UI visibility remains explicitly `not_verified`; it is not inferred from backend filesystem evidence, and the overall request remains unsuccessful while that evidence is missing.

@@ -88,6 +88,46 @@ void main() {
     expect(WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/status","o":"replace","v":"in_progress"}\n'), isFalse);
   });
 
+  test('detects terminal patches nested in patch values and message envelopes', () {
+    final nestedPatch = 'data: ' + jsonEncode({
+      'v': {
+        'v': [
+          {
+            'p': '/message/status',
+            'o': 'replace',
+            'v': 'finished_successfully',
+          },
+        ],
+      },
+    });
+    final nestedMessage = 'data: ' + jsonEncode({
+      'message': {
+        'status': 'finished_successfully',
+      },
+    });
+    final nestedEndTurn = 'data: ' + jsonEncode({
+      'message': {
+        'v': [
+          {
+            'p': '/message/end_turn',
+            'o': 'patch',
+            'v': true,
+          },
+        ],
+      },
+    });
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(nestedPatch), isTrue);
+    expect(WebViewBridgeService.isChatGPTSseTerminal(nestedMessage), isTrue);
+    expect(WebViewBridgeService.isChatGPTSseTerminal(nestedEndTurn), isTrue);
+    expect(
+      WebViewBridgeService.isChatGPTSseTerminal(
+        'data: ' + jsonEncode({'message': {'status': 'in_progress'}}),
+      ),
+      isFalse,
+    );
+  });
+
   test('extracts response from an open SSE snapshot with a terminal event', () {
     final response = '{"schema_version":"1","plan_id":"plan-1"}';
     final sse = [
