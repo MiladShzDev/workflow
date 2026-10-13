@@ -1,5 +1,14 @@
 
 
+### Fresh semantic DOM fallback — 2026-10-13 (validation pending)
+
+When a completed ChatGPT SSE capture contains no extractable semantic graph, the observer now continues to the existing provider DOM/body-delta snapshot instead of aborting before checking the rendered response. This fallback is allowed only for semantic admission and only when the candidate is valid non-template JSON containing `intent_class` and `operations`, the initial response signature is known, the current message count exceeds the initial count, and the candidate differs from both the baseline response and submitted prompt. The final stable candidate is checked again before returning it. Missing freshness evidence fails closed.
+
+Regression coverage was added in `desktop/test/services/webview_bridge_service_test.dart` for fresh acceptance and stale, missing-baseline, prompt-echo, invalid-schema, and message-count rejection. Source commits: `7d8703aa46d7e3233f7fa42ee76dfe52f853f368`, `05e45fcfd806dd99cfa131c86289baf99e78b900`, `29c9959f8ccb6222634661f8a0aa599e0cba8d20`; test commits: `2b2ca9b8ccfd8600b715459121d097f1530bc1cc`, `ac6fa28d69de11ca2d14c3250ab64710ee19545a`, `636eeffec68002df326b6582434fb19eebbebf9e`.
+
+Validation has not been run in this remote-editing environment. Do not treat this implementation as verified until local formatting, focused Flutter tests, analysis, and the actual Desktop E2E pass.
+
+
 ### Structured constants patch follow-up — 2026-10-13
 
 The next real Desktop run showed that the `model_dil_v2/constants` patch value is a `Map` (`value_length=1` in the current diagnostic), while the candidate counters still reported no semantic map. Flattening the map into a string buffer can lose the object boundary. The Bridge now searches this assistant-owned constants value for an explicit semantic object before falling back to bounded string reconstruction. A regression test covers a nested semantic object in a constants map. This is still unvalidated locally and does not establish Phase 25.7 acceptance.# Desktop WebView & Bridge
