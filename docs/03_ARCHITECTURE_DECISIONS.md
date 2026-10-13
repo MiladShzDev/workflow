@@ -1,3 +1,23 @@
+## ADR-043 — Last-resort reconstruction across assistant-owned semantic channels
+
+**Status:** Proposed; local validation and Desktop acceptance pending.
+
+**Context**
+
+The latest Desktop log showed a terminal SSE stream, zero extracted semantic characters, and incomplete `intent_class`/`operations` markers in both assistant text and assistant-owned model_dil_v2 metadata. The raw response was not logged, so the exact fragmentation is not confirmed.
+
+**Decision**
+
+Only after normal assistant-text and assistant-owned constants extraction both fail, try concatenating those two buffers. Admit the result only if it parses as a complete JSON object, contains `intent_class` and `operations`, and is not the known template. Do not merge any user/system/context content or weaken downstream semantic validation.
+
+**Consequences**
+
+- A split semantic object may be recovered without accepting malformed text.
+- The fallback must be covered by tests and validated against a real Desktop run before acceptance.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## ADR-042 — WebKit Content-Process Termination Recovery
 
 **Status:** Proposed — implementation committed remotely; local validation and real Desktop acceptance pending.
