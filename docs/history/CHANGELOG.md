@@ -1,3 +1,10 @@
+## 2026-10-13 — Count assistant messages independently from semantic DOM candidates
+
+- Corrected the semantic fallback freshness signal: assistant message count is now measured independently from the number of semantic JSON candidates extracted from the DOM. This avoids treating “no semantic candidate found” as “no new assistant message.”
+- Added regression coverage for the count precedence and legacy snapshot compatibility. Validation remains pending.
+
+---
+
 ## 2026-10-13 — Reconstruct semantic JSON split across assistant-owned channels (validation pending)
 
 - Added a last-resort semantic extractor path that joins assistant-visible text with assistant-owned model_dil_v2 constants only after independent extraction fails.
