@@ -1,3 +1,10 @@
+## 2026-10-13 — ChatGPT semantic string decoding
+
+- Extended ChatGPT semantic extraction to try bounded nested JSON decoding and escaping variants, including Unicode-escaped quotes/braces. Candidate acceptance remains guarded by JSON parsing, required semantic keys, and canonical-template rejection.
+- Added a regression test for Unicode-escaped semantic JSON embedded in a provider string. Validation pending; no test pass is claimed for this latest edit.
+
+---
+
 ## 2026-10-13 — Semantic SSE shape diagnostics (validation pending)
 
 - Latest macOS trace shows the capture is complete (7,882 chars; three valid JSON data events; terminal marker detected), but semantic extraction still returns null. This disproves a transport timeout as the current failure and localizes the remaining issue to the captured event shape or semantic-candidate filtering.
