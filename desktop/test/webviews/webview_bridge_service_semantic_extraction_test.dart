@@ -1503,6 +1503,45 @@ void main() {
     expect(jsonDecode(extracted!), equals(semantic));
   });
 
+  test('locates semantic-looking SSE strings without exposing their content', () {
+    const privateValue = 'PRIVATE_GOAL_TEXT';
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': ['Working.'],
+            },
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '/message/metadata/model_dil_v2/constants',
+        'o': 'append',
+        'v': {'payload': '{"intent_class":"${privateValue}"}'},
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('"semantic_string_locations":['));
+    expect(diagnostics, contains('"event_index":2'));
+    expect(diagnostics, contains('"scope":"constants"'));
+    expect(diagnostics, contains('"has_intent_class_marker":true'));
+    expect(diagnostics, contains('"has_operations_marker":false'));
+    expect(diagnostics, isNot(contains(privateValue)));
+  });
+
   test('reports completed assistant stream with no semantic markers', () {
     final sse = [
       'data: ${jsonEncode({
