@@ -1,3 +1,13 @@
+## 2026-10-13 — Fresh semantic DOM fallback implemented (validation pending)
+
+- Changed the Desktop observer to continue from a completed but unextractable SSE capture into the existing provider-response snapshot path.
+- Added strict semantic fallback admission: valid non-template JSON with `intent_class` and `operations`, increased message count relative to the initial snapshot, and no equality with the prior response or prompt. Rechecked the stable response before return.
+- Regression tests added for accepted fresh candidates and rejected stale/unchanged/prompt/invalid/unverifiable candidates.
+- Source commit: `7d8703aa46d7e3233f7fa42ee76dfe52f853f368`; test commit: `2b2ca9b8ccfd8600b715459121d097f1530bc1cc`.
+- Command: NOT RUN — Flutter/Dart execution is unavailable in this environment. Result: NOT VALIDATED. No test pass or E2E pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-13 — Role-scoped semantic diagnostics (validation pending)
 
 - Latest macOS run `5e52ef42-10e4-401c-ac93-1116bf2dc08b` captured a complete 17,039-character SSE stream with 17 valid JSON data lines, but extraction returned zero chars. Whole-stream diagnostics found semantic key strings, while the assistant-owned constants payload contained no semantic-marker string; those whole-stream markers therefore do not prove the assistant returned a semantic graph.
