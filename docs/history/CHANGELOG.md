@@ -1,3 +1,9 @@
+## 2026-10-13 — Separate assistant-owned semantic evidence from context markers
+
+- Added content-free SSE diagnostics for semantic markers found in assistant-owned text and allowlisted metadata, separate from whole-stream scans that can include system/user context.
+- Added regression coverage for schema-key words present in system context but absent from assistant output.
+- Validation pending; this is a diagnostic correction, not a semantic-extraction fix or Phase 25.7 acceptance.
+
 ## 2026-10-13 — Deep-escape semantic JSON normalization
 
 - Improved bounded semantic JSON candidate normalization for repeated serialization escapes; added a six-layer nested encoding regression test.
