@@ -1,3 +1,12 @@
+## 2026-10-13 — Fix structured constants path handling (validation pending)
+
+- Code review found that Map-valued SSE patch payloads were recursively traversed before handling their parent path, dropping the allowlisted `/message/metadata/model_dil_v2/constants` context. This is consistent with the observed Map-valued constants event and null semantic extraction.
+- Corrected the processing order so the constants payload is inspected while its trusted assistant-owned path is still available. Ownership gating and semantic schema/template checks are unchanged.
+- Source commit: `88e967ebef76bed37a9018d0dc615965eccbab19`. Existing focused tests cover nested semantic objects and Unicode-escaped semantic JSON inside constants Maps.
+- Validation is pending: this environment has no Dart/Flutter executable or project checkout; no formatter, Flutter test, analyzer, GitHub Actions test, or macOS Desktop E2E was run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Structured constants map extraction follow-up (validation pending)
 
 - Latest Desktop evidence shows `model_dil_v2/constants` arrives as a Map, but the extractor still returns no response. Updated extraction to find a nested explicit semantic object before string flattening and added regression coverage.
