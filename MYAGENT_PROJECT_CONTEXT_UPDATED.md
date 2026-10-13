@@ -1,3 +1,14 @@
+## 2026-10-13 — Trace Run Task prompt flow and classify missing semantic payload (validation pending)
+
+- Traced the visible prompt field in `desktop/lib/main.dart` (`AgentHome` TextField) through `sendMessage()` → `TaskService.queueTask()` → `POST /api/v1/task` → `TaskRunner.run()` → `ApplicationIntentIntegrationBoundary.evaluate_async()` → `NaturalLanguageIntentResolver.resolve_async()`.
+- The app does construct an internal NLU prompt in `ExistingProviderLanguageInterpreter._build_prompt()`; it requests JSON with `intent_class` and `operations`, and sends it via `provider.send(... interaction_kind="semantic_admission")`. The user's input is embedded under `USER REQUEST:`; the user does not need to define this internal prompt.
+- Latest `log.txt` evidence shows a complete SSE capture, but assistant-owned text/metadata have no semantic markers and extraction returns zero characters. This proves the captured assistant response did not yield the required semantic graph; it does not prove why the provider failed to follow the prompt or whether the active conversation context contributed.
+- Added bounded fail-fast classification after three completed-stream fallback misses: `semantic_payload_missing` for no candidate or `semantic_fallback_rejected` for an inadmissible candidate, instead of waiting for the generic response timeout. This is diagnostic/lifecycle correction, not a fix to semantic generation.
+- Source commit: `1202e1a87e93f3ec5e0582ab9c76a69d0b1647b9`; regression tests: `d754c3615d4d331c429bf7d190a7eddda06ab4d4`.
+- Validation NOT RUN: no local Dart formatter, Flutter tests, analyzer, or real macOS Desktop E2E was executed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — DOM freshness count includes inspected frames (validation pending)
 
 - Corrected the DOM snapshot counter to aggregate assistant-role elements across the top-level document and inspected same-origin iframes. The semantic candidate cap no longer stops frame counting.
