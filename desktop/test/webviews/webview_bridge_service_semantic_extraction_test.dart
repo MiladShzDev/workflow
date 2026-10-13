@@ -1038,6 +1038,39 @@ void main() {
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), semantic);
   });
 
+  test('extracts nested semantic object from constants map', () {
+    const semantic = {
+      'intent_class': 'TASK',
+      'language': 'en',
+      'confidence': 1.0,
+      'goal': 'create acceptance files',
+      'operations': [],
+    };
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {'content_type': 'text', 'parts': ['Proceeding.']},
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '/message/metadata/model_dil_v2/constants',
+        'o': 'append',
+        'v': {'semantic_payload': semantic},
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(sse),
+      jsonEncode(semantic),
+    );
+  });
+
   test('does not admit model_dil_v2 constants from context-only messages', () {
     const semantic =
         '{"intent_class":"TASK","language":"en","confidence":1.0,'
