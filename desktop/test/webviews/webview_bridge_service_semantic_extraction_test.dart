@@ -1325,6 +1325,68 @@ void main() {
     expect(jsonDecode(extracted!), equals(semantic));
   });
 
+  test('reconstructs semantic JSON split across assistant text and constants', () {
+    const semantic =
+        '{"intent_class":"TASK","language":"en","confidence":0.99,'
+        '"goal":"Create acceptance artifacts","operations":[]}';
+    const splitAt = 64;
+    final textFragment = semantic.substring(0, splitAt);
+    final metadataFragment = semantic.substring(splitAt);
+
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': [textFragment],
+            },
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '/message/metadata/model_dil_v2/constants',
+        'o': 'append',
+        'v': {'payload': metadataFragment},
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    final extracted = WebViewBridgeService.extractChatGPTJsonFromSse(sse);
+
+    expect(extracted, isNotNull);
+    expect(jsonDecode(extracted!), equals(jsonDecode(semantic)));
+  });
+
+  test('does not combine unrelated assistant channels into invalid JSON', () {
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': ['{"intent_class":"TASK","goal":"unfinished'],
+            },
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '/message/metadata/model_dil_v2/constants',
+        'o': 'append',
+        'v': {'payload': '"operations":[]}'},
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+  });
+
   test('does not admit model_dil_v2 constants from context-only messages', () {
     const semantic =
         '{"intent_class":"TASK","language":"en","confidence":1.0,'
