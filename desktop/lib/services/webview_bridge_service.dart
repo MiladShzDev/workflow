@@ -1207,35 +1207,7 @@ class WebViewBridgeService {
         if (diagnostics is Map<String, dynamic>) {
           final records = diagnostics['records'];
           if (records is List && records.isNotEmpty) {
-            final summary = records.map((entry) {
-              if (entry is! Map) return entry;
-              final meta = entry['response_meta'];
-              final metaMap = meta is Map ? meta : const {};
-              return {
-                'kind': entry['kind'],
-                'method': entry['method'],
-                'status': entry['status'],
-                'url': entry['url'],
-                'at': entry['at'],
-                'capture_bytes': metaMap['capture_bytes'],
-                'capture_byte_limit': metaMap['capture_byte_limit'],
-                'terminal_seen': metaMap['terminal_seen'],
-                'capture_complete': metaMap['capture_complete'],
-                'error_name': metaMap['error_name'],
-                'content_type': metaMap['content_type'],
-                'body_length': metaMap['body_length'],
-                'likely_sse': metaMap['likely_sse'],
-                'has_intent_class': metaMap['has_intent_class'],
-                'has_operations': metaMap['has_operations'],
-                'data_line_count': metaMap['data_line_count'],
-                'chunk_count': metaMap['chunk_count'],
-                'total_chunk_bytes': metaMap['total_chunk_bytes'],
-              };
-            }).toList();
-            debugPrint(
-              'CHATGPT NETWORK PROBE DIAGNOSTICS '
-              '${jsonEncode(summary)}',
-            );
+            debugPrint(inspectChatGPTNetworkProbeDiagnostics(records));
           } else {
             debugPrint('CHATGPT NETWORK PROBE DIAGNOSTICS records=0');
           }
@@ -2489,6 +2461,49 @@ JSON.stringify({
       'json_type': jsonType,
       if (keys != null) 'json_keys': keys,
     });
+  }
+
+  /// Summarizes bounded network-probe records without response bodies.
+  /// URL query/fragment values are removed before diagnostics are emitted.
+  @visibleForTesting
+  static String inspectChatGPTNetworkProbeDiagnostics(List<dynamic> records) {
+    final summary = records.take(20).map((entry) {
+      if (entry is! Map) return const <String, Object?>{'kind': 'invalid_record'};
+      final meta = entry['response_meta'];
+      final metaMap = meta is Map ? meta : const {};
+      final rawUrl = entry['url'];
+      String? safeUrl;
+      if (rawUrl is String && rawUrl.isNotEmpty) {
+        try {
+          final uri = Uri.parse(rawUrl);
+          safeUrl = uri.replace(query: '', fragment: '').toString();
+        } catch (_) {
+          safeUrl = rawUrl.split('?').first.split('#').first;
+        }
+        if (safeUrl.length > 300) safeUrl = safeUrl.substring(0, 300);
+      }
+      return <String, Object?>{
+        'kind': entry['kind'],
+        'method': entry['method'],
+        'status': entry['status'],
+        'url': safeUrl,
+        'at': entry['at'],
+        'capture_bytes': metaMap['capture_bytes'],
+        'capture_byte_limit': metaMap['capture_byte_limit'],
+        'terminal_seen': metaMap['terminal_seen'],
+        'capture_complete': metaMap['capture_complete'],
+        'error_name': metaMap['error_name'],
+        'content_type': metaMap['content_type'],
+        'body_length': metaMap['body_length'],
+        'likely_sse': metaMap['likely_sse'],
+        'has_intent_class': metaMap['has_intent_class'],
+        'has_operations': metaMap['has_operations'],
+        'data_line_count': metaMap['data_line_count'],
+        'chunk_count': metaMap['chunk_count'],
+        'total_chunk_bytes': metaMap['total_chunk_bytes'],
+      };
+    }).toList();
+    return 'CHATGPT NETWORK PROBE DIAGNOSTICS ' + jsonEncode(summary);
   }
 
   /// Summarizes the captured SSE envelope without logging provider content.
