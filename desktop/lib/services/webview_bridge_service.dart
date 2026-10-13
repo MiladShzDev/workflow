@@ -2672,6 +2672,43 @@ JSON.stringify({
     var invalidJsonDataLineCount = 0;
     var doneMarkerCount = 0;
     var lastDataPayloadLength = 0;
+    var semanticMapCount = 0;
+    var semanticTemplateCandidateCount = 0;
+    var semanticEncodedStringCount = 0;
+    final rootJsonTypes = <String>{};
+    final patchShapes = <String>{};
+
+    void inspectShape(dynamic value, [int depth = 0]) {
+      if (depth > 32) return;
+      if (value is Map) {
+        if (value.containsKey('intent_class') &&
+            value.containsKey('operations')) {
+          semanticMapCount++;
+          if (_isSemanticTemplateCandidate(value)) {
+            semanticTemplateCandidateCount++;
+          }
+        }
+        final operation = value['o'];
+        final patchPath = value['p'];
+        if (operation is String &&
+            patchPath is String &&
+            patchPath.startsWith('/message/')) {
+          patchShapes.add('$operation:$patchPath');
+        }
+        for (final nested in value.values) {
+          inspectShape(nested, depth + 1);
+        }
+      } else if (value is List) {
+        for (final nested in value) {
+          inspectShape(nested, depth + 1);
+        }
+      } else if (value is String) {
+        if (value.contains('intent_class') && value.contains('operations')) {
+          semanticEncodedStringCount++;
+        }
+      }
+    }
+
     for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
@@ -2684,8 +2721,17 @@ JSON.stringify({
         continue;
       }
       try {
-        jsonDecode(payload);
+        final decoded = jsonDecode(payload);
         validJsonDataLineCount++;
+        final rootType = decoded is Map
+            ? 'object'
+            : decoded is List
+                ? 'array'
+                : decoded is String
+                    ? 'string'
+                    : decoded.runtimeType.toString();
+        rootJsonTypes.add(rootType);
+        inspectShape(decoded);
       } catch (_) {
         invalidJsonDataLineCount++;
       }
@@ -2707,6 +2753,11 @@ JSON.stringify({
       'valid_json_data_line_count': validJsonDataLineCount,
       'invalid_json_data_line_count': invalidJsonDataLineCount,
       'last_data_payload_chars': lastDataPayloadLength,
+      'json_root_types': rootJsonTypes.toList()..sort(),
+      'semantic_map_count': semanticMapCount,
+      'semantic_template_candidate_count': semanticTemplateCandidateCount,
+      'semantic_encoded_string_count': semanticEncodedStringCount,
+      'patch_shapes': patchShapes.toList()..sort(),
       'has_intent_class_key': sseText.contains('intent_class'),
       'has_operations_key': sseText.contains('operations'),
       'ends_with_line_boundary':
