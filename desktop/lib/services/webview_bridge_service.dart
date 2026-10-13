@@ -497,21 +497,19 @@ class WebViewBridgeService {
           } else if (
               semanticCaptureAvailable &&
               semanticStreamComplete &&
+              networkSemanticResponse == null &&
               (interactionKind == 'semantic_admission' ||
                   interactionKind == 'planning')) {
-            // A live SSE snapshot can end between deltas or in the middle of
-            // a JSON string. Do not treat a temporarily unextractable snapshot
-            // as a terminal provider failure: keep polling until the probe
-            // confirms completion, then fail promptly if the final stream
-            // still cannot be reconstructed.
-            final failureReason = interactionKind == 'planning'
-                ? 'planning_extraction_failed'
-                : 'semantic_resolution_failed';
+            // A completed SSE stream without an extractable response does not
+            // prove that the rendered assistant message is unusable. Continue
+            // to the bounded DOM/body-delta observer below; semantic fallback
+            // admission independently requires a fresh message and a valid
+            // semantic graph. If no such candidate appears, the observer fails
+            // closed when its deadline expires.
             debugPrint(
-              'E2E SEMANTIC_REJECTED provider=${provider} request=${requestId} '
-              'reason=' + failureReason,
+              'E2E SEMANTIC_DOM_FALLBACK_CHECK provider=${provider} '
+              'request=${requestId} kind=${interactionKind}',
             );
-            return _ObservationResult(reason: failureReason);
           } else if (
               semanticCaptureAvailable &&
               !semanticStreamComplete &&
@@ -548,13 +546,21 @@ class WebViewBridgeService {
             ? (networkSemanticResponse != null &&
                     interactionKind == 'semantic_admission'
                 ? false
-                : _isInvalidResponseCandidate(
-                    finalCandidate,
-                    prompt,
-                    initialSignature,
-                    initialMessageCount,
-                    snapshot.messageCount,
-                  ))
+                : interactionKind == 'semantic_admission'
+                    ? !isAcceptableFreshChatGPTSemanticFallback(
+                        finalCandidate,
+                        prompt,
+                        initialSignature,
+                        initialMessageCount,
+                        snapshot.messageCount,
+                      )
+                    : _isInvalidResponseCandidate(
+                        finalCandidate,
+                        prompt,
+                        initialSignature,
+                        initialMessageCount,
+                        snapshot.messageCount,
+                      ))
             : false;
 
         if ((interactionKind == 'semantic_admission' ||
@@ -669,13 +675,22 @@ class WebViewBridgeService {
 
         final finalResponse = lastResponse?.trim();
         if (finalResponse == null || finalResponse.isEmpty) continue;
-        if (_isInvalidResponseCandidate(
-          finalResponse,
-          prompt,
-          initialSignature,
-          initialMessageCount,
-          snapshot.messageCount,
-        )) {
+        final finalResponseRejected = interactionKind == 'semantic_admission'
+            ? !isAcceptableFreshChatGPTSemanticFallback(
+                finalResponse,
+                prompt,
+                initialSignature,
+                initialMessageCount,
+                snapshot.messageCount,
+              )
+            : _isInvalidResponseCandidate(
+                finalResponse,
+                prompt,
+                initialSignature,
+                initialMessageCount,
+                snapshot.messageCount,
+              );
+        if (finalResponseRejected) {
           continue;
         }
 
@@ -789,6 +804,35 @@ class WebViewBridgeService {
     return response.trim().isNotEmpty &&
         !networkResponseAcceptable &&
         !streamComplete;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableFreshChatGPTSemanticFallback(
+    String response,
+    String prompt,
+    String? initialSignature,
+    int? initialMessageCount,
+    int? currentMessageCount,
+  ) {
+    final candidate = response.trim();
+    if (!isAcceptableChatGPTNetworkSemanticResponse(candidate)) return false;
+
+    // DOM is only a fallback when freshness can be established. A new message
+    // must have appeared after the initial snapshot, and the candidate must
+    // not be a replay of the prior assistant response or the submitted prompt.
+    if (initialMessageCount == null ||
+        currentMessageCount == null ||
+        currentMessageCount <= initialMessageCount) {
+      return false;
+    }
+    final signature = _normalize(candidate);
+    if (signature == _normalize(prompt)) return false;
+    if (initialSignature != null &&
+        initialSignature.isNotEmpty &&
+        signature == initialSignature) {
+      return false;
+    }
+    return true;
   }
 
   @visibleForTesting
