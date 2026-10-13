@@ -1,3 +1,13 @@
+## 2026-10-13 — Correct semantic fallback freshness counter (NOT VALIDATED)
+
+- The latest `log.txt` reported `initial_message_count=0` and `current_message_count=0`. Code inspection found that the DOM snapshot's `count` represented the number of extracted semantic candidates, not the number of assistant messages; because only semantic candidates were counted, freshness could never be established when the response DOM contained no admitted candidate.
+- The snapshot now reports `assistant_message_count` from `[data-message-author-role="assistant"]`, and fallback freshness uses that count. The existing candidate count remains separate. A legacy fallback is retained for snapshots without the new field.
+- Added unit tests for the new count taking precedence over a zero candidate count, plus legacy payload compatibility.
+- Source commit: `8d34b03c5f25b7e5bf2cf59dd38a4b7cffd4ed0f`; test commit: `2f7f7e5a93e7d49a943926d287cacfc7951c6a6d`.
+- Validation: NOT RUN. No local Dart formatting, Flutter test, analyzer, or real macOS Desktop E2E was executed. This fix makes the freshness signal meaningful but does not itself prove that ChatGPT rendered a semantic response. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Cross-channel semantic extraction fallback (NOT VALIDATED)
 
 - Evidence reviewed from `log.txt`: complete SSE capture (17,926 chars; terminal marker seen; 19/19 data lines valid JSON); `semantic_map_count=0`; assistant text and assistant metadata each had an `intent_class` marker but no `operations` marker; extractor returned zero characters; WebKit later terminated. The raw provider content is intentionally absent from diagnostics.
