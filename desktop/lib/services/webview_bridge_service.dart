@@ -3308,6 +3308,48 @@ JSON.stringify({
     output.write(normalized);
   }
 
+  /// Finds an explicit semantic object inside an already trusted payload.
+  ///
+  /// Callers processing role-bearing SSE envelopes must first establish that
+  /// the payload belongs to the assistant response; this helper itself does
+  /// not infer message ownership.
+  static String? _findSemanticJson(dynamic value, {int depth = 0}) {
+    if (depth > 12) return null;
+
+    if (value is Map) {
+      if (value.containsKey('intent_class') &&
+          value.containsKey('operations') &&
+          !_isSemanticTemplateCandidate(value)) {
+        return jsonEncode(value);
+      }
+      for (final nested in value.values) {
+        final candidate = _findSemanticJson(nested, depth: depth + 1);
+        if (candidate != null) return candidate;
+      }
+      return null;
+    }
+
+    if (value is List) {
+      for (final nested in value) {
+        final candidate = _findSemanticJson(nested, depth: depth + 1);
+        if (candidate != null) return candidate;
+      }
+      return null;
+    }
+
+    if (value is String && value.trim().startsWith('{')) {
+      try {
+        final decoded = jsonDecode(value);
+        if (decoded is Map || decoded is List) {
+          return _findSemanticJson(decoded, depth: depth + 1);
+        }
+      } catch (_) {
+        // Not a standalone JSON value.
+      }
+    }
+    return null;
+  }
+
   static bool _isSemanticTemplateCandidate(dynamic value) {
     if (value is! Map) return false;
 
