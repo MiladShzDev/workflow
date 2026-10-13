@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:desktop/services/provider_service.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 import 'package:desktop/webviews/ai_webview_manager.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
   tearDown(ProviderService.resetHttpClient);
@@ -93,6 +94,78 @@ void main() {
     expect(manager.exists('chatgpt_web'), isTrue);
     expect(manager.isConnected('chatgpt_web'), isFalse);
 
+    manager.dispose();
+  });
+
+  test('WebKit termination invalidates the runtime and permits recovery', () {
+    final manager = AIWebViewManager();
+    manager.buildView(
+      'chatgpt_web',
+      'https://chat.openai.com',
+      hidden: true,
+    );
+    final generation = manager.lifecycleGenerationForTesting('chatgpt_web');
+
+    manager.handleWebContentProcessTerminated(
+      'chatgpt_web',
+      WebViewController(),
+      generation,
+    );
+
+    expect(manager.exists('chatgpt_web'), isFalse);
+    expect(manager.status('chatgpt_web'), ProviderRuntimeStatus.loading);
+    expect(manager.needsRuntimeRebuild('chatgpt_web'), isTrue);
+
+    manager.buildView(
+      'chatgpt_web',
+      'https://chat.openai.com',
+      hidden: true,
+    );
+
+    expect(manager.exists('chatgpt_web'), isTrue);
+    expect(manager.needsRuntimeRebuild('chatgpt_web'), isFalse);
+    expect(
+      manager.lifecycleGenerationForTesting('chatgpt_web'),
+      greaterThan(generation),
+    );
+    manager.dispose();
+  });
+
+  test('stale WebKit termination cannot invalidate a replacement runtime', () {
+    final manager = AIWebViewManager();
+    manager.buildView(
+      'chatgpt_web',
+      'https://chat.openai.com',
+      hidden: true,
+    );
+    final staleGeneration =
+        manager.lifecycleGenerationForTesting('chatgpt_web');
+
+    manager.handleWebContentProcessTerminated(
+      'chatgpt_web',
+      WebViewController(),
+      staleGeneration,
+    );
+    manager.buildView(
+      'chatgpt_web',
+      'https://chat.openai.com',
+      hidden: true,
+    );
+    final replacementGeneration =
+        manager.lifecycleGenerationForTesting('chatgpt_web');
+
+    manager.handleWebContentProcessTerminated(
+      'chatgpt_web',
+      WebViewController(),
+      staleGeneration,
+    );
+
+    expect(manager.exists('chatgpt_web'), isTrue);
+    expect(manager.needsRuntimeRebuild('chatgpt_web'), isFalse);
+    expect(
+      manager.lifecycleGenerationForTesting('chatgpt_web'),
+      replacementGeneration,
+    );
     manager.dispose();
   });
 
