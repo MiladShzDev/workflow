@@ -932,3 +932,7 @@ The latest macOS Desktop run captured a complete stream but failed semantic extr
 ## Latest Desktop validation status — 2026-10-13
 
 The current SSE follow-up adds content-free diagnostics for the assistant-text/constants join candidate to help identify whether the next real Desktop capture contains an incomplete, malformed, template, or valid semantic object. This change is not locally validated and does not establish the root cause. Local Flutter/Dart validation and real macOS Desktop E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. See [Desktop WebView Bridge](desktop/DESKTOP_WEBVIEW_BRIDGE.md) and [Validation Log](history/VALIDATION_LOG.md).
+
+## 2026-10-13 — Semantic payload absence classification
+
+The latest E2E event summary indicates that the completed assistant response contains ordinary text only, not a semantic graph in the trusted assistant-owned channels. The bridge now reports this condition separately from JSON decoding failure while continuing to fail closed. The upstream cause of missing semantic output remains unresolved; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 is blocked.
