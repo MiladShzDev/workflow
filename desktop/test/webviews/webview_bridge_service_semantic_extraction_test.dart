@@ -307,7 +307,9 @@ void main() {
             .map(
               (fragment) => 'data: ${jsonEncode({
                 'message': {
+                  'author': {'role': 'assistant'},
                   'content': {
+                    'content_type': 'text',
                     'parts': [fragment],
                   },
                 },
@@ -539,6 +541,16 @@ void main() {
     expect(WebViewBridgeService.extractChatGPTResponseFromSse(sse), expected);
 
     final semanticEvents = [
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {'content_type': 'text', 'parts': ['']},
+          },
+        },
+      },
       {
         'p': '/message',
         'o': 'replace',
@@ -910,6 +922,79 @@ void main() {
 
     expect(extracted, isNotNull);
     expect(jsonDecode(extracted!), equals(semantic));
+  });
+
+  test('scopes semantic SSE reconstruction to assistant text, not context envelopes', () {
+    const semantic =
+        '{"intent_class":"TASK","language":"en","confidence":1.0,'
+        '"goal":"must come from assistant","operations":[]}';
+    final events = [
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'user'},
+            'content': {'content_type': 'text', 'parts': [semantic]},
+          },
+        },
+      },
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'system'},
+            'content': {'content_type': 'text', 'parts': [semantic]},
+          },
+        },
+      },
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'model_editable_context',
+              'parts': [semantic],
+            },
+          },
+        },
+      },
+    ];
+    final contextOnlySse =
+        events.map((event) => 'data: ${jsonEncode(event)}').join('\\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(contextOnlySse),
+      isNull,
+    );
+
+    final assistantSse = [
+      'data: ${jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {'content_type': 'text', 'parts': ['{"intent_class":"TASK",']},
+          },
+        },
+      })}',
+      'data: ${jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '"language":"en","confidence":1.0,"goal":"assistant response","operations":[]}',
+      })}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(assistantSse),
+      '{"intent_class":"TASK","language":"en","confidence":1.0,'
+      '"goal":"assistant response","operations":[]}',
+    );
   });
 
   test('rejects the canonical semantic schema template', () {
