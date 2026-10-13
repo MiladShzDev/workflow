@@ -1436,7 +1436,8 @@ class WebViewBridgeService {
                     var decoder = new TextDecoder();
                     var completed = false;
                     var terminalSeen = false;
-                    var assistantMessageSeen = false;
+                    var userMessageSeen = false;
+                    var assistantResponseTextSeen = false;
                     var captureByteLimit = $chatGPTSseCaptureByteLimit;
                     var reportedMemory = Number(
                       targetWindow.navigator && targetWindow.navigator.deviceMemory
@@ -1493,21 +1494,38 @@ class WebViewBridgeService {
                             if (!payload || payload === '[DONE]') continue;
                             try {
                               var eventData = JSON.parse(payload);
-                              var containsAssistantRole = function(value, depth) {
+                              var containsTextMessageForRole = function(value, role, depth) {
                                 if (!value || typeof value !== 'object' || depth > 32) return false;
                                 if (Array.isArray(value)) return value.some(function(item) {
-                                  return containsAssistantRole(item, depth + 1);
+                                  return containsTextMessageForRole(item, role, depth + 1);
                                 });
-                                var author = value.author;
-                                if (author && typeof author === 'object' &&
-                                    String(author.role || '').toLowerCase() === 'assistant') return true;
-                                if (String(value.author_role || '').toLowerCase() === 'assistant' ||
-                                    String(value.role || '').toLowerCase() === 'assistant') return true;
+                                var author = value.author && typeof value.author === 'object'
+                                  ? String(value.author.role || '').toLowerCase()
+                                  : String(value.author_role || value.role || '').toLowerCase();
+                                var content = value.content && typeof value.content === 'object'
+                                  ? value.content
+                                  : value;
+                                var contentType = String(content.content_type || value.content_type || '').toLowerCase();
+                                var parts = content.parts;
+                                var hasTextParts = Array.isArray(parts) && parts.some(function(part) {
+                                  return typeof part === 'string' && part.length > 0;
+                                });
+                                if (author === role && contentType === 'text' && hasTextParts) return true;
                                 return Object.keys(value).some(function(key) {
-                                  return containsAssistantRole(value[key], depth + 1);
+                                  return containsTextMessageForRole(value[key], role, depth + 1);
                                 });
                               };
-                              if (containsAssistantRole(eventData, 0)) assistantMessageSeen = true;
+                              // A response may contain historical assistant messages and terminal
+                              // statuses. First observe this request's user text, then wait for a
+                              // subsequent assistant text message; role-only/context events do not
+                              // establish that the current response has begun.
+                              var userTextInEvent = containsTextMessageForRole(eventData, 'user', 0);
+                              var assistantTextInEvent = containsTextMessageForRole(eventData, 'assistant', 0);
+                              var assistantResponseSeenBeforeEvent = assistantResponseTextSeen;
+                              if (userTextInEvent) userMessageSeen = true;
+                              else if (userMessageSeen && assistantTextInEvent) {
+                                assistantResponseTextSeen = true;
+                              }
                               var isTerminalEvent = function(value, depth) {
                                 if (!value || typeof value !== 'object' || depth > 32) return false;
                                 if (value.status === 'finished_successfully' || value.end_turn === true ||
@@ -1519,8 +1537,10 @@ class WebViewBridgeService {
                                 return isTerminalEvent(value.v, depth + 1) ||
                                   isTerminalEvent(value.message, depth + 1);
                               };
-                              // User-message patches can be terminal before the assistant reply.
-                              if (assistantMessageSeen && isTerminalEvent(eventData, 0)) {
+                              // Do not let a terminal marker in a context snapshot or user patch
+                              // complete capture. A terminal event is actionable only after the
+                              // current assistant text response was observed in an earlier event.
+                              if (assistantResponseSeenBeforeEvent && isTerminalEvent(eventData, 0)) {
                                 terminalSeen = true;
                                 break;
                               }
