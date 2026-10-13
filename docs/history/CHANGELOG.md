@@ -1,3 +1,11 @@
+## 2026-10-13 — Reconstruct semantic JSON split across assistant-owned channels (validation pending)
+
+- Added a last-resort semantic extractor path that joins assistant-visible text with assistant-owned model_dil_v2 constants only after independent extraction fails.
+- Admission still requires a complete parseable JSON object with `intent_class` and `operations`, and rejects the known semantic template; user/system/context content is never combined.
+- Added regression tests for split reconstruction and invalid-join rejection.
+- Based on the latest log's content-free diagnostics (complete SSE, partial markers in both assistant channels); raw provider content was not logged, so the precise original split is not verified.
+- Validation remains NOT RUN locally: Dart format, focused Flutter tests, analyzer, and real macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-13 — Recover provider WebView after WebKit process termination (validation pending)
 
 - Added a generation- and controller-identity-guarded recovery path for `webContentProcessTerminated`; hidden ProviderRuntime rebuilds only when recovery is explicitly pending.
