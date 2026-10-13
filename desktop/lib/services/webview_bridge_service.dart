@@ -1057,12 +1057,28 @@ class WebViewBridgeService {
     semantic_sse_complete: probe && probe.semantic_sse_complete === true,
     semantic_sse_complete_at: probe && probe.semantic_sse_complete_at
         ? Number(probe.semantic_sse_complete_at)
-        : 0
+        : 0,
+    probe_present: Boolean(probe),
+    record_count: probe && Array.isArray(probe.records) ? probe.records.length : 0,
+    last_record_kind: probe && Array.isArray(probe.records) && probe.records.length
+        ? String(probe.records[probe.records.length - 1].kind || '')
+        : ''
   });
 })();
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
+        debugPrint(
+          'CHATGPT NETWORK PROBE STATE '
+          'kind=$interactionKind '
+          'probe_present=${decoded['probe_present'] == true} '
+          'record_count=${decoded['record_count'] ?? 0} '
+          'last_record_kind=${decoded['last_record_kind'] ?? 'none'} '
+          'semantic_length=${decoded['semantic_sse_length'] ?? 0} '
+          'latest_length=${(decoded['latest_sse'] is String) ? (decoded['latest_sse'] as String).length : 0} '
+          'semantic_complete=${decoded['semantic_sse_complete'] == true} '
+          'latest_complete=${decoded['latest_sse_complete'] == true}',
+        );
         // Reassemble semantic-admission SSE with bounded bridge returns. Keep
         // the original event framing intact by concatenating consecutive
         // slices from the page's captured buffer before running the parser.
@@ -1126,6 +1142,20 @@ class WebViewBridgeService {
           decoded,
           interactionKind: interactionKind,
         );
+        if (interactionKind == 'planning' ||
+            interactionKind == 'semantic_admission') {
+          final selectedCapture = interactionKind == 'semantic_admission'
+              ? sse
+              : latestSse;
+          debugPrint(
+            'CHATGPT NETWORK EXTRACTION '
+            'kind=$interactionKind '
+            'capture_present=${selectedCapture is String && selectedCapture.isNotEmpty} '
+            'capture_length=${selectedCapture is String ? selectedCapture.length : 0} '
+            'capture_complete=${interactionKind == 'semantic_admission' ? decoded['semantic_sse_complete'] == true : decoded['latest_sse_complete'] == true} '
+            'extracted=${extractedNetworkResponse != null}',
+          );
+        }
 
         if (extractedNetworkResponse != null) {
           final semanticPreferred =
@@ -2498,6 +2528,11 @@ JSON.stringify({
         'capture_byte_limit': metaMap['capture_byte_limit'],
         'terminal_seen': metaMap['terminal_seen'],
         'capture_complete': metaMap['capture_complete'],
+        'capture_stage': metaMap['capture_stage'],
+        'last_chunk_bytes': metaMap['last_chunk_bytes'],
+        'read_count': metaMap['read_count'],
+        'semantic_state_length': metaMap['semantic_state_length'],
+        'latest_state_length': metaMap['latest_state_length'],
         'error_name': metaMap['error_name'],
         'content_type': metaMap['content_type'],
         'body_length': metaMap['body_length'],
