@@ -1,3 +1,13 @@
+## 2026-10-13 — Count assistant messages across inspected same-origin frames (NOT VALIDATED)
+
+- The failed Desktop run reported `initial_message_count=0` and `current_message_count=0`, while the snapshot body contained only 66 characters and no DOM candidate. Inspection found that the DOM walker inspects same-origin iframes, but `assistant_message_count` was counted only in the top-level document. This made the freshness gate blind to assistant messages hosted in an inspected frame.
+- Changed the bounded DOM snapshot to aggregate assistant-role elements across each inspected document (top document plus inspected same-origin iframe traversals), independently of semantic candidate extraction. Frame traversal now continues counting even when the candidate list is already full.
+- Regression assertion added: an explicit assistant count of zero takes precedence over a nonzero semantic-candidate count; legacy snapshots remain supported.
+- Source commit: `b00b819245f85fdfe384edec256ea06332f09b4c`; test commit: `ead5696a8ac2fe23b0d161b758cce12f499bee57`.
+- `dart format`, focused Flutter tests, `flutter analyze`, and macOS Desktop E2E have NOT RUN in this editing environment. This is a targeted fix for the observed freshness-count gap, not proof that the provider will emit a valid semantic graph. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Correct semantic fallback freshness counter (NOT VALIDATED)
 
 - The latest `log.txt` reported `initial_message_count=0` and `current_message_count=0`. Code inspection found that the DOM snapshot's `count` represented the number of extracted semantic candidates, not the number of assistant messages; because only semantic candidates were counted, freshness could never be established when the response DOM contained no admitted candidate.
