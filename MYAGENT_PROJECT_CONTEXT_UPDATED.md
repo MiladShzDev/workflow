@@ -1,3 +1,12 @@
+## 2026-10-13 — ChatGPT SSE capture/readback diagnostics (validation pending)
+
+- Added bounded, metadata-only capture stage records for reader acquisition and each pending stream read. Completed/error metadata now includes byte/chunk counters, stop reason, terminal/completion flags, and published-state lengths; no SSE response body is logged.
+- Added Bridge-side state and extraction summaries (probe present, capture lengths, completion flags, final record kind, and extraction result) to distinguish reader progress from Dart read-back/extraction failure.
+- Added regression coverage for safe visibility of reader counters and stop reason, including query/body redaction. This is instrumentation only; the root cause of the empty Bridge response is not yet established.
+- Local formatting, Flutter tests, analyzer, and real macOS Desktop E2E have not been run after these edits. PR #302 remains Draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — ChatGPT SSE reader failure diagnostics (validation pending)
 
 - Added metadata-only `fetch-capture-error` records when the cloned conversation SSE reader throws. The record includes captured byte count, configured cap, terminal/completion flags, event time, and bounded error name; it never records the response body.
