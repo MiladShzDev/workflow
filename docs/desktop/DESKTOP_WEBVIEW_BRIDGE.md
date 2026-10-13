@@ -4,7 +4,7 @@ The AIWebView now reports `WebResourceErrorType.webContentProcessTerminated` to 
 
 The bridge's initial response snapshot is now inside the request `try/finally`, and a controller identity check prevents prompt submission if that controller was unregistered while the snapshot was being read. An interrupted prompt is not automatically replayed. Regression tests cover termination recovery state and rejection of stale-generation termination callbacks.
 
-Source changes: `b4e95413db4d49f02ee345d13a5eda46d687ea77`, `40e2ec25528f4a0d14984c883ac0f6ef584e73f7`, `f949c281bd94be1a142e890fdd95e831cbcada8a`, `ea288f80cefe1d7a5d12de799a0655f479d84cab`, `173d9d4488a4b49a0ceb29b2dc68d14772717859`, `40547e5828f9d7919460394ec0e704330bb60e55`; regression-test commit: `a4d7e12d83b0c8773f559d63af813e14304401dd`.
+Source changes: `b4e95413db4d49f02ee345d13a5eda46d687ea77`, `40e2ec25528f4a0d14984c883ac0f6ef584e73f7`, `f949c281bd94be1a142e890fdd95e831cbcada8a`, `ea288f80cefe1d7a5d12de799a0655f479d84cab`, `173d9d4488a4b49a0ceb29b2dc68d14772717859`, `40547e5828f9d7919460394ec0e704330bb60e55`, `eb06dadbf65d36eafad2ac6a339736cca743d18a`; regression-test commit: `a4d7e12d83b0c8773f559d63af813e14304401dd`.
 
 Local formatting, Flutter tests, `flutter analyze`, and real macOS Desktop E2E have not run in this editing environment. This is not yet proof of runtime recovery or Phase 25.7 acceptance.
 
