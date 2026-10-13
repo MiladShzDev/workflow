@@ -1411,6 +1411,7 @@ class WebViewBridgeService {
                     var lastChunkBytes = 0;
                     var readCount = 0;
                     var captureStage = 'reader-acquired';
+                    var captureStopReason = 'unknown';
                     var decoder = new TextDecoder();
                     var completed = false;
                     var terminalSeen = false;
@@ -1431,10 +1432,23 @@ class WebViewBridgeService {
                       while (capturedBytes < captureByteLimit) {
                         captureStage = 'reader-read-pending';
                         readCount += 1;
+                        record(
+                          'fetch-capture-read-pending',
+                          method,
+                          url,
+                          response.status,
+                          response.ok,
+                          {
+                            'capture_stage': captureStage,
+                            'read_count': readCount,
+                            'capture_bytes': capturedBytes
+                          }
+                        );
                         var item = await reader.read();
                         if (item.done) {
                           completed = true;
                           captureStage = 'reader-done';
+                          captureStopReason = 'reader-done';
                           break;
                         }
                         lastChunkBytes = item.value ? item.value.byteLength : 0;
@@ -1491,6 +1505,7 @@ class WebViewBridgeService {
                         if (terminalSeen) {
                           completed = true;
                           captureStage = 'terminal-marker';
+                          captureStopReason = 'terminal-marker';
                           // Publish the terminal payload before cancelling the
                           // clone. WebKit may delay stream cancellation; response
                           // observation must not depend on that cleanup finishing.
@@ -1516,6 +1531,7 @@ class WebViewBridgeService {
                         // diagnose it without treating it as complete.
                         if (capturedBytes >= captureByteLimit) {
                           captureStage = 'byte-limit';
+                          captureStopReason = 'byte-limit';
                           state.semantic_sse = captured;
                           state.semantic_sse_at = Date.now();
                           state.latest_sse = captured;
@@ -1560,6 +1576,7 @@ class WebViewBridgeService {
                       captureMeta.last_chunk_bytes = lastChunkBytes;
                       captureMeta.read_count = readCount;
                       captureMeta.capture_stage = captureStage;
+                      captureMeta.capture_stop_reason = captureStopReason;
                       captureMeta.terminal_seen = terminalSeen;
                       captureMeta.capture_complete = completed;
                       captureMeta.semantic_state_length =
@@ -1598,6 +1615,7 @@ class WebViewBridgeService {
                           'last_chunk_bytes': lastChunkBytes,
                           'read_count': readCount,
                           'capture_stage': captureStage,
+                          'capture_stop_reason': captureStopReason,
                           'semantic_state_length':
                             typeof state.semantic_sse === 'string'
                               ? state.semantic_sse.length
@@ -2609,6 +2627,7 @@ JSON.stringify({
         'terminal_seen': metaMap['terminal_seen'],
         'capture_complete': metaMap['capture_complete'],
         'capture_stage': metaMap['capture_stage'],
+        'capture_stop_reason': metaMap['capture_stop_reason'],
         'last_chunk_bytes': metaMap['last_chunk_bytes'],
         'read_count': metaMap['read_count'],
         'chunk_count': metaMap['chunk_count'],
