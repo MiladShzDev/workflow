@@ -35,6 +35,66 @@ void main() {
     );
   });
 
+  test('current-turn correlation ignores historical user messages', () {
+    const expectedPrompt = 'Create the acceptance artifacts';
+    final historicalUserEvent = {
+      'message': {
+        'author': {'role': 'user'},
+        'content': {
+          'content_type': 'text',
+          'parts': ['A previous unrelated request'],
+        },
+      },
+    };
+    final currentUserEvent = {
+      'message': {
+        'author': {'role': 'user'},
+        'content': {
+          'content_type': 'text',
+          'parts': ['  Create the ', 'acceptance artifacts  '],
+        },
+      },
+    };
+    final assistantEvent = {
+      'message': {
+        'author': {'role': 'assistant'},
+        'content': {
+          'content_type': 'text',
+          'parts': [expectedPrompt],
+        },
+      },
+    };
+
+    expect(
+      WebViewBridgeService.matchesExpectedChatGPTUserMessage(
+        historicalUserEvent,
+        expectedPrompt,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.matchesExpectedChatGPTUserMessage(
+        currentUserEvent,
+        expectedPrompt,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.matchesExpectedChatGPTUserMessage(
+        assistantEvent,
+        expectedPrompt,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.matchesExpectedChatGPTUserMessage(
+        currentUserEvent,
+        '   ',
+      ),
+      isFalse,
+    );
+  });
+
   test('incomplete stream or valid fresh fallback does not fail as missing payload', () {
     expect(
       WebViewBridgeService.shouldFailCompletedSemanticFallback(
