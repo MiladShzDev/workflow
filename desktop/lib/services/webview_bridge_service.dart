@@ -2906,6 +2906,11 @@ JSON.stringify({
     var semanticConstantsOperationsMarkerStringCount = 0;
     var semanticConstantsSemanticMapCount = 0;
     final semanticConstantsRootTypes = <String>{};
+    // Locate semantic-looking strings within the decoded event tree without
+    // exposing property names or values. This distinguishes assistant text,
+    // allowlisted constants, and unrelated context while preserving privacy.
+    final semanticStringLocations = <Map<String, Object>>[];
+    var dataEventIndex = 0;
     // Keep role-scoped extraction diagnostics separate from whole-stream
     // marker scans: system/user context can contain the schema words without
     // the assistant having returned a semantic object.
@@ -2985,7 +2990,11 @@ JSON.stringify({
       }
     }
 
-    void inspectShape(dynamic value, [int depth = 0]) {
+    void inspectShape(
+      dynamic value, [
+      int depth = 0,
+      String patchScope = 'root',
+    ]) {
       if (depth > 32) return;
       if (value is Map) {
         if (value.containsKey('intent_class') &&
@@ -2997,6 +3006,14 @@ JSON.stringify({
         }
         final operation = value['o'];
         final patchPath = value['p'];
+        final currentPatchScope = patchPath ==
+                '/message/metadata/model_dil_v2/constants'
+            ? 'constants'
+            : patchPath == '/message/content/parts/0'
+                ? 'assistant_text'
+                : patchPath is String && patchPath.startsWith('/message/')
+                    ? 'message_patch'
+                    : patchScope;
         if (patchPath == '/message/metadata/model_dil_v2/constants' &&
             value.containsKey('v')) {
           semanticConstantsPatchCount++;
@@ -3043,14 +3060,29 @@ JSON.stringify({
           patchShapes.add('$operation:$patchPath');
         }
         for (final nested in value.values) {
-          inspectShape(nested, depth + 1);
+          inspectShape(nested, depth + 1, currentPatchScope);
         }
       } else if (value is List) {
         for (final nested in value) {
-          inspectShape(nested, depth + 1);
+          inspectShape(nested, depth + 1, patchScope);
         }
       } else if (value is String) {
-        if (value.contains('intent_class') && value.contains('operations')) {
+        final hasIntentMarker = value.contains('intent_class');
+        final hasOperationsMarker = value.contains('operations');
+        if ((hasIntentMarker || hasOperationsMarker) &&
+            semanticStringLocations.length < 12) {
+          semanticStringLocations.add({
+            'event_index': dataEventIndex,
+            'root_type': 'object',
+            'nesting_depth': depth,
+            'scope': patchScope,
+            'string_length': value.length,
+            'has_intent_class_marker': hasIntentMarker,
+            'has_operations_marker': hasOperationsMarker,
+            'assistant_text_active_before_event': assistantTextActive,
+          });
+        }
+        if (hasIntentMarker && hasOperationsMarker) {
           semanticEncodedStringCount++;
           inspectEncodedSemanticString(value);
         }
@@ -3061,6 +3093,7 @@ JSON.stringify({
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       dataLineCount++;
+      dataEventIndex++;
       final payload = line.substring(5).trim();
       lastDataPayloadLength = payload.length;
       if (payload.isEmpty) continue;
@@ -3079,7 +3112,12 @@ JSON.stringify({
                     ? 'string'
                     : decoded.runtimeType.toString();
         rootJsonTypes.add(rootType);
+        // Set the actual event root type on any locations found in this event.
+        final locationStart = semanticStringLocations.length;
         inspectShape(decoded);
+        for (var i = locationStart; i < semanticStringLocations.length; i++) {
+          semanticStringLocations[i]['root_type'] = rootType;
+        }
         assistantTextActive = _appendAssistantSemanticEvent(
           decoded,
           assistantText,
@@ -3128,6 +3166,7 @@ JSON.stringify({
           semanticStringDecodeFailureCount,
       'semantic_string_failure_reasons':
           semanticStringFailureReasons.toList()..sort(),
+      'semantic_string_locations': semanticStringLocations,
       'patch_shapes': patchShapes.toList()..sort(),
       'semantic_constants_patch_count': semanticConstantsPatchCount,
       'semantic_constants_root_types': semanticConstantsRootTypes.toList()..sort(),
