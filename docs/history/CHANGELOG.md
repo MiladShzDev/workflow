@@ -603,3 +603,9 @@ Added content-free structural diagnostics for string-valued SSE events after the
 - Added content-free diagnostics for the exact combined assistant-text and assistant-owned constants candidate: character count, presence of required semantic markers, and whether a complete non-template semantic JSON object can be extracted.
 - Added regression assertions for valid and invalid cross-channel joins; diagnostics are tested not to expose semantic goal text.
 - This is diagnostic-only and does not prove the production payload's shape or fix the E2E failure. Dart formatting, focused Flutter tests, analyzer, and real macOS Desktop E2E have NOT RUN in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-13 — Distinguish missing semantic output from decode failure
+
+- Added content-free diagnostics for completed SSE captures where assistant-owned text and allowlisted constants lack the required semantic markers.
+- Added regression coverage that confirms ordinary assistant text is not accepted as semantic JSON and is not leaked into diagnostics.
+- No local tests or real Desktop E2E were run; Phase 25.7 remains OPEN / NOT ACCEPTED.
