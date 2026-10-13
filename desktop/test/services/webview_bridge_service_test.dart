@@ -137,7 +137,7 @@ void main() {
         WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
           'Create the acceptance files',
           'Create the acceptance files',
-          null,
+          'previous response signature',
           4,
           6,
         ),
@@ -147,7 +147,7 @@ void main() {
         WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
           '{"goal":"create files"}',
           'Create the acceptance files',
-          null,
+          'previous response signature',
           4,
           6,
         ),
