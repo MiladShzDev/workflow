@@ -1,3 +1,13 @@
+## 2026-10-13 — Completed ChatGPT semantic capture now fails fast (validation pending)
+
+- Latest `log.txt` proves the fetch reader completed: HTTP 200, 7,880 captured bytes, 3 SSE data lines, terminal marker seen, and capture state published. Dart extraction still returned null despite the body containing the `intent_class` and `operations` key strings.
+- Fixed the observer lifecycle gap: a completed semantic-admission stream with no extracted response is now surfaced as a terminal semantic extraction failure instead of being hidden until the 60-second `response_timeout`.
+- Semantic-admission capture diagnostics now measure the semantic JSON extractor (not the planning-response extractor) and report only bounded metadata, including key presence and extracted character count. No response body is logged.
+- Added a regression fixture for semantic diagnostic selection and content redaction. This is a fail-fast/diagnostic correction; it does **not** yet establish why the real 7,880-byte response fails extraction.
+- Validation: no formatter, Flutter test, analyzer, or macOS Desktop E2E was run in this editing environment. Re-run focused tests and the same Desktop acceptance flow to obtain the new `semantic_resolution_failed` reason and semantic extraction metrics. PR #302 remains Draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — ChatGPT SSE capture/readback diagnostics (validation pending)
 
 - Added bounded, metadata-only capture stage records for reader acquisition and each pending stream read. Completed/error metadata now includes byte/chunk counters, stop reason, terminal/completion flags, and published-state lengths; no SSE response body is logged.
