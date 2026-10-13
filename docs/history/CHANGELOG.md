@@ -1,3 +1,11 @@
+## 2026-10-13 — Recover provider WebView after WebKit process termination (validation pending)
+
+- Added a generation- and controller-identity-guarded recovery path for `webContentProcessTerminated`; hidden ProviderRuntime rebuilds only when recovery is explicitly pending.
+- Moved initial response snapshot acquisition inside the bridge request `try/finally` and prevent prompt submission if the controller was unregistered during snapshot acquisition.
+- Added regression tests for recovery state and stale-generation callback rejection. Interrupted prompts are not automatically replayed.
+- Remote code/test commits: `b4e95413db4d49f02ee345d13a5eda46d687ea77`, `40e2ec25528f4a0d14984c883ac0f6ef584e73f7`, `f949c281bd94be1a142e890fdd95e831cbcada8a`, `ea288f80cefe1d7a5d12de799a0655f479d84cab`, `173d9d4488a4b49a0ceb29b2dc68d14772717859`, `a4d7e12d83b0c8773f559d63af813e14304401dd`, `40547e5828f9d7919460394ec0e704330bb60e55`.
+- Validation pending: local formatter, focused Flutter tests, analyzer, and real macOS Desktop E2E have not run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-13 — Fix empty-baseline semantic fallback and add bounded diagnostics
 
 - A fresh semantic DOM/body-delta fallback no longer requires an initial assistant response signature; it still requires a higher assistant-message count and valid semantic graph, while rejecting known replays and prompt echoes.
