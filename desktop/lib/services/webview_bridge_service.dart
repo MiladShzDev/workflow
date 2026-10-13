@@ -2152,6 +2152,7 @@ JSON.stringify({
   var candidates = [];
   var shadowRootCount = 0;
   var searchedRootCount = 1;
+  var assistantMessageCount = 0;
   var sameOriginIframeCount = document.querySelectorAll('iframe').length;
   var searchedIframeCount = 0;
   var responseMarkerHits = [];
@@ -2457,8 +2458,13 @@ JSON.stringify({
   // and topology) before sending a request. On a large ChatGPT transcript this
   // can overwhelm WebKit and make all subsequent JavaScript bridge calls fail.
   function inspectDocument(doc, depth) {
-    if (!doc || !doc.querySelectorAll || candidates.length >= 3 || depth > 1) return;
+    if (!doc || !doc.querySelectorAll || depth > 1) return;
     searchedRootCount += 1;
+    try {
+      assistantMessageCount += doc.querySelectorAll(
+        '[data-message-author-role="assistant"]'
+      ).length;
+    } catch (_) {}
     var scope = String(doc.URL || doc.location || 'document');
     var selectors = [
       '[data-message-author-role="assistant"]',
@@ -2495,7 +2501,7 @@ JSON.stringify({
     if (depth === 0) {
       var frames = [];
       try { frames = doc.querySelectorAll('iframe'); } catch (_) {}
-      for (var j = 0; j < Math.min(frames.length, 3) && candidates.length < 3; j++) {
+      for (var j = 0; j < Math.min(frames.length, 3); j++) {
         addIframeDiagnostic(frames[j], scope);
         try {
           var frameDocument = frames[j].contentDocument;
@@ -2512,9 +2518,6 @@ JSON.stringify({
 
   installMutationProbe();
   inspectDocument(document, 0);
-  const assistantMessageCount = document.querySelectorAll(
-    '[data-message-author-role="assistant"]'
-  ).length;
   return JSON.stringify({
     count: candidates.length,
     assistant_message_count: assistantMessageCount,
