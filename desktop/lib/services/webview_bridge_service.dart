@@ -118,6 +118,13 @@ class WebViewBridgeService {
         provider,
       );
 
+      // The WebKit process may terminate while the initial DOM snapshot is
+      // being read. Never submit the prompt through a controller that has
+      // already been unregistered; a retry must be a new user request.
+      if (!identical(_controllers[provider], controller)) {
+        return _failure(provider, requestId, 'provider_disconnected');
+      }
+
       if (_isCancelled(requestId)) {
         return _failure(provider, requestId, 'cancelled');
       }
