@@ -488,3 +488,10 @@ The latest real Desktop rerun passed the targeted Flutter tests (41 and 7 tests)
 - Semantic SSE reconstruction now accepts content fragments only after an assistant-authored text message establishes ownership; user, system, and model_editable_context envelopes clear the active buffer. Path-only content deltas are replayed only while that assistant message remains active.
 - Added regression coverage for context-only semantic decoys and assistant text split across patch events. Latest source commit: 9d3d0a30aa9786e50bc6df1d81912218aacc6201; latest test-fixture commit: eab29e00c9e7689e551f7feb43f9a5b681886800.
 - Local formatting, focused Flutter tests, analyzer, and real macOS Desktop E2E have not run after these edits. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains open/draft/unmerged.
+
+
+### 2026-10-13 — Restore missing semantic JSON helper
+
+- Restored `_findSemanticJson`, which was still referenced by semantic extraction but had been omitted during the SSE refactor.
+- Added a recursion-depth guard and retained canonical semantic-template rejection.
+- Fix commit: f3aa8585598c7793360df49106db8a780ae38271. Local test/analyzer validation remains pending.
