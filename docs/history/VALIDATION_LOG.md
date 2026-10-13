@@ -1,3 +1,11 @@
+## 2026-10-13 — Semantic JSON string extraction follow-up (PENDING)
+
+- Input evidence from the latest `log.txt`: focused Flutter tests passed before this change (40 semantic extraction tests and 7 service tests); real macOS E2E failed. Capture was complete at 11,573 chars with 7 valid JSON data events, but semantic extraction returned null (`semantic_map_count=0`, `semantic_encoded_string_count=1`).
+- Remote source now tries bounded nested JSON/string decoding and Unicode-escaped quote/brace normalization; a regression test was added. These new edits have not been locally formatted or tested, so the earlier 40/7 results do not validate this change.
+- Required next validation: run formatter, both focused Flutter test files, then rerun macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Semantic SSE shape diagnostics (validation pending)
 
 - Latest macOS trace shows the capture is complete (7,882 chars; three valid JSON data events; terminal marker detected), but semantic extraction still returns null. This disproves a transport timeout as the current failure and localizes the remaining issue to the captured event shape or semantic-candidate filtering.
