@@ -942,3 +942,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 The local rerun passed the two targeted Flutter test files (41 and 7 tests), but the real Desktop acceptance attempt still failed: capture contained 14,207 characters / 9 valid JSON data events, reported complete, and yielded no semantic object. Diagnostics show the final observed assistant event was `model_editable_context`, not the generated text response. This invalidates the prior assumption that observing any assistant role is sufficient to authorize terminal detection.
 
 A follow-up change on `fix/adaptive-chatgpt-sse-capture` now requires a user text event followed by a subsequent assistant text event before a terminal status can complete capture; role-only/context events are insufficient. Commit: `d5334dc66ee4d95f93bdc86479489c876e00d857`. This change has **not** yet been run through Dart formatting, Flutter tests, or real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-13 — Assistant-scoped semantic SSE extraction (NOT LOCALLY VALIDATED)
+
+- Evidence: the supplied macOS run captured a complete 20,663-character stream with 17 valid JSON data events, but extraction still returned an empty response and backend rejected semantic_resolution_failed. The event diagnostics included user/system context and an assistant model_editable_context; no workspace operation or artifact read-back was observed.
+- Change: semantic-admission extraction for data-framed SSE now scopes text reconstruction to an assistant-authored text message and its subsequent /message/content/parts/* deltas. User/system/context envelopes clear the active buffer. Standalone semantic payload and non-SSE raw-body compatibility paths remain separate.
+- Regression tests added for context-only semantic decoys and split assistant text. Validation status: NOT RUN here. Run dart format --set-exit-if-changed lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart, both targeted Flutter test files, flutter analyze, and then the real macOS Desktop E2E.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. PR #302 remains open/draft/unmerged.
