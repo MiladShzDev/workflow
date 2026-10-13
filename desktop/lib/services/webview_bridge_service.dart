@@ -3164,9 +3164,13 @@ JSON.stringify({
       final content = message['content'];
       final contentType = content is Map ? content['content_type'] : null;
       if (role != 'assistant' || contentType == 'model_editable_context') {
+        output.clear();
         return false;
       }
       if (content is Map && contentType == 'text') {
+        // A new assistant message supersedes any prior message text. Subsequent
+        // JSON-patch deltas are then appended to this message only.
+        output.clear();
         final parts = content['parts'];
         if (parts is List) {
           for (final part in parts) {
