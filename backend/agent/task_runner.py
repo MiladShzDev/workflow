@@ -373,7 +373,11 @@ class TaskRunner:
             provider_name=provider_name,
             provider_names=provider_names,
             semantic_intent=(
-                intent_result.execution_intent
+                (
+                    intent_result.execution_intent
+                    if intent_result.execution_intent is not None
+                    else intent_result.resolved_intent
+                )
                 if self.intent_integration is not None
                 and not intent_result.handled
                 else None
