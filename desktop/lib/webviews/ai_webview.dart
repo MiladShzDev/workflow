@@ -36,6 +36,8 @@ class AIWebView extends StatefulWidget {
   final String url;
   final bool hidden;
   final void Function(WebViewController controller)? onControllerReady;
+  final void Function(WebViewController controller)?
+      onWebContentProcessTerminated;
 
   const AIWebView({
     super.key,
@@ -43,6 +45,7 @@ class AIWebView extends StatefulWidget {
     required this.url,
     this.hidden = false,
     this.onControllerReady,
+    this.onWebContentProcessTerminated,
   });
 
   @override
