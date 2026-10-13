@@ -950,3 +950,8 @@ A follow-up change on `fix/adaptive-chatgpt-sse-capture` now requires a user tex
 - Change: semantic-admission extraction for data-framed SSE now scopes text reconstruction to an assistant-authored text message and its subsequent /message/content/parts/* deltas. User/system/context envelopes clear the active buffer. Standalone semantic payload and non-SSE raw-body compatibility paths remain separate.
 - Regression tests added for context-only semantic decoys and split assistant text. Source change series includes latest source commit 9d3d0a30aa9786e50bc6df1d81912218aacc6201; latest regression-test commit is eab29e00c9e7689e551f7feb43f9a5b681886800. Validation status: NOT RUN here. Run dart format --set-exit-if-changed lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart, both targeted Flutter test files, flutter analyze, and then the real macOS Desktop E2E.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. PR #302 remains open/draft/unmerged.
+
+
+### 2026-10-13 — Follow-up compile blocker correction (validation pending)
+
+The user's macOS validation exposed a compile failure: `_findSemanticJson` was referenced by the extraction path but absent after the SSE extractor refactor. Restored the bounded recursive helper, with a depth limit and canonical semantic-template rejection. Fix commit: f3aa8585598c7793360df49106db8a780ae38271. This corrects the reported undefined-method blocker only; tests/analyzer have not yet been rerun after the fix, and no Desktop E2E acceptance is claimed.
