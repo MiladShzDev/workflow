@@ -1,3 +1,11 @@
+## 2026-10-13 — Structured constants map extraction follow-up (validation pending)
+
+- Latest Desktop evidence shows `model_dil_v2/constants` arrives as a Map, but the extractor still returns no response. Updated extraction to find a nested explicit semantic object before string flattening and added regression coverage.
+- Commits: `0f1ca79f80b7c835039d53be44ddf6958d6b3c9c`, `ef64f9f666787f18a1268107e514eb9ec2e5dfac`.
+- Validation not run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; PR #302 remains Draft/unmerged.
+
+---
+
 ## 2026-10-13 — Assistant-owned semantic constants extraction (validation pending)
 
 - Latest Desktop evidence shows semantic markers in a completed capture, with a short assistant text fragment and subsequent `model_dil_v2/constants` metadata patch. The text-only extractor did not resolve a semantic candidate.
