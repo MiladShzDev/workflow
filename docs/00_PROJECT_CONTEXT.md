@@ -1,3 +1,12 @@
+## 2026-10-13 — Semantic decode failure diagnostics (validation pending)
+
+- Added metadata-only diagnostics to distinguish nested JSON decode depth, decoded root types, semantic-map/template discovery, extractor success, and bounded decode failure categories for semantic-looking SSE strings.
+- Added regression tests for multiply encoded constants and malformed semantic-looking strings; diagnostics must not reveal payload text.
+- Commits: source `eaf38d280bbd492e69d3863bb4a0730353758dd5`; tests `c25a6df6e445e52ec5c9b5c583ad92df4fcb7fe6`.
+- Validation has not run here. This instrumentation helps identify the remaining mismatch but does not claim to fix the real Desktop failure. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Nested semantic JSON extraction correction (validation pending)
 
 - Runtime evidence: 11,573-character capture, 7 valid JSON data events, `json_root_types=[object,string]`, `semantic_map_count=0`, `semantic_encoded_string_count=1`, and extraction failure.
