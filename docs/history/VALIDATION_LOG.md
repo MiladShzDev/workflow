@@ -1,3 +1,12 @@
+## 2026-10-14 — Late semantic admission terminal-state guard (NOT VALIDATED)
+
+- Added a TaskRunner guard that re-reads RequestStateManager immediately after `evaluate_async` returns. Missing or terminal state causes a fail-closed result before project initialization or downstream execution.
+- Added `test_late_semantic_admission_result_cannot_initialize_terminal_request` to cover a request finalized while admission is awaited.
+- Validation commands were not run in this environment. Required local validation: focused `backend/tests/test_task_runner_project_execution_composition.py`, related request lifecycle/worker tests, full backend regression, `python -m compileall -q agent api core main.py` from `backend/`, and `git diff --check`; then Desktop validation and real macOS E2E for acceptance.
+- This does not prove provider interaction cancellation or explain the original task failure. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Workspace directory navigation implementation (NOT VALIDATED)
 
 - Added an optional relative `path` query parameter to workspace scan and passed it to the existing safe `FileSystemManager.scan(path)` implementation.
