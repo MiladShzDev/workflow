@@ -1,3 +1,10 @@
+## 2026-10-14 — Cancel cloned ChatGPT capture after semantic admission and refresh sidebar workspace list (IMPLEMENTED / NOT VALIDATED)
+
+- desktop/lib/services/webview_bridge_service.dart now requests cancellation of the cloned SSE reader after a network semantic candidate passes existing acceptance checks. Explicit cleanup remains distinct from upstream stream completion and does not modify the original ChatGPT response stream.
+- desktop/lib/main.dart reloads workspace configuration and root entries after a task reaches terminal status, updating the sidebar's My Workspaces projection as well as the Explorer pane.
+- Evidence from the latest user log: the accepted candidate was extracted while capture_complete=false; the terminal status was logged shortly afterward. Workspace Explorer refreshed, but the sidebar workspaceEntries projection was only populated during workspace config load/open, not on task completion.
+- Validation status: source-level change only. No local checkout/Dart/Flutter runtime is available in this editing environment; dart format, focused Flutter tests, flutter analyze, backend tests, and macOS E2E were NOT RUN. No PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Request-correlated task and Workspace polling diagnostics (IMPLEMENTED / NOT VALIDATED)
 
 - Desktop task polling now logs an ISO-8601 timestamp and request ID on each poll, terminal transition, and polling timeout.
