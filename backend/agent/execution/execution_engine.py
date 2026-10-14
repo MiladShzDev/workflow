@@ -700,7 +700,7 @@ class ExecutionEngine:
                         "Workspace Explorer render evidence: "
                         f"{visibility_result.get('reason', 'verification_failed')}."
                     )
-            elif any(not item["success"] for item in content_checks.values()):
+            if any(not item["success"] for item in content_checks.values()):
                 verification_reason = (
                     "At least one file read-back did not exactly match the expected content."
                 )
