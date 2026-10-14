@@ -1,3 +1,11 @@
+## 2026-10-14 — Phase 25 closure evidence recovery audit
+
+- Repository-first review found the existing developer-machine validation records and merged implementation PRs for Batches 25.1–25.6; the canonical checklist had not been synchronized with them.
+- Evidence records: 25.1A/25.1B, 25.2A/25.2B, and the individual 25.3, 25.4, 25.5, and 25.6 validation documents. Merge metadata confirms PRs #261, #262, #264, #265, #268, #269, #274, and #276 are merged.
+- This is an evidence/index reconciliation, not a fresh local test run. Historical test results remain attributed to their original developer-machine validation records.
+- Canonical checklist and roadmap are being synchronized to show 25.1–25.6 evidence as recovered. Batch 25.7 exact artifact contents and restart-free UI visibility are USER-CONFIRMED PASS, but the full identity/authority evidence chain, duplicate-execution exclusion, and direct-provider-mutation exclusion remain unrecorded.
+- Phase 25 remains OPEN / BLOCKED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-14 — Batch 25.7 real Desktop artifact criteria — USER-CONFIRMED PASS; Phase 25 closure still blocked
 
 - User confirmed that the actual Desktop task created and read back both exact acceptance artifacts, and that the folder/files appeared in the Desktop UI without closing or restarting the app:
