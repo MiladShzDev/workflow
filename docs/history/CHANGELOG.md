@@ -1,3 +1,12 @@
+## 2026-10-14 — Add Workspace directory navigation
+
+- Workspace scan accepts a workspace-relative `path` query parameter and delegates boundary/symlink validation to the existing filesystem manager.
+- Workspace Explorer can navigate into directories and back to their parent, making nested workspace files reachable from the UI.
+- Added regression tests for path-scoped scans and folder navigation; validation remains pending.
+- No task lifecycle behavior changed. The mismatch between failed task status and reported filesystem side effects remains open.
+
+---
+
 ## 2026-10-14 — Record repeated task-status/side-effect inconsistency
 
 - Recorded the latest E2E run where semantic admission was accepted with 9 operations and the observer completed, yet task polling reported `failed`; user reports the expected files exist in Finder and creation actions appear in Actions.
