@@ -1,3 +1,11 @@
+## 2026-10-14 — Record user-confirmed Batch 25.7 Desktop acceptance criteria
+
+- Recorded user confirmation that the real Desktop task created both exact-content artifacts and both remained visible in the UI without restarting:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`.
+- This closes the Batch 25.7 artifact/content/restart-free UI visibility criteria based on user-reported evidence; the assistant did not independently inspect the live UI.
+- Phase 25 final closure remains blocked pending evidence recovery for Batches 25.1–25.6, explicit end-to-end identity/authority mapping, duplicate-execution and direct-provider-mutation exclusion, and final acceptance record merge. PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
 ## 2026-10-14 — Add Batch 25.7 real-action artifact regression test
 
 - Added a backend regression test that executes both exact artifact writes through the real local action execution boundary in a temporary Workspace and reads both files back for exact-content assertions.
