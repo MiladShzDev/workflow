@@ -1,3 +1,9 @@
+## 2026-10-14 — Delayed WebView submission remains cancellable only cooperatively (NOT VALIDATED)
+
+- Inspected `desktop/lib/services/webview_bridge_service.dart`: the injected submission closure schedules `submit` for 300 ms later and returns before the scheduled callback runs. The Dart-side cancellation check occurs after that return, so cancellation in the gap between the check and timer execution is not propagated into the page-side closure.
+- This is a source-derived race hypothesis, not a reproduced runtime failure. The pre-activation tombstone change does not close it. Next engineering step is a request-scoped page-side cancellation signal or an explicit submit acknowledgement, with deterministic race coverage.
+- Validation limitation: this environment has the uploaded rules/log and GitHub file access, but no repository checkout or Dart/Flutter executables. Flutter tests, formatter, analyzer, backend tests, and macOS E2E were NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Preserve cancellation requested before WebView activation (NOT VALIDATED)
 
 - Desktop WebViewBridgeService now records a bounded pending-cancellation tombstone when cancellation arrives before the matching send becomes active. The next send consumes that tombstone synchronously and returns cancelled; duplicate pending cancellation is idempotent.
