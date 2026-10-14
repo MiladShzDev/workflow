@@ -1,3 +1,12 @@
+## 2026-10-14 — Backend local-action regression fixture correction — LOCAL VALIDATION PENDING
+
+- Developer-local validation on branch `fix/existing-workspace-task-admission`, HEAD `84403800f2f93c7fe77e339d97a072c637079339`:
+  - `python -m pytest tests/test_application_intent_integration.py -q`: **25 passed**.
+  - Focused execution regression command covering coding routing, false-positive completion, local actions, and project execution application: **22 passed, 1 failed**.
+- Failure: `ExecutionEngineLocalActionsTests.test_execute_runs_pre_admitted_structured_intent_through_local_actions` constructed a `StructuredIntent(requires_execution=True)` with `operations=[]`. The production admission predicate intentionally requires a non-empty canonical operation list, so the invalid fixture fell through to provider routing and the test double (created with `ExecutionEngine.__new__`) lacked `provider_registry`.
+- Corrected the fixture to include the matching canonical `SemanticOperation(name="create_file", ...)`. This aligns the test input with the runtime contract; production provider routing and execution behavior were not changed.
+- Status: **FIX APPLIED; LOCAL RE-RUN REQUIRED**. Do not mark the regression suite PASS until the developer reruns the focused command and provides actual output. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-12 — Latest macOS Desktop E2E rerun — FAIL / source revision unresolved
 
 - Evidence source: developer-provided `log.txt`.
