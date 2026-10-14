@@ -11,6 +11,7 @@ class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
   static final Set<String> _activeRequests = {};
   static final Set<String> _cancelledRequests = {};
+  static final Map<String, WebViewController> _requestControllers = {};
   // Retain bounded cancellation tombstones for requests whose /send call has
   // not reached this process yet. This closes the cancel-before-activation race
   // without allowing arbitrary request IDs to grow memory without a limit.
@@ -66,6 +67,10 @@ class WebViewBridgeService {
     if (requestId.trim().isEmpty) return false;
     if (_activeRequests.contains(requestId)) {
       _cancelledRequests.add(requestId);
+      final controller = _requestControllers[requestId];
+      if (controller != null) {
+        _signalPageCancellation(controller, requestId);
+      }
       return true;
     }
     if (_pendingCancellationRequests.contains(requestId)) return true;
@@ -80,14 +85,51 @@ class WebViewBridgeService {
     return _cancelledRequests.contains(requestId);
   }
 
-  static void _startRequest(String requestId) {
+  static void _startRequest(String requestId, WebViewController controller) {
     _activeRequests.add(requestId);
+    _requestControllers[requestId] = controller;
   }
 
   static void _finishRequest(String requestId) {
     _activeRequests.remove(requestId);
     _cancelledRequests.remove(requestId);
+    _requestControllers.remove(requestId);
   }
+
+  static String _pageCancellationScript(String requestId) {
+    final encodedRequestId = jsonEncode(requestId);
+    return '''
+(() => {
+  const requestId = $encodedRequestId;
+  const ids = Array.isArray(window.__myagentCancelledRequestIds)
+    ? window.__myagentCancelledRequestIds
+    : [];
+  if (!ids.includes(requestId)) ids.push(requestId);
+  while (ids.length > 256) ids.shift();
+  window.__myagentCancelledRequestIds = ids;
+  return true;
+})();
+''';
+  }
+
+  static void _signalPageCancellation(
+    WebViewController controller,
+    String requestId,
+  ) {
+    // Cancellation is best-effort at the WebView boundary. The canonical Dart
+    // flag remains authoritative if page-side evaluation fails or arrives late.
+    unawaited(() async {
+      try {
+        await controller.runJavaScript(_pageCancellationScript(requestId));
+      } catch (_) {
+        // Do not leak page content or make cancellation success depend on JS.
+      }
+    }());
+  }
+
+  @visibleForTesting
+  static String pageCancellationScriptForTest(String requestId) =>
+      _pageCancellationScript(requestId);
 
   static Map<String, dynamic> _failure(
     String provider,
@@ -123,7 +165,7 @@ class WebViewBridgeService {
       return _failure(provider, requestId, 'controller_not_found');
     }
 
-    _startRequest(requestId);
+    _startRequest(requestId, controller);
 
     try {
       // Snapshot acquisition is part of the request lifecycle too. Keep it
@@ -157,6 +199,17 @@ class WebViewBridgeService {
             .runJavaScriptReturningResult('''
 (() => {
   const text = '$escaped';
+  const requestId = ${jsonEncode(requestId)};
+  const isPageCancelled = () => {
+    const ids = window.__myagentCancelledRequestIds;
+    if (!Array.isArray(ids) || !ids.includes(requestId)) return false;
+    window.__myagentCancelledRequestIds = ids.filter((id) => id !== requestId);
+    window.__myagentSendDiagnostics = {
+      method: "cancelled-before-submit",
+      attempts: 0
+    };
+    return true;
+  };
   if (window.__myagentNetworkRequestProbe) {
     window.__myagentNetworkRequestProbe.expected_user_prompt = text;
     window.__myagentNetworkRequestProbe.semantic_sse = '';
@@ -316,6 +369,7 @@ class WebViewBridgeService {
 
     let attempts = 0;
     const submit = () => {
+      if (isPageCancelled()) return;
       attempts += 1;
       const send = findSemanticSendButton();
 
