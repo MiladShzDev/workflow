@@ -1,3 +1,11 @@
+## 2026-10-14 — Phase 25.7 boundary clarification — TASK artifact run is not PROJECT E2E acceptance
+
+- The supplied `log.txt` records the accepted semantic candidate as `intent_class=TASK`. User confirmation proves the exact artifacts and restart-free UI visibility for that real Desktop task.
+- The Phase 25.7 contract requires an unprefixed generic `PROJECT` request through provider-backed planning, durable Project/TaskGraph materialization, capability/modality routing, and the existing ProjectExecutionLoop. The TASK run does not prove this path.
+- Status: artifact/content/UI-visibility subcriteria USER-CONFIRMED PASS; full Phase 25.7 PROJECT E2E NOT YET ACCEPTED.
+- Required next local validation: run a separate unprefixed PROJECT request in the real Desktop app and capture Project/Mission/Task identities, planning/TaskGraph, routing, canonical mutation path, durable terminal/verification evidence, duplicate-execution exclusion, and direct-provider-mutation exclusion.
+- Phase 25 remains OPEN / BLOCKED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Phase 25 closure evidence recovery audit
 
 - Repository-first review found the existing developer-machine validation records and merged implementation PRs for Batches 25.1–25.6; the canonical checklist had not been synchronized with them.
