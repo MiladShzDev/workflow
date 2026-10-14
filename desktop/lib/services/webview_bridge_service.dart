@@ -1061,31 +1061,49 @@ class WebViewBridgeService {
         // Reassemble semantic-admission SSE with bounded bridge returns. Keep
         // the original event framing intact by concatenating consecutive
         // slices from the page's captured buffer before running the parser.
-        if (interactionKind == 'semantic_admission') {
-          final firstChunk = decoded['semantic_sse'];
-          final totalLength = decoded['semantic_sse_length'];
-          if (firstChunk is String && totalLength is num) {
-            final assembled = StringBuffer(firstChunk);
-            var offset = firstChunk.length;
-            while (offset < totalLength) {
-              final chunkEnd = (offset + chatGPTNetworkPayloadChunkSize)
-                  .clamp(0, totalLength.toInt());
-              final chunkResult = await controller.runJavaScriptReturningResult('''
+        var streamTransferComplete = true;
+        final transferField = interactionKind == 'semantic_admission'
+            ? 'semantic_sse'
+            : 'latest_sse';
+        final transferLengthField = interactionKind == 'semantic_admission'
+            ? 'semantic_sse_length'
+            : 'latest_sse_length';
+        final firstChunk = decoded[transferField];
+        final totalLength = decoded[transferLengthField];
+        if (firstChunk is String && totalLength is num) {
+          final assembled = StringBuffer(firstChunk);
+          var offset = firstChunk.length;
+          while (offset < totalLength) {
+            final chunkEnd = (offset + chatGPTNetworkPayloadChunkSize)
+                .clamp(0, totalLength.toInt());
+            final chunkResult = await controller.runJavaScriptReturningResult('''
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
-  const value = probe && typeof probe.semantic_sse === "string"
-      ? probe.semantic_sse
+  const value = probe && typeof probe.$transferField === "string"
+      ? probe.$transferField
       : "";
   return JSON.stringify(value.slice($offset, $chunkEnd));
 })();
 ''');
-              final chunk = _decodeJavaScriptString(chunkResult);
-              if (chunk == null || chunk.isEmpty) break;
-              assembled.write(chunk);
-              offset += chunk.length;
-            }
-            decoded['semantic_sse'] = assembled.toString();
-            decoded['semantic_sse_length'] = offset;
+            final chunk = _decodeJavaScriptString(chunkResult);
+            if (chunk == null || chunk.isEmpty) break;
+            assembled.write(chunk);
+            offset += chunk.length;
+          }
+          decoded[transferField] = assembled.toString();
+          decoded[transferLengthField] = offset;
+          streamTransferComplete =
+              isChatGPTNetworkPayloadTransferComplete(
+            offset,
+            totalLength.toInt(),
+          );
+          if (!streamTransferComplete) {
+            // A partially transferred stream must not be accepted merely
+            // because its available suffix happens to contain a terminal
+            // marker.
+            decoded[interactionKind == 'semantic_admission'
+                ? 'semantic_sse_complete'
+                : 'latest_sse_complete'] = false;
           }
         }
         final sse = decoded['semantic_sse'];
@@ -1143,11 +1161,13 @@ class WebViewBridgeService {
               interactionKind == 'semantic_admission' &&
               sse is String &&
               sse.trim().isNotEmpty &&
+              streamTransferComplete &&
               (decoded['semantic_sse_complete'] == true ||
                   isChatGPTSseTerminal(sse));
           final latestSseComplete =
               latestSse is String &&
               latestSse.trim().isNotEmpty &&
+              streamTransferComplete &&
               (decoded['latest_sse_complete'] == true ||
                   isChatGPTSseTerminal(latestSse));
           final streamComplete = interactionKind == 'semantic_admission'
