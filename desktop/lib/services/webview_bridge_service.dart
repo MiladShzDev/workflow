@@ -936,7 +936,7 @@ class WebViewBridgeService {
         if (inString) {
           if (escaped) {
             escaped = false;
-          } else if (character == r'\\') {
+          } else if (character == r'\') {
             escaped = true;
           } else if (character == '"') {
             inString = false;
