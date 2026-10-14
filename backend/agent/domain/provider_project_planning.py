@@ -148,11 +148,29 @@ class ProviderProjectPlanningAdapter:
             request_id=request_id,
         )
         raw = await self._request_provider(envelope)
-        response = self.normalize_response(raw)
+        try:
+            response = self.normalize_response(raw)
+        except (TypeError, ValueError) as first_error:
+            # Provider responses are untrusted. Permit one bounded correction
+            # turn for shape/JSON errors, but never relax normalization or
+            # materialization contracts and never retry identity/graph failures.
+            raw = await self._request_provider(
+                envelope,
+                correction_feedback=str(first_error)[:240],
+            )
+            response = self.normalize_response(raw)
         return self._materialize(envelope.request, response)
 
-    async def _request_provider(self, envelope: ProviderProjectPlanningRequest) -> Any:
-        prompt = self._build_prompt(envelope)
+    async def _request_provider(
+        self,
+        envelope: ProviderProjectPlanningRequest,
+        *,
+        correction_feedback: str | None = None,
+    ) -> Any:
+        prompt = self._build_prompt(
+            envelope,
+            correction_feedback=correction_feedback,
+        )
         if self._transport is not None:
             return await self._transport.plan(prompt=prompt, request_id=envelope.request_id)
 
@@ -180,10 +198,13 @@ class ProviderProjectPlanningAdapter:
         )
 
     @staticmethod
-    def _build_prompt(envelope: ProviderProjectPlanningRequest) -> str:
+    def _build_prompt(
+        envelope: ProviderProjectPlanningRequest,
+        *,
+        correction_feedback: str | None = None,
+    ) -> str:
         request = envelope.request
-        return json.dumps(
-            {
+        payload = {
                 "system": "MYAGENT generic Project planner. Return exactly one JSON object conforming to required_shape. Do not include Markdown fences, commentary, analysis, or text before or after the object. The response must begin with { and end with }. Include every required key exactly, especially schema_version as the string \"1\". Return planning data only; never execute.",
                 "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
                 "request_id": envelope.request_id,
@@ -268,9 +289,20 @@ class ProviderProjectPlanningAdapter:
                         "symbol": None
                     }]
                 },
-            },
-            ensure_ascii=False,
-        )
+            }
+        if correction_feedback is not None:
+            payload["correction"] = {
+                "previous_response_rejected_because": correction_feedback,
+                "instruction": (
+                    "This is a single bounded repair attempt. Generate a fresh "
+                    "complete response conforming to required_shape. Return "
+                    "exactly one JSON object only, beginning with { and ending "
+                    "with }. Include schema_version as the string \"1\" and "
+                    "all required fields. Do not explain, summarize, or repeat "
+                    "the invalid response. Do not execute or mutate anything."
+                ),
+            }
+        return json.dumps(payload, ensure_ascii=False)
 
     @classmethod
     def normalize_response(cls, raw: Any) -> ProviderProjectPlanningResponse:
