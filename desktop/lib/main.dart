@@ -66,6 +66,7 @@ class _AgentShellState extends State<AgentShell> {
   int _selectionGeneration = 0;
   int _tasksGeneration = 0;
   int _fileOpenGeneration = 0;
+  int _workspaceRefreshToken = 0;
 
   @override
   void initState() {
@@ -180,6 +181,8 @@ class _AgentShellState extends State<AgentShell> {
       activeRequestId = null;
       taskRunning = false;
       activeProgress = const [];
+      // Refresh the workspace projection after every terminal task result.
+      _workspaceRefreshToken++;
     });
     await loadTasks();
     if (!mounted) return;
@@ -349,6 +352,7 @@ class _AgentShellState extends State<AgentShell> {
                 Expanded(flex: 2, child: WorkspaceExplorer(
                   filePath: openedFilePath,
                   content: openedFileContent,
+                  refreshToken: _workspaceRefreshToken,
                   onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
                 )),
               ]);
