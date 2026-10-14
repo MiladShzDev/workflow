@@ -144,6 +144,44 @@ void main() {
     expect(client.requests, hasLength(1));
   });
 
+  testWidgets('opens a directory and navigates back to its parent', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance/README.md', 'type': 'file'},
+        ],
+      }),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: WorkspaceExplorer())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Batch25Acceptance'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Batch25Acceptance/README.md'), findsOneWidget);
+    expect(client.requests[1].url.queryParameters, {'path': 'Batch25Acceptance'});
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Batch25Acceptance'), findsOneWidget);
+    expect(client.requests[2].url.queryParameters, {'path': '.'});
+  });
+
   testWidgets('ignores stale scan response after a newer refresh', (tester) async {
     final client = _ControlledHttpClient();
     WorkspaceService.setHttpClient(client);
