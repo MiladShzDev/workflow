@@ -168,6 +168,61 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
         self.assertTrue(intent.async_called)
         self.assertFalse(intent.sync_called)
 
+    def test_late_semantic_admission_result_cannot_initialize_terminal_request(self):
+        plan = self.make_plan()
+        request_manager = RequestStateManager()
+
+        class TerminalDuringAdmissionIntent(_FakeAsyncIntentIntegration):
+            async def evaluate_async(self, *, request_id: str, task: str):
+                request_manager.set_response(
+                    request_id,
+                    {
+                        "success": False,
+                        "status": "failed",
+                        "reason": "request timed out during semantic admission",
+                    },
+                )
+                return ApplicationIntentIntegrationResult(
+                    handled=True,
+                    decision=SimpleNamespace(kind=IntelligenceDecisionKind.PROPOSE),
+                    plan=self._plan,
+                )
+
+        class RecordingInitialization:
+            def __init__(self):
+                self.calls = 0
+
+            def initialize(self, *, plan):
+                self.calls += 1
+                raise AssertionError("terminal request must not initialize a project")
+
+        initialization = RecordingInitialization()
+        intent = TerminalDuringAdmissionIntent(plan)
+        runner = TaskRunner(
+            workspace_manager=None,
+            orchestrator=None,
+            planner=None,
+            request_worker=None,
+            context=None,
+            request_manager=request_manager,
+            intent_integration=intent,
+            project_mission_initialization=initialization,
+            project_execution_application=None,
+        )
+
+        async def submit_and_wait():
+            result = await runner.run("Build an unprefixed inventory application.")
+            await asyncio.gather(*list(runner._background_runs))
+            return result
+
+        result = asyncio.run(submit_and_wait())
+        state = request_manager.get(result["id"])
+
+        self.assertEqual(result["status"], "queued")
+        self.assertIsNotNone(state)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(initialization.calls, 0)
+
     def test_task_runner_reaches_production_execution_boundary_and_persists_state(self):
         plan = self.make_plan()
 
