@@ -469,3 +469,9 @@
 - Latest supplied log confirms the focused Desktop bridge suite passes (+12), while real E2E still rejects the completed planning response because the candidate contains plan/mission identifiers but lacks the required `schema_version` field.
 - Tightened the provider planning prompt to require one exact JSON object with no prose or Markdown and an explicit schema version; added backend prompt-contract assertions.
 - This is a targeted prompt-contract mitigation, not a proven E2E fix. Backend validation and the next Desktop E2E remain pending; Phase 25.7 is OPEN / NOT ACCEPTED.
+
+
+## 2026-10-14 — Increase bounded ChatGPT planning SSE capture
+
+- Raised the ChatGPT WebView clone-reader capture ceiling from 256 KiB to 1 MiB after the supplied E2E trace reached exactly 262,144 captured characters without stream completion or a terminal marker.
+- Updated the focused Flutter regression guard to fail if the capture ceiling falls back to 256 KiB or less. Validation remains pending on the developer Mac; this is not an E2E acceptance claim.
