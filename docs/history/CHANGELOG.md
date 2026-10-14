@@ -1,3 +1,12 @@
+## 2026-10-14 — Record WebKit termination during semantic-admission capture (diagnostic follow-up)
+
+- Recorded the latest E2E evidence: incomplete ChatGPT SSE capture followed by WebKit main-frame process termination, JavaScript evaluation failure, and provider rejection as `chatgpt_webview_javascript_unavailable`.
+- Recorded Workspace scan diagnostics showing HTTP 200 with zero API/parsed entries. This run does not show accepted semantic operations, so no file-write success is inferred.
+- No runtime behavior changed in this follow-up because the evidence does not establish the cause of process termination or prove polling continued after the UI failure. Existing process-recovery/controller-generation logic remains subject to a fresh macOS E2E check.
+- Validation NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Align terminal task polling and instrument workspace refresh (validation pending)
 
 - Code inspection found a client/backend lifecycle contract mismatch: backend terminal states also include `intelligence_proposed`, `clarify`, and `rejected`, but Desktop status parsing/polling did not accept these states. The client now recognizes them as terminal and has a regression test that verifies polling stops.
