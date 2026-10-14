@@ -1,3 +1,12 @@
+## 2026-10-14 — Desktop visibility handshake design proposed (NOT IMPLEMENTED)
+
+## 2026-10-14 — Desktop visibility handshake design proposed (NOT IMPLEMENTED)
+
+- ADR-045 proposes a request-correlated Desktop render acknowledgement rather than weakening the fail-closed UI visibility check. The design separates exact file-content read-back from actual Desktop rendering and calls for a verification-pending lifecycle plus timestamped request/provider/task/render correlation.
+- Design only; no runtime code or tests changed in this step. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Reproduced Workspace E2E failure is UI visibility verification (NOT VALIDATED)
 
 ## 2026-10-14 — Reproduced Workspace E2E failure is UI visibility verification (NOT VALIDATED)
