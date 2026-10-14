@@ -1901,3 +1901,11 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 - Evidence does not yet distinguish a malformed provider answer from an unintended/reconstructed assistant response. Do not loosen the strict schema or infer success from token presence.
 - Strengthened the provider planning prompt with an explicit one-object JSON-only response contract and added assertions in `backend/tests/test_provider_project_planning.py`. Backend tests and the next E2E run remain pending.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Planning SSE capture ceiling reached again (validation pending)
+
+- Latest `log.txt` reaches the exact 256 KiB WebView capture ceiling during planning: `at_network_payload_limit=true`, `capture_complete=false`, `terminal_marker_seen=false`, followed by an incomplete/non-JSON planning candidate and observer timeout.
+- The supplied backend provider-planning unit run reports **34 tests, OK**; this is not Desktop validation.
+- Increased the bounded WebView SSE capture ceiling to 1 MiB and strengthened the Flutter regression guard. This is a hypothesis-driven mitigation only. Local focused Flutter tests and the real macOS Desktop PROJECT E2E must be rerun before judging whether the failure is resolved.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
