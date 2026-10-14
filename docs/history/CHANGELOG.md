@@ -1,3 +1,10 @@
+## 2026-10-14 — Phase 28 defined — Product Capability Correctness & Project Creation Acceptance
+
+- Registered Phase 28 in Issue #303 as RESERVED / NOT ACTIVE.
+- Added `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`.
+- Defines independent correctness oracles and coverage for supported request classes, project creation/modification, artifact verification, durable lifecycle, Desktop visibility, failure handling and security.
+- Documentation/planning only; no implementation or local validation PASS is claimed. Phase 25.7 and the existing Phase 26/27 gates remain unchanged.
+
 ## 2026-10-04 — Provider Management — Grok deterministic text-generation probe validated
 
 - PR #292 completed the bounded Grok catalog-recovery acceptance step.
