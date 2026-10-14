@@ -121,6 +121,8 @@ class WebViewBridgeService {
 (() => {
   const text = '$escaped';
   if (window.__myagentNetworkRequestProbe) {
+    window.__myagentNetworkRequestProbe.capture_generation =
+        Number(window.__myagentNetworkRequestProbe.capture_generation || 0) + 1;
     window.__myagentNetworkRequestProbe.semantic_sse = '';
     window.__myagentNetworkRequestProbe.semantic_sse_at = 0;
     window.__myagentNetworkRequestProbe.latest_sse = '';
@@ -1292,6 +1294,7 @@ class WebViewBridgeService {
         installed_at: Date.now(),
         semantic_sse: '',
         semantic_sse_at: 0,
+        capture_generation: 0,
         latest_sse: '',
         latest_sse_at: 0,
         latest_sse_complete: false,
@@ -1351,6 +1354,7 @@ class WebViewBridgeService {
       var originalFetch = targetWindow.fetch;
       if (typeof originalFetch === 'function') {
         targetWindow.fetch = function(input, init) {
+          var captureGeneration = Number(state.capture_generation || 0);
           var url = '';
           var method = 'GET';
           try {
@@ -1372,7 +1376,8 @@ class WebViewBridgeService {
               if (
                 parsedUrl.pathname === '/backend-api/f/conversation' &&
                 response && response.ok &&
-                typeof response.clone === 'function'
+                typeof response.clone === 'function' &&
+                captureGeneration === Number(state.capture_generation || 0)
               ) {
                 var clone = response.clone();
                 var reader = clone.body && clone.body.getReader
@@ -1386,6 +1391,10 @@ class WebViewBridgeService {
                     var completed = false;
                     try {
                       while (capturedBytes < $chatGPTSseCaptureByteLimit) {
+                        if (captureGeneration !== Number(state.capture_generation || 0)) {
+                          try { await reader.cancel(); } catch (_) {}
+                          break;
+                        }
                         var item = await reader.read();
                         if (item.done) {
                           completed = true;
@@ -1402,10 +1411,12 @@ class WebViewBridgeService {
                         // A single large network chunk may cross the threshold;
                         // dropping it before publishing would leave the probe
                         // empty even though a valid response was received.
-                        state.semantic_sse = captured;
-                        state.semantic_sse_at = Date.now();
-                        state.latest_sse = captured;
-                        state.latest_sse_at = Date.now();
+                        if (captureGeneration === Number(state.capture_generation || 0)) {
+                          state.semantic_sse = captured;
+                          state.semantic_sse_at = Date.now();
+                          state.latest_sse = captured;
+                          state.latest_sse_at = Date.now();
+                        }
                         // Keep the capture bounded even if a provider response
                         // is unexpectedly large. A truncated stream is never
                         // marked complete and therefore cannot be accepted.
@@ -1416,14 +1427,16 @@ class WebViewBridgeService {
                         }
                       }
                       if (completed) captured += decoder.decode();
-                      state.semantic_sse = captured;
-                      state.semantic_sse_at = Date.now();
-                      state.latest_sse = captured;
-                      state.latest_sse_at = Date.now();
-                      state.semantic_sse_complete = completed;
-                      state.semantic_sse_complete_at = completed ? Date.now() : 0;
-                      state.latest_sse_complete = completed;
-                      state.latest_sse_complete_at = completed ? Date.now() : 0;
+                      if (captureGeneration === Number(state.capture_generation || 0)) {
+                        state.semantic_sse = captured;
+                        state.semantic_sse_at = Date.now();
+                        state.latest_sse = captured;
+                        state.latest_sse_at = Date.now();
+                        state.semantic_sse_complete = completed;
+                        state.semantic_sse_complete_at = completed ? Date.now() : 0;
+                        state.latest_sse_complete_at = completed ? Date.now() : 0;
+                        state.latest_sse_complete = completed;
+                      }
                       record(
                         'fetch-response-meta',
                         method,
@@ -2226,6 +2239,14 @@ JSON.stringify({
     int totalLength,
   ) {
     return totalLength >= 0 && transferredLength == totalLength;
+  }
+
+  @visibleForTesting
+  static bool isChatGPTNetworkCaptureGenerationCurrent(
+    int capturedGeneration,
+    int activeGeneration,
+  ) {
+    return capturedGeneration == activeGeneration;
   }
 
   @visibleForTesting
