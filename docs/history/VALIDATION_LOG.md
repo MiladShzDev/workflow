@@ -1,5 +1,12 @@
 ## 2026-10-14 — Preserve cancellation requested before WebView activation (NOT VALIDATED)
 
+- Desktop WebViewBridgeService now records a bounded pending-cancellation tombstone when cancellation arrives before the matching send becomes active. The next send consumes that tombstone synchronously and returns cancelled; duplicate pending cancellation is idempotent.
+- Pending markers are capped at 256 to avoid unbounded memory growth. When capacity is exhausted, a new inactive cancellation is rejected, and the bridge response reason is now cancellation_not_registered rather than the inaccurate request_not_active.
+- Added a Flutter regression test for cancel-before-activation and one-shot marker consumption. Tests, formatter, analyzer, backend checks, and E2E were NOT RUN in this environment.
+- In-flight JavaScript evaluation remains non-preemptible; this change only closes the cancellation-before-activation race. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-14 — Preserve cancellation requested before WebView activation (NOT VALIDATED)
+
 - Desktop WebViewBridgeService now records a bounded pending-cancellation tombstone when cancellation arrives before the matching send becomes active. The next send consumes the marker synchronously and returns `cancelled`; duplicate pending cancellation is idempotent.
 - Pending markers are capped at 256 to avoid unbounded memory growth. When capacity is exhausted, a new inactive cancellation is rejected, and the bridge response reason is now `cancellation_not_registered` rather than the inaccurate `request_not_active`.
 - Added a Flutter regression test for cancel-before-activation and one-shot marker consumption. Tests, formatter, analyzer, backend checks, and E2E were NOT RUN in this environment.
