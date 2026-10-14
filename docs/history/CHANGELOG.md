@@ -1,3 +1,12 @@
+## 2026-10-14 — Record repeated task-status/side-effect inconsistency
+
+- Recorded the latest E2E run where semantic admission was accepted with 9 operations and the observer completed, yet task polling reported `failed`; user reports the expected files exist in Finder and creation actions appear in Actions.
+- Updated Workspace evidence: the scan returned one parsed entry (HTTP 200), not zero. Source inspection confirms the Workspace pane renders a flat scan result list without directory navigation, which may explain why nested files are not visible; returned entry path/type is not logged, so this remains a candidate cause.
+- No runtime change in this diagnostic update. The backend failure response and request-correlated action/event ordering are missing, so changing terminal-state behavior now could hide a real execution failure or allow unsafe late side effects.
+- Validation NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Record WebKit termination during semantic-admission capture (diagnostic follow-up)
 
 - Recorded the latest E2E evidence: incomplete ChatGPT SSE capture followed by WebKit main-frame process termination, JavaScript evaluation failure, and provider rejection as `chatgpt_webview_javascript_unavailable`.
