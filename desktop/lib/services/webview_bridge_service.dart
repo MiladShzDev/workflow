@@ -1030,15 +1030,18 @@ class WebViewBridgeService {
       typeof probe.semantic_sse === "string" ? probe.semantic_sse : "";
   const latestText = !semanticMode && probe &&
       typeof probe.latest_sse === "string" ? probe.latest_sse : "";
-  // Send only one small chunk per WebKit bridge call. A JSON-escaped 64 KiB
-  // SSE string can exceed WKWebView's safe evaluateJavaScript return size.
+  // Transfer both stream types in small consecutive chunks. Returning only
+  // the trailing 64 KiB of planning/execution SSE can retain a terminal marker
+  // while dropping the beginning of the JSON response, making an incomplete
+  // payload look terminal but impossible to parse.
   return JSON.stringify({
     semantic_sse: semanticText.slice(0, $chatGPTNetworkPayloadChunkSize),
     semantic_sse_length: semanticText.length,
     semantic_sse_at: semanticMode && probe && probe.semantic_sse_at
         ? Number(probe.semantic_sse_at)
         : 0,
-    latest_sse: latestText.slice(-$chatGPTNetworkPayloadLimit),
+    latest_sse: latestText.slice(0, $chatGPTNetworkPayloadChunkSize),
+    latest_sse_length: latestText.length,
     latest_sse_at: !semanticMode && probe && probe.latest_sse_at
         ? Number(probe.latest_sse_at)
         : 0,
