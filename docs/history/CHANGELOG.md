@@ -1,3 +1,10 @@
+## 2026-10-14 — Delayed WebView submission remains cancellable only cooperatively (NOT VALIDATED)
+
+- Source audit identified a remaining timing window: injected JavaScript schedules the actual prompt submit 300 ms later while returning success immediately. A cancellation after the Dart-side post-await check can be acknowledged without preventing that timer callback. This is an inspection finding only, not a validated fix or runtime reproduction.
+- Follow-up: add request-scoped cancellation propagation into the page-side closure or an awaited submit handshake, plus deterministic regression coverage. No tests, formatting, analyzer, backend checks, or E2E were run here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Preserve cancellation requested before WebView activation
 
 - Added a bounded pending-cancellation registry in the Desktop bridge. A cancellation received before send is consumed by the next matching send.
