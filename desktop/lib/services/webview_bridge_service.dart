@@ -278,9 +278,43 @@ class WebViewBridgeService {
       };
     };
 
+    const isProviderGenerating = () => {
+      const selectors = [
+        'button[data-testid="stop-button"]',
+        'button[data-testid="stop-generating-button"]',
+        'button[aria-label*="Stop generating" i]',
+        'button[aria-label*="Stop streaming" i]'
+      ];
+      return selectors.some((selector) =>
+        Array.from(document.querySelectorAll(selector)).some(isUsable)
+      );
+    };
+
     let attempts = 0;
     const submit = () => {
       attempts += 1;
+
+      // Network SSE reconstruction can finish just before the Provider UI
+      // enables the next interaction. Do not press Enter or click a control
+      // while the prior answer is still streaming; that can silently consume
+      // the planning prompt without issuing a new conversation request.
+      if (isProviderGenerating()) {
+        window.__myagentSendDiagnostics = {
+          attempts,
+          method: "waiting-for-provider-idle",
+          capture_generation: Number(
+            window.__myagentNetworkRequestProbe?.capture_generation || 0
+          ),
+          send_snapshot: sendTargetSnapshot()
+        };
+        if (attempts < 50) {
+          setTimeout(submit, 200);
+        } else {
+          window.__myagentSendDiagnostics.method = "provider-busy-timeout";
+        }
+        return;
+      }
+
       const send = findSemanticSendButton();
 
       if (send) {
@@ -288,6 +322,9 @@ class WebViewBridgeService {
         window.__myagentSendDiagnostics = {
           attempts,
           method: "semantic-click",
+          capture_generation: Number(
+            window.__myagentNetworkRequestProbe?.capture_generation || 0
+          ),
           target: describeButton(send)
         };
         return;
@@ -704,6 +741,44 @@ class WebViewBridgeService {
       }
     }
 
+    if (provider == 'chatgpt') {
+      try {
+        final diagnosticResult =
+            await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  const send = window.__myagentSendDiagnostics || null;
+  const records = probe && Array.isArray(probe.records) ? probe.records : [];
+  const conversations = records.filter((entry) =>
+    String(entry.url || '').includes('/backend-api/f/conversation')
+  );
+  return JSON.stringify({
+    send: send,
+    capture_generation: probe ? Number(probe.capture_generation || 0) : null,
+    latest_sse_length: probe && typeof probe.latest_sse === 'string'
+        ? probe.latest_sse.length : 0,
+    latest_sse_complete: probe ? probe.latest_sse_complete === true : false,
+    conversation_records: conversations.slice(-8).map((entry) => ({
+      kind: entry.kind,
+      status: entry.status,
+      at: entry.at,
+      url: entry.url
+    }))
+  });
+})();
+''').timeout(javascriptTimeout);
+        debugPrint(
+          'CHATGPT RESPONSE TIMEOUT DIAGNOSTICS '
+          'request=$requestId kind=$interactionKind '
+          '${_decodeJavaScriptResult(diagnosticResult)}',
+        );
+      } catch (error) {
+        debugPrint(
+          'CHATGPT RESPONSE TIMEOUT DIAGNOSTICS UNAVAILABLE '
+          'request=$requestId error=${error.runtimeType}',
+        );
+      }
+    }
     debugPrint('OBSERVER TIMEOUT FOR $provider REQUEST $requestId');
     return const _ObservationResult(reason: 'response_timeout');
   }
