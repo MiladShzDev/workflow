@@ -105,6 +105,52 @@ void main() {
     expect(summary, contains('verification_reason="Workspace file content was checked'));
     expect(summary, contains('workspace-artifacts:failed:verification pending'));
   });
+  test('terminal diagnostics identify task source and expose schema', () {
+    final summary = TaskService.terminalDiagnosticSummary({
+      'message': 'Task completed successfully',
+      'data': {
+        'status': 'completed',
+        'execution': {
+          'status': 'completed',
+          'verification_status': 'verified',
+          'tasks': [
+            {'status': 'failed'},
+            {'task_id': 'private-id', 'status': 'failed', 'last_error': 'private error'},
+          ],
+        },
+        'context': {
+          'tasks': [
+            {'id': 'context-task', 'status': 'failed'},
+          ],
+        },
+      },
+    });
+
+    expect(summary, contains('task_source="execution.tasks"'));
+    expect(summary, contains('execution_task_count="2"'));
+    expect(summary, contains('context_task_count="1"'));
+    expect(summary, contains('task_shape="{keys=status,status=failed,has_id=false,has_error=false};'));
+    expect(summary, contains('has_id=true,has_error=true'));
+  });
+
+  test('terminal diagnostics use context tasks when execution tasks are absent', () {
+    final summary = TaskService.terminalDiagnosticSummary({
+      'data': {
+        'status': 'failed',
+        'context': {
+          'tasks': [
+            {'id': 'workspace-artifacts', 'status': 'failed', 'reason': 'verification pending'},
+          ],
+        },
+      },
+    });
+
+    expect(summary, contains('task_source="context.tasks"'));
+    expect(summary, contains('execution_task_count="-"'));
+    expect(summary, contains('context_task_count="1"'));
+    expect(summary, contains('workspace-artifacts:failed:verification pending'));
+  });
+
   tearDown(TaskService.resetHttpClient);
 
   test('rejected task never enters polling lifecycle', () async {
