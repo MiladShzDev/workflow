@@ -35,6 +35,18 @@ class TaskService {
     'completed',
     'failed',
     'cancelled',
+    'intelligence_proposed',
+    'clarify',
+    'rejected',
+  };
+
+  static const Set<String> _terminalStatuses = <String>{
+    'completed',
+    'failed',
+    'cancelled',
+    'intelligence_proposed',
+    'clarify',
+    'rejected',
   };
 
   static http.Client _client = http.Client();
@@ -207,6 +219,7 @@ class TaskService {
     }
 
     final deadline = DateTime.now().add(pollTimeout);
+    var pollCount = 0;
 
     var last = initial ?? <String, dynamic>{
       'id': requestId,
@@ -214,23 +227,30 @@ class TaskService {
     };
 
     while (DateTime.now().isBefore(deadline)) {
+      pollCount++;
       final status = await getTaskStatus(requestId);
 
       if (status != null) {
         last = status;
         onUpdate?.call(status);
         final state = status['status'];
-        if (state is String &&
-            (state == 'completed' ||
-                state == 'failed' ||
-                state == 'cancelled')) {
+        final terminal = state is String && _terminalStatuses.contains(state);
+        debugPrint(
+          'TASK POLL poll=$pollCount status=$state terminal=$terminal',
+        );
+        if (terminal) {
           return status;
         }
+      } else {
+        debugPrint('TASK POLL poll=$pollCount status=unavailable terminal=false');
       }
 
       await Future<void>.delayed(pollInterval);
     }
 
+    debugPrint(
+      'TASK POLL timeout polls=$pollCount last_status=${last['status']}',
+    );
     return <String, dynamic>{
       ...last,
       'status': 'failed',
@@ -270,10 +290,15 @@ class TaskService {
 
       final returnedRequestId = request['id'];
       final returnedStatus = request['status'];
-      if (returnedRequestId is! String ||
-          returnedRequestId != requestId ||
-          returnedStatus is! String ||
+      if (returnedRequestId is! String || returnedRequestId != requestId) {
+        debugPrint('TASK STATUS RESPONSE rejected reason=request_id_mismatch');
+        return null;
+      }
+      if (returnedStatus is! String ||
           !_historyStatuses.contains(returnedStatus)) {
+        debugPrint(
+          'TASK STATUS RESPONSE rejected reason=unsupported_status status=$returnedStatus',
+        );
         return null;
       }
 
