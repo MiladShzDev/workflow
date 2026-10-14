@@ -1263,3 +1263,11 @@ Latest E2E evidence shows the constants patch value contains no semantic markers
 - User-reported macOS E2E: task UI ended as `failed`; action list showed created files; Finder confirmed `Batch25Acceptance/README.md` and `Batch25Acceptance/acceptance.txt` existed. Workspace pane did not show the folder. Log shows repeated successful HTTP 200 task-status GETs and a workspace scan request, but the access log has no response bodies/timestamps sufficient to establish why polling continued after the UI's terminal display.
 - Source fix commits: `80f67911837f779b1003ba6d5e276d52e1711cf9`, `40eccd7b85bf5a1a5c1caf4996c898326c554479`; regression test commit: `2543768f656c769acc700f03e3eec8c0fbba3cbd`.
 - Desktop formatting, focused Flutter test, `flutter analyze`, and fresh macOS E2E: **NOT RUN**. Result: **PENDING**. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Deferred semantic-admission cancellation
+
+- Source change: TaskRunner registers each deferred semantic-admission task by request ID; successful canonical cancellation now cancels that coroutine, and the completion callback removes the registry entry and consumes unexpected exceptions.
+- Regression added: cancellation while async semantic admission is blocked must cancel the coroutine, retain terminal `cancelled` state, and clean up the task registry.
+- Validation command: not run in this GitHub-backed editing environment. The test has not been executed locally.
+- Status: PENDING — local backend test/format validation required; this is not Phase 25.7 acceptance evidence.
