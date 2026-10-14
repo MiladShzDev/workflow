@@ -377,3 +377,9 @@
 - The latest Desktop log records a 70,473-character ChatGPT SSE response containing intent/operation markers, but the semantic observer still returns an empty response and times out. The existing 64 KiB tail slice can discard response framing/content needed by extraction, and the capture reader can terminate before a larger response completes.
 - Changed semantic-admission transport to retrieve consecutive 12 KiB slices and reassemble them in Dart before parsing; increased the bounded background capture budget to 128 KiB. Added test assertions for the chunk and capture limits.
 - Commits: fbc2787a8c01fd879773e5c56a8a9c80a8d5067b, 9808b2448bfc600ee59ac0a2b32afb863d45c8de. Not locally validated; no claim of runtime fix or acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-14 — Local execution-engine regression test passed
+
+- User-reported local run of `python -m pytest tests/test_execution_engine_local_actions.py -q` completed with **3 passed in 0.06s**, including the real-action write/read-back regression for the two exact Batch 25.7 acceptance artifacts.
+- Evidence is limited to this focused backend test. The actual Desktop acceptance criteria remain unproven; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
