@@ -1,3 +1,15 @@
+## CURRENT STATUS — 2026-10-14 — Batch 25.7 accepted by user confirmation; Phase 25 remains open
+
+- The user confirmed the real Desktop task created both acceptance artifacts, checked their exact contents, and that the folder and files remained visible in the Desktop UI without restarting:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`.
+- Mark only the Batch 25.7 Desktop artifact/content/restart-free visibility criteria as **USER-CONFIRMED PASS**. The assistant did not independently inspect the live UI.
+- Phase 25 final acceptance remains **OPEN / BLOCKED**. Existing Batch 25.1–25.6 validation evidence must be reconciled against canonical contracts and merge state; the complete real Desktop identity/authority chain, duplicate-execution exclusion, and direct Provider Workspace mutation exclusion still need explicit evidence in the final acceptance record.
+- PR #295 remains draft/unmerged. Do not claim Phase 25 closure or activate Phase 26 yet.
+- Next bounded action: Phase 25 Final Acceptance Evidence Recovery — audit Batches 25.1–25.6 against repository evidence, canonical checklist, and actual merge state; then close only the gaps that remain.
+
+---
+
 ## 2026-10-14 — Batch 25.7 artifact regression test added; local run pending
 
 - Added a real-action backend test that writes `Batch25Acceptance/README.md` and `Batch25Acceptance/acceptance.txt` in an isolated temporary Workspace through the canonical local action execution boundary, then reads back and compares exact content.
