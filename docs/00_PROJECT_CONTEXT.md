@@ -1,3 +1,16 @@
+## 2026-10-14 — Phase 28 registered — RESERVED / NOT ACTIVE
+
+Phase 28 — Product Capability Correctness, Request Fidelity & Project Creation Acceptance is defined in Issue [#303](https://github.com/MiladShzDev/workflow/issues/303).
+
+- Contract: `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`
+- Definition: `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`
+- Scope: repository-grounded capability inventory, independent correctness oracles for supported request classes, natural-language project creation/modification, artifact/read-back verification, durable lifecycle, Desktop visibility, failure/security regressions and a coverage scorecard.
+- Phase 28 is planning-only. It does not claim general request correctness and does not replace Phase 25.7 acceptance.
+- Activation gate: Phase 25 accepted and merged to `main`, Phase 26 completed, and Phase 27 completed.
+- This documentation change has not run application tests and makes no implementation validation claim.
+
+---
+
 # Canonical Current State — 2026-09-29
 
 ## Phase 25 — Generic Autonomous Project Orchestration
