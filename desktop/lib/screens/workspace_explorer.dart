@@ -112,7 +112,12 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
       token = challenge['token'];
       final rawPaths = challenge['paths'];
       if (token is! String || token.isEmpty || rawPaths is! List) return;
-      if (token == _lastVisibilityToken) return;
+      final reported = challenge['reported_paths'];
+      final alreadyReported = <String>{
+        if (reported is List)
+          for (final item in reported)
+            if (item is String) item,
+      };
 
       final expectedPaths = <String>[];
       for (final rawPath in rawPaths) {
@@ -121,7 +126,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
         if (path.startsWith('/') || path.split('/').any((part) => part == '..' || part.isEmpty || part == '.')) {
           return;
         }
-        expectedPaths.add(path);
+        if (!alreadyReported.contains(path)) expectedPaths.add(path);
       }
       if (expectedPaths.isEmpty) return;
 
