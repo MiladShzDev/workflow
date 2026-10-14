@@ -2,7 +2,7 @@
 
 - Active request IDs now retain their WebViewController so `cancel(requestId)` can best-effort signal the page as well as set the canonical Dart cancellation flag.
 - The page-side cancellation signal uses a JSON-encoded request ID and a bounded 256-entry marker array. The delayed `submit` retry checks and consumes its marker before clicking Send or dispatching Enter. This narrows the cancellation-before-submit race; it cannot undo a submit already dispatched, and the page-side signal can fail or arrive late.
-- Added a focused test for JSON-safe request ID encoding and the bounded page marker registry. The test was added but NOT run. No local checkout or Dart/Flutter executables are available in this editing environment, so formatter, focused Flutter tests, analyzer, backend tests, and macOS E2E remain NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+- Added a focused test for JSON-safe request ID encoding and the bounded page marker registry. Source commit: `a83a6a82a1cd399a3f18689831a05b0e6ae43bda`; test commit: `7b3b80e5e5abbc6eafd20b57fbef231b68ad6d3e`. The test was added but NOT run. No local checkout or Dart/Flutter executables are available in this editing environment, so formatter, focused Flutter tests, analyzer, backend tests, and macOS E2E remain NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
 ---
 
