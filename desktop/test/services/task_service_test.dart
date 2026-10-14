@@ -49,7 +49,7 @@ Map<String, dynamic> _requestJson(http.BaseRequest request) {
 }
 
 void main() {
-  test('terminal diagnostics expose nested execution verification failure', () {
+  test('terminal diagnostics ignore context tasks without execution records', () {
     final summary = TaskService.terminalDiagnosticSummary({
       'message': 'Task execution failed',
       'data': {
@@ -103,7 +103,8 @@ void main() {
     expect(summary, contains('execution_status="failed"'));
     expect(summary, contains('verification_status="not_verified"'));
     expect(summary, contains('verification_reason="Workspace file content was checked'));
-    expect(summary, contains('workspace-artifacts:failed:verification pending'));
+    expect(summary, contains('failed_tasks="-"'));
+    expect(summary, isNot(contains('workspace-artifacts:failed:verification pending')));
   });
   tearDown(TaskService.resetHttpClient);
 
