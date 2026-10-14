@@ -480,7 +480,7 @@ class TaskRunner:
                 {
                     "success": False,
                     "status": "failed",
-                    "reason": f"Deferred task execution failed: {type(exc).__name__}",
+                    "reason": f"Deferred task execution failed: {exc}",
                 },
             )
             state = self.request_manager.get(request_id) or {}
