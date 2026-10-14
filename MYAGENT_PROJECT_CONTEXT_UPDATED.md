@@ -1,4 +1,11 @@
-## 2026-10-14 — Backend local-action regression fixture correction (validation pending)
+## 2026-10-14 — Backend local-action regression fixture — focused validation PASS
+
+- Developer reported a successful pull (already up to date) and preserved existing local modifications/untracked request artifacts.
+- From `backend/`: `python -m pytest tests/test_execution_engine_local_actions.py -q` — **2 passed in 0.13s**.
+- From `backend/`: `python -m pytest tests/test_execution_engine_coding_routing.py tests/test_execution_engine_false_positive_completion.py tests/test_execution_engine_local_actions.py tests/test_project_execution_application.py -q` — **23 passed in 0.59s**.
+- This is focused regression evidence only; the full backend suite has not been established. Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back both exact acceptance artifacts; Phase 26 remains blocked.
+
+## 2026-10-14 — Backend local-action regression fixture correction (historical failure; post-fix validation recorded above)
 
 - Reviewed the reported local test failure against the canonical `ExecutionEngine._is_canonical_local_intent` gate and `StructuredIntent` contract.
 - The failing test fixture marked the intent executable but supplied an empty `operations` list, which correctly failed the production canonical-intent gate. The test then reached provider routing using an engine built with `__new__`, causing a missing test-double attribute.
