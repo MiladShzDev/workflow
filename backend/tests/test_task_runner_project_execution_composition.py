@@ -205,17 +205,19 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             result = await runner.run("Summarize the current workspace.")
             request_id = result["id"]
             await intent.started.wait()
+            deferred_handle = runner._deferred_runs[request_id]
             self.assertTrue(runner.cancel(request_id))
             await asyncio.sleep(0)
-            return result, request_id
+            return result, request_id, deferred_handle
 
-        result, request_id = asyncio.run(submit_then_cancel())
+        result, request_id, deferred_handle = asyncio.run(submit_then_cancel())
         state = request_manager.get(request_id)
 
         self.assertEqual(result["status"], "queued")
         self.assertTrue(intent.cancelled.is_set())
         self.assertEqual(state["status"], "cancelled")
-        self.assertTrue(runner._deferred_runs[request_id].cancelled())
+        self.assertTrue(deferred_handle.cancelled())
+        self.assertNotIn(request_id, runner._deferred_runs)
 
     def test_late_semantic_admission_result_cannot_initialize_terminal_request(self):
         plan = self.make_plan()
