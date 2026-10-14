@@ -1,3 +1,13 @@
+## 2026-10-14 — Completed semantic-admission stream missing assistant graph (NOT VALIDATED)
+
+## 2026-10-14 — Completed semantic-admission stream missing assistant graph (NOT VALIDATED)
+
+- Latest user-run request `c98631e8-9b3a-43d4-90be-cb16d651bb8b` completed capture (16,422 characters; 17 valid JSON data lines) but yielded no semantic graph. Assistant-owned text and constants lacked the required `operations` marker; the only string containing both schema markers was outside assistant ownership. Backend rejected the provider result as `semantic_payload_missing`; Workspace returned zero entries in this run.
+- Added a privacy-safe synthetic regression that asserts this shape remains fail-closed. Commit `68a536d003b81e990b0a3736bba3c9409287d78c`. The test and all local validation remain NOT RUN. The upstream reason for the incomplete/nonconforming provider response remains unknown.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Diagnose repeated partial workspace side effects with failed task status (NOT VALIDATED)
 
 - Reviewed the user's latest macOS run for request `bee44652-1c12-4f80-bf7f-05d50f79f9c7`. The semantic candidate was accepted (`ops=9`) and `E2E SEMANTIC_DONE` was logged, but the next terminal poll was `status=failed`. The same capture reported `capture_complete=false` and `at_network_payload_limit=true`; the available log does not contain the backend failure reason or execution-task verification details.
