@@ -34,6 +34,15 @@ void main() {
     expect(client.requests.single.url.path, '/api/v1/workspace/scan');
   });
 
+  test('scanWorkspace requests the selected relative directory', () async {
+    final client = _FakeHttpClient([_jsonResponse({'workspace': '/tmp/workspace', 'count': 1, 'files': [{'path': 'Batch25Acceptance/README.md', 'type': 'file'}]})]);
+    WorkspaceService.setHttpClient(client);
+    final result = await WorkspaceService.scanWorkspace(path: 'Batch25Acceptance');
+    expect(result, hasLength(1));
+    expect(client.requests.single.url.path, '/api/v1/workspace/scan');
+    expect(client.requests.single.url.queryParameters, {'path': 'Batch25Acceptance'});
+  });
+
   test('scanWorkspace fails closed on malformed payload', () async {
     WorkspaceService.setHttpClient(_FakeHttpClient([http.Response(jsonEncode({'entries': []}), 200, headers: {'content-type': 'application/json'})]));
     expect(await WorkspaceService.scanWorkspace(), isEmpty);
