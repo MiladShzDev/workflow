@@ -1,3 +1,11 @@
+## 2026-10-14 — Stop semantic capture after admission (IMPLEMENTED / NOT VALIDATED)
+
+- Once a ChatGPT network semantic candidate passes the existing admission checks, Desktop best-effort cancels the cloned response reader. This does not cancel ChatGPT's original response or relax the semantic acceptance checks; it prevents an already-accepted payload from leaving the diagnostic clone reader waiting for a later terminal event.
+- The clone capture remains marked incomplete when stopped by this cleanup path; cancellation is not represented as proof that the upstream SSE stream completed.
+- Local Dart/Flutter validation and macOS E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-14 — Propagate active cancellation to delayed WebView submit (NOT VALIDATED)
 
 - Active request IDs now retain their WebViewController so `cancel(requestId)` can best-effort signal the page as well as set the canonical Dart cancellation flag.
