@@ -1,3 +1,12 @@
+## 2026-10-14 — Task lifecycle and Workspace visibility investigation (validation pending)
+
+- Latest user-run E2E: semantic admission accepted 9 operations; Finder confirmed the expected folder and files exist, but UI status was `failed` and Workspace remained empty.
+- Source inspection found Desktop polling omitted three backend terminal states (`intelligence_proposed`, `clarify`, `rejected`). Client polling now recognizes these terminal outcomes, with a focused regression test added. Privacy-conscious poll/scan diagnostics were added to distinguish the remaining reported symptoms.
+- The supplied log has no task-status response bodies or workspace scan payload, so the precise cause of the reported post-failure polling and empty Workspace pane remains unconfirmed.
+- Validation NOT RUN for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Locate semantic-looking SSE strings without exposing payloads (validation pending)
 
 - The latest E2E diagnostics reported no constants patch but did report one encoded semantic-looking string. Added a bounded list of structural locations for strings containing either required marker: event index, root type, nesting depth, allowlisted scope category, string length, marker booleans, and whether assistant text was already active.
