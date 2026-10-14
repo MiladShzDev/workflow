@@ -1,3 +1,13 @@
+## 2026-10-14 — Phase 25 closure evidence recovery — Batch 25.1–25.6 records found
+
+- Repository-first audit found the existing validation records for 25.1A/25.1B, 25.2A/25.2B, and 25.3–25.6. GitHub PR metadata confirms implementation PRs #261, #262, #264, #265, #268, #269, #274, and #276 are merged.
+- The canonical Phase 25 acceptance checklist and roadmap now index the recovered batch evidence. This was a documentation reconciliation, not a fresh local test run; historical test results remain attributed to their original developer-machine records.
+- Batch 25.7 artifact/content/restart-free UI visibility criteria remain USER-CONFIRMED PASS. Full Batch 25.7 evidence still needs an auditable record of the request/project/task identity chain, provider planning, durable control-plane state, TaskGraph, routing, existing ProjectExecutionLoop, canonical Action mutation, durable terminal/verification evidence, duplicate-execution exclusion, and no direct Provider Workspace mutation.
+- Phase 25 remains OPEN / BLOCKED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+- Next bounded action: complete the missing Batch 25.7 evidence chain from the actual developer-machine run, then perform the final Phase 25 acceptance audit. Do not add another implementation batch unless a concrete contract gap is found.
+
+---
+
 ## CURRENT STATUS — 2026-10-14 — Batch 25.7 accepted by user confirmation; Phase 25 remains open
 
 - The user confirmed the real Desktop task created both acceptance artifacts, checked their exact contents, and that the folder and files remained visible in the Desktop UI without restarting:
