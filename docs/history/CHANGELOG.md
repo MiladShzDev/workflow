@@ -1,3 +1,9 @@
+## 2026-10-14 — Correct invalid pre-admitted intent test fixture
+
+- Updated the local-action regression fixture to provide a non-empty canonical `SemanticOperation` matching its mocked `create_file` action.
+- The prior test failure was caused by an invalid fixture falling through the canonical local-intent gate and reaching provider routing on an object constructed with `__new__`; no production behavior was changed.
+- Developer-local validation before this fixture correction: intent integration **25/25 PASS**; combined focused execution regressions **22 PASS / 1 FAIL**. Rerun after the correction is pending; no passing claim is made.
+
 ## 2026-10-12 — Record unresolved macOS WebView process termination
 
 - Recorded the latest developer-local Desktop run: focused Flutter tests passed (7 + 35), analyzer completed with info/warning diagnostics, but real macOS E2E failed after the WebKit main-frame content process terminated and the bridge response was empty.
