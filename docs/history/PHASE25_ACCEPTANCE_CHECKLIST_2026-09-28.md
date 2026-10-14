@@ -96,7 +96,8 @@
 - [x] Batch 25.4 local validation record exists; implementation PR #269 is merged.
 - [x] Batch 25.5 local validation record exists; implementation PR #274 is merged.
 - [x] Batch 25.6 local validation record exists; implementation PR #276 is merged.
-- [x] Batch 25.7 artifact-content and restart-free UI visibility criteria are USER-CONFIRMED PASS: the user confirmed exact contents for `Batch25Acceptance/README.md` and `Batch25Acceptance/acceptance.txt`, and confirmed both appeared without restarting Desktop.
+- [x] Batch 25.7 artifact-content and restart-free UI visibility subcriteria are USER-CONFIRMED PASS: the user confirmed exact contents for `Batch25Acceptance/README.md` and `Batch25Acceptance/acceptance.txt`, and confirmed both appeared without restarting Desktop.
+- [ ] Execute a separate real Desktop request admitted as unprefixed `PROJECT`; the supplied `log.txt` for the artifact task reports `intent_class=TASK` and therefore does not satisfy this requirement.
 - [ ] Complete Batch 25.7 evidence record for the full canonical path: request/project/task identities, intent, provider planning, durable control-plane artifacts, TaskGraph, routing, existing ProjectExecutionLoop, canonical Action mutation boundary, durable terminal/verification evidence.
 - [ ] Explicitly record duplicate-execution exclusion and absence of direct Provider Workspace mutation for the acceptance run.
 - [ ] Complete and merge the final Phase 25 acceptance record.
