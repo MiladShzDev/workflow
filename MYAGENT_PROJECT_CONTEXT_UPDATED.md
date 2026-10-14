@@ -1862,3 +1862,10 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 
 The latest user-provided Desktop log proves that semantic admission now succeeds, but planning still fails because the Flutter/WebKit return path exposed only 65,536 characters of a 181,316-byte ChatGPT SSE response. Repository inspection found that latest_sse was sliced to its trailing 64 KiB without the chunked reassembly already used for semantic admission. The bridge now transfers both fields in bounded consecutive chunks and verifies that the entire captured stream was transferred before treating it as complete. A focused regression test was added. Local Flutter validation and another real Desktop PROJECT E2E are pending; Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
 
+
+
+## 2026-10-14 — Planning capture-generation race follow-up (validation pending)
+
+- The latest user-provided log reports the focused Flutter suite passed with 9 tests, but the real macOS Desktop E2E failed during planning: semantic admission was accepted with an incomplete stream, then planning diagnostics showed a 153,559-character SSE capture while the returned candidate was a 6,510-character semantic-admission-shaped payload rejected by the planning schema validator.
+- This is consistent with an older asynchronous Fetch-clone reader publishing into shared probe state after the next interaction reset it. The bridge now increments an interaction capture generation and prevents stale readers from publishing SSE content/completion into a newer interaction. A generation-matching regression guard was added.
+- The reported 9-test pass occurred before this newest edit; rerunning the focused Flutter suite and the real macOS Desktop E2E is required. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
