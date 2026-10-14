@@ -1786,3 +1786,10 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 - The latest log.txt shows a 70,473-character ChatGPT text/event-stream response with intent_class and operations markers, but semantic_admission still times out with an empty response. Focused Flutter tests passed before the latest code edit; flutter analyze reported 61 info/warning issues with no analyzer error shown. The real Desktop E2E failed.
 - Commit fbc2787a8c01fd879773e5c56a8a9c80a8d5067b changes semantic SSE transport to consecutive 12 KiB bridge chunks reassembled in Dart and raises the bounded capture budget to 128 KiB. Commit 9808b2448bfc600ee59ac0a2b32afb863d45c8de adds assertions for these bounds. Validation after these edits is pending; this is not a confirmed fix.
 - Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back README.md = 'Batch 25.7 acceptance artifact.' and acceptance.txt = 'PROJECT_E2E_OK'. Phase 26 remains blocked.
+
+
+## 2026-10-14 — Focused local backend test evidence
+
+- After fast-forwarding local branch `fix/existing-workspace-task-admission` to `e92de6cd`, the user reported `python -m pytest tests/test_execution_engine_local_actions.py -q` → **3 passed in 0.06s**.
+- The new real-action regression test writes and reads back both acceptance artifacts and checks exact content. Evidence provenance is the user's terminal output; no independent test execution was performed by the assistant.
+- This does not establish that the real Desktop UI created the artifacts or that they remained visible without restart. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
