@@ -1,3 +1,13 @@
+## 2026-10-14 — Workspace nested-file navigation implemented (validation pending)
+
+- Implemented path-scoped workspace scan via `GET /api/v1/workspace/scan?path=...`; the existing `FileSystemManager.scan(relative_path)` validates paths within the configured workspace and does not follow symlinks.
+- Workspace Explorer now opens directories, displays the current relative directory, and provides a Back action. Refresh-token reloads preserve the current directory.
+- Added Desktop service and widget regression coverage for selected-path scan requests, opening a folder, and returning to its parent. Tests/format/analyzer and backend test commands have NOT RUN here.
+- The separate inconsistency where a request creates some artifacts but ends with task status `failed` remains unresolved; this UI/API change does not alter task execution or terminal-state semantics.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Reproduced late semantic capture, failed task status, and Workspace visibility gap (validation pending)
 
 - Latest user-run log is a different run from the earlier WebKit-termination failure. For request `45bdc35e-3f36-4635-90e0-5631dd7c9de4`, the ChatGPT network capture eventually extracted a semantic candidate from 78,443 captured characters while `capture_complete=false`; the candidate was accepted with 9 operations and the observer emitted `E2E SEMANTIC_DONE`.
