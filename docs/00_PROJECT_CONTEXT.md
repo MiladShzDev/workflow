@@ -1,3 +1,9 @@
+## 2026-10-14 — Delayed WebView submission remains cancellable only cooperatively (NOT VALIDATED)
+
+Source inspection found that the injected JavaScript returns success before its delayed `setTimeout(submit, 300)` callback runs. The Dart cancellation check therefore cannot stop a submit that is scheduled afterward. This remains unvalidated and is separate from the pre-activation tombstone fix. The next step is request-scoped cancellation propagation into the page-side closure (or an awaited submit handshake) with deterministic race tests. No local tests/format/analyzer/backend/E2E were run; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — WebView cancellation-before-activation race addressed (validation pending)
 
 The Desktop bridge now stores a bounded set of pending cancellation IDs so a cancellation arriving before send activation is consumed by the next matching send. A Flutter regression test covers one-shot consumption. In-flight JavaScript evaluation remains cooperative; local tests, formatter, analyzer, and E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
