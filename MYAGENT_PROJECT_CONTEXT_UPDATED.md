@@ -1,3 +1,11 @@
+## 2026-10-14 — Task terminal diagnostic schema instrumentation (NOT VALIDATED)
+
+- Added terminal fields distinguishing `execution.tasks` from `context.tasks`, independent counts for both collections, and up to five task field-shape summaries (keys/status/identifier-and-error presence).
+- Added regression tests for execution-task source selection and context fallback.
+- No local Dart/Flutter validation was possible in this editing environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Successful Workspace E2E; narrow header overflow fix added (NOT VALIDATED)
 
 - Latest macOS log request `babc0250-60e9-4b2f-aa48-a1050eaa5e5f` reached `status=completed`, `execution_status=completed`, and `verification_status=verified`. The semantic candidate was accepted (`ops=9`), cloned SSE capture cancellation was requested, two Workspace visibility evidence POSTs returned HTTP 200, and two file-read POSTs returned HTTP 200. This supports a successful run of the specific Batch25Acceptance scenario, not general reliability for arbitrary prompts.
