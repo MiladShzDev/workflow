@@ -64,7 +64,7 @@ The bridge reconstructs `p`/`o`/`v` conversation delta patches and extracts text
 
 ChatGPT network/SSE and DOM snapshot reads cross the WebKit-to-Dart bridge. Keep those return values bounded to avoid serialization/evaluation failures on large hydrated conversations:
 
-- network semantic/latest SSE returned to Dart: at most 64 KiB per field;
+- network semantic/latest SSE is transferred to Dart in consecutive 12 KiB chunks; the aggregate WebView probe capture remains bounded at 256 KiB;
 - hydrated page body text returned to Dart: at most the trailing 24 KiB;
 - semantic DOM candidates remain independently bounded before extraction.
 
