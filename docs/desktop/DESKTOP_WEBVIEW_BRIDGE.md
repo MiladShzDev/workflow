@@ -108,3 +108,8 @@ The probe now increments a capture generation for each submitted interaction. A 
 - The bridge now permits one narrowly bounded recovery: it scans a provider response for exactly one parseable JSON object with schema version `1` and all required planning identity fields, allowing Markdown fences or surrounding explanation. It serializes that object back to canonical JSON before the normal planning contract check.
 - Missing fields, malformed JSON, unsupported schema versions, internal prompt echoes, and multiple distinct matching envelopes remain rejected. This is a transport-envelope compatibility improvement, not proof that the provider produced a valid plan or that Phase 25.7 is accepted.
 - Added focused tests for a fenced envelope and malformed/ambiguous candidates. The updated tests have not yet been run on the developer Mac; repeat focused Flutter tests and the real E2E before treating this change as validated.
+
+
+### Duplicate planning envelope rejection correction (2026-10-14)
+
+Planning recovery now counts valid JSON envelope occurrences instead of deduplicating them by serialized value. Two copies of the same valid planning object are still ambiguous and are rejected. The focused Flutter test exposed this case; local rerun and the real macOS Desktop E2E are pending.
