@@ -1,3 +1,11 @@
+## 2026-10-14 — WebView cancellation-before-activation race addressed (validation pending)
+
+- Desktop bridge now stores up to 256 pending cancellation IDs for requests not yet active. The next matching send consumes the marker before WebView activation; a regression test covers one-shot behavior.
+- When the bounded registry is full, cancellation registration is rejected with a specific reason. In-flight JavaScript evaluation remains cooperative and cannot be preempted by this change.
+- Flutter tests, formatting, analyzer, backend tests, and real E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Provider/WebView cancellation boundary inspected (validation pending)
 
 - Existing cancel propagation is wired through RequestWorker → ExecutionEngine → ProviderBridge → Desktop bridge, and WebView response polling checks the cancellation flag.
