@@ -1,3 +1,9 @@
+## 2026-10-14 — Narrow Workspace Explorer header overflow (NOT VALIDATED)
+
+- The latest successful macOS E2E log identifies the 28-pixel horizontal overflow in the narrow header Row at `desktop/lib/screens/workspace_explorer.dart` around line 377. The title width did not reserve room for the optional back button. The narrow branch now gives the title the remaining width through `Expanded` and ellipsizes long paths.
+- Added a narrow-viewport widget regression. Implementation commit `04d2040eae7a49743749243c6cae92c4a253119f`; test commit `83618348c3e6b2209b2986b884af2e64c1afac63`.
+- The reported E2E run completed and verified the task, but the new layout fix and regression remain NOT VALIDATED until local Flutter checks run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Workspace visibility request lifecycle guard (NOT VALIDATED)
 
 - Workspace Explorer rejects late visibility-challenge results and prevents an in-flight scan from updating the visible listing after the associated request ID becomes inactive.
