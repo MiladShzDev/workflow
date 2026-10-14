@@ -36,6 +36,7 @@ class ExecutionEngine:
         semantic_analyzer: SemanticAnalyzer | None = None,
         provider_registry: ProviderRegistry | None = None,
         capability_profile_service=None,
+        workspace_visibility_verifier=None,
     ):
         self.router = AIRouter()
         self.task_router = TaskRouter()
@@ -54,6 +55,7 @@ class ExecutionEngine:
         self.process_manager = process_manager
         self.context = context
         self.context_tracker = ContextTracker(context)
+        self.workspace_visibility_verifier = workspace_visibility_verifier
 
     async def cancel(self, request_id: str) -> bool:
         """Cancel active local processes and the provider bridge request."""
@@ -673,11 +675,31 @@ class ExecutionEngine:
                 },
             }
             if ui_paths:
-                execution_success = False
-                verification_reason = (
-                    "Workspace file content was checked through read-back, but "
-                    "Desktop UI visibility requires independent Desktop evidence."
-                )
+                if self.workspace_visibility_verifier is None:
+                    visibility_result = {
+                        "success": False,
+                        "status": "not_verified",
+                        "reason": "desktop_visibility_verifier_unavailable",
+                    }
+                else:
+                    visibility_result = await self.workspace_visibility_verifier.verify(
+                        request_id,
+                        ui_paths,
+                    )
+                verification["workspace_ui_visibility"] = {
+                    "status": visibility_result.get("status", "not_verified"),
+                    "paths": ui_paths,
+                    "evidence": visibility_result.get("evidence"),
+                    "reason": visibility_result.get("reason"),
+                    "reported_paths": visibility_result.get("reported_paths"),
+                }
+                if visibility_result.get("success") is not True:
+                    execution_success = False
+                    verification_reason = (
+                        "Desktop did not provide complete, request-correlated "
+                        "Workspace Explorer render evidence: "
+                        f"{visibility_result.get('reason', 'verification_failed')}."
+                    )
             elif any(not item["success"] for item in content_checks.values()):
                 verification_reason = (
                     "At least one file read-back did not exactly match the expected content."
