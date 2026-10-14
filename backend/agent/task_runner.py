@@ -432,21 +432,64 @@ class TaskRunner:
         request_id: str,
     ) -> None:
         try:
-            await self.run(
+            result = await self.run(
                 task,
                 provider_name=provider_name,
                 provider_names=provider_names,
                 _request_id=request_id,
                 _deferred=True,
             )
+            result_status = (
+                result.get("status")
+                if isinstance(result, dict)
+                else "invalid_response"
+            )
+            if result_status in {"failed", "invalid_response"}:
+                data = result.get("data") if isinstance(result, dict) else None
+                self._logger.warning(
+                    "LIFECYCLE deferred_task finished request_id=%s status=%s "
+                    "response_keys=%s",
+                    request_id,
+                    result_status,
+                    sorted(data.keys()) if isinstance(data, dict) else [],
+                )
+            else:
+                self._logger.info(
+                    "LIFECYCLE deferred_task finished request_id=%s status=%s",
+                    request_id,
+                    result_status,
+                )
         except Exception as exc:
-            self.request_manager.set_response(
+            # Log traceback locations and exception type, but not exception text:
+            # provider/task errors may contain user input or other sensitive data.
+            import traceback
+
+            frames = [
+                (frame.filename, frame.lineno, frame.name)
+                for frame in traceback.extract_tb(exc.__traceback__)
+            ]
+            self._logger.error(
+                "LIFECYCLE deferred_task exception request_id=%s "
+                "exception_type=%s traceback_frames=%s",
+                request_id,
+                type(exc).__name__,
+                frames,
+            )
+            recorded = self.request_manager.set_response(
                 request_id,
                 {
                     "success": False,
                     "status": "failed",
-                    "reason": f"Deferred task execution failed: {exc}",
+                    "reason": f"Deferred task execution failed: {type(exc).__name__}",
                 },
+            )
+            state = self.request_manager.get(request_id) or {}
+            self._logger.warning(
+                "LIFECYCLE deferred_task failure_recorded request_id=%s "
+                "recorded=%s final_status=%s",
+                request_id,
+                recorded,
+                state.get("status", "unknown"),
             )
 
     def cancel(self, request_id: str) -> bool:
