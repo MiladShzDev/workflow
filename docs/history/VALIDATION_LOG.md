@@ -968,3 +968,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Cause confirmed in code: the balanced scanner deduplicated matching envelopes by serialized value, treating repeated identical occurrences as one candidate. Ambiguity must be determined by occurrence count, not unique payload count.
 - Updated the extractor to accept only when exactly one valid envelope occurrence is found. The existing regression test covers the duplicate-identical case. This is a source-level correction; the focused Flutter test has not yet been rerun after the commit.
 - Required next validation: run `flutter test test/services/webview_bridge_service_test.dart` from `desktop/`, then repeat the real macOS Desktop PROJECT E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Provider planning response-shape failure and prompt hardening (validation pending)
+
+- The latest user-provided `log.txt` records `00:01 +12: All tests passed!` for `flutter test test/services/webview_bridge_service_test.dart`; the failure is in the real macOS Desktop E2E, not that focused test suite.
+- The E2E planning stream reaches a terminal marker (`stream_complete=true`), but the extracted 8.6 KB candidate has `plan_id` and `mission_id` tokens and no `schema_version`; the strict bridge correctly rejects it as `semantic_candidate_invalid`. This does not yet prove whether the provider generated an invalid envelope or the bridge reconstructed an unintended assistant response.
+- Strengthened `ProviderProjectPlanningAdapter._build_prompt` to require exactly one JSON object, no Markdown/commentary, explicit braces, and the exact string schema version. Added prompt-contract assertions to `test_provider_project_planning.py`.
+- Backend tests and another real Desktop E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
