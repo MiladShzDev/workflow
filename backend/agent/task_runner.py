@@ -114,7 +114,12 @@ class TaskRunner:
                 )
                 self._background_runs.add(background)
                 self._deferred_runs[request_id] = background
-                background.add_done_callback(self._background_runs.discard)
+                background.add_done_callback(
+                    lambda completed, current_id=request_id: self._cleanup_deferred_run(
+                        current_id,
+                        completed,
+                    )
+                )
                 state = self.request_manager.get(request_id) or {}
                 return {
                     "success": True,
