@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/workspace_service.dart';
@@ -7,8 +9,16 @@ class WorkspaceExplorer extends StatefulWidget {
   final String? content;
   final Function(String path, String content)? onFileOpen;
   final int refreshToken;
+  final String? requestId;
 
-  const WorkspaceExplorer({super.key, this.filePath, this.content, this.onFileOpen, this.refreshToken = 0});
+  const WorkspaceExplorer({
+    super.key,
+    this.filePath,
+    this.content,
+    this.onFileOpen,
+    this.refreshToken = 0,
+    this.requestId,
+  });
 
   @override
   State<WorkspaceExplorer> createState() => _WorkspaceExplorerState();
@@ -24,6 +34,9 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   late final TextEditingController _editorController = TextEditingController();
   bool _editing = false;
   bool _busy = false;
+  Timer? _visibilityPollTimer;
+  bool _checkingVisibility = false;
+  String? _lastVisibilityToken;
 
   @override
   void initState() {
@@ -32,11 +45,16 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     _editorController.text = widget.content ?? '';
     _selectedType = widget.filePath == null ? null : 'file';
     loadFiles();
+    _syncVisibilityPolling();
   }
 
   @override
   void didUpdateWidget(covariant WorkspaceExplorer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.requestId != oldWidget.requestId) {
+      _lastVisibilityToken = null;
+      _syncVisibilityPolling();
+    }
     if (widget.refreshToken != oldWidget.refreshToken) {
       loadFiles();
     }
@@ -50,6 +68,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
 
   @override
   void dispose() {
+    _visibilityPollTimer?.cancel();
     _editorController.dispose();
     super.dispose();
   }
@@ -66,6 +85,81 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
       _currentDirectory = target;
       files = result;
     });
+  }
+
+  void _syncVisibilityPolling() {
+    _visibilityPollTimer?.cancel();
+    _visibilityPollTimer = null;
+    if (widget.requestId == null || widget.requestId!.trim().isEmpty) return;
+    _visibilityPollTimer = Timer.periodic(
+      const Duration(milliseconds: 750),
+      (_) => unawaited(_checkWorkspaceVisibilityChallenge()),
+    );
+    unawaited(_checkWorkspaceVisibilityChallenge());
+  }
+
+  Future<void> _checkWorkspaceVisibilityChallenge() async {
+    final requestId = widget.requestId;
+    if (!mounted || _checkingVisibility || requestId == null || requestId.trim().isEmpty) {
+      return;
+    }
+    _checkingVisibility = true;
+    String? token;
+    try {
+      final challenge = await WorkspaceService.getVisibilityChallenge(requestId);
+      if (!mounted || challenge == null) return;
+      if (challenge['request_id'] != requestId) return;
+      token = challenge['token'];
+      final rawPaths = challenge['paths'];
+      if (token is! String || token.isEmpty || rawPaths is! List) return;
+      if (token == _lastVisibilityToken) return;
+
+      final expectedPaths = <String>[];
+      for (final rawPath in rawPaths) {
+        if (rawPath is! String || rawPath.trim().isEmpty) return;
+        final path = rawPath.replaceAll('\\\\', '/');
+        if (path.startsWith('/') || path.split('/').any((part) => part == '..' || part.isEmpty || part == '.')) {
+          return;
+        }
+        expectedPaths.add(path);
+      }
+      if (expectedPaths.isEmpty) return;
+
+      final pathsByDirectory = <String, List<String>>{};
+      for (final path in expectedPaths) {
+        final separator = path.lastIndexOf('/');
+        final parent = separator < 0 ? '.' : path.substring(0, separator);
+        pathsByDirectory.putIfAbsent(parent, () => <String>[]).add(path);
+      }
+
+      _lastVisibilityToken = token;
+      for (final entry in pathsByDirectory.entries) {
+        await loadFiles(path: entry.key);
+        if (!mounted) return;
+        // Wait for Flutter to commit the listing to a rendered frame before
+        // reporting it as UI evidence; a filesystem scan alone is insufficient.
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+        final visible = files
+            .map((item) => item['path'])
+            .whereType<String>()
+            .toSet();
+        final rendered = entry.value.where(visible.contains).toList();
+        if (rendered.isEmpty) continue;
+        await WorkspaceService.reportVisibilityEvidence(
+          requestId: requestId,
+          token: token,
+          renderedPaths: rendered,
+        );
+      }
+    } catch (error) {
+      debugPrint('WORKSPACE VISIBILITY evidence attempt failed reason=${error.runtimeType}');
+      if (mounted && token != null && _lastVisibilityToken == token) {
+        _lastVisibilityToken = null;
+      }
+    } finally {
+      _checkingVisibility = false;
+    }
   }
 
   Future<void> _openDirectory(String path) async {
