@@ -1,3 +1,12 @@
+## 2026-10-14 — Diagnose repeated partial workspace side effects with failed task status (NOT VALIDATED)
+
+- Reviewed the user's latest macOS run for request `bee44652-1c12-4f80-bf7f-05d50f79f9c7`. The semantic candidate was accepted (`ops=9`) and `E2E SEMANTIC_DONE` was logged, but the next terminal poll was `status=failed`. The same capture reported `capture_complete=false` and `at_network_payload_limit=true`; the available log does not contain the backend failure reason or execution-task verification details.
+- Workspace scan moved from `api_count=0` at startup to `api_count=1 / parsed_entries=1` after the task. The root-level entry count is consistent with the new `Batch25Acceptance` directory being present; it does not prove the UI opened the directory or showed its children. The user independently confirms Finder contains both requested files.
+- Desktop terminal polling now logs a bounded summary of the terminal message, backend reason, execution/verification statuses, and failed execution tasks. Added a unit test for that summary. This is diagnostic instrumentation only; it does not fix or explain the failure yet.
+- Commits: implementation `e82919e19e86205030eb3c41427e8289202551fe`, log-field normalization `5d8748149fc81c9ef30a081fa4f0843cf7af2184`, test `7a2c5dddae9aa05e2776dfe027cd70b9dff97696`. Tests, formatting, analyzer, backend validation, and macOS E2E have NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Propagate active cancellation to delayed WebView submit (NOT VALIDATED)
 
 - Active request IDs now retain their WebViewController so `cancel(requestId)` can best-effort signal the page as well as set the canonical Dart cancellation flag.
