@@ -1,7 +1,7 @@
 ## 2026-10-14 — Add request-correlated Workspace visibility verification (validation pending)
 
 - Added a bounded Backend visibility challenge/report contract and wired ExecutionEngine to await complete Desktop evidence rather than marking every UI visibility request failed immediately.
-- Workspace Explorer now discovers the expected nested directories, waits for a rendered Flutter frame, and reports only expected paths present in the visible listing. File-content verification remains independent and fail-closed.
+- Workspace Explorer now discovers the expected nested directories, scrolls each expected row into the viewport, waits for a rendered Flutter frame, and reports only paths whose row intersects the viewport. File-content verification remains independent and fail-closed.
 - Backend and Desktop regression tests were added but NOT RUN. Follow-up hardening preserves content-verification reasons, rejects evidence after completion, retries partial UI evidence, and normalizes path separators. Post-terminal logging is not yet resolved. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
 ---
