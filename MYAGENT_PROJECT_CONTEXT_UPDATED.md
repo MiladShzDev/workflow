@@ -1909,3 +1909,10 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 - The supplied backend provider-planning unit run reports **34 tests, OK**; this is not Desktop validation.
 - Increased the bounded WebView SSE capture ceiling to 1 MiB and strengthened the Flutter regression guard. This is a hypothesis-driven mitigation only. Local focused Flutter tests and the real macOS Desktop PROJECT E2E must be rerun before judging whether the failure is resolved.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-14 — Bounded provider planning response repair
+
+- Latest Desktop log shows a completed captured stream (`stream_complete=true`) but a non-JSON 9,117-byte planning candidate without `schema_version`; the candidate is rejected by the strict planning contract.
+- The provider planning adapter now has one bounded correction attempt for JSON/schema normalization errors. It does not retry identity/graph/materialization failures and still rejects a second invalid response.
+- Added regression tests for correction success and fail-closed behavior. Backend tests and real macOS Desktop E2E remain pending; no pass is claimed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
