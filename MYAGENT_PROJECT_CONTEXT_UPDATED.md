@@ -1,3 +1,12 @@
+## 2026-10-14 — Ignore stale Workspace visibility work after terminal state (NOT VALIDATED)
+
+- Workspace Explorer now rechecks that the request ID is still active after asynchronous visibility-challenge, scan, frame, and evidence-report operations. A scan started for a request that becomes terminal cannot overwrite the current listing after its result returns.
+- Added a widget regression test for a pending challenge response arriving after `requestId` changes to null.
+- Commits: implementation `4cc2e1f35883a42d874f428d06b5f5b8bcf9f5c7`; regression `72aa7f0c720f4d7fadb5c0e9b173d946a1e78159`.
+- Validation NOT RUN: Dart formatter, focused Workspace Explorer tests, Flutter analyzer, backend suite, and macOS E2E were not run in this GitHub-backed editing environment. The reported 28-pixel RenderFlex overflow remains unlocalized because the supplied log has no widget stack trace. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Accepted SSE cleanup and My Workspaces refresh added (NOT VALIDATED)
 
 - The latest user test still showed a successful terminal task while the ChatGPT semantic capture was incomplete. When a captured network semantic response passes existing admission checks, Desktop now best-effort cancels only the cloned SSE reader; it deliberately does not mark the capture complete or cancel ChatGPT's original response.
