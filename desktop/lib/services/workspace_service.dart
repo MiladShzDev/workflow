@@ -95,6 +95,52 @@ class WorkspaceService {
     } catch (_) { return false; }
   }
 
+  static Future<Map<String, dynamic>?> getVisibilityChallenge(String requestId) async {
+    if (requestId.trim().isEmpty) return null;
+    try {
+      final response = await _client
+          .get(Uri.parse('$baseUrl/api/v1/task/${Uri.encodeComponent(requestId)}/workspace-visibility'))
+          .timeout(const Duration(seconds: 3));
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(response.body);
+      if (data is! Map<String, dynamic> || data['success'] != true) return null;
+      if (data['status'] != 'pending' || data['challenge'] is! Map<String, dynamic>) {
+        return null;
+      }
+      return data['challenge'] as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>?> reportVisibilityEvidence({
+    required String requestId,
+    required String token,
+    required List<String> renderedPaths,
+  }) async {
+    if (requestId.trim().isEmpty || token.trim().isEmpty || renderedPaths.isEmpty) {
+      return null;
+    }
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/api/v1/task/${Uri.encodeComponent(requestId)}/workspace-visibility'),
+            headers: _jsonHeaders,
+            body: jsonEncode({
+              'token': token,
+              'rendered_paths': renderedPaths,
+            }),
+          )
+          .timeout(const Duration(seconds: 3));
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(response.body);
+      if (data is! Map<String, dynamic>) return null;
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<List<Map<String, dynamic>>> scanWorkspace({String path = '.'}) async {
     try {
       final uri = Uri.parse('$baseUrl/api/v1/workspace/scan').replace(queryParameters: {'path': path});
