@@ -1,3 +1,11 @@
+## 2026-10-14 — Batch 25.7 real-action artifact regression test added — NOT YET RUN
+
+- Added `test_batch25_acceptance_artifacts_are_written_and_read_back_through_real_actions` to `backend/tests/test_execution_engine_local_actions.py` (commit `8eba56c134c22a6bb1315f138b0fbdb0d690b659`).
+- The test creates an isolated temporary Workspace, submits both exact acceptance file operations through a real `ExecutionEngine`, `ActionMapper`, `Orchestrator`, `ActionExecutor`, `ActionValidator`, and `CreateFileAction`, then reads both files back and asserts exact content.
+- This is a backend real-action regression test, not proof of the full Desktop semantic-admission/UI path. It has **not been run locally**; no passing result is claimed.
+- Local command from `backend/`: `python -m pytest tests/test_execution_engine_local_actions.py -q`.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked pending the real Desktop acceptance path and no-restart UI visibility evidence.
+
 ## 2026-10-14 — Latest macOS Batch 25.7 run — PARTIAL E2E EVIDENCE / NOT ACCEPTED
 
 - Evidence source: developer-provided `log.txt`; request ID `afc23532-5679-46da-9d04-acec87e24a1a`.
