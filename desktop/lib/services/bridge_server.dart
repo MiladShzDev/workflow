@@ -96,7 +96,7 @@ class BridgeServer {
             jsonEncode({
               'success': false,
               'request_id': requestId,
-              'reason': 'request_not_active',
+              'reason': 'cancellation_not_registered',
             }),
             headers: {'Content-Type': 'application/json'},
           );
