@@ -1,3 +1,12 @@
+## 2026-10-14 — Align terminal task polling and instrument workspace refresh (validation pending)
+
+- Code inspection found a client/backend lifecycle contract mismatch: backend terminal states also include `intelligence_proposed`, `clarify`, and `rejected`, but Desktop status parsing/polling did not accept these states. The client now recognizes them as terminal and has a regression test that verifies polling stops.
+- Added privacy-conscious poll diagnostics (poll count, normalized status, terminal decision, and timeout count) and workspace scan/explorer diagnostics (HTTP outcome, parsed entry count, refresh token/generation). No task content, file contents, or absolute workspace path is logged.
+- The supplied E2E log does not expose status response bodies or workspace scan payloads, so the specific reason for the reported 20-second tail and empty pane remains unconfirmed. These diagnostics are intended to distinguish a client lifecycle mismatch from an empty/mismatched workspace scan on the next run.
+- Formatting, focused Flutter tests, analyzer, and fresh macOS E2E have NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Refresh Workspace UI after terminal task result (validation pending)
 
 - The latest macOS E2E report confirms that the requested directory and both files exist on disk, while the Workspace pane remains empty until it is refreshed. The explorer previously scanned only during initialization or explicit user refresh.
