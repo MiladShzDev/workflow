@@ -856,3 +856,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Source review found semantic admission returned only the last 65,536 characters of captured SSE, potentially dropping framing/content needed by extraction, while the reader cancelled at 64 KiB and marked the stream incomplete. The bridge now requests captured SSE in 12 KiB chunks and reassembles it in Dart; the background capture budget is bounded at 128 KiB.
 - Remote code commit fbc2787a8c01fd879773e5c56a8a9c80a8d5067b; regression assertion commit 9808b2448bfc600ee59ac0a2b32afb863d45c8de. These are source-level changes only. Formatting, Flutter tests, analyzer, macOS runtime, and actual E2E have not been run after this edit.
 - Phase 25.7 remains OPEN / NOT ACCEPTED until the actual Desktop UI creates and reads back README.md exactly 'Batch 25.7 acceptance artifact.' and acceptance.txt exactly 'PROJECT_E2E_OK'. Phase 26 remains blocked.
+
+
+## 2026-10-14 — Local execution-engine acceptance artifact regression test
+
+- User-reported local command from `backend/`: `python -m pytest tests/test_execution_engine_local_actions.py -q` → **3 passed in 0.06s**.
+- This run includes the regression test `test_batch25_acceptance_artifacts_are_written_and_read_back_through_real_actions`, which exercises the real local action execution path and asserts exact content for both acceptance artifacts after read-back.
+- Provenance: user-provided terminal output in this conversation. This validates the focused backend test only; it does not prove a fresh actual Desktop E2E or that both files are visible in the Desktop UI without restart. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
