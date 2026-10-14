@@ -349,7 +349,7 @@ void main() {
       ];
       final sse = events
           .map((event) => 'data: ${jsonEncode(event)}')
-          .join('\\n\\n');
+          .join('\n\n');
 
       expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
       final diagnostics =
@@ -358,8 +358,14 @@ void main() {
         interactionKind: 'semantic_admission',
         captureComplete: true,
       );
-      expect(diagnostics, contains('"completed_stream_missing_assistant_semantic_payload":true'));
-      expect(diagnostics, contains('"assistant_owned_semantic_markers_present":false'));
+      expect(
+        diagnostics,
+        contains('"completed_stream_missing_assistant_semantic_payload":true'),
+      );
+      expect(
+        diagnostics,
+        contains('"assistant_owned_semantic_markers_present":false'),
+      );
       expect(diagnostics, isNot(contains(privateSentinel)));
     },
   );
