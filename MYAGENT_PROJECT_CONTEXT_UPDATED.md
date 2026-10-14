@@ -1,3 +1,11 @@
+## 2026-10-14 — Deferred semantic-admission cancellation wired to request lifecycle (validation pending)
+
+- TaskRunner keeps a request-ID-to-coroutine registry for deferred semantic admission. After RequestWorker successfully transitions an active request to `cancelled`, TaskRunner cancels the matching coroutine; completion cleanup removes the registry entry and reports unexpected exception types without logging exception content.
+- Added a focused regression test for cancellation while admission is blocked. Updated the Request Lifecycle Contract and validation/changelog records.
+- Local backend tests and formatting have NOT RUN. Cancellation of the Python coroutine is not proof that a Provider/WebView operation already in progress has stopped; adapter-level cancellation still needs verification. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Late semantic admission terminal-state guard implemented (validation pending)
 
 - TaskRunner now re-reads RequestStateManager immediately after an awaited semantic-admission result. Missing or terminal request state causes a fail-closed return before project initialization or downstream execution.
