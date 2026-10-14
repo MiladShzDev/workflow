@@ -892,14 +892,98 @@ class WebViewBridgeService {
   }
 
   @visibleForTesting
-  static bool isAcceptableChatGPTPlanningNetworkResponse(String response) {
-    final candidate = response.trim();
-    if (candidate.isEmpty) return false;
-    if (_looksLikeInternalPromptEcho(candidate)) return false;
-    if (_looksLikeTransientProviderState(candidate)) return false;
+  static String? extractChatGPTPlanningJsonFromText(String text) {
+    final candidate = text.trim();
+    if (candidate.isEmpty ||
+        _looksLikeInternalPromptEcho(candidate) ||
+        _looksLikeTransientProviderState(candidate)) {
+      return null;
+    }
+
+    const requiredFields = <String>[
+      'schema_version',
+      'plan_id',
+      'mission_id',
+      'project_id',
+      'workspace_id',
+      'project_intent',
+    ];
+
+    bool isPlanningEnvelope(dynamic value) {
+      if (value is! Map) return false;
+      if (value['schema_version'] != '1') return false;
+      return requiredFields.every(value.containsKey);
+    }
 
     try {
       final decoded = jsonDecode(candidate);
+      if (isPlanningEnvelope(decoded)) return jsonEncode(decoded);
+    } catch (_) {
+      // A single JSON object may be surrounded by Markdown or explanatory
+      // text. The balanced scan below only admits the required envelope.
+    }
+
+    final validObjects = <String>[];
+    for (var start = candidate.indexOf('{');
+        start >= 0;
+        start = candidate.indexOf('{', start + 1)) {
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+
+      for (var index = start; index < candidate.length; index++) {
+        final character = String.fromCharCode(candidate.codeUnitAt(index));
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (character == r'\\') {
+            escaped = true;
+          } else if (character == '"') {
+            inString = false;
+          }
+          continue;
+        }
+
+        if (character == '"') {
+          inString = true;
+        } else if (character == '{') {
+          depth++;
+        } else if (character == '}') {
+          depth--;
+          if (depth == 0) {
+            final jsonObject = candidate.substring(start, index + 1);
+            try {
+              final decoded = jsonDecode(jsonObject);
+              if (isPlanningEnvelope(decoded)) {
+                validObjects.add(jsonEncode(decoded));
+              }
+            } catch (_) {
+              // Ignore malformed brace-delimited candidates.
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    final distinctObjects = validObjects.toSet();
+    return distinctObjects.length == 1 ? distinctObjects.single : null;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableChatGPTPlanningNetworkResponse(String response) {
+    final candidate = response.trim();
+    if (candidate.isEmpty ||
+        _looksLikeInternalPromptEcho(candidate) ||
+        _looksLikeTransientProviderState(candidate)) {
+      return false;
+    }
+
+    final normalized = extractChatGPTPlanningJsonFromText(candidate);
+    if (normalized == null) return false;
+
+    try {
+      final decoded = jsonDecode(normalized);
       if (decoded is! Map) return false;
       const requiredFields = <String>[
         'schema_version',
@@ -1211,11 +1295,21 @@ class WebViewBridgeService {
             inspectChatGPTPlanningRoutingThresholds(latestSse),
           );
         }
-        final extractedNetworkResponse =
+        final extractedProviderResponse =
             extractChatGPTNetworkResponseFromProbePayload(
           decoded,
           interactionKind: interactionKind,
         );
+        // Planning output must satisfy the exact versioned planning envelope,
+        // but providers may wrap that one JSON object in Markdown or a short
+        // preamble. Extract only a uniquely parseable object with every
+        // required planning field; malformed or ambiguous output remains
+        // rejected by the normal planning contract below.
+        final extractedNetworkResponse = interactionKind == 'planning' &&
+                extractedProviderResponse != null
+            ? extractChatGPTPlanningJsonFromText(extractedProviderResponse) ??
+                extractedProviderResponse
+            : extractedProviderResponse;
 
         if (extractedNetworkResponse != null) {
           final semanticPreferred =
@@ -2455,6 +2549,8 @@ JSON.stringify({
     } catch (_) {
       // Never include provider response contents in diagnostics.
     }
+    final normalizedPlanningJson =
+        extractChatGPTPlanningJsonFromText(response);
     return 'CHATGPT PLANNING CANDIDATE DIAGNOSTICS ' + jsonEncode({
       'response_bytes': utf8.encode(response).length,
       'stream_complete': streamComplete,
@@ -2462,6 +2558,12 @@ JSON.stringify({
       'json_parseable': jsonParseable,
       'json_type': jsonType,
       if (keys != null) 'json_keys': keys,
+      'planning_envelope_extracted': normalizedPlanningJson != null,
+      'has_schema_version_token': response.contains('"schema_version"'),
+      'has_plan_id_token': response.contains('"plan_id"'),
+      'has_mission_id_token': response.contains('"mission_id"'),
+      'starts_with_json_object': response.trimLeft().startsWith('{'),
+      'starts_with_markdown_fence': response.trimLeft().startsWith('```'),
     });
   }
 
