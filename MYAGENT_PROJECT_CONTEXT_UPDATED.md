@@ -1,3 +1,10 @@
+## 2026-10-14 — Workspace visibility handshake implemented; validation pending
+
+- Request-scoped Desktop Workspace visibility verification is now implemented across Backend and Flutter. The Backend waits up to 25 seconds for complete evidence from the rendered Workspace Explorer; file-content read-back remains independent and missing evidence fails closed.
+- Regression tests have been added but not run in this environment. Post-terminal log continuation remains unresolved. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Desktop visibility handshake design proposed (NOT IMPLEMENTED)
 
 ## 2026-10-14 — Desktop visibility handshake design proposed (NOT IMPLEMENTED)
