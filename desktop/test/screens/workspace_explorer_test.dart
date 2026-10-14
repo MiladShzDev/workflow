@@ -330,4 +330,67 @@ void main() {
     expect(openedPath, 'second.txt');
     expect(openedContent, 'second');
   });
+
+  test('loads a request-correlated visibility challenge from Backend', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': {
+          'request_id': 'request-visibility',
+          'token': 'opaque-token',
+          'paths': ['Batch25Acceptance/README.md'],
+          'reported_paths': [],
+        },
+      }),
+      _jsonResponse({
+        'success': true,
+        'status': 'verified',
+        'accepted_paths': ['Batch25Acceptance/README.md'],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    final challenge = await WorkspaceService.getVisibilityChallenge('request-visibility');
+    expect(challenge?['request_id'], 'request-visibility');
+    expect(challenge?['token'], 'opaque-token');
+    expect(challenge?['paths'], ['Batch25Acceptance/README.md']);
+    expect(client.requests.single.method, 'GET');
+    expect(
+      client.requests.single.url.path,
+      '/api/v1/task/request-visibility/workspace-visibility',
+    );
+
+    final report = await WorkspaceService.reportVisibilityEvidence(
+      requestId: 'request-visibility',
+      token: 'opaque-token',
+      renderedPaths: ['Batch25Acceptance/README.md'],
+    );
+    expect(report?['status'], 'verified');
+    expect(client.requests[1].method, 'POST');
+    expect(
+      jsonDecode((client.requests[1] as http.Request).body),
+      {
+        'token': 'opaque-token',
+        'rendered_paths': ['Batch25Acceptance/README.md'],
+      },
+    );
+  });
+
+  test('does not expose a malformed visibility challenge', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': [],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    expect(
+      await WorkspaceService.getVisibilityChallenge('request-visibility'),
+      isNull,
+    );
+  });
+
 }
