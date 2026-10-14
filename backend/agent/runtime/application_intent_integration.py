@@ -476,6 +476,11 @@ class ApplicationIntentIntegrationBoundary:
                 if not isinstance(path, str) or not path.strip():
                     return False
                 normalized = path.strip().replace("\\", "/")
+                # Listing the workspace root is a legitimate inspection step;
+                # dot segments remain forbidden for every other operation and
+                # parent traversal is never accepted.
+                if kind == "list_files" and normalized == ".":
+                    continue
                 if normalized.startswith("/") or any(
                     part in {".", ".."} for part in normalized.split("/")
                 ):
