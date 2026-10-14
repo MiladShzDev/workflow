@@ -1,3 +1,10 @@
+## 2026-10-14 — Workspace E2E success and narrow-header overflow fix (FIX NOT VALIDATED)
+
+- Reviewed latest user-run macOS log for request `babc0250-60e9-4b2f-aa48-a1050eaa5e5f`: task status `completed`, execution status `completed`, verification status `verified`; semantic candidate accepted with `ops=9`; cancellation of the cloned SSE capture requested; Workspace visibility evidence POSTs returned HTTP 200 twice; file read POSTs returned HTTP 200 twice. This validates only the tested Batch25Acceptance scenario, not arbitrary request types.
+- The log localizes `RenderFlex overflowed by 28 pixels` to `desktop/lib/screens/workspace_explorer.dart` narrow header Row around line 377. At width 165.5, the title's computed width failed to reserve space for the optional back button. Changed the narrow title to `Expanded` and added a narrow-viewport widget regression.
+- Commits: fix `04d2040eae7a49743749243c6cae92c4a253119f`; test `83618348c3e6b2209b2986b884af2e64c1afac63`.
+- Validation commands for this fix: `dart format` — NOT RUN; `flutter test test/screens/workspace_explorer_test.dart` — NOT RUN; `flutter analyze` — NOT RUN; backend tests — NOT RUN; fresh macOS E2E after fix — NOT RUN. Result: FIX IMPLEMENTED / NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Workspace visibility terminal-transition guard (IMPLEMENTED / NOT VALIDATED)
 
 - Changed `desktop/lib/screens/workspace_explorer.dart` to recheck request activity after awaited challenge, scan, Flutter frame, and evidence-report operations. The guarded scan callback also prevents a stale scan result from updating the Explorer after the request becomes inactive.
