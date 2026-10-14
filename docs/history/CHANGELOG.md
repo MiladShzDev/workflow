@@ -395,3 +395,11 @@
 
 - User confirmed that after the real Desktop task completed, the acceptance folder/files appeared in the UI and both contents were checked exactly: `README.md` = `Batch 25.7 acceptance artifact.`; `acceptance.txt` = `PROJECT_E2E_OK`.
 - This is user-reported Desktop E2E evidence, not independently inspected by the assistant. Restart-free visibility was not explicitly confirmed, so Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+### 2026-10-14 — Batch 25.7 Desktop acceptance criteria user-confirmed
+
+- User confirmed both exact-content acceptance files appeared in the Desktop UI without closing or restarting the app:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
+- Record Batch 25.7 Desktop acceptance criteria as USER-CONFIRMED PASS. This is user-reported evidence, not an independent inspection by the assistant; it does not imply PR #295 is merged or the wider Phase 25 final acceptance is complete.
