@@ -1,3 +1,10 @@
+## 2026-10-14 — Workspace visibility request lifecycle guard (NOT VALIDATED)
+
+- Workspace Explorer rejects late visibility-challenge results and prevents an in-flight scan from updating the visible listing after the associated request ID becomes inactive.
+- Regression test added for a pending challenge response delivered after terminal transition.
+- Implementation: `4cc2e1f35883a42d874f428d06b5f5b8bcf9f5c7`; test: `72aa7f0c720f4d7fadb5c0e9b173d946a1e78159`.
+- Validation not run here. The RenderFlex overflow remains unlocalized; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
 ## 2026-10-14 — Workspace visibility handshake implemented; validation pending
 
 - Implemented request-scoped Desktop Workspace visibility challenges across Backend and Flutter: Backend waits up to 25 seconds for complete render evidence from Workspace Explorer, while preserving exact file-content read-back as a separate criterion. Missing or invalid evidence fails closed.
