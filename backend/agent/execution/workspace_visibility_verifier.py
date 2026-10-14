@@ -86,6 +86,8 @@ class WorkspaceVisibilityVerifier:
         challenge = self._pending.get(request_id)
         if challenge is None:
             return {"success": False, "status": "not_pending", "reason": "no_pending_verification"}
+        if challenge["future"].done():
+            return {"success": False, "status": "already_complete", "reason": "evidence_already_consumed"}
         if not isinstance(token, str) or not secrets.compare_digest(token, challenge["token"]):
             return {"success": False, "status": "rejected", "reason": "invalid_evidence_token"}
         if not isinstance(rendered_paths, list) or not rendered_paths or len(rendered_paths) > 64:
