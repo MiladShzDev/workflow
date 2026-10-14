@@ -1,33 +1,25 @@
 ## ADR-045 — Request-scoped Desktop Workspace Visibility Verification
 
-**Status:** Proposed — no runtime implementation; acceptance pending.
+**Status:** Implementation committed remotely; local validation and real Desktop acceptance pending.
 
 **Context**
 
-The latest Workspace E2E created the requested directory and files, and the user independently confirmed their presence in macOS Finder. The execution engine nevertheless fails a request with non-empty `semantic.metadata.ui_visibility_paths` because it currently hard-codes `workspace_ui_visibility.status = not_verified` and `evidence = None`. Filesystem read-back is not proof that Desktop rendered the requested paths. Separately, a root-level Workspace scan returns only root entries; a nested directory's children are not displayed until the explorer opens that directory.
+The latest Workspace E2E created the requested directory and files, and the user independently confirmed their presence in macOS Finder. The execution engine had been failing requests with non-empty `semantic.metadata.ui_visibility_paths` because it hard-coded `workspace_ui_visibility.status = not_verified` and `evidence = None`. Filesystem read-back is not proof that Desktop rendered the requested paths. A root-level Workspace scan also returns only root entries; nested children require opening their containing directory.
 
-**Decision proposal**
+**Decision**
 
-Introduce a request-correlated Desktop visibility acknowledgement rather than removing the fail-closed check:
-
-1. Keep filesystem action success and exact-content read-back as independent verification dimensions.
-2. Define a bounded `verification_pending` lifecycle state (or an equivalent non-terminal execution substate) so the backend does not finalize the outer request before Desktop has had a chance to render the requested paths.
-3. After Workspace Explorer successfully scans the directory containing each requested path and commits those entries to its mounted UI state, Desktop reports only the normalized workspace-relative paths actually present in that rendered listing, together with the exact outer `request_id` and a unique evidence token.
-4. The backend validates request identity, expected-path membership, normalized relative paths, freshness, and one-time consumption. A filesystem scan or Finder observation alone must not satisfy this Desktop-rendered evidence contract.
-5. Finalize as completed only when all required file-content checks and all requested Desktop visibility checks pass. Missing, stale, mismatched, or timed-out evidence fails closed with a specific reason.
-6. The Workspace UI should make nested expected paths discoverable (navigate to the containing directory or provide a bounded tree) without silently flattening an unbounded workspace.
-7. Request-scoped provider capture and polling must be correlated independently. Terminal UI state must not be inferred from local timeout while the backend task remains active; if a local timeout occurs, cancellation must be attempted and its result logged separately.
+Keep filesystem action success and exact-content read-back separate from Desktop presentation evidence. For requests that declare `ui_visibility_paths`, the Backend creates a short-lived, request-scoped challenge with an opaque token and the normalized expected workspace-relative paths. The Desktop Workspace Explorer polls the challenge while that request is active, scans the parent directory for each expected path, waits for a Flutter frame after the listing is committed, and submits only expected paths present in the rendered listing. The Backend checks request identity, token, path normalization, expected-path membership, and complete path coverage. Duplicate reports are idempotent while a challenge is pending; unexpected paths and invalid tokens are rejected. The execution engine waits up to 25 seconds and fails closed if complete evidence is not received. Exact file-content checks remain required independently.
 
 **Rationale**
 
-This preserves the trust boundary between filesystem existence and Desktop presentation, avoids false success, and makes the timing relationship between execution, rendered UI evidence, and terminal status explicit.
+This preserves the trust boundary between filesystem existence and Desktop presentation, avoids false success, and allows the user to see the relevant nested directory during verification.
 
-**Consequences and required validation**
+**Consequences**
 
-- This ADR is a design proposal only; the request state machine and API contract have not yet been changed.
-- Implementation must be split into a bounded lifecycle/protocol batch and a Desktop Workspace batch, with contract tests for stale/wrong request IDs, missing paths, unmounted/disposed UI, timeout, duplicate evidence, and terminal-state races.
-- Add timestamped correlation for outer request, provider interaction, task terminal transition, and Desktop render acknowledgement to investigate post-terminal logs.
-- Local backend and Flutter tests plus a fresh macOS E2E are required before acceptance.
+- Added `WorkspaceVisibilityVerifier`, a Backend challenge/report API, an ExecutionEngine verification wait, and Desktop Workspace Explorer polling/render evidence reporting.
+- The challenge is held in process memory and is bounded by a 25-second timeout; process restart or missing Desktop evidence fails closed.
+- This does not establish that post-terminal logs are resolved; timestamp correlation of provider capture, polling, task terminal transition, and render acknowledgement remains separate follow-up work.
+- Regression tests were added but have NOT been run in this environment. Local backend/Flutter tests and a fresh macOS E2E are required before acceptance.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
 ---
