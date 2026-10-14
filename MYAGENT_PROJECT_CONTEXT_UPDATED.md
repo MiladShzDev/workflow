@@ -1,3 +1,13 @@
+## 2026-10-14 — WebKit termination during semantic-admission capture (validation pending)
+
+- Latest user-run E2E log shows the ChatGPT SSE reader still pending with capture incomplete (roughly 60–65 KB observed; `capture_complete=false`, `extracted=false`) when the WebKit main-frame content process terminated. JavaScript evaluation then failed and the semantic observer aborted with `chatgpt_webview_javascript_unavailable`.
+- Backend diagnostics classify the provider result as unsuccessful; task polling reports `created` on polls 20–21 and `failed` on poll 22. The log does not establish that polling continued after the UI first displayed `failed`; timestamps and UI transition evidence are insufficient.
+- Workspace scan returned HTTP 200 with zero API entries and zero parsed entries, and Workspace Explorer also reported zero entries. Unlike the previous successful-admission run, this log does not show semantic admission acceptance or an operation count; it does not establish that any files were created in this run.
+- Source inspection confirms process-termination recovery already invalidates the old controller and requests a fresh hidden WebView generation; the bridge also checks controller identity while observing the response. The log does not identify the underlying cause of WebKit termination, so no speculative extraction/schema change is justified. Next validation must determine whether a fresh controller becomes ready and whether task failure is surfaced immediately.
+- Validation NOT RUN for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Task lifecycle and Workspace visibility investigation (validation pending)
 
 - Latest user-run E2E: semantic admission accepted 9 operations; Finder confirmed the expected folder and files exist, but UI status was `failed` and Workspace remained empty.
