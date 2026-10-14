@@ -916,3 +916,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
   - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
 - Evidence provenance: direct user confirmation in this conversation, following the Desktop run and log review. The assistant did not independently inspect the running UI.
 - This closes the previously outstanding user-confirmed restart-free visibility criterion. Mark Batch 25.7's Desktop acceptance criteria as **USER-CONFIRMED PASS** on this evidence. Phase 26 may proceed subject to the project's remaining phase-level governance/review gates; do not imply PR #295 is merged or that broader Phase 25 final acceptance is complete.
+
+
+## 2026-10-14 — ChatGPT SSE oversized-chunk capture fix — validation pending
+
+- Developer-provided Desktop log shows a ChatGPT SSE response body of 133,212 bytes and ends with an observer timeout, an empty bridge response, and semantic admission rejection (provider_response_unsuccessful).
+- Repository inspection found the old capture ceiling was 128 KiB. The fetch reader checked the ceiling and broke before publishing the current chunk to the probe state; a single chunk crossing the limit could therefore be dropped from the semantic capture.
+- Changed the bounded capture ceiling to 256 KiB and now publishes the accepted, byte-bounded chunk before enforcing the limit. Truncated streams remain marked incomplete.
+- Added a Flutter regression guard that the capture ceiling exceeds the observed 133,212-byte response.
+- NOT YET LOCALLY VALIDATED. Required developer-machine commands from desktop/: flutter test test/services/webview_bridge_service_test.dart, then rerun the actual macOS Desktop PROJECT scenario and provide the new log. Do not mark Phase 25.7 PROJECT E2E accepted from this code change alone.
