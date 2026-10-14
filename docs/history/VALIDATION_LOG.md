@@ -942,3 +942,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The subsequent macOS Desktop run failed at planning. The log shows semantic admission accepted while its capture was marked incomplete, then planning SSE diagnostics reported 153,559 captured characters but the bridge candidate was 6,510 characters and failed the planning schema check (`network_acceptable=false`, `semantic_candidate_invalid`). No durable planning/execution success is established by this trace.
 - The observed shape is consistent with a prior asynchronous Fetch-clone reader publishing after the next interaction cleared the shared probe state. Added an interaction capture-generation token; stale readers now stop and cannot overwrite current-generation SSE or completion flags. Added a unit guard for generation matching.
 - **Validation pending:** rerun the focused Flutter test after this edit, then rerun the real macOS Desktop PROJECT E2E and provide the new log. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Latest ChatGPT planning interaction — E2E FAIL / diagnostics improved
+
+- Developer-provided log.txt reports flutter test test/services/webview_bridge_service_test.dart as **+10: All tests passed!**
+- The real macOS Desktop E2E still fails: semantic admission accepted a complete PROJECT candidate (intent=PROJECT, 7 operations), but planning timed out after 60 seconds with response_length: 0.
+- The trace records one captured ChatGPT conversation SSE response (body_length=120619, data_line_count=43) and no distinct planning response capture. This does not prove whether the UI failed to submit the planning prompt or ChatGPT failed to answer it.
+- Code now waits for visible ChatGPT stop-generation controls to clear before submitting a follow-up prompt and emits CHATGPT RESPONSE TIMEOUT DIAGNOSTICS with send state, capture generation, latest SSE status, and recent conversation requests.
+- The source was updated after the reported +10 test run; these changes have not yet been locally validated. The next required evidence is a focused Flutter rerun and a new real macOS Desktop E2E log.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
