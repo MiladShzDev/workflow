@@ -1,3 +1,12 @@
+## 2026-10-14 — Late semantic admission terminal-state guard implemented (validation pending)
+
+- TaskRunner now re-reads RequestStateManager immediately after an awaited semantic-admission result. Missing or terminal request state causes a fail-closed return before project initialization or downstream execution.
+- Added a regression test where the request becomes `failed` while admission is awaited; the late `propose` result must not call project initialization.
+- Updated `docs/protocols/REQUEST_LIFECYCLE.md` and added proposed ADR-044. This guard does not establish that the underlying provider/WebView interaction is cancelled; that remains a separate open lifecycle issue.
+- Focused backend tests, full backend regression, Desktop tests/analyzer, and real macOS E2E have NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Workspace nested-file navigation implemented (validation pending)
 
 - Implemented path-scoped workspace scan via `GET /api/v1/workspace/scan?path=...`; the existing `FileSystemManager.scan(relative_path)` validates paths within the configured workspace and does not follow symlinks.
