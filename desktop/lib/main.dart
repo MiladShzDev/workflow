@@ -184,6 +184,10 @@ class _AgentShellState extends State<AgentShell> {
       // Refresh the workspace projection after every terminal task result.
       _workspaceRefreshToken++;
     });
+    // Refresh the sidebar's "My Workspaces" projection as well as the
+    // Explorer pane; the task may have created new root-level entries.
+    await loadWorkspaceConfig();
+    if (!mounted) return;
     await loadTasks();
     if (!mounted) return;
     if (result['data'] != null) {
