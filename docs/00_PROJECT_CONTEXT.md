@@ -1,3 +1,13 @@
+# Current Status Snapshot — 2026-10-14
+
+- **Batch 25.7 Desktop artifact criteria: USER-CONFIRMED PASS.** The user confirmed that the real Desktop task created `Batch25Acceptance/README.md` with exact content `Batch 25.7 acceptance artifact.` and `Batch25Acceptance/acceptance.txt` with exact content `PROJECT_E2E_OK`; both were visible in the UI without restarting the app.
+- Evidence provenance is user confirmation; the assistant did not independently inspect the running UI. Historical entries below describing the acceptance as pending predate this confirmation and should be read as historical evidence, not the latest status.
+- **Phase 25 final closure: OPEN / BLOCKED.** Batch 25.7 passing does not close Phase 25. Remaining work: reconcile Batches 25.1–25.6 against canonical contracts and merge state; record the complete real Desktop identity/authority chain; explicitly rule out duplicate execution and direct Provider Workspace mutation; synchronize and merge the final acceptance record.
+- PR #295 remains draft/unmerged. **Phase 26 remains blocked** until the full Phase 25 exit criteria are proven and the closure record is committed/merged.
+- Next bounded action: Phase 25 Final Acceptance Evidence Recovery, starting with a repository-first audit of Batch 25.1–25.6 evidence and the canonical checklist.
+
+---
+
 ## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
 - Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
 - The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
