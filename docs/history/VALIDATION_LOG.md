@@ -960,3 +960,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The planning capture reports `capture_complete=false`, a terminal message patch, no literal `[DONE]` line, and a capture at the configured network byte budget. The log does not prove whether the invalid candidate came from provider formatting or reconstruction, so no definitive root cause is claimed.
 - Added a bounded planning-envelope extractor that admits exactly one parseable JSON object only when schema version `1` and the required planning identity fields are present. It supports Markdown/prose wrappers without relaxing the required planning contract; malformed or ambiguous responses remain fail-closed. Added tests for valid fenced JSON and malformed/ambiguous output.
 - These source changes have **not** been locally formatted, analyzed, or tested after the edit. Next: run the focused Flutter test file, then rerun the real macOS Desktop E2E and inspect the planning candidate diagnostics. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Duplicate planning envelope regression (fix committed; validation pending)
+
+- User-reported focused Flutter test failure: `planning response rejects malformed or ambiguous JSON envelopes` expected `null` for two identical valid planning JSON objects, but the extractor returned one normalized object.
+- Cause confirmed in code: the balanced scanner deduplicated matching envelopes by serialized value, treating repeated identical occurrences as one candidate. Ambiguity must be determined by occurrence count, not unique payload count.
+- Updated the extractor to accept only when exactly one valid envelope occurrence is found. The existing regression test covers the duplicate-identical case. This is a source-level correction; the focused Flutter test has not yet been rerun after the commit.
+- Required next validation: run `flutter test test/services/webview_bridge_service_test.dart` from `desktop/`, then repeat the real macOS Desktop PROJECT E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
