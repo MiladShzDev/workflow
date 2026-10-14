@@ -1,3 +1,14 @@
+## 2026-10-14 — Completed semantic-admission stream has no assistant-owned graph (NOT VALIDATED)
+
+## 2026-10-14 — Completed semantic-admission stream has no assistant-owned graph (NOT VALIDATED)
+
+- Latest user-run request: `c98631e8-9b3a-43d4-90be-cb16d651bb8b`. Desktop diagnostics report a complete 16,422-character SSE capture, terminal marker seen, 17 valid JSON data lines, zero extracted semantic maps, and zero response characters.
+- The only string with both `intent_class` and `operations` was classified at `scope=root`, before assistant text became active. Assistant-owned text (197 characters) and constants metadata (189 characters) each contained `intent_class` but not `operations`; their joined candidate was not a semantic object. The bridge emitted `completed_stream_without_response`; backend logged `provider_response_unsuccessful` with `semantic_payload_missing`, then the task became `failed`. Workspace scan returned zero entries for this run.
+- This is evidence that the captured completed stream did not expose an admissible assistant-owned semantic graph; it is **not** evidence that the extractor failed to parse a valid assistant graph, nor does it explain why the provider produced an incomplete/nonconforming response.
+- Added a privacy-safe synthetic regression fixture that reproduces this structural condition: schema-like text in unrelated context must not be promoted, and an assistant response without the full required key pair remains rejected. The fixture is not a copy of the raw provider response.
+- Commit: `68a536d003b81e990b0a3736bba3c9409287d78c`. The new test has NOT RUN; Dart formatting, focused Flutter tests, analyzer, backend validation, and fresh macOS E2E have NOT RUN. No GitHub Actions were used as validation.
+- Status: diagnostic/regression-only; no runtime fix claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Terminal task failure diagnostics for repeated Workspace E2E (NOT VALIDATED)
 
 - Evidence from user log: request `bee44652-1c12-4f80-bf7f-05d50f79f9c7` reached `E2E SEMANTIC_ACCEPTED` and `E2E SEMANTIC_DONE`, then poll 33 returned `failed`. Capture diagnostics reported `capture_chars=101641`, `at_network_payload_limit=true`, and `capture_complete=false`.
