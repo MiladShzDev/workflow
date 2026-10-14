@@ -1,3 +1,10 @@
+## 2026-10-14 — Task terminal diagnostic schema instrumentation (IMPLEMENTED / NOT VALIDATED)
+
+- Change: terminal diagnostic summary logs `task_source`, `execution_task_count`, `context_task_count`, and up to five task shapes (field names, status, and booleans indicating identifier/error presence).
+- Regression tests added for `execution.tasks` selection and `context.tasks` fallback.
+- Commands: `dart format desktop/lib/services/task_service.dart desktop/test/services/task_service_test.dart` — NOT RUN; `flutter test test/services/task_service_test.dart` — NOT RUN; `flutter analyze` — NOT RUN. This environment has no local Flutter/Dart runtime.
+- Result: IMPLEMENTED / NOT VALIDATED. A fresh user-run E2E log is still needed to identify the source/schema behind the prior five `-:failed:-` placeholders. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Workspace E2E success and narrow-header overflow fix (FIX NOT VALIDATED)
 
 - Reviewed latest user-run macOS log for request `babc0250-60e9-4b2f-aa48-a1050eaa5e5f`: task status `completed`, execution status `completed`, verification status `verified`; semantic candidate accepted with `ops=9`; cancellation of the cloned SSE capture requested; Workspace visibility evidence POSTs returned HTTP 200 twice; file read POSTs returned HTTP 200 twice. This validates only the tested Batch25Acceptance scenario, not arbitrary request types.
