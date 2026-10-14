@@ -1,3 +1,9 @@
+## 2026-10-14 — Fix narrow Workspace Explorer header overflow (validation pending)
+
+- The latest successful E2E log localized the 28-pixel horizontal overflow to the narrow header Row. The title now uses `Expanded` in the narrow layout, leaving room for the back button and actions while ellipsizing long paths.
+- Added a widget regression at a narrow viewport. Commits: `04d2040eae7a49743749243c6cae92c4a253119f` and `83618348c3e6b2209b2986b884af2e64c1afac63`.
+- New fix/test validation is pending; no test PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-14 — Ignore stale Workspace visibility work after terminal transition (validation pending)
 
 - Workspace Explorer now checks request activity after asynchronous challenge, scan, frame, and evidence-report steps. An in-flight scan response cannot replace the listing after the request ID is no longer active.
