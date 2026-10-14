@@ -1,3 +1,12 @@
+## 2026-10-13 — Prioritize explicit existing-workspace artifact requests (validation pending)
+
+- Local backend validation reported 1 failure and 30 passes: a PROJECT-classified request with `workspace_name`, root-level artifact paths, and a `computer_use` step was routed into Project planning and returned `handled=True`.
+- The admission boundary now gives precedence to a validated existing-workspace artifact graph when `workspace_name` is explicit and no explicit project identity (`project_name`, `project`, or `name`) is supplied. Explicit Project identity continues to use provider-backed Project planning.
+- The graph still routes through the existing local execution intent and ActionProtocol/ActionValidator boundary; this does not itself claim that UI visibility was verified.
+- Implementation commit: `96b6c708015a766f75f85e890526c3f54edca97e`. Validation after this fix is pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Route verified PROJECT artifact graphs through existing workspace execution (validation pending)
 
 - The latest macOS E2E accepted a PROJECT semantic graph with verification/UI-visibility steps, but no workspace files appeared. The existing-workspace route rejected these operation kinds before local ActionProtocol execution.
