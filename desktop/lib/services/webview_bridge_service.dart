@@ -894,9 +894,12 @@ class WebViewBridgeService {
   @visibleForTesting
   static String? extractChatGPTPlanningJsonFromText(String text) {
     final candidate = text.trim();
+    final normalizedCandidate = candidate.toLowerCase();
     if (candidate.isEmpty ||
         _looksLikeInternalPromptEcho(candidate) ||
-        _looksLikeTransientProviderState(candidate)) {
+        _looksLikeTransientProviderState(candidate) ||
+        normalizedCandidate.contains('myagent generic project planner') ||
+        normalizedCandidate.contains('"required_shape"')) {
       return null;
     }
 
