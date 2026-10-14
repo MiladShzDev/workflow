@@ -1,3 +1,11 @@
+## 2026-10-14 — Phase 28 definition documentation — NOT RUN
+
+- Scope: planning-only addition of Phase 28 Product Capability Correctness, Request Fidelity & Project Creation Acceptance.
+- Files: `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`, `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`, roadmap, project context, root context index and changelog.
+- Runtime/code tests: **NOT RUN**. This GitHub-backed editing environment did not execute local Python/Dart/Flutter commands or real Desktop/provider E2E.
+- Documentation consistency was updated by repository file operations; no formatter, link checker or diff check was executed locally.
+- Status: **DEFINED / NOT VALIDATED**. This entry is not a PASS claim. Phase 25.7 remains an independent acceptance gate; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
 
 - PR: #292.
