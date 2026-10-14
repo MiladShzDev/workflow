@@ -1,3 +1,11 @@
+## 2026-10-14 — Workspace visibility terminal-transition guard (IMPLEMENTED / NOT VALIDATED)
+
+- Changed `desktop/lib/screens/workspace_explorer.dart` to recheck request activity after awaited challenge, scan, Flutter frame, and evidence-report operations. The guarded scan callback also prevents a stale scan result from updating the Explorer after the request becomes inactive.
+- Added a widget regression in `desktop/test/screens/workspace_explorer_test.dart`: a pending visibility challenge completes after `requestId` becomes null; no additional workspace scan or evidence POST should be issued.
+- Commits: implementation `4cc2e1f35883a42d874f428d06b5f5b8bcf9f5c7`; test `72aa7f0c720f4d7fadb5c0e9b173d946a1e78159`.
+- Commands: Dart formatting — NOT RUN; focused Flutter widget test — NOT RUN; `flutter analyze` — NOT RUN; backend tests — NOT RUN; fresh macOS Desktop E2E — NOT RUN.
+- Result: NOT VALIDATED. The supplied log's 28-pixel RenderFlex overflow cannot be attributed to a widget without a Flutter error stack/diagnostic context; no speculative UI fix was made. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Cancel cloned ChatGPT capture after semantic admission and refresh sidebar workspace list (IMPLEMENTED / NOT VALIDATED)
 
 - desktop/lib/services/webview_bridge_service.dart now requests cancellation of the cloned SSE reader after a network semantic candidate passes existing acceptance checks. Explicit cleanup remains distinct from upstream stream completion and does not modify the original ChatGPT response stream.
