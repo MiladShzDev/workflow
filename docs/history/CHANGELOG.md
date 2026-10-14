@@ -1,3 +1,8 @@
+## 2026-10-14 — Allow strict backend correction of invalid completed planning response
+
+- Fixed the Desktop WebView bridge to forward a complete but invalid planning candidate to the backend planning normalizer instead of rejecting it at the transport layer first. This restores the intended single bounded correction attempt without relaxing plan validation or permitting execution of invalid output.
+- Added a Flutter regression test for this handoff. Test execution and real Desktop E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
 ## 2026-10-14 — Clarify Batch 25.7 PROJECT acceptance requirement
 
 - Confirmed from the supplied `log.txt` that the artifact-creation request was admitted as `TASK`, while the Phase 25.7 contract requires a real unprefixed generic `PROJECT` request.
