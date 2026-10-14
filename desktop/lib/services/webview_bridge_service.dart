@@ -11,10 +11,16 @@ class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
   static final Set<String> _activeRequests = {};
   static final Set<String> _cancelledRequests = {};
+  // Retain bounded cancellation tombstones for requests whose /send call has
+  // not reached this process yet. This closes the cancel-before-activation race
+  // without allowing arbitrary request IDs to grow memory without a limit.
+  static final Set<String> _pendingCancellationRequests = {};
 
   static const Duration javascriptTimeout = Duration(seconds: 10);
   static const Duration responseTimeout = Duration(seconds: 60);
   static const Duration responsePollInterval = Duration(seconds: 1);
+  @visibleForTesting
+  static const int maxPendingCancellationRequests = 256;
   static const int requiredStableSamples = 3;
   // Keep WebKit-to-Dart return values bounded. WKWebView can reject large
   // evaluateJavaScript results before Dart gets a value to decode.
@@ -57,8 +63,16 @@ class WebViewBridgeService {
   }
 
   static bool cancel(String requestId) {
-    if (!_activeRequests.contains(requestId)) return false;
-    _cancelledRequests.add(requestId);
+    if (requestId.trim().isEmpty) return false;
+    if (_activeRequests.contains(requestId)) {
+      _cancelledRequests.add(requestId);
+      return true;
+    }
+    if (_pendingCancellationRequests.contains(requestId)) return true;
+    if (_pendingCancellationRequests.length >= maxPendingCancellationRequests) {
+      return false;
+    }
+    _pendingCancellationRequests.add(requestId);
     return true;
   }
 
@@ -68,7 +82,6 @@ class WebViewBridgeService {
 
   static void _startRequest(String requestId) {
     _activeRequests.add(requestId);
-    _cancelledRequests.remove(requestId);
   }
 
   static void _finishRequest(String requestId) {
@@ -96,7 +109,10 @@ class WebViewBridgeService {
     String requestId, {
     String interactionKind = 'execution',
   }) async {
-    if (_isCancelled(requestId)) {
+    // Consume a cancellation accepted before /send reached the Desktop
+    // bridge. Check and consume synchronously before any await or activation.
+    if (_pendingCancellationRequests.remove(requestId) ||
+        _isCancelled(requestId)) {
       return _failure(provider, requestId, 'cancelled');
     }
 
