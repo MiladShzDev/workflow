@@ -462,3 +462,10 @@
 - Fixed a regression-test failure where two identical valid planning JSON objects were deduplicated and incorrectly treated as a single unambiguous candidate.
 - Planning envelope recovery now requires exactly one valid occurrence; duplicate identical envelopes are rejected just like multiple distinct envelopes.
 - The user-reported Flutter test failed before this fix. Rerun the focused suite and real Desktop E2E; validation is pending and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-14 — Strengthen provider planning response format
+
+- Latest supplied log confirms the focused Desktop bridge suite passes (+12), while real E2E still rejects the completed planning response because the candidate contains plan/mission identifiers but lacks the required `schema_version` field.
+- Tightened the provider planning prompt to require one exact JSON object with no prose or Markdown and an explicit schema version; added backend prompt-contract assertions.
+- This is a targeted prompt-contract mitigation, not a proven E2E fix. Backend validation and the next Desktop E2E remain pending; Phase 25.7 is OPEN / NOT ACCEPTED.
