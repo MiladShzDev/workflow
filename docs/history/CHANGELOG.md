@@ -1,3 +1,12 @@
+## 2026-10-14 — Cancel deferred semantic admission with request lifecycle
+
+- TaskRunner now tracks deferred semantic-admission coroutines by request ID and cancels the matching coroutine after RequestWorker successfully transitions the request to cancelled.
+- Completion cleanup removes task handles and logs unexpected task exceptions without logging exception text.
+- Added regression coverage for cancellation while admission is blocked and documented the lifecycle contract.
+- Validation remains pending locally. Coroutine cancellation alone does not prove that a provider/WebView operation has stopped; adapter-level cancellation remains a separate verification requirement.
+
+---
+
 ## 2026-10-14 — Guard against late semantic admission after terminal state
 
 - TaskRunner now rejects missing/terminal request state after asynchronous semantic admission returns, before project initialization or downstream execution.
