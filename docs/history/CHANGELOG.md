@@ -1,3 +1,9 @@
+## 2026-10-14 — Validate canonical local-action regression fixture
+
+- Developer-reported local rerun from `backend/`: `python -m pytest tests/test_execution_engine_local_actions.py -q` — **2 passed in 0.13s**.
+- Developer-reported focused regression run: `python -m pytest tests/test_execution_engine_coding_routing.py tests/test_execution_engine_false_positive_completion.py tests/test_execution_engine_local_actions.py tests/test_project_execution_application.py -q` — **23 passed in 0.59s**.
+- The fixture correction is validated by this focused regression set; production behavior was not changed. Full backend validation and real Desktop E2E acceptance are not implied.
+
 ## 2026-10-14 — Correct invalid pre-admitted intent test fixture
 
 - Updated the local-action regression fixture to provide a non-empty canonical `SemanticOperation` matching its mocked `create_file` action.
