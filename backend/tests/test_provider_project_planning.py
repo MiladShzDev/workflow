@@ -450,7 +450,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         prompt = json.loads(transport.prompt)
         self.assertIn("exactly one JSON object", prompt["system"])
         self.assertIn("must begin with { and end with }", prompt["system"])
-        self.assertIn("schema_version as the string \\"1\\"", prompt["system"])
+        self.assertIn('schema_version as the string "1"', prompt["system"])
         self.assertIn('"plan_id": "string"', transport.prompt)
         self.assertIn('"architecture_plan"', transport.prompt)
         self.assertIn('"technology_selections"', transport.prompt)
