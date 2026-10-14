@@ -4,7 +4,7 @@
 
 **OPEN — Batch 25.7 artifact/UI criteria USER-CONFIRMED PASS; final acceptance audit active**
 
-Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed and merged to `main`. Repository audit recovered local validation records and merged implementation PRs for Batches 25.1–25.6. The user confirmed the exact Batch 25.7 Workspace artifact contents and restart-free Desktop UI visibility. Final Phase 25 closure remains blocked until the full real unprefixed Desktop PROJECT execution/identity/authority evidence is recorded, duplicate execution and direct Provider Workspace mutation are explicitly ruled out, and the final acceptance record is merged.
+Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed and merged to `main`. Repository audit recovered local validation records and merged implementation PRs for Batches 25.1–25.6. The user confirmed the exact Batch 25.7 Workspace artifact contents and restart-free Desktop UI visibility. However, the supplied log for that run reports `intent_class=TASK`, not `PROJECT`; it therefore does not satisfy the required real unprefixed generic PROJECT E2E. Final Phase 25 closure remains blocked until a separate real Desktop PROJECT run and its execution/identity/authority evidence are recorded, duplicate execution and direct Provider Workspace mutation are explicitly ruled out, and the final acceptance record is merged.
 
 - Batch 25.8 merge: `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
 - Batch 25.8 implementation head before merge: `e51eda88b217c20438d44fe9b973529ffcff54c7`.
