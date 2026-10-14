@@ -5,9 +5,13 @@
 created → queued → running → completed
                      ├→ failed
                      └→ cancelled
+
+created → intelligence_proposed
+created → clarify
+created → rejected
 ```
 
-`completed`, `failed`, `cancelled` terminal هستند.
+`completed`, `failed`, `cancelled`, `intelligence_proposed`, `clarify`, and `rejected` are terminal request states. Desktop polling must recognize the same terminal-state set as `RequestStateManager`; otherwise it can continue polling a request that the backend has already finalized.
 
 ## Two-Stage Provider Lifecycle
 
