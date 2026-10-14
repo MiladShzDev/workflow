@@ -1,3 +1,13 @@
+## 2026-10-13 — Workspace-root listing admission follow-up (FAIL reproduced; fix pending validation)
+
+- Developer reran `python -m pytest tests/test_application_intent_integration.py tests/test_task_runner_deferred_diagnostics.py -q` from `backend/` after implementation commit `96b6c708015a766f75f85e890526c3f54edca97e`.
+- Result: **1 failed, 30 passed**, same assertion in `test_existing_workspace_artifact_task_bypasses_project_creation` (`handled=True), so the first fix was insufficient.
+- Code inspection identified that `_is_existing_workspace_task` rejected `list_files(path=".")`. The follow-up allows this exact workspace-root listing while continuing to reject dot segments and traversal in other paths.
+- Follow-up implementation commit: `ea151169548b6d4483ec92bb9a2f1d03d7de41f8`.
+- Validation after this second fix: NOT RUN. Required command from `backend/`: `python -m pytest tests/test_application_intent_integration.py tests/test_task_runner_deferred_diagnostics.py -q`. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Existing-workspace artifact routing regression (FAIL; fix pending validation)
 
 - Developer-reported command from `backend/`: `python -m pytest tests/test_application_intent_integration.py tests/test_task_runner_deferred_diagnostics.py -q`.
