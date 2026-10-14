@@ -240,6 +240,12 @@ void main() {
       ),
       isFalse,
     );
+    expect(
+      WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+        'MYAGENT generic Project planner $valid',
+      ),
+      isNull,
+    );
   });
 
 }
