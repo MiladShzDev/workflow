@@ -97,18 +97,40 @@ class WorkspaceService {
 
   static Future<Map<String, dynamic>?> getVisibilityChallenge(String requestId) async {
     if (requestId.trim().isEmpty) return null;
+    final requestedAt = DateTime.now().toIso8601String();
+    debugPrint('WORKSPACE VISIBILITY challenge_start at=$requestedAt request_id=$requestId');
     try {
       final response = await _client
           .get(Uri.parse('$baseUrl/api/v1/task/${Uri.encodeComponent(requestId)}/workspace-visibility'))
           .timeout(const Duration(seconds: 3));
-      if (response.statusCode != 200) return null;
+      final responseAt = DateTime.now().toIso8601String();
+      if (response.statusCode != 200) {
+        debugPrint(
+          'WORKSPACE VISIBILITY challenge_end at=$responseAt request_id=$requestId '
+          'http=${response.statusCode} state=unavailable',
+        );
+        return null;
+      }
       final data = jsonDecode(response.body);
-      if (data is! Map<String, dynamic> || data['success'] != true) return null;
-      if (data['status'] != 'pending' || data['challenge'] is! Map<String, dynamic>) {
+      if (data is! Map<String, dynamic> || data['success'] != true) {
+        debugPrint(
+          'WORKSPACE VISIBILITY challenge_end at=$responseAt request_id=$requestId state=invalid',
+        );
+        return null;
+      }
+      final state = data['status']?.toString() ?? 'unknown';
+      debugPrint(
+        'WORKSPACE VISIBILITY challenge_end at=$responseAt request_id=$requestId state=$state',
+      );
+      if (state != 'pending' || data['challenge'] is! Map<String, dynamic>) {
         return null;
       }
       return data['challenge'] as Map<String, dynamic>;
-    } catch (_) {
+    } catch (error) {
+      debugPrint(
+        'WORKSPACE VISIBILITY challenge_error at=${DateTime.now().toIso8601String()} '
+        'request_id=$requestId reason=${error.runtimeType}',
+      );
       return null;
     }
   }
