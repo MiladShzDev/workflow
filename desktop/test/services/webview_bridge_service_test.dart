@@ -16,6 +16,26 @@ void main() {
   );
 
   test(
+    'network SSE transfer rejects a 64 KiB prefix of a longer response',
+    () {
+      expect(
+        WebViewBridgeService.isChatGPTNetworkPayloadTransferComplete(
+          64 * 1024,
+          181316,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTNetworkPayloadTransferComplete(
+          181316,
+          181316,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
     'semantic admission rejects an invalid captured network candidate',
     () {
       expect(
