@@ -1,3 +1,13 @@
+## 2026-10-14 — Planning retry was blocked by Desktop transport rejection
+
+- Latest supplied `log.txt` shows semantic admission accepted, but the completed ChatGPT planning response contains no `schema_version` and is not parseable as the required planning envelope. The developer-reported backend focused suite passes 36 tests; the real Desktop E2E still fails.
+- Root cause identified in `desktop/lib/services/webview_bridge_service.dart`: the bridge rejected complete invalid planning candidates before the backend adapter could normalize them. This short-circuited the bounded correction retry added in `ProviderProjectPlanningAdapter`.
+- Changed the boundary so a complete invalid planning candidate is forwarded only to the backend strict normalizer for its one bounded correction attempt. It is not accepted as a plan and cannot be materialized unless backend validation succeeds. Incomplete streams still wait; semantic-admission rejection behavior is unchanged.
+- Added a focused Flutter regression test for complete-invalid, incomplete, acceptable, and empty candidate routing. Desktop Flutter tests and a fresh real macOS E2E have not yet been run after this change.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Latest Desktop planning candidate failure and bounded recovery
 
 - Latest supplied `log.txt`: the focused Flutter test command reports **10 passed**, but the real Desktop E2E fails after semantic admission. The semantic candidate is accepted as PROJECT with 8 operations; the planning stream is captured, but its extracted 7,797-character candidate is not valid JSON and is rejected.
