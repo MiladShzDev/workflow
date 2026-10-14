@@ -184,7 +184,7 @@ class ProviderProjectPlanningAdapter:
         request = envelope.request
         return json.dumps(
             {
-                "system": "MYAGENT generic Project planner. Return planning data only; never execute.",
+                "system": "MYAGENT generic Project planner. Return exactly one JSON object conforming to required_shape. Do not include Markdown fences, commentary, analysis, or text before or after the object. The response must begin with { and end with }. Include every required key exactly, especially schema_version as the string \"1\". Return planning data only; never execute.",
                 "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
                 "request_id": envelope.request_id,
                 "user_request": envelope.user_request,
