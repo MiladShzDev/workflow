@@ -197,4 +197,49 @@ void main() {
     },
   );
 
+
+  test('planning response extracts a single versioned JSON envelope from Markdown', () {
+    const planningJson =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create a generic project","tasks":[]}';
+    final extracted = WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+      'Here is the plan:\n\n\`\`\`json\n$planningJson\n\`\`\`',
+    );
+
+    expect(extracted, isNotNull);
+    expect(jsonDecode(extracted!), jsonDecode(planningJson));
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        'Here is the plan:\n\n\`\`\`json\n$planningJson\n\`\`\`',
+      ),
+      isTrue,
+    );
+  });
+
+  test('planning response rejects malformed or ambiguous JSON envelopes', () {
+    const valid =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create a generic project"}';
+    expect(
+      WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+        '\`\`\`json\n{"schema_version":"1","plan_id":"broken"}\n\`\`\`',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+        '$valid\n$valid',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        'This is a plan but contains no versioned envelope.',
+      ),
+      isFalse,
+    );
+  });
+
 }
