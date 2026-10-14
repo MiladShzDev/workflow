@@ -1,3 +1,28 @@
+## ADR-044 — Reject Late Semantic Admission After Request Finalization
+
+**Status:** Proposed — implementation committed; local backend validation pending.
+
+**Context**
+
+Provider-backed semantic admission is awaited before TaskRunner decides whether to initialize or execute a project. RequestStateManager is the canonical request-state authority and may already have finalized a request by the time an asynchronous admission result returns. A late proposal must not be treated as fresh authorization to begin side effects.
+
+**Decision**
+
+Immediately after awaited semantic admission returns, TaskRunner re-reads RequestStateManager. If the request is missing or terminal, it returns the existing terminal outcome (or a fail-closed missing-state result) and ignores the late admission result. No project initialization or downstream execution is started from that result.
+
+**Rationale**
+
+A terminal state is authoritative. Rejecting stale admission at the lifecycle boundary prevents a late provider result from reopening a finalized request or initiating new side effects. This guard does not prove that the in-flight provider interaction itself was cancelled; cancellation of the provider/UI observer remains a separate lifecycle concern.
+
+**Consequences**
+
+- Late admission cannot proceed to project initialization after request finalization.
+- Existing RequestStateManager terminal-state and response-persistence contracts remain unchanged.
+- Focused backend regression tests, full backend regression, and local Desktop E2E are required before acceptance.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## ADR-043 — Last-resort reconstruction across assistant-owned semantic channels
 
 **Status:** Proposed; local validation and Desktop acceptance pending.
