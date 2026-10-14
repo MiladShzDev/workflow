@@ -36,7 +36,6 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   bool _busy = false;
   Timer? _visibilityPollTimer;
   bool _checkingVisibility = false;
-  String? _lastVisibilityToken;
 
   @override
   void initState() {
@@ -52,7 +51,6 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   void didUpdateWidget(covariant WorkspaceExplorer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.requestId != oldWidget.requestId) {
-      _lastVisibilityToken = null;
       _syncVisibilityPolling();
     }
     if (widget.refreshToken != oldWidget.refreshToken) {
@@ -137,7 +135,6 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
         pathsByDirectory.putIfAbsent(parent, () => <String>[]).add(path);
       }
 
-      _lastVisibilityToken = token;
       for (final entry in pathsByDirectory.entries) {
         await loadFiles(path: entry.key);
         if (!mounted) return;
@@ -159,9 +156,6 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
       }
     } catch (error) {
       debugPrint('WORKSPACE VISIBILITY evidence attempt failed reason=${error.runtimeType}');
-      if (mounted && token != null && _lastVisibilityToken == token) {
-        _lastVisibilityToken = null;
-      }
     } finally {
       _checkingVisibility = false;
     }
