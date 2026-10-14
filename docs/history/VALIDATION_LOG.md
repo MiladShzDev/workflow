@@ -1,3 +1,10 @@
+## 2026-10-14 — Request-scoped Desktop Workspace visibility handshake (IMPLEMENTED / NOT VALIDATED)
+
+- Added `WorkspaceVisibilityVerifier` with a request-scoped opaque token, normalized workspace-relative path checks, partial evidence accumulation, complete-path coverage, and a bounded 25-second timeout. ExecutionEngine now awaits this evidence while preserving independent file-content checks and fail-closed behavior.
+- Added Backend GET/POST challenge endpoints and Desktop WorkspaceService integration. Workspace Explorer polls only while the corresponding request is active, opens each expected path's parent directory, waits for a Flutter frame, and submits only expected paths present in its rendered listing.
+- Added Backend verifier tests and Desktop service/widget tests. Tests, formatting, static analysis, and macOS E2E have NOT RUN in this environment; no PASS is claimed. Post-terminal log continuation remains a separate unresolved investigation.
+- Implementation commits: verifier `08ae4a9d7da03b55398289fcb971c1576524c121`; ExecutionEngine integration `fad05f1c8ae8147de0fe39b1861f0e82b9f25dd9`; container wiring `64e7b7a92f9fd26500d54d2b840c5b55813cac23`; API `83381fce625b6d7f86697eec25d94b2ecacb338b`; Desktop service `cc1b694d7b9db1db7eebb4389d739f12bbb07a93`; Workspace Explorer `478185073bebcb6a47e91d01a797645710cff502`; shell correlation `68202f27a27ea212703153fb266455ff7452f403`; tests `b6e5dac2cca4b4feb096c633e42872b53fae415d`, `bbacc8ff2f28800ad658b0fe931ea580b57e38c3`, `49adae79e965046b1b425866596de0018553366b`.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 ## 2026-10-14 — Proposed request-correlated Desktop visibility handshake (DESIGN ONLY / NOT VALIDATED)
 
 ## 2026-10-14 — Proposed request-correlated Desktop visibility handshake (DESIGN ONLY / NOT VALIDATED)
