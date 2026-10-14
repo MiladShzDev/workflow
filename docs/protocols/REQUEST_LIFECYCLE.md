@@ -56,7 +56,7 @@ Request-level timeout توسط RequestWorker روی execution اعمال می‌
 RequestWorker می‌تواند `provider_names` را بدون شکستن مسیر single-provider به ExecutionEngine منتقل کند. Request concurrency و provider concurrency دو boundary مستقل هستند؛ هر request سقف provider concurrency خود را در `MultiProviderExecutor` دارد و مجموع requestهای همزمان توسط RequestWorker محدود می‌شود.
 
 ## Terminal-State Integrity
-`RequestStateManager.set_response` فقط برای request غیر-terminal مجاز است. response دیررس پس از `completed`، `failed` یا `cancelled` نباید state یا response موجود را تغییر دهد.
+`RequestStateManager.set_response` فقط برای request غیر-terminal مجاز است. response دیررس پس از هر terminal state (`completed`, `failed`, `cancelled`, `intelligence_proposed`, `clarify`, یا `rejected`) نباید state یا response موجود را تغییر دهد.
 
 ## Process-Restart Recovery
 RequestStateManager در startup stateهای persisted را بررسی می‌کند. هر request غیر-terminal که در `queued` یا `running` باقی مانده باشد، در اولین recovery به‌صورت fail-closed به terminal `failed` تبدیل می‌شود.
