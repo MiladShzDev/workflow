@@ -278,27 +278,60 @@ class TaskService {
     final execution = data['execution'] is Map<String, dynamic>
         ? data['execution'] as Map<String, dynamic>
         : const <String, dynamic>{};
+    final verification = execution['verification'] is Map<String, dynamic>
+        ? execution['verification'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final uiVisibility = verification['workspace_ui_visibility']
+            is Map<String, dynamic>
+        ? verification['workspace_ui_visibility'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final fileContentChecks = verification['file_content'] is Map<String, dynamic>
+        ? verification['file_content'] as Map<String, dynamic>
+        : const <String, dynamic>{};
     final rawTasks = execution['tasks'];
-    final failedTasks = rawTasks is List
+    final context = data['context'] is Map<String, dynamic>
+        ? data['context'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final contextTasks = context['tasks'];
+    final taskList = rawTasks is List
         ? rawTasks
-            .whereType<Map<String, dynamic>>()
-            .where((task) =>
-                task['status'] == 'failed' ||
-                (task['last_error'] is String &&
-                    (task['last_error'] as String).trim().isNotEmpty))
-            .take(5)
-            .map((task) =>
-                '${field(task['task_id'])}:${field(task['status'])}:'
-                '${field(task['last_error'])}')
-            .join(';')
-        : '';
+        : contextTasks is List
+            ? contextTasks
+            : const <dynamic>[];
+    final failedTasks = taskList
+        .whereType<Map<String, dynamic>>()
+        .where((task) =>
+            task['status'] == 'failed' ||
+            (task['last_error'] is String &&
+                (task['last_error'] as String).trim().isNotEmpty))
+        .take(5)
+        .map((task) =>
+            '${field(task['task_id'] ?? task['id'])}:${field(task['status'])}:'
+            '${field(task['last_error'] ?? task['reason'])}')
+        .join(';');
+    final failedActions = (execution['actions'] is List
+            ? execution['actions'] as List
+            : const <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .where((action) => action['success'] == false)
+        .take(5)
+        .map((action) => field(action['name']))
+        .where((name) => name != '-')
+        .join(';');
+    final verificationStatus = uiVisibility['status'] ??
+        (fileContentChecks.isEmpty
+            ? execution['verification_status']
+            : fileContentChecks.values.every(
+                (check) => check is Map<String, dynamic> && check['success'] == true)
+                ? 'file_content_passed'
+                : 'file_content_failed');
 
     return 'message="${field(status['message'])}" '
-        'reason="${field(data['reason'] ?? data['error'] ?? data['verification_reason'])}" '
-        'execution_status="${field(execution['status'])}" '
-        'verification_status="${field(execution['verification_status'])}" '
-        'verification_reason="${field(execution['verification_reason'])}" '
-        'failed_tasks="${failedTasks.isEmpty ? '-' : failedTasks}"';
+        'reason="${field(execution['reason'] ?? data['reason'] ?? data['error'] ?? data['verification_reason'])}" '
+        'execution_status="${field(data['status'] ?? execution['status'])}" '
+        'verification_status="${field(verificationStatus)}" '
+        'verification_reason="${field(execution['reason'] ?? execution['verification_reason'])}" '
+        'failed_tasks="${failedTasks.isNotEmpty ? failedTasks : failedActions.isNotEmpty ? failedActions : '-'}"';
   }
 
   static Future<Map<String, dynamic>?> getTaskStatus(String requestId) async {
