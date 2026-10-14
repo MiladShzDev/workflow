@@ -1800,3 +1800,12 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 - User-reported command run from `backend/` covering actions, Phase 21 mission initialization, project execution application, Phase 25 intent resolution/domain admission, provider action validation E2E, and local execution actions: **58 passed in 0.61s**.
 - The first attempt from the repository root failed because `tests/...` paths resolve under `backend/`; the rerun from `backend/` passed. Provenance is user-provided terminal output; the assistant did not independently execute the tests.
 - This is strong backend regression evidence but not a substitute for the actual Desktop UI acceptance run. Phase 25.7 remains OPEN / NOT ACCEPTED until exact file paths and contents are read back and both files are visible in Desktop without restart; Phase 26 remains blocked.
+
+
+## 2026-10-14 — User-confirmed Batch 25.7 exact artifact contents (partial Desktop acceptance evidence)
+
+- User confirmed that after the actual Desktop task completed, the acceptance folder and both files appeared in the UI, and their contents were checked and correct:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
+- Provenance is direct user confirmation; the assistant did not independently inspect the running UI or perform the read-back.
+- Restart-free visibility has not yet been explicitly confirmed. Therefore Phase 25.7 remains OPEN / NOT ACCEPTED pending that final criterion; Phase 26 remains blocked.
