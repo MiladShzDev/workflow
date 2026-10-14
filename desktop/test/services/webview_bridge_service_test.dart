@@ -36,6 +36,20 @@ void main() {
   );
 
   test(
+    'network capture ignores results from an earlier interaction generation',
+    () {
+      expect(
+        WebViewBridgeService.isChatGPTNetworkCaptureGenerationCurrent(4, 5),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTNetworkCaptureGenerationCurrent(5, 5),
+        isTrue,
+      );
+    },
+  );
+
+  test(
     'semantic admission rejects an invalid captured network candidate',
     () {
       expect(
