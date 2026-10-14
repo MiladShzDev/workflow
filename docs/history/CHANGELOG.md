@@ -1,3 +1,8 @@
+## 2026-10-14 — Add Batch 25.7 real-action artifact regression test
+
+- Added a backend regression test that executes both exact artifact writes through the real local action execution boundary in a temporary Workspace and reads both files back for exact-content assertions.
+- Test is pending local execution; this is not Desktop E2E acceptance evidence. Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
 ## 2026-10-14 — Record partial Batch 25.7 Desktop E2E evidence
 
 - The latest developer-provided macOS log shows semantic capture/extraction, accepted TASK intent, terminal task status `completed`, `verification_status=verified`, two Workspace entries, and two successful file-read API responses.
