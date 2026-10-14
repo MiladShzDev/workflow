@@ -1869,3 +1869,11 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 - The latest user-provided log reports the focused Flutter suite passed with 9 tests, but the real macOS Desktop E2E failed during planning: semantic admission was accepted with an incomplete stream, then planning diagnostics showed a 153,559-character SSE capture while the returned candidate was a 6,510-character semantic-admission-shaped payload rejected by the planning schema validator.
 - This is consistent with an older asynchronous Fetch-clone reader publishing into shared probe state after the next interaction reset it. The bridge now increments an interaction capture generation and prevents stale readers from publishing SSE content/completion into a newer interaction. A generation-matching regression guard was added.
 - The reported 9-test pass occurred before this newest edit; rerunning the focused Flutter suite and the real macOS Desktop E2E is required. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — ChatGPT planning timeout follow-up
+
+- The newest log.txt reports the focused bridge test suite passed **10 tests**, but the subsequent Desktop E2E still timed out at planning with an empty response after a valid PROJECT semantic admission.
+- The log shows one 120,619-byte captured conversation SSE and no separately identifiable planning SSE capture. This evidence is insufficient to conclude that stale-reader generation isolation was the root cause; the immediate unknown is whether the planning prompt was actually submitted to ChatGPT.
+- Added a bounded wait for visible ChatGPT stop-generation controls before submitting the next prompt, and timeout diagnostics for send method, capture generation, latest SSE completion/length, and recent conversation request records.
+- Validation of this latest code change is pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
