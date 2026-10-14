@@ -120,7 +120,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
       final expectedPaths = <String>[];
       for (final rawPath in rawPaths) {
         if (rawPath is! String || rawPath.trim().isEmpty) return;
-        final path = rawPath.replaceAll('\\\\', '/');
+        final path = rawPath.replaceAll(String.fromCharCode(92), '/');
         if (path.startsWith('/') || path.split('/').any((part) => part == '..' || part.isEmpty || part == '.')) {
           return;
         }
