@@ -100,3 +100,11 @@ The probe now increments a capture generation for each submitted interaction. A 
 - Semantic admission was accepted (intent=PROJECT, complete semantic candidate, 7 operations). The subsequent planning interaction timed out with an empty response. The available trace shows a single captured /backend-api/f/conversation response (120,619-byte SSE) and no evidence of a second planning SSE response, so the capture-generation race is not confirmed as the current cause.
 - The bridge now waits for visible ChatGPT stop-generation controls to disappear before clicking Send or falling back to Enter, preventing a follow-up prompt from being sent while the prior answer is still streaming. On timeout, it logs the send diagnostic, capture generation, latest SSE length/completion, and recent conversation request records.
 - This is a diagnostic/submit-ordering mitigation, not a validated fix. Run the focused Flutter tests and repeat the real macOS Desktop E2E; use the new CHATGPT RESPONSE TIMEOUT DIAGNOSTICS line to distinguish a missed submission from a submitted request with no response.
+
+
+### Planning response envelope recovery (2026-10-14)
+
+- The latest macOS trace passes semantic admission and reaches a real planning SSE response, but the extracted planning candidate is not parseable as JSON; it is rejected before project materialization. The focused Flutter command reports 10 tests passed, which does not imply Desktop E2E success.
+- The bridge now permits one narrowly bounded recovery: it scans a provider response for exactly one parseable JSON object with schema version `1` and all required planning identity fields, allowing Markdown fences or surrounding explanation. It serializes that object back to canonical JSON before the normal planning contract check.
+- Missing fields, malformed JSON, unsupported schema versions, internal prompt echoes, and multiple distinct matching envelopes remain rejected. This is a transport-envelope compatibility improvement, not proof that the provider produced a valid plan or that Phase 25.7 is accepted.
+- Added focused tests for a fenced envelope and malformed/ambiguous candidates. The updated tests have not yet been run on the developer Mac; repeat focused Flutter tests and the real E2E before treating this change as validated.
