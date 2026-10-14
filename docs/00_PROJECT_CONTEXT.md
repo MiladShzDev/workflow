@@ -1,3 +1,13 @@
+## Current status update — 2026-10-14 — Phase 25 evidence recovery
+
+- Repository audit recovered existing local validation records for Batches 25.1A/25.1B, 25.2A/25.2B, and 25.3–25.6. Implementation PRs #261, #262, #264, #265, #268, #269, #274 and #276 are merged. The canonical Phase 25 acceptance checklist and roadmap now index this evidence.
+- This pass reconciled repository evidence and documentation; it did not rerun historical local tests.
+- Batch 25.7 exact artifact contents and restart-free UI visibility are USER-CONFIRMED PASS. Full E2E closure evidence remains incomplete until the actual request/project/task identity chain, planning/materialization/routing/execution authority chain, durable verification/terminal evidence, duplicate-execution exclusion and direct-provider-mutation exclusion are recorded.
+- Phase 25 remains OPEN / BLOCKED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+- Next step: capture/recover the remaining Batch 25.7 evidence from the actual developer-machine run and finish the final acceptance audit; no new implementation slice unless a concrete contract gap is found.
+
+---
+
 # Current Status Snapshot — 2026-10-14
 
 - **Batch 25.7 Desktop artifact criteria: USER-CONFIRMED PASS.** The user confirmed that the real Desktop task created `Batch25Acceptance/README.md` with exact content `Batch 25.7 acceptance artifact.` and `Batch25Acceptance/acceptance.txt` with exact content `PROJECT_E2E_OK`; both were visible in the UI without restarting the app.
