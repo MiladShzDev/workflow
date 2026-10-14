@@ -1,3 +1,9 @@
+## 2026-10-14 — Latest Batch 25.7 Desktop run — partial progress, not accepted
+
+- Developer-provided `log.txt` shows semantic capture/extraction (110,736 captured characters), accepted TASK intent with 9 operations, terminal task `completed`, `verification_status=verified`, two Workspace entries, and two HTTP 200 file-read responses.
+- The supplied trace does not include the paths or exact contents returned by those reads and does not prove that both files remain visible without a Desktop restart. Do not mark Phase 25.7 accepted on this evidence alone.
+- Next acceptance check: verify through the running Desktop UI that `Batch25Acceptance/README.md` equals `Batch 25.7 acceptance artifact.` and `Batch25Acceptance/acceptance.txt` equals `PROJECT_E2E_OK`, and confirm both remain visible without restarting. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Focused backend regression results — DEVELOPER-REPORTED PASS
 
 - From `backend/`, the developer reported **54 passed in 0.66s** for the five-module action/mission/project/intent/domain regression command.
