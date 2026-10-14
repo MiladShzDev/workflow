@@ -239,6 +239,10 @@ class TaskService {
           'TASK POLL poll=$pollCount status=$state terminal=$terminal',
         );
         if (terminal) {
+          debugPrint(
+            'TASK TERMINAL DETAILS request=$requestId '
+            '${terminalDiagnosticSummary(status)}',
+          );
           return status;
         }
       } else {
@@ -256,6 +260,45 @@ class TaskService {
       'status': 'failed',
       'message': 'Task polling timed out',
     };
+  }
+
+  @visibleForTesting
+  static String terminalDiagnosticSummary(Map<String, dynamic> status) {
+    String field(Object? value) {
+      if (value is! String || value.trim().isEmpty) return '-';
+      final normalized = value.replaceAll(RegExp(r'[\\r\\n\\t]+'), ' ').trim();
+      return normalized.length <= 180
+          ? normalized
+          : '${normalized.substring(0, 177)}...';
+    }
+
+    final data = status['data'] is Map<String, dynamic>
+        ? status['data'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final execution = data['execution'] is Map<String, dynamic>
+        ? data['execution'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final rawTasks = execution['tasks'];
+    final failedTasks = rawTasks is List
+        ? rawTasks
+            .whereType<Map<String, dynamic>>()
+            .where((task) =>
+                task['status'] == 'failed' ||
+                (task['last_error'] is String &&
+                    (task['last_error'] as String).trim().isNotEmpty))
+            .take(5)
+            .map((task) =>
+                '${field(task['task_id'])}:${field(task['status'])}:'
+                '${field(task['last_error'])}')
+            .join(';')
+        : '';
+
+    return 'message="${field(status['message'])}" '
+        'reason="${field(data['reason'] ?? data['error'] ?? data['verification_reason'])}" '
+        'execution_status="${field(execution['status'])}" '
+        'verification_status="${field(execution['verification_status'])}" '
+        'verification_reason="${field(execution['verification_reason'])}" '
+        'failed_tasks="${failedTasks.isEmpty ? '-' : failedTasks}"';
   }
 
   static Future<Map<String, dynamic>?> getTaskStatus(String requestId) async {
