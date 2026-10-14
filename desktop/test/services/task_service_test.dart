@@ -49,6 +49,32 @@ Map<String, dynamic> _requestJson(http.BaseRequest request) {
 }
 
 void main() {
+  test('terminal diagnostics expose backend execution failure details', () {
+    final summary = TaskService.terminalDiagnosticSummary({
+      'message': 'Project execution failed',
+      'data': {
+        'reason': 'Verification failed',
+        'execution': {
+          'status': 'failed',
+          'verification_status': 'failed',
+          'verification_reason': 'README read-back mismatch',
+          'tasks': [
+            {
+              'task_id': 'verify-files',
+              'status': 'failed',
+              'last_error': 'file content mismatch',
+            },
+          ],
+        },
+      },
+    });
+
+    expect(summary, contains('message="Project execution failed"'));
+    expect(summary, contains('reason="Verification failed"'));
+    expect(summary, contains('execution_status="failed"'));
+    expect(summary, contains('verification_reason="README read-back mismatch"'));
+    expect(summary, contains('verify-files:failed:file content mismatch'));
+  });
   tearDown(TaskService.resetHttpClient);
 
   test('rejected task never enters polling lifecycle', () async {
