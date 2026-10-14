@@ -386,8 +386,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                             icon: const Icon(Icons.arrow_back, size: 18),
                           ),
                         ),
-                      SizedBox(
-                        width: titleWidth,
+                      Expanded(
                         child: Text(
                           _currentDirectory == '.' ? 'FILES' : _currentDirectory,
                           overflow: TextOverflow.ellipsis,
