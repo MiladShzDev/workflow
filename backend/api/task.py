@@ -25,7 +25,7 @@ runner = TaskRunner(
 
 class WorkspaceVisibilityEvidenceRequest(BaseModel):
     token: str = Field(min_length=1, max_length=256)
-    rendered_paths: list[str] = Field(min_length=1, max_length=64)
+    rendered_paths: list[str]
 
 
 class HistoryMetadataRequest(BaseModel):
