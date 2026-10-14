@@ -969,8 +969,9 @@ class WebViewBridgeService {
       }
     }
 
-    final distinctObjects = validObjects.toSet();
-    return distinctObjects.length == 1 ? distinctObjects.single : null;
+    // Ambiguity is about occurrences, not just distinct payload values:
+    // two copies of the same valid envelope are still two candidate plans.
+    return validObjects.length == 1 ? validObjects.single : null;
   }
 
   @visibleForTesting
