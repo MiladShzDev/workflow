@@ -525,4 +525,32 @@ void main() {
   });
 
 
+  testWidgets('does not overflow the narrow Workspace Explorer header', (tester) async {
+    tester.view.physicalSize = const Size(331, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
