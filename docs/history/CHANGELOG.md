@@ -1,3 +1,11 @@
+## 2026-10-14 — Preserve cancellation requested before WebView activation
+
+- Added a bounded pending-cancellation registry in the Desktop bridge. A cancellation received before send is consumed by the next matching send.
+- Added regression coverage for pre-activation cancellation and one-shot consumption; updated the bridge failure reason for cancellation registration failure.
+- Validation NOT RUN. In-flight JavaScript evaluation remains non-preemptible.
+
+---
+
 ## 2026-10-14 — Inspect provider/WebView cancellation propagation
 
 - Traced the existing cancellation path from TaskRunner through RequestWorker and ExecutionEngine to the Desktop bridge, and confirmed the WebView observer uses cooperative cancellation checks.
