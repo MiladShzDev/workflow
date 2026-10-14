@@ -1,3 +1,11 @@
+## 2026-10-14 — Propagate active cancellation to delayed WebView submit (NOT VALIDATED)
+
+- Active request IDs now retain their WebViewController so `cancel(requestId)` can best-effort signal the page as well as set the canonical Dart cancellation flag.
+- The page-side cancellation signal uses a JSON-encoded request ID and a bounded 256-entry marker array. The delayed `submit` retry checks and consumes its marker before clicking Send or dispatching Enter. This narrows the cancellation-before-submit race; it cannot undo a submit already dispatched, and the page-side signal can fail or arrive late.
+- Added a focused test for JSON-safe request ID encoding and the bounded page marker registry. The test was added but NOT run. No local checkout or Dart/Flutter executables are available in this editing environment, so formatter, focused Flutter tests, analyzer, backend tests, and macOS E2E remain NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Delayed WebView submission remains cancellable only cooperatively (NOT VALIDATED)
 
 - Source audit identified a remaining timing window: injected JavaScript schedules the actual prompt submit 300 ms later while returning success immediately. A cancellation after the Dart-side post-await check can be acknowledged without preventing that timer callback. This is an inspection finding only, not a validated fix or runtime reproduction.
