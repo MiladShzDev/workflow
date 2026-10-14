@@ -1886,3 +1886,10 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 - The log shows one 120,619-byte captured conversation SSE and no separately identifiable planning SSE capture. This evidence is insufficient to conclude that stale-reader generation isolation was the root cause; the immediate unknown is whether the planning prompt was actually submitted to ChatGPT.
 - Added a bounded wait for visible ChatGPT stop-generation controls before submitting the next prompt, and timeout diagnostics for send method, capture generation, latest SSE completion/length, and recent conversation request records.
 - Validation of this latest code change is pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Duplicate planning envelope rejection correction (validation pending)
+
+- User-provided focused test output exposed a bug in planning-envelope recovery: repeated identical valid JSON objects were deduplicated by value and accepted, although multiple occurrences must be considered ambiguous.
+- Changed the scanner to require exactly one valid envelope occurrence. The existing regression test exercises two identical copies.
+- The correction is committed, but the focused Flutter test and real macOS Desktop PROJECT E2E have not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
