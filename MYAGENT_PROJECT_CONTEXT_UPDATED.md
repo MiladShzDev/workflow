@@ -1,3 +1,13 @@
+## 2026-10-14 — Reproduced late semantic capture, failed task status, and Workspace visibility gap (validation pending)
+
+- Latest user-run log is a different run from the earlier WebKit-termination failure. For request `45bdc35e-3f36-4635-90e0-5631dd7c9de4`, the ChatGPT network capture eventually extracted a semantic candidate from 78,443 captured characters while `capture_complete=false`; the candidate was accepted with 9 operations and the observer emitted `E2E SEMANTIC_DONE`.
+- Immediately afterward in the log, Desktop poll 22 reported task status `failed`. The user independently reports the Actions panel showed file-creation actions and Finder confirmed `Batch25Acceptance/README.md` and `Batch25Acceptance/acceptance.txt` existed. This is a task-outcome/side-effect consistency failure: the UI/backend terminal status does not represent the observed workspace outcome. The supplied log does not include a failure response body or backend execution trace sufficient to identify the exact backend failure branch.
+- Workspace diagnostics now show `status=200 api_count=1 parsed_entries=1` and Explorer `entries=1`, not zero. The Desktop Workspace client calls a parameterless `GET /api/v1/workspace/scan`; its UI renders the returned entries as a flat list and has no directory-navigation behavior. This source-level limitation is a strong candidate for why nested files are not visible in the Workspace pane, but the log omits the returned entry path/type and exact API payload, so the specific returned entry remains unconfirmed.
+- User reports provider response/log output continued for about 20 seconds after the UI displayed `failed`. This log confirms late semantic extraction relative to a long polling sequence, but it does not contain enough timestamped post-terminal records to measure that 20-second interval precisely. Investigate cancellation/terminal gating between provider observation, bridge event submission, backend task state, and action execution; do not treat a terminal task as safe to ignore while side effects may still occur.
+- Validation NOT RUN for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — WebKit termination during semantic-admission capture (validation pending)
 
 - Latest user-run E2E log shows the ChatGPT SSE reader still pending with capture incomplete (roughly 60–65 KB observed; `capture_complete=false`, `extracted=false`) when the WebKit main-frame content process terminated. JavaScript evaluation then failed and the semantic observer aborted with `chatgpt_webview_javascript_unavailable`.
