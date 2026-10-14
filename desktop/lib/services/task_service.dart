@@ -266,7 +266,7 @@ class TaskService {
   static String terminalDiagnosticSummary(Map<String, dynamic> status) {
     String field(Object? value) {
       if (value is! String || value.trim().isEmpty) return '-';
-      final normalized = value.replaceAll(RegExp(r'[\\r\\n\\t]+'), ' ').trim();
+      final normalized = value.replaceAll(RegExp(r'[\r\n\t]+'), ' ').trim();
       return normalized.length <= 180
           ? normalized
           : '${normalized.substring(0, 177)}...';
