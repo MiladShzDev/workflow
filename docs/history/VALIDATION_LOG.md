@@ -985,3 +985,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Increased the WebView clone-reader's bounded SSE capture budget from 256 KiB to 1 MiB and strengthened the Flutter regression assertion to require a limit greater than 256 KiB. This is a bounded mitigation based on the observed truncation, not proof of resolution.
 - Required local validation: `cd desktop && flutter test test/services/webview_bridge_service_test.dart`, followed by a fresh real macOS Desktop PROJECT E2E. No Flutter test or E2E pass is claimed here.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-14 — Bounded provider planning response repair
+
+- Latest supplied Desktop log no longer matches the previous 256 KiB-only failure: captured SSE is 231,547 characters, the stream reaches `stream_complete=true`, but the extracted 9,117-byte planning candidate is not parseable JSON and has no `schema_version`. The planner correctly rejects it; no E2E acceptance is claimed.
+- Added one bounded correction turn in `ProviderProjectPlanningAdapter` for JSON/schema normalization failures only. The retry keeps the canonical planning inputs, asks for one fresh object, and runs the same strict validation. A second invalid response fails closed; identity/graph/materialization failures are not retried.
+- Added backend regression tests for one successful repair and for rejection after a second invalid response. Tests have **not been run in this environment**; run `python -m unittest tests.test_provider_project_planning` from `backend` and then rerun the real Desktop E2E.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
