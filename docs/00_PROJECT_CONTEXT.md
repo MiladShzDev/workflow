@@ -1,3 +1,11 @@
+## 2026-10-14 — Diagnose repeated partial workspace side effects with failed task status (NOT VALIDATED)
+
+- Latest user-run request `bee44652-1c12-4f80-bf7f-05d50f79f9c7`: semantic candidate accepted and `E2E SEMANTIC_DONE` logged, followed by terminal `failed`. SSE capture hit its payload limit and remained `capture_complete=false`. The log does not expose the backend failure reason.
+- Workspace root scan changed from zero entries at startup to one entry after execution, consistent with the requested folder existing. Finder independently confirms both requested files, but the log does not prove the UI listed the folder's children.
+- Added bounded terminal-task diagnostics in Desktop polling and a unit test to surface backend message/reason, execution and verification states, and failed task details. Diagnostic-only; root cause remains unresolved. Tests/format/analyzer/backend/macOS E2E NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Propagate active cancellation to delayed WebView submit (NOT VALIDATED)
 
 - Active request IDs now retain their WebViewController so `cancel(requestId)` can best-effort signal the page as well as set the canonical Dart cancellation flag.
