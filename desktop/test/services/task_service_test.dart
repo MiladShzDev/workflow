@@ -49,31 +49,61 @@ Map<String, dynamic> _requestJson(http.BaseRequest request) {
 }
 
 void main() {
-  test('terminal diagnostics expose backend execution failure details', () {
+  test('terminal diagnostics expose nested execution verification failure', () {
     final summary = TaskService.terminalDiagnosticSummary({
-      'message': 'Project execution failed',
+      'message': 'Task execution failed',
       'data': {
-        'reason': 'Verification failed',
+        'status': 'failed',
         'execution': {
-          'status': 'failed',
-          'verification_status': 'failed',
-          'verification_reason': 'README read-back mismatch',
+          'success': false,
+          'reason':
+              'Workspace file content was checked through read-back, but Desktop UI visibility requires independent Desktop evidence.',
+          'actions': [
+            {'name': 'create_directory', 'success': true},
+            {'name': 'create_file', 'success': true},
+            {'name': 'read_file', 'success': true},
+          ],
+          'verification': {
+            'file_content': {
+              'Batch25Acceptance/README.md': {
+                'success': true,
+                'read_back': true,
+                'exact_match': true,
+              },
+              'Batch25Acceptance/acceptance.txt': {
+                'success': true,
+                'read_back': true,
+                'exact_match': true,
+              },
+            },
+            'workspace_ui_visibility': {
+              'status': 'not_verified',
+              'paths': [
+                'Batch25Acceptance/README.md',
+                'Batch25Acceptance/acceptance.txt',
+              ],
+              'evidence': null,
+            },
+          },
+        },
+        'context': {
           'tasks': [
             {
-              'task_id': 'verify-files',
+              'id': 'workspace-artifacts',
               'status': 'failed',
-              'last_error': 'file content mismatch',
+              'reason': 'verification pending',
             },
           ],
         },
       },
     });
 
-    expect(summary, contains('message="Project execution failed"'));
-    expect(summary, contains('reason="Verification failed"'));
+    expect(summary, contains('message="Task execution failed"'));
+    expect(summary, contains('reason="Workspace file content was checked'));
     expect(summary, contains('execution_status="failed"'));
-    expect(summary, contains('verification_reason="README read-back mismatch"'));
-    expect(summary, contains('verify-files:failed:file content mismatch'));
+    expect(summary, contains('verification_status="not_verified"'));
+    expect(summary, contains('verification_reason="Workspace file content was checked'));
+    expect(summary, contains('workspace-artifacts:failed:verification pending'));
   });
   tearDown(TaskService.resetHttpClient);
 
