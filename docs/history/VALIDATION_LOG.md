@@ -1,3 +1,14 @@
+## 2026-10-14 — Repeated E2E: actions/files exist while task reports failed (user-run evidence; validation pending)
+
+- Latest user-run log: request `45bdc35e-3f36-4635-90e0-5631dd7c9de4` eventually produced a semantic candidate with `ops=9`; `E2E SEMANTIC_ACCEPTED` and `E2E SEMANTIC_DONE` appear before `TASK POLL poll=22 status=failed terminal=true`.
+- Capture reported `capture_length=78443`, `extracted=true`, but `capture_complete=false`. This is not the same failure as the prior run where WebKit terminated before extraction.
+- User reports Actions showed several file-creation actions and Finder confirmed both requested files were created, despite UI task status `failed` and no useful nested-file visibility in Workspace. The provided log lacks the backend failure response body/action execution trace, so the exact reason for `failed` is unresolved.
+- Workspace scan logs show HTTP 200, `api_count=1`, `parsed_entries=1`; Explorer shows `entries=1`. Source inspection shows the Desktop explorer renders scan results as a flat list and provides no directory navigation; scan payload entries/paths are not logged, so the exact UI omission cannot be conclusively assigned to recursion versus stale/incorrect root projection yet.
+- User additionally observes response/log output for roughly 20 seconds after the UI switched to `failed`. No code change is made based solely on this log because the backend terminal transition and post-terminal event/action ordering need request-correlated backend evidence first.
+- Flutter tests, formatter, analyzer, backend tests, and fresh E2E validation NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — WebKit process termination during SSE capture (user-run log; validation pending)
 
 - Reviewed the latest user-supplied `log.txt`. The ChatGPT SSE reader remained in `reader-read-pending`; observed capture grew to roughly 60–65 KB, but `capture_complete=false` and `extracted=false`.
