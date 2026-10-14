@@ -236,10 +236,15 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                   if (narrow) {
                     return Row(children: [
                       if (_currentDirectory != '.')
-                        IconButton(
-                          tooltip: 'Back',
-                          onPressed: _busy ? null : _navigateUp,
-                          icon: const Icon(Icons.arrow_back, size: 18),
+                        SizedBox(
+                          width: 28,
+                          child: IconButton(
+                            tooltip: 'Back',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+                            onPressed: _busy ? null : _navigateUp,
+                            icon: const Icon(Icons.arrow_back, size: 18),
+                          ),
                         ),
                       SizedBox(
                         width: titleWidth,
