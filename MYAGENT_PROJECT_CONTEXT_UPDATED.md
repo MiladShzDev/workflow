@@ -1809,3 +1809,12 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
   - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
 - Provenance is direct user confirmation; the assistant did not independently inspect the running UI or perform the read-back.
 - Restart-free visibility has not yet been explicitly confirmed. Therefore Phase 25.7 remains OPEN / NOT ACCEPTED pending that final criterion; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Batch 25.7 Desktop acceptance criteria — USER-CONFIRMED PASS
+
+- User confirmed the real Desktop task created both acceptance artifacts, verified their exact contents, and both files appeared in the UI without closing or restarting the app:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
+- This resolves the previously outstanding restart-free visibility criterion based on direct user-reported evidence. The assistant did not independently inspect the running UI.
+- This status applies to the Batch 25.7 Desktop acceptance criteria only. It does not assert PR #295 is merged or that the broader Phase 25 final acceptance/governance is complete.
