@@ -17,13 +17,13 @@ This audit is a documentation/evidence audit after the merge of Batch 25.8. It d
 
 | Batch | Closure status | Audit finding |
 |---|---|---|
-| 25.1 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.1 evidence record. |
-| 25.2 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.2 evidence record. |
-| 25.3 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.3 evidence record. |
-| 25.4 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.4 evidence record. |
-| 25.5 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.5 evidence record. |
-| 25.6 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.6 evidence record. |
-| 25.7 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain the required real Desktop E2E evidence record. |
+| 25.1 | CLOSURE EVIDENCE RECOVERED | Validation records for 25.1A and 25.1B exist; implementation PRs #261 and #262 are merged. Canonical checklist sync is in progress. |
+| 25.2 | CLOSURE EVIDENCE RECOVERED | Validation records for 25.2A and 25.2B exist; implementation PRs #264 and #265 are merged. Canonical checklist sync is in progress. |
+| 25.3 | CLOSURE EVIDENCE RECOVERED | Local validation record exists and implementation PR #268 is merged. Canonical checklist sync is in progress. |
+| 25.4 | CLOSURE EVIDENCE RECOVERED | Local validation record exists and implementation PR #269 is merged. Canonical checklist sync is in progress. |
+| 25.5 | CLOSURE EVIDENCE RECOVERED | Local validation record exists and implementation PR #274 is merged. Canonical checklist sync is in progress. |
+| 25.6 | CLOSURE EVIDENCE RECOVERED | Local validation record exists and implementation PR #276 is merged. Canonical checklist sync is in progress. |
+| 25.7 | ARTIFACT/UI SUBSET USER-CONFIRMED PASS; FULL CLOSURE PENDING | User confirmed exact artifact contents and restart-free Desktop UI visibility. Full request/identity/authority chain, durable evidence, duplicate-execution check, and direct-provider-mutation exclusion still need an auditable record. |
 | 25.8 | CLOSED | PR #258 is merged to main; its bounded Desktop presentation slice has local targeted validation and documentation closure evidence. |
 
 ### Important interpretation
@@ -131,3 +131,20 @@ This evidence resolves the previously outstanding artifact exact-content and res
 ### Next bounded action
 
 Continue **Phase 25 Final Acceptance Evidence Recovery**: reconcile the existing 25.1–25.6 validation/closure records against the canonical Phase 25 checklist and actual merge state, record only criteria supported by evidence, then complete the remaining authority/identity checks for the real Desktop run. Phase 25 remains **OPEN / BLOCKED** and Phase 26 remains blocked until all exit criteria are proven and the closure record is committed/merged.
+
+## 2026-10-14 — Evidence recovery pass: Batch 25.1–25.6 records and merge state
+
+A repository-first follow-up inspected the canonical checklist/roadmap, individual validation records, and GitHub PR metadata. The earlier statement that independent Batch 25.1–25.6 validation records were absent was too broad: records exist and the corresponding implementation PRs are merged. The canonical checklist had not been synchronized to reflect those records.
+
+| Batch | Local evidence record | Implementation PR / merge state |
+|---|---|---|
+| 25.1 | `PHASE25_BATCH25_1A_VALIDATION_2026-09-29.md`; `PHASE25_BATCH25_1B_VALIDATION_2026-09-29.md` | #261 and #262 merged |
+| 25.2 | `PHASE25_BATCH25_2A_VALIDATION_2026-09-29.md`; `PHASE25_BATCH25_2B_VALIDATION_2026-09-29.md` | #264 and #265 merged |
+| 25.3 | `PHASE25_BATCH25_3_VALIDATION_2026-09-29.md` | #268 merged |
+| 25.4 | `PHASE25_BATCH25_4_VALIDATION_2026-09-29.md` | #269 merged |
+| 25.5 | `PHASE25_BATCH25_5_VALIDATION_2026-09-29.md` | #274 merged |
+| 25.6 | `PHASE25_BATCH25_6_VALIDATION_2026-09-29.md` | #276 merged |
+
+This recovers the batch-level validation/merge evidence and justifies synchronizing the canonical checklist for 25.1–25.6. It does not independently rerun those historical local commands. Their results remain developer-reported evidence from the cited records.
+
+**Remaining gate:** full Batch 25.7 canonical end-to-end evidence is not yet complete in the repository. The user's artifact/content/restart-free UI confirmation is recorded, but the final record must also map the real request through Project/Task identity, planning, durable control-plane artifacts, TaskGraph, routing, the existing ProjectExecutionLoop, canonical mutation, durable terminal/verification evidence, and explicitly rule out duplicate execution and direct Provider Workspace mutation. PR #295 remains draft/unmerged. Phase 25 remains OPEN / BLOCKED; Phase 26 remains blocked.
