@@ -445,3 +445,6 @@
 - The latest Desktop E2E passed semantic admission but failed planning with a semantic-admission-shaped candidate and an incomplete prior capture, despite a larger latest SSE buffer. This is consistent with an asynchronous prior Fetch reader racing with the next interaction's reset.
 - Added a per-interaction capture generation. Old readers are cancelled/ignored and cannot publish stream text or completion state into a newer interaction. Added a focused generation-matching regression guard.
 - The user-reported focused test pass predates this edit. Re-run local Flutter validation and the real macOS Desktop E2E; no end-to-end success is claimed.
+
+
+- **2026-10-14:** Investigated a repeated ChatGPT planning timeout after successful semantic admission. Added a bounded wait for visible stop-generation controls before follow-up submission and timeout diagnostics for send state / capture generation / conversation requests. Local tests and real macOS E2E remain pending; no fix is claimed yet.
