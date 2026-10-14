@@ -25,6 +25,12 @@ The provider returns only a canonical NaturalLanguageIntent graph. This output i
 
 Stage B starts only after successful Stage A. It receives the original canonical task/request plus resolved_intent as routing context. It produces the user-facing provider response. For say hello, Stage A may return CHAT / say hello, while Stage B returns hello. Only Stage B may emit execution_completed, once per outer request.
 
+### Cancellation During Deferred Admission
+
+Generic requests accepted with an immediate `queued` acknowledgement keep their semantic-admission coroutine registered by the outer `request_id`. If the request is cancelled while admission is pending, TaskRunner first delegates the canonical state transition to RequestWorker and, only when that transition succeeds, cancels the matching deferred coroutine. Completion callbacks must remove both the background-task handle and request-to-task mapping and consume unexpected task exceptions.
+
+Cancellation of the Python coroutine is a best-effort lifecycle signal, not proof that every provider/WebView operation has stopped. Provider adapters must honor the request cancellation signal and release their own in-flight resources. Late semantic results must still be checked against canonical request state before project initialization or execution.
+
 ### Correlation and Ordering
 
 request_id identifies the outer request. interaction_kind is mandatory for every provider interaction. If needed, interaction_id identifies an individual interaction. Stage A and Stage B for one request must not run concurrently, and a late response from either stage must not overwrite another stage's state or response.
