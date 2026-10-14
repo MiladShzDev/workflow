@@ -75,11 +75,18 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     super.dispose();
   }
 
-  Future<void> loadFiles({String? path}) async {
+  Future<void> loadFiles({
+    String? path,
+    bool Function()? shouldApply,
+  }) async {
     final target = path ?? _currentDirectory;
     final generation = ++_loadGeneration;
     final result = await WorkspaceService.scanWorkspace(path: target);
-    if (!mounted || generation != _loadGeneration) return;
+    if (!mounted ||
+        generation != _loadGeneration ||
+        (shouldApply != null && !shouldApply())) {
+      return;
+    }
     debugPrint(
       'WORKSPACE EXPLORER load generation=$generation refresh_token=${widget.refreshToken} entries=${result.length}',
     );
@@ -100,16 +107,22 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     unawaited(_checkWorkspaceVisibilityChallenge());
   }
 
+  bool _isVisibilityRequestActive(String requestId) =>
+      mounted && widget.requestId == requestId;
+
   Future<void> _checkWorkspaceVisibilityChallenge() async {
     final requestId = widget.requestId;
-    if (!mounted || _checkingVisibility || requestId == null || requestId.trim().isEmpty) {
+    if (requestId == null ||
+        requestId.trim().isEmpty ||
+        !_isVisibilityRequestActive(requestId) ||
+        _checkingVisibility) {
       return;
     }
     _checkingVisibility = true;
     String? token;
     try {
       final challenge = await WorkspaceService.getVisibilityChallenge(requestId);
-      if (!mounted || challenge == null) return;
+      if (!_isVisibilityRequestActive(requestId) || challenge == null) return;
       if (challenge['request_id'] != requestId) return;
       token = challenge['token'];
       final rawPaths = challenge['paths'];
@@ -143,12 +156,18 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
         for (final path in entry.value) {
           _visibilityEntryKeys.putIfAbsent(path, () => GlobalKey());
         }
-        await loadFiles(path: entry.key);
-        if (!mounted) return;
+        await loadFiles(
+          path: entry.key,
+          shouldApply: () => _isVisibilityRequestActive(requestId),
+        );
+        if (!_isVisibilityRequestActive(requestId)) return;
         // Wait for Flutter to commit the listing before scrolling to each
         // expected row and checking that its RenderBox intersects the viewport.
         await WidgetsBinding.instance.endOfFrame;
-        if (!mounted || !_workspaceListController.hasClients) return;
+        if (!_isVisibilityRequestActive(requestId) ||
+            !_workspaceListController.hasClients) {
+          return;
+        }
         for (final path in entry.value) {
           final index = files.indexWhere((item) => item['path'] == path);
           if (index < 0) continue;
@@ -158,7 +177,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
               .toDouble();
           _workspaceListController.jumpTo(targetOffset);
           await WidgetsBinding.instance.endOfFrame;
-          if (!mounted) return;
+          if (!_isVisibilityRequestActive(requestId)) return;
           final entryContext = _visibilityEntryKeys[path]?.currentContext;
           final entryObject = entryContext?.findRenderObject();
           final viewportObject = position.context.storageContext.findRenderObject();
@@ -173,11 +192,13 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
           final entryRect = entryObject.localToGlobal(Offset.zero) & entryObject.size;
           final viewportRect = viewportObject.localToGlobal(Offset.zero) & viewportObject.size;
           if (!entryRect.overlaps(viewportRect)) continue;
+          if (!_isVisibilityRequestActive(requestId)) return;
           await WorkspaceService.reportVisibilityEvidence(
             requestId: requestId,
             token: token,
             renderedPaths: [path],
           );
+          if (!_isVisibilityRequestActive(requestId)) return;
         }
       }
     } catch (error) {
