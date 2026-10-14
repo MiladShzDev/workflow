@@ -1,3 +1,10 @@
+## 2026-10-14 — Batch 25.7 artifact regression test added; local run pending
+
+- Added a real-action backend test that writes `Batch25Acceptance/README.md` and `Batch25Acceptance/acceptance.txt` in an isolated temporary Workspace through the canonical local action execution boundary, then reads back and compares exact content.
+- Commit: `8eba56c134c22a6bb1315f138b0fbdb0d690b659`. Validation log records the test as NOT YET RUN; do not infer a pass.
+- Next local check from `backend/`: `python -m pytest tests/test_execution_engine_local_actions.py -q`.
+- This does not replace the actual Desktop semantic-admission/E2E acceptance run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Latest Batch 25.7 Desktop run — partial progress, not accepted
 
 - Developer-provided `log.txt` shows semantic capture/extraction (110,736 captured characters), accepted TASK intent with 9 operations, terminal task `completed`, `verification_status=verified`, two Workspace entries, and two HTTP 200 file-read responses.
