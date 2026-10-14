@@ -1,3 +1,13 @@
+## 2026-10-14 — Workspace directory navigation implementation (NOT VALIDATED)
+
+- Added an optional relative `path` query parameter to workspace scan and passed it to the existing safe `FileSystemManager.scan(path)` implementation.
+- Desktop Workspace Explorer now opens directory rows, lists their children, shows the current directory, and navigates to the parent directory. Refresh and parent refresh-token changes rescan the active directory.
+- Added/updated Flutter tests for query parameters, nested file visibility, and back navigation. These tests were not run in this environment. Backend tests, Dart formatting, Flutter tests, analyzer, and macOS E2E remain NOT RUN.
+- This change addresses the verified flat-list/no-navigation limitation. It does not establish the exact payload returned in the reported user run, and it does not fix the separate task `failed` versus filesystem side-effect inconsistency.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Repeated E2E: actions/files exist while task reports failed (user-run evidence; validation pending)
 
 - Latest user-run log: request `45bdc35e-3f36-4635-90e0-5631dd7c9de4` eventually produced a semantic candidate with `ops=9`; `E2E SEMANTIC_ACCEPTED` and `E2E SEMANTIC_DONE` appear before `TASK POLL poll=22 status=failed terminal=true`.
