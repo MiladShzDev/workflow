@@ -1,3 +1,10 @@
+## 2026-10-14 — Planning candidate retry handoff — implementation pending local validation
+
+- Evidence source: latest developer-provided `log.txt`. `python -m unittest tests.test_provider_project_planning` reports **36 tests, OK** on the developer machine. The same log shows the real Desktop planning response completed but was rejected with `json_parseable=false`, `has_schema_version_token=false`, and `semantic_candidate_invalid`.
+- Repository inspection found that the Desktop bridge returned a failure before the backend planning adapter could receive the malformed candidate and run its bounded correction request.
+- Changed Desktop bridge behavior and added a focused Flutter regression test. **No Flutter test/analyze command or new real Desktop E2E has been run after this change.** This entry is implementation evidence only, not a PASS record.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Phase 25.7 boundary clarification — TASK artifact run is not PROJECT E2E acceptance
 
 - The supplied `log.txt` records the accepted semantic candidate as `intent_class=TASK`. User confirmation proves the exact artifacts and restart-free UI visibility for that real Desktop task.
