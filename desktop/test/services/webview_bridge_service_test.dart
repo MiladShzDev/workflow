@@ -306,4 +306,62 @@ void main() {
     },
   );
 
+
+  test(
+    'completed semantic SSE fails closed when schema markers exist only outside assistant output',
+    () {
+      // Mirrors the latest E2E's structural evidence without copying the
+      // user's request or raw provider response into a committed fixture:
+      // unrelated context contains both schema markers, while the completed
+      // assistant text/constants do not contain a complete semantic graph.
+      const privateSentinel = 'PRIVATE_SEMANTIC_FIXTURE_SENTINEL';
+      final events = <Map<String, dynamic>>[
+        {
+          'context': {
+            'serialized': '{"intent_class":"TASK","operations":[]}',
+          },
+        },
+        {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': ['{"intent_class":"TASK","goal":"$privateSentinel"'],
+            },
+          },
+        },
+        {
+          'p': '',
+          'o': 'patch',
+          'v': [
+            {
+              'p': '/message/metadata/model_dil_v2/constants',
+              'o': 'append',
+              'v': {'fallback': '{"intent_class":"TASK"}'},
+            },
+          ],
+        },
+        {
+          'p': '/message/status',
+          'o': 'replace',
+          'v': 'finished_successfully',
+        },
+      ];
+      final sse = events
+          .map((event) => 'data: ${jsonEncode(event)}')
+          .join('\\n\\n');
+
+      expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+      final diagnostics =
+          WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+        sse,
+        interactionKind: 'semantic_admission',
+        captureComplete: true,
+      );
+      expect(diagnostics, contains('"completed_stream_missing_assistant_semantic_payload":true'));
+      expect(diagnostics, contains('"assistant_owned_semantic_markers_present":false'));
+      expect(diagnostics, isNot(contains(privateSentinel)));
+    },
+  );
+
 }
