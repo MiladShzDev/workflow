@@ -934,3 +934,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Updated the bridge to transfer semantic and latest SSE in consecutive 12 KiB chunks, reassemble by total length, and reject partial transfer as incomplete. Added a regression test for a 64 KiB prefix of a 181,316-byte response.
 - **Validation pending:** user must rerun the focused Flutter test from desktop/, then rerun the real macOS Desktop PROJECT E2E and provide the log. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
+
+
+### 2026-10-14 — Planning SSE capture-generation race (validation pending)
+
+- User-provided output: `flutter test test/services/webview_bridge_service_test.dart` → `+9: All tests passed!`. This validates the focused unit suite before the latest generation-guard edit; it does **not** validate that edit.
+- The subsequent macOS Desktop run failed at planning. The log shows semantic admission accepted while its capture was marked incomplete, then planning SSE diagnostics reported 153,559 captured characters but the bridge candidate was 6,510 characters and failed the planning schema check (`network_acceptable=false`, `semantic_candidate_invalid`). No durable planning/execution success is established by this trace.
+- The observed shape is consistent with a prior asynchronous Fetch-clone reader publishing after the next interaction cleared the shared probe state. Added an interaction capture-generation token; stale readers now stop and cannot overwrite current-generation SSE or completion flags. Added a unit guard for generation matching.
+- **Validation pending:** rerun the focused Flutter test after this edit, then rerun the real macOS Desktop PROJECT E2E and provide the new log. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
