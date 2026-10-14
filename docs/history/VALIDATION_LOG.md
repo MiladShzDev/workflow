@@ -1,3 +1,12 @@
+## 2026-10-14 — Terminal task failure diagnostics for repeated Workspace E2E (NOT VALIDATED)
+
+- Evidence from user log: request `bee44652-1c12-4f80-bf7f-05d50f79f9c7` reached `E2E SEMANTIC_ACCEPTED` and `E2E SEMANTIC_DONE`, then poll 33 returned `failed`. Capture diagnostics reported `capture_chars=101641`, `at_network_payload_limit=true`, and `capture_complete=false`.
+- Workspace scan after terminal failure returned HTTP 200 and one root entry; Finder confirms both expected files. The scan count is for the current directory and is consistent with one folder at workspace root, not evidence that child files were displayed in the UI.
+- The captured Flutter/backend logs do not include the terminal request's failure reason, execution verification reason, or failed subtask details. Added `TaskService.terminalDiagnosticSummary` to log bounded terminal response fields and failed execution task summaries, plus a focused unit test.
+- Commits: `e82919e19e86205030eb3c41427e8289202551fe`, `5d8748149fc81c9ef30a081fa4f0843cf7af2184`, `7a2c5dddae9aa05e2776dfe027cd70b9dff97696`. Validation was NOT RUN: no Flutter test, formatter, analyzer, backend test, or macOS E2E was executed. This is instrumentation, not a runtime fix. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Propagate active cancellation to delayed WebView submit (NOT VALIDATED)
 
 - Active request IDs now retain their WebViewController so `cancel(requestId)` can best-effort signal the page as well as set the canonical Dart cancellation flag.
