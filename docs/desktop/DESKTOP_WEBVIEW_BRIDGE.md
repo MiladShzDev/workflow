@@ -1,3 +1,11 @@
+## 2026-10-14 — Delayed WebView submission remains cancellable only cooperatively (NOT VALIDATED)
+
+Source inspection found a second cancellation window in `WebViewBridgeService.send`: the injected JavaScript schedules `submit` with `setTimeout(submit, 300)` and returns a success-shaped result before that timer executes. Dart checks the cancellation flag after the bridge await, but a cancellation received after that check and before the timer fires does not currently reach the page-side closure. The API may therefore report a cancelled request while the delayed page-side submit still runs. This is a source-level race finding, not a reproduced runtime result.
+
+Do not treat the pre-activation tombstone fix as closing this window. Follow-up should bind a request-scoped cancellation marker into the page-side submit closure and prove ordering with a regression test, or redesign submission so the bridge acknowledges the actual submit boundary. Avoid claiming cancellation preempts an already-running WebKit evaluation. Local Flutter tests, formatting, analyzer, and macOS E2E were not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ### Semantic-looking SSE string location diagnostics — 2026-10-13 (validation pending)
 
 When the complete capture contains semantic-looking string values but no extractable semantic graph, diagnostics include a bounded list of structural locations. Each entry contains the SSE data-event index, decoded root type, nesting depth, a fixed scope category, string length, required-marker booleans, and whether an assistant text message was already active before that event. Property names and string values are never emitted. This instrumentation does not alter extraction, ownership, freshness, schema, or template admission gates. Focused Flutter tests, formatting, analyzer, and macOS E2E have NOT RUN.
