@@ -6,6 +6,16 @@ import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
   test(
+    'ChatGPT SSE capture limit accommodates the observed 133212-byte response',
+    () {
+      expect(
+        WebViewBridgeService.chatGPTSseCaptureByteLimit,
+        greaterThan(133212),
+      );
+    },
+  );
+
+  test(
     'semantic admission rejects an invalid captured network candidate',
     () {
       expect(
