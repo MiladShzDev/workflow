@@ -1,3 +1,13 @@
+## 2026-10-14 — Task polling and Workspace pane follow-up (validation pending)
+
+- Re-reviewed the developer's latest `log.txt`. It confirms semantic admission accepted a graph with 9 operations. The Finder observation confirms the expected directory and two files existed, but the task UI still reported `failed` and Workspace remained empty.
+- Backend access logs show repeated HTTP 200 task-status requests and a later workspace scan, but they omit response bodies and exact timestamps. HTTP 200 alone does not prove the task status was terminal, and the log cannot independently prove the requests continued after the UI's failed display.
+- Code inspection found a contract mismatch: backend terminal statuses include `intelligence_proposed`, `clarify`, and `rejected`, while Desktop polling previously only accepted `completed`, `failed`, and `cancelled`. Updated Desktop terminal-state recognition and added a focused regression test.
+- Added privacy-conscious poll and Workspace scan diagnostics to expose returned status, terminal decisions, poll count, API entry count, parsed entry count, and refresh generation without logging task content, file contents, or absolute paths.
+- Validation commands for these new changes: NOT RUN in this environment. No Flutter test, Dart formatting, `flutter analyze`, or fresh macOS E2E is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Workspace-root listing admission follow-up (FAIL reproduced; fix pending validation)
 
 - Developer reran `python -m pytest tests/test_application_intent_integration.py tests/test_task_runner_deferred_diagnostics.py -q` from `backend/` after implementation commit `96b6c708015a766f75f85e890526c3f54edca97e`.
