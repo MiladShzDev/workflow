@@ -5,6 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('page cancellation signal uses a JSON-safe request ID and bounded registry', () {
+    const requestId = 'request-\\"-\\\\-id';
+    final script = WebViewBridgeService.pageCancellationScriptForTest(requestId);
+    expect(script, contains('const requestId = ${jsonEncode(requestId)};'));
+    expect(script, contains('window.__myagentCancelledRequestIds'));
+    expect(script, contains('while (ids.length > 256) ids.shift();'));
+  });
   test('cancel before activation is consumed by send', () async {
     const requestId = 'pre-activation-cancel-test';
     expect(WebViewBridgeService.cancel(requestId), isTrue);
