@@ -1,3 +1,11 @@
+## 2026-10-14 — Inspect provider/WebView cancellation propagation
+
+- Traced the existing cancellation path from TaskRunner through RequestWorker and ExecutionEngine to the Desktop bridge, and confirmed the WebView observer uses cooperative cancellation checks.
+- Recorded two unresolved timing limits: in-flight JavaScript evaluation is not preempted, and cancellation before WebView activation can be lost because inactive IDs are rejected and start clears cancellation markers.
+- No code fix or runtime validation is claimed in this entry. Focused tests and local backend/Desktop validation remain required.
+
+---
+
 ## 2026-10-14 — Cancel deferred semantic admission with request lifecycle
 
 - TaskRunner now tracks deferred semantic-admission coroutines by request ID and cancels the matching coroutine after RequestWorker successfully transitions the request to cancelled.
