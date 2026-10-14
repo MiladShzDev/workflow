@@ -1,3 +1,37 @@
+## ADR-045 — Request-scoped Desktop Workspace Visibility Verification
+
+**Status:** Proposed — no runtime implementation; acceptance pending.
+
+**Context**
+
+The latest Workspace E2E created the requested directory and files, and the user independently confirmed their presence in macOS Finder. The execution engine nevertheless fails a request with non-empty `semantic.metadata.ui_visibility_paths` because it currently hard-codes `workspace_ui_visibility.status = not_verified` and `evidence = None`. Filesystem read-back is not proof that Desktop rendered the requested paths. Separately, a root-level Workspace scan returns only root entries; a nested directory's children are not displayed until the explorer opens that directory.
+
+**Decision proposal**
+
+Introduce a request-correlated Desktop visibility acknowledgement rather than removing the fail-closed check:
+
+1. Keep filesystem action success and exact-content read-back as independent verification dimensions.
+2. Define a bounded `verification_pending` lifecycle state (or an equivalent non-terminal execution substate) so the backend does not finalize the outer request before Desktop has had a chance to render the requested paths.
+3. After Workspace Explorer successfully scans the directory containing each requested path and commits those entries to its mounted UI state, Desktop reports only the normalized workspace-relative paths actually present in that rendered listing, together with the exact outer `request_id` and a unique evidence token.
+4. The backend validates request identity, expected-path membership, normalized relative paths, freshness, and one-time consumption. A filesystem scan or Finder observation alone must not satisfy this Desktop-rendered evidence contract.
+5. Finalize as completed only when all required file-content checks and all requested Desktop visibility checks pass. Missing, stale, mismatched, or timed-out evidence fails closed with a specific reason.
+6. The Workspace UI should make nested expected paths discoverable (navigate to the containing directory or provide a bounded tree) without silently flattening an unbounded workspace.
+7. Request-scoped provider capture and polling must be correlated independently. Terminal UI state must not be inferred from local timeout while the backend task remains active; if a local timeout occurs, cancellation must be attempted and its result logged separately.
+
+**Rationale**
+
+This preserves the trust boundary between filesystem existence and Desktop presentation, avoids false success, and makes the timing relationship between execution, rendered UI evidence, and terminal status explicit.
+
+**Consequences and required validation**
+
+- This ADR is a design proposal only; the request state machine and API contract have not yet been changed.
+- Implementation must be split into a bounded lifecycle/protocol batch and a Desktop Workspace batch, with contract tests for stale/wrong request IDs, missing paths, unmounted/disposed UI, timeout, duplicate evidence, and terminal-state races.
+- Add timestamped correlation for outer request, provider interaction, task terminal transition, and Desktop render acknowledgement to investigate post-terminal logs.
+- Local backend and Flutter tests plus a fresh macOS E2E are required before acceptance.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## ADR-044 — Reject Late Semantic Admission After Request Finalization
 
 **Status:** Proposed — implementation committed; local backend validation pending.
