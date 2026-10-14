@@ -23,7 +23,7 @@ class WebViewBridgeService {
   @visibleForTesting
   static const int chatGPTNetworkPayloadChunkSize = 12 * 1024;
   @visibleForTesting
-  static const int chatGPTSseCaptureByteLimit = 256 * 1024;
+  static const int chatGPTSseCaptureByteLimit = 1024 * 1024;
   @visibleForTesting
   static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
@@ -1539,7 +1539,7 @@ class WebViewBridgeService {
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
             // Capture only the ChatGPT conversation SSE stream, asynchronously,
-            // from a clone with a bounded 256 KiB byte budget. Transfer captured
+            // from a clone with a bounded 1 MiB byte budget. Transfer captured
             // text to Dart in small chunks so the WebKit bridge never needs to
             // serialize the full stream in one evaluateJavaScript result. Never
             // read unrelated Fetch bodies or await this reader before returning
