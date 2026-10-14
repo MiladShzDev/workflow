@@ -293,16 +293,11 @@ class TaskService {
     final fileContentChecks = verification['file_content'] is Map<String, dynamic>
         ? verification['file_content'] as Map<String, dynamic>
         : const <String, dynamic>{};
+    // Only execution.tasks is authoritative for terminal execution diagnostics.
+    // Context task shapes can describe planning/admission data and may not carry
+    // execution task IDs or terminal status semantics.
     final rawTasks = execution['tasks'];
-    final context = data['context'] is Map<String, dynamic>
-        ? data['context'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-    final contextTasks = context['tasks'];
-    final taskList = rawTasks is List
-        ? rawTasks
-        : contextTasks is List
-            ? contextTasks
-            : const <dynamic>[];
+    final taskList = rawTasks is List ? rawTasks : const <dynamic>[];
     final failedTasks = taskList
         .whereType<Map<String, dynamic>>()
         .where((task) =>
