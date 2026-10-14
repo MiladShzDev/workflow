@@ -1,3 +1,13 @@
+## 2026-10-14 — WebKit process termination during SSE capture (user-run log; validation pending)
+
+- Reviewed the latest user-supplied `log.txt`. The ChatGPT SSE reader remained in `reader-read-pending`; observed capture grew to roughly 60–65 KB, but `capture_complete=false` and `extracted=false`.
+- The WebKit main-frame content process then terminated. Native JavaScript evaluation failed, and the semantic observer aborted with `chatgpt_webview_javascript_unavailable`. Backend rejected the provider result as `provider_response_unsuccessful`; Desktop poll diagnostics show `created` on polls 20–21 and `failed` on poll 22.
+- Workspace scan returned HTTP 200 but `api_count=0`, `parsed_entries=0`; Workspace Explorer reported `entries=0`. This run contains no semantic-admission acceptance/operation count, so it is not evidence of successful file creation.
+- The log does not prove polling continued after the UI displayed failure, does not identify why WebKit terminated, and does not show the exact Workspace scan payload. Existing source already has controller-generation recovery and checks for controller replacement in the observer; further behavioral changes require a reproducible failure boundary rather than guessing.
+- Validation commands NOT RUN here. This entry records inspection of user-provided evidence only; it is not a test pass. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Task polling and Workspace pane follow-up (validation pending)
 
 - Re-reviewed the developer's latest `log.txt`. It confirms semantic admission accepted a graph with 9 operations. The Finder observation confirms the expected directory and two files existed, but the task UI still reported `failed` and Workspace remained empty.
