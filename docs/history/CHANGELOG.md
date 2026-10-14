@@ -1,3 +1,9 @@
+## 2026-10-14 — Add task-terminal payload-shape diagnostics (NOT VALIDATED)
+
+- `TaskService.terminalDiagnosticSummary` now reports whether task diagnostics came from `execution.tasks` or `context.tasks`, counts both collections independently, and records up to five task key sets plus status/identifier/error-field presence. This helps diagnose placeholder summaries such as `-:failed:-` without adding arbitrary task payload values to the new shape field.
+- Added regression tests for execution-task selection and context-task fallback.
+- Validation: source review only. `dart format`, focused Flutter tests, and `flutter analyze` were NOT RUN because this editing environment has no local Flutter/Dart runtime. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Fix narrow Workspace Explorer header overflow (validation pending)
 
 - The latest successful E2E log localized the 28-pixel horizontal overflow to the narrow header Row. The title now uses `Expanded` in the narrow layout, leaving room for the back button and actions while ellipsizing long paths.
