@@ -41,6 +41,30 @@ After any awaited semantic-admission call returns, TaskRunner must re-read Reque
 
 Semantic admission and execution have independent bounded budgets. Stage A timeout terminates the request as semantic_resolution_failed and prevents Stage B from starting. Stage B timeout terminates execution failure. A stage timeout must cancel its current interaction and release resources.
 
+## Desktop Workspace Visibility Evidence Contract
+
+When semantic metadata requests `ui_visibility_paths`, filesystem read-back alone is insufficient. ExecutionEngine registers a request-scoped visibility challenge and waits for Desktop evidence before finalizing the request. The outer request remains non-terminal while this bounded verification is pending.
+
+### Challenge
+
+`GET /api/v1/task/{request_id}/workspace-visibility`
+
+- While verification is pending, returns `success: true`, `status: "pending"`, and a challenge containing the exact `request_id`, opaque `token`, expected workspace-relative `paths`, `reported_paths`, and `created_at`.
+- If no challenge is active, returns `status: "not_pending"`. A missing request returns `success: false`, `status: "not_found"`.
+- Desktop polls while the same outer request is active. The challenge is in-memory and is not persisted across Backend restarts.
+
+### Evidence submission
+
+`POST /api/v1/task/{request_id}/workspace-visibility`
+
+Request body contains `token` and a non-empty `rendered_paths` list. Desktop may submit only paths from the challenge's expected path set. The Backend rejects unknown requests, terminal requests, invalid tokens, malformed/absolute/traversal paths, and unexpected paths. Partial evidence is accumulated for that request and token. The request is verified only when every expected path has been reported.
+
+Desktop must open the parent directory, scan it through the Workspace API, commit the entries to the mounted Workspace Explorer, wait for a Flutter frame, and then report only expected paths present in that listing. A filesystem scan without the render-frame step is not accepted as evidence.
+
+The Backend waits for at most 25 seconds. Complete evidence produces `workspace_ui_visibility.status = "verified"` with request-correlated evidence. Missing or incomplete evidence times out as `not_verified` and the task fails closed. File-content read-back remains an independent mandatory check where requested. Cancellation removes the in-flight challenge through coroutine finalization.
+
+This contract is implemented but not locally validated. Tests and a fresh macOS Desktop E2E remain required; Phase 25.7 is OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
 ## Ownership
 RequestStateManager منبع state، RequestStore مسئول persistence، RequestWorker مسئول execution control است.
 
