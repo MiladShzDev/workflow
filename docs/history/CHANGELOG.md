@@ -448,3 +448,10 @@
 
 
 - **2026-10-14:** Investigated a repeated ChatGPT planning timeout after successful semantic admission. Added a bounded wait for visible stop-generation controls before follow-up submission and timeout diagnostics for send state / capture generation / conversation requests. Local tests and real macOS E2E remain pending; no fix is claimed yet.
+
+
+## 2026-10-14 — Harden provider planning JSON extraction
+
+- Added a narrowly scoped recovery path for a single valid versioned planning JSON envelope wrapped in Markdown or explanatory text.
+- The bridge still requires schema version `1` and the planning identity fields, rejects multiple distinct matching envelopes, and preserves fail-closed handling for malformed or incompatible provider output.
+- Added Flutter regression coverage. Local validation and real Desktop E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
