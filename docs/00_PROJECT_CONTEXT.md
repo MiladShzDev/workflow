@@ -1,3 +1,9 @@
+## 2026-10-14 — Provider/WebView cancellation boundary inspected (validation pending)
+
+The existing cancellation chain reaches the Desktop bridge and the WebView observer cooperatively checks cancellation. However, an in-flight JavaScript evaluation cannot be preempted, and cancellation arriving before WebView activation may be lost. This inspection did not change runtime code or validate behavior; focused timing-race tests and local backend/Desktop validation remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Deferred semantic-admission cancellation wired (validation pending)
 
 TaskRunner now tracks deferred admission coroutines by request ID and cancels the matching coroutine after RequestWorker successfully records cancellation. A regression test covers a blocked admission and task-registry cleanup. Local tests have NOT RUN, and provider/WebView-level cancellation is not yet proven. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
