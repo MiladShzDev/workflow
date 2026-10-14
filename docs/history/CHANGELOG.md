@@ -1,3 +1,11 @@
+## 2026-10-13 — Add privacy-safe deferred Task failure diagnostics (validation pending)
+
+- Deferred task execution now logs request ID, returned status, response-key metadata, exception type, traceback locations, and whether failure state was recorded. Exception text and task/provider payloads are not emitted to logs.
+- The task response retains the existing failure detail for the UI/API. Added focused backend regression tests for returned failures, raised exceptions, and log payload privacy.
+- Validation has NOT RUN in this environment. This is observability work only; it does not claim to fix the underlying failed Task or Workspace visibility discrepancy. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Add privacy-safe locations for semantic-looking SSE strings
 
 - Added bounded structural locations for decoded SSE strings containing either semantic schema marker. Diagnostics report event index, root type, nesting depth, a fixed scope category, length, marker booleans, and assistant-text-active state without emitting property names or payload values.
