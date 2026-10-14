@@ -1206,3 +1206,10 @@ Latest E2E evidence shows the constants patch value contains no semantic markers
 - This is a diagnostic/regression step, not a provider behavior fix. A retry or prompt repair should not be added until its semantics and bounded retry conditions are separately designed and tested.
 - Local dart format, focused Flutter test, flutter analyze, and real macOS E2E: NOT RUN in this environment. Result: NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
+
+## 2026-10-14 — Workspace refresh regression (validation pending)
+
+- User-reported local backend command: `python -m pytest tests/test_application_intent_integration.py tests/test_task_runner_deferred_diagnostics.py -q` — **31 passed in 0.29s**. This validates those backend tests only and does not validate this desktop change.
+- User-reported macOS E2E: task UI ended as `failed`; action list showed created files; Finder confirmed `Batch25Acceptance/README.md` and `Batch25Acceptance/acceptance.txt` existed. Workspace pane did not show the folder. Log shows repeated successful HTTP 200 task-status GETs and a workspace scan request, but the access log has no response bodies/timestamps sufficient to establish why polling continued after the UI's terminal display.
+- Source fix commits: `80f67911837f779b1003ba6d5e276d52e1711cf9`, `40eccd7b85bf5a1a5c1caf4996c898326c554479`; regression test commit: `2543768f656c769acc700f03e3eec8c0fbba3cbd`.
+- Desktop formatting, focused Flutter test, `flutter analyze`, and fresh macOS E2E: **NOT RUN**. Result: **PENDING**. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
