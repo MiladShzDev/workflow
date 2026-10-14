@@ -1,3 +1,11 @@
+## 2026-10-14 — Proposed request-correlated Desktop visibility handshake (DESIGN ONLY / NOT VALIDATED)
+
+## 2026-10-14 — Proposed request-correlated Desktop visibility handshake (DESIGN ONLY / NOT VALIDATED)
+
+- Based on the latest reproduced Workspace failure, added ADR-045 proposing a request-correlated Desktop render acknowledgement while preserving fail-closed verification. The proposal explicitly separates filesystem read-back from actual UI rendering, requires a non-terminal verification-pending lifecycle, validates evidence identity/freshness/path membership, and fails closed on timeout or missing evidence.
+- The same proposal calls for timestamp correlation among the outer request, provider interaction, task terminal transition, and Desktop render acknowledgement to investigate logs continuing after the UI reports terminal failure.
+- This commit changes documentation only. No endpoint, lifecycle state, UI handshake, cancellation behavior, or runtime implementation was changed. No tests were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Workspace E2E fails at unfulfilled Desktop UI visibility verification (NOT VALIDATED)
 
 ## 2026-10-14 — Workspace E2E fails at unfulfilled Desktop UI visibility verification (NOT VALIDATED)
