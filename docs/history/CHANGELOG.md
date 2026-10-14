@@ -1,3 +1,10 @@
+## 2026-10-14 — Add request-correlated polling timestamps (validation pending)
+
+- Added ISO-8601 timestamps and request IDs to Desktop task polling diagnostics, including terminal and timeout records.
+- Added request-correlated start/end/error timestamps and response-state logging to Workspace visibility challenge calls.
+- Purpose: distinguish residual task polling from visibility polling in a fresh user log. This is instrumentation only; no runtime cause or fix is claimed.
+- Validation NOT RUN: Flutter tests, formatter, analyzer, backend tests, and macOS E2E remain pending.
+
 ## 2026-10-14 — Add request-correlated Workspace visibility verification (validation pending)
 
 - Added a bounded Backend visibility challenge/report contract and wired ExecutionEngine to await complete Desktop evidence rather than marking every UI visibility request failed immediately.
