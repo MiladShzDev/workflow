@@ -952,3 +952,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Code now waits for visible ChatGPT stop-generation controls to clear before submitting a follow-up prompt and emits CHATGPT RESPONSE TIMEOUT DIAGNOSTICS with send state, capture generation, latest SSE status, and recent conversation requests.
 - The source was updated after the reported +10 test run; these changes have not yet been locally validated. The next required evidence is a focused Flutter rerun and a new real macOS Desktop E2E log.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Planning response JSON-envelope recovery (validation pending)
+
+- Latest developer-provided `log.txt`: focused `flutter test test/services/webview_bridge_service_test.dart` reports **10 tests passed**. The real macOS E2E still fails after semantic admission: intent is PROJECT with 8 operations, but the planning SSE candidate is 7,797 characters and is not parseable JSON; the bridge rejects it as `semantic_candidate_invalid`.
+- The planning capture reports `capture_complete=false`, a terminal message patch, no literal `[DONE]` line, and a capture at the configured network byte budget. The log does not prove whether the invalid candidate came from provider formatting or reconstruction, so no definitive root cause is claimed.
+- Added a bounded planning-envelope extractor that admits exactly one parseable JSON object only when schema version `1` and the required planning identity fields are present. It supports Markdown/prose wrappers without relaxing the required planning contract; malformed or ambiguous responses remain fail-closed. Added tests for valid fenced JSON and malformed/ambiguous output.
+- These source changes have **not** been locally formatted, analyzed, or tested after the edit. Next: run the focused Flutter test file, then rerun the real macOS Desktop E2E and inspect the planning candidate diagnostics. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
