@@ -456,6 +456,7 @@ void main() {
     expect(result.tasks.single['status'], 'completed');
     expect(client.requests, hasLength(1));
   });
+
   test('terminal admission outcomes stop polling without timeout', () async {
     final terminalStatuses = [
       'intelligence_proposed',
@@ -481,5 +482,4 @@ void main() {
 
     expect(client.requests, hasLength(terminalStatuses));
   });
-
 }
