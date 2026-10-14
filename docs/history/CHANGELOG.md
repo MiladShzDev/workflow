@@ -1,3 +1,12 @@
+## 2026-10-14 — Propose request-scoped Desktop visibility verification (DESIGN ONLY)
+
+## 2026-10-14 — Propose request-scoped Desktop visibility verification (DESIGN ONLY)
+
+- Added ADR-045 for a request-correlated Desktop render acknowledgement. It rejects the unsafe shortcut of treating filesystem existence/read-back as proof of UI visibility and outlines a bounded verification-pending lifecycle plus post-terminal log correlation.
+- No runtime code changed and no tests were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Fix terminal diagnostics for nested UI verification failure (NOT VALIDATED)
 
 ## 2026-10-14 — Fix terminal diagnostics for nested UI verification failure (NOT VALIDATED)
