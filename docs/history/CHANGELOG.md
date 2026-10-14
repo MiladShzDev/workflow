@@ -1,3 +1,10 @@
+## 2026-10-14 — Ignore stale Workspace visibility work after terminal transition (validation pending)
+
+- Workspace Explorer now checks request activity after asynchronous challenge, scan, frame, and evidence-report steps. An in-flight scan response cannot replace the listing after the request ID is no longer active.
+- Added a widget regression test for a pending challenge response arriving after terminal transition.
+- Implementation commit: `4cc2e1f35883a42d874f428d06b5f5b8bcf9f5c7`; test commit: `72aa7f0c720f4d7fadb5c0e9b173d946a1e78159`.
+- Validation NOT RUN; no test PASS is claimed.
+
 ## 2026-10-14 — Stop accepted SSE clone reads and refresh My Workspaces (validation pending)
 
 - After a ChatGPT semantic network candidate passes the existing admission checks, request cancellation of the cloned SSE reader; do not mark the capture complete merely because it was explicitly cancelled.
