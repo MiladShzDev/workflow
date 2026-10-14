@@ -456,4 +456,30 @@ void main() {
     expect(result.tasks.single['status'], 'completed');
     expect(client.requests, hasLength(1));
   });
+  test('terminal admission outcomes stop polling without timeout', () async {
+    final terminalStatuses = [
+      'intelligence_proposed',
+      'clarify',
+      'rejected',
+    ];
+    final client = _FakeHttpClient([
+      for (final status in terminalStatuses)
+        _jsonResponse({
+          'success': true,
+          'request': {
+            'id': 'request-1',
+            'status': status,
+          },
+        }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    for (final expectedStatus in terminalStatuses) {
+      final result = await TaskService.waitForCompletion('request-1');
+      expect(result['status'], expectedStatus);
+    }
+
+    expect(client.requests, hasLength(terminalStatuses));
+  });
+
 }
