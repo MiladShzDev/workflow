@@ -455,3 +455,10 @@
 - Added a narrowly scoped recovery path for a single valid versioned planning JSON envelope wrapped in Markdown or explanatory text.
 - The bridge still requires schema version `1` and the planning identity fields, rejects multiple distinct matching envelopes, and preserves fail-closed handling for malformed or incompatible provider output.
 - Added Flutter regression coverage. Local validation and real Desktop E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-14 — Reject repeated identical planning envelopes
+
+- Fixed a regression-test failure where two identical valid planning JSON objects were deduplicated and incorrectly treated as a single unambiguous candidate.
+- Planning envelope recovery now requires exactly one valid occurrence; duplicate identical envelopes are rejected just like multiple distinct envelopes.
+- The user-reported Flutter test failed before this fix. Rerun the focused suite and real Desktop E2E; validation is pending and Phase 25.7 remains OPEN / NOT ACCEPTED.
