@@ -190,6 +190,42 @@ void main() {
     expect(find.text('stale.txt'), findsNothing);
   });
 
+  testWidgets('reloads workspace when the parent refresh token changes', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'files': []}),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(refreshToken: 0),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(client.requests, hasLength(1));
+    expect(find.text('Batch25Acceptance'), findsNothing);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(refreshToken: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(client.requests, hasLength(2));
+    expect(find.text('Batch25Acceptance'), findsOneWidget);
+  });
+
   testWidgets('ignores stale file response after a newer file selection', (tester) async {
     final client = _ControlledHttpClient();
     WorkspaceService.setHttpClient(client);
