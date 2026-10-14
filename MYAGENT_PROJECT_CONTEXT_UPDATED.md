@@ -1857,3 +1857,8 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 - The log reports a 133,212-byte ChatGPT SSE response. Repository inspection found a 128 KiB capture ceiling and an ordering bug where a chunk crossing the limit could be discarded before the captured state was published.
 - The ceiling is now 256 KiB and the accepted bounded chunk is published before limit enforcement. A Flutter regression guard was added. Local Flutter tests and a new real macOS Desktop PROJECT run are pending; no runtime fix or Phase 25.7 PROJECT E2E pass is claimed yet.
 - Phase 25 remains OPEN / BLOCKED; Phase 26 remains blocked until the real unprefixed PROJECT E2E has durable planning/execution/verification evidence.
+
+## 2026-10-14 — Planning SSE bridge truncation follow-up (validation pending)
+
+The latest user-provided Desktop log proves that semantic admission now succeeds, but planning still fails because the Flutter/WebKit return path exposed only 65,536 characters of a 181,316-byte ChatGPT SSE response. Repository inspection found that latest_sse was sliced to its trailing 64 KiB without the chunked reassembly already used for semantic admission. The bridge now transfers both fields in bounded consecutive chunks and verifies that the entire captured stream was transferred before treating it as complete. A focused regression test was added. Local Flutter validation and another real Desktop PROJECT E2E are pending; Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
