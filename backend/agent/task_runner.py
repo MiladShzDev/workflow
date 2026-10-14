@@ -137,6 +137,45 @@ class TaskRunner:
                     request_id=request_id,
                     task=task,
                 )
+                state = self.request_manager.get(request_id)
+                if state is None:
+                    self._logger.warning(
+                        "LIFECYCLE semantic_admission late_result_ignored request_id=%s reason=request_missing",
+                        request_id,
+                    )
+                    return {
+                        "success": False,
+                        "id": request_id,
+                        "task": task,
+                        "status": "failed",
+                        "message": "Request state disappeared during semantic admission",
+                        "created_at": datetime.now().isoformat(),
+                        "data": {},
+                        "actions": [],
+                    }
+                if state.get("status") in self.request_manager.TERMINAL_STATUSES:
+                    response = state.get("response")
+                    response_data = response if isinstance(response, dict) else {}
+                    terminal_status = state.get("status", "failed")
+                    self._logger.warning(
+                        "LIFECYCLE semantic_admission late_result_ignored request_id=%s status=%s",
+                        request_id,
+                        terminal_status,
+                    )
+                    return {
+                        "success": response_data.get("success") is True,
+                        "id": request_id,
+                        "task": task,
+                        "status": terminal_status,
+                        "message": (
+                            response_data.get("reason")
+                            or response_data.get("message")
+                            or "Request reached a terminal state during semantic admission"
+                        ),
+                        "created_at": state.get("created_at", datetime.now().isoformat()),
+                        "data": response_data,
+                        "actions": [],
+                    }
             else:
                 intent_result = self.intent_integration.evaluate(
                     request_id=request_id,
