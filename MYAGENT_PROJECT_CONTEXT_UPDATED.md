@@ -1,3 +1,9 @@
+## 2026-10-14 — Focused backend regression results — DEVELOPER-REPORTED PASS
+
+- From `backend/`, the developer reported **54 passed in 0.66s** for the five-module action/mission/project/intent/domain regression command.
+- The developer separately reported **1 passed in 0.05s** for `tests/test_provider_action_validation_e2e.py`.
+- These are focused local backend test results, not a full backend-suite result and not Desktop acceptance evidence. Phase 25.7 remains OPEN / NOT ACCEPTED until both exact-content files are created and read back through the real Desktop UI; Phase 26 remains blocked.
+
 ## 2026-10-14 — Backend local-action regression fixture — focused validation PASS
 
 - Developer reported a successful pull (already up to date) and preserved existing local modifications/untracked request artifacts.
