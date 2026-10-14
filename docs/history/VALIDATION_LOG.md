@@ -863,3 +863,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - User-reported local command from `backend/`: `python -m pytest tests/test_execution_engine_local_actions.py -q` → **3 passed in 0.06s**.
 - This run includes the regression test `test_batch25_acceptance_artifacts_are_written_and_read_back_through_real_actions`, which exercises the real local action execution path and asserts exact content for both acceptance artifacts after read-back.
 - Provenance: user-provided terminal output in this conversation. This validates the focused backend test only; it does not prove a fresh actual Desktop E2E or that both files are visible in the Desktop UI without restart. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Combined backend regression suite
+
+- User-reported command run from `backend/`: `python -m pytest tests/test_actions.py tests/test_phase21_batch21_1_project_mission_initialization.py tests/test_project_execution_application.py tests/test_phase25_batch25_1_intent_resolution.py tests/test_phase25_batch25_6_domain_admission.py tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py -q` → **58 passed in 0.61s**.
+- The same command first failed when run from the repository root because the relative `tests/...` paths are under `backend/`; rerunning from `backend/` succeeded. Provenance: terminal output supplied by the user; not independently executed by the assistant.
+- This validates the listed backend regression tests only. Actual Desktop E2E requirements (exact artifact paths/content read-back and visibility in the Desktop UI without restart) are still not fully demonstrated. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
