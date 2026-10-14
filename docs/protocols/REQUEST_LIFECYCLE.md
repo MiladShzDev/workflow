@@ -29,6 +29,8 @@ Stage B starts only after successful Stage A. It receives the original canonical
 
 request_id identifies the outer request. interaction_kind is mandatory for every provider interaction. If needed, interaction_id identifies an individual interaction. Stage A and Stage B for one request must not run concurrently, and a late response from either stage must not overwrite another stage's state or response.
 
+After any awaited semantic-admission call returns, TaskRunner must re-read RequestStateManager before interpreting the result or entering project initialization/execution. If the request is already terminal or its state is missing, the late admission result is ignored and no subsequent workspace/project side effect may begin. This guard complements response-persistence rejection; it does not claim to cancel a provider interaction that is already in progress.
+
 ### Per-Stage Timeout
 
 Semantic admission and execution have independent bounded budgets. Stage A timeout terminates the request as semantic_resolution_failed and prevents Stage B from starting. Stage B timeout terminates execution failure. A stage timeout must cancel its current interaction and release resources.
