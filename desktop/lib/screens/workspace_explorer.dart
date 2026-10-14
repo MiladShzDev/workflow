@@ -57,6 +57,9 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     final generation = ++_loadGeneration;
     final result = await WorkspaceService.scanWorkspace();
     if (!mounted || generation != _loadGeneration) return;
+    debugPrint(
+      'WORKSPACE EXPLORER load generation=$generation refresh_token=${widget.refreshToken} entries=${result.length}',
+    );
     setState(() => files = result);
   }
 
