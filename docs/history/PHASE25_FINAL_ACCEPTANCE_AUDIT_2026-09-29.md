@@ -106,3 +106,28 @@ Non-goals:
 - no domain-specific classifier;
 - no provider filesystem authority;
 - no Phase 26 definition until Phase 25 closure is actually proven.
+
+
+## 2026-10-14 — Batch 25.7 Desktop criteria user-confirmed PASS; Phase 25 closure remains BLOCKED
+
+### New evidence
+
+The user explicitly confirmed that the real Desktop task created both artifacts, checked their exact contents, and that the folder and both files appeared in the UI without closing or restarting the application:
+
+- `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+- `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
+
+Evidence provenance: direct user confirmation in this conversation. The assistant did not independently inspect the live UI. Record the Batch 25.7 Desktop artifact criteria as **USER-CONFIRMED PASS**; do not rewrite the earlier audit as if this evidence existed on 2026-09-29.
+
+### Remaining closure blockers
+
+This evidence resolves the previously outstanding artifact exact-content and restart-free UI-visibility criteria. It does **not** establish all Phase 25 exit criteria. In particular:
+
+1. The canonical Phase 25 checklist still needs independently auditable closure mapping for Batches 25.1–25.6; existing local validation records are useful evidence but must be reconciled against each canonical batch contract and merge state.
+2. The final end-to-end evidence record must explicitly map the real request through generic admission, provider-backed planning, durable Project/TaskGraph identity, routing, the existing ProjectExecutionLoop, canonical ActionProtocol/ActionValidator/ActionExecutor, Workspace mutation, terminal state, and verification. The supplied confirmation does not independently establish every identity/authority transition.
+3. Duplicate execution and direct Provider Workspace mutation exclusion must be explicitly recorded for the acceptance run; neither is established solely by the two visible files.
+4. Documentation and the final acceptance record must be synchronized and committed. PR #295 remains draft/unmerged; no merge or Phase 25 closure is claimed here.
+
+### Next bounded action
+
+Continue **Phase 25 Final Acceptance Evidence Recovery**: reconcile the existing 25.1–25.6 validation/closure records against the canonical Phase 25 checklist and actual merge state, record only criteria supported by evidence, then complete the remaining authority/identity checks for the real Desktop run. Phase 25 remains **OPEN / BLOCKED** and Phase 26 remains blocked until all exit criteria are proven and the closure record is committed/merged.
