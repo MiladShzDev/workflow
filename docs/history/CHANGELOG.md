@@ -423,3 +423,11 @@
   - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
   - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
 - Record Batch 25.7 Desktop acceptance criteria as USER-CONFIRMED PASS. This is user-reported evidence, not an independent inspection by the assistant; it does not imply PR #295 is merged or the wider Phase 25 final acceptance is complete.
+
+
+### 2026-10-14 — Fix oversized ChatGPT SSE capture loss (local validation pending)
+
+- Increased the bounded ChatGPT SSE capture ceiling from 128 KiB to 256 KiB to accommodate the 133,212-byte response observed in the failed Desktop run.
+- Fixed capture ordering so a chunk crossing the configured ceiling is byte-bounded and published before the reader is cancelled; a large first chunk can no longer be silently discarded from the probe state.
+- Added a Flutter regression guard for the observed response size.
+- Local Flutter tests and the real macOS Desktop PROJECT E2E have NOT been run after this change. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
