@@ -1,3 +1,9 @@
+## 2026-10-14 — Ignore late semantic admission after terminal request state (validation pending)
+
+TaskRunner now re-reads RequestStateManager immediately after awaited semantic admission. If the request is missing or terminal, the late result is ignored and project initialization/execution is not entered. ADR-044 and the Request Lifecycle Contract define this as a guard against stale admission, not proof that the provider interaction itself was cancelled. A focused backend regression test was added but has NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Semantic-admission prompt diagnostic correction (validation pending)
 
 The failed E2E log's `has_prompt_markers=false` field was produced by a diagnostic helper that only recognized planning prompt markers. It therefore could not establish whether the semantic-admission NLU prompt had been sent. The bridge now selects markers by interaction kind and recognizes the NLU-layer identity, `USER REQUEST:`, `intent_class`, and `operations`, while logging only a boolean. Regression tests cover true detection, privacy, and rejection of planning-only markers. This improves evidence quality but does not fix or explain the absent assistant semantic payload. Local validation has NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED.
