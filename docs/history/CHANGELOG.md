@@ -438,3 +438,10 @@
 - Planning/execution now transfer the bounded response in consecutive 12 KiB chunks, with total-length verification. Partial transfers cannot be accepted as complete solely because a terminal marker appears in the transferred suffix.
 - Added a regression test for incomplete transfer detection. Local Flutter tests and real Desktop E2E are pending; no E2E success is claimed.
 
+
+
+### 2026-10-14 — Scope ChatGPT SSE captures to the active interaction
+
+- The latest Desktop E2E passed semantic admission but failed planning with a semantic-admission-shaped candidate and an incomplete prior capture, despite a larger latest SSE buffer. This is consistent with an asynchronous prior Fetch reader racing with the next interaction's reset.
+- Added a per-interaction capture generation. Old readers are cancelled/ignored and cannot publish stream text or completion state into a newer interaction. Added a focused generation-matching regression guard.
+- The user-reported focused test pass predates this edit. Re-run local Flutter validation and the real macOS Desktop E2E; no end-to-end success is claimed.
