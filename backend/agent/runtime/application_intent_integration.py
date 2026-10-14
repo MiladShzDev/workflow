@@ -217,6 +217,38 @@ class ApplicationIntentIntegrationBoundary:
                 ),
             )
 
+        # An explicit workspace_name with root-level artifacts describes work
+        # inside the active workspace, not creation of a new Project. Prefer that
+        # bounded execution route before deriving a Project name from the NLU goal.
+        # An explicit project_name/project/name still takes precedence and keeps
+        # genuine Project planning on the canonical provider-backed path.
+        entities = resolved.entities if isinstance(resolved.entities, dict) else {}
+        parameters = resolved.parameters if isinstance(resolved.parameters, dict) else {}
+        has_existing_workspace = (
+            isinstance(entities.get("workspace_name"), str)
+            and bool(entities["workspace_name"].strip())
+        )
+        has_explicit_project_identity = any(
+            isinstance(source.get(key), str) and bool(source[key].strip())
+            for source in (parameters, entities)
+            for key in ("project_name", "project", "name")
+        )
+        if (
+            has_existing_workspace
+            and not has_explicit_project_identity
+            and self._is_existing_workspace_task(resolved)
+        ):
+            _logger.info(
+                "NLU_EXISTING_WORKSPACE_TASK request_id=%s operations=%s",
+                request_id,
+                sorted({operation["kind"] for operation in resolved.operations}),
+            )
+            return ApplicationIntentIntegrationResult(
+                handled=False,
+                resolved_intent=resolved,
+                execution_intent=self._local_execution_intent(resolved),
+            )
+
         application_intent = CanonicalApplicationIntentAdapter.adapt(resolved)
         if application_intent is None:
             if resolved.kind == "create_file":
