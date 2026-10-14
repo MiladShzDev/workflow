@@ -506,5 +506,56 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertFalse(hasattr(transport, "execution_loop"))
 
 
+    def test_provider_planning_retries_once_when_response_schema_is_invalid(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = []
+            async def plan(self, *, prompt, request_id):
+                self.calls.append((json.loads(prompt), request_id))
+                if len(self.calls) == 1:
+                    return {"plan_id": "plan-1", "mission_id": "mission-1"}
+                return _payload()
+
+        import asyncio
+        transport = FakeTransport()
+        result = asyncio.run(
+            ProviderProjectPlanningAdapter(transport=transport).plan(
+                request=_request(),
+                user_request="Build a generic product with a verifiable workflow",
+                request_id="request-repair",
+            )
+        )
+        self.assertEqual(result.schema_version, "1")
+        self.assertEqual(len(transport.calls), 2)
+        self.assertEqual(transport.calls[0][1], "request-repair")
+        self.assertEqual(transport.calls[1][1], "request-repair")
+        self.assertNotIn("correction", transport.calls[0][0])
+        self.assertIn("correction", transport.calls[1][0])
+        self.assertIn(
+            "fresh complete response",
+            transport.calls[1][0]["correction"]["instruction"],
+        )
+
+    def test_provider_planning_repair_still_fails_closed_after_one_retry(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = 0
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                return {"plan_id": "plan-1", "mission_id": "mission-1"}
+
+        import asyncio
+        transport = FakeTransport()
+        with self.assertRaisesRegex(ValueError, "schema_version"):
+            asyncio.run(
+                ProviderProjectPlanningAdapter(transport=transport).plan(
+                    request=_request(),
+                    user_request="Build a generic product",
+                    request_id="request-invalid-twice",
+                )
+            )
+        self.assertEqual(transport.calls, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
