@@ -73,3 +73,8 @@ These limits bound only bridge transfer payloads; they do not grant trust to pro
 ### Interaction-scoped network payload
 
 The bridge returns only the stream relevant to the current interaction: semantic SSE for `semantic_admission`, or latest-response SSE for planning/execution. It does not serialize both buffers into one WebKit result. This reduces transfer size without changing the existing Dart reconstruction/validation contract. Local Flutter regression and real macOS E2E are still required; this mitigation is not yet verified against the observed WebKit error.
+
+
+### Large SSE capture regression (2026-10-14)
+
+The Desktop log recorded a successful ChatGPT SSE response with a body length of 133,212 bytes, larger than the previous 128 KiB capture ceiling. The capture ceiling is now 256 KiB for this bounded probe, and the capture state is published before enforcing the byte limit so a single oversized network chunk cannot be discarded without leaving any captured data. If the ceiling is reached, the reader is cancelled and the stream remains explicitly incomplete; incomplete data must not be treated as a verified semantic response. This code change is pending local Flutter regression validation and a real macOS Desktop rerun.
