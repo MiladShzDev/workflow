@@ -1,3 +1,8 @@
+## 2026-10-14 — Focused backend regression validation
+
+- Recorded developer-reported local backend results: the five-module action/mission/project/intent/domain regression command passed **54 tests in 0.66s**; `tests/test_provider_action_validation_e2e.py` passed **1 test in 0.05s**.
+- These focused results do not imply that the full backend suite or Desktop E2E passed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Validate canonical local-action regression fixture
 
 - Developer-reported local rerun from `backend/`: `python -m pytest tests/test_execution_engine_local_actions.py -q` — **2 passed in 0.13s**.
