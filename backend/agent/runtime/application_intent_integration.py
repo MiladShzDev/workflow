@@ -387,11 +387,16 @@ class ApplicationIntentIntegrationBoundary:
             return False
 
         allowed_operations = {
+            "create_project",
             "create_file",
             "write_file",
+            "read_file",
             "create_directory",
             "list_files",
             "search_files",
+            "verify_file_content",
+            "verify_workspace_ui_visibility",
+            "report_operation_results",
             "computer_use",
         }
         if any(
@@ -413,7 +418,28 @@ class ApplicationIntentIntegrationBoundary:
         for operation in intent.operations:
             kind = operation["kind"]
             parameters = operation.get("parameters", {})
-            if kind in {"create_file", "write_file", "create_directory"}:
+            if kind == "create_project":
+                project_name = parameters.get("project_name")
+                if (
+                    not isinstance(project_name, str)
+                    or not project_name.strip()
+                    or project_name.strip() in {".", ".."}
+                    or "/" in project_name.strip()
+                    or "\\" in project_name.strip()
+                ):
+                    return False
+                continue
+
+            if kind in {
+                "create_file",
+                "write_file",
+                "read_file",
+                "create_directory",
+                "list_files",
+                "search_files",
+                "verify_file_content",
+                "verify_workspace_ui_visibility",
+            }:
                 path = parameters.get("path")
                 if not isinstance(path, str) or not path.strip():
                     return False
@@ -426,6 +452,15 @@ class ApplicationIntentIntegrationBoundary:
                     parameters.get("content"), str
                 ):
                     return False
+                if kind == "verify_file_content" and not isinstance(
+                    parameters.get("expected_content"), str
+                ):
+                    return False
+
+            if kind == "report_operation_results" and parameters.get(
+                "only_report_verified_results"
+            ) is not True:
+                return False
 
         return True
 
