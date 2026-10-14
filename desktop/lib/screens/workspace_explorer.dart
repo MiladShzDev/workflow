@@ -36,6 +36,8 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   bool _busy = false;
   Timer? _visibilityPollTimer;
   bool _checkingVisibility = false;
+  final ScrollController _workspaceListController = ScrollController();
+  final Map<String, GlobalKey> _visibilityEntryKeys = <String, GlobalKey>{};
 
   @override
   void initState() {
@@ -51,6 +53,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   void didUpdateWidget(covariant WorkspaceExplorer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.requestId != oldWidget.requestId) {
+      _visibilityEntryKeys.clear();
       _syncVisibilityPolling();
     }
     if (widget.refreshToken != oldWidget.refreshToken) {
@@ -67,6 +70,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   @override
   void dispose() {
     _visibilityPollTimer?.cancel();
+    _workspaceListController.dispose();
     _editorController.dispose();
     super.dispose();
   }
@@ -136,23 +140,45 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
       }
 
       for (final entry in pathsByDirectory.entries) {
+        for (final path in entry.value) {
+          _visibilityEntryKeys.putIfAbsent(path, () => GlobalKey());
+        }
         await loadFiles(path: entry.key);
         if (!mounted) return;
-        // Wait for Flutter to commit the listing to a rendered frame before
-        // reporting it as UI evidence; a filesystem scan alone is insufficient.
+        // Wait for Flutter to commit the listing before scrolling to each
+        // expected row and checking that its RenderBox intersects the viewport.
         await WidgetsBinding.instance.endOfFrame;
-        if (!mounted) return;
-        final visible = files
-            .map((item) => item['path'])
-            .whereType<String>()
-            .toSet();
-        final rendered = entry.value.where(visible.contains).toList();
-        if (rendered.isEmpty) continue;
-        await WorkspaceService.reportVisibilityEvidence(
-          requestId: requestId,
-          token: token,
-          renderedPaths: rendered,
-        );
+        if (!mounted || !_workspaceListController.hasClients) return;
+        for (final path in entry.value) {
+          final index = files.indexWhere((item) => item['path'] == path);
+          if (index < 0) continue;
+          final position = _workspaceListController.position;
+          final targetOffset = (index * 48.0)
+              .clamp(0.0, position.maxScrollExtent)
+              .toDouble();
+          _workspaceListController.jumpTo(targetOffset);
+          await WidgetsBinding.instance.endOfFrame;
+          if (!mounted) return;
+          final entryContext = _visibilityEntryKeys[path]?.currentContext;
+          final entryObject = entryContext?.findRenderObject();
+          final viewportObject = position.context.storageContext.findRenderObject();
+          if (entryObject is! RenderBox ||
+              viewportObject is! RenderBox ||
+              !entryObject.attached ||
+              !viewportObject.attached ||
+              !entryObject.hasSize ||
+              !viewportObject.hasSize) {
+            continue;
+          }
+          final entryRect = entryObject.localToGlobal(Offset.zero) & entryObject.size;
+          final viewportRect = viewportObject.localToGlobal(Offset.zero) & viewportObject.size;
+          if (!entryRect.overlaps(viewportRect)) continue;
+          await WorkspaceService.reportVisibilityEvidence(
+            requestId: requestId,
+            token: token,
+            renderedPaths: [path],
+          );
+        }
       }
     } catch (error) {
       debugPrint('WORKSPACE VISIBILITY evidence attempt failed reason=${error.runtimeType}');
@@ -389,6 +415,8 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
             ),
             Expanded(
               child: ListView.builder(
+                controller: _workspaceListController,
+                itemExtent: 48,
                 itemCount: files.length,
                 itemBuilder: (context, index) {
                   final file = files[index];
@@ -398,6 +426,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                   return Material(
                     color: Colors.transparent,
                     child: ListTile(
+                      key: _visibilityEntryKeys[path],
                       dense: true,
                       selected: active,
                       leading: Icon(type == 'directory' ? Icons.folder_outlined : Icons.description_outlined, size: 18),
