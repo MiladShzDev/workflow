@@ -1,3 +1,14 @@
+## 2026-10-13 — Existing-workspace artifact routing regression (FAIL; fix pending validation)
+
+- Developer-reported command from `backend/`: `python -m pytest tests/test_application_intent_integration.py tests/test_task_runner_deferred_diagnostics.py -q`.
+- Result before follow-up fix: **1 failed, 30 passed**. Failure: `CanonicalNaturalLanguageApplicationAdmissionTests.test_existing_workspace_artifact_task_bypasses_project_creation`; the assertion expected `handled=False` but received `handled=True`.
+- Root-cause inspection: the PROJECT adapter derived a Project intent before the explicit existing-workspace route was considered, even though the NLU graph supplied `workspace_name` and root-level artifacts without an explicit Project identity.
+- Follow-up implementation commit: `96b6c708015a766f75f85e890526c3f54edca97e`. The test suite has NOT been rerun after this change, so this fix is not yet validated.
+- Required next command from `backend/`: `python -m pytest tests/test_application_intent_integration.py tests/test_task_runner_deferred_diagnostics.py -q`.
+- Status: FAIL before fix / validation pending after fix. No E2E acceptance is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Locate semantic-looking SSE strings (NOT VALIDATED)
 
 - Evidence: latest E2E diagnostics show `semantic_constants_patch_count=0`, while the general encoded-string probe reports one semantic-looking string and outer-layer JSON decode failure. The log does not establish which event/tree location contains that string.
