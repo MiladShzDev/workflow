@@ -1793,3 +1793,10 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
 - After fast-forwarding local branch `fix/existing-workspace-task-admission` to `e92de6cd`, the user reported `python -m pytest tests/test_execution_engine_local_actions.py -q` → **3 passed in 0.06s**.
 - The new real-action regression test writes and reads back both acceptance artifacts and checks exact content. Evidence provenance is the user's terminal output; no independent test execution was performed by the assistant.
 - This does not establish that the real Desktop UI created the artifacts or that they remained visible without restart. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Combined backend regression evidence
+
+- User-reported command run from `backend/` covering actions, Phase 21 mission initialization, project execution application, Phase 25 intent resolution/domain admission, provider action validation E2E, and local execution actions: **58 passed in 0.61s**.
+- The first attempt from the repository root failed because `tests/...` paths resolve under `backend/`; the rerun from `backend/` passed. Provenance is user-provided terminal output; the assistant did not independently execute the tests.
+- This is strong backend regression evidence but not a substitute for the actual Desktop UI acceptance run. Phase 25.7 remains OPEN / NOT ACCEPTED until exact file paths and contents are read back and both files are visible in Desktop without restart; Phase 26 remains blocked.
