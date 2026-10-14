@@ -95,9 +95,10 @@ class WorkspaceService {
     } catch (_) { return false; }
   }
 
-  static Future<List<Map<String, dynamic>>> scanWorkspace() async {
+  static Future<List<Map<String, dynamic>>> scanWorkspace({String path = '.'}) async {
     try {
-      final response = await _client.get(Uri.parse('$baseUrl/api/v1/workspace/scan')).timeout(const Duration(seconds: 5));
+      final uri = Uri.parse('$baseUrl/api/v1/workspace/scan').replace(queryParameters: {'path': path});
+      final response = await _client.get(uri).timeout(const Duration(seconds: 5));
       if (response.statusCode != 200) {
         debugPrint('WORKSPACE SCAN failed http=${response.statusCode}');
         return [];
