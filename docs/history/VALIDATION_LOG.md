@@ -976,3 +976,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The E2E planning stream reaches a terminal marker (`stream_complete=true`), but the extracted 8.6 KB candidate has `plan_id` and `mission_id` tokens and no `schema_version`; the strict bridge correctly rejects it as `semantic_candidate_invalid`. This does not yet prove whether the provider generated an invalid envelope or the bridge reconstructed an unintended assistant response.
 - Strengthened `ProviderProjectPlanningAdapter._build_prompt` to require exactly one JSON object, no Markdown/commentary, explicit braces, and the exact string schema version. Added prompt-contract assertions to `test_provider_project_planning.py`.
 - Backend tests and another real Desktop E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Planning SSE capture ceiling reproduced (fix pending local validation)
+
+- Latest developer-provided `log.txt` reports `CHATGPT SSE CAPTURE DIAGNOSTICS` with `capture_chars=262144`, `at_network_payload_limit=true`, `capture_complete=false`, `terminal_marker_seen=false`, and no `[DONE]` marker. The planning candidate is incomplete/non-JSON and the observer ends in timeout.
+- The focused backend command `python3 -m unittest tests.test_provider_project_planning` is reported as **34 tests, OK** in the supplied log. This does not validate the Desktop bridge.
+- Increased the WebView clone-reader's bounded SSE capture budget from 256 KiB to 1 MiB and strengthened the Flutter regression assertion to require a limit greater than 256 KiB. This is a bounded mitigation based on the observed truncation, not proof of resolution.
+- Required local validation: `cd desktop && flutter test test/services/webview_bridge_service_test.dart`, followed by a fresh real macOS Desktop PROJECT E2E. No Flutter test or E2E pass is claimed here.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
