@@ -393,4 +393,74 @@ void main() {
     );
   });
 
+
+  testWidgets('reports only expected paths present in a rendered Workspace listing', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': {
+          'request_id': 'request-visibility',
+          'token': 'opaque-token',
+          'paths': [
+            'Batch25Acceptance/README.md',
+            'Batch25Acceptance/acceptance.txt',
+          ],
+          'reported_paths': [],
+        },
+      }),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance/README.md', 'type': 'file'},
+          {'path': 'Batch25Acceptance/acceptance.txt', 'type': 'file'},
+        ],
+      }),
+      _jsonResponse({
+        'success': true,
+        'status': 'verified',
+        'accepted_paths': [
+          'Batch25Acceptance/README.md',
+          'Batch25Acceptance/acceptance.txt',
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(requestId: 'request-visibility'),
+        ),
+      ),
+    );
+
+    for (var i = 0; i < 30 && client.requests.length < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    expect(client.requests.length, 4);
+    expect(client.requests[2].method, 'GET');
+    expect(client.requests[2].url.queryParameters, {'path': 'Batch25Acceptance'});
+    expect(find.text('Batch25Acceptance/README.md'), findsOneWidget);
+    expect(find.text('Batch25Acceptance/acceptance.txt'), findsOneWidget);
+    expect(client.requests[3].method, 'POST');
+    expect(
+      jsonDecode((client.requests[3] as http.Request).body),
+      {
+        'token': 'opaque-token',
+        'rendered_paths': [
+          'Batch25Acceptance/README.md',
+          'Batch25Acceptance/acceptance.txt',
+        ],
+      },
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
 }
