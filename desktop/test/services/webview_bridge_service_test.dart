@@ -204,14 +204,14 @@ void main() {
         '"project_id":"project-1","workspace_id":"workspace-1",'
         '"project_intent":"Create a generic project","tasks":[]}';
     final extracted = WebViewBridgeService.extractChatGPTPlanningJsonFromText(
-      'Here is the plan:\n\n\`\`\`json\n$planningJson\n\`\`\`',
+      'Here is the plan:\n\n```json\n$planningJson\n```',
     );
 
     expect(extracted, isNotNull);
     expect(jsonDecode(extracted!), jsonDecode(planningJson));
     expect(
       WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
-        'Here is the plan:\n\n\`\`\`json\n$planningJson\n\`\`\`',
+        'Here is the plan:\n\n```json\n$planningJson\n```',
       ),
       isTrue,
     );
@@ -224,7 +224,7 @@ void main() {
         '"project_intent":"Create a generic project"}';
     expect(
       WebViewBridgeService.extractChatGPTPlanningJsonFromText(
-        '\`\`\`json\n{"schema_version":"1","plan_id":"broken"}\n\`\`\`',
+        '```json\n{"schema_version":"1","plan_id":"broken"}\n```',
       ),
       isNull,
     );
