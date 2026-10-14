@@ -1,3 +1,9 @@
+## 2026-10-14 — Stop accepted SSE clone reads and refresh My Workspaces (validation pending)
+
+- After a ChatGPT semantic network candidate passes the existing admission checks, request cancellation of the cloned SSE reader; do not mark the capture complete merely because it was explicitly cancelled.
+- Refresh the sidebar's root workspace projection after task completion so newly created root-level folders appear in My Workspaces.
+- Validation NOT RUN: formatter, focused Flutter tests, analyzer, backend tests, and macOS E2E remain pending.
+
 ## 2026-10-14 — Add request-correlated polling timestamps (validation pending)
 
 - Added ISO-8601 timestamps and request IDs to Desktop task polling diagnostics, including terminal and timeout records.
