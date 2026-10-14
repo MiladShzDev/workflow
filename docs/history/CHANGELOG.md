@@ -1,3 +1,12 @@
+## 2026-10-14 — Refresh Workspace UI after terminal task result (validation pending)
+
+- The latest macOS E2E report confirms that the requested directory and both files exist on disk, while the Workspace pane remains empty until it is refreshed. The explorer previously scanned only during initialization or explicit user refresh.
+- Added a parent-provided refresh token so the Workspace pane re-runs the canonical workspace scan after task completion, without restarting the app. Added a widget regression test for the token-triggered refresh.
+- This addresses stale Workspace presentation only. The cause of continued task-status GET polling after the UI shows `failed` remains unconfirmed and is not changed in this batch.
+- Desktop formatter/tests/analyzer and a fresh macOS E2E have NOT RUN here. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Permit workspace-root listing in existing-workspace admission (validation pending)
 
 - The developer reran the focused backend suite after the first routing fix and reproduced the same single failing assertion (1 failed, 30 passed).
