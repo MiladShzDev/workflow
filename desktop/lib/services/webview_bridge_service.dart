@@ -2198,6 +2198,14 @@ JSON.stringify({
   }
 
   @visibleForTesting
+  static bool isChatGPTNetworkPayloadTransferComplete(
+    int transferredLength,
+    int totalLength,
+  ) {
+    return totalLength >= 0 && transferredLength == totalLength;
+  }
+
+  @visibleForTesting
   static String? extractChatGPTLatestSseFromProbePayload(dynamic decoded) {
     if (decoded is! Map) return null;
     final value = decoded['latest_sse'];
