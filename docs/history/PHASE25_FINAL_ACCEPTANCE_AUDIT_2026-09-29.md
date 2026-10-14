@@ -23,7 +23,7 @@ This audit is a documentation/evidence audit after the merge of Batch 25.8. It d
 | 25.4 | CLOSURE EVIDENCE RECOVERED | Local validation record exists and implementation PR #269 is merged. Canonical checklist sync is in progress. |
 | 25.5 | CLOSURE EVIDENCE RECOVERED | Local validation record exists and implementation PR #274 is merged. Canonical checklist sync is in progress. |
 | 25.6 | CLOSURE EVIDENCE RECOVERED | Local validation record exists and implementation PR #276 is merged. Canonical checklist sync is in progress. |
-| 25.7 | ARTIFACT/UI SUBSET USER-CONFIRMED PASS; FULL CLOSURE PENDING | User confirmed exact artifact contents and restart-free Desktop UI visibility. Full request/identity/authority chain, durable evidence, duplicate-execution check, and direct-provider-mutation exclusion still need an auditable record. |
+| 25.7 | ARTIFACT/UI SUBSET USER-CONFIRMED PASS; PROJECT E2E NOT YET PROVEN | User confirmed exact artifact contents and restart-free Desktop UI visibility, but the supplied log shows the request was admitted as `TASK`, not `PROJECT`. This does not satisfy the required unprefixed generic PROJECT scenario. A separate real Desktop PROJECT run and full evidence chain are required. |
 | 25.8 | CLOSED | PR #258 is merged to main; its bounded Desktop presentation slice has local targeted validation and documentation closure evidence. |
 
 ### Important interpretation
@@ -148,3 +148,10 @@ A repository-first follow-up inspected the canonical checklist/roadmap, individu
 This recovers the batch-level validation/merge evidence and justifies synchronizing the canonical checklist for 25.1–25.6. It does not independently rerun those historical local commands. Their results remain developer-reported evidence from the cited records.
 
 **Remaining gate:** full Batch 25.7 canonical end-to-end evidence is not yet complete in the repository. The user's artifact/content/restart-free UI confirmation is recorded, but the final record must also map the real request through Project/Task identity, planning, durable control-plane artifacts, TaskGraph, routing, the existing ProjectExecutionLoop, canonical mutation, durable terminal/verification evidence, and explicitly rule out duplicate execution and direct Provider Workspace mutation. PR #295 remains draft/unmerged. Phase 25 remains OPEN / BLOCKED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Acceptance boundary clarification: TASK artifact run is not Phase 25.7 PROJECT acceptance
+
+The supplied `log.txt` identifies the accepted semantic candidate as `intent_class=TASK`. The user-confirmed exact file contents and restart-free UI visibility prove that the real Desktop task path can materialize and display the two artifacts. They do **not** prove the Phase 25.7 contract's unprefixed generic **PROJECT** path through provider-backed planning, durable Project/TaskGraph materialization, capability/modality routing, and the existing ProjectExecutionLoop.
+
+Therefore the Phase 25.7 Desktop acceptance remains **NOT COMPLETE** despite the artifact/UI subcriteria passing. The next required local action is a separate natural-language, unprefixed PROJECT request through the running Desktop app, followed by capture of Project/Mission/Task identities, planning and TaskGraph evidence, routing assignment, canonical execution/mutation path, durable terminal/verification evidence, duplicate-execution exclusion, and no direct Provider Workspace mutation. Do not advance to Phase 26 until this is recorded and reviewed.
