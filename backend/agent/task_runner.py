@@ -49,7 +49,6 @@ class TaskRunner:
         self.project_execution_application = project_execution_application
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
-        self._deferred_runs: dict[str, asyncio.Task] = {}
 
     def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
         self.request_manager.set_progress(request_id, progress_id, label, active=active)
