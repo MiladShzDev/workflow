@@ -6,7 +6,7 @@ from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.execution.execution_engine import ExecutionEngine
 from agent.orchestrator import Orchestrator
-from agent.semantic.models import StructuredIntent
+from agent.semantic.models import SemanticOperation, StructuredIntent
 
 
 class ExecutionEngineLocalActionsTests(unittest.TestCase):
@@ -31,7 +31,15 @@ class ExecutionEngineLocalActionsTests(unittest.TestCase):
         intent = StructuredIntent(
             intent="create_file",
             requires_execution=True,
-            operations=[],
+            operations=[
+                SemanticOperation(
+                    name="create_file",
+                    parameters={
+                        "path": "Batch25Acceptance/README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                )
+            ],
             metadata={"intent_resolution": "provider_nlu"},
         )
 
