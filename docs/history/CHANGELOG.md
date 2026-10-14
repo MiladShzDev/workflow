@@ -1,3 +1,13 @@
+## 2026-10-14 — Fix terminal diagnostics for nested UI verification failure (NOT VALIDATED)
+
+## 2026-10-14 — Fix terminal diagnostics for nested UI verification failure (NOT VALIDATED)
+
+- Updated desktop terminal diagnostics to read the actual nested execution response, including `execution.reason`, `verification.workspace_ui_visibility.status`, and failed task/action summaries.
+- Updated the unit test to model the real response shape. The observed task failure itself is not fixed: execution intentionally fails closed while Desktop UI visibility has no independent evidence. The next runtime batch must provide real UI evidence rather than treating filesystem existence as UI visibility.
+- Commits: `07d4840a19cc5ab8a9bf51757ef8071bb2d5260d` and `e7d75d5af744eaffe9893bca0ce95dceae932a50`. Tests, formatter, analyzer, backend checks, and macOS E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Add regression for completed stream missing assistant semantic graph (NOT VALIDATED)
 
 ## 2026-10-14 — Add regression for completed stream missing assistant semantic graph (NOT VALIDATED)
