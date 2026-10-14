@@ -57,6 +57,12 @@ Cancellation در `queued` و `running` قابل اعمال است. `CancelledEr
 
 هر پاسخ malformed، mismatched، non-terminal، non-200 یا transport failure باید fail-closed به `False` تبدیل شود و نباید cancellation موفق تلقی شود.
 
+## Provider/WebView Cancellation Boundary
+
+Cancellation from a deferred semantic-admission request is already attempted through the existing chain: `TaskRunner.cancel` delegates to `RequestWorker.cancel`; the worker schedules `ExecutionEngine.cancel`; the engine calls `ProviderBridge.cancel`, which posts the request ID to the Desktop bridge. The WebView bridge records cancellation for active request IDs, checks the flag around prompt submission, and checks it during response-observation polling.
+
+This is cooperative cancellation, not preemption of an in-flight WebKit JavaScript evaluation. If cancellation arrives while `runJavaScriptReturningResult` is awaiting, the await itself is not interrupted; the bridge can only observe the flag after that await returns. Also, the current Desktop `cancel` implementation returns false when the request is not yet in `_activeRequests`, and `_startRequest` clears any cancellation marker. Therefore cancel-before-WebView-activation is not guaranteed to persist. Do not claim provider/WebView cancellation is complete until these timing windows have focused regression coverage and local Desktop/backend validation.
+
 ## Timeout
 Request-level timeout توسط RequestWorker روی execution اعمال می‌شود. timeout باید execution را cancel کند، resource/semaphore را آزاد کند و request را به terminal `failed` با reason مشخص برساند. اگر cancellation همزمان request را به `cancelled` رسانده باشد، timeout نباید response یا terminal state را overwrite کند.
 
