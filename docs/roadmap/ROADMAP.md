@@ -1,3 +1,15 @@
+## Phase 28 — Product Capability Correctness, Request Fidelity & Project Creation Acceptance
+
+**Status: RESERVED / NOT ACTIVE — defined 2026-10-14.** Tracking issue: [#303](https://github.com/MiladShzDev/workflow/issues/303). Contract: [PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md](../protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md). Definition: [PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md](../history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md).
+
+Objective: evidence-based correctness assessment for supported request classes and natural-language project creation/modification. HTTP success, a completed task or partial artifacts alone are not sufficient. Acceptance requires independent expected outcomes, artifact/read-back verification, relevant project checks, durable lifecycle evidence and separate Desktop visibility evidence.
+
+Planned batches: 28.1 capability inventory; 28.2 request/answer correctness corpus; 28.3 project-creation E2E; 28.4 existing-project modification; 28.5 failure/lifecycle/security; 28.6 artifact/read-back/UI visibility; 28.7 provider/platform scorecard; 28.8 final audit.
+
+**Gate:** Phase 28 must not become implementation-active until Phase 25 is accepted and merged to `main`, Phase 26 is complete, and Phase 27 is complete. This does not replace Phase 25.7 acceptance.
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 Defined
 
 Phase 23.7.5 is the active bounded slice: compose durable unresolved-operation reconciliation into the canonical `ProjectExecutionLoop` recovery path without introducing a parallel recovery authority.
