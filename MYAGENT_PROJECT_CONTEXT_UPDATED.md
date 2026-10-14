@@ -1,3 +1,11 @@
+## 2026-10-14 — Provider/WebView cancellation boundary inspected (validation pending)
+
+- Existing cancel propagation is wired through RequestWorker → ExecutionEngine → ProviderBridge → Desktop bridge, and WebView response polling checks the cancellation flag.
+- Remaining gaps: cancellation cannot interrupt an already-running JavaScript evaluation, and cancel-before-WebView-activation may be lost. These are inspection findings, not validated runtime evidence; no code fix is claimed.
+- Focused timing-race tests and local backend/Desktop validation remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Deferred semantic-admission cancellation wired to request lifecycle (validation pending)
 
 - TaskRunner keeps a request-ID-to-coroutine registry for deferred semantic admission. After RequestWorker successfully transitions an active request to `cancelled`, TaskRunner cancels the matching coroutine; completion cleanup removes the registry entry and reports unexpected exception types without logging exception content.
