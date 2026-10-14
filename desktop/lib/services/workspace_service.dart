@@ -98,19 +98,37 @@ class WorkspaceService {
   static Future<List<Map<String, dynamic>>> scanWorkspace() async {
     try {
       final response = await _client.get(Uri.parse('$baseUrl/api/v1/workspace/scan')).timeout(const Duration(seconds: 5));
-      if (response.statusCode != 200) return [];
+      if (response.statusCode != 200) {
+        debugPrint('WORKSPACE SCAN failed http=${response.statusCode}');
+        return [];
+      }
       final data = jsonDecode(response.body);
-      if (data is! Map<String, dynamic> || data['files'] is! List) return [];
+      if (data is! Map<String, dynamic> || data['files'] is! List) {
+        debugPrint('WORKSPACE SCAN failed reason=invalid_payload');
+        return [];
+      }
       final rawFiles = data['files'] as List<dynamic>;
       final files = <Map<String, dynamic>>[];
       for (final entry in rawFiles) {
-        if (entry is! Map<String, dynamic>) return [];
+        if (entry is! Map<String, dynamic>) {
+          debugPrint('WORKSPACE SCAN failed reason=invalid_entry index=${files.length}');
+          return [];
+        }
         final path = entry['path'];
         final type = entry['type'];
-        if (path is! String || path.isEmpty || (type != 'file' && type != 'directory')) return [];
+        if (path is! String || path.isEmpty || (type != 'file' && type != 'directory')) {
+          debugPrint('WORKSPACE SCAN failed reason=invalid_entry_fields index=${files.length}');
+          return [];
+        }
         files.add(<String, dynamic>{'path': path, 'type': type});
       }
+      debugPrint(
+        'WORKSPACE SCAN status=200 api_count=${data['count']} parsed_entries=${files.length}',
+      );
       return files;
-    } catch (_) { return []; }
+    } catch (error) {
+      debugPrint('WORKSPACE SCAN failed reason=${error.runtimeType}');
+      return [];
+    }
   }
 }
