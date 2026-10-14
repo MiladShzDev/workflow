@@ -1,3 +1,12 @@
+## 2026-10-13 — Permit workspace-root listing in existing-workspace admission (validation pending)
+
+- The developer reran the focused backend suite after the first routing fix and reproduced the same single failing assertion (1 failed, 30 passed).
+- Follow-up inspection found the existing-workspace admission predicate rejected the valid `list_files` path `.`, so the new route still did not admit the test's root-listing graph.
+- The predicate now permits exactly `path="."` for `list_files`; dot segments and parent traversal remain rejected for other operations.
+- Implementation commit: `ea151169548b6d4483ec92bb9a2f1d03d7de41f8`. The focused suite has NOT been rerun after this change. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Prioritize explicit existing-workspace artifact requests (validation pending)
 
 - Local backend validation reported 1 failure and 30 passes: a PROJECT-classified request with `workspace_name`, root-level artifact paths, and a `computer_use` step was routed into Project planning and returned `handled=True`.
