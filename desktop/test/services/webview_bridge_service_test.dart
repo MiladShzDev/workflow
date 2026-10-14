@@ -5,6 +5,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('cancel before activation is consumed by send', () async {
+    const requestId = 'pre-activation-cancel-test';
+    expect(WebViewBridgeService.cancel(requestId), isTrue);
+    final result = await WebViewBridgeService.send(
+      'unregistered-provider',
+      'prompt',
+      requestId,
+    );
+    expect(result['reason'], 'cancelled');
+    expect(WebViewBridgeService.isActive(requestId), isFalse);
+    final next = await WebViewBridgeService.send(
+      'unregistered-provider',
+      'prompt',
+      requestId,
+    );
+    expect(next['reason'], 'controller_not_found');
+  });
+
+
   test(
     'semantic admission rejects an invalid captured network candidate',
     () {
