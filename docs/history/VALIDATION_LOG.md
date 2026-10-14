@@ -870,3 +870,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - User-reported command run from `backend/`: `python -m pytest tests/test_actions.py tests/test_phase21_batch21_1_project_mission_initialization.py tests/test_project_execution_application.py tests/test_phase25_batch25_1_intent_resolution.py tests/test_phase25_batch25_6_domain_admission.py tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py -q` → **58 passed in 0.61s**.
 - The same command first failed when run from the repository root because the relative `tests/...` paths are under `backend/`; rerunning from `backend/` succeeded. Provenance: terminal output supplied by the user; not independently executed by the assistant.
 - This validates the listed backend regression tests only. Actual Desktop E2E requirements (exact artifact paths/content read-back and visibility in the Desktop UI without restart) are still not fully demonstrated. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+
+## 2026-10-14 — User-confirmed Batch 25.7 Desktop artifact read-back and UI visibility (partial acceptance evidence)
+
+- After the real Desktop task completed, the user confirmed that the acceptance folder and files appeared in the UI and that the contents were checked and correct:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
+- Evidence provenance: direct user confirmation in this conversation. The assistant did not independently inspect the running Desktop UI or read the files.
+- The user confirmed UI appearance after task completion, but did not explicitly confirm that the files were visible without restarting Desktop. Record this as strong partial Desktop E2E evidence, not final acceptance.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED** until restart-free UI visibility is confirmed; Phase 26 remains blocked.
