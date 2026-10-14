@@ -78,3 +78,10 @@ The bridge returns only the stream relevant to the current interaction: semantic
 ### Large SSE capture regression (2026-10-14)
 
 The Desktop log recorded a successful ChatGPT SSE response with a body length of 133,212 bytes, larger than the previous 128 KiB capture ceiling. The capture ceiling is now 256 KiB for this bounded probe, and the capture state is published before enforcing the byte limit so a single oversized network chunk cannot be discarded without leaving any captured data. If the ceiling is reached, the reader is cancelled and the stream remains explicitly incomplete; incomplete data must not be treated as a verified semantic response. This code change is pending local Flutter regression validation and a real macOS Desktop rerun.
+
+### Planning SSE bridge transfer regression (2026-10-14)
+
+The follow-up Desktop log showed that semantic admission now succeeds, but planning still returned an invalid/empty response. The root cause was a separate transport truncation: the JavaScript bridge returned only the trailing 64 KiB of latest_sse and did not reassemble the remaining planning/execution response, even though the WebView probe had captured a larger bounded stream. A terminal marker in that suffix could coexist with missing JSON at the beginning.
+
+Planning/execution and semantic-admission SSE now use the same bounded, consecutive 12 KiB transfer/reassembly strategy. The bridge records the total stream length and refuses to treat a partially transferred response as complete, even if its available text contains a terminal marker. This code change is pending local Flutter regression validation and a real macOS Desktop rerun.
+
