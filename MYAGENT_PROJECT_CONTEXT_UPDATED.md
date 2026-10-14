@@ -1,3 +1,10 @@
+## 2026-10-14 — Backend local-action regression fixture correction (validation pending)
+
+- Reviewed the reported local test failure against the canonical `ExecutionEngine._is_canonical_local_intent` gate and `StructuredIntent` contract.
+- The failing test fixture marked the intent executable but supplied an empty `operations` list, which correctly failed the production canonical-intent gate. The test then reached provider routing using an engine built with `__new__`, causing a missing test-double attribute.
+- Corrected only the test fixture to include the matching `SemanticOperation`; production code is unchanged. Developer must rerun the focused regression command before this change can be considered validated.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until the real Desktop UI creates and reads back both exact acceptance artifacts; Phase 26 remains blocked.
+
 ## 2026-10-12 — Latest Desktop E2E status (source revision unresolved)
 
 - Latest developer-provided `log.txt`: focused Flutter tests passed (7 and 35 tests); `flutter analyze` completed with 61 info/warning diagnostics and no analyzer errors shown; macOS app launched and basic bridge/preflight/probe markers passed.
