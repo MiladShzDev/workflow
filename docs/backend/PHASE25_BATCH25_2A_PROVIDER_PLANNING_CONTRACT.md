@@ -102,6 +102,13 @@ Adding a new domain must not require modifying a classifier/planner allowlist.
 
 The existing Flutter/counter workflow may remain as historical compatibility/test infrastructure until Batch 25.6 removes its production admission dependency. It must not be the generic planning authority.
 
+## Bounded invalid-response recovery
+
+- The provider planning adapter may make exactly one correction request when the first provider response cannot be normalized because its JSON/schema shape is invalid.
+- The correction request repeats the same canonical planning inputs and includes only the bounded validation error category/message; it asks for one fresh object matching `required_shape`.
+- The second response passes through the same strict normalization and materialization checks. A second invalid response fails closed.
+- Identity, graph, routing, and materialization failures are not retried. This recovery adds no execution, persistence, or Workspace authority and is not acceptance evidence by itself.
+
 ## Side-effect boundary
 
 Planning MUST NOT:
