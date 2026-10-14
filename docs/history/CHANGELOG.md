@@ -389,3 +389,9 @@
 
 - Recorded the user-reported result: the seven targeted backend test files passed together, **58 passed in 0.61s**, when invoked from `backend/`.
 - The result is user-provided terminal evidence, not an independently run test. It does not prove the full Desktop E2E acceptance criteria. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-14 — Record user-confirmed Batch 25.7 artifact contents
+
+- User confirmed that after the real Desktop task completed, the acceptance folder/files appeared in the UI and both contents were checked exactly: `README.md` = `Batch 25.7 acceptance artifact.`; `acceptance.txt` = `PROJECT_E2E_OK`.
+- This is user-reported Desktop E2E evidence, not independently inspected by the assistant. Restart-free visibility was not explicitly confirmed, so Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
