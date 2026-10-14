@@ -85,3 +85,10 @@ The follow-up Desktop log showed that semantic admission now succeeds, but plann
 
 Planning/execution and semantic-admission SSE now use the same bounded, consecutive 12 KiB transfer/reassembly strategy. The bridge records the total stream length and refuses to treat a partially transferred response as complete, even if its available text contains a terminal marker. This code change is pending local Flutter regression validation and a real macOS Desktop rerun.
 
+
+
+### Interaction-scoped ChatGPT SSE capture (2026-10-14)
+
+The latest local log reports that the focused Flutter suite passed (**9 tests**), while the real Desktop E2E still failed during planning. Semantic admission was accepted with an incomplete underlying stream; planning then received a 6,510-character semantic-admission-shaped candidate instead of a valid planning envelope, even though the latest SSE capture was 153,559 characters. This is consistent with an earlier asynchronous Fetch-clone reader publishing into the probe after the next interaction had reset it.
+
+The probe now increments a capture generation for each submitted interaction. A Fetch reader captures the generation at request start and may publish SSE text/completion only while that generation remains active; stale readers are cancelled/ignored. A focused unit guard covers generation equality. This is a race-condition mitigation based on the observed trace; local validation and a fresh macOS Desktop E2E are still required.
