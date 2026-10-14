@@ -1,3 +1,12 @@
+## 2026-10-14 — Latest macOS Batch 25.7 run — PARTIAL E2E EVIDENCE / NOT ACCEPTED
+
+- Evidence source: developer-provided `log.txt`; request ID `afc23532-5679-46da-9d04-acec87e24a1a`.
+- The semantic capture reports `capture_length=110736`, `extracted=true`, and a `TASK` candidate with 9 operations. The semantic candidate was accepted; the capture stream was then cancelled as `semantic-response-accepted`.
+- The task poll reached terminal `completed`; terminal details report `execution_status=completed`, `verification_status=verified`, and message `Task completed successfully`. Workspace scans reported two entries, and the backend log includes two successful `POST /api/v1/workspace/file/read` responses (HTTP 200).
+- This is stronger evidence than the previous pending-task traces, but the supplied log does **not** expose the two read paths or returned file contents, and does not independently show both exact-content comparisons or confirm both files remained visible without restarting the Desktop app. Therefore it is not sufficient to mark Phase 25.7 accepted.
+- Next local check: verify in the running Desktop UI that `Batch25Acceptance/README.md` is exactly `Batch 25.7 acceptance artifact.` and `Batch25Acceptance/acceptance.txt` is exactly `PROJECT_E2E_OK`; confirm both remain visible without restarting the app. Capture the verification output without dumping unrelated Workspace file contents.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Focused backend regression validation — DEVELOPER-REPORTED PASS
 
 - Source: developer-reported local pytest output on branch `fix/existing-workspace-task-admission`, after the reported fast-forward pull found the branch already up to date.
