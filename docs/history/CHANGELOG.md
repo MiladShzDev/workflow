@@ -431,3 +431,10 @@
 - Fixed capture ordering so a chunk crossing the configured ceiling is byte-bounded and published before the reader is cancelled; a large first chunk can no longer be silently discarded from the probe state.
 - Added a Flutter regression guard for the observed response size.
 - Local Flutter tests and the real macOS Desktop PROJECT E2E have NOT been run after this change. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+### 2026-10-14 — Reassemble complete planning SSE across WebKit bridge chunks
+
+- Fixed a separate 64 KiB truncation in planning/execution: the bridge previously returned only the tail of latest_sse and did not reassemble the full captured response.
+- Planning/execution now transfer the bounded response in consecutive 12 KiB chunks, with total-length verification. Partial transfers cannot be accepted as complete solely because a terminal marker appears in the transferred suffix.
+- Added a regression test for incomplete transfer detection. Local Flutter tests and real Desktop E2E are pending; no E2E success is claimed.
+
