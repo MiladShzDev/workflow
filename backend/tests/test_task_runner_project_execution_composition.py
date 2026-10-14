@@ -168,6 +168,55 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
         self.assertTrue(intent.async_called)
         self.assertFalse(intent.sync_called)
 
+    def test_cancel_during_deferred_semantic_admission_cancels_background_task(self):
+        request_manager = RequestStateManager()
+
+        class BlockingIntentIntegration:
+            def __init__(self):
+                self.started = asyncio.Event()
+                self.cancelled = asyncio.Event()
+
+            async def evaluate_async(self, *, request_id: str, task: str):
+                self.started.set()
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    self.cancelled.set()
+                    raise
+
+        class RequestCancellationWorker:
+            def cancel(self, request_id, manager):
+                return manager.cancel(request_id, "cancelled by test")
+
+        intent = BlockingIntentIntegration()
+        runner = TaskRunner(
+            workspace_manager=None,
+            orchestrator=None,
+            planner=None,
+            request_worker=RequestCancellationWorker(),
+            context=None,
+            request_manager=request_manager,
+            intent_integration=intent,
+            project_mission_initialization=None,
+            project_execution_application=None,
+        )
+
+        async def submit_then_cancel():
+            result = await runner.run("Summarize the current workspace.")
+            request_id = result["id"]
+            await intent.started.wait()
+            self.assertTrue(runner.cancel(request_id))
+            await asyncio.sleep(0)
+            return result, request_id
+
+        result, request_id = asyncio.run(submit_then_cancel())
+        state = request_manager.get(request_id)
+
+        self.assertEqual(result["status"], "queued")
+        self.assertTrue(intent.cancelled.is_set())
+        self.assertEqual(state["status"], "cancelled")
+        self.assertTrue(runner._deferred_runs[request_id].cancelled())
+
     def test_late_semantic_admission_result_cannot_initialize_terminal_request(self):
         plan = self.make_plan()
         request_manager = RequestStateManager()
