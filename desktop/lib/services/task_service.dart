@@ -236,24 +236,29 @@ class TaskService {
         final state = status['status'];
         final terminal = state is String && _terminalStatuses.contains(state);
         debugPrint(
-          'TASK POLL poll=$pollCount status=$state terminal=$terminal',
+          'TASK POLL at=${DateTime.now().toIso8601String()} request_id=$requestId '
+          'poll=$pollCount status=$state terminal=$terminal',
         );
         if (terminal) {
           debugPrint(
-            'TASK TERMINAL DETAILS request=$requestId '
-            '${terminalDiagnosticSummary(status)}',
+            'TASK TERMINAL DETAILS at=${DateTime.now().toIso8601String()} '
+            'request=$requestId ${terminalDiagnosticSummary(status)}',
           );
           return status;
         }
       } else {
-        debugPrint('TASK POLL poll=$pollCount status=unavailable terminal=false');
+        debugPrint(
+          'TASK POLL at=${DateTime.now().toIso8601String()} request_id=$requestId '
+          'poll=$pollCount status=unavailable terminal=false',
+        );
       }
 
       await Future<void>.delayed(pollInterval);
     }
 
     debugPrint(
-      'TASK POLL timeout polls=$pollCount last_status=${last['status']}',
+      'TASK POLL timeout at=${DateTime.now().toIso8601String()} '
+      'request_id=$requestId polls=$pollCount last_status=${last['status']}',
     );
     return <String, dynamic>{
       ...last,
