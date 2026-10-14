@@ -1849,3 +1849,11 @@ The latest user-provided macOS `log.txt` shows `CHATGPT NETWORK PROBE INSTALL PA
   - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
 - This resolves the previously outstanding restart-free visibility criterion based on direct user-reported evidence. The assistant did not independently inspect the running UI.
 - This status applies to the Batch 25.7 Desktop acceptance criteria only. It does not assert PR #295 is merged or that the broader Phase 25 final acceptance/governance is complete.
+
+
+## 2026-10-14 — Latest failed Desktop PROJECT E2E and SSE capture fix (validation pending)
+
+- The latest user-provided log ends with observer timeout, a zero-length provider response at the Flutter Bridge boundary, and semantic admission rejection with provider_response_unsuccessful. This run does not prove that durable Project/Mission and TaskGraph planning or execution began.
+- The log reports a 133,212-byte ChatGPT SSE response. Repository inspection found a 128 KiB capture ceiling and an ordering bug where a chunk crossing the limit could be discarded before the captured state was published.
+- The ceiling is now 256 KiB and the accepted bounded chunk is published before limit enforcement. A Flutter regression guard was added. Local Flutter tests and a new real macOS Desktop PROJECT run are pending; no runtime fix or Phase 25.7 PROJECT E2E pass is claimed yet.
+- Phase 25 remains OPEN / BLOCKED; Phase 26 remains blocked until the real unprefixed PROJECT E2E has durable planning/execution/verification evidence.
