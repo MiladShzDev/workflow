@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import traceback
 import uuid
 from datetime import datetime
 from typing import Any
@@ -462,8 +463,6 @@ class TaskRunner:
         except Exception as exc:
             # Log traceback locations and exception type, but not exception text:
             # provider/task errors may contain user input or other sensitive data.
-            import traceback
-
             frames = [
                 (frame.filename, frame.lineno, frame.name)
                 for frame in traceback.extract_tb(exc.__traceback__)
