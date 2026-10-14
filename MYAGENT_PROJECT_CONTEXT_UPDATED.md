@@ -3,7 +3,7 @@
 ## 2026-10-14 — Completed semantic-admission stream missing assistant graph (NOT VALIDATED)
 
 - Latest user-run request `c98631e8-9b3a-43d4-90be-cb16d651bb8b` completed capture (16,422 characters; 17 valid JSON data lines) but yielded no semantic graph. Assistant-owned text and constants lacked the required `operations` marker; the only string containing both schema markers was outside assistant ownership. Backend rejected the provider result as `semantic_payload_missing`; Workspace returned zero entries in this run.
-- Added a privacy-safe synthetic regression that asserts this shape remains fail-closed. Commit `68a536d003b81e990b0a3736bba3c9409287d78c`. The test and all local validation remain NOT RUN. The upstream reason for the incomplete/nonconforming provider response remains unknown.
+- Added a privacy-safe synthetic regression that asserts this shape remains fail-closed. Test commits `68a536d003b81e990b0a3736bba3c9409287d78c` and `f3f2995552919be9196ae6c181e2b02bb97add7e` include the fixture and its SSE separator correction. The test and all local validation remain NOT RUN. The upstream reason for the incomplete/nonconforming provider response remains unknown.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
 ---
