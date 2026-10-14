@@ -1366,7 +1366,7 @@ class WebViewBridgeService {
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
             // Capture only the ChatGPT conversation SSE stream, asynchronously,
-            // from a clone with a bounded 128 KiB byte budget. Transfer captured
+            // from a clone with a bounded 256 KiB byte budget. Transfer captured
             // text to Dart in small chunks so the WebKit bridge never needs to
             // serialize the full stream in one evaluateJavaScript result. Never
             // read unrelated Fetch bodies or await this reader before returning
