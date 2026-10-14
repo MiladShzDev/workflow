@@ -880,3 +880,13 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Evidence provenance: direct user confirmation in this conversation. The assistant did not independently inspect the running Desktop UI or read the files.
 - The user confirmed UI appearance after task completion, but did not explicitly confirm that the files were visible without restarting Desktop. Record this as strong partial Desktop E2E evidence, not final acceptance.
 - Phase 25.7 remains **OPEN / NOT ACCEPTED** until restart-free UI visibility is confirmed; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Batch 25.7 Desktop acceptance criteria confirmed by user
+
+- User explicitly confirmed that after the real Desktop task completed, the folder and both acceptance files appeared in the UI **without closing or restarting the application**.
+- User also confirmed that both file contents were checked and are exact:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
+- Evidence provenance: direct user confirmation in this conversation, following the Desktop run and log review. The assistant did not independently inspect the running UI.
+- This closes the previously outstanding user-confirmed restart-free visibility criterion. Mark Batch 25.7's Desktop acceptance criteria as **USER-CONFIRMED PASS** on this evidence. Phase 26 may proceed subject to the project's remaining phase-level governance/review gates; do not imply PR #295 is merged or that broader Phase 25 final acceptance is complete.
