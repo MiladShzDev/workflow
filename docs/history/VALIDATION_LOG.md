@@ -1,3 +1,11 @@
+## 2026-10-14 — Focused backend regression validation — DEVELOPER-REPORTED PASS
+
+- Source: developer-reported local pytest output on branch `fix/existing-workspace-task-admission`, after the reported fast-forward pull found the branch already up to date.
+- From `backend/`: `python -m pytest tests/test_actions.py tests/test_phase21_batch21_1_project_mission_initialization.py tests/test_project_execution_application.py tests/test_phase25_batch25_1_intent_resolution.py tests/test_phase25_batch25_6_domain_admission.py -q` — **54 passed in 0.66s**.
+- From `backend/`: `python -m pytest tests/test_provider_action_validation_e2e.py -q` — **1 passed in 0.05s**.
+- These are two reported, focused test runs (55 passing test executions across the listed files); they do not establish a full backend-suite pass. The commands were reported by the developer and were not independently executed in this editing environment.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until the real Desktop UI creates and reads back both exact acceptance artifacts: `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.` and `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`. Phase 26 remains blocked.
+
 ## 2026-10-14 — Backend local-action regression fixture correction — DEVELOPER-REPORTED PASS
 
 - Branch: `fix/existing-workspace-task-admission`. The developer ran `git pull --ff-only origin fix/existing-workspace-task-admission`; Git reported `Already up to date.` Existing modified and untracked workspace/request files were preserved.
