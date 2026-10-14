@@ -18,6 +18,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   List<Map<String, dynamic>> files = [];
   int _loadGeneration = 0;
   int _openGeneration = 0;
+  String _currentDirectory = '.';
   String? _selectedPath;
   String? _selectedType;
   late final TextEditingController _editorController = TextEditingController();
@@ -53,14 +54,35 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     super.dispose();
   }
 
-  Future<void> loadFiles() async {
+  Future<void> loadFiles({String? path}) async {
+    final target = path ?? _currentDirectory;
     final generation = ++_loadGeneration;
-    final result = await WorkspaceService.scanWorkspace();
+    final result = await WorkspaceService.scanWorkspace(path: target);
     if (!mounted || generation != _loadGeneration) return;
     debugPrint(
       'WORKSPACE EXPLORER load generation=$generation refresh_token=${widget.refreshToken} entries=${result.length}',
     );
-    setState(() => files = result);
+    setState(() {
+      _currentDirectory = target;
+      files = result;
+    });
+  }
+
+  Future<void> _openDirectory(String path) async {
+    setState(() {
+      _selectedPath = path;
+      _selectedType = 'directory';
+      _editorController.clear();
+      _editing = false;
+    });
+    await loadFiles(path: path);
+  }
+
+  Future<void> _navigateUp() async {
+    if (_currentDirectory == '.') return;
+    final parts = _currentDirectory.split('/');
+    final parent = parts.length <= 1 ? '.' : parts.sublist(0, parts.length - 1).join('/');
+    await loadFiles(path: parent);
   }
 
   Future<void> _openFile(String path) async {
@@ -213,10 +235,16 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
 
                   if (narrow) {
                     return Row(children: [
+                      if (_currentDirectory != '.')
+                        IconButton(
+                          tooltip: 'Back',
+                          onPressed: _busy ? null : _navigateUp,
+                          icon: const Icon(Icons.arrow_back, size: 18),
+                        ),
                       SizedBox(
                         width: titleWidth,
-                        child: const Text(
-                          'FILES',
+                        child: Text(
+                          _currentDirectory == '.' ? 'FILES' : _currentDirectory,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
                         ),
@@ -244,10 +272,12 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                   }
 
                   return Row(children: [
+                    if (_currentDirectory != '.')
+                      IconButton(tooltip: 'Back', onPressed: _busy ? null : _navigateUp, icon: const Icon(Icons.arrow_back, size: 18)),
                     SizedBox(
                       width: titleWidth,
-                      child: const Text(
-                        'FILES',
+                      child: Text(
+                        _currentDirectory == '.' ? 'FILES' : _currentDirectory,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
@@ -285,8 +315,12 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                             )
                           : null,
                       onTap: () async {
+                        if (type == 'directory') {
+                          await _openDirectory(path);
+                          return;
+                        }
                         setState(() { _selectedPath = path; _selectedType = type; });
-                        if (type == 'file') await _openFile(path);
+                        await _openFile(path);
                       },
                     ),
                   );
