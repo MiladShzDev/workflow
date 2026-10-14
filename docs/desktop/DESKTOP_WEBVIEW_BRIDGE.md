@@ -92,3 +92,11 @@ Planning/execution and semantic-admission SSE now use the same bounded, consecut
 The latest local log reports that the focused Flutter suite passed (**9 tests**), while the real Desktop E2E still failed during planning. Semantic admission was accepted with an incomplete underlying stream; planning then received a 6,510-character semantic-admission-shaped candidate instead of a valid planning envelope, even though the latest SSE capture was 153,559 characters. This is consistent with an earlier asynchronous Fetch-clone reader publishing into the probe after the next interaction had reset it.
 
 The probe now increments a capture generation for each submitted interaction. A Fetch reader captures the generation at request start and may publish SSE text/completion only while that generation remains active; stale readers are cancelled/ignored. A focused unit guard covers generation equality. This is a race-condition mitigation based on the observed trace; local validation and a fresh macOS Desktop E2E are still required.
+
+
+### Follow-up prompt submission diagnostics (2026-10-14)
+
+- The latest developer-provided macOS log reports the focused Flutter bridge test command as **10 tests passed**, but the real Desktop request still times out during the planning interaction.
+- Semantic admission was accepted (intent=PROJECT, complete semantic candidate, 7 operations). The subsequent planning interaction timed out with an empty response. The available trace shows a single captured /backend-api/f/conversation response (120,619-byte SSE) and no evidence of a second planning SSE response, so the capture-generation race is not confirmed as the current cause.
+- The bridge now waits for visible ChatGPT stop-generation controls to disappear before clicking Send or falling back to Enter, preventing a follow-up prompt from being sent while the prior answer is still streaming. On timeout, it logs the send diagnostic, capture generation, latest SSE length/completion, and recent conversation request records.
+- This is a diagnostic/submit-ordering mitigation, not a validated fix. Run the focused Flutter tests and repeat the real macOS Desktop E2E; use the new CHATGPT RESPONSE TIMEOUT DIAGNOSTICS line to distinguish a missed submission from a submitted request with no response.
