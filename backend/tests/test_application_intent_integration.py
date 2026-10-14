@@ -178,6 +178,100 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
             ["Verify inventory creation and listing."],
         )
 
+    async def test_project_artifact_graph_with_verification_uses_existing_workspace_execution(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "PROJECT",
+            "evidence": ["The request targets exact files in the active workspace."],
+            "goal": "Create and verify Batch25Acceptance artifacts.",
+            "entities": {"project_name": "Batch25Acceptance"},
+            "requirements": [
+                "Create both exact files.",
+                "Read both files back and verify exact content.",
+                "Check UI visibility without claiming it unless confirmed.",
+            ],
+            "constraints": {},
+            "operations": [
+                {"kind": "create_project", "parameters": {"project_name": "Batch25Acceptance"}},
+                {"kind": "create_directory", "parameters": {"path": "Batch25Acceptance"}},
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/README.md", "content": "Batch 25.7 acceptance artifact."}},
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "content": "PROJECT_E2E_OK"}},
+                {"kind": "verify_file_content", "parameters": {"path": "Batch25Acceptance/README.md", "expected_content": "Batch 25.7 acceptance artifact."}},
+                {"kind": "verify_file_content", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "expected_content": "PROJECT_E2E_OK"}},
+                {"kind": "verify_workspace_ui_visibility", "parameters": {"path": "Batch25Acceptance"}},
+                {"kind": "report_operation_results", "parameters": {"operation_indexes": [2, 3, 4, 5, 6], "only_report_verified_results": True}},
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-artifact-verification",
+            task="Create the Batch25Acceptance files in the existing workspace and verify them.",
+        )
+
+        self.assertFalse(result.handled)
+        self.assertEqual(result.resolved_intent.phase25_kind, "PROJECT")
+        self.assertIsNotNone(result.execution_intent)
+        self.assertTrue(result.execution_intent.requires_execution)
+        self.assertEqual(
+            result.execution_intent.metadata["expected_file_contents"],
+            {
+                "Batch25Acceptance/README.md": "Batch 25.7 acceptance artifact.",
+                "Batch25Acceptance/acceptance.txt": "PROJECT_E2E_OK",
+            },
+        )
+        self.assertEqual(
+            result.execution_intent.metadata["ui_visibility_paths"],
+            ["Batch25Acceptance"],
+        )
+        self.assertTrue(result.execution_intent.metadata["report_verified_results"])
+        self.assertEqual(
+            [operation.name for operation in result.execution_intent.operations],
+            [
+                "create_directory",
+                "create_directory",
+                "create_file",
+                "create_file",
+                "read_file",
+                "read_file",
+            ],
+        )
+
+    async def test_project_artifact_verification_rejects_unsafe_relative_paths(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "PROJECT",
+            "evidence": ["The request contains file operations."],
+            "goal": "Create and verify an artifact.",
+            "entities": {"project_name": "Batch25Acceptance"},
+            "requirements": ["Create and verify the artifact."],
+            "constraints": {},
+            "operations": [
+                {"kind": "create_project", "parameters": {"project_name": "Batch25Acceptance"}},
+                {"kind": "create_file", "parameters": {"path": "../outside.txt", "content": "no"}},
+                {"kind": "verify_file_content", "parameters": {"path": "../outside.txt", "expected_content": "no"}},
+                {"kind": "report_operation_results", "parameters": {"only_report_verified_results": True}},
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-artifact-unsafe-path",
+            task="Create an artifact.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.execution_intent)
+
     async def test_project_classification_can_include_file_operations_without_direct_execution(self):
         payload = {
             "language": "en",
