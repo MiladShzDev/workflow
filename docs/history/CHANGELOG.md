@@ -383,3 +383,9 @@
 
 - User-reported local run of `python -m pytest tests/test_execution_engine_local_actions.py -q` completed with **3 passed in 0.06s**, including the real-action write/read-back regression for the two exact Batch 25.7 acceptance artifacts.
 - Evidence is limited to this focused backend test. The actual Desktop acceptance criteria remain unproven; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+### 2026-10-14 — Combined backend regression suite
+
+- Recorded the user-reported result: the seven targeted backend test files passed together, **58 passed in 0.61s**, when invoked from `backend/`.
+- The result is user-provided terminal evidence, not an independently run test. It does not prove the full Desktop E2E acceptance criteria. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
