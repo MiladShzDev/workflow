@@ -537,6 +537,24 @@ class TaskRunner:
                 state.get("status", "unknown"),
             )
 
+    def _cleanup_deferred_run(self, request_id: str, task: asyncio.Task) -> None:
+        self._background_runs.discard(task)
+        if self._deferred_runs.get(request_id) is task:
+            self._deferred_runs.pop(request_id, None)
+        if task.cancelled():
+            self._logger.info(
+                "LIFECYCLE deferred_task cancelled request_id=%s",
+                request_id,
+            )
+            return
+        exception = task.exception()
+        if exception is not None:
+            self._logger.error(
+                "LIFECYCLE deferred_task unhandled_exception request_id=%s type=%s",
+                request_id,
+                type(exception).__name__,
+            )
+
     def cancel(self, request_id: str) -> bool:
         cancelled = self._request_worker.cancel(request_id, self.request_manager)
         if not cancelled:
