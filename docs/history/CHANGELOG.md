@@ -1,3 +1,9 @@
+## 2026-10-14 — Reconcile Phase 25 batch evidence and acceptance checklist
+
+- Audited canonical validation records and merge metadata for Batches 25.1–25.6. Existing records were found for 25.1A/25.1B, 25.2A/25.2B, and 25.3–25.6; implementation PRs #261, #262, #264, #265, #268, #269, #274 and #276 are merged.
+- Updated the canonical Phase 25 acceptance checklist, roadmap, and final acceptance audit to reference the recovered evidence rather than treating the records as absent.
+- This was a repository/documentation audit, not a fresh local test run. Batch 25.7 artifact/content/restart-free UI criteria are USER-CONFIRMED PASS, but its complete identity/authority chain, duplicate-execution check, and direct-provider-mutation exclusion still need to be recorded. Phase 25 remains open; Phase 26 remains blocked.
+
 ## 2026-10-14 — Record user-confirmed Batch 25.7 Desktop acceptance criteria
 
 - Recorded user confirmation that the real Desktop task created both exact-content artifacts and both remained visible in the UI without restarting:
