@@ -56,6 +56,12 @@ If a bounded semantic capture has been finalized but cannot be canonicalized, `s
 
 
 
+
+
+## Planning candidate handoff for bounded retry
+
+A complete ChatGPT planning stream that does not match the planning envelope is not accepted by the Desktop bridge and must not be treated as successful planning. The bridge forwards that bounded raw candidate to the backend planning adapter solely so its strict normalizer can reject it and trigger the single correction request. Incomplete streams remain pending; semantic-admission candidates continue to fail closed at the bridge boundary. Only a normalized and validated backend plan may proceed to materialization.
+
 ### ChatGPT delta-patch reconstruction
 
 The bridge reconstructs `p`/`o`/`v` conversation delta patches and extracts text from content-bearing fields while excluding unrelated protocol metadata. This is required for streamed semantic JSON reconstruction before schema validation.
