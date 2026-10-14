@@ -925,3 +925,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Changed the bounded capture ceiling to 256 KiB and now publishes the accepted, byte-bounded chunk before enforcing the limit. Truncated streams remain marked incomplete.
 - Added a Flutter regression guard that the capture ceiling exceeds the observed 133,212-byte response.
 - NOT YET LOCALLY VALIDATED. Required developer-machine commands from desktop/: flutter test test/services/webview_bridge_service_test.dart, then rerun the actual macOS Desktop PROJECT scenario and provide the new log. Do not mark Phase 25.7 PROJECT E2E accepted from this code change alone.
+
+## 2026-10-14 — Planning SSE transport truncation found; fix pending validation
+
+- User ran flutter test test/services/webview_bridge_service_test.dart and reported +8: All tests passed! before this follow-up code change. That evidence does not cover the newly identified planning transfer bug.
+- The next user-provided Desktop log shows semantic admission accepted successfully (intent=PROJECT, stream_complete=true, parseable bridge JSON), followed by planning capture limited to sseLength=65536; the source response metadata reports body_length=181316.
+- The Dart bridge was slicing planning/execution latest_sse to the trailing 64 KiB and did not chunk/reassemble that field. This dropped the beginning of the JSON response while potentially retaining a terminal marker, leading to network_acceptable=false, semantic_candidate_invalid, and a zero-length bridge response.
+- Updated the bridge to transfer semantic and latest SSE in consecutive 12 KiB chunks, reassemble by total length, and reject partial transfer as incomplete. Added a regression test for a 64 KiB prefix of a 181,316-byte response.
+- **Validation pending:** user must rerun the focused Flutter test from desktop/, then rerun the real macOS Desktop PROJECT E2E and provide the log. Phase 25.7 PROJECT E2E remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
