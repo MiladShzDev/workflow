@@ -475,3 +475,8 @@
 
 - Raised the ChatGPT WebView clone-reader capture ceiling from 256 KiB to 1 MiB after the supplied E2E trace reached exactly 262,144 captured characters without stream completion or a terminal marker.
 - Updated the focused Flutter regression guard to fail if the capture ceiling falls back to 256 KiB or less. Validation remains pending on the developer Mac; this is not an E2E acceptance claim.
+
+## 2026-10-14 — Bounded provider planning response repair
+
+- Added exactly one correction attempt when provider planning output fails JSON/schema normalization. The corrected output is subject to unchanged strict validation; invalid second responses still fail closed.
+- Added regression tests for repair success and repeated invalid output. Runtime validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
