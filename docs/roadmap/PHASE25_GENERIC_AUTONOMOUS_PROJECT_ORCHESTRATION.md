@@ -2,9 +2,9 @@
 
 ## Status
 
-**OPEN — Batch 25.7 READY TO START**
+**OPEN — Batch 25.7 artifact/UI criteria USER-CONFIRMED PASS; final acceptance audit active**
 
-Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed and merged to `main`. Final Phase 25 closure remains blocked until the earlier batches have independently auditable closure evidence and the required real unprefixed Desktop PROJECT E2E is executed and recorded locally.
+Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed and merged to `main`. Repository audit recovered local validation records and merged implementation PRs for Batches 25.1–25.6. The user confirmed the exact Batch 25.7 Workspace artifact contents and restart-free Desktop UI visibility. Final Phase 25 closure remains blocked until the full real unprefixed Desktop PROJECT execution/identity/authority evidence is recorded, duplicate execution and direct Provider Workspace mutation are explicitly ruled out, and the final acceptance record is merged.
 
 - Batch 25.8 merge: `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
 - Batch 25.8 implementation head before merge: `e51eda88b217c20438d44fe9b973529ffcff54c7`.
@@ -14,7 +14,7 @@ Phase 25 implementation is not being reopened or replaced. Batch 25.8 is closed 
 - Batch 25.2 is **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B. PR #264 (25.2A) and PR #265 (25.2B) are both merged to `main`; 25.2B composes the provider-backed planner into generic PROJECT admission.
 - Batch 25.3 is **CLOSED — LOCALLY VALIDATED** through PR #268.
 - Batch 25.4 is **CLOSED — LOCALLY VALIDATED** through PR #269; evidence: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
-- Batch 25.5 is **CLOSED — LOCALLY VALIDATED** through PR #274.\n- Batch 25.6 is **CLOSED — LOCALLY VALIDATED** through PR #276, squash-merged at `1526409d31e6b2ca701b002e74a48ce1239ec062`.\n- Batch 25.7 is the next bounded acceptance slice. Batch 25.8 is already closed and merged.
+- Batch 25.5 is **CLOSED — LOCALLY VALIDATED** through PR #274.\n- Batch 25.6 is **CLOSED — LOCALLY VALIDATED** through PR #276, squash-merged at `1526409d31e6b2ca701b002e74a48ce1239ec062`.\n- Batch 25.7 artifact/content/restart-free UI criteria are **USER-CONFIRMED PASS**. Full Batch 25.7 closure still requires the canonical evidence chain and explicit duplicate-execution/provider-mutation checks. Batch 25.8 is already closed and merged.
 - No Phase 26 is defined until Phase 25 closure is actually proven.
 
 Phase 25 is the next bounded architectural phase after the completed revision/execution foundation of Phases 23, 24 and 24.5.
