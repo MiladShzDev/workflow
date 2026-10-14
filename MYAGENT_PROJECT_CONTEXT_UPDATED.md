@@ -1,3 +1,12 @@
+## 2026-10-14 — Latest Desktop planning candidate failure and bounded recovery
+
+- Latest supplied `log.txt`: the focused Flutter test command reports **10 passed**, but the real Desktop E2E fails after semantic admission. The semantic candidate is accepted as PROJECT with 8 operations; the planning stream is captured, but its extracted 7,797-character candidate is not valid JSON and is rejected.
+- The trace reports a capture at the network byte budget, `capture_complete=false`, a terminal message patch, and no literal `[DONE]` line. This does not distinguish provider formatting from response reconstruction; no definitive root cause is claimed.
+- Added strict extraction for exactly one valid schema-version-1 planning envelope wrapped in Markdown/prose, with required planning identity fields. Malformed, missing-field, unsupported-version, or ambiguous candidates remain rejected. Focused tests and a fresh macOS E2E are pending after this edit.
+- Phase 25.7 remains OPEN / NOT ACCEPTED. Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Phase 25.7 acceptance boundary clarified
 
 - The user-confirmed run created the exact Batch25Acceptance artifacts and showed them in the Desktop UI without restart. This passes the artifact/content/UI-visibility subcriteria only.
