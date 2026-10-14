@@ -1893,3 +1893,11 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 - User-provided focused test output exposed a bug in planning-envelope recovery: repeated identical valid JSON objects were deduplicated by value and accepted, although multiple occurrences must be considered ambiguous.
 - Changed the scanner to require exactly one valid envelope occurrence. The existing regression test exercises two identical copies.
 - The correction is committed, but the focused Flutter test and real macOS Desktop PROJECT E2E have not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-14 — Provider planning envelope omitted schema_version (validation pending)
+
+- The latest user log reports `flutter test test/services/webview_bridge_service_test.dart` passed (+12). The real Desktop E2E remains blocked: the final captured planning candidate is complete but not an acceptable versioned planning envelope (`plan_id`/`mission_id` present; `schema_version` absent), so semantic admission rejects it.
+- Evidence does not yet distinguish a malformed provider answer from an unintended/reconstructed assistant response. Do not loosen the strict schema or infer success from token presence.
+- Strengthened the provider planning prompt with an explicit one-object JSON-only response contract and added assertions in `backend/tests/test_provider_project_planning.py`. Backend tests and the next E2E run remain pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
