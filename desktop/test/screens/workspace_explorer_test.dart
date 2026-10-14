@@ -119,29 +119,33 @@ void main() {
     expect(client.requests[1].url.path, '/api/v1/workspace/file/read');
   });
 
-  testWidgets('does not open directories', (tester) async {
+  testWidgets('opens a directory without trying to read it as a file', (tester) async {
     final client = _FakeHttpClient([
       _jsonResponse({
         'files': [
           {'path': 'lib', 'type': 'directory'},
         ],
       }),
+      _jsonResponse({
+        'files': [
+          {'path': 'lib/main.dart', 'type': 'file'},
+        ],
+      }),
     ]);
     WorkspaceService.setHttpClient(client);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: WorkspaceExplorer(),
-        ),
-      ),
+      const MaterialApp(home: Scaffold(body: WorkspaceExplorer())),
     );
 
     await tester.pumpAndSettle();
     await tester.tap(find.text('lib'));
     await tester.pumpAndSettle();
 
-    expect(client.requests, hasLength(1));
+    expect(client.requests, hasLength(2));
+    expect(client.requests[1].method, 'GET');
+    expect(client.requests[1].url.queryParameters, {'path': 'lib'});
+    expect(find.text('lib/main.dart'), findsOneWidget);
   });
 
   testWidgets('opens a directory and navigates back to its parent', (tester) async {
