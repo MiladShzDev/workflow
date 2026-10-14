@@ -1,3 +1,12 @@
+## 2026-10-13 — Route verified PROJECT artifact graphs through existing workspace execution (validation pending)
+
+- The latest macOS E2E accepted a PROJECT semantic graph with verification/UI-visibility steps, but no workspace files appeared. The existing-workspace route rejected these operation kinds before local ActionProtocol execution.
+- Expanded the bounded PROJECT artifact allowlist to include project-folder declaration and explicit read-back/content/UI-verification/report steps. Relative paths remain validated; report_operation_results must require verified results. Execution still goes through the existing local ActionProtocol/ActionValidator boundary.
+- Added regression tests for the Batch25Acceptance-style graph and traversal-path rejection. UI visibility remains a separate evidence requirement and is not inferred from filesystem read-back.
+- Validation is pending; no test or E2E pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-13 — Add privacy-safe deferred Task failure diagnostics (validation pending)
 
 - Deferred task execution now logs request ID, returned status, response-key metadata, exception type, traceback locations, and whether failure state was recorded. Exception text and task/provider payloads are not emitted to logs.
