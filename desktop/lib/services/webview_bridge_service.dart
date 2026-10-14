@@ -631,6 +631,27 @@ class WebViewBridgeService {
           continue;
         }
 
+        if (interactionKind == 'planning' &&
+            shouldForwardInvalidPlanningCandidateToBackend(
+              networkSemanticResponse ?? '',
+              streamComplete: semanticStreamComplete,
+              networkResponseAcceptable: networkResponseAcceptable,
+            )) {
+          // The Desktop bridge is a transport boundary, not the planning
+          // contract authority. Deliver a complete but invalid provider
+          // candidate to the backend normalizer so its single bounded
+          // correction attempt can run. This is not semantic acceptance and
+          // never permits execution without backend validation.
+          debugPrint(
+            'E2E PLANNING_CANDIDATE_FOR_BACKEND_VALIDATION '
+            'provider=$provider request=$requestId '
+            'stream_complete=$semanticStreamComplete '
+            'network_acceptable=$networkResponseAcceptable '
+            'bytes=${networkSemanticResponse!.length}',
+          );
+          return _ObservationResult(response: networkSemanticResponse.trim());
+        }
+
         if ((interactionKind == 'semantic_admission' ||
                 interactionKind == 'planning') &&
             networkSemanticResponse != null &&
@@ -847,6 +868,17 @@ class WebViewBridgeService {
     bool networkResponseAcceptable,
   ) {
     return response.trim().isNotEmpty && !networkResponseAcceptable;
+  }
+
+  @visibleForTesting
+  static bool shouldForwardInvalidPlanningCandidateToBackend(
+    String response, {
+    required bool streamComplete,
+    required bool networkResponseAcceptable,
+  }) {
+    return response.trim().isNotEmpty &&
+        streamComplete &&
+        !networkResponseAcceptable;
   }
 
   @visibleForTesting
