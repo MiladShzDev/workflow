@@ -1,3 +1,14 @@
+## 2026-10-14 — Workspace E2E fails at unfulfilled Desktop UI visibility verification (NOT VALIDATED)
+
+## 2026-10-14 — Workspace E2E fails at unfulfilled Desktop UI visibility verification (NOT VALIDATED)
+
+- Latest user-run request: `0c94727a-1cd3-46bc-b0fb-89c3d58882db`. The semantic candidate was extracted and accepted with `ops=9`; the task later reached `status=failed` at poll 47. The network capture reached `capture_chars=137181`, `at_network_payload_limit=true`, and `capture_complete=false`, while the extracted candidate was marked acceptable.
+- The user confirms Finder contains the requested `Batch25Acceptance` directory and both files. After execution, the root Workspace scan reports `api_count=1 / parsed_entries=1`, consistent with one root-level directory; the explorer scans only the current directory and navigates into a directory only when it is opened. A root scan count of one does not prove the two nested files were rendered in the UI.
+- Confirmed code-level failure cause: `backend/agent/execution/execution_engine.py` sets `execution_success = False` whenever `semantic.metadata.ui_visibility_paths` is non-empty because `workspace_ui_visibility.status` is hard-coded to `not_verified` and `evidence` is `None`. It emits the reason that independent Desktop evidence is required. File creation/read-back can therefore succeed while the overall task is correctly marked failed for the still-unverified UI criterion.
+- A separate observability defect hid this reason: `TaskService.terminalDiagnosticSummary` looked for reason/status fields at the wrong nesting level, while the actual response stores the reason at `data.execution.reason` and visibility state at `data.execution.verification.workspace_ui_visibility.status`. Updated the summary to read the actual response shape and added a regression fixture. Commits: `07d4840a19cc5ab8a9bf51757ef8071bb2d5260d` and `e7d75d5af744eaffe9893bca0ce95dceae932a50`.
+- The user's observation of continued terminal output after the UI showed failure is recorded as a separate lifecycle issue. This log alone does not prove whether the remaining output is a still-active WebView/SSE capture, task polling, or backend logging; the next change must correlate timestamps and stop request-scoped capture/poll work after terminal completion.
+- Validation status: source and log inspection only. Flutter unit tests, formatter, analyzer, backend tests, and a new macOS E2E have NOT RUN here. No GitHub Actions were used as validation. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Completed semantic-admission stream has no assistant-owned graph (NOT VALIDATED)
 
 ## 2026-10-14 — Completed semantic-admission stream has no assistant-owned graph (NOT VALIDATED)
