@@ -1,3 +1,10 @@
+## 2026-10-14 — Add terminal task failure diagnostics (NOT VALIDATED)
+
+- Desktop task polling now emits a bounded summary of terminal message/reason, execution and verification states, and failed execution subtasks so a subsequent E2E log can identify why a task ended as `failed` after creating workspace artifacts.
+- Added a unit test for the diagnostic summary. This does not change task lifecycle semantics or fix the observed partial-side-effect inconsistency. Tests, formatter, analyzer, backend checks, and macOS E2E were NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Propagate active cancellation to delayed WebView submit (NOT VALIDATED)
 
 - Active request IDs now retain their WebViewController so `cancel(requestId)` can best-effort signal the page as well as set the canonical Dart cancellation flag.
