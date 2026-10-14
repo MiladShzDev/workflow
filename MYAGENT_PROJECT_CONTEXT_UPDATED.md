@@ -1,3 +1,12 @@
+## 2026-10-14 — Phase 25.7 acceptance boundary clarified
+
+- The user-confirmed run created the exact Batch25Acceptance artifacts and showed them in the Desktop UI without restart. This passes the artifact/content/UI-visibility subcriteria only.
+- The supplied `log.txt` identifies the accepted semantic candidate as `intent_class=TASK`. Phase 25.7 requires a real unprefixed generic `PROJECT` request traversing provider-backed planning, durable Project/TaskGraph materialization, routing, and the existing ProjectExecutionLoop. The TASK artifact run does not prove that path.
+- Next required action: run a separate natural-language unprefixed PROJECT scenario through the running Desktop UI and record Project/Mission/Task identities, planning/TaskGraph, routing, canonical ActionProtocol → ActionValidator → ActionExecutor execution, durable terminal/verification evidence, duplicate-execution exclusion, and no direct Provider Workspace mutation.
+- Phase 25 remains OPEN / BLOCKED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Phase 25 closure evidence recovery — Batch 25.1–25.6 records found
 
 - Repository-first audit found the existing validation records for 25.1A/25.1B, 25.2A/25.2B, and 25.3–25.6. GitHub PR metadata confirms implementation PRs #261, #262, #264, #265, #268, #269, #274, and #276 are merged.
