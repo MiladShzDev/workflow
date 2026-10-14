@@ -1,3 +1,14 @@
+## 2026-10-14 — Phase 28 registration (RESERVED / NOT ACTIVE)
+
+Tracking issue: #303 — Product Capability Correctness, Request Fidelity & Project Creation Acceptance.
+
+Contract: `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`  
+Definition: `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`
+
+Phase 28 formalizes evidence-based testing for supported request correctness and complete natural-language project creation/modification. It does not claim all requests work and does not replace Phase 25.7 acceptance. Activation is gated on Phase 25 merge, Phase 26 completion and Phase 27 completion. This is planning/documentation only; no implementation validation is claimed.
+
+---
+
 ## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
 
 - PR #292 (`phase26-provider-catalog-recovery`) now has developer-machine acceptance evidence for the deterministic Grok `text-generation` probe.
