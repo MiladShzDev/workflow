@@ -1,3 +1,10 @@
+## 2026-10-14 — Request-correlated task and Workspace polling diagnostics (IMPLEMENTED / NOT VALIDATED)
+
+- Desktop task polling now logs an ISO-8601 timestamp and request ID on each poll, terminal transition, and polling timeout.
+- Workspace visibility challenge calls now log request-correlated start/end/error timestamps and the returned state/HTTP outcome. This is intended to correlate terminal UI state with any remaining task-status or visibility requests.
+- Commits: `ee11b8b5a26f5e2b4c6b2b3fbde0e00beaa1de0d`, `ed890cb9df664c0058f39c178dfcea46d1d5521e`.
+- Validation evidence: repository source inspection only. Flutter tests, `dart format`, `flutter analyze`, backend tests, and macOS E2E were NOT RUN. No PASS is claimed. This change adds observability; it does not yet prove the source of post-terminal output or fix the Workspace display symptom.
+
 ## 2026-10-14 — Request-scoped Desktop Workspace visibility handshake (IMPLEMENTED / NOT VALIDATED)
 
 - Added `WorkspaceVisibilityVerifier` with a request-scoped opaque token, normalized workspace-relative path checks, partial evidence accumulation, complete-path coverage, and a bounded 25-second timeout. ExecutionEngine now awaits this evidence while preserving independent file-content checks and fail-closed behavior.
