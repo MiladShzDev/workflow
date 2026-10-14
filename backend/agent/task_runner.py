@@ -533,7 +533,18 @@ class TaskRunner:
             )
 
     def cancel(self, request_id: str) -> bool:
-        return self._request_worker.cancel(request_id, self.request_manager)
+        cancelled = self._request_worker.cancel(request_id, self.request_manager)
+        if not cancelled:
+            return False
+
+        deferred = self._deferred_runs.get(request_id)
+        if deferred is not None and not deferred.done():
+            self._logger.info(
+                "LIFECYCLE deferred_task cancellation_requested request_id=%s",
+                request_id,
+            )
+            deferred.cancel()
+        return True
 
     def get_status(self, request_id: str) -> dict[str, Any] | None:
         state = self.request_manager.get(request_id)
