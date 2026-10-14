@@ -4,7 +4,7 @@
 
 - Added a privacy-safe synthetic SSE regression for the latest failure shape: a semantic-looking string in unrelated context is not trusted, and a completed assistant message lacking the required `operations` field does not produce a semantic candidate.
 - The latest user-run evidence points to an absent/incomplete assistant-owned semantic payload, not a demonstrated parser failure on a valid graph. This change is test coverage only; it does not repair the upstream provider response.
-- Commit: `68a536d003b81e990b0a3736bba3c9409287d78c`. Test, formatter, analyzer, backend validation, and macOS E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+- Test commits: `68a536d003b81e990b0a3736bba3c9409287d78c` and `f3f2995552919be9196ae6c181e2b02bb97add7e` (SSE fixture separator correction). Test, formatter, analyzer, backend validation, and macOS E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 
 ---
 
