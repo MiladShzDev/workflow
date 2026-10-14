@@ -1,3 +1,9 @@
+## 2026-10-14 — Deferred semantic-admission cancellation wired (validation pending)
+
+TaskRunner now tracks deferred admission coroutines by request ID and cancels the matching coroutine after RequestWorker successfully records cancellation. A regression test covers a blocked admission and task-registry cleanup. Local tests have NOT RUN, and provider/WebView-level cancellation is not yet proven. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Ignore late semantic admission after terminal request state (validation pending)
 
 TaskRunner now re-reads RequestStateManager immediately after awaited semantic admission. If the request is missing or terminal, the late result is ignored and project initialization/execution is not entered. ADR-044 and the Request Lifecycle Contract define this as a guard against stale admission, not proof that the provider interaction itself was cancelled. A focused backend regression test was added but has NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
