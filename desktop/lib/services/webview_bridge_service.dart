@@ -790,6 +790,16 @@ class WebViewBridgeService {
             'kind=$interactionKind ${_compactSemanticSummary(networkFinalResponse)}',
           );
 
+          // The accepted semantic payload is already sufficient for the
+          // backend protocol. Stop reading the response clone so an incomplete
+          // provider stream cannot keep producing diagnostics after admission.
+          if (usesChatGPTResponseExtractor(provider)) {
+            await _cancelChatGPTNetworkCapture(
+              controller,
+              reason: 'semantic-response-accepted',
+            );
+          }
+
           if (emitsExecutionCompletion(interactionKind)) {
             final event = {
               'type': 'execution_completed',
@@ -1537,6 +1547,27 @@ class WebViewBridgeService {
     }
   }
 
+  static Future<void> _cancelChatGPTNetworkCapture(
+    WebViewController controller, {
+    required String reason,
+  }) async {
+    try {
+      await controller.runJavaScript('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  if (probe && typeof probe.cancel_semantic_capture === 'function') {
+    probe.cancel_semantic_capture(${jsonEncode(reason)});
+  }
+})();
+''');
+      debugPrint('CHATGPT NETWORK CAPTURE cancel_requested reason=$reason');
+    } catch (error) {
+      debugPrint(
+        'CHATGPT NETWORK CAPTURE cancel_error reason=${error.runtimeType}',
+      );
+    }
+  }
+
   static final Set<WebViewController> _chatGPTJsSmokeCheckedControllers = {};
 
   static final Set<WebViewController> _chatGPTNetworkProbeInstalledControllers = {};
@@ -1670,6 +1701,7 @@ class WebViewBridgeService {
                     var captureStopReason = 'unknown';
                     var decoder = new TextDecoder();
                     var completed = false;
+                    var explicitCancelRequested = false;
                     var terminalSeen = false;
                     var userMessageSeen = false;
                     var assistantResponseTextSeen = false;
@@ -1680,6 +1712,26 @@ class WebViewBridgeService {
                       targetWindow.__myagentNetworkRequestProbe &&
                       targetWindow.__myagentNetworkRequestProbe.expected_user_prompt
                     );
+                    state.cancel_semantic_capture = function(reason) {
+                      if (explicitCancelRequested || completed) return;
+                      explicitCancelRequested = true;
+                      captureStopReason = String(reason || 'explicit-cancel');
+                      captureStage = 'cancel-requested';
+                      record(
+                        'fetch-capture-cancel-requested',
+                        method,
+                        url,
+                        response.status,
+                        response.ok,
+                        {'reason': captureStopReason}
+                      );
+                      try {
+                        var cancelPromise = reader.cancel();
+                        if (cancelPromise && typeof cancelPromise.catch === 'function') {
+                          cancelPromise.catch(function() {});
+                        }
+                      } catch (_) {}
+                    };
                     var captureByteLimit = $chatGPTSseCaptureByteLimit;
                     var reportedMemory = Number(
                       targetWindow.navigator && targetWindow.navigator.deviceMemory
@@ -1711,9 +1763,13 @@ class WebViewBridgeService {
                         );
                         var item = await reader.read();
                         if (item.done) {
-                          completed = true;
-                          captureStage = 'reader-done';
-                          captureStopReason = 'reader-done';
+                          if (explicitCancelRequested) {
+                            captureStage = 'cancelled';
+                          } else {
+                            completed = true;
+                            captureStage = 'reader-done';
+                            captureStopReason = 'reader-done';
+                          }
                           break;
                         }
                         lastChunkBytes = item.value ? item.value.byteLength : 0;
@@ -1896,6 +1952,7 @@ class WebViewBridgeService {
                         typeof state.latest_sse === 'string'
                           ? state.latest_sse.length
                           : 0;
+                      state.cancel_semantic_capture = null;
                       record(
                         'fetch-response-meta',
                         method,
