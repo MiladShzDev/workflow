@@ -1,3 +1,10 @@
+## 2026-10-14 — Provider/WebView cancellation seam inspected (NOT VALIDATED)
+
+- Repository inspection confirms the existing cancellation chain from deferred TaskRunner cancellation through RequestWorker and ExecutionEngine to ProviderBridge's Desktop `/cancel` request. The WebView observer checks its cancellation flag while polling.
+- Two limits remain: cancellation cannot preempt an already-awaited `runJavaScriptReturningResult`, and Desktop cancellation returns false for a request not yet marked active; `_startRequest` clears cancellation markers. Cancel-before-activation is therefore not guaranteed.
+- No source code or runtime behavior was changed in this inspection step. No tests, formatter, analyzer, or E2E were run; this is code-inspection evidence only.
+- Status: PENDING — add focused regression coverage and address the activation race before claiming adapter-level cancellation. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Late semantic admission terminal-state guard (NOT VALIDATED)
 
 - Added a TaskRunner guard that re-reads RequestStateManager immediately after `evaluate_async` returns. Missing or terminal state causes a fail-closed result before project initialization or downstream execution.
