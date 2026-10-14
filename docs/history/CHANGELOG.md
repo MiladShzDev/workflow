@@ -1,3 +1,8 @@
+## 2026-10-14 — Record partial Batch 25.7 Desktop E2E evidence
+
+- The latest developer-provided macOS log shows semantic capture/extraction, accepted TASK intent, terminal task status `completed`, `verification_status=verified`, two Workspace entries, and two successful file-read API responses.
+- The log does not expose the paths and exact contents returned by those reads or prove the files remained visible without restarting the Desktop app. This is partial progress, not acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Focused backend regression validation
 
 - Recorded developer-reported local backend results: the five-module action/mission/project/intent/domain regression command passed **54 tests in 0.66s**; `tests/test_provider_action_validation_e2e.py` passed **1 test in 0.05s**.
