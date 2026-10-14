@@ -298,31 +298,11 @@ class TaskService {
         ? data['context'] as Map<String, dynamic>
         : const <String, dynamic>{};
     final contextTasks = context['tasks'];
-    final taskSource = rawTasks is List
-        ? 'execution.tasks'
-        : contextTasks is List
-            ? 'context.tasks'
-            : 'none';
     final taskList = rawTasks is List
         ? rawTasks
         : contextTasks is List
             ? contextTasks
             : const <dynamic>[];
-
-    // Log schema/shape only: never include task prompts or arbitrary payload values.
-    String taskShape(List<dynamic> tasks) => tasks
-        .take(5)
-        .map((task) {
-          if (task is! Map) return 'non_map';
-          final keys = task.keys.map((key) => '$key').toList()..sort();
-          final rawId = task['task_id'] ?? task['id'];
-          final rawError = task['last_error'] ?? task['reason'];
-          final hasId = rawId is String && rawId.trim().isNotEmpty;
-          final hasError = rawError is String && rawError.trim().isNotEmpty;
-          return '{keys=${keys.join(',')},status=${field(task['status'])},'
-              'has_id=$hasId,has_error=$hasError}';
-        })
-        .join(';');
     final failedTasks = taskList
         .whereType<Map<String, dynamic>>()
         .where((task) =>
@@ -356,10 +336,6 @@ class TaskService {
         'execution_status="${field(data['status'] ?? execution['status'])}" '
         'verification_status="${field(verificationStatus)}" '
         'verification_reason="${field(execution['reason'] ?? execution['verification_reason'])}" '
-        'task_source="$taskSource" '
-        'execution_task_count="${rawTasks is List ? rawTasks.length : '-'}" '
-        'context_task_count="${contextTasks is List ? contextTasks.length : '-'}" '
-        'task_shape="${taskShape(taskList)}" '
         'failed_tasks="${failedTasks.isNotEmpty ? failedTasks : failedActions.isNotEmpty ? failedActions : '-'}"';
   }
 
