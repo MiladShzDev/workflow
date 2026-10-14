@@ -59,7 +59,7 @@ When semantic metadata requests `ui_visibility_paths`, filesystem read-back alon
 
 Request body contains `token` and a non-empty `rendered_paths` list. Desktop may submit only paths from the challenge's expected path set. The Backend rejects unknown requests, terminal requests, invalid tokens, malformed/absolute/traversal paths, and unexpected paths. Partial evidence is accumulated for that request and token. The request is verified only when every expected path has been reported.
 
-Desktop must open the parent directory, scan it through the Workspace API, commit the entries to the mounted Workspace Explorer, wait for a Flutter frame, and then report only expected paths present in that listing. A filesystem scan without the render-frame step is not accepted as evidence.
+Desktop must open the parent directory, scan it through the Workspace API, scroll each expected row into the list viewport, wait for a Flutter frame, confirm the row's RenderBox intersects the viewport, and then report only that expected path. A filesystem scan without the render-frame step is not accepted as evidence.
 
 The Backend waits for at most 25 seconds. Complete evidence produces `workspace_ui_visibility.status = "verified"` with request-correlated evidence. Missing or incomplete evidence times out as `not_verified` and the task fails closed. File-content read-back remains an independent mandatory check where requested. Cancellation removes the in-flight challenge through coroutine finalization.
 
