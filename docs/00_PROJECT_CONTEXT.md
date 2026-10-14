@@ -1,3 +1,9 @@
+## 2026-10-14 — WebView cancellation-before-activation race addressed (validation pending)
+
+The Desktop bridge now stores a bounded set of pending cancellation IDs so a cancellation arriving before send activation is consumed by the next matching send. A Flutter regression test covers one-shot consumption. In-flight JavaScript evaluation remains cooperative; local tests, formatter, analyzer, and E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Provider/WebView cancellation boundary inspected (validation pending)
 
 The existing cancellation chain reaches the Desktop bridge and the WebView observer cooperatively checks cancellation. However, an in-flight JavaScript evaluation cannot be preempted, and cancellation arriving before WebView activation may be lost. This inspection did not change runtime code or validate behavior; focused timing-race tests and local backend/Desktop validation remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
