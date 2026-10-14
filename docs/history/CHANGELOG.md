@@ -1,3 +1,11 @@
+## 2026-10-14 — Guard against late semantic admission after terminal state
+
+- TaskRunner now rejects missing/terminal request state after asynchronous semantic admission returns, before project initialization or downstream execution.
+- Added a backend regression test for a terminal transition occurring during admission and documented the rule in the Request Lifecycle Contract and proposed ADR-044.
+- Validation remains pending; this does not claim cancellation of an in-flight provider/WebView interaction and does not resolve the original failed-task/side-effect inconsistency.
+
+---
+
 ## 2026-10-14 — Add Workspace directory navigation
 
 - Workspace scan accepts a workspace-relative `path` query parameter and delegates boundary/symlink validation to the existing filesystem manager.
