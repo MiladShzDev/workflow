@@ -23,7 +23,7 @@ class WebViewBridgeService {
   @visibleForTesting
   static const int chatGPTNetworkPayloadChunkSize = 12 * 1024;
   @visibleForTesting
-  static const int chatGPTSseCaptureByteLimit = 128 * 1024;
+  static const int chatGPTSseCaptureByteLimit = 256 * 1024;
   @visibleForTesting
   static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
@@ -1368,19 +1368,29 @@ class WebViewBridgeService {
                           completed = true;
                           break;
                         }
-                        capturedBytes += item.value ? item.value.byteLength : 0;
-                        captured += decoder.decode(item.value || new Uint8Array(), {stream: true});
-                        // Keep the capture bounded even if a provider response
-                        // is unexpectedly large. A truncated stream is never
-                        // marked complete and therefore cannot be accepted.
-                        if (capturedBytes >= $chatGPTSseCaptureByteLimit) {
-                          try { await reader.cancel(); } catch (_) {}
-                          break;
-                        }
+                        var incoming = item.value || new Uint8Array();
+                        var remainingBytes = $chatGPTSseCaptureByteLimit - capturedBytes;
+                        var accepted = incoming.byteLength > remainingBytes
+                            ? incoming.slice(0, remainingBytes)
+                            : incoming;
+                        capturedBytes += accepted.byteLength;
+                        captured += decoder.decode(accepted, {stream: true});
+                        // Publish the bounded bytes before checking the limit.
+                        // A single large network chunk may cross the threshold;
+                        // dropping it before publishing would leave the probe
+                        // empty even though a valid response was received.
                         state.semantic_sse = captured;
                         state.semantic_sse_at = Date.now();
                         state.latest_sse = captured;
                         state.latest_sse_at = Date.now();
+                        // Keep the capture bounded even if a provider response
+                        // is unexpectedly large. A truncated stream is never
+                        // marked complete and therefore cannot be accepted.
+                        if (accepted.byteLength < incoming.byteLength ||
+                            capturedBytes >= $chatGPTSseCaptureByteLimit) {
+                          try { await reader.cancel(); } catch (_) {}
+                          break;
+                        }
                       }
                       if (completed) captured += decoder.decode();
                       state.semantic_sse = captured;
