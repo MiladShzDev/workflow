@@ -1,3 +1,14 @@
+## 2026-10-14 — Reproduced Workspace E2E failure is UI visibility verification (NOT VALIDATED)
+
+## 2026-10-14 — Reproduced Workspace E2E failure is UI visibility verification (NOT VALIDATED)
+
+- Latest user-run request `0c94727a-1cd3-46bc-b0fb-89c3d58882db` reached `E2E SEMANTIC_ACCEPTED` (`ops=9`) but ended failed. User confirms both expected files exist in Finder. Root Workspace scan reports one entry, consistent with the nested directory rather than its children.
+- Confirmed reason in code: `ExecutionEngine._execute_actions` forces failure when `ui_visibility_paths` are requested because Desktop evidence is always `None` and status is always `not_verified`. This is the blocker after successful file actions/read-back, not the earlier semantic extraction failure.
+- Desktop terminal diagnostics were corrected to read nested reason/verification fields; commits `07d4840a19cc5ab8a9bf51757ef8071bb2d5260d`, `e7d75d5af744eaffe9893bca0ce95dceae932a50`. No tests or formatter/analyzer/backend/E2E validation were run here. Next: implement a real Desktop visibility-evidence handshake and independently close the lingering post-terminal capture/logging lifecycle.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Completed semantic-admission stream missing assistant graph (NOT VALIDATED)
 
 ## 2026-10-14 — Completed semantic-admission stream missing assistant graph (NOT VALIDATED)
