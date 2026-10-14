@@ -43,6 +43,12 @@ def test_visibility_evidence_is_correlated_and_requires_every_expected_path():
             ["Batch25Acceptance/acceptance.txt"],
         )
         assert complete["status"] == "verified"
+        duplicate = verifier.submit_evidence(
+            "request-1",
+            challenge["token"],
+            ["Batch25Acceptance/README.md"],
+        )
+        assert duplicate["status"] == "already_complete"
 
         result = await waiting
         assert result["success"] is True
