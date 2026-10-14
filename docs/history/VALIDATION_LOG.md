@@ -1,3 +1,13 @@
+## 2026-10-14 — Batch 25.7 real Desktop artifact criteria — USER-CONFIRMED PASS; Phase 25 closure still blocked
+
+- User confirmed that the actual Desktop task created and read back both exact acceptance artifacts, and that the folder/files appeared in the Desktop UI without closing or restarting the app:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`.
+- Evidence provenance: direct user confirmation. The assistant did not independently inspect the live UI or rerun the Desktop task.
+- Status: Batch 25.7 artifact/content/restart-free visibility criteria are **USER-CONFIRMED PASS**. This is not a claim that every Phase 25 exit criterion passed.
+- Still required for Phase 25 closure: reconcile Batches 25.1–25.6 against their canonical contracts and merge state; record the real end-to-end identity/authority chain; explicitly check duplicate execution and direct Provider Workspace mutation exclusion; synchronize and merge the final acceptance record.
+- PR #295 remains draft/unmerged. Phase 25 remains OPEN / BLOCKED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Batch 25.7 real-action artifact regression test added — NOT YET RUN
 
 - Added `test_batch25_acceptance_artifacts_are_written_and_read_back_through_real_actions` to `backend/tests/test_execution_engine_local_actions.py` (commit `8eba56c134c22a6bb1315f138b0fbdb0d690b659`).
