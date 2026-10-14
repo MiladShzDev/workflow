@@ -1,3 +1,9 @@
+## 2026-10-14 — Clarify Batch 25.7 PROJECT acceptance requirement
+
+- Confirmed from the supplied `log.txt` that the artifact-creation request was admitted as `TASK`, while the Phase 25.7 contract requires a real unprefixed generic `PROJECT` request.
+- Retained the user-confirmed PASS only for exact artifact contents and restart-free UI visibility. Full Phase 25.7 acceptance remains pending until a separate PROJECT E2E records provider planning, durable Project/TaskGraph, routing, canonical execution/mutation, terminal verification, duplicate-execution exclusion, and no direct Provider Workspace mutation.
+- Phase 25 remains open and Phase 26 remains blocked.
+
 ## 2026-10-14 — Reconcile Phase 25 batch evidence and acceptance checklist
 
 - Audited canonical validation records and merge metadata for Batches 25.1–25.6. Existing records were found for 25.1A/25.1B, 25.2A/25.2B, and 25.3–25.6; implementation PRs #261, #262, #264, #265, #268, #269, #274 and #276 are merged.
