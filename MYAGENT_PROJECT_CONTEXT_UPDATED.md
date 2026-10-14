@@ -1,3 +1,13 @@
+## 2026-10-14 — Accepted SSE cleanup and My Workspaces refresh added (NOT VALIDATED)
+
+- The latest user test still showed a successful terminal task while the ChatGPT semantic capture was incomplete. When a captured network semantic response passes existing admission checks, Desktop now best-effort cancels only the cloned SSE reader; it deliberately does not mark the capture complete or cancel ChatGPT's original response.
+- After terminal task status, Desktop now reloads workspace configuration/root entries so the sidebar's My Workspaces list can show newly created root-level folders, in addition to refreshing the Explorer pane.
+- Source-level evidence: log request 9fb1f252-6d61-4248-8ead-23130402a6e3 showed semantic capture accepted with capture_complete=false; terminal status was completed/verified; workspace scans found the expected entries. The sidebar list was not reloaded in the terminal completion path before this change.
+- Commits: SSE reader cleanup 18b6152e798eb9fbe97dcb896a06628556e72000; workspace projection refresh da34f06153787843993ee47bfd527db2162f584d.
+- Validation NOT RUN: no local checkout/runtime is available in this editing environment. dart format, focused Flutter tests, flutter analyze, backend tests, and macOS E2E remain NOT RUN. This is not a PASS claim; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Request-correlated polling timestamps added (NOT VALIDATED)
 
 - Added ISO-8601 timestamps and request IDs to Desktop task-poll and terminal diagnostic logs. Added request-correlated start/end/error timestamps to Workspace visibility challenge requests, including HTTP/status outcome, to correlate the UI terminal transition with residual network activity.
