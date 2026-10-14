@@ -1,3 +1,12 @@
+## 2026-10-14 — Successful Workspace E2E; narrow header overflow fix added (NOT VALIDATED)
+
+- Latest macOS log request `babc0250-60e9-4b2f-aa48-a1050eaa5e5f` reached `status=completed`, `execution_status=completed`, and `verification_status=verified`. The semantic candidate was accepted (`ops=9`), cloned SSE capture cancellation was requested, two Workspace visibility evidence POSTs returned HTTP 200, and two file-read POSTs returned HTTP 200. This supports a successful run of the specific Batch25Acceptance scenario, not general reliability for arbitrary prompts.
+- The log now includes a Flutter diagnostic pinpointing the 28-pixel overflow to the narrow header `Row` in `desktop/lib/screens/workspace_explorer.dart` around line 377, under a width constraint of 165.5. The narrow layout placed a fixed back button and fixed action menu beside a title width calculated without reserving space for the back button. The title is now `Expanded` in the narrow branch so it uses only the remaining width and ellipsizes.
+- Added a widget regression that renders Workspace Explorer at a narrow viewport and asserts no rendering exception. Commits: UI fix `04d2040eae7a49743749243c6cae92c4a253119f`; regression test `83618348c3e6b2209b2986b884af2e64c1afac63`.
+- Validation of the new fix/test is NOT RUN here: `dart format`, focused Flutter tests, `flutter analyze`, backend tests, and another macOS E2E have not been run. The previous successful E2E is evidence for the prior behavior, not proof the new narrow-layout fix passes. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Ignore stale Workspace visibility work after terminal state (NOT VALIDATED)
 
 - Workspace Explorer now rechecks that the request ID is still active after asynchronous visibility-challenge, scan, frame, and evidence-report operations. A scan started for a request that becomes terminal cannot overwrite the current listing after its result returns.
