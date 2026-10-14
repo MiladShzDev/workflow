@@ -463,4 +463,66 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('ignores an in-flight visibility challenge after request becomes terminal', (tester) async {
+    final client = _ControlledHttpClient();
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(requestId: 'request-visibility'),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(client.requests, hasLength(2));
+    expect(client.requests[0].url.path, '/api/v1/workspace/scan');
+    expect(
+      client.requests[1].url.path,
+      '/api/v1/task/request-visibility/workspace-visibility',
+    );
+
+    client.complete(
+      0,
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    );
+    await tester.pump();
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(requestId: null),
+        ),
+      ),
+    );
+
+    client.complete(
+      1,
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': {
+          'request_id': 'request-visibility',
+          'token': 'opaque-token',
+          'paths': ['Batch25Acceptance/README.md'],
+          'reported_paths': [],
+        },
+      }),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(client.requests, hasLength(2));
+    expect(
+      client.requests.where((request) => request.method == 'POST'),
+      isEmpty,
+    );
+  });
+
+
 }
