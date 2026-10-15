@@ -512,6 +512,24 @@ class WebViewBridgeService {
           networkSemanticResponse = semanticObservation.response;
           semanticCaptureAvailable = semanticObservation.captured;
           semanticStreamComplete = semanticObservation.streamComplete;
+          if (interactionKind == 'execution' &&
+              semanticCaptureAvailable &&
+              networkSemanticResponse == null) {
+            if (semanticStreamComplete) {
+              debugPrint(
+                'E2E EXECUTION_RESPONSE_REJECTED provider=$provider '
+                'request=$requestId reason=execution_response_extraction_failed',
+              );
+              return const _ObservationResult(
+                reason: 'execution_response_extraction_failed',
+              );
+            }
+            debugPrint(
+              'E2E EXECUTION_RESPONSE_WAIT provider=$provider '
+              'request=$requestId reason=network_stream_not_extractable_yet',
+            );
+            continue;
+          }
           if (networkSemanticResponse != null &&
               networkSemanticResponse.trim().isNotEmpty) {
             debugPrint(
@@ -575,6 +593,35 @@ class WebViewBridgeService {
                 : bodyDelta != null
                     ? 'body_delta'
                     : 'none';
+        if (interactionKind == 'execution' &&
+            semanticCaptureAvailable &&
+            networkSemanticResponse != null &&
+            !networkResponseAcceptable) {
+          if (shouldWaitForIncompleteExecutionNetworkResponse(
+            networkSemanticResponse,
+            networkResponseAcceptable,
+            semanticStreamComplete,
+          )) {
+            debugPrint(
+              'E2E EXECUTION_RESPONSE_WAIT provider=$provider '
+              'request=$requestId reason=invalid_candidate_stream_incomplete',
+            );
+            continue;
+          }
+          if (shouldRejectInvalidExecutionNetworkResponse(
+            networkSemanticResponse,
+            networkResponseAcceptable,
+            semanticStreamComplete,
+          )) {
+            debugPrint(
+              'E2E EXECUTION_RESPONSE_REJECTED provider=$provider '
+              'request=$requestId reason=execution_response_invalid',
+            );
+            return const _ObservationResult(
+              reason: 'execution_response_invalid',
+            );
+          }
+        }
         final candidateRejected = finalCandidate.isNotEmpty
             ? (networkSemanticResponse != null &&
                     interactionKind == 'semantic_admission'
@@ -893,6 +940,28 @@ class WebViewBridgeService {
   }
 
   @visibleForTesting
+  static bool shouldWaitForIncompleteExecutionNetworkResponse(
+    String response,
+    bool networkResponseAcceptable,
+    bool streamComplete,
+  ) {
+    return response.trim().isNotEmpty &&
+        !networkResponseAcceptable &&
+        !streamComplete;
+  }
+
+  @visibleForTesting
+  static bool shouldRejectInvalidExecutionNetworkResponse(
+    String response,
+    bool networkResponseAcceptable,
+    bool streamComplete,
+  ) {
+    return response.trim().isNotEmpty &&
+        !networkResponseAcceptable &&
+        streamComplete;
+  }
+
+  @visibleForTesting
   static bool isAcceptableChatGPTNetworkSemanticResponse(String response) {
     final candidate = response.trim();
     if (candidate.isEmpty) return false;
@@ -1087,6 +1156,10 @@ class WebViewBridgeService {
       'waiting for the complete answer',
       'response interrupted',
       'response was interrupted',
+      'response complete',
+      'response complete.',
+      'response completed',
+      'response completed.',
     };
     if (transientExactValues.contains(normalized)) return true;
 
