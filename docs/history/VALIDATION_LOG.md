@@ -720,3 +720,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Local developer-reported validation from `backend/`: `python -m pytest tests/test_task_scheduler.py -q` completed with **10 passed in 0.16s**.
 - This confirms the focused scheduler test module only; the broader backend regression suite, PR #298 integration, and real Desktop E2E remain unverified.
 - This result does not accept PR #298 or Phase 25.7. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-15 — Defensive ActionExecutor validation logging transferred (validation pending)
+
+- Applied the isolated logging-hardening change from PR #298 to `main` in commit `c15a27b0b84c39a4a56b1913cce4d4f37c234ab0` without merging the conflicted PR.
+- The validation log now reads optional request parameters and action name defensively, so diagnostic formatting does not assume those attributes exist or that parameters is a dictionary. The action validation and execution contract is otherwise unchanged.
+- Focused executor tests and the relevant backend regression suite have not been run for this change. No test pass is claimed; PR #298 remains unmerged.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
