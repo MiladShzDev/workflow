@@ -792,3 +792,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Added focused regression cases for one successful correction and fail-closed behavior after the single retry in `backend/tests/test_provider_project_planning.py`.
 - Commits: `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`.
 - Tests intentionally not run per current user direction. This is an isolated transfer from PR #298, not a merge of that PR; existing-workspace task admission/routing remains to be transferred in dependency order.
+
+
+## 2026-10-15 — PR #298 existing-workspace task routing slice transferred to main (validation deferred)
+
+- Extended `ApplicationIntentIntegrationResult` with `execution_intent`. NLU `TASK` operations now adapt to canonical `StructuredIntent` only for supported local action kinds; bounded `PROJECT`-classified artifact tasks targeting an existing workspace can bypass Project planning when they contain file-write/create operations and pass relative-path/content checks.
+- Updated `TaskRunner` to forward `execution_intent` first, falling back to `resolved_intent`, into the existing submission path. Added focused integration tests for canonical TASK operation forwarding and existing-workspace artifact routing.
+- Commits: `bb9c18abcfada900a0a23afe9879cb04b06e3e4f`, `abbd9d8dcc0d8fc53aaffcafb60f7fd30f0b3a48`, `d883855b7cfd298178700c5d1982c510a3e308ca`.
+- Tests intentionally not run, per user direction. This is another isolated slice from PR #298, not a merge of the full PR. Remaining branch changes and downstream PR overlap still require ordered reconciliation.
