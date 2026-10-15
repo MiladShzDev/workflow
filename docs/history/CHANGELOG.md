@@ -315,3 +315,8 @@
 
 - Recorded the developer-reported local result for `python -m pytest tests/test_task_scheduler.py -q`: **10 passed in 0.16s**.
 - Broader backend regression tests and real Desktop E2E remain unverified; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+### 2026-10-15 — Defensive ActionExecutor diagnostics
+
+- Ported PR #298's isolated defensive request/action logging into `main` (commit `c15a27b0b84c39a4a56b1913cce4d4f37c234ab0`). Validation remains pending; this does not merge PR #298 or imply Phase 25.7 acceptance.
