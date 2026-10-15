@@ -1,3 +1,12 @@
+## 2026-10-15 — Planning correction lifecycle diagnostics — VALIDATION PENDING
+
+- Change: privacy-safe lifecycle logging in `ProviderProjectPlanningAdapter.plan()` plus regression tests for successful correction and strict rejection after the second invalid response.
+- Logging intentionally excludes provider content, prompts, request IDs, and validation messages.
+- Command required from `backend/`: `python -m pytest tests/test_provider_project_planning.py -q`.
+- Result: NOT RUN in this environment. No PASS is claimed.
+- The real macOS Desktop E2E has also not been rerun after this change.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-14 — Planning candidate retry handoff — implementation pending local validation
 
 - Evidence source: latest developer-provided `log.txt`. `python -m unittest tests.test_provider_project_planning` reports **36 tests, OK** on the developer machine. The same log shows the real Desktop planning response completed but was rejected with `json_parseable=false`, `has_schema_version_token=false`, and `semantic_candidate_invalid`.
