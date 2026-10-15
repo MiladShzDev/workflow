@@ -1,3 +1,11 @@
+## 2026-10-15 — Markdown artifact response/extraction correction (local validation pending)
+
+- Repository audit of request `7c64b13f-8177-4c7a-ac6f-2a203f36f3f3` showed routing succeeded, but `CodingTaskDecomposer` used a source-code prompt for a `.md` artifact and `extract_source()` only accepted code-shaped output. The returned text was not a Markdown document, so no `create_file` Action was produced; execution correctly failed closed with `provider_response_not_executable`.
+- Updated the `.md`/`.txt` prompt contracts, passed path and original task into extraction, and added Markdown structural checks for requested headings and bullet counts. Added focused regression coverage, including rejection of the previously observed non-document response.
+- Implementation is committed on `fix/provider-capability-alias-routing-2026-10-15`; local validation and a fresh real Desktop E2E remain pending. This does not establish Phase 25.7 acceptance or change Phase 26 status.
+
+---
+
 ## 2026-10-15 — Provider capability alias routing fix (local validation pending)
 
 - The reported real task was admitted successfully but failed during provider selection: the task router required `coding`, while the enabled bundled ChatGPT/Claude definitions declared `code-generation`; no routing candidates were produced.
