@@ -898,7 +898,7 @@ class WebViewBridgeService {
     'textarea, [contenteditable="true"], [role="textbox"]'
   )).filter(visible);
   return JSON.stringify({
-    href: location.href,
+    hostname: location.hostname,
     title: document.title,
     ready_state: document.readyState,
     body_text_chars: (document.body && document.body.innerText || "").length,
