@@ -1,6 +1,6 @@
 ## 2026-10-15 — Planning correction lifecycle diagnostics — VALIDATION PENDING
 
-- Change: privacy-safe lifecycle logging in `ProviderProjectPlanningAdapter.plan()` plus regression tests for successful correction and strict rejection after the second invalid response.
+- Change: privacy-safe lifecycle logging in `ProviderProjectPlanningAdapter.plan()` plus regression tests for successful correction, correction transport failure, and strict rejection after the second invalid response.
 - Logging intentionally excludes provider content, prompts, request IDs, and validation messages.
 - Command required from `backend/`: `python -m pytest tests/test_provider_project_planning.py -q`.
 - Result: NOT RUN in this environment. No PASS is claimed.
