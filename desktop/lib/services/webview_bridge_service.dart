@@ -1498,7 +1498,7 @@ class WebViewBridgeService {
                   isChatGPTSseTerminal(latestSse));
           debugPrint(
             'CHATGPT EXECUTION EXTRACTION FAILED '
-            'sseLength=\${latestSse.length} '
+            'sseLength=' + latestSse.length.toString() + ' '
             'transferComplete=$streamTransferComplete '
             'streamComplete=$executionStreamComplete',
           );
