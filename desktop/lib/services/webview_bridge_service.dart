@@ -1381,7 +1381,8 @@ class WebViewBridgeService {
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
         if ((interactionKind == 'planning' ||
-                interactionKind == 'semantic_admission') &&
+                interactionKind == 'semantic_admission' ||
+                interactionKind == 'execution') &&
             latestSse is String &&
             latestSse.trim().isNotEmpty) {
           debugPrint(
@@ -1392,12 +1393,12 @@ class WebViewBridgeService {
             ),
           );
         }
-        if (interactionKind == 'planning' &&
+        if ((interactionKind == 'planning' ||
+                interactionKind == 'execution') &&
             latestSse is String &&
             latestSse.trim().isNotEmpty) {
-          debugPrint(
-            inspectChatGPTPlanningRawResponse(latestSse),
-          );
+          debugPrint(inspectChatGPTResponseEventDiagnostics(latestSse));
+        }
           debugPrint(
             'CHATGPT PLANNING RAW ROUTING '
             'request_capture=' +
@@ -2814,6 +2815,118 @@ JSON.stringify({
                       : null,
         };
       }).toList();
+    }
+    return summary;
+  }
+
+  @visibleForTesting
+  static String inspectChatGPTResponseEventDiagnostics(String sseText) {
+    final events = <Map<String, dynamic>>[];
+    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+      final line = rawLine.trim();
+      if (!line.startsWith('data:')) continue;
+      final payload = line.substring(5).trim();
+      if (payload.isEmpty || payload == '[DONE]') continue;
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(payload);
+      } catch (_) {
+        events.add({'kind': 'unparsed', 'bytes': payload.length});
+        continue;
+      }
+      events.add(_summarizeChatGPTResponseEvent(decoded));
+    }
+    final extracted = extractChatGPTResponseFromSse(sseText);
+    var responseJsonParseable = false;
+    String? responseJsonType;
+    List<String>? responseJsonKeys;
+    if (extracted != null) {
+      try {
+        final value = jsonDecode(extracted);
+        responseJsonParseable = true;
+        responseJsonType = value is Map
+            ? 'object'
+            : value is List
+                ? 'array'
+                : value is String
+                    ? 'string'
+                    : value is num
+                        ? 'number'
+                        : value is bool
+                            ? 'bool'
+                            : 'null';
+        if (value is Map) {
+          responseJsonKeys =
+              value.keys.map((key) => key.toString()).toList()..sort();
+        }
+      } catch (_) {
+        // Never log response text; only report structural metadata.
+      }
+    }
+    return 'CHATGPT RESPONSE SSE EVENT DIAGNOSTICS ' + jsonEncode({
+      'event_count': events.length,
+      'events': events,
+      'extracted_chars': extracted?.length ?? 0,
+      'extracted_json_parseable': responseJsonParseable,
+      'extracted_json_type': responseJsonType,
+      if (responseJsonKeys != null) 'extracted_json_keys': responseJsonKeys,
+      'extracted_is_completion_marker': isTransientProviderState(extracted ?? ''),
+    });
+  }
+
+  static Map<String, dynamic> _summarizeChatGPTResponseEvent(dynamic value) {
+    if (value is List) {
+      return {
+        'kind': 'patch_batch',
+        'patch_count': value.length,
+        'patches': value.take(30).map(_summarizeChatGPTResponseEvent).toList(),
+      };
+    }
+    if (value is! Map) {
+      return {'kind': 'non_object', 'value_type': value.runtimeType.toString()};
+    }
+    final summary = <String, dynamic>{
+      'kind': 'event',
+      'operation': value['o'],
+      'path': value['p'],
+    };
+    final patchValue = value['v'];
+    if (patchValue is String) {
+      summary['value_type'] = 'string';
+      summary['value_length'] = patchValue.length;
+    } else if (patchValue is List) {
+      summary['value_type'] = 'list';
+      summary['patch_count'] = patchValue.length;
+      summary['patches'] =
+          patchValue.take(30).map(_summarizeChatGPTResponseEvent).toList();
+    } else if (patchValue is Map) {
+      summary['value_type'] = 'map';
+      final message = patchValue['message'];
+      if (message is Map) {
+        final author = message['author'];
+        final content = message['content'];
+        summary['author_role'] = author is Map ? author['role'] : null;
+        if (content is Map) {
+          summary['content_type'] = content['content_type'];
+          final parts = content['parts'];
+          if (parts is List) {
+            summary['parts_count'] = parts.length;
+            summary['string_part_chars'] = parts
+                .whereType<String>()
+                .fold<int>(0, (total, part) => total + part.length);
+          }
+          if (content['text'] is String) {
+            summary['content_text_chars'] =
+                (content['text'] as String).length;
+          }
+        }
+      }
+      if (patchValue['type'] is String) {
+        summary['message_type'] = patchValue['type'];
+      }
+    } else {
+      summary['value_type'] =
+          patchValue == null ? 'null' : patchValue.runtimeType.toString();
     }
     return summary;
   }
