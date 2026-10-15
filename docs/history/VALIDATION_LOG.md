@@ -691,3 +691,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Scope: preserve explicit provider failure reasons and raw failure payloads rather than masking them as an empty response.
 - Status after transfer: implementation is present on `main`; backend tests and `git diff --check` remain pending on the developer machine. No PASS is claimed, and the underlying network disconnect is not claimed fixed.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Integration checkpoint: provider planning JSON contract transferred to main (NOT ACCEPTED)
+
+- PR #297 merged into `main` with merge commit `363da9171f109351c539104220d60f2c26972913`.
+- Scope: make the provider planning payload explicitly require one RFC 8259 JSON object without Markdown/prose and add prompt-contract regression assertions.
+- Backend tests and real Desktop E2E remain pending on the developer machine. No PASS is claimed; this is implementation transfer only.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
