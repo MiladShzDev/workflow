@@ -1,3 +1,12 @@
+## 2026-10-15 — Incomplete execution SSE acceptance guard (validation pending)
+
+- Latest Desktop log showed execution SSE capture incomplete (12,717 characters, no terminal marker) while the bridge treated a 187-character non-JSON text as acceptable.
+- Desktop execution response acceptance now requires the captured stream to be complete; a focused regression test was added. This change is not yet locally validated.
+- Required: focused Flutter test, `flutter analyze`, and fresh real macOS Desktop E2E confirming exact file read-back and no unrelated changes.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Execution SSE extraction diagnostics (validation pending)
 
 - Added privacy-safe ChatGPT execution SSE event/response-shape diagnostics and a Flutter regression test. The supplied trace lacks the raw SSE payload, so the exact extraction failure remains undetermined.
