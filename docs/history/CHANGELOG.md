@@ -1,3 +1,9 @@
+## 2026-10-11 — Preserve provider failure diagnostics (local validation pending)
+
+- `ProviderBridge.execute` now recognizes explicit `success: false` provider envelopes before response parsing and returns their reason instead of masking them as `Provider returned an empty response`.
+- Added a regression test for the reported `Server disconnected without sending a response.` reason, asserting the response pipeline is not called for a failure envelope.
+- Source changes are on branch `fix/provider-bridge-preserve-provider-failure-reason`. Local backend tests and `git diff --check` remain pending; no runtime fix for the underlying disconnect is claimed.
+
 ## 2026-10-11 — Phase 25.7 — add installer-size failure diagnostic (validation pending)
 
 - Added the generated installer character count to the bounded WebView evaluation-error log to help investigate `FWFEvaluateJavaScriptError` occurring before the installer-entry marker.

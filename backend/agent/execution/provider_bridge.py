@@ -142,6 +142,38 @@ class ProviderBridge:
                 interaction_kind=interaction_kind,
             )
             latency_ms = (time.perf_counter() - started_at) * 1000.0
+
+            # Provider adapters may return an explicit failure envelope rather
+            # than raising. Do not parse that envelope as user-facing content:
+            # doing so hides the provider's diagnostic behind
+            # "Provider returned an empty response".
+            if isinstance(raw_result, dict) and raw_result.get("success") is False:
+                failure_reason = raw_result.get("reason")
+                if not isinstance(failure_reason, str) or not failure_reason.strip():
+                    failure_reason = raw_result.get("error")
+                if not isinstance(failure_reason, str) or not failure_reason.strip():
+                    failure_reason = "Provider reported failure"
+
+                result = {
+                    "success": False,
+                    "provider": provider_name,
+                    "request_id": request_id,
+                    "reason": failure_reason.strip(),
+                    "result": "",
+                    "actions": [],
+                    "raw": raw_result,
+                }
+                self._record_task_outcome(
+                    provider, request_id, "text-generation", False, latency_ms
+                )
+                await event_manager.publish({
+                    "type": "provider_error",
+                    "request_id": request_id,
+                    "provider": provider_name,
+                    "result": result,
+                })
+                return result
+
             pipeline_result = self.response_pipeline.process(raw_result)
             structured_response = pipeline_result["response"]
             normalized_actions = pipeline_result["actions"]
