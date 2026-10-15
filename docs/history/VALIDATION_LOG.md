@@ -751,3 +751,12 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Developer ran `python -m pytest tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py tests/test_task_scheduler.py -q`: **1 failed, 11 passed**. The failure was `test_provider_path_traversal_action_is_rejected_before_workspace_write`, which returned `semantic_resolution_failed` before the explicitly selected provider could return an action for normal validation.
 - Updated `backend/agent/execution/execution_engine.py` in commit `f5623fc5eb4f4c28de533607aeb1a53da60f6535`: when an explicit `provider_name` is supplied, local semantic-resolution failure now falls through to that provider instead of terminating early. Provider-returned actions remain subject to strict ActionProtocol normalization and the existing ActionValidator/ActionExecutor boundary.
 - This is a targeted regression fix, not a test pass. The same focused test command must be rerun locally; additional failures must be addressed before claiming validation. PR #298 remains unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Semantic verification operation admission transferred to main (validation pending)
+
+- Applied the isolated semantic-admission slice from PR #300 directly to `main`, without merging its diverged branch history: `backend/agent/semantic/nlu.py` now recognizes explicit `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` plan steps; non-negative integer dependency indexes are normalized to canonical decimal strings while booleans and negative indexes remain invalid.
+- Added `backend/tests/test_semantic_admission_verification_operations.py` covering the nine-step acceptance graph, dependency normalization/rejection, and bounded provider failure diagnostics.
+- Source transfer commits: `8e88a7f873adb93cbed8691d757c4f02d3411d6a` and `e741176a6a362a7f386bce30845519bb91e8f895`.
+- Tests were not run in this editing environment. Run from `backend/`: `python -m unittest tests.test_semantic_admission_verification_operations -v`, then the relevant semantic resolver/provider regression tests. This admission layer remains declarative and does not prove operation execution.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until the real Desktop E2E creates both required files, reads back their exact contents, and displays them without restart. Phase 26 remains blocked.
