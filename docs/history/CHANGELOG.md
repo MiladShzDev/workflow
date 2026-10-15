@@ -1,3 +1,9 @@
+
+
+## 2026-10-15 — Provider observer timeout diagnostics
+
+- Added privacy-safe timeout diagnostics for provider WebViews, including page readiness/URL, response-container counts and lengths, send/stop control counts, input availability, and the pre-send baseline. Response text and prompt content are not logged.
+- This is diagnostic instrumentation only; it does not change response acceptance or Workspace execution behavior. Local Flutter tests and a fresh real Desktop E2E are pending.
 ## 2026-10-15 — Explicit SSE capture completion guard
 
 - A terminal marker no longer overrides `capture_complete=false`; execution acceptance requires explicit capture completion and complete bridge transfer.
