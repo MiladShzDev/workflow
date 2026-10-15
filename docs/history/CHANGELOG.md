@@ -287,3 +287,8 @@
 
 - Merged PR #295 into `main` (merge commit `e0e741a635fe43942ef0eb925faf5a5aa2f1c339`) to continue implementation directly on `main`.
 - This is a code-transfer checkpoint only, not acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop E2E creates both required Workspace files and verifies exact read-back. Phase 26 remains blocked.
+
+
+### 2026-10-15 — Provider failure diagnostics integrated into main
+
+- Merged PR #296 (merge commit `3c915718e174e09205acd63853b836990883928e`) to continue implementation on `main`. Provider failure-reason propagation is not yet locally validated; no acceptance is implied.
