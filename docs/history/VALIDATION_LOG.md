@@ -683,3 +683,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Local formatting, analysis, focused tests, and real Desktop E2E were **not run as part of this GitHub merge operation**. No PASS is claimed.
 - Phase 26 remains blocked by the Phase 25.7 acceptance gate.
 - Next work proceeds directly on `main`: inspect the merged state, record remaining gaps, and integrate the next dependent implementation slice without treating merged code as accepted.
+
+
+## 2026-10-15 — Integration checkpoint: provider failure diagnostics transferred to main (NOT ACCEPTED)
+
+- PR #296 merged into `main` with merge commit `3c915718e174e09205acd63853b836990883928e`.
+- Scope: preserve explicit provider failure reasons and raw failure payloads rather than masking them as an empty response.
+- Status after transfer: implementation is present on `main`; backend tests and `git diff --check` remain pending on the developer machine. No PASS is claimed, and the underlying network disconnect is not claimed fixed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
