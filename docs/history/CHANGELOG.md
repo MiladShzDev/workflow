@@ -1,3 +1,11 @@
+## 2026-10-15 — Batch 25.8 initial artifact capability registry
+
+- Added explicit format capability, requirement and validation-result contracts with duplicate registration rejection, dependency probes, payload size bounds, and validators for text, Markdown, JSON, CSV and ZIP container structure.
+- Added opt-in `format_id` to Task output contracts and validation before canonical Action binding. Legacy contracts without `format_id` retain existing behavior.
+- Added focused tests; they remain unrun locally. Binary output/mutation, Workspace read-back, verification evidence, and real Desktop E2E remain pending. No acceptance status is implied.
+
+---
+
 
 
 ## 2026-10-15 — Provider observer timeout diagnostics
