@@ -403,3 +403,9 @@
 
 - Ported focused tests for bounded bridge capture diagnostics, SSE reconstruction/terminal detection, strict planning-envelope extraction, ambiguity rejection, and safe backend-correction forwarding of complete invalid candidates. Commits: `00a9a7be58a434cf37c4edc1dca25e6c380c1c18`, `74bfbd4d40e59d04041170609908404e2f00eeab`.
 - Validation was not run per user direction; no pass claim or Phase 25.7 acceptance is implied.
+
+
+### 2026-10-15 — Fresh Semantic DOM fallback
+
+- Ported a narrow PR #302 fallback path: completed SSE without an extractable semantic graph may use a fresh DOM response/body delta only when semantic shape checks pass, assistant-message count increases, and prompt/baseline replay is rejected. Added three focused regression tests. Commits: `b76bcbadc16e0abd47cdc7c578934a260b8f5d65`, `efa9a76a4440858f225dbf1ab114fa940173175a`.
+- No adaptive capture-budget increase or full PR #302 merge. Validation was not run per user direction; Phase 25.7 remains OPEN / NOT ACCEPTED.
