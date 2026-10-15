@@ -1,0 +1,811 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:desktop/services/webview_bridge_service.dart';
+
+void main() {
+  test('SSE capture diagnostics report bounded metadata without provider content', () {
+    const secretPayload =
+        '{"p":"/message/content/parts/0","o":"append","v":"SECRET_PLAN_TEXT"}';
+    final sse = [
+      'data: ' + secretPayload,
+      'data: not-json',
+      'data: [DONE]',
+    ].join('\n');
+
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'planning',
+      captureComplete: false,
+    );
+
+    expect(diagnostics, contains('CHATGPT SSE CAPTURE DIAGNOSTICS'));
+    expect(diagnostics, contains('"interaction_kind":"planning"'));
+    expect(diagnostics, contains('"capture_complete":false'));
+    expect(diagnostics, contains('"data_line_count":3'));
+    expect(diagnostics, contains('"valid_json_data_line_count":1'));
+    expect(diagnostics, contains('"invalid_json_data_line_count":1'));
+    expect(diagnostics, contains('"done_marker_count":1'));
+    expect(diagnostics, isNot(contains('SECRET_PLAN_TEXT')));
+  });
+
+  test('bounds ChatGPT payloads crossing the WebKit bridge', () {
+    expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
+    expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
+  });
+
+  test('detects a terminal status patch even when the reader is not done', () {
+    final sse = 'data: ' + jsonEncode({
+      'v': [
+        {
+          'o': 'append',
+          'p': '/message/content/parts/0',
+          'v': '{"plan_id":"plan-1"}',
+        },
+        {
+          'o': 'replace',
+          'p': '/message/status',
+          'v': 'finished_successfully',
+        },
+      ],
+    });
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+  });
+
+  test('detects terminal markers across CRLF SSE framing and end_turn patches', () {
+    final sse = 'data: ' +
+        jsonEncode({
+          'o': 'replace',
+          'p': '/message/end_turn',
+          'v': true,
+        }) +
+        '\r\n\r\n';
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+    expect(
+      WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/content/parts/0","o":"append","v":"finished_successfully"}\n'),
+      isFalse,
+    );
+  });
+
+  test('recognizes the standard SSE DONE marker without reader completion', () {
+    expect(WebViewBridgeService.isChatGPTSseTerminal('data: [DONE]\n'), isTrue);
+    expect(WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/status","o":"replace","v":"in_progress"}\n'), isFalse);
+  });
+
+  test('extracts response from an open SSE snapshot with a terminal event', () {
+    final response = '{"schema_version":"1","plan_id":"plan-1"}';
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': response,
+      }),
+      'data: ' + jsonEncode({
+        'v': [
+          {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
+        ],
+      }),
+    ].join('\n');
+
+    final payload = {
+      'semantic_sse': '',
+      'latest_sse': sse,
+      'latest_sse_complete': false,
+    };
+    expect(
+      WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+        payload,
+        interactionKind: 'planning',
+      ),
+      response,
+    );
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+  });
+
+  test('extracts semantic JSON from a raw ChatGPT response body', () {
+    const semantic = {
+      'intent_class': 'PROJECT',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'Create a small project',
+      'operations': <dynamic>[],
+    };
+
+    final result = WebViewBridgeService.extractChatGPTJsonFromSse(
+      jsonEncode(semantic),
+    );
+
+    expect(result, jsonEncode(semantic));
+  });
+
+  test('extracts semantic JSON from a JSON-encoded response string', () {
+    const semantic = {
+      'intent_class': 'PROJECT',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'Create a small project',
+      'operations': <dynamic>[],
+    };
+
+    final result = WebViewBridgeService.extractChatGPTJsonFromSse(
+      jsonEncode(jsonEncode(semantic)),
+    );
+
+    expect(result, jsonEncode(semantic));
+  });
+
+  test('continues to extract semantic JSON from conventional SSE data lines', () {
+    const semantic = {
+      'intent_class': 'PROJECT',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'Create a small project',
+      'operations': <dynamic>[],
+    };
+
+    final result = WebViewBridgeService.extractChatGPTJsonFromSse(
+      'data: ${jsonEncode(semantic)}\n\ndata: [DONE]\n',
+    );
+
+    expect(result, jsonEncode(semantic));
+  });
+
+  test('extracts semantic JSON from doubly encoded nested response text', () {
+    const semantic = {
+      'intent_class': 'PROJECT',
+      'language': 'en',
+      'confidence': 0.99,
+      'goal': 'Create a small project',
+      'operations': <dynamic>[
+        {'kind': 'create_file'},
+      ],
+    };
+
+    final nested = jsonEncode({
+      'message': {
+        'content': jsonEncode(jsonEncode(semantic)),
+      },
+    });
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(jsonEncode(nested)),
+      jsonEncode(semantic),
+    );
+  });
+
+  test('extracts semantic JSON after repeated escaped-quote normalization', () {
+    const semantic =
+        r'{"intent_class":"PROJECT","language":"en","confidence":0.99,"goal":"Create a small project","operations":[{"kind":"create_file"}]}';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(semantic),
+      contains('"intent_class":"PROJECT"'),
+    );
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(semantic),
+      contains('"operations"'),
+    );
+  });
+
+  test('reconstructs semantic JSON split across streamed string fragments', () {
+    const fragments = [
+      '{"intent_class":"PROJECT",',
+      '"language":"en","confidence":0.99,',
+      '"evidence":["user requested a project"],',
+      '"goal":"Create Batch25Acceptance",',
+      '"operations":[{"kind":"create_file"}]}',
+    ];
+
+    final sse = fragments
+            .map(
+              (fragment) => 'data: ${jsonEncode({
+                'message': {
+                  'content': {
+                    'parts': [fragment],
+                  },
+                },
+              })}',
+            )
+            .join('\n') +
+        '\ndata: [DONE]\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(sse),
+      '{"intent_class":"PROJECT","language":"en","confidence":0.99,"evidence":["user requested a project"],"goal":"Create Batch25Acceptance","operations":[{"kind":"create_file"}]}',
+    );
+  });
+
+  test('reconstructs ChatGPT delta patch stream without protocol-string pollution', () {
+    final events = [
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': ['{"intent_class":"PROJECT",'],
+            },
+          },
+        },
+      },
+      {
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '"language":"en","confidence":0.99,',
+      },
+      {
+        'p': '',
+        'o': 'patch',
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"goal":"Create Batch25Acceptance",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"operations":[{"kind":"create_file"}]}',
+          },
+          {
+            'p': '/message/status',
+            'o': 'replace',
+            'v': 'finished_successfully',
+          },
+        ],
+      },
+    ];
+
+    final sse = events
+            .map((event) => 'data: ${jsonEncode(event)}')
+            .join('\n') +
+        '\ndata: [DONE]\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(sse),
+      '{"intent_class":"PROJECT","language":"en","confidence":0.99,"goal":"Create Batch25Acceptance","operations":[{"kind":"create_file"}]}',
+    );
+  });
+
+  test('reconstructs ChatGPT planning from a patch array without outer operation', () {
+    final events = [
+      {
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '{"schema_version":"1","plan_id":"plan-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"mission_id":"mission-1","project_id":"project-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}',
+          },
+          {
+            'p': '/message/status',
+            'o': 'replace',
+            'v': 'finished_successfully',
+          },
+        ],
+      },
+    ];
+
+    final sse = events.map((event) => 'data: ${jsonEncode(event)}').join('\n') +
+        '\ndata: [DONE]\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      '{"schema_version":"1","plan_id":"plan-1",'
+      '"mission_id":"mission-1","project_id":"project-1",'
+      '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}',
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        WebViewBridgeService.extractChatGPTResponseFromSse(sse)!,
+      ),
+      isTrue,
+    );
+  });
+
+  test('extracts a generic execution response from ChatGPT delta SSE', () {
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '{"actions":[{"name":"create_file","parameters":{"path":"README.md","content":"ok"}}]}',
+      })}',
+      'data: [DONE]',
+    ].join('\n');
+
+    final result = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
+
+    expect(result, contains('"actions"'));
+    expect(result, contains('create_file'));
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkResponse(result!),
+      isTrue,
+    );
+  });
+
+  test('replacement events supersede earlier ChatGPT content deltas', () {
+    final events = [
+      {
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '{"schema_version":"1","plan_id":"partial",',
+      },
+      {
+        'p': '/message/content/parts/0',
+        'o': 'replace',
+        'v': '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+            '"project_id":"project-1","workspace_id":"workspace-1",'
+            '"project_intent":"Create Batch25Acceptance"}',
+      },
+      {
+        'p': '/message/status',
+        'o': 'replace',
+        'v': 'finished_successfully',
+      },
+    ];
+    final sse = events
+            .map((event) => 'data: ${jsonEncode(event)}')
+            .join('\n') +
+        '\ndata: [DONE]\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+      '"project_id":"project-1","workspace_id":"workspace-1",'
+      '"project_intent":"Create Batch25Acceptance"}',
+    );
+  });
+
+  test('accepts serialized planning deltas when the first JSON key is split', () {
+    const firstFragment = '{"';
+    const secondFragment =
+        'schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",';
+    const thirdFragment =
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create Batch25Acceptance"}';
+
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': firstFragment,
+      }),
+      'data: ' + jsonEncode(secondFragment),
+      'data: ' + jsonEncode(thirdFragment),
+      'data: [DONE]',
+    ].join('\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      firstFragment + secondFragment + thirdFragment,
+    );
+  });
+
+  test('replays nested ChatGPT patch batches regardless of outer operation', () {
+    final events = [
+      {
+        'p': '/message',
+        'o': 'replace',
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '{"schema_version":"1","plan_id":"plan-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"mission_id":"mission-1","project_id":"project-1",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}',
+          },
+          {
+            'p': '/message/status',
+            'o': 'replace',
+            'v': 'finished_successfully',
+          },
+        ],
+      },
+    ];
+    final sse = events
+            .map((event) => 'data: ${jsonEncode(event)}')
+            .join('\n') +
+        '\ndata: [DONE]\n';
+    const expected = '{"schema_version":"1","plan_id":"plan-1",'
+        '"mission_id":"mission-1","project_id":"project-1",'
+        '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}';
+
+    expect(WebViewBridgeService.extractChatGPTResponseFromSse(sse), expected);
+
+    final semanticEvents = [
+      {
+        'p': '/message',
+        'o': 'replace',
+        'v': [
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '{"intent_class":"PROJECT","language":"en","confidence":1.0,',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"evidence":["user requested a project"],"goal":"Create Batch25Acceptance",',
+          },
+          {
+            'p': '/message/content/parts/0',
+            'o': 'append',
+            'v': '"operations":[]}',
+          },
+        ],
+      },
+    ];
+    final semanticSse = semanticEvents
+            .map((event) => 'data: ${jsonEncode(event)}')
+            .join('\n') +
+        '\ndata: [DONE]\n';
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(semanticSse),
+      '{"intent_class":"PROJECT","language":"en","confidence":1.0,'
+      '"evidence":["user requested a project"],"goal":"Create Batch25Acceptance",'
+      '"operations":[]}',
+    );
+  });
+
+  test('reconstructs planning JSON when later SSE deltas are JSON strings', () {
+    const firstFragment =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",';
+    const secondFragment = '"project_id":"project-1","workspace_id":"workspace-1",';
+    const thirdFragment = '"project_intent":"Create Batch25Acceptance"}';
+
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': firstFragment,
+      }),
+      'data: ' + jsonEncode(secondFragment),
+      'data: ' + jsonEncode(thirdFragment),
+      'data: [DONE]',
+    ].join('\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      firstFragment + secondFragment + thirdFragment,
+    );
+  });
+
+  test('accepts a request-scoped semantic network response as a complete admission payload', () {
+    const semantic =
+        '{"intent_class":"PROJECT","language":"en","confidence":1.0,'
+        '"goal":"Create Batch25Acceptance","operations":[]}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(semantic),
+      isTrue,
+    );
+  });
+
+  test('rejects incomplete ChatGPT planning network candidates', () {
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse('{'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse('x'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        '{"actions":[]}',
+      ),
+      isFalse,
+    );
+  });
+
+  test('accepts a complete ChatGPT planning network payload', () {
+    const planning =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create Batch25Acceptance"}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(planning),
+      isTrue,
+    );
+  });
+
+  test('does not require semantic intent markers for execution responses', () {
+    const response = '{"actions":[{"name":"create_file","parameters":{}}]}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkResponse(response),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(response),
+      isFalse,
+    );
+  });
+
+  test('ignores ChatGPT input and system envelopes when extracting provider response', () {
+    final events = [
+      {'p':'','o':'add','v':{'message':{'author':{'role':'system'},'content':{'content_type':'text','parts':['MYAGENT generic Project planner.']}}}},
+      {'p':'','o':'add','v':{'type':'input_message','message':{'author':{'role':'user'},'content':{'content_type':'text','parts':['Create Batch25Acceptance with README.md.']}}}},
+      {'p':'','o':'add','v':{'message':{'author':{'role':'assistant'},'content':{'content_type':'text','parts':['{"schema_version":"1","plan_id":"plan-1",']}}}},
+      {'p':'/message/content/parts/0','o':'append','v':'"project_intent":"Create Batch25Acceptance"}'},
+    ];
+    final sse = events.map((event) => 'data: ${jsonEncode(event)}').join('\n') + '\ndata: [DONE]\n';
+    final result = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
+    expect(result, '{"schema_version":"1","plan_id":"plan-1","project_intent":"Create Batch25Acceptance"}');
+    expect(result, isNot(contains('MYAGENT generic Project planner')));
+    expect(result, isNot(contains('Create Batch25Acceptance with README.md')));
+  });
+
+  test('planning candidate diagnostics report incomplete JSON without raw content', () {
+    const response = '{"plan_id":"secret-plan",';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningCandidate(
+      response,
+      streamComplete: false,
+      networkAcceptable: false,
+    );
+
+    expect(diagnostics, contains('CHATGPT PLANNING CANDIDATE DIAGNOSTICS'));
+    expect(diagnostics, contains('"stream_complete":false'));
+    expect(diagnostics, contains('"network_acceptable":false'));
+    expect(diagnostics, contains('"json_parseable":false'));
+    expect(diagnostics, isNot(contains('secret-plan')));
+  });
+
+  test('planning candidate diagnostics report valid JSON object keys only', () {
+    const response = '{"workspace_id":"secret-workspace","plan_id":"secret-plan"}';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningCandidate(
+      response,
+      streamComplete: true,
+      networkAcceptable: false,
+    );
+
+    expect(diagnostics, contains('"stream_complete":true'));
+    expect(diagnostics, contains('"network_acceptable":false'));
+    expect(diagnostics, contains('"json_parseable":true'));
+    expect(diagnostics, contains('"json_type":"object"'));
+    expect(diagnostics, contains('"json_keys":["plan_id","workspace_id"]'));
+    expect(diagnostics, isNot(contains('secret-workspace')));
+    expect(diagnostics, isNot(contains('secret-plan')));
+  });
+
+  test('planning diagnostics summarize protocol events without exposing raw stream', () {
+    const sse = 'data: {"p":"","o":"add","v":{"message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["MYAGENT generic Project planner."]}}}}\n';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
+    expect(diagnostics, contains('CHATGPT PLANNING SSE DIAGNOSTICS'));
+    expect(diagnostics, contains('"author_role":"system"'));
+    expect(diagnostics, contains('"has_prompt_markers":true'));
+    expect(diagnostics, isNot(contains('MYAGENT generic Project planner.')));
+  });
+  test('planning diagnostics summarize nested patch metadata without contents', () {
+    final sse = 'data: ' + jsonEncode({
+      'v': [
+        {
+          'o': 'append',
+          'p': '/message/content/parts/0',
+          'v': 'private assistant fragment',
+        },
+        {
+          'o': 'replace',
+          'p': '/message/status',
+          'v': 'finished_successfully',
+        },
+      ],
+    });
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
+
+    expect(diagnostics, contains('"patch_count":2'));
+    expect(diagnostics, contains('"operation":"append"'));
+    expect(diagnostics, contains('"path":"/message/content/parts/0"'));
+    expect(diagnostics, contains('"operation":"replace"'));
+    expect(diagnostics, contains('"path":"/message/status"'));
+    expect(diagnostics, contains('"value_length":26'));
+    expect(diagnostics, contains('"value_length":21'));
+    expect(diagnostics, isNot(contains('private assistant fragment')));
+    expect(diagnostics, isNot(contains('finished_successfully')));
+  });
+
+  test('formats planning provider diagnostics without exposing raw SSE', () {
+    const sse = 'data: {"p":"/message/content/parts/0","o":"append","v":"{\\"plan_id\\":\\"plan-1\\"}"}';
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
+    expect(diagnostics, contains('CHATGPT PLANNING SSE DIAGNOSTICS'));
+    expect(diagnostics, contains('"operation":"append"'));
+    expect(diagnostics, contains('"/message/content/parts/0"'));
+    expect(diagnostics, isNot(contains('"plan_id":"plan-1"')));
+  });
+  test('reports JSON null versus string null from raw planning SSE', () {
+    const jsonNullSse =
+        'data: {"p":"/message/content/parts/0","o":"append","v":"'
+        '"routing_requirements":[{"min_context_capacity":null}]}"}';
+
+    expect(
+      WebViewBridgeService.inspectChatGPTPlanningRoutingThresholds(jsonNullSse),
+      'min_context_capacity=json-null',
+    );
+
+    const stringNullSse =
+        'data: {"p":"/message/content/parts/0","o":"append","v":"'
+        '"routing_requirements":[{"min_context_capacity":"null"}]}"}';
+
+    expect(
+      WebViewBridgeService.inspectChatGPTPlanningRoutingThresholds(stringNullSse),
+      'min_context_capacity=string-null',
+    );
+  });
+
+  test('reads latest generic ChatGPT SSE from the network probe payload', () {
+    final payload = {
+      'semantic_sse': '',
+      'semantic_sse_at': 0,
+      'latest_sse': 'data: {"p":"/message/content/parts/0","o":"append","v":"hello"}',
+      'latest_sse_at': 12345,
+    };
+
+    expect(
+      WebViewBridgeService.extractChatGPTLatestSseFromProbePayload(payload),
+      payload['latest_sse'],
+    );
+    expect(
+      WebViewBridgeService.extractChatGPTLatestSseAtFromProbePayload(payload),
+      12345,
+    );
+  });
+
+  test('reconstructs planning JSON across incremental ChatGPT delta snapshots', () {
+    const fragments = [
+      '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",',
+      '"project_id":"project-1","workspace_id":"workspace-1",',
+      '"project_intent":"Create Batch25Acceptance","mission_objective":"Create and verify files"}',
+    ];
+
+    final latestSse = fragments
+        .map(
+          (fragment) => 'data: ' +
+              jsonEncode({
+                'p': '/message/content/parts/0',
+                'o': 'append',
+                'v': fragment,
+              }),
+        )
+        .join('\n') +
+        '\ndata: [DONE]\n';
+
+    final result = WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+      {
+        'semantic_sse': '',
+        'semantic_sse_at': 1,
+        'latest_sse': latestSse,
+        'latest_sse_at': 2,
+      },
+      interactionKind: 'planning',
+    );
+
+    expect(result, contains('"schema_version":"1"'));
+    expect(result, contains('"project_id":"project-1"'));
+    expect(result, contains('"project_intent":"Create Batch25Acceptance"'));
+  });
+
+  test('uses generic latest SSE for planning instead of semantic admission SSE', () {
+    final semanticSse = [
+      'data: ' + jsonEncode({
+        'intent_class': 'PROJECT',
+        'language': 'en',
+        'confidence': 1.0,
+        'goal': 'Create Batch25Acceptance',
+        'operations': [],
+      }),
+      'data: [DONE]',
+    ].join('\n');
+
+    final planning = {
+      'schema_version': '1',
+      'plan_id': 'plan-1',
+      'mission_id': 'mission-1',
+      'project_id': 'project-1',
+      'workspace_id': 'workspace-1',
+      'project_intent': 'Create Batch25Acceptance',
+      'mission_objective': 'Create and verify files',
+      'architecture_intent': ['small project'],
+      'phases': [],
+      'batches': [],
+      'tasks': [],
+      'routing_requirements': [],
+      'execution_constraints': [],
+      'verification_intent': ['verify files'],
+    };
+    final latestSse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': jsonEncode(planning),
+      }),
+      'data: [DONE]',
+    ].join('\n');
+
+    final payload = {
+      'semantic_sse': semanticSse,
+      'semantic_sse_at': 1,
+      'latest_sse': latestSse,
+      'latest_sse_at': 2,
+    };
+
+    expect(
+      WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+        payload,
+        interactionKind: 'planning',
+      ),
+      jsonEncode(planning),
+    );
+  });
+  test('accepts planning string deltas before plan_id appears', () {
+    const initial = '{"workspace_id":"workspace-1",';
+    const routing = '"routing_requirements":[{"min_context_capacity":1000}],';
+    const finalFields = '"schema_version":"1","plan_id":"plan-1"}';
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'text',
+              'parts': [initial],
+            },
+          },
+        },
+      }),
+      'data: ' + jsonEncode(routing),
+      'data: ' + jsonEncode(finalFields),
+      'data: [DONE]',
+    ].join('\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      initial + routing + finalFields,
+    );
+  });
+
+  test('rejects the canonical semantic schema template', () {
+    const template = {
+      'intent_class': 'PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS',
+      'language': 'language tag or unknown',
+      'confidence': 0.0,
+      'evidence': ['short factual evidence for the classification'],
+      'goal': 'canonical goal or empty',
+      'operations': [
+        {'kind': 'canonical operation kind'},
+      ],
+    };
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(jsonEncode(template)),
+      isNull,
+    );
+  });
+}

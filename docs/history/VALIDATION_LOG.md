@@ -1,3 +1,260 @@
+## 2026-10-11 — Phase 25.7 — inert WebKit payload-size ladder (REMOTE DIAGNOSTIC EDIT / LOCAL VALIDATION PENDING)
+
+- Source commit: `2c1a0b7357498e367a15028f5171e4c3e9f84063`.
+- After the Network Probe installer evaluation fails, the desktop bridge now evaluates inert, comment-only JavaScript payloads at approximately 4, 8, 16, 24, and 32 KiB and logs a bounded PASS/FAIL result for each. Each probe is syntactically simple and contains no page access, network calls, user content, `eval`, or `new Function`.
+- Purpose: determine whether WebKit rejects source payloads near the generated installer size. This ladder does **not** parse or execute the failed installer and cannot prove that size is the cause; if all sizes pass, the failure remains specific to the installer body or its runtime context.
+- This remote source edit has not been locally formatted, analyzed, tested, built, or run on macOS. Run Dart format/no-change check, focused WebView tests, `flutter analyze`, then rerun the exact macOS desktop scenario and capture every `CHATGPT WEBKIT PAYLOAD SIZE PROBE` line.
+- Acceptance remains unproven: required Workspace files are `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`, and both must be read back from the intended workspace. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — direct WebKit preflight instrumentation (NOT ACCEPTED)
+- Commit `7d5b9605437bda2a39f207d6a8688ba36c9eacec` adds a tiny `runJavaScriptReturningResult` preflight immediately before the generated ChatGPT Network Probe installer; follow-up commit `c6f5cbba14edebf60ecc228556f18a4be7429471` corrects whitespace normalization in its bounded error log. It logs `CHATGPT WEBKIT PREFLIGHT PASS` with a marker/readiness/fetch-type result, or `CHATGPT WEBKIT PREFLIGHT FAIL`.
+- A preflight failure does not prevent the installer attempt. Compare preflight outcome with the installer error and post-failure diagnostic to distinguish general WebKit evaluation failure from an installer-specific failure.
+- This is diagnostic instrumentation only; no root cause or fix is established. Remote source edit has not been locally formatted, analyzed, tested, or run on macOS. The next required evidence is a developer-Mac rerun on this branch.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; required Workspace files still need exact-content creation and read-back. PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
+- Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
+- The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
+- No production-code change is justified by this log alone. Next diagnostic must isolate the generated installer failure without relying on CSP-blocked `eval`/`new Function`; then rerun on macOS with the exact acceptance contents and read back both files.
+- Local validation was not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — installer-size diagnostic (remote edit; validation pending)
+- **Change:** commit `d07cc35f634ea20793915da9000ac94e65c7a1ab` adds `installerScript.length` to the bounded log emitted when WebKit rejects the network-probe installer evaluation.
+- **Rationale:** supplied runtime evidence shows the basic JavaScript bridge remains responsive after `FWFEvaluateJavaScriptError`, but `installerEntered=false`; script size is now recorded to help distinguish a size-related evaluation limit from other causes. This is diagnostic only and does not prove either explanation.
+- **Validation:** no local command run for this remote edit. Dart format/no-change check, focused Flutter tests, `flutter analyze`, and macOS Desktop E2E are **PENDING**. GitHub Actions is not project validation evidence.
+- **Acceptance:** no workspace artifact/read-back evidence. Required `README.md` content is `Batch 25.7 acceptance artifact.` and `acceptance.txt` content is `PROJECT_E2E_OK`. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+- Inspected PR #295 head `94d13f2fcf7953029b6722b940f7549a960f5276` and current `desktop/lib/services/webview_bridge_service.dart`. The implementation directly evaluates the generated installer script; the guarded parse/evaluation wrapper described in the preceding log entry is absent from this file at the inspected head.
+- This is a source/documentation consistency defect, not a confirmed runtime root cause. The supplied runtime symptom remains `FWFEvaluateJavaScriptError`, `installerEntered=false`, no error metadata, and zero probe records.
+- No source fix or local validation is claimed. Repository clone was unavailable in this environment and macOS WebKit cannot be exercised here. Do not use GitHub Actions as project validation.
+- Next: implement a source-consistent diagnostic/fix only after establishing a reproducible local script-level failure; run Dart formatting, focused Flutter tests, `flutter analyze`, and real macOS Desktop E2E locally. Then use the exact required file contents and read back both files from the intended workspace.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — catch probe-installer JavaScript evaluation errors (REMOTE EDIT / LOCAL VALIDATION PENDING)
+- Local evidence for the preceding revision: formatter no-change check passed after formatting, the focused WebView semantic extraction suite passed **35/35**, `flutter analyze` reported 62 info/warning diagnostics with no errors shown, and the macOS app built. The probe installer still failed with `installerEntered=false`; the follow-up bridge diagnostic succeeded but found no installed probe.
+- Source commit: `7626ee80d46ae94f55bf85ccb76d42cf4a8b49ef`. The installer is evaluated inside a guarded wrapper that reports bounded JavaScript error name/message if parsing/evaluation throws before the installer marker runs.
+- This remote edit has not been locally validated. After safely reconciling any local formatter diff, run formatter/no-change check, `flutter analyze`, the focused test, and the real macOS E2E. Inspect `CHATGPT NETWORK PROBE JAVASCRIPT EVALUATION ERROR` or the install result; then use the exact acceptance text and verify both files by reading them from the intended workspace.
+- GitHub Actions is not project validation evidence. Phase 25.7 remains OPEN / NOT ACCEPTED, PR #295 remains draft/unmerged, and Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — capture top-level WebKit installer failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
+- Developer-machine evidence supplied for the preceding source revision: `dart format` write mode followed by no-change format check passed; focused semantic extraction tests passed **35/35**; `flutter analyze` reported 62 info/warning diagnostics, with no analyzer errors shown. The real macOS app built and launched, but Network Probe installation still failed, post-failure JS diagnostics showed the bridge responsive and `probePresent=false`, and repeated diagnostics remained `records=0`.
+- The task run used `PROJECT_EE_OK`, not the acceptance contract's exact `PROJECT_E2E_OK`; no workspace artifact/read-back acceptance is established.
+- Source commit `d2f2fe168c08815262c8883fd35f409d7c6accaf` adds an installer-entry marker and bounded top-level exception metadata (`stage`, error name/message), and exposes both in the existing follow-up diagnostic. This is diagnostic instrumentation only; it has not been locally formatted, analyzed, tested, or run in macOS after the edit.
+- Next local run: pull the branch, run `dart format lib/services/webview_bridge_service.dart`, verify no formatting changes, run `flutter analyze` and the focused test, then repeat the Desktop scenario using the exact task text and provide the post-install diagnostic line. If `installerEntered=false`, investigate parse/evaluation failure; if true, use `probeTopLevelError` / `probeInstallError` to choose the next fix.
+- GitHub Actions must not be used as project validation. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — isolate swallowed probe installer exception (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Local validation evidence: the focused WebView semantic extraction suite passed 35 tests. `flutter analyze` completed with 59 info/warning diagnostics and no reported errors in the pasted output. `dart format --output=none --set-exit-if-changed` reported that the Dart file changed formatting; the formatter must be run in write mode and then the format check repeated.
+- Runtime diagnostic shows the WebView JS bridge remains responsive and browser APIs are present, but the root probe global is absent after installation failure. This still does not reveal the installer’s swallowed exception.
+- Added internal installation-stage tracking (`entry`, `state-init`, `fetch-hook`, `xhr-hook`, `publish-state`) and records only the stage plus bounded JavaScript error name on the target window. The existing post-failure diagnostic now reports this metadata without page/response content.
+- Source commit: `f1bc733fb0be2e3f22b61c2e42e4174c51c9426b`. This is diagnostic instrumentation only; it has not been validated locally and does not claim a fix.
+- Do not use GitHub Actions for project validation. Pull the branch change, run local formatter in write mode, repeat format check, `flutter analyze`, and the focused WebView tests. Then rerun Desktop and provide the `CHATGPT JS BRIDGE POST-INSTALL-FAILURE DIAGNOSTICS` line.
+- Acceptance task must use exact `PROJECT_E2E_OK`; the pasted run used `PROJECT_EE_OK`. Workspace file creation/read-back is still unverified. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — bounded WebKit capability diagnostics after probe-install failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Developer-machine output shows the full network-probe evaluation fails, while a separate minimal JavaScript evaluation succeeds. This narrows the symptom to the installer evaluation or its interaction with the page; it does not establish the exact cause.
+- Expanded the post-failure follow-up evaluation to return only bounded metadata: document ready state, availability types for fetch/XHR/TextDecoder/URL, top-level iframe count, and whether the probe global exists. Error output remains capped and excludes page/response content.
+- This is diagnostic instrumentation only. It does not claim to fix installation or satisfy acceptance.
+- Required local checks before another E2E attempt: `dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart`, `flutter analyze`, and focused WebView bridge tests. Do not use GitHub Actions as the project test/acceptance mechanism.
+- Next runtime evidence: capture the new `CHATGPT JS BRIDGE POST-INSTALL-FAILURE DIAGNOSTICS` line, then select the next change from observed metadata. The task must use the exact expected file content `PROJECT_E2E_OK`; a run using `PROJECT_EE_OK` does not match the acceptance contract.
+- PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — CI result after bridge diagnostic (REMOTE CHECK / INVESTIGATION BLOCKED)
+
+- GitHub Actions for branch head `8ee06452621b0e5c5da10bf8cd612901be326947` report both Desktop CI and Backend CI as **FAILURE**:
+  - Desktop job: `114412680854`, completed in about 9 seconds.
+  - Backend job: `114412680996`, completed in about 2 seconds.
+- The connected GitHub interface returned empty job-step summaries, and downloading the job logs returned `BlobNotFound`; the failing step/annotation could not be established from the available result.
+- These CI failures are not acceptance evidence and must not be treated as passing tests. No workflow rerun was requested because the failure cause is not yet known.
+- Next action: obtain the actual failed-step annotation/log or run local `dart format`, `flutter analyze`, focused Flutter tests, and backend tests on the developer machine before making further implementation edits.
+- Real macOS Desktop E2E and exact workspace file read-back remain unverified. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — diagnose WebKit bridge after probe-install failure (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Static syntax checks of the currently committed network-probe installer (21,843 characters after resolving the Dart interpolation) and response snapshot (15,572 characters) passed in a JavaScript parser. This does not prove WebKit runtime execution succeeds.
+- Added an immediate follow-up JavaScript smoke evaluation after probe installation throws. It has a two-second timeout and logs only whether the bridge responds or the error runtime type; it does not read or log page/response content.
+- Diagnostic interpretation on the next developer-machine run:
+  - `CHATGPT JS BRIDGE POST-INSTALL-FAILURE PASS`: the bridge is still responding, so investigate the installer evaluation/runtime specifically.
+  - `CHATGPT JS BRIDGE POST-INSTALL-FAILURE ERROR: ...`: the bridge is unavailable or unresponsive immediately after the failed installer evaluation.
+- Source commit: `54dfb3dc4b4227ed8a7c714135953e47cd08bff3`.
+- Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT been run after this remote edit. This is diagnostic instrumentation, not a root-cause fix or acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — expose probe-install failure detail (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Latest local evidence: `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart` formatted both files; `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` passed all 35 tests. This was run before the current error-detail logging change.
+- The macOS E2E still reports `CHATGPT NETWORK PROBE INSTALL ERROR: PlatformException`, repeated zero-record diagnostics, and a disconnected Flutter device. The basic JS smoke check passes, so this points to failure in the separate probe evaluation or result handling; the actual native/JavaScript error message was not logged yet.
+- Added a single-attempt guard per controller to avoid retrying the same failed installer on every polling cycle, and bounded error-detail logging (up to 240 characters; no page/response content) to reveal the WebKit failure on the next local run.
+- Source commits: `14797a9d055fd7a10002881d1b1acdc948625336`, `5f9bde6a9f6c5c825179740e1499c047846c34e0`.
+- The current logging/guard change has NOT been locally formatted or tested yet. Real macOS Desktop E2E remains failing/unaccepted. Do not infer that this diagnostic change fixes the root cause.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — isolate network probe installation (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- The developer's latest macOS run showed the basic JavaScript smoke check passing, followed by repeated WebView JavaScript evaluation failures from the response snapshot and network-probe diagnostics reporting zero records. The backend rejected semantic admission as provider_response_unsuccessful.
+- Moved the existing bounded Fetch/XHR probe installer into a separate WebView JavaScript evaluation before the DOM snapshot evaluation. This prevents snapshot-script failure from also preventing probe installation, but does not yet establish why the snapshot evaluation fails.
+- Added bounded install-stage markers to distinguish probe installation success from its failure. The markers do not log response content.
+- Source commit: 46873fdb28efe58bc806d5da31e2d75acf324dde.
+- Local Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT RUN for this change. This is diagnostic isolation, not a confirmed root-cause fix or acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — isolate network probe installation (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- The developer's latest macOS run showed `CHATGPT JS BRIDGE SMOKE PASS`, followed by repeated `FWFEvaluateJavaScriptError` from the response snapshot and `CHATGPT NETWORK PROBE DIAGNOSTICS records=0`. The backend rejected semantic admission with `provider_response_unsuccessful`.
+- Moved the existing bounded Fetch/XHR probe installer into a separate WebView JavaScript evaluation, before the DOM snapshot evaluation. This prevents a failure in the snapshot script from also preventing probe installation; it does not yet establish why the snapshot evaluation fails.
+- Added bounded install-stage markers: `CHATGPT NETWORK PROBE INSTALL PASS` or `CHATGPT NETWORK PROBE INSTALL ERROR: <runtime type>`. No response body/content is logged by these markers.
+- Source commit: `46873fdb28efe58bc806d5da31e2d75acf324dde`.
+- Validation: local Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT RUN for this change. Do not treat the diagnostic separation as a root-cause fix or acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+## 2026-10-10 — Phase 25.7 — isolate JavaScript bridge availability (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Current source inspection found that `_readChatGPTResponseSnapshot` submits a roughly 40,000-character JavaScript program through one WebView evaluation. The same program defines and invokes `installNetworkRequestProbes(window)` before performing snapshot diagnostics, so a failure there can prevent both snapshot output and probe installation.
+- Added a one-time, minimal JavaScript smoke evaluation per registered WebViewController before the large snapshot. It returns only a small readiness marker and logs either `CHATGPT JS BRIDGE SMOKE PASS` or a bounded error type; it does not read or log page content. This distinguishes a generally unavailable bridge from a failure limited to the large script, but does not itself fix the large-script failure.
+- Commits: `071e6209af4a6273b425d05031809ef4699f9e74` (smoke probe) and `44bf8f3758bb0b4351311166dbb988847740a903` (release controller tracking on unregister).
+- Validation status: Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT RUN here. On the developer Mac, run formatting and the focused semantic-extraction test, then rerun the Batch25Acceptance scenario and inspect the new smoke marker alongside the snapshot/probe logs. If smoke passes but the large snapshot fails, split probe installation from DOM snapshot in a subsequent targeted change; if smoke fails, investigate WebKit content-process/bridge availability first.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 must remain open/draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up — Bound WebView response snapshot DOM traversal / LOCAL VALIDATION PENDING
+
+- The latest macOS log showed repeated `FWFEvaluateJavaScriptError` before the network probe recorded any requests (`records=0`). The snapshot script was doing multiple full-document traversals and inspecting every node for candidates, marker hits, text nodes, render semantics, and topology before the request.
+- Replaced the repeated full-DOM scans with a bounded selector-first scan of assistant-message nodes, conversation-turn nodes, and `main`; each selector is capped at 12 nodes, same-origin iframe traversal is capped at depth 1 / 3 frames, and the existing candidate and body-text bounds remain.
+- This is a targeted reduction of WebKit main-thread/DOM workload, not proof that the JavaScript bridge failure is resolved. The injected JavaScript has not been executed in the real macOS WebView by the remote editor.
+- Validation required on the developer Mac: `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`, focused Flutter test, then Batch25Acceptance Desktop E2E. Inspect new logs for absence of repeated `FWFEvaluateJavaScriptError`, nonzero probe records, successful response extraction, and actual workspace read-back. Do not create a response file.
+- Status: FIX APPLIED / LOCAL VALIDATION PENDING. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — Compact ChatGPT SSE capture and terminal-patch stop / LOCAL VALIDATION PENDING
+
+- Changed the existing WebView Fetch probe to parse complete SSE data lines across network chunk boundaries and retain only assistant message-content plus terminal status/end-turn patches. This avoids returning an arbitrary 64 KiB tail that may omit the initial message patch needed to replay subsequent deltas.
+- The probe now stops consuming the cloned response when a recognized terminal ChatGPT patch is observed, while keeping reader completion distinct from protocol terminal detection. The raw-stream safety ceiling is 2 MiB / 512 chunks; the bridge payload remains bounded to 64 KiB and no response file is introduced.
+- Fixed JavaScript-side use of Dart-only `String.isNotEmpty` checks in this capture path.
+- This is a source-level fix aimed at the observed 65,536-character capture and empty/invalid planning response. It is not yet proven to resolve the real E2E failure.
+- Remote repository edit only. Dart formatting, focused Flutter tests, and real macOS Desktop E2E have NOT RUN here. Run:
+  `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  Then rerun the Batch25Acceptance Desktop E2E and verify README and acceptance.txt contents from the workspace.
+- Status: FIX APPLIED / LOCAL VALIDATION PENDING. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — Nested SSE patch-batch extraction fix / LOCAL VALIDATION PENDING
+
+- Updated the existing ChatGPT SSE reconstruction path to replay list-valued nested patch records in order even when the outer envelope operation is replace rather than patch or omitted. Applied consistently to planning/execution response extraction and semantic JSON extraction.
+- Added a focused regression case covering both a planning response and a semantic-admission response wrapped in an outer replace envelope with nested append/status records.
+- This directly addresses a source-level extraction gap consistent with the latest log's empty bridge response, but the local log alone cannot prove this was the only cause.
+- Remote source/test edits only. Dart formatting and focused Flutter tests have NOT RUN here; real macOS Desktop E2E, workspace materialization, and file read-back remain pending.
+- Required local validation:
+  cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart
+- Status: FIX + REGRESSION COVERAGE ADDED / LOCAL VALIDATION PENDING. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — fail fast on WebKit JavaScript bridge failure / LOCAL VALIDATION PENDING
+
+- The latest real macOS log showed the WebKit content process terminating, followed by repeated JavaScript evaluation failures and an observer timeout. The prior catch path converted the failed network probe to an empty observation, allowing the observer to continue with DOM probes against the unavailable WebView.
+- Changed the ChatGPT network observation to surface a bounded failure reason when its JavaScript bridge evaluation fails. The response observer now returns `chatgpt_webview_javascript_unavailable` immediately rather than attempting more JavaScript probes and waiting for the full observer timeout.
+- This reduces repeated work after a bridge failure; it does **not** establish why WebKit terminated or prove that planning now succeeds.
+- Remote source edit only. Dart formatting, focused Flutter tests, and real macOS Desktop E2E have **NOT RUN here**. Validate locally with:
+  `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  Then rerun the real Batch25Acceptance Desktop E2E and verify both file contents from the workspace.
+- Status: **FAIL-FAST MITIGATION APPLIED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — metadata-only SSE capture tracing / LOCAL VALIDATION PENDING
+
+- Added a bounded `CHATGPT SSE CAPTURE DIAGNOSTICS` record for planning and semantic-admission snapshots. It reports capture length/limit status, stream-completion and terminal-marker state, SSE data-line counts, JSON parseable/unparseable line counts, final payload length, line-boundary state, and extracted response length; it never prints provider payload contents.
+- Added a focused unit test proving the summary includes framing/parse metadata and omits a sentinel response fragment.
+- The trace is intended to distinguish an incomplete/capped SSE snapshot from a completed stream that cannot be reconstructed, without changing extraction behavior or persisting responses to files.
+- Remote repository edits only. Dart formatting, Flutter tests, and real macOS Desktop E2E have **NOT RUN here**; no PASS is claimed. Run the commands below locally and share the resulting log for diagnosis.
+- Status: **TRACE INSTRUMENTATION APPLIED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — wait for terminal SSE before rejecting partial extraction / LOCAL VALIDATION PENDING
+
+- The observer previously returned `planning_extraction_failed` / `semantic_resolution_failed` as soon as an available SSE snapshot produced no extractable response, even when the stream was still incomplete. A snapshot can legitimately end between deltas or inside a JSON string.
+- Changed the observer to keep polling while the semantic capture is present but not terminal; it now fails fast only when the capture is marked complete and extraction still yields no response. This preserves the existing stream-based approach and does not introduce file persistence or increase the WebKit bridge payload limit.
+- Commit: `80b7830687a3c254ea6f1040379498b082120bfc`.
+- Flutter formatting/tests and real macOS Desktop E2E have **NOT RUN here**. Run the focused semantic extraction test, then repeat the real planning/Desktop E2E and inspect whether the final complete capture reconstructs the plan.
+- Status: **REMOTE FIX APPLIED / LOCAL VALIDATION PENDING**. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — nested ChatGPT planning patch extraction / LOCAL VALIDATION PENDING
+
+- Real macOS log evidence showed planning SSE events containing a `v` patch array with each nested patch carrying its own `o` and `p`, while the outer event did not consistently declare `o: "patch"`. The prior extractor ignored that shape, leaving a short incomplete candidate despite subsequent content and terminal status patches.
+- Updated `_appendChatGPTAssistantResponseStrings` to process nested patch arrays when the outer operation is absent or is `patch`, while retaining each nested patch's existing operation/path filtering and replacement behavior.
+- Added a regression test reconstructing a complete planning payload from a nested patch array without an outer operation, including a terminal status patch.
+- Added a fail-fast path for a completed non-empty planning SSE stream that yields no extractable response. Completion is recognized from the probe completion flag or the captured `/message/status` + `finished_successfully` terminal patch. It reports `planning_extraction_failed` rather than continuing to poll until the 60-second observer timeout.
+- Remote source edits only. No local Dart formatting, Flutter tests, or real macOS Desktop E2E were executable in this environment; **no PASS is claimed**.
+- Validation required on the developer machine:
+  - `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  - `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  - Then rerun the real Batch25Acceptance Desktop E2E and verify created files and read-back contents from the intended workspace.
+- Status: **IMPLEMENTED REMOTELY / LOCAL VALIDATION PENDING**. PR #295 remains open/draft and unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**. Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — nested ChatGPT planning patch diagnostics / LOCAL VALIDATION PENDING
+
+- Follow-up analysis of the real macOS log indicates the planning extractor may be dropping ChatGPT patch-array entries whose nested `o` / `p` fields are omitted. The captured stream also exceeds the current 64 KiB returned-tail window, and completion handling may wait until the full observer timeout when extraction returns no candidate. These are code/log-backed hypotheses; the exact nested patch sequence still needs a fresh real Desktop capture.
+- Applied a diagnostics-only change to `_summarizeChatGPTPlanningEvent`: for each nested patch, report operation, path, value type, and value length without logging patch contents.
+- Added a focused regression test asserting nested patch metadata is visible while assistant/provider contents remain redacted.
+- Deliberately did **not** change extraction semantics, stream buffering, or timeout behavior before observing the real nested patch structure.
+- Remote commits: `1ebd3729984e5f353f16f563dfa4da1a4659cca8` (diagnostics), `3dfe75d4bff30f9c018f76e14bc59874e78ca25d` (test), `0b812af6bf4647ffa9820f3a23a096abb7ca5c11` (assertion correction).
+- Flutter tests and real macOS E2E have **NOT RUN in this environment**. Run the focused test and then repeat the real Desktop acceptance request to capture the new metadata-only diagnostics.
+- Status: **DIAGNOSTIC INSTRUMENTATION APPLIED / LOCAL VALIDATION PENDING**. Phase 25.7 remains **OPEN / NOT ACCEPTED**; no file creation/read-back is claimed. GitHub Actions is not acceptance evidence.
+
+## 2026-10-10 — Phase 25.7 — macOS WebKit response payload bound / LOCAL RE-VALIDATION PENDING
+
+- Real Desktop log for task `35be2032-87d9-49dd-958e-3752367ab550` showed repeated `FWFEvaluateJavaScriptError` from both ChatGPT network-semantic extraction and response snapshot extraction, followed by a 60-second observer timeout and an empty provider response.
+- The network probe retained up to 256 KiB of latest SSE and returned it together with semantic SSE; the DOM snapshot also returned the full hydrated page text plus diagnostics. These unbounded bridge results are a plausible cause of WebKit result-serialization failure; the log does not expose the underlying NSError detail, so this is a hypothesis to verify on-device.
+- Remote fix: cap each network SSE field returned over the WebKit bridge to 64 KiB and cap returned body text to the last 24 KiB. Added a focused Flutter regression assertion for these limits.
+- Local Flutter tests and real macOS Desktop E2E: **NOT RUN in this environment**. Re-run the focused Flutter test and the real Desktop acceptance task to verify whether the WebKit evaluation errors are resolved.
+- Status: **REMOTE FIX APPLIED / LOCAL VALIDATION PENDING**. Phase 25.7 remains **OPEN / NOT ACCEPTED**; no file creation/read-back is claimed.
+
+## 2026-10-10 — Phase 25.7 real Desktop E2E — PROJECT admission regression / REMOTE FIX APPLIED / LOCAL RE-VALIDATION PENDING
+
+- Developer-machine task ID: `89c94c0e-e9b7-4512-8905-83e80120eace`.
+- Real Desktop log evidence: semantic capture completed, `intent=PROJECT`, confidence `1.0`, five operations, and the semantic JSON parsed successfully. The backend task nevertheless ended `failed` with `Natural-language project intent is insufficient or ambiguous.`; no actions were recorded.
+- Root cause identified in the canonical admission code: the requirements fallback accepted only `create_project` / `create_file` / `write_file`, and the application adapter also rejected safe project setup/inspection operations such as `create_directory` and `list_files`. A realistic multi-operation provider graph therefore failed admission despite concrete file artifacts.
+- Remote fix on the PR branch: NLU now derives acceptance criteria from validated artifact paths when only allowlisted, non-destructive project/file/inspection planning operations are present; the canonical application adapter admits the same safe operation kinds while still excluding command/computer-use and destructive operations.
+- Regression test updated to model a five-operation PROJECT graph with empty provider requirements and root-level artifact paths.
+- Local validation command: **NOT RUN in this environment**. Developer must run the focused test file before retrying Desktop E2E.
+- Status: **FAILURE EVIDENCE RECORDED; REMOTE FIX APPLIED; VALIDATION PENDING. Batch 25.7 remains OPEN / NOT ACCEPTED.**
+- This record does not claim the files were created or verified.
+
+## 2026-10-08 — Phase 25.7 focused composition regression — PRE-FIX FAIL / FIXED REMOTELY / RE-RUN PENDING
+
+- Command executed on the developer checkout: `pytest -q backend/tests/test_generic_project_execution_composition.py`
+- Result: **4 failed, 2 passed**.
+- Failure cause: `_ProjectTaskDispatcher` did not define `_logger` while `project_execution_loop.py` invoked it.
+- Canonical branch fix: added `_ProjectTaskDispatcher._logger = logging.getLogger(__name__)`; commit `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- Post-fix local re-run: **PENDING**. This record is failure evidence, not acceptance evidence.
+
+## 2026-10-06 — Phase 25.7 — Desktop automated validation after ChatGPT SSE semantic extraction fix
+
+- PR: #295.
+- Developer-machine validation evidence was supplied from the current Phase 25.7 Desktop working tree.
+- Targeted regression command:
+  `flutter test test/webviews/webview_bridge_service_lifecycle_test.dart --plain-name 'ChatGPT SSE extractor accepts semantic JSON inside event payload'`
+  - Result: **PASS — `00:00 +1: All tests passed!`**.
+- Full Desktop test command:
+  `flutter test`
+  - Result: **PASS — `00:07 +219: All tests passed!`**.
+- Static analysis command:
+  `flutter analyze`
+  - Result: **completed with 0 errors; 6 info-level lints**. The reported infos are unnecessary-escape/interpolation lints and do not indicate analyzer errors.
+- This validation establishes the automated Desktop regression coverage and confirms the SSE semantic extractor regression test plus the full Flutter suite are green.
+- The real Batch 25.7 Desktop E2E acceptance is **not** claimed by this entry: the supplied macOS run still captured the NLU prompt/schema template rather than a concrete provider-generated semantic JSON object, and the observer timed out. Stage A concrete semantic admission and Stage B real execution through ActionProtocol → ActionValidator → ActionExecutor → Workspace → exact-file verification remain pending.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-10-06 — Phase 25.7 — Desktop WebView response-delta regression validation
+
+- PR: #295.
+- Validated implementation head before this documentation record: `40eb8f2e4d24d8c65c11c71c68dd68c20207b515`.
+- Developer-machine command from `desktop`:
+  `flutter test test/webviews/webview_bridge_service_lifecycle_test.dart`
+  - Result: **PASS — 9 tests; `00:01 +9: All tests passed!`**.
+- Developer-machine command:
+  `flutter analyze`
+  - Result: **PASS — No issues found (ran in 1.1s)**.
+- Developer-machine command: `git diff --check`.
+  - Result: **PASS — no output/errors**.
+- The validated regression covers extraction when the initial WebView body baseline is relocated within the current body rather than remaining an exact prefix.
+- This validation establishes the bounded Desktop regression fix only. It does **not** constitute Batch 25.7 real Desktop E2E acceptance, Phase 25 closure, or Phase 26 definition/closure.
+- The real unprefixed PROJECT E2E and required Workspace/verification evidence remain pending.
+- GitHub Actions is not acceptance evidence.
+
 ## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
 
 - PR: #292.
@@ -16,8 +273,7 @@
 - Developer-machine regression command:
   `flutter test test/webviews/ai_webview_manager_test.dart`
   - Result: **PASS — 6/6 tests; `00:00 +6: All tests passed!`**.
-- Developer-machine manual command:
-  `flutter run -d macos`.
+- Developer-machine manual command: `flutter run -d macos`.
 - Gemini WebView loaded successfully at `https://gemini.google.com/` and finished at `https://gemini.google.com/app`.
 - Real normal request: `Say hello`.
   - Result: **PASS — SEND RESULT success=true; response observer reached RESPONSE STABILITY 3/3; extracted response contained Gemini's `Hello! How can I help you today?`; execution completed event was sent; backend `POST /send` returned HTTP 200.**
@@ -74,7 +330,7 @@
   - Result: **PASS — 37/37 tests in 0.12s**.
 - Developer-machine Desktop command:
   `flutter test test/services/capability_profile_service_test.dart test/screens/provider_panel_dynamic_test.dart test/services/web_provider_catalog_test.dart test/services/provider_definition_service_test.dart test/webviews/ai_webview_manager_test.dart`
-  - Result: **PASS — 26/26 tests; 00:01 +26: All tests passed!**
+  - Result: **PASS — 26/26 tests; 00:01 +26: All tests passed!`**.
 - `git diff --check`: **PASS** on both backend and Desktop working trees.
 - This validation covers the runtime `text-generation` probe path, capability-profile API/service behavior, bundled catalog/provider-definition regressions, ProviderBridge evidence recording, and the Desktop probe/profile presentation.
 - The successful focused suites do not by themselves establish real external-provider probe evidence; that remains a separate developer-machine E2E acceptance step.
@@ -101,7 +357,7 @@
 - Validated implementation/test head: `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`.
 - Developer-machine command from `backend`:
   `pytest -q tests/test_provider_adapter_foundation.py tests/test_chatgpt_adapter.py tests/test_chatgpt_adapter_registry.py`
-  - Result: **PASS — 14/14 tests** in `0.04s`.
+  - Result: **PASS — 14/14 tests** in 0.04s.
 - Developer-machine command: `git diff --check`.
   - Result: **PASS — no output/errors**.
 - The focused coverage validates the evidence-backed `text-generation` capability in the ChatGPT capability profile and its adapter/profile registry binding without requiring runtime readiness.
@@ -230,3 +486,188 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 ## 2026-09-29 — Phase 25 Batch 25.1B — Live Admission Closure
 
 - Branch: `phase25-batch25-1b-live-admission-closure`.
+
+## 2026-10-10 — Phase 25.7 — Interaction-scoped ChatGPT SSE bridge payload / LOCAL RE-VALIDATION PENDING
+
+- Follow-up source inspection found the WebKit probe returned both the semantic SSE buffer and the latest-response SSE buffer on every poll, even though the extractor selects only one according to interaction kind. Each field was individually capped, but the combined JSON result could still be large after escaping.
+- Remote change at commit `11cc27146b64103e50f9a8878052e5194d9b7a2c`: return semantic SSE only for `semantic_admission`; return latest-response SSE for planning/execution. Existing Dart reconstruction and semantic validation remain unchanged.
+- This is a bounded payload reduction based on inspected code, not proof of the WebKit root cause. The prior local log did not include the underlying `FWFEvaluateJavaScriptError` detail.
+- Local Flutter test and real macOS Desktop E2E have **not** been rerun after this commit. No successful planning, workspace mutation, file read-back, or Phase 25.7 acceptance is claimed.
+- Next local validation: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then rerun the Batch25Acceptance Desktop E2E and verify both file contents from the workspace.
+- Status: **REMOTE MITIGATION APPLIED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft; Phase 25.7 remains **OPEN / NOT ACCEPTED**. Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: provider terminal SSE markers / LOCAL VALIDATION PENDING
+
+- Implementation commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7` (terminal-event completion detection), `97f45091a7bd4d8121a1a0d0a773a1bb86500291` (SSE line-framing correction), `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03` (four regression cases), `88b3ca65377eede7df6410537619ed6ac008dd82`, `499a3a30a3350d8f6290641cbc882bd1e2d44a03` (test framing correction).
+- The WebView bridge now treats explicit ChatGPT SSE terminal events (`[DONE]`, `/message/status = finished_successfully`, or `/message/end_turn = true`) as completion evidence even if Fetch `reader.read().done` has not fired. Existing response extraction remains unchanged.
+- Regression coverage added for nested terminal patches, CRLF framing, false positives in ordinary response content, and extraction from an open SSE snapshot whose `latest_sse_complete` flag is false.
+- This is code/test coverage added remotely; **the focused Flutter test has not been executed in the developer's local environment**, and no test result is claimed here.
+- The real macOS Desktop E2E, workspace materialization, and file read-back are still pending. The bounded 64 KiB WebKit return cap remains in place; these changes do not establish that the full end-to-end failure is fixed.
+- Required local validation:
+  `cd desktop && dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`; then rerun the real unprefixed natural-language PROJECT Desktop E2E and verify both created files by reading them back from the workspace.
+- Status: **REMOTE FIX + REGRESSION TESTS ADDED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — SSE ownership boundary inspection / LOCAL E2E RE-RUN PENDING
+
+- Compared the ChatGPT SSE capture path with FastAPI routes on the canonical Phase 25.7 branch.
+- desktop/lib/services/webview_bridge_service.dart intercepts the provider WebView request to /backend-api/f/conversation, reads a cloned Fetch response stream, and keeps a bounded rolling SSE snapshot. The probe stops reading after 64 chunks or 256 KiB; the Dart bridge then returns at most the last 64 KiB.
+- FastAPI backend/api/events.py exposes MYAGENT internal event publish/WebSocket routes; backend/api/project.py exposes project reads. Neither route generates the ChatGPT provider SSE stream inspected in this failure.
+- The supplied local log reports valid SSE JSON data lines but no terminal marker and a 65,536-character returned capture. This is consistent with Flutter/WebView capture truncation or incomplete stream observation; it does not prove whether the provider stream itself eventually emitted a terminal event.
+- No backend change is justified by current evidence. Next validation: rerun the real macOS Desktop request with the existing metadata-only probe and determine whether capture stops at the 256 KiB/64-chunk reader bound or sees an explicit terminal event. If the reader bound is reached first, adjust only the bounded WebView capture lifecycle and add regression coverage.
+- No local command was run during this repository inspection. This is source/log analysis, not a test PASS. Real Desktop E2E and workspace file read-back remain pending.
+- PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — Bound recursive WebView network-probe frame traversal / LOCAL VALIDATION PENDING
+
+- New macOS run still reports repeated `FWFEvaluateJavaScriptError` from `_readChatGPTResponseSnapshot` and `CHATGPT NETWORK PROBE DIAGNOSTICS records=0`; the prior DOM-scan bound did not resolve the observed failure. The separate “Failed to foreground app” message is not established as the blocker.
+- Source inspection found `installNetworkRequestProbes` recursively traversed every iframe without a depth or frame-count bound. Updated it to inspect the root and at most three iframes at depth one, with a self-window guard. This is a bounded mitigation hypothesis, not a proven root-cause fix.
+- Changed file: `desktop/lib/services/webview_bridge_service.dart`. Commit: `7212e0a6b065ec26f55d2fca49ab8d4392a2df31`.
+- No local format/test command or real Desktop E2E was run by the assistant. Rebuild from the updated branch, then run the focused Flutter test and repeat the real Desktop task. Confirm JavaScript errors stop, probe records become nonzero, and read back both workspace files. If the error persists, capture the first WebKit error with the updated build before further edits.
+- Status: **SOURCE CHANGE COMMITTED / LOCAL VALIDATION PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — Remove eval-based probe-installer wrapper / LOCAL TEST PASS, REAL DESKTOP E2E PENDING
+
+- Branch: `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`. Reconciled before editing: local HEAD `c342405a8ceda3a5d2c7b2957d83c824466ccabd` matched the live remote head, working tree clean (fresh clone). PR #295 verified live via API: `OPEN`, `isDraft: true`, `base: main`, `head: phase25-batch25-7-...`.
+- Inspected `_installChatGPTNetworkRequestProbes` in `desktop/lib/services/webview_bridge_service.dart` and confirmed the reported wrapper was still present at line 1713: `eval(${jsonEncode(installerScript)})`. The wrapper was the only executable `eval()` in the file.
+- Removed the wrapper and passed `installerScript` directly to `controller.runJavaScriptReturningResult(...)`. The installer is a self-contained IIFE whose final statement is `return JSON.stringify({installed, installed_at, installer_entered, installer_error, top_level_error})`, so the direct call returns that JSON string; `_decodeJavaScriptResult` already decodes a JSON string or an already-decoded object, so the install check now reads `decoded['installed']` directly.
+- Unchanged and verified present: surrounding `catch` block and WebView bridge diagnostics, fetch hook, XHR hook, SSE collection, ChatGPT response extraction, semantic filters, chunk/size bounds, and terminal-event logic. Changed file: `desktop/lib/services/webview_bridge_service.dart` only (15 insertions, 29 deletions). Commit: `29b3b4219ac516ebc2e807d2dee3f9aee4462d6c`, pushed to the branch.
+- Command: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+  Result: `00:01 +35: All tests passed!`
+  Status: **PASS**
+- Command: `cd desktop && flutter analyze`
+  Result: `59 issues found.` — 0 `error`, 2 `warning` (`unnecessary_cast` at lines 2639 and 2811), 57 `info`. Both warnings are pre-existing and outside the edited region (1710–1729). No new error or warning was introduced.
+  Status: **PASS (no new diagnostics)**
+- Command: `git diff --check`
+  Result: clean, no whitespace errors. Status: **PASS**
+- Independent installer-script validation (because the real Desktop E2E could not be run in this environment): the installer was extracted from the Dart source and Dart escape sequences decoded, giving 22,956 bytes / 486 lines. `node --check` reported the script valid, and the decoded source contains **no** `eval()` of its own — confirming the CSP `EvalError` originated from the Dart wrapper, not the installer. Executed in a stubbed browser-like environment the installer returned `installed: true`, `installer_entered: true`, no `installer_error`, no `top_level_error`, i.e. the new Dart branch logs `CHATGPT NETWORK PROBE INSTALL PASS`. Reproducing the page CSP against the old wrapper yielded `eval_ok: false`, `error_name: "EvalError"`, matching the reported failure. This is script-level evidence, **not** a real Desktop E2E PASS.
+- `dart format` was deliberately **not** committed: the branch was formatted with an older Dart formatter, so `dart format` under the installed SDK (Dart 3.12) rewrites 197 unrelated lines across 83 hunks. It was verified that `dart format` does **not** modify the edited region (1710–1729), so the committed change is formatter-stable while unrelated formatting churn was kept out.
+- Real macOS Desktop E2E (`flutter run -d macos`) was **not** run here and is **not** claimed. The backend could not be started in this environment: no FastAPI installation exists locally, `uv pip install -r backend/requirements.txt` fails because `pypi.org` is unreachable (`Request failed after 3 retries`, operation timed out), and `pub.dev` returns HTTP 403 (`flutter pub get` succeeded only via `--offline` from the existing pub cache). The E2E requires the developer machine, the MyAgent backend, and an authenticated ChatGPT WebView.
+- Required next local validation: run `flutter run -d macos` on this branch, use the corrected prompt (`README.md` = `Batch 25.7 acceptance artifact.`, `acceptance.txt` = `PROJECT_E2E_OK`), confirm the log shows `CHATGPT NETWORK PROBE INSTALL PASS` and nonzero `CHATGPT NETWORK PROBE DIAGNOSTICS`, then read back both created files from the workspace.
+- Status: **MINIMAL FIX COMMITTED + PUSHED / LOCAL UNIT VALIDATION PASS / REAL DESKTOP E2E PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — Full desktop regression suite + backend/workspace integration probe (real Desktop E2E still pending)
+
+- The MyAgent backend was started locally on this branch after the earlier PyPI block cleared. Installed `backend/requirements.txt` into `backend/.venv` (CPython 3.12) via the Tsinghua PyPI mirror, because `files.pythonhosted.org` remained unreachable. Backend started as `uvicorn main:app --host 127.0.0.1 --port 8765`; `GET /health` returned `{"status":"ok","service":"myagent-agent"}` and `GET /api/v1/info` returned `{"name":"MyAgent","version":"0.1.0","agent":"ready"}`. `backend/.venv/` is git-ignored.
+- Command: `cd desktop && flutter test` (full suite, not just the focused file)
+  Result: `00:06 +265: All tests passed!`
+  Status: **PASS (265/265)** — no regression from the installer change.
+- Command: `cd desktop && flutter test test/webviews/`
+  Result: `00:07 +67: All tests passed!` Status: **PASS (67/67)**
+- Command: `cd desktop && flutter analyze` (re-run on current HEAD)
+  Result: `59 issues found.` — **0 error, 2 warning (both pre-existing `unnecessary_cast`), 0 info**. Status: **PASS (no new diagnostics)**
+- Configured workspace confirmed via `GET /api/v1/workspace`: `configured: true`, `active_workspace: /Users/milad/MyAgentWorkSpaces`, and `default_workspace` identical. This resolves the "files must land in the app's configured workspace" criterion to a concrete absolute path.
+- **Infrastructure check only, NOT acceptance evidence:** the backend workspace API was exercised directly (the same endpoints the desktop app calls) to prove the artifact write/read path works on this machine. `POST /api/v1/workspace/directory/create` → `{"success":true,"path":"Batch25Acceptance"}`; `POST /api/v1/workspace/file/create` → `README.md` and `acceptance.txt`; `POST /api/v1/workspace/file/read` echoed `Batch 25.7 acceptance artifact.` (31 bytes) and `PROJECT_E2E_OK` (14 bytes). Independent filesystem assertions confirmed `README.md` == `Batch 25.7 acceptance artifact.` and `acceptance.txt` == `PROJECT_E2E_OK` byte-for-byte, with no `PROJECT_EE_OK` anywhere.
+- **These files were written by this validation probe through the backend API, NOT by the ChatGPT model through the desktop app.** They therefore do **not** satisfy the Phase 25.7 artifact acceptance criterion and were removed after verification so the real run starts from a clean workspace. No model response, no probe install, and no Desktop E2E success is claimed.
+- Starting the backend ran its request-recovery pass, which rewrote three pre-existing test fixtures under `backend/data/requests/` (`request-state-persistence-failure-cancel.json`, `...-response.json`, `request-transition-test.json`) from `running` to `failed` with `"reason": "Execution interrupted by process restart"`. These are backend fixtures modified by backend startup, are unrelated to the installer fix, and are intentionally **not** included in the fix commits. The same files were already reported as dirty in the Phase 25.7 handoff.
+- Remaining gap, unchanged: the desktop app must be launched (`flutter run -d macos`), the ChatGPT WebView must be authenticated and driven with the corrected prompt, and the log must show `CHATGPT NETWORK PROBE INSTALL PASS` with nonzero `CHATGPT NETWORK PROBE DIAGNOSTICS`. That step needs an interactive authenticated ChatGPT session and was not performed here.
+- Status: **MINIMAL FIX + FULL LOCAL REGRESSION PASS / BACKEND WORKSPACE PATH PROVEN / REAL DESKTOP E2E PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — WebKit engine proof that the CSP refusal came from the wrapper, not the installer
+
+- The reported failure is a CSP refusal of `eval`. To separate the wrapper from the installer instead of reasoning about it, the installer was extracted from the Dart source, Dart escape sequences decoded, and the result exercised on real engines. Extraction: lines 1224–1709 of `desktop/lib/services/webview_bridge_service.dart` → 22,956 bytes / 486 JS lines. No repository file was added or modified for this work; all harnesses live under `/tmp`.
+- **JavaScriptCore (the engine inside WebKit), invoked directly:** the installer executed with no exception and returned the JSON string `{installed: true, installer_entered: true, installer_error: null, top_level_error: null}`. The source contains no `eval(`.
+- **Real WKWebView with a real Content-Security-Policy:** a local HTTP server served the page with header `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'` (no `unsafe-eval`), and a compiled Swift/WebKit harness loaded it. Results:
+  - page `eval('1+1')` → `EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script ...`. The harness reproduces the exact reported condition and error class.
+  - the installer, executed on that same CSP-restricted page as an allowed inline script (base64 + `atob`, no `eval` anywhere), completed with `installed: true`, `installer_entered: true`, no installer error, no top-level error. Under the new Dart branch this is the `CHATGPT NETWORK PROBE INSTALL PASS` path.
+- **Root cause now established by engine-level evidence, not inference:** the only `eval()` in the failing path belonged to the removed Dart wrapper. The installer source has no `eval()`, so the CSP directive that refused the wrapper cannot refuse the installer. A first harness attempt that called `eval()` on the installer was itself refused by the same CSP, which confirms the mechanism and confirms that the old wrapper could never have run on that page.
+- Scope note: this proves the installer installs under the page's real CSP on the actual WebKit engine. It is **not** the desktop E2E: it does not run the Flutter app, does not register the ChatGPT provider, does not send a model request, and produced no workspace artifact. Acceptance still requires the interactive authenticated `flutter run -d macos` run.
+- Also confirmed while inspecting the desktop WebView: `AIWebView` builds a plain `WebViewController()` with `JavaScriptMode.unrestricted` and no explicit data-store configuration, so on macOS WKWebView the default persistent data store applies and a prior ChatGPT sign-in can survive between launches. That is why an authenticated Desktop run is plausible on the developer machine but cannot be driven from this environment.
+- Status: **MINIMAL FIX + FULL LOCAL REGRESSION PASS + WEBKIT CSP ROOT-CAUSE PROOF / DESKTOP E2E PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — macOS Desktop build verified on the fixed source
+
+- Command: `cd desktop && flutter build macos --debug`
+  Result: `✓ Built build/macos/Build/Products/Debug/desktop.app` (exit 0)
+  Status: **PASS**
+- The build was produced from this branch with the installer fix already committed, so the built artifact contains the corrected source: the app bundle was written at `13:35:51` and commit `29b3b421` (the fix) was created at `13:30:00`; `HEAD:desktop/lib/services/webview_bridge_service.dart` contains the direct `installerScript` call. Bundle size 126 MB, contains `Contents/MacOS/desktop` and `Contents/_CodeSignature`, i.e. the build was also code-signed locally.
+- This satisfies the "macOS Desktop app builds" acceptance criterion. It does **not** satisfy "app runs", "WebView loads", "probe installs", or the artifact criteria: those need the interactive authenticated run.
+- Build-tool side effects were reverted and deliberately not committed. `flutter build macos` rewrote `desktop/analysis_options.yaml` (adding `analyzer.exclude` for `build/**` and `macos/**`) and raised `MACOSX_DEPLOYMENT_TARGET` from `10.15` to `12.0` in three configurations of `desktop/macos/Runner.xcodeproj/project.pbxproj`. Both were restored to HEAD so the fix diff stays minimal.
+- Note for the developer-machine run: on this checkout the build required `MACOSX_DEPLOYMENT_TARGET = 12.0` (the installed `webview_flutter_wkwebview` 3.26.1 requires a newer minimum than the branch's committed 10.15). The same `project.pbxproj` and `analysis_options.yaml` edits already existed as uncommitted changes in the Phase 25.7 handoff, which is consistent: the developer machine already carries them, while branch HEAD does not.
+- Status: **FIX + REGRESSION + WEBKIT PROOF + MACOS BUILD PASS / INTERACTIVE DESKTOP E2E PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — Return-value contract verified through the real platform channel
+
+- The installer checks were previously established at the JavaScript level, which left one unchecked link: whether the value the installer returns actually survives the `webview_flutter_wkwebview` platform channel and decodes to the `Map` the new Dart branch tests. That link was verified by reading the installed plugin source rather than assuming it.
+- Native side, `webview_flutter_wkwebview-3.26.1`, `WebViewProxyAPIDelegate.swift:305-334`: the delegate calls `WKWebView.evaluateJavaScript` and forwards the callback value when it is a `String` or `NSNumber`. Any other type is downgraded to its `description`. The installer returns `JSON.stringify({...})`, i.e. a `String`, so it is forwarded unchanged; a `FWFEvaluateJavaScriptError` is raised only when WebKit itself reports an error.
+- Dart side, `webkit_webview_controller.dart:510-519`: `runJavaScriptReturningResult` awaits `evaluateJavaScript` and returns that value unchanged. It only throws when the value is `null`.
+- `_decodeJavaScriptResult` then receives the WKWebView-encoded JSON string (a quoted JSON string produced by encoding a JavaScript `String` result back to its caller): `jsonDecode` yields the installer's inner JSON string, the nested `jsonDecode` yields the object, so the result is a `Map<String, dynamic>` and `decoded['installed'] == true` is evaluated on a real map. If the platform ever returns an already-decoded object, the same function returns it directly.
+- Consequence: the direct-evaluation fix is contract-compatible with the platform implementation on both possible shapes, and the wrapper is not needed for return-value handling either.
+- Evidence-collection tooling added outside the repository (`/Users/milad/Documents/deepseek-harness/default-workspace/run_desktop_e2e.sh`): runs `flutter run -d macos`, tees the full console to `/tmp/phase25-7-desktop-e2e-<timestamp>.log`, then counts each acceptance marker, lists every `CHATGPT NETWORK PROBE DIAGNOSTICS records=N` value seen, prints the first install-error line if present, and invokes the artifact verifier. It was validated with `bash -n`, a synthetic PASS log, and a synthetic FAIL log reproducing the old `EvalError` plus `records=0` pattern; both classifications were correct.
+- Status: **FIX + REGRESSION + WEBKIT PROOF + BUILD PASS + PLATFORM RETURN-CONTRACT VERIFIED / INTERACTIVE DESKTOP E2E PENDING**. PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — restore installer-size diagnostic (remote source edit; local validation pending)
+- Source commit: `bedd76d2bc8cd0e35b59ca7c588686658562b1a4`.
+- The catch log now reports the generated installer character count using a counter declared outside the `try` scope. This avoids the previous compile-time scope error while retaining bounded error text and omitting page/response content.
+- Purpose: collect evidence on the next macOS run; this is diagnostic only and does not establish script size as the root cause or fix WebKit evaluation.
+- User-reported local validation before this edit: `flutter test` passed all 265 tests. That result predates this source edit and does not validate it.
+- Pending on the developer Mac: `dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart`, focused WebView tests, `flutter analyze`, app build/run, and real Desktop E2E. GitHub Actions is not validation evidence.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; required workspace files have not been confirmed created and read back; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — installer static parse isolation (NOT ACCEPTED)
+
+- Read the current branch's exact `desktop/lib/services/webview_bridge_service.dart` installer source and extracted the `installerScript` triple-quoted JavaScript body.
+- The only Dart-style interpolation in that body is `${_chatGPTConversationPath}`; substituting the current expected route literal and compiling the body without executing it in the available host JavaScript engine succeeds (`PARSE_OK`, 22,973 characters after substitution).
+- This narrows the evidence: the current body is syntactically accepted by the available host engine, but this is **not** a JavaScriptCore/WebKit parse test and does not establish that the developer-machine generated script is byte-for-byte identical to the extracted source. It does not explain the reported `FWFEvaluateJavaScriptError`; WebKit-specific syntax/runtime behavior and environment differences remain open.
+- No `eval`/ `new Function` browser workaround was added to the application, and no production source was changed based on this result.
+- Next required discriminator is a developer-macOS run using the exact current branch with a tiny direct WebKit evaluation that returns a value, followed by an installer evaluation with only the installer body (same controller/page), capturing the full native error and confirming whether the entry marker changes. Then continue reducing the installer only if that run reproduces the failure. Do not treat a host-engine parse as WebKit proof.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; workspace artifact creation/read-back is still unproven; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — developer macOS inert payload-size probe results (NOT ACCEPTED)
+
+- User-provided `flutter run -d macos` log: app build and ChatGPT page load succeeded; JavaScript bridge smoke and WebKit preflight passed.
+- The installer evaluation still fails at `script_chars=22953` with `FWFEvaluateJavaScriptError`. All inert comment-only evaluations at 4096, 8192, 16384, 24576, and 32768 characters passed.
+- The size ladder makes a simple maximum-source-size explanation less likely, but it does not parse or execute the installer body and cannot establish the failure's cause. Post-failure diagnostics still report `installerEntered=false`, `probePresent=false`, and no installer errors; probe records remain zero and the observer times out.
+- No production-code change is justified by this evidence alone. Next discriminator: on the developer Mac, evaluate the exact current generated installer body on the same WebView controller/page with native error detail preserved, then isolate sections only if the failure reproduces. Do not use `eval` or `new Function` as a workaround.
+- The submitted task text used `PROJECT_EE_OK`; acceptance requires `PROJECT_E2E_OK`. The log does not show successful task execution or exact-content Workspace read-back. The HTTP 200 for `POST /send` is not acceptance evidence.
+- Local formatting, focused tests, `flutter analyze`, and app validation after the latest source edits are not established by this log. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — repeated developer macOS run (NOT ACCEPTED)
+
+- Second user-provided `flutter run -d macos` log reproduces the same boundary: app build and ChatGPT page load pass; bridge smoke and WebKit preflight pass; the 22,953-character Network Probe installer evaluation throws `FWFEvaluateJavaScriptError`.
+- Inert comment-only payload probes at 4, 8, 16, 24, and 32 KiB pass again. Post-failure diagnostics show `iframeCount=2`, `probePresent=false`, `installerEntered=false`, and no probe errors; semantic probe records remain zero and the observer times out.
+- The request was submitted to the provider (`POST /send [200]`), but the bridge boundary contains an empty, non-JSON response (`response_length=0`, `json_parseable=false`). This is a failed E2E run, not acceptance evidence.
+- The prompt again contains the wrong sentinel `PROJECT_EE_OK`; required acceptance content is exactly `PROJECT_E2E_OK`. No successful Workspace artifact creation or exact-content read-back appears in this log.
+- Together with the prior host-engine static parse result, the evidence narrows but does not resolve the fault: inert WebKit evaluations work and the extracted installer parses in the available host engine, yet the live WebKit installer evaluation fails before its entry marker. Do not infer CSP, payload cap, or a specific syntax/runtime cause without the native error and exact generated script.
+- No application-code change is made from this repeated log alone. Next discriminating run: on the developer Mac and current branch, log the full generated script (or a safely captured local artifact plus hash), run it on the same WebView/page while preserving the complete native NSError details, and compare against the extracted source; only then isolate installer sections. Avoid `eval`/`new Function` workarounds.
+- Validation after latest source edits is not established by the supplied run. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — third reported macOS run (NOT ACCEPTED)
+
+- The user supplied another `flutter run -d macos` log. Build and ChatGPT page load succeed; bridge smoke and WebKit preflight pass.
+- Network Probe installer evaluation again fails at `script_chars=22953` with `FWFEvaluateJavaScriptError`. Inert comment-only scripts of 4096, 8192, 16384, 24576, and 32768 characters all pass.
+- Post-failure diagnostics report `iframeCount=1`, `probePresent=false`, `installerEntered=false`, `probeInstallError=null`, and `probeTopLevelError=null`. Probe records remain zero throughout repeated polling; the semantic-admission observer times out.
+- The bridge response is an empty string (`response_length=0`, not JSON, no intent class or operations; hash `811c9dc5`). `POST /send [200]` confirms only the HTTP request status, not successful task execution.
+- The task prompt still asks for the incorrect sentinel `PROJECT_EE_OK`; required exact content is `PROJECT_E2E_OK`. No successful desktop-driven Workspace creation and exact-content read-back is shown.
+- Compared with the previous run, iframe count differs (1 vs 2), but the failure boundary and outcome are unchanged. The available evidence still does not identify a root cause. No code change is justified from this log alone; capture the exact generated installer and full native NSError details on the same WebView/page before section isolation. Do not add `eval`/`new Function` workarounds.
+- Validation of source edits and acceptance remain unproven. Phase 25.7 is OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — exact WebKit installer source and native error capture (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Source commit: `f4e6f20548e85959201cb3700fc27ecf94eeb603`.
+- On installer evaluation failure, debug builds now emit the exact generated installer as indexed JSON-string chunks (with begin/end markers and character/chunk counts). Reconstruct by ordering `CHATGPT NETWORK PROBE INSTALLER SOURCE CHUNK` lines by zero-based `index`, JSON-decoding each `json` string, and concatenating them. This records the runtime-generated source rather than a manually extracted approximation.
+- When the channel throws Flutter `PlatformException`, the bridge now logs bounded structured `code`, `message`, and `details` fields before the existing payload-size probes. Non-platform errors retain a bounded diagnostic. Source capture is restricted to debug builds and does not include prompt or provider response content.
+- This is diagnostic instrumentation only; it does not establish the root cause or change installer behavior. The change has **not** been locally formatted, analyzed, tested, built, or run on macOS in this environment.
+- Required developer-machine validation: run `dart format` and its no-change check, focused WebView tests, `flutter analyze`, then reproduce the same macOS run and provide the native-error line plus all indexed source chunks. Inspect the reconstructed exact source and native NSError payload before changing installer logic.
+- Phase 25.7 remains OPEN / NOT ACCEPTED. Workspace acceptance still requires creation through the desktop task and exact read-back of `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`; Phase 26 remains blocked.
+
+### Diagnostic follow-up — serialization hardening
+- Commit `680199a81c400f85d899dfa41ce218c20b9b1aa6` adds a `toEncodable` fallback to native error-detail serialization so unexpected platform detail objects cannot abort the diagnostic path before the installer source is captured.
+- Still unvalidated locally; no test or macOS runtime pass is claimed.
+
+
+### Compile-fix follow-up — installer source capture scope
+- Developer macOS build reported `Undefined name 'installerScript'` in the catch block that emits diagnostic chunks. The variable had been declared inside the `try`, so it was out of scope in `catch`.
+- Commit `ac87ff271e701869c76b67355c6500aaf2913b3d` declares the string before `try` and assigns the generated installer inside `try`, making the same value available to the failure logger. This fixes the reported scope error by source inspection only; formatting, analysis, tests, and a macOS build are still pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Workspace exact-content creation/read-back is still outstanding and Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — installer newline escaping fix (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- The latest trace fails during `evaluateJavaScript` before `__myagentNetworkProbeInstallerEntered` becomes true. Inspection of the captured installer template found three JavaScript string-literal newline escapes inside a non-raw Dart triple-quoted string that were not escaped for Dart. Dart converts `\n` to physical line feeds, making the generated JavaScript invalid before its first statement.
+- Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` doubles the backslashes in two newline appends and the line-boundary lookup. This is a source-inspection diagnosis, not a confirmed runtime fix.
+- `dart format`, focused tests, `flutter analyze`, macOS build, and desktop E2E have not been run here. Rerun on macOS and verify installer-entry/probe diagnostics. Phase 25.7 remains OPEN / NOT ACCEPTED until Workspace creates both required files and reads back exact contents; Phase 26 remains blocked. The prompt still says `PROJECT_EE_OK`; required sentinel is `PROJECT_E2E_OK`.

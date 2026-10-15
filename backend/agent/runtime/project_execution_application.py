@@ -4,6 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import hashlib
 import json
+import logging
+import re
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
@@ -13,6 +15,7 @@ from agent.actions.protocol import ActionProtocol
 from agent.actions.ide import IdeAction
 from agent.actions.process import ProcessAction
 from agent.actions.create_file import CreateFileAction
+from agent.actions.read_file import ReadFileAction
 from agent.actions.write_file import WriteFileAction
 from agent.actions.delete_file import DeleteFileAction
 from agent.actions.move_file import MoveFileAction
@@ -46,6 +49,7 @@ from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpoi
 from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.task_output_contract import TaskOutputContractBinding
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery import MAX_RECOVERY_ATTEMPTS, RecoveryPolicy
@@ -83,10 +87,22 @@ class _ProductionTaskExecutor:
         action_executor: ActionExecutor,
         workspace_manager: WorkspaceManager,
         action_request_resolver: Callable[[Task], ActionRequest | None] | None = None,
+        project_name: str | None = None,
+        mission_acceptance_criteria: tuple[str, ...] = (),
+        output_contract_binding: TaskOutputContractBinding | None = None,
     ) -> None:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
         self._action_request_resolver = action_request_resolver
+        self._project_name_value = project_name.strip() if isinstance(project_name, str) and project_name.strip() else None
+        self._mission_acceptance_criteria = tuple(
+            value.strip()
+            for value in mission_acceptance_criteria
+            if isinstance(value, str) and value.strip()
+        )
+        if output_contract_binding is not None and not isinstance(output_contract_binding, TaskOutputContractBinding):
+            raise ValueError("output_contract_binding must be TaskOutputContractBinding")
+        self._output_contract_binding = output_contract_binding
         self._last_results: dict[str, ActionResult] = {}
         self._provider_results: dict[str, dict] = {}
         self._application_run_succeeded = False
@@ -130,19 +146,10 @@ class _ProductionTaskExecutor:
         if routing.outcome.session is None:
             return ProjectTaskExecutionResult(TaskStatus.BLOCKED, "task_not_routable")
 
-        prompt = json.dumps(
-            {
-                "task_id": task.id,
-                "title": task.title,
-                "description": task.description,
-                "acceptance_criteria": list(task.acceptance_criteria),
-                "instruction": (
-                    "Execute this project task. Return only the executable actions "
-                    "required to satisfy it. Do not claim workspace changes unless "
-                    "the returned actions actually perform them."
-                ),
-            },
-            ensure_ascii=False,
+        prompt = self._provider_prompt(
+            task=task,
+            project_name=self._project_name_value,
+            mission_acceptance_criteria=self._mission_acceptance_criteria,
         )
         result = await self._provider_runtime.execute(
             outcome=routing.outcome,
@@ -155,11 +162,28 @@ class _ProductionTaskExecutor:
                 result.terminal_reason or "provider_execution_failed",
             )
 
-        actions = ActionProtocol.normalize_many_strict(result.response.get("actions", []))
+        self._logger.info("E2E ACTION_PROTOCOL START task=%s provider=%s", task.id, result.selected_provider_id)
+        try:
+            if self._output_contract_binding is not None:
+                contract = self._output_contract_binding.resolve(task.id)
+                content = result.response.get("result")
+                action = contract.bind_provider_output(content)
+                actions = (action,)
+            else:
+                actions = tuple(ActionProtocol.normalize_many_strict(result.response.get("actions", [])))
+        except ValueError as exc:
+            return ProjectTaskExecutionResult(TaskStatus.FAILED, f"output contract binding failed: {exc}")
+        self._logger.info("E2E ACTION_PROTOCOL COMPLETE task=%s actions=%s", task.id, len(actions))
         if not actions:
             return ProjectTaskExecutionResult(
                 TaskStatus.FAILED,
-                "provider task completed without executable actions",
+                "provider returned no executable actions",
+            )
+
+        if not self._provider_actions_match_task(task, tuple(actions)):
+            return ProjectTaskExecutionResult(
+                TaskStatus.FAILED,
+                "provider actions do not satisfy the task acceptance contract",
             )
 
         executed: list[ActionResult] = []
@@ -172,15 +196,87 @@ class _ProductionTaskExecutor:
                     action_result.message or f"provider action failed: {action.name}",
                 )
 
+        self._logger.info("E2E WORKSPACE_MUTATION task=%s action_names=%s", task.id, [action.name for action in actions])
         self._provider_results[task.id] = {
             "provider": result.selected_provider_id,
             "response": result.response,
+            "requests": tuple(actions),
             "actions": tuple(executed),
         }
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
 
+    def _provider_actions_match_task(
+        self,
+        task: Task,
+        actions: tuple[ActionRequest, ...],
+    ) -> bool:
+        for criterion in task.acceptance_criteria:
+            normalized = criterion.strip().rstrip(".").lower()
+            if normalized in {"keep the project small", "keep project small"}:
+                continue
+            expectation = _ProductionTaskVerifier._file_expectation(criterion)
+            if expectation is None:
+                continue
+            path_text, expected_content, under_root = expectation
+            expected_path = (
+                f"{under_root}/{path_text}"
+                if under_root
+                else f"{self._project_name_value}/{path_text}" if self._project_name_value else path_text
+            ).replace("\\", "/")
+            matching = tuple(
+                action
+                for action in actions
+                if action.name in {"create_file", "write_file", "verify_file"}
+                and isinstance(action.parameters.get("path"), str)
+                and action.parameters.get("path").replace("\\", "/") == expected_path
+            )
+            if not matching:
+                return False
+            if expected_content is not None:
+                if not any(
+                    action.parameters.get("content") == expected_content
+                    or action.parameters.get("expected_content") == expected_content
+                    for action in matching
+                ):
+                    return False
+        return True
+
+    @staticmethod
+    def _provider_prompt(
+        *,
+        task: Task,
+        project_name: str | None,
+        mission_acceptance_criteria: tuple[str, ...],
+    ) -> str:
+        return json.dumps(
+            {
+                "task_id": task.id,
+                "title": task.title,
+                "description": task.description,
+                "acceptance_criteria": list(task.acceptance_criteria),
+                "project_name": project_name,
+                "mission_acceptance_criteria": list(mission_acceptance_criteria),
+                "instruction": (
+                    "Execute this project task. Return only the executable actions "
+                    "required to satisfy it. Use the mission_acceptance_criteria as "
+                    "authoritative exact requirements when they provide literal "
+                    "paths or file contents. Do not ask for clarification when the "
+                    "required value is already present there. Do not claim workspace "
+                    "changes unless the returned actions actually perform them."
+                ),
+            },
+            ensure_ascii=False,
+        )
+
+    @property
+    def project_name(self) -> str | None:
+        return self._project_name_value
+
     def provider_result_for(self, task_id: str) -> dict | None:
         return self._provider_results.get(task_id)
+
+    def provider_results(self) -> dict[str, dict]:
+        return dict(self._provider_results)
 
     def request_for(self, task: Task, operation: ProjectExecutableOperation) -> ActionRequest | None:
         return self._request_for(task, operation)
@@ -279,12 +375,21 @@ class _ProductionTaskVerifier:
 
     async def verify(self, *, task: Task, operation: ProjectExecutableOperation, execution: ProjectTaskExecutionResult) -> ProjectTaskVerificationResult:
         workspace = self._workspace_manager.get_workspace()
-        project_root = workspace / "counter"
-        evidence = self._evidence(task, operation, project_root)
+        project_root = workspace / (self._executor.project_name or "counter")
+        evidence_items = tuple(
+            self._criterion_evidence(
+                task=task,
+                operation=operation,
+                criterion=criterion,
+                project_root=project_root,
+            )
+            for criterion in task.acceptance_criteria
+        )
         result = self._engine.verify(
             task,
-            VerificationInput.from_task(task, (evidence,)),
+            VerificationInput.from_task(task, evidence_items),
         )
+        self._logger.info("E2E ARTIFACT_VERIFICATION task=%s criteria=%s", task.id, list(task.acceptance_criteria))
         if result.status.value == "verified":
             return ProjectTaskVerificationResult(
                 ProjectExecutionVerificationStatus.VERIFIED,
@@ -345,6 +450,139 @@ class _ProductionTaskVerifier:
             )
         return False
 
+    def _provider_execution_evidence(
+        self,
+        *,
+        task: Task,
+        provider_result: dict | None,
+    ) -> bool:
+        if provider_result is None:
+            return False
+        requests = tuple(provider_result.get("requests", ()))
+        results = tuple(provider_result.get("actions", ()))
+        if len(requests) != len(results):
+            return False
+        if any(not isinstance(result, ActionResult) or not result.success for result in results):
+            return False
+        return all(
+            self._criterion_satisfied_by_workspace(
+                task=task,
+                criterion=criterion,
+                requests=requests,
+            )
+            for criterion in task.acceptance_criteria
+        )
+
+    def _criterion_evidence(
+        self,
+        *,
+        task: Task,
+        operation: ProjectExecutableOperation,
+        criterion: str,
+        project_root: Path,
+    ) -> VerificationEvidence:
+        if operation.kind is ProjectExecutableOperationKind.PROVIDER_EXECUTION:
+            provider_result = self._executor.provider_result_for(task.id)
+            requests = tuple(provider_result.get("requests", ())) if provider_result else ()
+            satisfied = self._criterion_satisfied_by_workspace(
+                task=task,
+                criterion=criterion,
+                requests=requests,
+            )
+            detail = f"{criterion}; project_root={project_root}"
+        else:
+            evidence = self._evidence(task, operation, project_root)
+            satisfied = evidence.satisfied
+            detail = evidence.detail
+        return VerificationEvidence(
+            criterion=criterion,
+            satisfied=satisfied,
+            source=f"project.execution.{operation.kind.value}",
+            detail=detail,
+        )
+
+    def _criterion_satisfied_by_workspace(
+        self,
+        *,
+        task: Task,
+        criterion: str,
+        requests: tuple[ActionRequest, ...],
+    ) -> bool:
+        normalized = criterion.strip().rstrip(".")
+        if normalized.lower() in {"keep the project small", "keep project small"}:
+            project_root = self._workspace_manager.get_workspace() / (self._executor.project_name or "counter")
+            return project_root.is_dir() and sum(1 for path in project_root.rglob("*") if path.is_file()) <= 10
+
+        expectation = self._file_expectation(criterion)
+        if expectation is None:
+            return False
+        path_text, expected_content, under_root = expectation
+        workspace_root = self._workspace_manager.get_workspace()
+        project_name = self._executor.project_name or "counter"
+        normalized_path = path_text.replace("\\", "/")
+        project_prefix = f"{project_name}/"
+        if under_root:
+            base = workspace_root / under_root
+        elif normalized_path == project_name or normalized_path.startswith(project_prefix):
+            base = workspace_root
+        else:
+            base = workspace_root / project_name
+        target = base / normalized_path
+        try:
+            relative_target = target.relative_to(workspace_root).as_posix()
+        except ValueError:
+            return False
+
+        if expected_content is None:
+            if not target.is_file():
+                return False
+        else:
+            try:
+                metadata = self._filesystem.file_metadata(relative_target)
+            except (FileNotFoundError, OSError, ValueError):
+                return False
+            if (
+                metadata["sha256"] != hashlib.sha256(expected_content.encode("utf-8")).hexdigest()
+                or metadata["size"] != len(expected_content.encode("utf-8"))
+            ):
+                return False
+
+        mutation_requests = tuple(
+            request for request in requests
+            if request.name in {"create_file", "write_file"}
+        )
+        if not mutation_requests:
+            return True
+
+        for request in mutation_requests:
+            request_path = request.parameters.get("path") or request.parameters.get("filename")
+            if not isinstance(request_path, str) or request_path.replace("\\", "/") != relative_target:
+                continue
+            if expected_content is None or request.parameters.get("content") == expected_content:
+                return True
+        return False
+
+    @staticmethod
+    def _file_expectation(criterion: str) -> tuple[str, str | None, str | None] | None:
+        raw = criterion.strip()
+        exists_criterion = raw.rstrip(".")
+        match = re.fullmatch(r"(.+?)\s+exists(?:\s+under\s+(.+))?", exists_criterion, re.IGNORECASE)
+        if match:
+            return (
+                match.group(1).strip().strip("'").strip('"'),
+                None,
+                match.group(2).strip().strip("'").strip('"') if match.group(2) else None,
+            )
+        match = re.fullmatch(r"(.+?)\s+must?\s+contain exactly\s+(.+)", raw, re.IGNORECASE)
+        if not match:
+            match = re.fullmatch(r"(.+?)\s+contains exactly\s+(.+)", raw, re.IGNORECASE)
+        if match:
+            content = match.group(2).strip()
+            if len(content) >= 2 and content[0] == content[-1] and content[0] in {"'", '"'}:
+                content = content[1:-1]
+            return (match.group(1).strip().strip("'").strip('"'), content, None)
+        return None
+
     def _evidence(self, task: Task, operation: ProjectExecutableOperation, project_root: Path) -> VerificationEvidence:
         action_result = self._executor.result_for(task.id)
         if operation.kind is ProjectExecutableOperationKind.PROJECT_BOOTSTRAP:
@@ -376,7 +614,10 @@ class _ProductionTaskVerifier:
                 satisfied = self._filesystem_action_evidence(operation.action_request)
         elif operation.kind is ProjectExecutableOperationKind.PROVIDER_EXECUTION:
             provider_result = self._executor.provider_result_for(task.id)
-            satisfied = bool(provider_result and provider_result.get("actions"))
+            satisfied = self._provider_execution_evidence(
+                task=task,
+                provider_result=provider_result,
+            )
         else:
             satisfied = False
         return VerificationEvidence(
@@ -393,6 +634,8 @@ class _ProductionTaskVerifier:
 
 class ProjectExecutionApplicationBoundary:
     """Production composition seam for admitted autonomous project execution."""
+
+    _logger = logging.getLogger(__name__)
 
     def __init__(
         self,
@@ -436,6 +679,7 @@ class ProjectExecutionApplicationBoundary:
         request_id: str,
         routing_requirements: ProjectTaskRoutingRequirements | None = None,
         resume_plan_revision_id: str | None = None,
+        progress_callback: Callable[[str, str, bool], None] | None = None,
     ) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
             raise ValueError("plan must be ProjectPlan")
@@ -450,6 +694,7 @@ class ProjectExecutionApplicationBoundary:
             plan.project.id,
             plan.project.workspace_id,
         )
+        self._logger.info("E2E PROJECT_MATERIALIZATION request=%s project_id=%s project_name=%s workspace_id=%s workspace=%s", request_id, plan.project.id, plan.project.name, plan.project.workspace_id, workspace.root_path)
         state_store = ProjectExecutionStateStore(workspace)
         persisted_state = state_store.load()
         if persisted_state is not None:
@@ -487,6 +732,7 @@ class ProjectExecutionApplicationBoundary:
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         filesystem_actions = (
             CreateFileAction(FileSystemManager(execution_workspace)),
+            ReadFileAction(FileSystemManager(execution_workspace)),
             WriteFileAction(FileSystemManager(execution_workspace)),
             DeleteFileAction(FileSystemManager(execution_workspace)),
             MoveFileAction(FileSystemManager(execution_workspace)),
@@ -517,10 +763,13 @@ class ProjectExecutionApplicationBoundary:
             )
         else:
             model = self._execution_model_from_plan(plan)
-            operation_kinds = self._operation_kinds(
-                model,
-                provider_planned=routing_requirements is not None,
-            )
+            if routing_requirements is not None:
+                operation_kinds = self._operation_kinds(
+                    model,
+                    provider_planned=True,
+                )
+            else:
+                operation_kinds = self._operation_kinds(model)
             action_requests = {}
             if self._revised_action_request_resolver is not None:
                 for task in model.task_graph.tasks:
@@ -558,7 +807,7 @@ class ProjectExecutionApplicationBoundary:
                 requirements={
                     task.id: TaskRoutingRequirements(
                         task_id=task.id,
-                        required_capabilities=("coding",),
+                        required_capabilities=("code-generation",),
                         modality="text",
                     )
                     for task in model.task_graph.tasks
@@ -568,6 +817,13 @@ class ProjectExecutionApplicationBoundary:
             action_executor,
             execution_workspace,
             action_request_resolver=self._revised_action_request_resolver,
+            project_name=plan.project.name,
+            mission_acceptance_criteria=plan.mission.acceptance_criteria,
+            output_contract_binding=(
+                TaskOutputContractBinding(plan.output_contracts)
+                if plan.output_contracts
+                else None
+            ),
         )
         if self._provider_bridge is not None:
             executor.configure_provider_bridge(self._provider_bridge)
@@ -699,6 +955,7 @@ class ProjectExecutionApplicationBoundary:
                 checkpoint_store=checkpoint_store,
             )
 
+        self._logger.info("E2E PROJECT_EXECUTION_LOOP START request=%s plan_id=%s project_id=%s workspace_id=%s tasks=%s", request_id, model.plan_id, model.project_id, plan.project.workspace_id, len(model.task_graph.tasks))
         execution = await ProjectExecutionLoop().run(
             model=model,
             workspace_id=plan.project.workspace_id,
@@ -732,7 +989,9 @@ class ProjectExecutionApplicationBoundary:
             ),
             replan_handler=replan_handler,
             recovery_policy=self._recovery_policy_for_plan(current_plan),
+            progress_callback=progress_callback,
         )
+        self._logger.info("E2E PROJECT_EXECUTION_LOOP COMPLETE request=%s status=%s verification=%s recovery_attempts=%s replan_attempts=%s", request_id, execution.state.status.value, execution.state.verification_status.value, execution.state.recovery_attempts, execution.state.replan_attempts)
         result_model = model
         result_binding = binding
         result_routing = routing
@@ -751,7 +1010,7 @@ class ProjectExecutionApplicationBoundary:
                 requirements={
                     task.id: TaskRoutingRequirements(
                         task_id=task.id,
-                        required_capabilities=("coding",),
+                        required_capabilities=("code-generation",),
                         modality="text",
                     )
                     for task in result_model.task_graph.tasks
@@ -779,6 +1038,7 @@ class ProjectExecutionApplicationBoundary:
             max_replan_attempts=max_replan_attempts,
             max_mission_recovery_attempts=max(4, max_recovery_attempts),
             allow_retry=True,
+
             allow_replan=max_replan_attempts > 0,
         )
 
@@ -802,6 +1062,7 @@ class ProjectExecutionApplicationBoundary:
             architecture_rules=requested_plan.architecture_rules,
             replan_policy=requested_plan.replan_policy,
             architecture_plan=requested_plan.architecture_plan,
+            output_contracts=requested_plan.output_contracts,
         )
 
     @staticmethod
@@ -824,10 +1085,7 @@ class ProjectExecutionApplicationBoundary:
             }
         if len(model.task_graph.task_ids) == len(kinds):
             return dict(zip(model.task_graph.task_ids, kinds))
-        return {
-            task_id: ProjectExecutableOperationKind.PROVIDER_EXECUTION
-            for task_id in model.task_graph.task_ids
-        }
+        raise ValueError("unsupported project execution task graph; expected five-task workflow")
 
     def _profiles(self) -> dict[str, CapabilityProfile]:
         profiles: dict[str, CapabilityProfile] = {}

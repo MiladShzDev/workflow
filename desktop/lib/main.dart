@@ -62,6 +62,7 @@ class _AgentShellState extends State<AgentShell> {
   Map<String, dynamic>? selectedExecution;
   String? activeRequestId;
   bool taskRunning = false;
+  List<Map<String, dynamic>> activeProgress = const [];
   int _selectionGeneration = 0;
   int _tasksGeneration = 0;
   int _fileOpenGeneration = 0;
@@ -71,6 +72,7 @@ class _AgentShellState extends State<AgentShell> {
     super.initState();
     workspaceEntries = List<Map<String, dynamic>>.from(widget.initialWorkspaceEntries);
     checkBackend();
+    loadWorkspaceConfig();
     loadTasks();
   }
 
@@ -78,6 +80,21 @@ class _AgentShellState extends State<AgentShell> {
   void dispose() {
     controller.dispose();
     super.dispose();
+  }
+
+  Future<void> loadWorkspaceConfig() async {
+    final config = await WorkspaceService.getWorkspaceConfig();
+    if (!mounted || config == null) return;
+    final active = config['active_workspace']?.toString();
+    final defaultWorkspace = config['default_workspace']?.toString();
+    final selected = active == null || active.isEmpty ? defaultWorkspace : active;
+    if (selected == null || selected.isEmpty) return;
+    final entries = await WorkspaceService.scanWorkspace();
+    if (!mounted) return;
+    setState(() {
+      workspace = selected;
+      workspaceEntries = entries;
+    });
   }
 
   Future<void> loadTasks() async {
@@ -148,10 +165,22 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid task request')));
       return;
     }
-    setState(() { activeRequestId = requestId; taskRunning = true; });
-    final result = await TaskService.waitForCompletion(requestId, initial: queued);
+    setState(() {
+      activeRequestId = requestId;
+      taskRunning = true;
+      activeProgress = const [];
+    });
+    final result = await TaskService.waitForCompletion(
+      requestId,
+      initial: queued,
+      onUpdate: _applyTaskProgress,
+    );
     if (!mounted) return;
-    setState(() { activeRequestId = null; taskRunning = false; });
+    setState(() {
+      activeRequestId = null;
+      taskRunning = false;
+      activeProgress = const [];
+    });
     await loadTasks();
     if (!mounted) return;
     if (result['data'] != null) {
@@ -164,6 +193,25 @@ class _AgentShellState extends State<AgentShell> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(status == 'completed' ? 'Task completed' : 'Task finished')));
   }
 
+  void _applyTaskProgress(Map<String, dynamic> status) {
+    if (!mounted) return;
+    final raw = status['progress'];
+    final next = <Map<String, dynamic>>[];
+    if (raw is List) {
+      for (final item in raw) {
+        if (item is! Map) continue;
+        final id = item['id']?.toString().trim() ?? '';
+        final label = item['label']?.toString().trim() ?? '';
+        if (id.isEmpty || label.isEmpty) continue;
+        next.add({'id': id, 'label': label});
+      }
+    }
+    if (status['status'] != 'running' && status['status'] != 'queued') {
+      next.clear();
+    }
+    setState(() => activeProgress = next);
+  }
+
   Future<void> cancelActiveTask() async {
     final requestId = activeRequestId;
     if (requestId == null || !taskRunning) return;
@@ -173,7 +221,11 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
       return;
     }
-    setState(() { taskRunning = false; activeRequestId = null; });
+    setState(() {
+      taskRunning = false;
+      activeRequestId = null;
+      activeProgress = const [];
+    });
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation requested')));
   }
 
@@ -191,6 +243,53 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted) return;
     setState(() { workspace = path; workspaceEntries = entries; });
     messenger.showSnackBar(const SnackBar(content: Text('Workspace connected successfully')));
+  }
+
+  Future<void> manageWorkspace() async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Workspace'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('select'),
+            child: const ListTile(
+              leading: Icon(Icons.folder_open_rounded),
+              title: Text('Select active workspace'),
+              subtitle: Text('Choose the workspace used for current work'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('default'),
+            child: const ListTile(
+              leading: Icon(Icons.settings_outlined),
+              title: Text('Change default workspace'),
+              subtitle: Text('Choose where new MyAgent workspaces are created'),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null) return;
+
+    if (choice == 'select') {
+      await openWorkspace();
+      return;
+    }
+
+    final path = await WorkspaceService.pickFolder();
+    if (!mounted || path == null) return;
+    final success = await WorkspaceService.setDefaultWorkspace(path);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Default workspace updated'
+              : 'Failed to update default workspace',
+        ),
+      ),
+    );
   }
 
   Future<void> openWorkspaceFile(String path) async {
@@ -221,6 +320,7 @@ class _AgentShellState extends State<AgentShell> {
               tasks: tasks,
               onSelectTask: openRecentTask,
               onOpenWorkspace: openWorkspace,
+              onManageWorkspace: manageWorkspace,
               onOpenFile: openWorkspaceFile,
             ),
           ),
@@ -243,6 +343,7 @@ class _AgentShellState extends State<AgentShell> {
                   onSend: sendMessage,
                   onCancel: cancelActiveTask,
                   taskRunning: taskRunning,
+                  activeProgress: activeProgress,
                   onOpenWorkspace: openWorkspace,
                 )),
                 Expanded(flex: 2, child: WorkspaceExplorer(
@@ -286,8 +387,9 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onCancel;
   final bool taskRunning;
+  final List<Map<String, dynamic>> activeProgress;
   final VoidCallback onOpenWorkspace;
-  const AgentHome({super.key, required this.connected, required this.workspace, required this.selectedTask, required this.controller, required this.onSend, required this.onCancel, required this.taskRunning, required this.onOpenWorkspace});
+  const AgentHome({super.key, required this.connected, required this.workspace, required this.selectedTask, required this.controller, required this.onSend, required this.onCancel, required this.taskRunning, required this.activeProgress, required this.onOpenWorkspace});
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
@@ -309,6 +411,8 @@ class AgentHome extends StatelessWidget {
           FilledButton.icon(onPressed: taskRunning ? null : onSend, icon: Icon(taskRunning ? Icons.hourglass_top_rounded : Icons.arrow_upward), label: Text(taskRunning ? 'Running...' : 'Run task')),
           if (taskRunning) ...[
             const SizedBox(height: 10),
+            ActiveTaskProgressView(items: activeProgress),
+            const SizedBox(height: 10),
             OutlinedButton.icon(onPressed: onCancel, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Cancel task')),
           ],
           const SizedBox(height: 20),
@@ -319,6 +423,170 @@ class AgentHome extends StatelessWidget {
   ));
 }
 
+class ActiveTaskProgressView extends StatefulWidget {
+  final List<Map<String, dynamic>> items;
+
+  const ActiveTaskProgressView({super.key, required this.items});
+
+  @override
+  State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
+}
+
+class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Shader _progressShader(Rect bounds) {
+    final shift = (_controller.value * 2) - 1;
+    return LinearGradient(
+      begin: Alignment(shift - 1.4, 0),
+      end: Alignment(shift + 1.4, 0),
+      colors: const [
+        Colors.white38,
+        Colors.white,
+        primary,
+        Colors.white,
+        Colors.white38,
+      ],
+      stops: const [0.0, 0.32, 0.5, 0.68, 1.0],
+    ).createShader(bounds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleItems = widget.items.isEmpty
+        ? const [
+            {'id': 'preparing', 'label': 'Preparing task…'},
+          ]
+        : widget.items;
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 800),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: primary.withOpacity(0.28)),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withOpacity(0.08),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _controller.value * 6.283185307,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: _progressShader,
+                      child: child,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 17,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: _progressShader,
+                    child: const Text(
+                      'Working…',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final item in visibleItems)
+              Padding(
+                key: ValueKey<String>('active-progress-${item['id']}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => Opacity(
+                        opacity: 0.45 +
+                            (0.55 *
+                                (0.5 +
+                                    (0.5 *
+                                        (1 -
+                                            ((_controller.value - 0.5).abs() *
+                                                2))))),
+                        child: child,
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.circle,
+                          size: 6,
+                          color: primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: _progressShader,
+                        child: Text(
+                          item['label']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 class StatusCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -406,11 +674,12 @@ class AgentSidebar extends StatelessWidget {
   final String workspace;
   final VoidCallback onNewChat;
   final VoidCallback onOpenWorkspace;
+  final VoidCallback onManageWorkspace;
   final List<Map<String, dynamic>> workspaceEntries;
   final List<Map<String, dynamic>> tasks;
   final ValueChanged<String> onSelectTask;
   final Function(String path) onOpenFile;
-  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
+  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenWorkspace, required this.onManageWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
   @override
   Widget build(BuildContext context) => Container(
     decoration: const BoxDecoration(color: sidebar, border: Border(right: BorderSide(color: border))),
@@ -421,7 +690,19 @@ class AgentSidebar extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: SizedBox(width: double.infinity, height: 44, child: FilledButton.icon(onPressed: onNewChat, style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))), icon: const Icon(Icons.add_rounded), label: const Text('New task', style: TextStyle(fontWeight: FontWeight.w700))))),
       const SizedBox(height: 24),
       Expanded(child: ListView(children: [
-        const SidebarSectionTitle(title: 'WORKSPACE'),
+        Padding(
+          padding: const EdgeInsets.only(left: 18, right: 10, top: 8, bottom: 4),
+          child: Row(
+            children: [
+              const Expanded(child: SidebarSectionTitle(title: 'WORKSPACE')),
+              IconButton(
+                tooltip: 'Workspace settings',
+                onPressed: onManageWorkspace,
+                icon: const Icon(Icons.settings_outlined, size: 17),
+              ),
+            ],
+          ),
+        ),
         SidebarItem(icon: Icons.folder_open_rounded, title: workspace == 'No workspace selected' ? 'Open workspace' : workspace.split('/').last, selected: workspace != 'No workspace selected', onTap: onOpenWorkspace),
         if (workspaceEntries.isNotEmpty) ...workspaceEntries.take(50).map((entry) { final isDirectory = entry['type'] == 'directory'; return SidebarItem(icon: isDirectory ? Icons.folder_outlined : Icons.insert_drive_file_outlined, title: entry['path'] as String? ?? '', onTap: () { if (!isDirectory) onOpenFile(entry['path'] as String); }); }),
         const SizedBox(height: 20),

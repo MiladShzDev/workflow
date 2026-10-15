@@ -71,6 +71,8 @@ class CanonicalApplicationIntentAdapter:
 
         project_name = cls._project_name(intent)
         if project_name is None:
+            project_name = cls._project_name_from_file_operations(intent)
+        if project_name is None:
             return None
 
         if not cls._is_unambiguous_project_semantics(intent, project_name):
@@ -96,13 +98,58 @@ class CanonicalApplicationIntentAdapter:
         return candidates[0] if candidates else None
 
     @staticmethod
+    def _project_name_from_file_operations(
+        intent: NaturalLanguageIntent,
+    ) -> str | None:
+        """Derive a project identity only from consistent relative file paths."""
+        candidates: list[str] = []
+        for operation in intent.operations:
+            if not isinstance(operation, dict):
+                return None
+            if operation.get("kind") not in {"create_file", "write_file"}:
+                continue
+            parameters = operation.get("parameters", {})
+            if not isinstance(parameters, dict):
+                return None
+            path = parameters.get("path")
+            if not isinstance(path, str):
+                return None
+            normalized = path.strip().replace("\\", "/")
+            if not normalized or normalized.startswith("/") or "/" not in normalized:
+                return None
+            first_segment = normalized.split("/", 1)[0].strip()
+            if not first_segment or first_segment in {".", ".."}:
+                return None
+            candidates.append(first_segment)
+
+        if not candidates:
+            return None
+        normalized_candidates = {value.casefold() for value in candidates}
+        if len(normalized_candidates) != 1:
+            return None
+        return candidates[0]
+
+    @staticmethod
     def _is_unambiguous_project_semantics(
         intent: NaturalLanguageIntent,
         project_name: str,
     ) -> bool:
+        # PROJECT is the high-level admission decision. Concrete artifact
+        # operations may be present as project requirements, but they are not
+        # executed at this boundary; Project planning owns their decomposition.
+        # These are semantic planning declarations, not executable actions
+        # at this boundary. Keep command/computer-use/destructive operations
+        # excluded so a mixed provider graph cannot gain Project admission.
+        allowed_operations = CanonicalApplicationIntentAdapter._ALLOWED_PROJECT_OPERATIONS | {
+            "create_file",
+            "write_file",
+            "create_directory",
+            "list_files",
+            "search_files",
+        }
         if any(
             not isinstance(operation, dict)
-            or operation.get("kind") not in CanonicalApplicationIntentAdapter._ALLOWED_PROJECT_OPERATIONS
+            or operation.get("kind") not in allowed_operations
             for operation in intent.operations
         ):
             return False
@@ -112,8 +159,6 @@ class CanonicalApplicationIntentAdapter:
             for operation in intent.operations
             if operation.get("kind") == IntentKind.CREATE_PROJECT
         ]
-        if not create_operations:
-            return False
 
         for operation in create_operations:
             parameters = operation.get("parameters", {})

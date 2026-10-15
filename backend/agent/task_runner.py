@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import uuid
 from datetime import datetime
 from typing import Any
@@ -17,6 +18,8 @@ from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 
 
 class TaskRunner:
+
+    _logger = logging.getLogger(__name__)
 
     _EXPLICIT_PREFIXES = ("mission:", "project:")
 
@@ -45,6 +48,9 @@ class TaskRunner:
         self.project_execution_application = project_execution_application
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
+
+    def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
+        self.request_manager.set_progress(request_id, progress_id, label, active=active)
 
     async def run(
         self,
@@ -124,6 +130,8 @@ class TaskRunner:
         if self.intent_integration is not None:
             evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
             if evaluate_async is not None:
+                self._logger.info("LIFECYCLE semantic_admission START request_id=%s", request_id)
+                self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...")
                 intent_result = await evaluate_async(
                     request_id=request_id,
                     task=task,
@@ -133,6 +141,13 @@ class TaskRunner:
                     request_id=request_id,
                     task=task,
                 )
+            self._logger.info(
+                "LIFECYCLE semantic_admission COMPLETE request_id=%s handled=%s kind=%s",
+                request_id,
+                intent_result.handled,
+                getattr(intent_result, "kind", None),
+            )
+            self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...", active=False)
             if intent_result.handled:
                 summary = self.intent_integration.summarize(intent_result)
                 decision_kind = intent_result.kind
@@ -169,12 +184,22 @@ class TaskRunner:
                         "actions": [],
                     }
 
+                self._logger.info(
+                    "E2E PROVIDER_PLANNING request=%s intent=%s provider_plan=%s routing_requirements=%s",
+                    request_id,
+                    getattr(intent_result.resolved_intent, "value", intent_result.resolved_intent),
+                    intent_result.provider_plan is not None,
+                    intent_result.provider_plan.routing_requirements is not None
+                    if intent_result.provider_plan is not None
+                    else False,
+                )
                 if self.project_mission_initialization is not None:
                     if self.project_execution_application is not None:
                         if not self.request_manager.update_status(request_id, "queued"):
                             raise RuntimeError("Request could not transition to queued state")
                         if not self.request_manager.update_status(request_id, "running"):
                             raise RuntimeError("Request could not transition to running state")
+                    self._set_progress(request_id, "project_initialization", "در حال آماده‌سازی پروژه و محیط کار...")
                     try:
                         initialization = self.project_mission_initialization.initialize(
                             plan=intent_result.plan,
@@ -206,6 +231,7 @@ class TaskRunner:
                             "actions": [],
                         }
 
+                    self._set_progress(request_id, "project_initialization", "در حال آماده‌سازی پروژه و محیط کار...", active=False)
                     response = {
                         "success": initialization.succeeded,
                         "status": "project_initialized" if initialization.succeeded else "failed",
@@ -224,6 +250,9 @@ class TaskRunner:
                             execution = await self.project_execution_application.run(
                                 plan=intent_result.plan,
                                 request_id=request_id,
+                                progress_callback=lambda task_id, label, active: self._set_progress(
+                                    request_id, task_id, label, active=active
+                                ),
                                 routing_requirements=(
                                     intent_result.provider_plan.routing_requirements
                                     if intent_result.provider_plan is not None
@@ -322,6 +351,15 @@ class TaskRunner:
                     "actions": [],
                 }
 
+        self._logger.info(
+            "LIFECYCLE execution_submit START request_id=%s semantic_intent=%s",
+            request_id,
+            (
+                intent_result.resolved_intent is not None
+                if self.intent_integration is not None
+                else False
+            ),
+        )
         submitted = await self._request_worker.submit(
             request_id=request_id,
             project_id="default",
@@ -340,6 +378,12 @@ class TaskRunner:
                 and not intent_result.handled
                 else None
             ),
+        )
+
+        self._logger.info(
+            "LIFECYCLE execution_submit COMPLETE request_id=%s submitted=%s",
+            request_id,
+            submitted,
         )
 
         if not submitted:

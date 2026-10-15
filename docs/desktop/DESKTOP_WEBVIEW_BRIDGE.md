@@ -39,3 +39,37 @@ Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → W
 
 ## Validation Evidence
 Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعتبارسنجی شده‌اند. آخرین validation محلی Slice 9.3 شامل `flutter analyze` موفق و **16/16** تست Flutter موفق است.
+
+## Semantic Admission Transport
+
+For provider-backed `semantic_admission`, the WebView bridge treats the Provider network response as an untrusted transport stream rather than as a DOM response.
+
+The boundary is:
+
+`Provider Network Stream → Transport Decode → Streamed Text Reconstruction → Complete Semantic JSON → Semantic Contract Validation`
+
+ChatGPT streamed structured output may split one JSON document across multiple string fragments. The bridge therefore MUST preserve string leaves in transport order and MUST NOT discard fragments merely because an individual fragment lacks `intent_class`, `operations`, or `{`. Reconstruction remains bounded by the network-capture limit; only a complete JSON object containing the required semantic fields and passing the template rejection check is admitted.
+
+Synthetic nested JSON tests are regression coverage for the decoder; real Desktop E2E remains the acceptance authority for the external Provider transport boundary.
+
+If a bounded semantic capture has been finalized but cannot be canonicalized, `semantic_admission` fails closed with `semantic_resolution_failed`; it must not wait for the generic 60-second response timeout and must not enter execution.
+
+
+
+### ChatGPT delta-patch reconstruction
+
+The bridge reconstructs `p`/`o`/`v` conversation delta patches and extracts text from content-bearing fields while excluding unrelated protocol metadata. This is required for streamed semantic JSON reconstruction before schema validation.
+
+## WebKit response payload limits
+
+ChatGPT network/SSE and DOM snapshot reads cross the WebKit-to-Dart bridge. Keep those return values bounded to avoid serialization/evaluation failures on large hydrated conversations:
+
+- network semantic/latest SSE returned to Dart: at most 64 KiB per field;
+- hydrated page body text returned to Dart: at most the trailing 24 KiB;
+- semantic DOM candidates remain independently bounded before extraction.
+
+These limits bound only bridge transfer payloads; they do not grant trust to provider output or bypass semantic validation. A real macOS WebView run is required to verify that the `FWFEvaluateJavaScriptError` / observer-timeout failure is resolved.
+
+### Interaction-scoped network payload
+
+The bridge returns only the stream relevant to the current interaction: semantic SSE for `semantic_admission`, or latest-response SSE for planning/execution. It does not serialize both buffers into one WebKit result. This reduces transfer size without changing the existing Dart reconstruction/validation contract. Local Flutter regression and real macOS E2E are still required; this mitigation is not yet verified against the observed WebKit error.

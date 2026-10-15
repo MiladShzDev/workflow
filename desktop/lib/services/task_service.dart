@@ -200,6 +200,7 @@ class TaskService {
   static Future<Map<String, dynamic>> waitForCompletion(
     String requestId, {
     Map<String, dynamic>? initial,
+    void Function(Map<String, dynamic> status)? onUpdate,
   }) async {
     if (requestId.trim().isEmpty) {
       throw ArgumentError.value(requestId, 'requestId', 'must not be blank');
@@ -217,6 +218,7 @@ class TaskService {
 
       if (status != null) {
         last = status;
+        onUpdate?.call(status);
         final state = status['status'];
         if (state is String &&
             (state == 'completed' ||

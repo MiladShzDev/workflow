@@ -12,6 +12,9 @@ class MockProvider:
 
     name = "mock"
 
+    def __init__(self):
+        self.last_interaction_kind = None
+
     def status(self):
         return {
             "connected": True
@@ -22,7 +25,9 @@ class MockProvider:
         self,
         prompt,
         request_id,
+        interaction_kind="execution",
     ):
+        self.last_interaction_kind = interaction_kind
         if "CAPABILITY_PROBE_OK" in prompt:
             return {"result": "CAPABILITY_PROBE_OK"}
         return {
@@ -43,7 +48,8 @@ class CapabilityRecordingProvider(MockProvider):
 
 class FailedCapabilityRecordingProvider(CapabilityRecordingProvider):
 
-    async def send(self, prompt, request_id):
+    async def send(self, prompt, request_id, interaction_kind="execution"):
+        self.last_interaction_kind = interaction_kind
         raise RuntimeError("provider failed")
 
 
@@ -178,6 +184,28 @@ class ProviderBridgeTests(unittest.TestCase):
             "Request ID must be a non-empty string",
         )
 
+
+
+    def test_rejects_semantic_admission_interaction(self):
+        provider = MockProvider()
+        init_registry(MockManager(provider))
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute(
+                "mock",
+                '{"intent_class":"CHAT","goal":"say hello"}',
+                "request-semantic-admission",
+                interaction_kind="semantic_admission",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["reason"],
+            "ProviderBridge.execute only accepts interaction_kind=execution",
+        )
+        self.assertIsNone(provider.last_interaction_kind)
 
     def test_cancel_rejects_missing_request_id(self):
         bridge = ProviderBridge()

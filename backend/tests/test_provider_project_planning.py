@@ -1,8 +1,10 @@
+import json
 import unittest
 
 from agent.domain.models import Mission, Project
 from agent.domain.planner import ProjectPlanRequest
 from agent.domain.provider_project_planning import (
+    MAX_DOCUMENTATION_INTENTS,
     MAX_EXECUTION_CONSTRAINT_ITEMS,
     MAX_PHASES,
     MAX_TEXT_CHARS,
@@ -68,6 +70,16 @@ def _payload(**overrides):
         ],
         "execution_constraints": ["bounded", "no direct workspace mutation"],
         "verification_intent": ["run task acceptance checks"],
+        "documentation_intent": [{
+            "relative_path": "src/domain.py", "purpose": "Describe domain model",
+            "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
+            "content_responsibility": "Document domain entities and invariants",
+            "verification_expectation": "Ensure names and paths match implementation"
+        }],
+        "output_contracts": [
+            {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "create_file"},
+            {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file"},
+        ],
     }
     payload.update(overrides)
     return payload
@@ -90,7 +102,108 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(validated.architecture_intent, ("separate domain and infrastructure",))
         self.assertEqual(validated.execution_constraints, ("bounded", "no direct workspace mutation"))
         self.assertEqual(validated.verification_intent, ("run task acceptance checks",))
+        self.assertEqual(validated.output_contracts.resolve("task-1").relative_path, "src/domain.py")
+        self.assertEqual(validated.documentation_intent[0].task_id, "task-1")
+        self.assertEqual(validated.documentation_intent[0].batch_id, "batch-1")
+        self.assertEqual(tuple(item.task_id for item in validated.plan.output_contracts), ("task-1", "task-2"))
         self.assertEqual(validated.schema_version, SUPPORTED_PROVIDER_PLANNING_VERSION)
+
+    def test_materializes_structured_architecture_plan_into_canonical_project_plan(self):
+        architecture = {
+            "technology_selections": [
+                {"category": "language", "name": "Python", "version": "3.14"},
+                {"category": "framework", "name": "FastAPI", "version": None},
+            ],
+            "structure_constraints": ["src layout", "tests required"],
+            "architecture_rules": ["canonical actions", "fail closed"],
+            "required_phases": ["bootstrap", "implementation", "verification"],
+            "required_capabilities": ["coding", "testing"],
+            "verification_expectations": ["unit tests pass"],
+        }
+        validated = self._validated(_payload(architecture_plan=architecture))
+        self.assertIsNotNone(validated.architecture_plan)
+        self.assertEqual(validated.plan.architecture_plan, validated.architecture_plan)
+        self.assertEqual(validated.architecture_plan.project_id, "project-1")
+        self.assertEqual(validated.architecture_plan.required_capabilities, ("coding", "testing"))
+        self.assertEqual(validated.plan.architecture_rules, ("canonical actions", "fail closed"))
+
+    def test_rejects_malformed_structured_architecture_plan(self):
+        with self.assertRaisesRegex(ValueError, "technology_selections"):
+            ProviderProjectPlanningAdapter.normalize_response(
+                _payload(architecture_plan={"technology_selections": []})
+            )
+
+    def test_preserves_requested_architecture_plan_when_provider_omits_it(self):
+        from agent.domain.architecture_plan import (
+            ProjectArchitecturePlanBuilder,
+            ProjectArchitecturePlanRequest,
+            TechnologySelection,
+        )
+
+        request = _request()
+        architecture = ProjectArchitecturePlanBuilder.build(
+            plan_id="architecture-1",
+            request=ProjectArchitecturePlanRequest(
+                project=request.project,
+                technology_selections=(TechnologySelection("language", "Python"),),
+                architecture_rules=("fail closed",),
+            ),
+        )
+        request_with_architecture = type(request)(
+            mission=request.mission,
+            project=request.project,
+            architecture_rules=("fail closed",),
+            max_parallelism=request.max_parallelism,
+            max_tasks=request.max_tasks,
+            max_dependencies_per_task=request.max_dependencies_per_task,
+            architecture_plan=architecture,
+        )
+        response = ProviderProjectPlanningAdapter.normalize_response(_payload())
+        validated = ProviderProjectPlanningAdapter()._materialize(request_with_architecture, response)
+        self.assertEqual(validated.plan.architecture_plan, architecture)
+
+    def test_rejects_documentation_intent_phase_batch_identity_mismatch(self):
+        bad = _payload(documentation_intent=[{
+            "relative_path": "src/domain.py", "purpose": "Describe domain model",
+            "phase_id": "phase-2", "batch_id": "batch-1", "task_id": "task-1",
+            "content_responsibility": "Document domain entities and invariants",
+            "verification_expectation": "Ensure names and paths match implementation"
+        }])
+        response = ProviderProjectPlanningAdapter.normalize_response(bad)
+        with self.assertRaisesRegex(
+            ValueError,
+            r"phase/batch identity.*documentation phase_id='phase-2'.*batch_id='batch-1'.*expected_phase_id='phase-1'",
+        ):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_documentation_intent_not_bound_to_task_batch_and_output(self):
+        bad = _payload(documentation_intent=[{
+            "relative_path": "docs/guide.md", "purpose": "Usage",
+            "phase_id": "phase-1", "batch_id": "batch-2", "task_id": "task-1",
+            "content_responsibility": "Explain usage", "verification_expectation": "Check examples"
+        }])
+        response = ProviderProjectPlanningAdapter.normalize_response(bad)
+        with self.assertRaisesRegex(ValueError, "task/batch"):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_documentation_output_path_mismatch(self):
+        bad = _payload(documentation_intent=[{
+            "relative_path": "docs/guide.md", "purpose": "Usage",
+            "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
+            "content_responsibility": "Explain usage", "verification_expectation": "Check examples"
+        }])
+        response = ProviderProjectPlanningAdapter.normalize_response(bad)
+        with self.assertRaisesRegex(ValueError, "output contract path"):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_rejects_missing_documentation_intent(self):
+        with self.assertRaisesRegex(ValueError, "documentation_intent"):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(documentation_intent=[]))
+
+    def test_rejects_unbounded_documentation_intent(self):
+        docs = _payload()["documentation_intent"] * (MAX_DOCUMENTATION_INTENTS + 1)
+        with self.assertRaisesRegex(ValueError, "documentation_intent"):
+            ProviderProjectPlanningAdapter.normalize_response(_payload(documentation_intent=docs))
 
     def test_normalization_is_deterministic_for_equivalent_input(self):
         first = ProviderProjectPlanningAdapter.normalize_response(_payload())
@@ -112,10 +225,31 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         ))
         self.assertEqual(validated.mission_objective, "Build a Flutter counter application")
 
+    def test_reports_unsupported_output_contract_mode(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "output contract mode is unsupported: 'write_file'",
+        ):
+            ProviderProjectPlanningAdapter.normalize_response(
+                _payload(output_contracts=[
+                    {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "write_file"},
+                    {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file"},
+                ])
+            )
+
     def test_rejects_unsupported_schema(self):
         with self.assertRaises(ValueError):
             ProviderProjectPlanningAdapter.normalize_response(_payload(schema_version="999"))
 
+    def test_accepts_json_wrapped_in_a_markdown_code_fence(self):
+        fenced = "```json\n" + json.dumps(_payload()) + "\n```"
+        response = ProviderProjectPlanningAdapter.normalize_response(fenced)
+        self.assertEqual(response.plan_id, "plan-1")
+
+    def test_accepts_planning_json_surrounded_by_provider_text(self):
+        noisy = "Here is the plan:\\n" + json.dumps(_payload()) + "\\nEnd of plan."
+        response = ProviderProjectPlanningAdapter.normalize_response(noisy)
+        self.assertEqual(response.plan_id, "plan-1")
     def test_rejects_malformed_and_missing_required_fields(self):
         with self.assertRaises(ValueError):
             ProviderProjectPlanningAdapter.normalize_response("not-json")
@@ -192,6 +326,46 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
                     {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
                 ]
             ))
+
+    def test_accepts_json_null_for_optional_routing_thresholds(self):
+        routing = [
+            {
+                "task_id": "task-1",
+                "required_capabilities": ["coding"],
+                "modality": None,
+                "min_context_capacity": None,
+                "complexity": 0.5,
+                "min_reliability": 0.0,
+                "max_latency_ms": None,
+            },
+            {
+                "task_id": "task-2",
+                "required_capabilities": ["reasoning"],
+                "modality": "text",
+                "min_context_capacity": 4096,
+                "complexity": 0.5,
+                "min_reliability": 0.0,
+                "max_latency_ms": 1500,
+            },
+        ]
+        response = ProviderProjectPlanningAdapter.normalize_response(
+            _payload(routing_requirements=routing)
+        )
+        self.assertIsNone(response.routing_requirements[0].min_context_capacity)
+        self.assertIsNone(response.routing_requirements[0].max_latency_ms)
+        self.assertEqual(response.routing_requirements[1].min_context_capacity, 4096)
+        self.assertEqual(response.routing_requirements[1].max_latency_ms, 1500)
+
+    def test_rejects_string_null_for_optional_routing_thresholds(self):
+        routing = [
+            {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text",
+             "min_context_capacity": "null"},
+            {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+        ]
+        with self.assertRaisesRegex(ValueError, "min_context_capacity"):
+            ProviderProjectPlanningAdapter.normalize_response(
+                _payload(routing_requirements=routing)
+            )
 
     def test_rejects_invalid_numeric_routing_values(self):
         for field in ("complexity", "min_reliability", "max_latency_ms"):
@@ -272,6 +446,32 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"project_intent": "Build a generic product with a verifiable workflow"', transport.prompt)
         self.assertIn('"mission_acceptance_criteria": ["product is verifiable"]', transport.prompt)
         self.assertIn('"max_tasks": 4', transport.prompt)
+        self.assertIn('"schema_version": "1"', transport.prompt)
+        self.assertIn('"plan_id": "string"', transport.prompt)
+        self.assertIn('"architecture_plan"', transport.prompt)
+        self.assertIn('"technology_selections"', transport.prompt)
+        self.assertIn('"documentation_intent"', transport.prompt)
+        self.assertIn('"content_responsibility"', transport.prompt)
+        self.assertIn('"mission_id": "mission-1"', transport.prompt)
+        self.assertIn('"project_id": "project-1"', transport.prompt)
+        self.assertIn('"workspace_id": "workspace-1"', transport.prompt)
+        self.assertIn('"provider_capability_vocabulary"', transport.prompt)
+        self.assertIn('"routing_guidance"', transport.prompt)
+        self.assertIn('"graph_consistency_guidance"', transport.prompt)
+        self.assertIn('"phase_batch_binding"', transport.prompt)
+        self.assertIn('"task_batch_binding"', transport.prompt)
+        self.assertIn('"copy_ids_exactly"', transport.prompt)
+        self.assertIn('"file_creation": "prefer coding when the task requires generating executable file actions"', transport.prompt)
+        self.assertIn('"file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts"', transport.prompt)
+        self.assertIn('"runtime_thresholds": "Use JSON null (not the string \'null\') for unspecified modality, min_context_capacity, and max_latency_ms. min_context_capacity must be a positive JSON integer or null; do not infer a threshold."', transport.prompt)
+        self.assertIn('"min_context_capacity": null', transport.prompt)
+        self.assertIn('"max_latency_ms": null', transport.prompt)
+        self.assertNotIn('"min_context_capacity": "integer|null"', transport.prompt)
+        prompt = json.loads(transport.prompt)
+        self.assertEqual(prompt["required_shape"]["output_contracts"][0]["mode"], "create_file")
+        self.assertNotIn("|", prompt["required_shape"]["output_contracts"][0]["mode"])
+        self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["section"])
+        self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["symbol"])
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):

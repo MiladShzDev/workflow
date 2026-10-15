@@ -54,6 +54,14 @@ class BridgeServer {
           interactionKind: interactionKind,
         );
 
+        final boundary = _responseBoundaryDiagnostics(result);
+        // Boundary diagnostics intentionally record shape/parseability only;
+        // provider response content and credentials must never be logged.
+        print(
+          'BRIDGE RESPONSE BOUNDARY provider=$provider request=$requestId '
+          'kind=$interactionKind diagnostics=$boundary',
+        );
+
         return Response.ok(
           jsonEncode(result),
           headers: {'Content-Type': 'application/json'},
@@ -144,6 +152,49 @@ class BridgeServer {
     }
 
     return Response.notFound('Not found');
+  }
+
+  static Map<String, Object?> _responseBoundaryDiagnostics(
+    dynamic result,
+  ) {
+    final response = result is Map ? result['response'] : null;
+    final diagnostics = <String, Object?>{
+      'result_type': result.runtimeType.toString(),
+      'response_type': response.runtimeType.toString(),
+      'response_length': response is String ? response.length : null,
+      'json_parseable': false,
+      'json_type': null,
+      'has_intent_class': false,
+      'has_operations': false,
+      'response_hash': null,
+    };
+
+    if (response is String) {
+      var hash = 2166136261;
+      for (final codeUnit in response.codeUnits) {
+        hash ^= codeUnit;
+        hash = (hash * 16777619) & 0xffffffff;
+      }
+      diagnostics['response_hash'] = hash.toRadixString(16).padLeft(8, '0');
+      try {
+        final decoded = jsonDecode(response);
+        diagnostics['json_parseable'] = true;
+        diagnostics['json_type'] = decoded.runtimeType.toString();
+        if (decoded is Map) {
+          diagnostics['has_intent_class'] = decoded.containsKey('intent_class');
+          diagnostics['has_operations'] = decoded.containsKey('operations');
+        }
+      } catch (_) {
+        // Keep diagnostics non-sensitive when the boundary payload is invalid.
+      }
+    } else if (response is Map) {
+      diagnostics['json_parseable'] = true;
+      diagnostics['json_type'] = response.runtimeType.toString();
+      diagnostics['has_intent_class'] = response.containsKey('intent_class');
+      diagnostics['has_operations'] = response.containsKey('operations');
+    }
+
+    return diagnostics;
   }
 
   static Response _badRequest(String reason) {

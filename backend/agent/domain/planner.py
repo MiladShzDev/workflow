@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from agent.domain.task_output_contract import TaskOutputContract
+
 from agent.domain.architecture_plan import ProjectArchitecturePlan
 from agent.domain.models import Mission, Project, Task
 from agent.domain.task_graph import DEFAULT_MAX_DEPENDENCIES_PER_TASK, DEFAULT_MAX_TASKS, TaskGraph
@@ -93,6 +95,7 @@ class ProjectPlan:
     architecture_rules: tuple[str, ...] = field(default_factory=tuple)
     replan_policy: ReplanPolicy = field(default_factory=ReplanPolicy)
     architecture_plan: ProjectArchitecturePlan | None = None
+    output_contracts: tuple[TaskOutputContract, ...] = field(default_factory=tuple)
 
     def __post_init__(self) -> None:
         _required_text(self.plan_id, "project_plan.plan_id")
@@ -121,6 +124,14 @@ class ProjectPlan:
         object.__setattr__(self, "architecture_rules", rules)
         if not isinstance(self.replan_policy, ReplanPolicy):
             raise ValueError("project_plan.replan_policy must be a ReplanPolicy")
+        contracts = tuple(self.output_contracts)
+        if any(not isinstance(item, TaskOutputContract) for item in contracts):
+            raise ValueError("project_plan.output_contracts must contain TaskOutputContract instances")
+        if len({item.task_id for item in contracts}) != len(contracts):
+            raise ValueError("project_plan.output_contracts must not contain duplicate task ids")
+        if contracts and {item.task_id for item in contracts} != set(self.task_graph.task_ids):
+            raise ValueError("project_plan.output_contracts must cover every task exactly once")
+        object.__setattr__(self, "output_contracts", tuple(sorted(contracts, key=lambda item: item.task_id)))
 
     @classmethod
     def from_tasks(
@@ -129,6 +140,7 @@ class ProjectPlan:
         max_parallelism: int = 1, max_tasks: int = DEFAULT_MAX_TASKS,
         max_dependencies_per_task: int = DEFAULT_MAX_DEPENDENCIES_PER_TASK,
         replan_policy: ReplanPolicy | None = None,
+        output_contracts: tuple[TaskOutputContract, ...] = (),
     ) -> "ProjectPlan":
         graph = TaskGraph.from_tasks(
             graph_id=f"{plan_id}:task-graph", mission_id=mission.id, project_id=project.id,
@@ -139,4 +151,5 @@ class ProjectPlan:
             plan_id=plan_id, mission=mission, project=project, task_graph=graph,
             architecture_rules=architecture_rules, architecture_plan=architecture_plan,
             replan_policy=replan_policy or ReplanPolicy(),
+            output_contracts=output_contracts,
         )

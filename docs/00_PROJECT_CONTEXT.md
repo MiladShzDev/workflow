@@ -1,17 +1,95 @@
-# Canonical Current State — 2026-09-29
+## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
+- Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
+- The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
+- No production-code change is justified by this log alone. Next diagnostic must isolate the generated installer failure without relying on CSP-blocked `eval`/`new Function`; then rerun on macOS with the exact acceptance contents and read back both files.
+- Local validation was not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
 
-## Phase 25 — Generic Autonomous Project Orchestration
+## 2026-10-11 — Phase 25.7 — installer-size diagnostic added (remote edit; local validation pending)
+- Source commit `d07cc35f634ea20793915da9000ac94e65c7a1ab` adds the generated installer character count to the bounded WebView install error log. It is diagnostic instrumentation only; no root cause or fix is established.
+- Runtime evidence still shows `FWFEvaluateJavaScriptError`, `installerEntered=false`, no installer metadata, and zero probe records. Local format/analyze/tests and real macOS Desktop E2E have not run after this edit.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
 
-**Current milestone: Phase 25 Batch 25.8 — Desktop Project-Orchestration UX — IMPLEMENTED, LOCALLY VALIDATED, DOCUMENTATION-CLOSED.**
+- Repository inspection at PR head `94d13f2fcf7953029b6722b940f7549a960f5276` found a mismatch: this context and validation log describe a guarded installer wrapper that returns bounded parse/evaluation errors, but the current `desktop/lib/services/webview_bridge_service.dart` still directly evaluates `installerScript` with `runJavaScriptReturningResult(installerScript)`. The claimed wrapper is therefore not present in the inspected source at this branch head.
+- The current installer also contains existing stage markers, but the supplied macOS evidence still reports `installerEntered=false`, no install error metadata, and zero records. This remains consistent with a failure before the first JavaScript statement, but does not identify the cause.
+- No production code fix is claimed in this update. Do not treat Node/static parsing, old 35/35 tests, analyzer output, or CI as proof of WebKit runtime success. The container has no repository checkout and cannot run macOS Flutter/WebKit, so local format/analyze/tests and real Desktop E2E remain required on the developer Mac.
+- Next: reconcile the source implementation with the intended diagnostic design, validate locally, then run the exact acceptance request and read back both workspace files. Required content: `README.md` = `Batch 25.7 acceptance artifact.`; `acceptance.txt` = `PROJECT_E2E_OK`. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
 
-- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`.
-- PR #258: open, mergeable, not merged.
-- Validated head: `55ba58e9f649736690b9b1e53481bd4e5057bff7`.
-- Local validation: **53/53 backend + 11/11 Desktop PASS (64/64 targeted tests total)**.
-- Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
-- Batch 25.8 is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
-- Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.
-- Historical sections below remain historical records and are superseded by this canonical current-state section.
+## 2026-10-10 — Phase 25.7 follow-up — bounded probe-install diagnostics
+
+- The latest local focused Flutter test run passed all 35 semantic extraction tests, but the real macOS run still fails: the basic JS smoke check passes, separate network-probe installation throws PlatformException, diagnostics remain at zero records, and the Flutter device disconnects.
+- Added one-attempt-per-controller behavior and bounded error detail logging (up to 240 characters without page content) to help identify the exact WebKit error. This latest source change has not yet been locally formatted or tested.
+- The task text in the latest run used `PROJECT_EE_OK`, which differs from the required acceptance content `PROJECT_E2E_OK`; any later acceptance run must use the exact required string. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 stays open/draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up — isolate WebView network probe installation
+
+- The latest local run showed the basic JavaScript smoke check passing while the response snapshot evaluation failed and network-probe diagnostics reported zero records. Backend semantic admission rejected the provider response.
+- The Fetch/XHR probe installation now runs separately before the DOM snapshot, so snapshot failure no longer necessarily prevents probe installation. This is a diagnostic isolation step, not a confirmed root-cause fix.
+- Local formatting, focused Flutter tests, and real macOS Desktop E2E are pending. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up — isolate WebView network probe installation
+
+- The latest local run showed the basic JavaScript smoke check passing while the response snapshot evaluation failed and network-probe diagnostics reported zero records. Backend semantic admission rejected the provider response.
+- The Fetch/XHR probe installation now runs separately before the DOM snapshot, so snapshot failure no longer necessarily prevents probe installation. This is a diagnostic isolation step, not a confirmed root-cause fix.
+- Local formatting, focused Flutter tests, and real macOS Desktop E2E are pending. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+## 2026-10-10 — Phase 25.7 follow-up — bounded WebView snapshot traversal
+
+- Reduced ChatGPT response snapshot work from repeated full-DOM scans to bounded selector-first candidate extraction. The change targets repeated WebKit JavaScript evaluation failures logged before network probe records appeared.
+- Validation remains pending on the developer Mac: format Dart, run the focused Flutter test, and rerun the real Desktop E2E. This source change is not acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up — compact SSE capture / validation pending
+
+- The WebView Fetch probe now keeps relevant assistant-content/status/end-turn SSE patch lines and stops on a recognized terminal patch, rather than passing a raw tail that may omit the initial patch needed for reconstruction.
+- The 64 KiB WebKit bridge bound remains. Dart formatting, focused Flutter tests, and real macOS Desktop E2E have not run remotely; no success is claimed.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## Current Phase 25.7 follow-up — 2026-10-10
+
+- The existing ChatGPT SSE extractor now replays nested patch arrays in order even when the outer patch envelope uses replace, for both semantic admission and planning/execution response extraction.
+- Regression coverage has been added for the envelope shape. Local Dart formatting, focused Flutter tests, and real macOS Desktop E2E are pending; this is not acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+# Canonical Current State — 2026-10-08
+
+## 2026-10-10 — Phase 25.7 — Provider SSE capture diagnosis
+
+- Current code inspection confirms ChatGPT SSE is captured directly from the WebView Fetch response at /backend-api/f/conversation; FastAPI's project and internal event routes do not produce this provider stream.
+- The Flutter-side probe stops reading the cloned stream at 64 chunks or 256 KiB, and returns a 64 KiB tail through the WebKit bridge. The local log's 65,536-character snapshot with no terminal marker is consistent with incomplete capture but does not yet prove whether the provider emitted a terminal event after the probe stopped.
+- No FastAPI change is justified by current evidence. Fresh local Desktop trace and real E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## Phase 25.7 — Current authoritative status
+
+**Phase 25.7 is OPEN / NOT ACCEPTED. PR #295 is open, draft, and not merged.**
+
+- Canonical branch: `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`
+- Current branch head after documentation synchronization: `d1a786556d71a96b71fd6ac8b38cdf3615bd5d15`
+- Last implementation fix commit: `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`
+- PR #295: open, draft, mergeable, not merged.
+- The latest implementation work has completed the currently identified planning/materialization/output-binding composition slices, including structured Architecture Plan and durable Documentation Intent round-trip.
+- A concrete composition defect found during developer-machine testing was the missing `_ProjectTaskDispatcher._logger`; the canonical branch was fixed with a minimal class logger declaration in commit `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- The focused composition suite had previously produced **4 failed / 2 passed** on the pre-fix local checkout because of that missing logger. The post-fix suite has **not yet been re-run locally**, so no post-fix PASS is claimed.
+- Real developer-machine Desktop E2E has **not yet been executed/recorded**. Therefore AC-1 through AC-13 are not accepted and Phase 25 remains open.
+- Checkpoint/resume, exactly-once/duplicate-execution, provider-isolation and domain-independence still require acceptance evidence through the defined production composition; implementation/test coverage is not treated as acceptance evidence without local execution.
+- GitHub Actions is informational only; local developer-machine evidence is authoritative.
+- **Phase 26 remains undefined until Phase 25 is fully closed.**
+
+### Remaining bounded work
+
+1. Re-run the focused post-fix backend composition/contract tests locally.
+2. Run the required local compile/diff checks.
+3. Execute the first real unprefixed natural-language PROJECT request through the real Desktop.
+4. Capture the complete evidence record: request/intent/planning/materialization/routing/execution/checkpoint/resume/workspace/verification/terminal state/duplicate-safety/provider-isolation.
+5. If the real E2E exposes a concrete composition defect, fix only that bounded defect and revalidate.
+6. Update the Phase 25.7 validation record with actual developer-machine evidence.
+7. Perform the final Phase 25 acceptance audit; only then convert/merge PR #295 and close Phase 25.
+
+### Canonical execution boundary
+
+`Desktop UI → Backend → Generic Intent Resolution → Provider Runtime/Contract → Provider-backed Planning → Durable Project Control Plane → Capability/Modality Routing → Existing ProjectExecutionLoop → TaskGraph scheduling → Provider task output → TaskOutputContract/Semantic Binding → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification → Durable Batch Checkpoint/Resume → Completion`
+
+No second scheduler, ProjectExecutionLoop, task executor, Workspace mutation authority, verifier, recovery engine, or lifecycle authority may be introduced.
+
+---
 
 ## 2026-09-28 — Phase 25 Batch 25.8 Defined — Desktop Project-Orchestration UX & Lifecycle Observability
 
@@ -679,3 +757,11 @@ Current state: Phase 18 remains active. The next batch is not predefined and mus
 - History: `docs/history/PHASE24_BATCH24_3_VERSIONING_OWNERSHIP_CONFLICT_2026-09-27.md`.
 - Batch 24.3 is closed and will be merged to `main` before Batch 24.4 starts.
 \n\n\n## Phase 25 — Generic Autonomous Project Orchestration\n\n**Status: DEFINED — READY TO START**\n\nPhase 25 defines the next implementation phase for generic natural-language Project intake and orchestration. It adds the semantic admission and provider-backed planning composition above the already-established Project execution/revision authorities.\n\nThe canonical path is:\n\n`User Request → Generic Intent → Provider-backed Planning → Durable Project Control Plane → Capability/Modality Routing → Existing ProjectExecutionLoop → ActionProtocol → ActionValidator → ActionExecutor → Workspace → Verification/Recovery/Revision`\n\nThe phase is explicitly bounded: it does not introduce a second scheduler, ProjectExecutionLoop, Task executor, Workspace mutation authority, verification engine or recovery/reconciliation engine.\n\nCanonical Phase 25 roadmap: `docs/roadmap/PHASE25_GENERIC_AUTONOMOUS_PROJECT_ORCHESTRATION.md`.\n
+
+**Phase 25.7 WebView diagnostic follow-up (2026-10-10):** the latest local log still shows repeated `FWFEvaluateJavaScriptError` and zero network probe records after DOM traversal was bounded. The probe installer also had unbounded recursive iframe traversal; it is now bounded to depth one and three frames per document. This is a hypothesis-driven mitigation, not acceptance evidence. PR #295 stays open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### Phase 25.7 status update — 2026-10-11
+- Latest user-reported local result before the newest source edit: `flutter test` passed all 265 tests.
+- Latest source commit `bedd76d2bc8cd0e35b59ca7c588686658562b1a4` restores a bounded installer character-count diagnostic. It is not yet locally validated.
+- Real macOS WebView installer failure remains unresolved. Phase 25.7 is OPEN / NOT ACCEPTED, PR #295 remains draft/unmerged, and Phase 26 remains blocked until real Desktop E2E creates and reads back the exact required workspace files.

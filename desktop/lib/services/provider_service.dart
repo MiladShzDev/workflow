@@ -1,13 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:http/http.dart' as http;
 
 class ProviderService {
   static const String baseUrl = 'http://127.0.0.1:8765';
   static const Duration requestTimeout = Duration(seconds: 10);
   static const Duration pollInterval = Duration(milliseconds: 500);
-  static const Duration pollingTimeout = Duration(seconds: 30);
+  // A provider-backed request can perform semantic admission and execution as
+  // separate WebView interactions. Keep the UI polling window aligned with
+  // the backend RequestWorker's 180-second execution budget.
+  static const Duration pollingTimeout = Duration(seconds: 180);
 
   static const Set<String> _requestStatuses = <String>{
     'created',
@@ -223,7 +228,9 @@ class ProviderService {
     Duration timeout = pollingTimeout,
     Duration interval = pollInterval,
   }) async {
+    debugPrint('PROVIDER REQUEST SEND provider=$provider');
     final queued = await sendPrompt(provider, prompt);
+    debugPrint('PROVIDER REQUEST QUEUED provider=$provider requestId=${queued['request_id']}');
 
     final requestId = queued['request_id'];
 
@@ -231,11 +238,14 @@ class ProviderService {
       throw Exception('Provider request did not return request_id');
     }
 
-    return waitForCompletion(
+    debugPrint('PROVIDER REQUEST POLL START requestId=$requestId');
+    final completed = await waitForCompletion(
       requestId,
       timeout: timeout,
       interval: interval,
     );
+    debugPrint('PROVIDER REQUEST POLL COMPLETE requestId=$requestId status=${completed['status']}');
+    return completed;
   }
 
   static Future<bool> updateController(String provider) async {

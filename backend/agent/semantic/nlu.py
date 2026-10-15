@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import unicodedata
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 from agent.router.provider_registry import get_all_providers
+
+
+_logger = logging.getLogger(__name__)
 
 
 class ProviderRequiredError(RuntimeError):
@@ -151,8 +155,111 @@ class NaturalLanguageIntentResolver:
         payload = await interpreter.interpret(text=normalized, request_id=request_id)
         resolved = self._canonicalize(payload)
         if resolved is None:
+            diagnostic = self._semantic_payload_diagnostic(payload)
+            _logger.warning(
+                "SEMANTIC_ADMISSION_REJECT request_id=%s diagnostic=%s",
+                request_id,
+                diagnostic,
+            )
             raise ValueError("provider returned an invalid semantic intent graph")
         return resolved
+
+    @staticmethod
+    def _semantic_payload_diagnostic(payload: Any) -> dict[str, Any]:
+        """Describe semantic admission failures without logging provider content."""
+        diagnostic: dict[str, Any] = {"payload_type": type(payload).__name__}
+
+        if not isinstance(payload, dict):
+            if isinstance(payload, str):
+                parsed = NaturalLanguageIntentResolver._parse_json(payload)
+                if parsed is None:
+                    diagnostic["failure"] = "provider_response_not_valid_json"
+                    diagnostic["response_length"] = len(payload)
+                else:
+                    diagnostic["failure"] = "semantic_graph_validation_failed"
+                    diagnostic["parsed_type"] = type(parsed).__name__
+                return diagnostic
+            diagnostic["failure"] = "provider_payload_not_mapping"
+            return diagnostic
+
+        diagnostic["keys"] = sorted(str(key) for key in payload.keys())
+        if "response" not in payload:
+            diagnostic["failure"] = "provider_response_envelope_missing"
+            return diagnostic
+        if payload.get("success") is not True:
+            diagnostic["failure"] = "provider_response_unsuccessful"
+            diagnostic["success"] = payload.get("success")
+            return diagnostic
+
+        response = payload.get("response")
+        if isinstance(response, str):
+            diagnostic["response_type"] = "str"
+            diagnostic["response_length"] = len(response)
+            response = NaturalLanguageIntentResolver._parse_json(response)
+            if response is None:
+                diagnostic["failure"] = "provider_response_not_valid_json"
+                return diagnostic
+        elif not isinstance(response, dict):
+            diagnostic["failure"] = "provider_response_unsupported_type"
+            diagnostic["response_type"] = type(response).__name__
+            return diagnostic
+
+        diagnostic["response_keys"] = sorted(str(key) for key in response.keys())
+        phase25_kind = response.get("intent_class", response.get("intent_kind"))
+        diagnostic["intent_class"] = phase25_kind if isinstance(phase25_kind, str) else type(phase25_kind).__name__
+        operations = response.get("operations")
+        if isinstance(operations, list):
+            diagnostic["operation_kinds"] = [
+                item.get("kind") if isinstance(item, dict) else type(item).__name__
+                for item in operations
+            ]
+        else:
+            diagnostic["operations_type"] = type(operations).__name__
+
+        if not isinstance(response.get("language", "unknown"), str):
+            diagnostic["failure"] = "language_invalid"
+        else:
+            try:
+                confidence = float(response.get("confidence", 0.0))
+            except (TypeError, ValueError):
+                diagnostic["failure"] = "confidence_invalid"
+            else:
+                if not 0.0 <= confidence <= 1.0:
+                    diagnostic["failure"] = "confidence_out_of_range"
+                elif phase25_kind is not None and (
+                    not isinstance(phase25_kind, str)
+                    or phase25_kind.strip().upper() not in Phase25IntentKind.ALL
+                ):
+                    diagnostic["failure"] = "intent_class_invalid"
+                elif not isinstance(response.get("evidence", []), list):
+                    diagnostic["failure"] = "evidence_invalid"
+                elif not isinstance(response.get("goal", ""), str):
+                    diagnostic["failure"] = "goal_invalid"
+                elif not isinstance(response.get("entities", {}), dict):
+                    diagnostic["failure"] = "entities_invalid"
+                elif not isinstance(response.get("requirements", []), list):
+                    diagnostic["failure"] = "requirements_invalid"
+                elif not isinstance(response.get("constraints", {}), dict):
+                    diagnostic["failure"] = "constraints_invalid"
+                elif not isinstance(operations, list):
+                    diagnostic["failure"] = "operations_invalid"
+                else:
+                    invalid_operations = [
+                        index
+                        for index, item in enumerate(operations)
+                        if not isinstance(item, dict)
+                        or not isinstance(item.get("kind"), str)
+                        or item.get("kind") not in NaturalLanguageIntentResolver._ALLOWED_OPERATIONS
+                        or not isinstance(item.get("parameters", {}), dict)
+                        or not isinstance(item.get("constraints", {}), dict)
+                        or not isinstance(item.get("depends_on", []), list)
+                    ]
+                    if invalid_operations:
+                        diagnostic["failure"] = "operation_shape_invalid"
+                        diagnostic["invalid_operation_indexes"] = invalid_operations
+                    else:
+                        diagnostic["failure"] = "canonical_validation_failed"
+        return diagnostic
 
     def resolve(self, text: str) -> NaturalLanguageIntent | None:
         """Legacy deterministic API retained for direct unit-level callers."""
@@ -251,6 +358,12 @@ class NaturalLanguageIntentResolver:
         }
         first_kind = first["kind"]
 
+        # Phase 25 classification is the authoritative high-level intent.
+        # A PROJECT request may describe concrete artifact operations in its
+        # semantic graph; those operations are planning input, not direct execution.
+        if phase25_kind == Phase25IntentKind.PROJECT:
+            first_kind = IntentKind.CREATE_PROJECT
+
         if first_kind == IntentKind.CREATE_FILE:
             parameters = first["parameters"]
             return NaturalLanguageIntent(
@@ -270,6 +383,52 @@ class NaturalLanguageIntentResolver:
                     else ("legacy file operation",)
                 ),
             )
+
+        if (
+            first_kind == IntentKind.CREATE_PROJECT
+            and phase25_kind == Phase25IntentKind.PROJECT
+            and not any(
+                isinstance(requirement, str) and requirement.strip()
+                for requirement in requirements
+            )
+        ):
+            # A provider may classify a concrete project correctly but omit
+            # the separate requirements array. For file-backed projects, derive
+            # minimal acceptance criteria from the validated artifact operations
+            # rather than rejecting an otherwise actionable PROJECT intent.
+            artifact_paths = [
+                operation["parameters"]["path"]
+                for operation in operations
+                if operation["kind"] in {"create_file", "write_file"}
+                and isinstance(operation.get("parameters"), dict)
+                and isinstance(operation["parameters"].get("path"), str)
+                and operation["parameters"]["path"].strip()
+            ]
+            # Planning/inspection operations are allowed alongside concrete
+            # artifact declarations. They are still planning input here; this
+            # boundary never executes them. Destructive or command-like
+            # operations deliberately prevent this fallback.
+            requirement_safe_operations = {
+                IntentKind.CREATE_PROJECT,
+                "create_file",
+                "write_file",
+                "create_directory",
+                "list_files",
+                "search_files",
+                "analyze",
+            }
+            if artifact_paths and all(
+                operation["kind"] in requirement_safe_operations
+                for operation in operations
+            ):
+                requirements = [
+                    f"Create or update {path} with the requested content."
+                    for path in dict.fromkeys(artifact_paths)
+                ]
+                requirements.extend(
+                    f"Verify that {path} exists and contains the requested content."
+                    for path in dict.fromkeys(artifact_paths)
+                )
 
         if first_kind == IntentKind.CREATE_PROJECT:
             scalar_parameters = {

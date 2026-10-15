@@ -45,7 +45,13 @@ class WorkspaceMoveRequest(BaseModel):
 @router.get("")
 async def get_workspace():
     workspace = workspace_manager.get_workspace()
-    return {"configured": workspace is not None, "workspace": str(workspace) if workspace else None}
+    default_workspace = workspace_manager.get_default_workspace()
+    return {
+        "configured": workspace is not None,
+        "workspace": str(workspace) if workspace else None,
+        "active_workspace": str(workspace) if workspace else None,
+        "default_workspace": str(default_workspace),
+    }
 
 
 @router.post("")
@@ -55,6 +61,15 @@ async def set_workspace(request: WorkspaceRequest):
     except (ValueError, FileNotFoundError, NotADirectoryError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"success": True, "workspace": str(workspace)}
+
+
+@router.put("/default")
+async def set_default_workspace(request: WorkspaceRequest):
+    try:
+        workspace = workspace_manager.set_default_workspace(request.path)
+    except (ValueError, FileNotFoundError, NotADirectoryError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"success": True, "default_workspace": str(workspace)}
 
 
 @router.get("/scan")

@@ -9,6 +9,26 @@ created → queued → running → completed
 
 `completed`, `failed`, `cancelled` terminal هستند.
 
+## Two-Stage Provider Lifecycle
+
+For provider-backed requests requiring semantic admission, the lifecycle is ordered: semantic_admission -> admitted -> execution -> completed. semantic_admission and execution are interaction phases under one outer request state, not terminal request states.
+
+### Stage A — Semantic Admission
+
+The provider returns only a canonical NaturalLanguageIntent graph. This output is internal control-plane data and is never the user-facing response. Malformed or non-canonical non-empty output fails closed with semantic_resolution_failed. Stage A cannot emit execution_completed.
+
+### Stage B — Provider Execution
+
+Stage B starts only after successful Stage A. It receives the original canonical task/request plus resolved_intent as routing context. It produces the user-facing provider response. For say hello, Stage A may return CHAT / say hello, while Stage B returns hello. Only Stage B may emit execution_completed, once per outer request.
+
+### Correlation and Ordering
+
+request_id identifies the outer request. interaction_kind is mandatory for every provider interaction. If needed, interaction_id identifies an individual interaction. Stage A and Stage B for one request must not run concurrently, and a late response from either stage must not overwrite another stage's state or response.
+
+### Per-Stage Timeout
+
+Semantic admission and execution have independent bounded budgets. Stage A timeout terminates the request as semantic_resolution_failed and prevents Stage B from starting. Stage B timeout terminates execution failure. A stage timeout must cancel its current interaction and release resources.
+
 ## Ownership
 RequestStateManager منبع state، RequestStore مسئول persistence، RequestWorker مسئول execution control است.
 

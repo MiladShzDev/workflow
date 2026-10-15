@@ -953,5 +953,127 @@ class ProjectExecutionLoopTests(unittest.IsolatedAsyncioTestCase):
             )
 
 
+    async def test_batch_checkpoint_stops_and_resume_advances_exactly_one_batch(self):
+        project = Project("project-batch", "Batch Project", "workspace-batch")
+        mission = Mission(
+            "mission-batch",
+            project.id,
+            "Build",
+            "Build in bounded batches",
+            ("all tasks complete",),
+        )
+        task_a = Task(
+            "task-a",
+            mission.id,
+            project.id,
+            "Batch one",
+            "Complete batch one",
+            ("batch one complete",),
+        )
+        task_b = Task(
+            "task-b",
+            mission.id,
+            project.id,
+            "Batch two",
+            "Complete batch two",
+            ("batch two complete",),
+            depends_on=("task-a",),
+        )
+        graph = TaskGraph.from_tasks(
+            graph_id="graph-batch",
+            mission_id=mission.id,
+            project_id=project.id,
+            tasks=(task_a, task_b),
+            max_parallelism=1,
+        )
+        model = ProjectExecutionModel(
+            plan_id="plan-batch",
+            project_id=project.id,
+            task_graph=graph,
+            phases=(
+                ProjectPhase("phase-1", 1, ("batch-1", "batch-2")),
+            ),
+            batches=(
+                ProjectBatch("batch-1", "phase-1", 1, ("task-a",)),
+                ProjectBatch("batch-2", "phase-1", 2, ("task-b",)),
+            ),
+        )
+        binding = ProjectExecutableOperationBinding.from_model(
+            model=model,
+            workspace_id=project.workspace_id,
+            operation_kinds={
+                "task-a": ProjectExecutableOperationKind.ACTION_EXECUTION,
+                "task-b": ProjectExecutableOperationKind.TEST_VERIFICATION,
+            },
+        )
+        routing = ProjectTaskRoutingRequirements.from_model(
+            model=model,
+            workspace_id=project.workspace_id,
+            requirements={
+                task.id: TaskRoutingRequirements(
+                    task_id=task.id,
+                    required_capabilities=("coding",),
+                    modality="text",
+                )
+                for task in (task_a, task_b)
+            },
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = WorkspaceManager(
+                project_workspaces_root=Path(directory)
+            ).create_project_workspace(project.id, project.workspace_id)
+            store = ProjectExecutionStateStore(workspace)
+            registry, profiles, health, quota = self._providers()
+            first_executor = RecordingExecutor()
+            first = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id=project.workspace_id,
+                operation_binding=binding,
+                routing_requirements=routing,
+                state_store=store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=first_executor,
+                verifier=RecordingVerifier(),
+                request_id_prefix="batch-checkpoint-first",
+                stop_at_batch_checkpoint=True,
+            )
+
+            self.assertEqual(first.scheduling.status, TaskScheduleStatus.CHECKPOINTED)
+            self.assertEqual(first.state.status, ProjectExecutionStatus.PAUSED_AT_BATCH_CHECKPOINT)
+            self.assertEqual(first.state.current_batch_id, "batch-1")
+            self.assertEqual(first_executor.calls, [
+                ("task-a", ProjectExecutableOperationKind.ACTION_EXECUTION, "provider-coding"),
+            ])
+            self.assertEqual(first.state.task_state("task-a").verification_status, ProjectExecutionVerificationStatus.VERIFIED)
+            self.assertEqual(first.state.task_state("task-b").status, TaskStatus.PENDING)
+
+            second_executor = RecordingExecutor()
+            second = await ProjectExecutionLoop().run(
+                model=model,
+                workspace_id=project.workspace_id,
+                operation_binding=binding,
+                routing_requirements=routing,
+                state_store=store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                executor=second_executor,
+                verifier=RecordingVerifier(),
+                request_id_prefix="batch-checkpoint-second",
+                stop_at_batch_checkpoint=True,
+            )
+
+            self.assertEqual(second.scheduling.status, TaskScheduleStatus.COMPLETED)
+            self.assertEqual(second.state.status, ProjectExecutionStatus.COMPLETED)
+            self.assertEqual(second_executor.calls, [
+                ("task-b", ProjectExecutableOperationKind.TEST_VERIFICATION, "provider-coding"),
+            ])
+
+
 if __name__ == "__main__":
     unittest.main()

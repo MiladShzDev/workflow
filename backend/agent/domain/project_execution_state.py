@@ -37,6 +37,7 @@ class ProjectExecutionStatus(StrEnum):
     READY = "ready"
     RUNNING = "running"
     PAUSED = "paused"
+    PAUSED_AT_BATCH_CHECKPOINT = "paused_at_batch_checkpoint"
     COMPLETED = "completed"
     FAILED = "failed"
     BLOCKED = "blocked"
@@ -190,7 +191,7 @@ class ProjectExecutionState:
             raise ValueError("ready execution cannot have an active task")
         if self.status is ProjectExecutionStatus.RUNNING and self.active_task_id is None:
             raise ValueError("running execution requires an active task")
-        if self.status is ProjectExecutionStatus.PAUSED and self.active_task_id is not None:
+        if self.status in {ProjectExecutionStatus.PAUSED, ProjectExecutionStatus.PAUSED_AT_BATCH_CHECKPOINT} and self.active_task_id is not None:
             raise ValueError("paused execution cannot have an active task")
         if self.status in {ProjectExecutionStatus.FAILED, ProjectExecutionStatus.BLOCKED} and self.active_task_id is not None:
             raise ValueError("failed or blocked execution cannot have an active task")

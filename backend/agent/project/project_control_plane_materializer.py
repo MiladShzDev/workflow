@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
+from agent.domain.architecture_plan import ProjectArchitecturePlan, TechnologySelection
 from agent.domain.models import Mission, MissionStatus, Project, ProjectStatus, Task, TaskStatus
 from agent.domain.planner import ProjectPlan, ProjectPlanRequest, ReplanPolicy
 from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
+from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_manager import ProjectManager
 
@@ -128,8 +130,48 @@ class ProjectControlPlaneMaterializer:
             "project_intent": validated.project_intent,
             "mission_objective": validated.mission_objective,
             "architecture_intent": list(validated.architecture_intent),
+            "architecture_rules": list(plan.architecture_rules),
+            "architecture_plan": (
+                {
+                    "plan_id": validated.architecture_plan.plan_id,
+                    "project_id": validated.architecture_plan.project_id,
+                    "workspace_id": validated.architecture_plan.workspace_id,
+                    "technology_selections": [
+                        {"category": item.category, "name": item.name, "version": item.version}
+                        for item in validated.architecture_plan.technology_selections
+                    ],
+                    "structure_constraints": list(validated.architecture_plan.structure_constraints),
+                    "architecture_rules": list(validated.architecture_plan.architecture_rules),
+                    "required_phases": list(validated.architecture_plan.required_phases),
+                    "required_capabilities": list(validated.architecture_plan.required_capabilities),
+                    "verification_expectations": list(validated.architecture_plan.verification_expectations),
+                }
+                if validated.architecture_plan is not None else None
+            ),
+            "documentation_intent": [
+                {
+                    "relative_path": item.relative_path,
+                    "purpose": item.purpose,
+                    "phase_id": item.phase_id,
+                    "batch_id": item.batch_id,
+                    "task_id": item.task_id,
+                    "content_responsibility": item.content_responsibility,
+                    "verification_expectation": item.verification_expectation,
+                }
+                for item in validated.documentation_intent
+            ],
             "execution_constraints": list(validated.execution_constraints),
             "verification_intent": list(validated.verification_intent),
+            "output_contracts": [
+                {
+                    "task_id": item.task_id,
+                    "relative_path": item.relative_path,
+                    "mode": item.mode.value,
+                    "section": item.section,
+                    "symbol": item.symbol,
+                }
+                for item in validated.output_contracts.contracts
+            ],
             "project": {
                 "id": plan.project.id,
                 "name": plan.project.name,
@@ -266,6 +308,65 @@ class ProjectControlPlaneMaterializer:
                 replan_policy=ReplanPolicy(**payload["replan_policy"]),
             )
 
+        architecture_payload = payload.get("architecture_plan")
+        architecture_plan = None
+        if architecture_payload is not None:
+            if not isinstance(architecture_payload, dict):
+                raise ProjectMaterializationConflict("durable architecture plan is malformed")
+            architecture_plan = ProjectArchitecturePlan(
+                plan_id=architecture_payload["plan_id"],
+                project_id=architecture_payload["project_id"],
+                workspace_id=architecture_payload["workspace_id"],
+                technology_selections=tuple(
+                    TechnologySelection(
+                        category=item["category"], name=item["name"], version=item.get("version")
+                    )
+                    for item in architecture_payload["technology_selections"]
+                ),
+                structure_constraints=tuple(architecture_payload.get("structure_constraints", [])),
+                architecture_rules=tuple(architecture_payload.get("architecture_rules", [])),
+                required_phases=tuple(architecture_payload.get("required_phases", [])),
+                required_capabilities=tuple(architecture_payload.get("required_capabilities", [])),
+                verification_expectations=tuple(architecture_payload.get("verification_expectations", [])),
+            )
+            if not architecture_plan.matches_project(project):
+                raise ProjectMaterializationConflict("durable architecture plan identity conflicts")
+
+        from agent.domain.provider_project_planning import ProjectDocumentationIntent
+        documentation_payload = payload.get("documentation_intent", [])
+        if not isinstance(documentation_payload, list):
+            raise ProjectMaterializationConflict("durable documentation intent is malformed")
+        documentation_intent = tuple(
+            ProjectDocumentationIntent(
+                relative_path=item["relative_path"],
+                purpose=item["purpose"],
+                phase_id=item["phase_id"],
+                batch_id=item["batch_id"],
+                task_id=item["task_id"],
+                content_responsibility=item["content_responsibility"],
+                verification_expectation=item["verification_expectation"],
+            )
+            for item in documentation_payload
+        )
+
+        output_contracts = TaskOutputContractBinding(
+            contracts=tuple(
+                TaskOutputContract(
+                    task_id=item["task_id"],
+                    relative_path=item["relative_path"],
+                    mode=TaskOutputMode(item["mode"]),
+                    section=item.get("section"),
+                    symbol=item.get("symbol"),
+                )
+                for item in payload.get("output_contracts", [])
+            )
+        )
+        plan = replace(
+            plan,
+            output_contracts=output_contracts.contracts,
+            architecture_rules=tuple(payload.get("architecture_rules", [])),
+            architecture_plan=architecture_plan,
+        )
         model = ProjectExecutionModel.from_project_plan(
             plan=plan,
             phases=tuple(
@@ -286,6 +387,24 @@ class ProjectControlPlaneMaterializer:
                 for item in payload["batches"]
             ),
         )
+        task_to_batch = {task_id: batch.id for batch in model.batches for task_id in batch.task_ids}
+        output_by_task = {item.task_id: item for item in output_contracts.contracts}
+        seen_documentation_tasks: set[str] = set()
+        phase_by_batch = {batch.id: batch.phase_id for batch in model.batches}
+        for item in documentation_intent:
+            if item.phase_id != phase_by_batch.get(item.batch_id):
+                raise ProjectMaterializationConflict("durable documentation intent phase/batch identity conflicts")
+            if task_to_batch.get(item.task_id) != item.batch_id:
+                raise ProjectMaterializationConflict("durable documentation intent task/batch identity conflicts")
+            if item.task_id in seen_documentation_tasks:
+                raise ProjectMaterializationConflict("durable documentation intent task ids are duplicated")
+            seen_documentation_tasks.add(item.task_id)
+            output = output_by_task.get(item.task_id)
+            if output is None or output.relative_path != item.relative_path:
+                raise ProjectMaterializationConflict("durable documentation intent output contract conflicts")
+            if output.mode not in (TaskOutputMode.CREATE_FILE, TaskOutputMode.REPLACE_FILE):
+                raise ProjectMaterializationConflict("durable documentation intent requires a complete-file output")
+
         routing = ProjectTaskRoutingRequirements.from_model(
             model=model,
             workspace_id=project.workspace_id,
@@ -309,7 +428,10 @@ class ProjectControlPlaneMaterializer:
             project_intent=payload["project_intent"],
             mission_objective=payload["mission_objective"],
             architecture_intent=tuple(payload["architecture_intent"]),
+            architecture_plan=architecture_plan,
+            documentation_intent=documentation_intent,
             execution_constraints=tuple(payload["execution_constraints"]),
             verification_intent=tuple(payload["verification_intent"]),
             schema_version=str(payload["schema_version"]),
+            output_contracts=output_contracts,
         )

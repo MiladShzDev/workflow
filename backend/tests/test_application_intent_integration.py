@@ -121,6 +121,22 @@ class _ProviderPlanningTransport:
             }],
             "execution_constraints": ["Do not mutate workspace during planning."],
             "verification_intent": ["Verify inventory creation and listing."],
+            "documentation_intent": [{
+                "relative_path": "README.md",
+                "purpose": "Project usage guide",
+                "phase_id": "phase-provider",
+                "batch_id": "batch-provider",
+                "task_id": "task-provider",
+                "content_responsibility": "Document project setup and usage",
+                "verification_expectation": "Verify README.md exists",
+            }],
+            "output_contracts": [{
+                "task_id": "task-provider",
+                "relative_path": "README.md",
+                "mode": "create_file",
+                "section": None,
+                "symbol": None,
+            }],
         }
 
 
@@ -161,6 +177,161 @@ class ProviderBackedGenericProjectCompositionTests(unittest.IsolatedAsyncioTestC
             summary["planning"]["verification_intent"],
             ["Verify inventory creation and listing."],
         )
+
+    async def test_project_classification_can_include_file_operations_without_direct_execution(self):
+        payload = {
+            "language": "en",
+            "confidence": 0.99,
+            "intent_class": "PROJECT",
+            "evidence": ["The request explicitly asks for a small project and concrete artifacts."],
+            "goal": "Create and verify the small Batch25Acceptance project.",
+            "entities": {"project_name": "Batch25Acceptance", "files": ["README.md", "acceptance.txt"]},
+            "requirements": [
+                "Create README.md with the requested sentence.",
+                "Create acceptance.txt with the requested token.",
+                "Verify the created files.",
+            ],
+            "constraints": {"project_size": "small"},
+            "operations": [
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/README.md", "content": "Batch 25.7 acceptance artifact."}, "constraints": {}, "depends_on": []},
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "content": "PROJECT_E2E_OK"}, "constraints": {}, "depends_on": []},
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-file-operations",
+            task="Create a small Batch25Acceptance project with two files and verify them.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertIsNotNone(result.plan)
+        self.assertEqual(result.plan.project.name, "Batch25Acceptance")
+
+
+    async def test_project_file_operations_supply_requirements_when_provider_omits_them(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "PROJECT",
+            "evidence": ["The request names a project and concrete file artifacts."],
+            "goal": "Create and verify the small Batch25Acceptance project.",
+            "entities": {"project_name": "Batch25Acceptance"},
+            "requirements": [],
+            "constraints": {},
+            # Match the real Desktop provider shape: several project/file/
+            # inspection operations with no separately populated requirements.
+            "operations": [
+                {
+                    "kind": "create_project",
+                    "parameters": {"project_name": "Batch25Acceptance"},
+                },
+                {
+                    "kind": "create_directory",
+                    "parameters": {"path": "Batch25Acceptance"},
+                },
+                {
+                    "kind": "create_file",
+                    "parameters": {
+                        "path": "README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                },
+                {
+                    "kind": "create_file",
+                    "parameters": {
+                        "path": "acceptance.txt",
+                        "content": "PROJECT_E2E_OK",
+                    },
+                },
+                {
+                    "kind": "list_files",
+                    "parameters": {"path": "Batch25Acceptance"},
+                },
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-missing-requirements",
+            task=(
+                "Create a small Batch25Acceptance project with README.md containing "
+                "'Batch 25.7 acceptance artifact.' and acceptance.txt containing "
+                "'PROJECT_E2E_OK', then verify both files."
+            ),
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertIsNotNone(result.plan)
+        self.assertEqual(result.plan.project.name, "Batch25Acceptance")
+        self.assertEqual(
+            result.plan.mission.acceptance_criteria,
+            (
+                "Create or update README.md with the requested content.",
+                "Create or update acceptance.txt with the requested content.",
+                "Verify that README.md exists and contains the requested content.",
+                "Verify that acceptance.txt exists and contains the requested content.",
+            ),
+        )
+
+    async def test_project_identity_can_be_derived_from_consistent_file_operation_paths(self):
+        payload = {
+            "language": "en",
+            "confidence": 1.0,
+            "intent_class": "PROJECT",
+            "evidence": ["The request explicitly names a project and its artifacts."],
+            "goal": "Create and verify the small Batch25Acceptance project.",
+            "entities": {"files": ["Batch25Acceptance/README.md", "Batch25Acceptance/acceptance.txt"]},
+            "requirements": [
+                "Create README.md with the requested sentence.",
+                "Create acceptance.txt with the requested token.",
+                "Verify the created files.",
+            ],
+            "constraints": {},
+            "operations": [
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/README.md", "content": "Batch 25.7 acceptance artifact."}},
+                {"kind": "create_file", "parameters": {"path": "Batch25Acceptance/acceptance.txt", "content": "PROJECT_E2E_OKI."}},
+            ],
+        }
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+
+        result = await boundary.evaluate_async(
+            request_id="request-project-path-derived-identity",
+            task="Create a small Batch25Acceptance project with two files and verify them.",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertEqual(result.plan.project.name, "Batch25Acceptance")
+
+    async def test_inconsistent_file_operation_roots_fail_closed(self):
+        payload = _project_payload()
+        payload["intent_class"] = "PROJECT"
+        payload["entities"] = {}
+        payload["operations"] = [
+            {"kind": "create_file", "parameters": {"path": "alpha/README.md", "content": "x"}},
+            {"kind": "create_file", "parameters": {"path": "beta/acceptance.txt", "content": "y"}},
+        ]
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_SemanticInterpreter(payload)),
+            project_planner=ProviderProjectPlanningAdapter(transport=_SemanticPlanningTransport()),
+        )
+        result = await boundary.evaluate_async(
+            request_id="request-inconsistent-project-root",
+            task="Create an application.",
+        )
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
 
     async def test_provider_planning_failure_fails_closed_without_materialization(self):
         class FailingTransport:
@@ -223,6 +394,22 @@ class _SemanticPlanningTransport:
             }],
             "execution_constraints": ["Planning is non-mutating."],
             "verification_intent": ["Verify the planned acceptance criteria."],
+            "documentation_intent": [{
+                "relative_path": "README.md",
+                "purpose": "Project usage guide",
+                "phase_id": "phase-provider",
+                "batch_id": "batch-provider",
+                "task_id": "task-provider",
+                "content_responsibility": "Document project setup and usage",
+                "verification_expectation": "Verify README.md exists",
+            }],
+            "output_contracts": [{
+                "task_id": "task-provider",
+                "relative_path": "README.md",
+                "mode": "create_file",
+                "section": None,
+                "symbol": None,
+            }],
         }
 
 
