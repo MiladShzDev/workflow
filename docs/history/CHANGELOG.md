@@ -1,3 +1,9 @@
+## 2026-10-15 — Verified artifact registration validates actual Workspace content (validation pending)
+
+- Connected the existing `SoftwareFactoryArtifactBoundary` registration step to `ArtifactCapabilityRegistry` for known text extensions. Registration now validates actual Workspace read-back before asking the existing `ArtifactManager` to register the artifact.
+- The read-back byte size and SHA-256 are checked against the file metadata and then compared with the registered `ProjectArtifact`. Invalid registered-format content produces a failed ARTIFACT stage and is not registered. Binary artifacts fail closed because the current filesystem text boundary does not provide binary read-back.
+- Exposed the existing `ArtifactManager`'s canonical `FileSystemManager` via a read-only property; no parallel metadata store or filesystem authority was introduced. Added valid/invalid JSON artifact-boundary regression tests. Tests have not been run locally; Batch 25.8 remains unaccepted.
+
 ## 2026-10-15 — Shared filesystem boundary and Windows-path inference correction (validation pending)
 
 - Consolidated production filesystem actions, post-write artifact read-back, and side-effect reconciliation on the same `FileSystemManager` instance.
