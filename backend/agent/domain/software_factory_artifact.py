@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 
 from agent.domain.models import Task
 from agent.domain.artifact_capability import (
@@ -145,10 +146,11 @@ class SoftwareFactoryArtifactBoundary:
                     ),
                     content,
                 )
+                expected_sha256 = hashlib.sha256(content.encode("utf-8")).hexdigest()
                 if expected_metadata.get("size") != validation.size_bytes:
                     raise ValueError("artifact byte size changed during Workspace read-back")
-                if expected_metadata.get("sha256") is None:
-                    raise ValueError("artifact SHA-256 metadata is missing")
+                if expected_metadata.get("sha256") != expected_sha256:
+                    raise ValueError("artifact SHA-256 does not match Workspace read-back content")
             artifact = self._artifact_manager.register(
                 artifact_id,
                 operation_id,
