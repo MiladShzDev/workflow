@@ -385,3 +385,9 @@
 ### 2026-10-15 — PR #298 semantic multi-file regression coverage
 
 - Added a focused regression test that explicit paths/content for multiple file operations are preserved despite version-like tokens in the user request. Commit: `4a9d7b9344c22878a2441c2f14fd7571bedd274e`. Validation deferred as requested; PR #298 remains partially transferred.
+
+
+### 2026-10-15 — Project execution fixture and SSE branch comparison
+
+- Fixed the `test_project_execution_application.py` fixture to register the concrete file-creation action with the workspace-backed filesystem manager. Commit: `b4ba8dc85fc65d3add6a15a8041f448178fc3d0c`.
+- Compared PR #301 (256 KiB capture-budget increase) with PR #302 (adaptive capture, terminal detection, semantic fallback). Deferred SSE transfer because both depend on bridge changes not present on `main`, and #302 is broad and unvalidated. No tests run; Phase 25.7 remains OPEN / NOT ACCEPTED.
