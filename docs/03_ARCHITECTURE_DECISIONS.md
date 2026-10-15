@@ -1,3 +1,33 @@
+## ADR-042 — Registry-Driven Artifact Production and Format-Aware Verification
+
+**Status:** Proposed — Batch 25.8 definition; implementation and validation pending.
+
+**Context**
+
+Phase 25 targets generic Project orchestration rather than domain/framework-specific request recognizers. The current artifact generation contract already requires type-appropriate provider content before creating a canonical file Action, but this does not by itself provide an extensible producer/toolchain registry or format-aware verification across diverse project domains. Recent Desktop evidence also shows that semantic admission or a non-empty provider response is not sufficient evidence that an artifact was produced.
+
+**Decision proposed**
+
+Model artifact production as a registered capability selected from a normalized artifact requirement. Each adapter declares supported formats/content kinds, dependencies and availability probes, bounded resource requirements, output validation, and verification evidence. Use provider generation, deterministic libraries, or explicitly approved domain tools as appropriate. All mutations remain on the canonical ActionProtocol → ActionValidator → ActionExecutor → Workspace path. Verification uses the existing Verification and ProjectExecutionLoop authorities.
+
+A format is eligible only when its producer and validation path are registered and dependencies/policy are satisfied. Unknown formats, missing dependencies, malformed output, and failed verification fail explicitly. Adding a format should normally require registering an adapter and tests, not rewriting Agent Core.
+
+**Consequences**
+
+- Extends format/domain support without embedding per-format logic in the Agent Core.
+- Separates content generation from filesystem mutation and from evidence-based verification.
+- Does not claim literal day-one support for every possible format.
+- Does not create a new executor, scheduler, verification authority, or direct provider Workspace access.
+- User-owned artifact conflicts, path safety, resource bounds, and dependency policy remain enforced.
+
+**Acceptance rule**
+
+Promote this ADR from Proposed only after repository audit confirms reuse boundaries, implementation passes local focused/regression validation, and artifact read-back plus format-aware verification is demonstrated. Phase 25.7 acceptance remains a separate gate.
+
+Definition: `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`.
+
+---
+
 ## ADR-041 — Copilot Embedded Authentication Boundary
 
 **Status:** Proposed — embedded authentication unresolved; external-browser fallback removed.
