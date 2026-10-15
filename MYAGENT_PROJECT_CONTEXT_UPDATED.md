@@ -1747,3 +1747,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Added a focused regression test proving explicit paths/content for two file operations survive `IntentConverter` and `ActionMapper` unchanged when the user request contains a version-like token (`25.7`). This protects the canonical-parameter precedence fix transferred in the prior slice.
 - Commit: `4a9d7b9344c22878a2441c2f14fd7571bedd274e`.
 - Tests intentionally not run per user direction. PR #298 remains open and only partially transferred; Desktop SSE/capture changes are deferred until comparison with overlapping PRs #301/#302 to avoid merging competing approaches.
+
+
+## 2026-10-15 — PR #298 fixture correction and SSE comparison
+
+- `backend/tests/test_project_execution_application.py` now registers `CreateFileAction(FileSystemManager(execution_workspace))` in the test registry, matching the production action boundary. Commit: `b4ba8dc85fc65d3add6a15a8041f448178fc3d0c`.
+- Compared PR #301 (small 128→256 KiB capture limit adjustment) and PR #302 (adaptive capture budget, terminal-marker detection, and DOM/body-delta fallback). Main does not yet include the PR #298 bridge foundation, so neither patch is a safe standalone transfer. Defer SSE changes until the dependency slice is ported and reviewed; tests not run, Phase 25.7 remains OPEN / NOT ACCEPTED.
