@@ -94,12 +94,46 @@ class ExecutionEngine:
                 try:
                     local_actions, semantic_intent = self._build_local_actions(task)
                 except Exception as exc:
-                    reason = str(exc)
+                    if provider_name:
+                        # Explicit provider selection permits provider-side
+                        # handling when local semantic resolution is unavailable.
+                        # Provider actions still pass through ActionProtocol and
+                        # the regular ActionValidator/ActionExecutor boundary.
+                        local_actions, semantic_intent = [], None
+                    else:
+                        reason = str(exc)
+                        context.update_task(
+                            task_index,
+                            "failed",
+                            "natural-language understanding failed",
+                            {"reason": reason},
+                            [],
+                        )
+                        return {
+                            "success": False,
+                            "project": project_id,
+                            "task": task,
+                            "status": "semantic_resolution_failed",
+                            "reason": reason,
+                            "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                            "context": context.get_context(),
+                        }
+            except Exception as exc:
+                if provider_name:
+                    self._logger.warning(
+                        "Local semantic resolution failed; continuing with explicit provider "
+                        "request_id=%s provider=%s error=%s",
+                        request_id,
+                        provider_name,
+                        exc,
+                    )
+                    local_actions, semantic_intent = [], None
+                else:
                     context.update_task(
                         task_index,
                         "failed",
                         "natural-language understanding failed",
-                        {"reason": reason},
+                        {"reason": str(exc)},
                         [],
                     )
                     return {
@@ -107,27 +141,10 @@ class ExecutionEngine:
                         "project": project_id,
                         "task": task,
                         "status": "semantic_resolution_failed",
-                        "reason": reason,
+                        "reason": str(exc),
                         "route": {"provider": None, "reason": "semantic_resolution_failed"},
                         "context": context.get_context(),
                     }
-            except Exception as exc:
-                context.update_task(
-                    task_index,
-                    "failed",
-                    "natural-language understanding failed",
-                    {"reason": str(exc)},
-                    [],
-                )
-                return {
-                    "success": False,
-                    "project": project_id,
-                    "task": task,
-                    "status": "semantic_resolution_failed",
-                    "reason": str(exc),
-                    "route": {"provider": None, "reason": "semantic_resolution_failed"},
-                    "context": context.get_context(),
-                }
 
             if local_actions and self._is_canonical_local_intent(semantic_intent):
                 return await self._execute_actions(
