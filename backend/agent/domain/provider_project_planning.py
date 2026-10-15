@@ -10,6 +10,7 @@ here.
 from __future__ import annotations
 
 import json
+import logging
 import math
 from dataclasses import dataclass, replace
 from typing import Any, Protocol
@@ -29,6 +30,8 @@ from agent.domain.task_output_contract import TaskOutputContract, TaskOutputCont
 from agent.providers.routing import TaskRoutingRequirements
 from agent.router.provider_registry import get_all_providers
 
+
+logger = logging.getLogger(__name__)
 
 SUPPORTED_PROVIDER_PLANNING_VERSION = "1"
 MAX_PHASES = 32
@@ -151,14 +154,29 @@ class ProviderProjectPlanningAdapter:
         try:
             response = self.normalize_response(raw)
         except (TypeError, ValueError) as first_error:
+            # Log lifecycle metadata only. Provider content, prompt text, and
+            # validation details may contain user data and are intentionally omitted.
+            logger.warning(
+                "provider_planning_normalization_rejected attempt=1 error_type=%s correction_available=true",
+                type(first_error).__name__,
+            )
             # Provider responses are untrusted. Permit one bounded correction
             # turn for shape/JSON errors, but never relax normalization or
             # materialization contracts and never retry identity/graph failures.
+            logger.info("provider_planning_correction_started")
             raw = await self._request_provider(
                 envelope,
                 correction_feedback=str(first_error)[:240],
             )
-            response = self.normalize_response(raw)
+            try:
+                response = self.normalize_response(raw)
+            except (TypeError, ValueError) as second_error:
+                logger.error(
+                    "provider_planning_normalization_rejected attempt=2 error_type=%s correction_available=false",
+                    type(second_error).__name__,
+                )
+                raise
+            logger.info("provider_planning_correction_accepted")
         return self._materialize(envelope.request, response)
 
     async def _request_provider(
