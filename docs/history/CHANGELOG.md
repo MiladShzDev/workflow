@@ -356,3 +356,9 @@
 
 - Developer reported `python -m pytest tests/test_semantic_admission_verification_operations.py tests/test_provider_bridge.py -q`: **25 passed, 2 subtests passed in 0.12s**.
 - Focused backend regression validation only; this does not establish full operation execution or Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-15 — PR #299 Workspace refresh slice transferred to main
+
+- Ported the task-terminal workspace rescan, explorer refresh token, and focused widget regression test directly to `main` without importing the dependent branch history. Commits: `0d1e0abfe55ac1db651280b6135b675d0770fe88`, `2b335932a080b3c7e729c3290f76885d96208ad1`, `19bcfbef4977793658170154ee25e260160b885a`.
+- Validation intentionally deferred; this does not merge PR #299 or imply Phase acceptance. PR #298 remains the upstream execution-path transfer to reconcile.
