@@ -166,3 +166,11 @@ Tests were added in `backend/tests/test_artifact_capability_registry.py` and `ba
 ## 10.2 Registry inference and reuse refinement — 2026-10-15
 
 The registry now exposes extension-to-format inference and the existing TaskOutputContractExecutor uses that lookup to validate known formats before canonical Action binding. This deliberately avoids a second extension map in the decomposer/action layer. Existing Phase 16 ArtifactManager / ProjectArtifact and Phase 18 SoftwareFactoryArtifactBoundary remain the metadata and lifecycle-evidence authorities; this batch does not replace them. Unknown legacy source-code extensions retain their existing text path. A known binary ZIP destination fails closed because the current provider content contract and canonical file actions are text-only. Focused tests were added but have not been run locally. Workspace read-back verification and artifact evidence integration remain pending.
+
+
+## 10.3 Workspace read-back verification — implementation started, validation pending
+
+- The existing `FileSystemManager.read_file()` and `file_metadata()` are now reused after a successful canonical Action for registered text artifact formats. Completion requires exact UTF-8 text equality, byte-size equality, SHA-256 equality, and a second format validation against read-back content.
+- Contract-backed execution receives the same existing `FileSystemManager` via `GenericProjectExecutionComposition.execute(filesystem_manager=...)`; no alternate filesystem writer or artifact manager is introduced.
+- The composition caller must supply this manager for registered formats. Executor construction fails before provider invocation if a registered format has no read-back boundary. Unknown source-code extensions keep legacy behavior.
+- Focused constructor tests were added but have not been run. The real application composition must be wired with its canonical FileSystemManager, then local tests/static checks and Workspace integration tests must run. Binary output remains unsupported. Batch 25.8 is not accepted.
