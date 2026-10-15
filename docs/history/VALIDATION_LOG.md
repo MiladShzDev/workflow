@@ -706,3 +706,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The branch remains unmerged because GitHub reports conflicts. Do not force-merge or replace whole files: preserve the already integrated provider-bridge failure diagnostics and JSON-only planning prompt, and reconcile the append-only history entries.
 - Next integration action is a narrow three-way resolution of the five overlapping files, followed by review of the resulting diff and focused backend tests. The merge itself will not constitute acceptance.
 - No tests were run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-15 — Scheduler checkpoint/resume fix transferred to main (validation pending)
+
+- Transferred the isolated scheduler implementation and its regression tests from `fix/existing-workspace-task-admission` onto `main`, without merging the conflicted PR #298.
+- Implementation commit: `4afb131fc5802a68ae59ca7ade3e396f368bdaa3`; regression-test commit: `824c46e2b1fd01f6dedc9b6e65341324c0457ce4`.
+- The change accounts for initially completed tasks without redispatching them and avoids returning a spurious checkpoint when the requested checkpoint is the final batch. The relevant test file was transferred with the implementation.
+- Tests have not been run in this environment. Required local validation: from `backend/`, run `python -m pytest tests/test_task_scheduler.py -q`, then the relevant backend regression suite. This transfer is implementation progress only, not acceptance of PR #298 or Phase 25.7.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
