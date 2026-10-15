@@ -21,6 +21,10 @@ class WebViewBridgeService {
   @visibleForTesting
   static const int chatGPTNetworkPayloadLimit = 64 * 1024;
   @visibleForTesting
+  static const int chatGPTNetworkPayloadChunkSize = 12 * 1024;
+  @visibleForTesting
+  static const int chatGPTSseCaptureByteLimit = 1024 * 1024;
+  @visibleForTesting
   static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
   static void register(String provider, WebViewController controller) {
@@ -117,6 +121,8 @@ class WebViewBridgeService {
 (() => {
   const text = '$escaped';
   if (window.__myagentNetworkRequestProbe) {
+    window.__myagentNetworkRequestProbe.capture_generation =
+        Number(window.__myagentNetworkRequestProbe.capture_generation || 0) + 1;
     window.__myagentNetworkRequestProbe.semantic_sse = '';
     window.__myagentNetworkRequestProbe.semantic_sse_at = 0;
     window.__myagentNetworkRequestProbe.latest_sse = '';
@@ -272,9 +278,43 @@ class WebViewBridgeService {
       };
     };
 
+    const isProviderGenerating = () => {
+      const selectors = [
+        'button[data-testid="stop-button"]',
+        'button[data-testid="stop-generating-button"]',
+        'button[aria-label*="Stop generating" i]',
+        'button[aria-label*="Stop streaming" i]'
+      ];
+      return selectors.some((selector) =>
+        Array.from(document.querySelectorAll(selector)).some(isUsable)
+      );
+    };
+
     let attempts = 0;
     const submit = () => {
       attempts += 1;
+
+      // Network SSE reconstruction can finish just before the Provider UI
+      // enables the next interaction. Do not press Enter or click a control
+      // while the prior answer is still streaming; that can silently consume
+      // the planning prompt without issuing a new conversation request.
+      if (isProviderGenerating()) {
+        window.__myagentSendDiagnostics = {
+          attempts,
+          method: "waiting-for-provider-idle",
+          capture_generation: Number(
+            window.__myagentNetworkRequestProbe?.capture_generation || 0
+          ),
+          send_snapshot: sendTargetSnapshot()
+        };
+        if (attempts < 50) {
+          setTimeout(submit, 200);
+        } else {
+          window.__myagentSendDiagnostics.method = "provider-busy-timeout";
+        }
+        return;
+      }
+
       const send = findSemanticSendButton();
 
       if (send) {
@@ -282,6 +322,9 @@ class WebViewBridgeService {
         window.__myagentSendDiagnostics = {
           attempts,
           method: "semantic-click",
+          capture_generation: Number(
+            window.__myagentNetworkRequestProbe?.capture_generation || 0
+          ),
           target: describeButton(send)
         };
         return;
@@ -475,13 +518,6 @@ class WebViewBridgeService {
               'E2E SEMANTIC_CAPTURE request=${requestId} '
               '${_compactSemanticSummary(networkSemanticResponse)}',
             );
-            if (interactionKind == 'semantic_admission') {
-              debugPrint(
-                'E2E SEMANTIC_CANDIDATE_RAW '
-                'request=${requestId} '
-                'value=${_escapeDiagnosticText(networkSemanticResponse)}',
-              );
-            }
           } else if (
               semanticCaptureAvailable &&
               semanticStreamComplete &&
@@ -586,6 +622,27 @@ class WebViewBridgeService {
             'bytes=' + networkSemanticResponse.length.toString(),
           );
           continue;
+        }
+
+        if (interactionKind == 'planning' &&
+            shouldForwardInvalidPlanningCandidateToBackend(
+              networkSemanticResponse ?? '',
+              streamComplete: semanticStreamComplete,
+              networkResponseAcceptable: networkResponseAcceptable,
+            )) {
+          // The Desktop bridge is a transport boundary, not the planning
+          // contract authority. Deliver a complete but invalid provider
+          // candidate to the backend normalizer so its single bounded
+          // correction attempt can run. This is not semantic acceptance and
+          // never permits execution without backend validation.
+          debugPrint(
+            'E2E PLANNING_CANDIDATE_FOR_BACKEND_VALIDATION '
+            'provider=$provider request=$requestId '
+            'stream_complete=$semanticStreamComplete '
+            'network_acceptable=$networkResponseAcceptable '
+            'bytes=${networkSemanticResponse!.length}',
+          );
+          return _ObservationResult(response: networkSemanticResponse.trim());
         }
 
         if ((interactionKind == 'semantic_admission' ||
@@ -698,6 +755,44 @@ class WebViewBridgeService {
       }
     }
 
+    if (provider == 'chatgpt') {
+      try {
+        final diagnosticResult =
+            await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  const send = window.__myagentSendDiagnostics || null;
+  const records = probe && Array.isArray(probe.records) ? probe.records : [];
+  const conversations = records.filter((entry) =>
+    String(entry.url || '').includes('/backend-api/f/conversation')
+  );
+  return JSON.stringify({
+    send: send,
+    capture_generation: probe ? Number(probe.capture_generation || 0) : null,
+    latest_sse_length: probe && typeof probe.latest_sse === 'string'
+        ? probe.latest_sse.length : 0,
+    latest_sse_complete: probe ? probe.latest_sse_complete === true : false,
+    conversation_records: conversations.slice(-8).map((entry) => ({
+      kind: entry.kind,
+      status: entry.status,
+      at: entry.at,
+      url: entry.url
+    }))
+  });
+})();
+''').timeout(javascriptTimeout);
+        debugPrint(
+          'CHATGPT RESPONSE TIMEOUT DIAGNOSTICS '
+          'request=$requestId kind=$interactionKind '
+          '${_decodeJavaScriptResult(diagnosticResult)}',
+        );
+      } catch (error) {
+        debugPrint(
+          'CHATGPT RESPONSE TIMEOUT DIAGNOSTICS UNAVAILABLE '
+          'request=$requestId error=${error.runtimeType}',
+        );
+      }
+    }
     debugPrint('OBSERVER TIMEOUT FOR $provider REQUEST $requestId');
     return const _ObservationResult(reason: 'response_timeout');
   }
@@ -769,6 +864,17 @@ class WebViewBridgeService {
   }
 
   @visibleForTesting
+  static bool shouldForwardInvalidPlanningCandidateToBackend(
+    String response, {
+    required bool streamComplete,
+    required bool networkResponseAcceptable,
+  }) {
+    return response.trim().isNotEmpty &&
+        streamComplete &&
+        !networkResponseAcceptable;
+  }
+
+  @visibleForTesting
   static bool shouldWaitForIncompleteSemanticNetworkCandidate(
     String response,
     bool networkResponseAcceptable,
@@ -811,14 +917,102 @@ class WebViewBridgeService {
   }
 
   @visibleForTesting
-  static bool isAcceptableChatGPTPlanningNetworkResponse(String response) {
-    final candidate = response.trim();
-    if (candidate.isEmpty) return false;
-    if (_looksLikeInternalPromptEcho(candidate)) return false;
-    if (_looksLikeTransientProviderState(candidate)) return false;
+  static String? extractChatGPTPlanningJsonFromText(String text) {
+    final candidate = text.trim();
+    final normalizedCandidate = candidate.toLowerCase();
+    if (candidate.isEmpty ||
+        _looksLikeInternalPromptEcho(candidate) ||
+        _looksLikeTransientProviderState(candidate) ||
+        normalizedCandidate.contains('myagent generic project planner') ||
+        normalizedCandidate.contains('"required_shape"')) {
+      return null;
+    }
+
+    const requiredFields = <String>[
+      'schema_version',
+      'plan_id',
+      'mission_id',
+      'project_id',
+      'workspace_id',
+      'project_intent',
+    ];
+
+    bool isPlanningEnvelope(dynamic value) {
+      if (value is! Map) return false;
+      if (value['schema_version'] != '1') return false;
+      return requiredFields.every(value.containsKey);
+    }
 
     try {
       final decoded = jsonDecode(candidate);
+      if (isPlanningEnvelope(decoded)) return jsonEncode(decoded);
+    } catch (_) {
+      // A single JSON object may be surrounded by Markdown or explanatory
+      // text. The balanced scan below only admits the required envelope.
+    }
+
+    final validObjects = <String>[];
+    for (var start = candidate.indexOf('{');
+        start >= 0;
+        start = candidate.indexOf('{', start + 1)) {
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+
+      for (var index = start; index < candidate.length; index++) {
+        final character = String.fromCharCode(candidate.codeUnitAt(index));
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (character == r'\') {
+            escaped = true;
+          } else if (character == '"') {
+            inString = false;
+          }
+          continue;
+        }
+
+        if (character == '"') {
+          inString = true;
+        } else if (character == '{') {
+          depth++;
+        } else if (character == '}') {
+          depth--;
+          if (depth == 0) {
+            final jsonObject = candidate.substring(start, index + 1);
+            try {
+              final decoded = jsonDecode(jsonObject);
+              if (isPlanningEnvelope(decoded)) {
+                validObjects.add(jsonEncode(decoded));
+              }
+            } catch (_) {
+              // Ignore malformed brace-delimited candidates.
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    // Ambiguity is about occurrences, not just distinct payload values:
+    // two copies of the same valid envelope are still two candidate plans.
+    return validObjects.length == 1 ? validObjects.single : null;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableChatGPTPlanningNetworkResponse(String response) {
+    final candidate = response.trim();
+    if (candidate.isEmpty ||
+        _looksLikeInternalPromptEcho(candidate) ||
+        _looksLikeTransientProviderState(candidate)) {
+      return false;
+    }
+
+    final normalized = extractChatGPTPlanningJsonFromText(candidate);
+    if (normalized == null) return false;
+
+    try {
+      final decoded = jsonDecode(normalized);
       if (decoded is! Map) return false;
       const requiredFields = <String>[
         'schema_version',
@@ -1021,24 +1215,24 @@ class WebViewBridgeService {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
+  const semanticMode = "$interactionKind" === "semantic_admission";
+  const semanticText = semanticMode && probe &&
+      typeof probe.semantic_sse === "string" ? probe.semantic_sse : "";
+  const latestText = !semanticMode && probe &&
+      typeof probe.latest_sse === "string" ? probe.latest_sse : "";
+  // Transfer both stream types in small consecutive chunks. Returning only
+  // the trailing 64 KiB of planning/execution SSE can retain a terminal marker
+  // while dropping the beginning of the JSON response, making an incomplete
+  // payload look terminal but impossible to parse.
   return JSON.stringify({
-    // Return only the stream used by this interaction. Sending both SSE
-    // buffers doubles the WebKit bridge payload, and JSON escaping can expand
-    // each buffer substantially before WKWebView serializes the result.
-    semantic_sse: "$interactionKind" === "semantic_admission" &&
-        probe && typeof probe.semantic_sse === "string"
-        ? probe.semantic_sse.slice(-$chatGPTNetworkPayloadLimit)
-        : "",
-    semantic_sse_at: "$interactionKind" === "semantic_admission" &&
-        probe && probe.semantic_sse_at
+    semantic_sse: semanticText.slice(0, $chatGPTNetworkPayloadChunkSize),
+    semantic_sse_length: semanticText.length,
+    semantic_sse_at: semanticMode && probe && probe.semantic_sse_at
         ? Number(probe.semantic_sse_at)
         : 0,
-    latest_sse: "$interactionKind" !== "semantic_admission" &&
-        probe && typeof probe.latest_sse === "string"
-        ? probe.latest_sse.slice(-$chatGPTNetworkPayloadLimit)
-        : "",
-    latest_sse_at: "$interactionKind" !== "semantic_admission" &&
-        probe && probe.latest_sse_at
+    latest_sse: latestText.slice(0, $chatGPTNetworkPayloadChunkSize),
+    latest_sse_length: latestText.length,
+    latest_sse_at: !semanticMode && probe && probe.latest_sse_at
         ? Number(probe.latest_sse_at)
         : 0,
     latest_sse_complete: probe && probe.latest_sse_complete === true,
@@ -1054,6 +1248,54 @@ class WebViewBridgeService {
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
+        // Reassemble semantic-admission SSE with bounded bridge returns. Keep
+        // the original event framing intact by concatenating consecutive
+        // slices from the page's captured buffer before running the parser.
+        var streamTransferComplete = true;
+        final transferField = interactionKind == 'semantic_admission'
+            ? 'semantic_sse'
+            : 'latest_sse';
+        final transferLengthField = interactionKind == 'semantic_admission'
+            ? 'semantic_sse_length'
+            : 'latest_sse_length';
+        final firstChunk = decoded[transferField];
+        final totalLength = decoded[transferLengthField];
+        if (firstChunk is String && totalLength is num) {
+          final assembled = StringBuffer(firstChunk);
+          var offset = firstChunk.length;
+          while (offset < totalLength) {
+            final chunkEnd = (offset + chatGPTNetworkPayloadChunkSize)
+                .clamp(0, totalLength.toInt());
+            final chunkResult = await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  const value = probe && typeof probe.$transferField === "string"
+      ? probe.$transferField
+      : "";
+  return JSON.stringify(value.slice($offset, $chunkEnd));
+})();
+''');
+            final chunk = _decodeJavaScriptString(chunkResult);
+            if (chunk == null || chunk.isEmpty) break;
+            assembled.write(chunk);
+            offset += chunk.length;
+          }
+          decoded[transferField] = assembled.toString();
+          decoded[transferLengthField] = offset;
+          streamTransferComplete =
+              isChatGPTNetworkPayloadTransferComplete(
+            offset,
+            totalLength.toInt(),
+          );
+          if (!streamTransferComplete) {
+            // A partially transferred stream must not be accepted merely
+            // because its available suffix happens to contain a terminal
+            // marker.
+            decoded[interactionKind == 'semantic_admission'
+                ? 'semantic_sse_complete'
+                : 'latest_sse_complete'] = false;
+          }
+        }
         final sse = decoded['semantic_sse'];
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
@@ -1082,11 +1324,21 @@ class WebViewBridgeService {
             inspectChatGPTPlanningRoutingThresholds(latestSse),
           );
         }
-        final extractedNetworkResponse =
+        final extractedProviderResponse =
             extractChatGPTNetworkResponseFromProbePayload(
           decoded,
           interactionKind: interactionKind,
         );
+        // Planning output must satisfy the exact versioned planning envelope,
+        // but providers may wrap that one JSON object in Markdown or a short
+        // preamble. Extract only a uniquely parseable object with every
+        // required planning field; malformed or ambiguous output remains
+        // rejected by the normal planning contract below.
+        final extractedNetworkResponse = interactionKind == 'planning' &&
+                extractedProviderResponse != null
+            ? extractChatGPTPlanningJsonFromText(extractedProviderResponse) ??
+                extractedProviderResponse
+            : extractedProviderResponse;
 
         if (extractedNetworkResponse != null) {
           final semanticPreferred =
@@ -1109,11 +1361,13 @@ class WebViewBridgeService {
               interactionKind == 'semantic_admission' &&
               sse is String &&
               sse.trim().isNotEmpty &&
+              streamTransferComplete &&
               (decoded['semantic_sse_complete'] == true ||
                   isChatGPTSseTerminal(sse));
           final latestSseComplete =
               latestSse is String &&
               latestSse.trim().isNotEmpty &&
+              streamTransferComplete &&
               (decoded['latest_sse_complete'] == true ||
                   isChatGPTSseTerminal(latestSse));
           final streamComplete = interactionKind == 'semantic_admission'
@@ -1238,6 +1492,7 @@ class WebViewBridgeService {
         installed_at: Date.now(),
         semantic_sse: '',
         semantic_sse_at: 0,
+        capture_generation: 0,
         latest_sse: '',
         latest_sse_at: 0,
         latest_sse_complete: false,
@@ -1297,6 +1552,7 @@ class WebViewBridgeService {
       var originalFetch = targetWindow.fetch;
       if (typeof originalFetch === 'function') {
         targetWindow.fetch = function(input, init) {
+          var captureGeneration = Number(state.capture_generation || 0);
           var url = '';
           var method = 'GET';
           try {
@@ -1307,295 +1563,95 @@ class WebViewBridgeService {
           var promise = originalFetch.apply(this, arguments);
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
+            // Capture only the ChatGPT conversation SSE stream, asynchronously,
+            // from a clone with a bounded 1 MiB byte budget. Transfer captured
+            // text to Dart in small chunks so the WebKit bridge never needs to
+            // serialize the full stream in one evaluateJavaScript result. Never
+            // read unrelated Fetch bodies or await this reader before returning
+            // the original response to ChatGPT's UI.
             try {
-              if (response && response.clone) {
-                var headers = response.headers;
-                var contentType = headers && headers.get ? headers.get('content-type') : '';
-                var contentLength = headers && headers.get ? headers.get('content-length') : '';
+              var parsedUrl = new URL(String(url || ''), targetWindow.location.href);
+              if (
+                parsedUrl.pathname === '/backend-api/f/conversation' &&
+                response && response.ok &&
+                typeof response.clone === 'function' &&
+                captureGeneration === Number(state.capture_generation || 0)
+              ) {
                 var clone = response.clone();
-                var body = clone && clone.body;
-                var isChatGPTConversationResponse = false;
-                try {
-                  var responseUrl = new URL(
-                    String(url || ''),
-                    targetWindow.location.href
-                  );
-                  isChatGPTConversationResponse =
-                    responseUrl.pathname === '${_chatGPTConversationPath}';
-                } catch (_) {}
-                var streamMeta = {
-                  content_type: String(contentType || '').slice(0, 160),
-                  content_length_header: String(contentLength || '').slice(0, 64),
-                  body_used: Boolean(clone && clone.bodyUsed),
-                  body_readable: Boolean(body && body.getReader),
-                  body_locked_before_read: Boolean(body && body.locked),
-                  chunk_count: 0,
-                  total_chunk_bytes: 0,
-                  data_line_count: 0,
-                  event_line_count: 0,
-                  has_done_marker: false,
-                  has_intent_class: false,
-                  has_operations: false,
-                  likely_sse: String(contentType || '').toLowerCase().indexOf('text/event-stream') >= 0,
-                  likely_json: String(contentType || '').toLowerCase().indexOf('application/json') >= 0,
-                  read_completed: false,
-                  read_stopped_after_limit: false,
-                  read_stopped_after_semantic_markers: false,
-                  semantic_markers_detected: false,                  read_error: false
-                };
-                if (body && typeof body.getReader === 'function') {                  var reader = body.getReader();
-                  var decoder = typeof TextDecoder === 'function' ? new TextDecoder() : null;
-                  // Filtered captures are small, so allow noisy metadata to pass
-                  // without stopping the reader before its terminal assistant patch.
-                  var maxChunks = 512;
-                  var maxBytes = 2 * 1024 * 1024;
-                  var semanticScanBuffer = '';
-                  // Keep only assistant-content/status SSE events for the Dart
-                  // extractor. A raw 64 KiB tail can drop the initial message
-                  // patch needed to replay deltas after large metadata payloads.
-                  var conversationResponseBuffer = '';
-                  var conversationLineBuffer = '';
-                  var conversationTerminalSeen = false;
-                  var maxSemanticBytes = 64 * 1024;
-                  var maxConversationCaptureBytes = 64 * 1024;
-                  var appendRelevantConversationLine = function(rawLine) {
-                    var line = String(rawLine || '').trim();
-                    if (!line || line.indexOf('data:') !== 0) return;
-                    var payload = line.slice(5).trim();
-                    if (payload === '[DONE]') {
-                      conversationResponseBuffer += line + '\\n';
-                      conversationTerminalSeen = true;
-                      return;
-                    }
-                    var event;
-                    try { event = JSON.parse(payload); } catch (_) { return; }
-                    var isRelevantPath = function(path) {
-                      return path === '/message/content' ||
-                        path.indexOf('/message/content/') === 0 ||
-                        path === '/message/status' ||
-                        path === '/message/end_turn';
-                    };
-                    var isRelevantPatch = function(patch) {
-                      if (!patch || typeof patch !== 'object') return false;
-                      if (isRelevantPath(String(patch.p || ''))) return true;
-                      if (String(patch.p || '') === '' && patch.v &&
-                          patch.v.message && patch.v.message.content &&
-                          (!patch.v.message.author ||
-                           patch.v.message.author.role === 'assistant')) return true;
-                      return Array.isArray(patch.v) &&
-                        patch.v.some(isRelevantPatch);
-                    };
-                    if (!isRelevantPatch(event)) return;
-                    conversationResponseBuffer += line + '\\n';
-                    if (conversationResponseBuffer.length > maxConversationCaptureBytes) {
-                      var overflow = conversationResponseBuffer.length - maxConversationCaptureBytes;
-                      var nextLineBoundary = conversationResponseBuffer.indexOf('\\n', overflow);
-                      conversationResponseBuffer = conversationResponseBuffer.slice(
-                        nextLineBoundary >= 0 ? nextLineBoundary + 1 : overflow
-                      );
-                    }
-                    var visitTerminal = function(patch) {
-                      if (!patch || typeof patch !== 'object') return false;
-                      var path = String(patch.p || '');
-                      if (path === '/message/end_turn' && patch.v === true) return true;
-                      if (path === '/message/status' &&
-                          /finished_successfully|completed|complete/i.test(String(patch.v || ''))) return true;
-                      return Array.isArray(patch.v) && patch.v.some(visitTerminal);
-                    };
-                    if (visitTerminal(event)) conversationTerminalSeen = true;
-                  };
-                  var updateSemanticProbe = function(text) {
-                    if (!text) return;
-                    semanticScanBuffer = (semanticScanBuffer + text).slice(-maxSemanticBytes);
-                    streamMeta.has_intent_class =
-                      streamMeta.has_intent_class ||
-                      semanticScanBuffer.indexOf('intent_class') >= 0;
-                    streamMeta.has_operations =
-                      streamMeta.has_operations ||
-                      semanticScanBuffer.indexOf('operations') >= 0;
-                    streamMeta.semantic_markers_detected =
-                      streamMeta.has_intent_class && streamMeta.has_operations;
-                  };
-                  var finalizeSemanticProbe = function() {
-                    if (!streamMeta.semantic_markers_detected) return;
-                    state.semantic_sse = semanticScanBuffer;
-                    state.semantic_sse_at = Date.now();
-                  };
-                  var readNext = function() {
-                    return reader.read().then(function(result) {
-                      if (result && result.value) {
-                        var chunk = result.value;
-                        streamMeta.chunk_count += 1;
-                        streamMeta.total_chunk_bytes += Number(chunk.byteLength || chunk.length || 0);
-                        var text = '';
-                        try {
-                          if (decoder) {
-                            text = decoder.decode(chunk, { stream: true });
-                          }
-                        } catch (_) {}
-                        if (text) {
-                          if (isChatGPTConversationResponse) {
-                            conversationLineBuffer += text;
-                            var lines = conversationLineBuffer.split(/\\r?\\n/);
-                            conversationLineBuffer = lines.pop() || '';
-                            for (var i = 0; i < lines.length; i++) {
-                              var line = lines[i].trim();
-                              if (line.indexOf('data:') === 0) {
-                                streamMeta.data_line_count += 1;
-                                appendRelevantConversationLine(line);
-                              }
-                              if (line.indexOf('event:') === 0) streamMeta.event_line_count += 1;
-                            }
-                            state.latest_sse = conversationResponseBuffer;
-                            state.latest_sse_at = Date.now();
-                          } else {
-                            var lines = text.split(/\\r?\\n/);
-                            for (var i = 0; i < lines.length; i++) {
-                              var line = lines[i].trim();
-                              if (line.indexOf('data:') === 0) streamMeta.data_line_count += 1;
-                              if (line.indexOf('event:') === 0) streamMeta.event_line_count += 1;
-                            }
-                          }
-                          if (text.indexOf('[DONE]') >= 0) streamMeta.has_done_marker = true;
-                          updateSemanticProbe(text);
+                var reader = clone.body && clone.body.getReader
+                    ? clone.body.getReader()
+                    : null;
+                if (reader) {
+                  (async function() {
+                    var captured = '';
+                    var capturedBytes = 0;
+                    var decoder = new TextDecoder();
+                    var completed = false;
+                    try {
+                      while (capturedBytes < $chatGPTSseCaptureByteLimit) {
+                        if (captureGeneration !== Number(state.capture_generation || 0)) {
+                          try { await reader.cancel(); } catch (_) {}
+                          break;
                         }
-                      }
-                      if (result && result.done) {
-                        streamMeta.read_completed = true;
-                        if (isChatGPTConversationResponse && conversationLineBuffer.trim()) {
-                          appendRelevantConversationLine(conversationLineBuffer);
-                          conversationLineBuffer = '';
+                        var item = await reader.read();
+                        if (item.done) {
+                          completed = true;
+                          break;
                         }
-                        if (isChatGPTConversationResponse &&
-                            conversationResponseBuffer.length > 0) {
-                          state.latest_sse = conversationResponseBuffer;
-                          state.latest_sse_at = Date.now();
-                          state.latest_sse_complete = true;
-                          state.latest_sse_complete_at = Date.now();
-                        }
-                        finalizeSemanticProbe();
-                        if (state.semantic_sse) {
-                          state.semantic_sse_complete = true;
-                          state.semantic_sse_complete_at = Date.now();
-                        }
-                        try { reader.releaseLock(); } catch (_) {}
-                        streamMeta.likely_sse =
-                          streamMeta.likely_sse ||
-                          streamMeta.data_line_count > 0 ||
-                          streamMeta.event_line_count > 0;
-                        record(
-                          'fetch-response-stream-meta',
-                          method,
-                          url,
-                          response && response.status,
-                          response && response.ok,
-                          streamMeta
-                        );
-                        return;
-                      }
-                      if (isChatGPTConversationResponse && conversationTerminalSeen) {
-                        state.latest_sse = conversationResponseBuffer;
-                        state.latest_sse_at = Date.now();
-                        streamMeta.read_stopped_after_terminal = true;
-                        finalizeSemanticProbe();
-                        try { reader.cancel(); } catch (_) {}
-                        try { reader.releaseLock(); } catch (_) {}
-                        record(
-                          'fetch-response-stream-meta',
-                          method,
-                          url,
-                          response && response.status,
-                          response && response.ok,
-                          streamMeta
-                        );
-                        return;
-                      }
-                      if (
-                        streamMeta.chunk_count >= maxChunks ||
-                        streamMeta.total_chunk_bytes >= maxBytes
-                      ) {
-                        if (isChatGPTConversationResponse &&
-                            conversationResponseBuffer.length > 0) {
-                          state.latest_sse = conversationResponseBuffer;
+                        var incoming = item.value || new Uint8Array();
+                        var remainingBytes = $chatGPTSseCaptureByteLimit - capturedBytes;
+                        var accepted = incoming.byteLength > remainingBytes
+                            ? incoming.slice(0, remainingBytes)
+                            : incoming;
+                        capturedBytes += accepted.byteLength;
+                        captured += decoder.decode(accepted, {stream: true});
+                        // Publish the bounded bytes before checking the limit.
+                        // A single large network chunk may cross the threshold;
+                        // dropping it before publishing would leave the probe
+                        // empty even though a valid response was received.
+                        if (captureGeneration === Number(state.capture_generation || 0)) {
+                          state.semantic_sse = captured;
+                          state.semantic_sse_at = Date.now();
+                          state.latest_sse = captured;
                           state.latest_sse_at = Date.now();
                         }
-                        finalizeSemanticProbe();
-                        streamMeta.read_stopped_after_limit = true;
-                        try { reader.cancel(); } catch (_) {}
-                        try { reader.releaseLock(); } catch (_) {}
-                        streamMeta.likely_sse =
-                          streamMeta.likely_sse ||
-                          streamMeta.data_line_count > 0 ||
-                          streamMeta.event_line_count > 0;
-                        record(
-                          'fetch-response-stream-meta',
-                          method,
-                          url,
-                          response && response.status,
-                          response && response.ok,
-                          streamMeta
-                        );
-                        return;
+                        // Keep the capture bounded even if a provider response
+                        // is unexpectedly large. A truncated stream is never
+                        // marked complete and therefore cannot be accepted.
+                        if (accepted.byteLength < incoming.byteLength ||
+                            capturedBytes >= $chatGPTSseCaptureByteLimit) {
+                          try { await reader.cancel(); } catch (_) {}
+                          break;
+                        }
                       }
-                      return readNext();
-                    });
-                  };
-                  readNext().catch(function() {
-                    streamMeta.read_error = true;
-                    if (isChatGPTConversationResponse) {
-                      if (conversationLineBuffer.trim()) {
-                        appendRelevantConversationLine(conversationLineBuffer);
-                        conversationLineBuffer = '';
-                      }
-                      if (conversationResponseBuffer.length > 0) {
-                        state.latest_sse = conversationResponseBuffer;
+                      if (completed) captured += decoder.decode();
+                      if (captureGeneration === Number(state.capture_generation || 0)) {
+                        state.semantic_sse = captured;
+                        state.semantic_sse_at = Date.now();
+                        state.latest_sse = captured;
                         state.latest_sse_at = Date.now();
+                        state.semantic_sse_complete = completed;
+                        state.semantic_sse_complete_at = completed ? Date.now() : 0;
+                        state.latest_sse_complete_at = completed ? Date.now() : 0;
+                        state.latest_sse_complete = completed;
                       }
-                    }
-                    try { reader.releaseLock(); } catch (_) {}
-                    if (streamMeta.semantic_markers_detected) {
-                      finalizeSemanticProbe();
                       record(
-                        'fetch-response-stream-meta',
+                        'fetch-response-meta',
                         method,
                         url,
-                        response && response.status,
-                        response && response.ok,
-                        streamMeta
+                        response.status,
+                        response.ok,
+                        inspectResponseText(captured, response.headers && response.headers.get
+                          ? response.headers.get('content-type')
+                          : '')
                       );
-                      return;
+                    } catch (_) {
+                      try { await reader.cancel(); } catch (_) {}
                     }
-                    record(
-                      'fetch-response-stream-meta-error',
-                      method,
-                      url,
-                      response && response.status,
-                      false,
-                      streamMeta
-                    );
-                  });
-                } else {
-                  streamMeta.read_error = true;
-                  record(
-                    'fetch-response-stream-meta',
-                    method,
-                    url,
-                    response && response.status,
-                    response && response.ok,
-                    streamMeta
-                  );
+                  })();
                 }
               }
-            } catch (_) {
-              record(
-                'fetch-response-stream-meta-error',
-                method,
-                url,
-                response && response.status,
-                false,
-                { setup_failed: true }
-              );
-            }
+            } catch (_) {}
             return response;
           }, function(error) {
             record('fetch-error', method, url, null, false);
@@ -2376,6 +2432,22 @@ JSON.stringify({
   }
 
   @visibleForTesting
+  static bool isChatGPTNetworkPayloadTransferComplete(
+    int transferredLength,
+    int totalLength,
+  ) {
+    return totalLength >= 0 && transferredLength == totalLength;
+  }
+
+  @visibleForTesting
+  static bool isChatGPTNetworkCaptureGenerationCurrent(
+    int capturedGeneration,
+    int activeGeneration,
+  ) {
+    return capturedGeneration == activeGeneration;
+  }
+
+  @visibleForTesting
   static String? extractChatGPTLatestSseFromProbePayload(dynamic decoded) {
     if (decoded is! Map) return null;
     final value = decoded['latest_sse'];
@@ -2506,6 +2578,8 @@ JSON.stringify({
     } catch (_) {
       // Never include provider response contents in diagnostics.
     }
+    final normalizedPlanningJson =
+        extractChatGPTPlanningJsonFromText(response);
     return 'CHATGPT PLANNING CANDIDATE DIAGNOSTICS ' + jsonEncode({
       'response_bytes': utf8.encode(response).length,
       'stream_complete': streamComplete,
@@ -2513,6 +2587,12 @@ JSON.stringify({
       'json_parseable': jsonParseable,
       'json_type': jsonType,
       if (keys != null) 'json_keys': keys,
+      'planning_envelope_extracted': normalizedPlanningJson != null,
+      'has_schema_version_token': response.contains('"schema_version"'),
+      'has_plan_id_token': response.contains('"plan_id"'),
+      'has_mission_id_token': response.contains('"mission_id"'),
+      'starts_with_json_object': response.trimLeft().startsWith('{'),
+      'starts_with_markdown_fence': response.trimLeft().startsWith('```'),
     });
   }
 
