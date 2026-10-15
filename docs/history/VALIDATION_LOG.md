@@ -714,3 +714,9 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The change accounts for initially completed tasks without redispatching them and avoids returning a spurious checkpoint when the requested checkpoint is the final batch. The relevant test file was transferred with the implementation.
 - Tests have not been run in this environment. Required local validation: from `backend/`, run `python -m pytest tests/test_task_scheduler.py -q`, then the relevant backend regression suite. This transfer is implementation progress only, not acceptance of PR #298 or Phase 25.7.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-15 — Scheduler checkpoint/resume focused tests passed
+
+- Local developer-reported validation from `backend/`: `python -m pytest tests/test_task_scheduler.py -q` completed with **10 passed in 0.16s**.
+- This confirms the focused scheduler test module only; the broader backend regression suite, PR #298 integration, and real Desktop E2E remain unverified.
+- This result does not accept PR #298 or Phase 25.7. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
