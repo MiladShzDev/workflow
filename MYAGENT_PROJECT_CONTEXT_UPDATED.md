@@ -1,3 +1,14 @@
+## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
+
+- Defined Batch 25.8 to address generic artifact generation as a registered capability rather than scattered extension-specific logic.
+- Target: normalized artifact requirements → producer/validator registry → dependency eligibility → format-aware checks → canonical ActionProtocol → ActionValidator → ActionExecutor → Workspace → read-back and existing Verification evidence.
+- Existing ProjectExecutionLoop remains the sole Project execution authority; providers and producer adapters do not mutate Workspace directly.
+- Definition: `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`.
+- Architecture reference: `docs/backend/GENERIC_PROJECT_ORCHESTRATION_ARCHITECTURE.md`; proposed ADR: ADR-042.
+- This is definition/documentation only so far. Code audit, implementation, local validation, and real Desktop acceptance remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Provider observer timeout diagnostics (validation pending)
 
 - Latest Desktop `log.txt` shows semantic admission accepted for request `74c6e362-ff1c-4c99-b5f2-f1600c8fed37`, followed by a Claude execution observer timeout and an empty Bridge response. The log does not establish whether Claude failed to generate a new answer or whether the observer could not identify it.
