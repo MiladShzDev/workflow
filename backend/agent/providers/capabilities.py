@@ -1,10 +1,36 @@
 from types import MappingProxyType
+from typing import Mapping
 
 from agent.providers.models import ProviderDefinition, ProviderType
 
 
 TEXT_GENERATION_CAPABILITY = "text-generation"
 TEXT_MODALITY = "text"
+
+# Catalog capability IDs are not always identical to task-router domain IDs.
+# Keep declared metadata intact and normalize only when matching requirements.
+CAPABILITY_ALIASES = MappingProxyType({
+    "code-generation": "coding",
+})
+
+
+def canonical_capability(capability: str) -> str:
+    return CAPABILITY_ALIASES.get(capability, capability)
+
+
+def matching_capability_confidence(
+    specialization_confidence: Mapping[str, float],
+    required_capability: str,
+) -> float:
+    canonical_required = canonical_capability(required_capability)
+    return max(
+        (
+            confidence
+            for capability, confidence in specialization_confidence.items()
+            if canonical_capability(capability) == canonical_required
+        ),
+        default=0.0,
+    )
 
 # All currently supported runtime adapters expose the same text prompt/response
 # contract through BaseAIProvider.send(message: str, request_id: str) -> str.
