@@ -34,7 +34,10 @@ class ActionExecutor:
 
         try:
             validation = self._validator.validate(request)
-            self._logger.info("E2E ACTION_VALIDATOR request=%s success=%s action=%s", request.parameters.get("request_id"), validation.success, request.name)
+            parameters = getattr(request, "parameters", None)
+            request_id = parameters.get("request_id") if isinstance(parameters, dict) else None
+            action_name = getattr(request, "name", None)
+            self._logger.info("E2E ACTION_VALIDATOR request=%s success=%s action=%s", request_id, validation.success, action_name)
         except Exception:
             return ActionResult(
                 success=False,
