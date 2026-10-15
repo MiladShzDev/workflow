@@ -1,6 +1,6 @@
 # Phase 25 — Batch 25.8: General Artifact Production Capability — Definition
 
-**Status:** DEFINED — implementation and local validation pending  
+**Status:** IMPLEMENTATION STARTED — local validation and end-to-end integration pending  
 **Date:** 2026-10-15  
 **Parent:** Phase 25 — Generic Autonomous Project Orchestration  
 **Precondition:** Batch 25.7 / Phase 25 acceptance remains OPEN / NOT ACCEPTED. This batch does not waive or imply that acceptance.
@@ -154,3 +154,10 @@ Implementation should reuse existing Action/Workspace, TaskGraph, ProjectExecuti
 7. Add focused and regression tests, run local validation, update contract/architecture/context/roadmap/validation log, then commit the implementation slice.
 
 **Definition outcome:** Batch 25.8 is ready to begin implementation after the repository code audit in step 1. This document is a design definition, not evidence of implemented functionality or passing validation.
+
+
+## 10.1 Implementation progress — 2026-10-15
+
+The first bounded slice adds `agent.domain.artifact_capability`: immutable requirement/capability/result contracts, an explicit registry, dependency-module checks, optional availability probes, size limits, and validators for text, Markdown, JSON, CSV, and ZIP containers. `TaskOutputContract` has an optional `format_id` and `TaskOutputContractExecutor` validates explicitly declared text formats before canonical Action binding. Existing contracts without a format ID retain their previous path.
+
+Tests were added in `backend/tests/test_artifact_capability_registry.py` and `backend/tests/test_task_output_contract.py`, but no local test command or static check has been run for these commits. This slice does not yet implement binary-safe Workspace writes, binary provider output, Workspace read-back verification, or Task acceptance evidence integration. ZIP support is structural validation only, not a claim of ZIP production. Do not mark this batch accepted until those gaps and local validation are complete.
