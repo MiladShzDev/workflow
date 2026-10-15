@@ -173,6 +173,38 @@ void main() {
   );
 
   test(
+    'terminal SSE marker does not override incomplete capture status',
+    () {
+      const terminalSse = 'data: {"message":{"author":{"role":"assistant"}}}\\n\\n'
+          'data: [DONE]\\n\\n';
+      expect(
+        WebViewBridgeService.isChatGPTCapturedStreamComplete(
+          terminalSse,
+          captureComplete: false,
+          transferComplete: true,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTCapturedStreamComplete(
+          terminalSse,
+          captureComplete: true,
+          transferComplete: false,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTCapturedStreamComplete(
+          terminalSse,
+          captureComplete: true,
+          transferComplete: true,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
     'execution response is not acceptable before the SSE stream completes',
     () {
       const partialArtifact = '# Workspace E2E Test\\n\\n- Verify task admission.';
