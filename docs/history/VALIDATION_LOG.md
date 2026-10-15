@@ -844,3 +844,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Ported a narrow part of PR #302's semantic fallback to `main`: when a complete ChatGPT SSE stream has no extractable semantic payload, the observer now checks the current assistant DOM response and body delta rather than immediately failing. A candidate is considered only if it passes the existing semantic JSON/template checks, a new assistant message is observed, and the candidate differs from the submitted prompt and any non-empty baseline response. DOM is preferred over body delta. No adaptive 4 MiB capture-budget change or broad PR #302 merge was taken.
 - Commits: bridge implementation `b76bcbadc16e0abd47cdc7c578934a260b8f5d65`; focused regression tests `efa9a76a4440858f225dbf1ab114fa940173175a`.
 - Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. This is not evidence of passing tests or Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Explicit ChatGPT SSE terminal marker handling (validation deferred)
+
+- Ported a narrow, request-safe part of PR #302's stream-terminal handling to `main`: while capturing the cloned ChatGPT conversation stream, an explicit SSE `data: [DONE]` marker now marks the capture complete and requests reader cancellation, even if the cloned reader otherwise stays open. State publication remains generation-scoped; the existing byte cap remains in force. Did not port status/end-turn patch heuristics because this capture hook does not currently establish request-scoped proof that such events belong to the current assistant response.
+- Commit: `5e44cb51dcc0afcfc499bdd805f133c358fa6202`.
+- Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. This does not establish test success or Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
