@@ -71,6 +71,23 @@ class TaskSchedulerContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.completed_task_ids, frozenset({"task-a", "task-b", "task-c"}))
         self.assertEqual(dispatcher.tasks, ["task-a", "task-b", "task-c"])
 
+    async def test_resume_accounts_for_initially_completed_tasks_without_redispatch(self):
+        dispatcher = RecordingDispatcher()
+        result = await DeterministicTaskScheduler().run(
+            graph=make_graph(max_parallelism=1),
+            dispatcher=dispatcher,
+            initial_completed_task_ids=frozenset({"task-a"}),
+        )
+
+        self.assertEqual(result.status, TaskScheduleStatus.COMPLETED)
+        self.assertEqual(result.initial_completed_task_ids, frozenset({"task-a"}))
+        self.assertEqual(result.completed_task_ids, frozenset({"task-a", "task-b", "task-c"}))
+        self.assertEqual(
+            tuple(wave.task_ids for wave in result.waves),
+            (("task-b",), ("task-c",)),
+        )
+        self.assertEqual(dispatcher.tasks, ["task-b", "task-c"])
+
     async def test_dependency_is_not_released_until_predecessor_completes(self):
         dispatcher = RecordingDispatcher(
             {"task-a": TaskExecutionOutcome("task-a", TaskStatus.FAILED, "compile failed")}
