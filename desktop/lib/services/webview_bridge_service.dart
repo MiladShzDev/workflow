@@ -668,7 +668,6 @@ class WebViewBridgeService {
             networkSemanticResponse != null &&
             shouldWaitForIncompleteSemanticNetworkCandidate(
               networkSemanticResponse,
-              networkResponseAcceptable,
               semanticStreamComplete,
             )) {
           debugPrint(
@@ -951,12 +950,10 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool shouldWaitForIncompleteSemanticNetworkCandidate(
     String response,
-    bool networkResponseAcceptable,
     bool streamComplete,
   ) {
-    return response.trim().isNotEmpty &&
-        !networkResponseAcceptable &&
-        !streamComplete;
+    // Even a currently parseable prefix is not a complete provider response.
+    return response.trim().isNotEmpty && !streamComplete;
   }
 
   @visibleForTesting
