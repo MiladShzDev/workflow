@@ -1,3 +1,12 @@
+## 2026-10-15 — Safe branch consolidation audit
+
+- Audited open PRs #298–#305 for ancestry, divergence, changed-file overlap, and unique feature scope.
+- Identified PR #305 as the newest cumulative candidate based on PR #298, but it is not a safe direct merge: GitHub reports it non-mergeable and its head is 98 commits behind current `main`.
+- Confirmed sibling branches contain distinct UI refresh (#299), semantic admission (#300), and SSE capture (#302) work; a newest-by-date merge alone would not preserve all branch-specific changes. Existing transferred slices on `main` must be reconciled before deciding which PRs are redundant.
+- No PR was merged or closed during this audit. No tests or acceptance checks were run.
+
+---
+
 ## 2026-10-15 — ProviderBridge compatibility: focused validation passed
 
 - Developer-local validation passed: provider action validation, execution engine local actions, and task scheduler **12/12**; ProviderBridge tests **21/21**.
