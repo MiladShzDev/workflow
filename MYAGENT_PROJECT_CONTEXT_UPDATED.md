@@ -2026,3 +2026,8 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 - Desktop completion detection now accepts a final `[DONE]` only when it is the final non-empty SSE line and the bridge transfer completed; incomplete transfer and payload after `[DONE]` remain rejected.
 - Extracted execution content remains non-JSON (212 characters), so this is not an E2E success and does not prove an Action or artifact was created. Focused Flutter validation and real Desktop E2E remain pending.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Batch 25.8 implementation progress
+
+Initial artifact capability registry and opt-in Task output format validation are committed. Tests have been added but are not locally validated. Binary output/mutation, Workspace read-back verification, and real Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
