@@ -1726,3 +1726,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 
 - Added one bounded correction attempt for malformed Provider Project Planning response shape, retaining strict normalization and content-safe lifecycle logs; added focused regression cases. Commits: `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`.
 - Tests intentionally not run. This is an isolated transfer, not a merge of PR #298. Existing-workspace task admission/routing remains the next dependency slice; branch transfer is not acceptance.
+
+
+## 2026-10-15 — PR #298 existing-workspace task routing slice transferred to main (validation deferred)
+
+- Added canonical `execution_intent` adaptation for supported local NLU operations and bounded routing for existing-workspace artifact tasks; TaskRunner now prefers this canonical intent when submitting the request. Focused integration regression cases were added.
+- Commits: `bb9c18abcfada900a0a23afe9879cb04b06e3e4f`, `abbd9d8dcc0d8fc53aaffcafb60f7fd30f0b3a48`, `d883855b7cfd298178700c5d1982c510a3e308ca`. Tests intentionally not run. PR #298 remains partially transferred, not merged/accepted.
