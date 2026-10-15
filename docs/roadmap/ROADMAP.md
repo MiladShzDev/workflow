@@ -1,3 +1,13 @@
+## 2026-10-15 — Phase 25.8 implementation started
+
+**Status: IN PROGRESS — local validation and end-to-end acceptance pending.**
+
+The first slice adds an explicit format capability registry and optional format-aware validation at the existing Task output executor boundary. Current validators cover text, Markdown, JSON, CSV, and ZIP container structure. ZIP is not yet produced; the Task provider output contract remains text-only. Registry and contract tests are committed but have not been run locally. Binary-safe canonical mutation, Workspace read-back, verification evidence, and Task terminal integration remain open.
+
+Phase 25.7 remains OPEN / NOT ACCEPTED. Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
 
 **Status: DEFINED — implementation pending.**
