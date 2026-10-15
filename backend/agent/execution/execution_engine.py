@@ -505,7 +505,6 @@ class ExecutionEngine:
             explanation_only = (
                 isinstance(semantic, dict)
                 and semantic.get("requires_execution") is False
-                and capability != "coding"
             )
             if explanation_only:
                 execution = {
