@@ -1,3 +1,11 @@
+## 2026-10-15 — Canonical provider capability alias routing (local validation pending)
+
+- Added explicit `code-generation` ↔ `coding` alias matching at the TaskRouter capability-evidence boundary while preserving provider-declared capability metadata.
+- Added regression coverage for matching in both directions and documented that `code-execution` does not imply `coding`.
+- Implementation is committed on a dedicated follow-up branch; local test execution has not been reported. No validation pass is claimed.
+
+---
+
 ## 2026-10-15 — Fix scheduler final checkpoint and resume accounting
 
 - Scheduler now returns `COMPLETED` when the requested checkpoint coincides with the final batch, and records initially completed tasks in resume outcomes without redispatching them.
