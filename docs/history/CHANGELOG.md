@@ -374,3 +374,9 @@
 
 - Ported canonical execution-intent adaptation and existing-workspace artifact routing into the Application Intent Integration boundary, wired TaskRunner to prefer that canonical intent, and added focused regression tests. Commits: `bb9c18abcfada900a0a23afe9879cb04b06e3e4f`, `abbd9d8dcc0d8fc53aaffcafb60f7fd30f0b3a48`, `d883855b7cfd298178700c5d1982c510a3e308ca`.
 - Validation deferred by user direction. PR #298 remains unmerged; branch transfer does not imply testing or acceptance.
+
+
+### 2026-10-15 — PR #298 canonical execution path slice transferred
+
+- Ported canonical `StructuredIntent` dispatch through the existing local ActionMapper/Action execution boundary, preserved canonical file path/content during intent conversion, normalized artifact verification paths, and added a focused execution-engine regression test. Commits: `1ebe6b9df1ae83af731775d4f2ca1f8bd9504009`, `3071b2daf5bb5e85bd453ea3c318fb0c103ded17`, `79df10c6dae633125f65ae4d8a5c5222b62540dd`, `29f7fc2e2437e195714cf3a6a856b98741736a84`.
+- Validation deferred as requested; PR #298 remains open and partially transferred.
