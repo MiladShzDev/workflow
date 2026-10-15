@@ -1,3 +1,9 @@
+### 2026-10-15 — Production-path artifact validation wiring (pending validation)
+
+The production application's existing `_ProductionTaskExecutor` now applies the shared `ArtifactCapabilityRegistry` to explicitly declared or extension-inferred registered text formats before canonical Action execution. After the Action, the same injected `FileSystemManager` performs read-back; exact text, byte size, SHA-256, and format validity must agree before reporting completion. A regression test was added for malformed JSON being rejected before mutation. Tests/static checks are not run; real Workspace and Desktop E2E evidence remain pending. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Registered artifact Workspace read-back (validation pending)
 
 Registered text artifacts are now verified after canonical Action execution by reusing `FileSystemManager.read_file()` and `file_metadata()`: exact content, byte size, SHA-256, and format validity must match before reporting task completion. Generic composition accepts and forwards the existing filesystem manager; a registered format cannot start production without this read-back boundary. Unknown source-code extensions retain the legacy path. Focused tests were added but not run locally. Application call-site wiring, local validation, and real Workspace evidence remain pending; Batch 25.8 is not accepted.
