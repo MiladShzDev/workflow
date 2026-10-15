@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import logging
 
 from agent.domain.canonical_application_intent import CanonicalApplicationIntentAdapter
 from agent.domain.intake import MissionIntakeRequest
@@ -21,9 +22,13 @@ from agent.domain.provider_project_planning import (
     ValidatedProviderProjectPlan,
 )
 from agent.domain.phase25_intent_resolution import Phase25IntentResolutionBoundary
+from agent.semantic.models import SemanticOperation, StructuredIntent
 from agent.semantic.nlu import Phase25IntentKind
-from agent.semantic.nlu import NaturalLanguageIntentResolver, ProviderRequiredError
+from agent.semantic.nlu import NaturalLanguageIntent, NaturalLanguageIntentResolver, ProviderRequiredError
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
+
+
+_logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +40,7 @@ class ApplicationIntentIntegrationResult:
     plan: object | None = None
     provider_plan: ValidatedProviderProjectPlan | None = None
     resolved_intent: object | None = None
+    execution_intent: object | None = None
 
     @property
     def kind(self) -> str | None:
@@ -169,7 +175,12 @@ class ApplicationIntentIntegrationBoundary:
             )
 
         if phase25.kind == Phase25IntentKind.TASK:
-            return ApplicationIntentIntegrationResult(handled=False)
+            executable_intent = self._local_execution_intent(resolved)
+            return ApplicationIntentIntegrationResult(
+                handled=False,
+                resolved_intent=resolved,
+                execution_intent=executable_intent,
+            )
 
         if phase25.kind in {
             Phase25IntentKind.CHAT,
@@ -193,6 +204,17 @@ class ApplicationIntentIntegrationBoundary:
         if application_intent is None:
             if resolved.kind == "create_file":
                 return ApplicationIntentIntegrationResult(handled=False)
+            if self._is_existing_workspace_task(resolved):
+                _logger.info(
+                    "NLU_EXISTING_WORKSPACE_TASK request_id=%s operations=%s",
+                    request_id,
+                    sorted({operation["kind"] for operation in resolved.operations}),
+                )
+                return ApplicationIntentIntegrationResult(
+                    handled=False,
+                    resolved_intent=resolved,
+                    execution_intent=self._local_execution_intent(resolved),
+                )
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
@@ -225,6 +247,107 @@ class ApplicationIntentIntegrationBoundary:
             plan=provider_plan.plan,
             provider_plan=provider_plan,
         )
+
+    @staticmethod
+    def _local_execution_intent(intent) -> StructuredIntent | None:
+        """Adapt admitted NLU operations to the existing ActionProtocol path.
+
+        NaturalLanguageIntent is an admission graph, not an executable intent
+        for ExecutionEngine. Convert only supported local action kinds to the
+        canonical StructuredIntent consumed by IntentConverter/ActionMapper;
+        ActionProtocol and ActionValidator remain the execution boundary.
+        """
+        if not isinstance(intent, NaturalLanguageIntent) or not intent.operations:
+            return None
+
+        executable_kinds = {
+            "create_file",
+            "write_file",
+            "create_directory",
+            "list_files",
+            "search_files",
+            "delete_file",
+            "move_file",
+            "computer_use",
+        }
+        operations = []
+        for operation in intent.operations:
+            if not isinstance(operation, dict):
+                return None
+            kind = operation.get("kind")
+            parameters = operation.get("parameters", {})
+            if kind not in executable_kinds or not isinstance(parameters, dict):
+                return None
+            operations.append(
+                SemanticOperation(name=kind, parameters=dict(parameters))
+            )
+
+        if not operations:
+            return None
+        return StructuredIntent(
+            intent=intent.kind,
+            requires_execution=True,
+            operations=operations,
+            explanation=intent.goal,
+            metadata={"intent_resolution": "provider_nlu"},
+        )
+
+    @staticmethod
+    def _is_existing_workspace_task(intent) -> bool:
+        """Route bounded artifact/UI tasks to normal execution when no Project identity exists.
+
+        A PROJECT classification alone must not force Project creation for a task
+        that targets an existing workspace. These operations still pass through
+        the ordinary provider execution and ActionProtocol validation boundary;
+        this predicate never executes the provider-supplied operation graph.
+        """
+        if not isinstance(intent, NaturalLanguageIntent):
+            return False
+        if intent.phase25_kind != Phase25IntentKind.PROJECT or not intent.operations:
+            return False
+
+        allowed_operations = {
+            "create_file",
+            "write_file",
+            "create_directory",
+            "list_files",
+            "search_files",
+            "computer_use",
+        }
+        if any(
+            not isinstance(operation, dict)
+            or operation.get("kind") not in allowed_operations
+            or not isinstance(operation.get("parameters", {}), dict)
+            for operation in intent.operations
+        ):
+            return False
+
+        artifact_operations = [
+            operation
+            for operation in intent.operations
+            if operation["kind"] in {"create_file", "write_file"}
+        ]
+        if not artifact_operations:
+            return False
+
+        for operation in intent.operations:
+            kind = operation["kind"]
+            parameters = operation.get("parameters", {})
+            if kind in {"create_file", "write_file", "create_directory"}:
+                path = parameters.get("path")
+                if not isinstance(path, str) or not path.strip():
+                    return False
+                normalized = path.strip().replace("\\", "/")
+                if normalized.startswith("/") or any(
+                    part in {".", ".."} for part in normalized.split("/")
+                ):
+                    return False
+                if kind in {"create_file", "write_file"} and not isinstance(
+                    parameters.get("content"), str
+                ):
+                    return False
+
+        return True
 
     @staticmethod
     def _canonical_project_plan_request(
