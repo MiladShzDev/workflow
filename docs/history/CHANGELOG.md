@@ -1,6 +1,6 @@
 ## 2026-10-15 — Refreshed branch consolidation audit
 
-- Rechecked live GitHub state. `main` head is `47c9ac652429ce71f83a3a2612f7dd0fb8804087`; PR #305 is 369 ahead / 102 behind with merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252` and is reported non-mergeable.
+- Rechecked live GitHub state. audit snapshot used `main` head `47c9ac652429ce71f83a3a2612f7dd0fb8804087`; PR #305 was 369 ahead / 102 behind with merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252` and is reported non-mergeable.
 - Confirmed #305 contains #298 ancestry but does not subsume all sibling branches by ancestry. #299, #300, #301 and #302 have distinct deltas requiring separate content reconciliation; #304 carries a separate Phase 28 acceptance contract.
 - No PR merged or closed. No tests, analyzer, formatter, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; Phase 28 remains RESERVED / NOT ACTIVE.
 
