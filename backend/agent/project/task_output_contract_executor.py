@@ -125,16 +125,22 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
                 routing=routing,
                 contract=contract,
             )
-            # Explicitly formatted artifacts are validated before they can be
-            # converted into a canonical Workspace mutation. Legacy contracts
-            # without format_id preserve their existing behavior.
-            if contract.format_id is not None:
+            # Reuse the single registry as the extension-to-format authority.
+            # Explicit contract formats take precedence and are strictly checked;
+            # known registered extensions are validated even when the caller did
+            # not repeat the format ID. Unknown legacy source extensions retain
+            # their existing text path. Binary formats fail closed here because
+            # the provider/action contract is currently text-only.
+            format_id = contract.format_id or self._artifact_registry.infer_format(
+                contract.relative_path
+            )
+            if format_id is not None:
                 self._artifact_registry.validate(
                     ArtifactRequirement(
                         task_id=task.id,
                         artifact_id=task.id,
                         relative_path=contract.relative_path,
-                        format_id=contract.format_id,
+                        format_id=format_id,
                     ),
                     content,
                 )
