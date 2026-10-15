@@ -16,6 +16,28 @@ class CodingTaskDecomposer:
         r"(?<![\w/.-])([\w.-]+\.(?:dart|py|js|ts|tsx|jsx|java|kt|swift|go|rs|txt|md))(?![\w.-])",
         re.IGNORECASE,
     )
+    _BULLET_COUNT_WORDS = {
+        "one": 1,
+        "two": 2,
+        "three": 3,
+        "four": 4,
+        "five": 5,
+        "six": 6,
+        "seven": 7,
+        "eight": 8,
+        "nine": 9,
+        "ten": 10,
+        "یک": 1,
+        "دو": 2,
+        "سه": 3,
+        "چهار": 4,
+        "پنج": 5,
+        "شش": 6,
+        "هفت": 7,
+        "هشت": 8,
+        "نه": 9,
+        "ده": 10,
+    }
 
     def decompose(self, task: str) -> CodingTaskPlan | None:
         if not isinstance(task, str) or not task.strip():
@@ -64,17 +86,50 @@ class CodingTaskDecomposer:
             )
             return CodingTaskPlan(path=path, provider_prompt=prompt, intent="flutter_textfield_file")
 
+        if path.lower().endswith(".md"):
+            prompt = (
+                "Generate the actual, complete Markdown document requested by the user. "
+                "Do not describe Markdown formatting or explain what the document should contain. "
+                "Return the document content itself, with no preface, commentary, refusal text, "
+                "filesystem instructions, or Markdown code fences. "
+                "When the request asks for a title and bullet points, use a Markdown heading "
+                "and the requested number of list items. The application will write this content "
+                "to the requested file.\n\n"
+                f"Requested artifact path: {path}\n"
+                f"Original user intent: {text}"
+            )
+            return CodingTaskPlan(path=path, provider_prompt=prompt, intent="markdown_file_generation")
+
+        if path.lower().endswith(".txt"):
+            prompt = (
+                "Generate the actual plain-text file content requested by the user. "
+                "Do not describe the content or explain how to create the file. "
+                "Return only the content, with no preface, commentary, refusal text, "
+                "or filesystem instructions. The application will write this content "
+                "to the requested file.\n\n"
+                f"Requested artifact path: {path}\n"
+                f"Original user intent: {text}"
+            )
+            return CodingTaskPlan(path=path, provider_prompt=prompt, intent="text_file_generation")
+
         prompt = (
             "Generate the complete source content for the requested coding artifact. "
             "Return only the file content, without Markdown fences, explanations, refusal text, "
             "filesystem instructions, or statements about being unable to create a local file. "
             "The application will write the returned source code to the requested file.\n\n"
+            f"Requested artifact path: {path}\n"
             f"Original user intent: {text}"
         )
         return CodingTaskPlan(path=path, provider_prompt=prompt, intent="coding_file_generation")
 
-    @staticmethod
-    def extract_source(response: str) -> str | None:
+    @classmethod
+    def extract_source(
+        cls,
+        response: str,
+        *,
+        path: str | None = None,
+        task: str | None = None,
+    ) -> str | None:
         if not isinstance(response, str):
             return None
 
@@ -90,7 +145,7 @@ class CodingTaskDecomposer:
         if fenced:
             candidates = [candidate.strip() for candidate in fenced if candidate.strip()]
             if candidates:
-                return max(candidates, key=len)
+                text = max(candidates, key=len)
 
         if "cannot" in text.lower() and "local" in text.lower():
             return None
@@ -98,13 +153,15 @@ class CodingTaskDecomposer:
             return None
 
         # Provider WebView responses can contain surrounding application chrome.
-        # Keep only source-bearing content and discard known ChatGPT navigation/footer text.
         footer_markers = (
             "ChatGPT can make mistakes. Check important info.",
             "ChatGPT can make mistakes",
         )
         for marker in footer_markers:
             text = text.split(marker, 1)[0].rstrip()
+
+        if path and path.lower().endswith(".md"):
+            return cls._extract_markdown_artifact(text, task)
 
         lines = text.splitlines()
         source_start = None
@@ -126,5 +183,58 @@ class CodingTaskDecomposer:
 
         if "import " in text or "class " in text or "Widget" in text:
             return text
+
+        return None
+
+    @classmethod
+    def _extract_markdown_artifact(
+        cls,
+        text: str,
+        task: str | None,
+    ) -> str | None:
+        if not text.strip():
+            return None
+
+        normalized_task = (task or "").casefold()
+        requests_title_and_bullets = (
+            any(token in normalized_task for token in ("title", "heading", "عنوان"))
+            and any(token in normalized_task for token in ("bullet", "bullets", "لیست", "فهرست"))
+        )
+
+        heading_pattern = re.compile(r"(?m)^\s{0,3}#{1,6}\s+\S")
+        bullet_pattern = re.compile(r"(?m)^\s*[-*+]\s+\S")
+        has_heading = bool(heading_pattern.search(text))
+        bullet_count = len(bullet_pattern.findall(text))
+
+        if requests_title_and_bullets:
+            expected_count = cls._requested_bullet_count(normalized_task)
+            if not has_heading or bullet_count == 0:
+                return None
+            if expected_count is not None and bullet_count != expected_count:
+                return None
+            return text.strip()
+
+        # A Markdown response must contain document structure, not merely
+        # prose describing a possible heading or list.
+        if has_heading or bullet_count or re.search(r"(?m)^\s*\d+[.)]\s+\S", text):
+            return text.strip()
+        return None
+
+    @classmethod
+    def _requested_bullet_count(cls, normalized_task: str) -> int | None:
+        match = re.search(
+            r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+bullets?\b",
+            normalized_task,
+        )
+        if match:
+            token = match.group(1)
+            return int(token) if token.isdigit() else cls._BULLET_COUNT_WORDS[token]
+
+        match = re.search(
+            r"\b(یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s+bullet(?:s)?\b",
+            normalized_task,
+        )
+        if match:
+            return cls._BULLET_COUNT_WORDS[match.group(1)]
 
         return None
