@@ -1,3 +1,16 @@
+## 2026-10-15 — Branch consolidation audit (structural only; no tests run)
+
+- Compared open PRs #298–#305 against `main` and each other using GitHub commit ancestry and changed-file metadata. This is a history/dependency audit only; no tests, formatters, analyzers, or Desktop E2E were run.
+- Candidate PR #305 (`fix/provider-capability-alias-routing-2026-10-15`) is based on the #298 existing-workspace branch and contains its ancestry plus provider-capability routing / artifact-format extraction changes. GitHub currently reports PR #305 `mergeable=false`; its head is 369 commits ahead and 98 behind `main`. Do not merge it as-is.
+- PR #305 does not subsume all sibling work: #299 adds workspace UI refresh; #300 adds semantic verification admission/diagnostics; #302 adds adaptive SSE capture/terminal handling and fallback diagnostics. Some bounded slices from #299/#300/#302 are already present on `main`; their entire PRs are not equivalent to those transferred slices.
+- PR #301's 256 KiB capture limit is stale against `main`'s 1 MiB bound and should not be ported over the current implementation.
+- PR #304 is documentation-only Phase 28 acceptance definition, but its branch is also reported `mergeable=false`; Phase 28 remains reserved/blocked by its stated gates.
+- PRs #298, #299, #300, #304, #305 are currently reported `mergeable=false`; #302/#301 are mergeable only against their non-main base (`fix/semantic-admission-verification-operations`), not proof that they are safe to merge into `main`.
+- Safe disposition: preserve all branches/PRs for now; do not close them or merge any broad branch. Continue by reconciling each unique architectural slice against current `main`, starting with PR #305's bounded provider-routing/artifact-generation slice, then reconcile missing sibling features. Close redundant PRs only after their unique changes are confirmed present and recorded.
+- Validation status: structural comparison only; implementation validation NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — ProviderBridge compatibility: focused local tests passed
 
 - Developer-provided local results from `backend/`:
