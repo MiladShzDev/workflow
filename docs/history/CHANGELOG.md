@@ -320,3 +320,9 @@
 ### 2026-10-15 — Defensive ActionExecutor diagnostics
 
 - Ported PR #298's isolated defensive request/action logging into `main` (commit `c15a27b0b84c39a4a56b1913cce4d4f37c234ab0`). Validation remains pending; this does not merge PR #298 or imply Phase 25.7 acceptance.
+
+
+### 2026-10-15 — Explicit-provider fallback regression fix
+
+- Fixed the early semantic-resolution failure when a caller explicitly selects a provider; provider output still goes through the normal strict action validation and execution path. Commit: `f5623fc5eb4f4c28de533607aeb1a53da60f6535`.
+- Local regression tests need rerunning; no PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
