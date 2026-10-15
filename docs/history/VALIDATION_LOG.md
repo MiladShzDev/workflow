@@ -699,3 +699,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Scope: make the provider planning payload explicitly require one RFC 8259 JSON object without Markdown/prose and add prompt-contract regression assertions.
 - Backend tests and real Desktop E2E remain pending on the developer machine. No PASS is claimed; this is implementation transfer only.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-15 — Existing-workspace admission integration conflict audit (not merged)
+
+- Compared `fix/existing-workspace-task-admission` with current `main` from their common base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`. The implementation branch changes 37 files; `main` has 8 changed files since that base, with overlap in `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, `backend/agent/domain/provider_project_planning.py`, `backend/tests/test_provider_project_planning.py`, `docs/history/CHANGELOG.md`, and this validation log.
+- The branch remains unmerged because GitHub reports conflicts. Do not force-merge or replace whole files: preserve the already integrated provider-bridge failure diagnostics and JSON-only planning prompt, and reconcile the append-only history entries.
+- Next integration action is a narrow three-way resolution of the five overlapping files, followed by review of the resulting diff and focused backend tests. The merge itself will not constitute acceptance.
+- No tests were run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
