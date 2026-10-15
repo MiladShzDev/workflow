@@ -124,7 +124,7 @@ class ArtifactRequirement:
         artifact_id = _validate_nonempty_text(self.artifact_id, "artifact_id", MAX_ARTIFACT_ID_LENGTH)
         path = _validate_nonempty_text(self.relative_path, "relative_path", MAX_ARTIFACT_PATH_LENGTH)
         normalized = path.replace("\\", "/")
-        if normalized.startswith("/") or "\x00" in normalized or any(part == ".." for part in normalized.split("/")):
+        if normalized.startswith("/") or (len(normalized) >= 2 and normalized[1] == ":") or normalized.endswith("/") or "\x00" in normalized or any(part == ".." for part in normalized.split("/")):
             raise ArtifactCapabilityError("relative_path must remain workspace-relative")
         if PurePosixPath(normalized).suffix == "" and not normalized.endswith("/"):
             raise ArtifactCapabilityError("relative_path must include a file extension")
