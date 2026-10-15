@@ -164,10 +164,17 @@ class ProviderProjectPlanningAdapter:
             # turn for shape/JSON errors, but never relax normalization or
             # materialization contracts and never retry identity/graph failures.
             logger.info("provider_planning_correction_started")
-            raw = await self._request_provider(
-                envelope,
-                correction_feedback=str(first_error)[:240],
-            )
+            try:
+                raw = await self._request_provider(
+                    envelope,
+                    correction_feedback=str(first_error)[:240],
+                )
+            except Exception as correction_error:
+                logger.error(
+                    "provider_planning_correction_request_failed error_type=%s",
+                    type(correction_error).__name__,
+                )
+                raise
             try:
                 response = self.normalize_response(raw)
             except (TypeError, ValueError) as second_error:
