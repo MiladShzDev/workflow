@@ -134,6 +134,7 @@ def test_registry_infers_only_registered_extensions() -> None:
     registry = default_text_artifact_registry()
 
     assert registry.infer_format("docs/README.MD") == "markdown"
+    assert registry.infer_format(r"docs\\README.MD") == "markdown"
     assert registry.infer_format("data.json") == "json"
     assert registry.infer_format("bundle.zip") == "zip-container"
     assert registry.infer_format("src/module.py") is None
