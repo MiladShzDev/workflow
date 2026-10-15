@@ -557,10 +557,6 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(transport.calls, 2)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_logs_privacy_safe_correction_lifecycle_when_retry_succeeds(self):
         class FakeTransport:
             def __init__(self):
@@ -585,7 +581,7 @@ if __name__ == "__main__":
                 )
             )
 
-        logs = "\\n".join(captured.output)
+        logs = "\n".join(captured.output)
         self.assertEqual(result.plan.plan_id, "plan-1")
         self.assertIn("provider_planning_normalization_rejected attempt=1", logs)
         self.assertIn("provider_planning_correction_started", logs)
@@ -611,8 +607,12 @@ if __name__ == "__main__":
                     )
                 )
 
-        logs = "\\n".join(captured.output)
+        logs = "\n".join(captured.output)
         self.assertIn("provider_planning_normalization_rejected attempt=2", logs)
         self.assertIn("correction_available=false", logs)
         self.assertNotIn("do not log this", logs)
         self.assertNotIn("request-privacy-test", logs)
+
+
+if __name__ == "__main__":
+    unittest.main()
