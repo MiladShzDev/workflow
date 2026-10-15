@@ -1,3 +1,4 @@
+import inspect
 import time
 from typing import Any
 
@@ -136,11 +137,24 @@ class ProviderBridge:
         await event_manager.publish({"type": "provider_started", "request_id": request_id, "provider": provider_name})
         started_at = time.perf_counter()
         try:
-            raw_result = await provider.send(
-                prompt,
-                request_id,
-                interaction_kind=interaction_kind,
+            send_parameters = inspect.signature(provider.send).parameters.values()
+            accepts_interaction_kind = any(
+                parameter.name == "interaction_kind"
+                or parameter.kind is inspect.Parameter.VAR_KEYWORD
+                for parameter in send_parameters
             )
+            if accepts_interaction_kind:
+                raw_result = await provider.send(
+                    prompt,
+                    request_id,
+                    interaction_kind=interaction_kind,
+                )
+            else:
+                # Keep compatibility with legacy/static provider adapters that
+                # implement the original two-argument send contract. Inspect
+                # the signature first instead of retrying after TypeError,
+                # which could otherwise duplicate a provider-side operation.
+                raw_result = await provider.send(prompt, request_id)
             latency_ms = (time.perf_counter() - started_at) * 1000.0
 
             # Provider adapters may return an explicit failure envelope rather
