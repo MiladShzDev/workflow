@@ -1,5 +1,10 @@
 
 
+## 10.5 Shared filesystem boundary and path inference correction — validation pending
+
+Production filesystem Actions, artifact read-back, and side-effect reconciliation now reuse one `FileSystemManager` instance. Extension inference normalizes Windows separators and has a focused regression assertion. Local tests/static checks have not been run; the environment could not clone the repository because `github.com` was not resolvable. Batch 25.8 remains unaccepted; real Workspace and Desktop E2E evidence are still required.
+
+
 ## 10.4 Production application wiring — implemented, validation pending
 
 The actual production application's existing `_ProductionTaskExecutor` now uses the shared `ArtifactCapabilityRegistry` and its existing `TaskOutputContractBinding`. Explicit format IDs take precedence; known destination extensions are inferred from the registry. Registered text formats are validated before Action binding. After canonical Action success, the same `FileSystemManager` instance is used for secure read-back and checks exact text equality, byte size, SHA-256, and format validity. A regression test rejects malformed JSON before workspace mutation. No parallel mutation or artifact-management authority is introduced. Local tests/static checks have not run; real Workspace/Desktop E2E remains pending. Binary production remains unsupported. Batch 25.8 is not accepted.
