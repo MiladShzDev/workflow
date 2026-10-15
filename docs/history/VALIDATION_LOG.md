@@ -776,3 +776,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - This validates the focused semantic-admission tests together with ProviderBridge regressions. It does not prove end-to-end operation execution, exact file-content read-back, or Desktop Workspace UI refresh.
 - Next: validate the end-to-end operation path and perform the real Desktop E2E; confirm both required files' exact contents and that they appear in Workspace without restarting Desktop.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — PR #299 isolated Workspace UI refresh slice transferred to main (not validated)
+
+- Transferred the independent Workspace refresh behavior from PR #299 directly to `main`, without merging its diverged branch history: after a task reaches its terminal result, `AgentShell` rescans workspace entries and increments a refresh token; `WorkspaceExplorer` reloads its list when that token changes.
+- Added `desktop/test/screens/workspace_explorer_refresh_test.dart` for the external refresh-token path. Tests/analyzer were intentionally not run per the current workflow priority.
+- Source commits: `0d1e0abfe55ac1db651280b6135b675d0770fe88`, `2b335932a080b3c7e729c3290f76885d96208ad1`; test commit: `19bcfbef4977793658170154ee25e260160b885a`.
+- This is an isolated code transfer, not a merge of PR #299 or #298. PR #299 remains open pending reconciliation; PR #298's execution-path changes still need ordered transfer. No test or acceptance claim is made.
