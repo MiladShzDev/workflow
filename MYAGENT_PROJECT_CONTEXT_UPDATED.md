@@ -1,3 +1,9 @@
+## 2026-10-15 — Production-path artifact validation wiring (pending validation)
+
+The existing production application path is now connected to the shared artifact registry: known text formats are validated before canonical Action execution and checked again after secure Workspace read-back for exact content, size, and SHA-256. The same FileSystemManager instance is shared with filesystem reconciliation; no parallel executor/writer/ArtifactManager is introduced. Added malformed-JSON regression coverage. Tests/static checks have not been run, and real Workspace/Desktop E2E remains pending. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Batch 25.8 Workspace read-back verification (validation pending)
 
 - Reused the existing secure `FileSystemManager` for post-Action read-back of registered text artifacts; no second filesystem or artifact authority was added.
