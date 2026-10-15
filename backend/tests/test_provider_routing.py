@@ -216,6 +216,32 @@ class TaskRoutingContractTests(unittest.TestCase):
 
                 self.assertEqual(decision.selected_provider_id, provider_id)
 
+    def test_code_execution_does_not_satisfy_coding_requirement(self):
+        router, health, quota = self.router()
+        provider_id = "execution-only"
+        profile = CapabilityProfile(
+            provider_id=provider_id,
+            capabilities=("code-execution",),
+            specialization_confidence={"code-execution": 0.9},
+            modalities=("text",),
+            context_capacity=10_000,
+            reliability=0.9,
+            latency_p50_ms=100.0,
+            evidence_count=1,
+        )
+
+        decision = router.route(
+            self.requirements(required_capabilities=("coding",)),
+            [self.provider(provider_id)],
+            {provider_id: profile},
+            health,
+            quota,
+            now=self.NOW,
+        )
+
+        self.assertFalse(decision.routable)
+        self.assertEqual(decision.blocked_reason, "no_eligible_provider")
+
     def test_disabled_provider_and_missing_profile_are_not_candidates(self):
         router, health, quota = self.router()
         providers = [self.provider("disabled", enabled=False), self.provider("missing")]
