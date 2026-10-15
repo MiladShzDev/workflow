@@ -1,3 +1,9 @@
+### 2026-10-15 — Verified artifact registration read-back (pending validation)
+
+The existing `SoftwareFactoryArtifactBoundary` now checks actual Workspace content for registered text formats before registration through the existing `ArtifactManager`; byte size and SHA-256 are compared with filesystem metadata and the registered artifact. Invalid JSON fails the ARTIFACT stage without registering an artifact. Binary registration remains fail-closed until canonical binary read-back exists. Tests have not been run; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ### 2026-10-15 — Production-path artifact validation wiring (pending validation)
 
 The production application's existing `_ProductionTaskExecutor` now applies the shared `ArtifactCapabilityRegistry` to explicitly declared or extension-inferred registered text formats before canonical Action execution. After the Action, the same injected `FileSystemManager` performs read-back; exact text, byte size, SHA-256, and format validity must agree before reporting completion. A regression test was added for malformed JSON being rejected before mutation. Tests/static checks are not run; real Workspace and Desktop E2E evidence remain pending. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
