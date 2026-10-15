@@ -409,3 +409,9 @@
 
 - Ported a narrow PR #302 fallback path: completed SSE without an extractable semantic graph may use a fresh DOM response/body delta only when semantic shape checks pass, assistant-message count increases, and prompt/baseline replay is rejected. Added three focused regression tests. Commits: `b76bcbadc16e0abd47cdc7c578934a260b8f5d65`, `efa9a76a4440858f225dbf1ab114fa940173175a`.
 - No adaptive capture-budget increase or full PR #302 merge. Validation was not run per user direction; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-15 — Explicit SSE terminal marker handling
+
+- ChatGPT cloned-stream capture now treats an explicit `data: [DONE]` event as terminal, publishes completed state within the active capture generation, and requests reader cancellation rather than waiting indefinitely for reader closure. Existing 1 MiB capture cap remains unchanged. Broader status/end-turn heuristics were intentionally not ported without request-scoped freshness evidence. Commit: `5e44cb51dcc0afcfc499bdd805f133c358fa6202`.
+- Validation was not run per user direction; Phase 25.7 remains OPEN / NOT ACCEPTED.
