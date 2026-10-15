@@ -1,3 +1,9 @@
+## 2026-10-15 — Registered artifact Workspace read-back (validation pending)
+
+Registered text artifacts are now verified after canonical Action execution by reusing `FileSystemManager.read_file()` and `file_metadata()`: exact content, byte size, SHA-256, and format validity must match before reporting task completion. Generic composition accepts and forwards the existing filesystem manager; a registered format cannot start production without this read-back boundary. Unknown source-code extensions retain the legacy path. Focused tests were added but not run locally. Application call-site wiring, local validation, and real Workspace evidence remain pending; Batch 25.8 is not accepted.
+
+---
+
 ## 2026-10-15 — Batch 25.8 registry reuse refinement (validation pending)
 
 The format registry now infers registered formats from known destination extensions and the existing TaskOutputContractExecutor performs validation before canonical Action binding. This does not introduce a second artifact metadata manager: Phase 16 `ArtifactManager` / `ProjectArtifact` and Phase 18 `SoftwareFactoryArtifactBoundary` remain the artifact identity, metadata, and lifecycle-evidence authorities. Unknown source-code extensions preserve legacy behavior; binary ZIP output is rejected at the text-only provider boundary. Focused inference tests were added but not run locally. Read-back verification and evidence integration remain pending. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
