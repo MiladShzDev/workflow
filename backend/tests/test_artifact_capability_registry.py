@@ -128,3 +128,13 @@ def test_artifact_size_limit_is_enforced_before_validator() -> None:
 
     with pytest.raises(ArtifactCapabilityError, match="maximum size"):
         registry.validate(requirement("notes.txt", "text", max_bytes=3), "four")
+
+
+def test_registry_infers_only_registered_extensions() -> None:
+    registry = default_text_artifact_registry()
+
+    assert registry.infer_format("docs/README.MD") == "markdown"
+    assert registry.infer_format("data.json") == "json"
+    assert registry.infer_format("bundle.zip") == "zip-container"
+    assert registry.infer_format("src/module.py") is None
+    assert registry.infer_format("") is None
