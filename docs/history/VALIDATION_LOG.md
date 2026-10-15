@@ -1,14 +1,13 @@
 ## 2026-10-15 — Markdown artifact response/extraction correction — VALIDATION PENDING
 
-- Scope: extension-aware provider prompts and extraction for `.md`/`.txt` coding artifacts; preserve strict ActionProtocol → ActionValidator → ActionExecutor execution boundary.
-- Regression coverage added for Markdown plan construction, exact heading/bullet-count extraction, and rejection of a descriptive response that is not the requested document.
-- Required local validation from `backend/`:
-  - `python -m pytest tests/test_coding_task_decomposer.py tests/test_execution_engine_coding_routing.py -q`
+- Scope: extension-aware provider prompts and extraction for .md/.txt coding artifacts; preserve strict ActionProtocol → ActionValidator → ActionExecutor execution boundary.
+- Regression coverage added for Markdown plan construction, exact heading/bullet-count extraction, provider preface stripping, plain-text extraction/refusal rejection, and rejection of a descriptive response that is not the requested document.
+- Required local validation from backend/:
+  - `python -m pytest tests/test_coding_task_decomposer.py tests/test_execution_engine_coding_routing.py tests/test_provider_routing.py tests/test_provider_routing_integration.py tests/test_dynamic_provider_routing_capability.py -q`
   - `python -m compileall agent tests`
   - `git diff --check`
 - Result: NOT RUN in this environment. No PASS is claimed. Fresh macOS Desktop E2E remains required.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
-
 ---
 
 ## 2026-10-15 — Scheduler checkpoint/resume regression suite — DEVELOPER-REPORTED PASS
