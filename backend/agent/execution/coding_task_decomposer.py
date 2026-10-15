@@ -162,6 +162,8 @@ class CodingTaskDecomposer:
 
         if path and path.lower().endswith(".md"):
             return cls._extract_markdown_artifact(text, task)
+        if path and path.lower().endswith(".txt"):
+            return cls._extract_plain_text_artifact(text)
 
         lines = text.splitlines()
         source_start = None
@@ -185,6 +187,28 @@ class CodingTaskDecomposer:
             return text
 
         return None
+
+    @staticmethod
+    def _extract_plain_text_artifact(text: str) -> str | None:
+        candidate = text.strip()
+        if not candidate:
+            return None
+
+        lowered = candidate.casefold()
+        refusal_markers = (
+            "i cannot create the file",
+            "i can't create the file",
+            "i am unable to create the file",
+            "i'm unable to create the file",
+            "data analysis isn't available right now",
+            "data analysis is not available right now",
+            "نمی‌توانم فایل را ایجاد کنم",
+            "نمی‌توانم فایل را بسازم",
+        )
+        if any(marker in lowered for marker in refusal_markers):
+            return None
+
+        return candidate
 
     @classmethod
     def _extract_markdown_artifact(
