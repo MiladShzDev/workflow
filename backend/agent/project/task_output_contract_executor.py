@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 from agent.actions.executor import ActionExecutor
+from agent.filesystem import FileSystemManager
 from agent.domain.models import Task, TaskStatus
 from agent.domain.artifact_capability import (
     ArtifactCapabilityRegistry,
@@ -50,6 +51,7 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
         content_provider: ProjectTaskContentProvider,
         action_executor: ActionExecutor,
         artifact_registry: ArtifactCapabilityRegistry | None = None,
+        filesystem_manager: FileSystemManager | None = None,
     ) -> None:
         if not contracts or any(not isinstance(item, TaskOutputContract) for item in contracts):
             raise ValueError("contracts must contain TaskOutputContract entries")
@@ -64,7 +66,19 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
         self._action_executor = action_executor
         if artifact_registry is not None and not isinstance(artifact_registry, ArtifactCapabilityRegistry):
             raise TypeError("artifact_registry must be ArtifactCapabilityRegistry")
+        if filesystem_manager is not None and not isinstance(filesystem_manager, FileSystemManager):
+            raise TypeError("filesystem_manager must be FileSystemManager")
         self._artifact_registry = artifact_registry or default_text_artifact_registry()
+        self._filesystem_manager = filesystem_manager
+        needs_readback = any(
+            item.format_id is not None
+            or self._artifact_registry.infer_format(item.relative_path) is not None
+            for item in contracts
+        )
+        if needs_readback and self._filesystem_manager is None:
+            raise ValueError(
+                "registered artifact formats require FileSystemManager for Workspace read-back verification"
+            )
 
     async def execute(
         self,
@@ -151,4 +165,35 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
 
         if not result.success:
             return ProjectTaskExecutionResult(TaskStatus.FAILED, result.message[:2048])
+
+        if format_id is not None:
+            # Read-back goes through the existing secure filesystem boundary.
+            # Verify exact text equality plus the canonical on-disk size/hash;
+            # never trust the ActionResult's success flag alone as artifact proof.
+            try:
+                if self._filesystem_manager is None:
+                    raise RuntimeError("Workspace read-back verifier is unavailable")
+                observed = self._filesystem_manager.read_file(contract.relative_path)
+                expected_bytes = content.encode("utf-8")
+                metadata = self._filesystem_manager.file_metadata(contract.relative_path)
+                import hashlib
+                expected_sha256 = hashlib.sha256(expected_bytes).hexdigest()
+                if observed.get("content") != content:
+                    raise ValueError("Workspace read-back content does not match produced artifact")
+                if metadata.get("size") != len(expected_bytes) or metadata.get("sha256") != expected_sha256:
+                    raise ValueError("Workspace read-back metadata does not match produced artifact")
+                self._artifact_registry.validate(
+                    ArtifactRequirement(
+                        task_id=task.id,
+                        artifact_id=task.id,
+                        relative_path=contract.relative_path,
+                        format_id=format_id,
+                    ),
+                    observed["content"],
+                )
+            except Exception as exc:
+                return ProjectTaskExecutionResult(
+                    TaskStatus.FAILED,
+                    f"Workspace artifact read-back verification failed: {exc}"[:2048],
+                )
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
