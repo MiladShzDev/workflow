@@ -1,3 +1,9 @@
+## 2026-10-15 — Artifact-boundary read-back validation (NOT VALIDATED)
+
+- `SoftwareFactoryArtifactBoundary` now validates registered text formats against actual Workspace content after successful Verification and before registration. It checks validator result, byte size, SHA-256, and the metadata of the `ProjectArtifact` produced by the existing `ArtifactManager`. Invalid JSON must fail the ARTIFACT stage without registering metadata. Added focused tests in `backend/tests/test_software_factory_artifact.py`.
+- Binary registration is rejected fail-closed until a canonical binary read-back API exists. No parallel writer, ArtifactManager, or verification authority was added.
+- Validation status: **NOT RUN**. Local checkout/tests were unavailable because the environment could not resolve `github.com`; current GitHub combined status returned no status entries for the branch head. No CI, test, or real Desktop E2E success is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-15 — Shared filesystem boundary and path inference correction (NOT VALIDATED)
 
 - Static source inspection confirms production filesystem actions, artifact read-back, and side-effect reconciliation now receive the same `FileSystemManager` instance. The artifact registry's extension inference normalizes Windows separators, with a regression test added.
