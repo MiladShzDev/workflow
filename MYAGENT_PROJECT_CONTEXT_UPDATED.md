@@ -1,3 +1,11 @@
+## 2026-10-15 — Provider capability alias routing fix (local validation pending)
+
+- The reported real task was admitted successfully but failed during provider selection: the task router required `coding`, while the enabled bundled ChatGPT/Claude definitions declared `code-generation`; no routing candidates were produced.
+- A bounded fix now applies an explicit `code-generation` ↔ `coding` alias during capability matching without rewriting provider declarations. `code-execution` is intentionally not treated as equivalent.
+- Regression coverage and Provider Contract documentation were added on branch `fix/provider-capability-alias-routing-2026-10-15`. Developer-machine validation is pending; this does not establish E2E success or change Phase 25/26 status.
+
+---
+
 ## 2026-10-15 — Scheduler checkpoint/resume regression validation (focused PASS)
 
 - Developer-reported local results on `fix/existing-workspace-task-admission`: targeted regressions **4 passed in 0.12s**; the same 14-module backend regression suite **96 passed in 0.83s**.
