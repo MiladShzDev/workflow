@@ -585,7 +585,10 @@ class WebViewBridgeService {
                 ? isAcceptableChatGPTNetworkSemanticResponse(networkSemanticResponse)
                 : interactionKind == 'planning'
                     ? isAcceptableChatGPTPlanningNetworkResponse(networkSemanticResponse)
-                    : isAcceptableChatGPTNetworkResponse(networkSemanticResponse));
+                    : isAcceptableChatGPTExecutionResponse(
+                        networkSemanticResponse,
+                        semanticStreamComplete,
+                      ));
         final responseSource = networkSemanticResponse != null
             ? 'network'
             : snapshot.response != null
@@ -990,6 +993,17 @@ class WebViewBridgeService {
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
     return true;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableChatGPTExecutionResponse(
+    String response,
+    bool streamComplete,
+  ) {
+    // A plausible-looking text fragment is not an execution response until
+    // the captured stream is complete. The backend remains responsible for
+    // validating the artifact contract and canonical Actions.
+    return streamComplete && isAcceptableChatGPTNetworkResponse(response);
   }
 
   @visibleForTesting
