@@ -292,3 +292,8 @@
 ### 2026-10-15 — Provider failure diagnostics integrated into main
 
 - Merged PR #296 (merge commit `3c915718e174e09205acd63853b836990883928e`) to continue implementation on `main`. Provider failure-reason propagation is not yet locally validated; no acceptance is implied.
+
+
+### 2026-10-15 — Provider planning JSON contract integrated into main
+
+- Merged PR #297 (merge commit `363da9171f109351c539104220d60f2c26972913`) to continue implementation on `main`. Backend validation and real Desktop E2E remain pending; no acceptance is implied.
