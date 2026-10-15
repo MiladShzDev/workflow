@@ -297,3 +297,9 @@
 ### 2026-10-15 — Provider planning JSON contract integrated into main
 
 - Merged PR #297 (merge commit `363da9171f109351c539104220d60f2c26972913`) to continue implementation on `main`. Backend validation and real Desktop E2E remain pending; no acceptance is implied.
+
+## 2026-10-15 — Existing-workspace admission integration audit
+
+- PR #298 remains open and unmerged: its branch conflicts with current `main` in shared provider-planning and history/context files. The five-file overlap was recorded in `docs/history/VALIDATION_LOG.md`.
+- No conflict resolution was forced and no acceptance is implied. The next step is a narrow three-way reconciliation that preserves PR #296 provider failure diagnostics and PR #297 JSON-only planning behavior, then focused tests.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
