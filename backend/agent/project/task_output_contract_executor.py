@@ -7,6 +7,7 @@ existing ActionExecutor (ActionProtocol -> ActionValidator -> ActionExecutor).
 
 from __future__ import annotations
 
+import hashlib
 from typing import Protocol, runtime_checkable
 
 from agent.actions.executor import ActionExecutor
@@ -176,7 +177,6 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
                 observed = self._filesystem_manager.read_file(contract.relative_path)
                 expected_bytes = content.encode("utf-8")
                 metadata = self._filesystem_manager.file_metadata(contract.relative_path)
-                import hashlib
                 expected_sha256 = hashlib.sha256(expected_bytes).hexdigest()
                 if observed.get("content") != content:
                     raise ValueError("Workspace read-back content does not match produced artifact")
