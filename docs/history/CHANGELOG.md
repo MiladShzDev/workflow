@@ -275,3 +275,9 @@
 - Inspection of the captured installer found three JavaScript string-literal newline escapes inside a non-raw Dart triple-quoted template that Dart would convert to physical line feeds, causing invalid JavaScript before the installer-entry marker.
 - Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` doubles the backslashes for both newline appends and the line-boundary lookup. Source-based diagnosis only; formatter, analyzer, tests, macOS runtime, and E2E acceptance remain unverified.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; exact Workspace artifact creation/read-back is required; Phase 26 remains blocked.
+
+
+### 2026-10-15 — Phase 25.7 implementation integrated into main (acceptance pending)
+
+- Merged PR #295 into `main` (merge commit `e0e741a635fe43942ef0eb925faf5a5aa2f1c339`) to continue implementation directly on `main`.
+- This is a code-transfer checkpoint only, not acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop E2E creates both required Workspace files and verifies exact read-back. Phase 26 remains blocked.
