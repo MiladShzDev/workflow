@@ -1,3 +1,14 @@
+## 2026-10-15 — Targeted provider capability-alias slice transferred to main (tests NOT RUN)
+
+- Applied a narrow, cohesive slice from PR #305 directly to `main`; no branch or PR was merged or closed.
+- Added immutable alias mapping `code-generation → coding` and `matching_capability_confidence` in `backend/agent/providers/capabilities.py`. Routing now compares canonicalized capability IDs while leaving provider-declared metadata unchanged.
+- Added focused regression cases in `backend/tests/test_provider_routing.py` for both alias directions and a negative case ensuring `code-execution` does not satisfy a `coding` requirement.
+- Files changed: `backend/agent/providers/capabilities.py`, `backend/agent/providers/routing.py`, `backend/tests/test_provider_routing.py`. This is only the provider-routing alias slice; PR #305's artifact-generation changes were NOT transferred in this step because the execution call sites and current-main behavior need a separate end-to-end source review.
+- Commits created directly on `main`: `c1b3a7d279327cd6d32c670f3f31110652343e5e`, `df0b7b55a684e02472da47f666d6df5f8c02193c`, `5951270b123c0326cf8417beb866bf5ed278478a`.
+- Tests, analyzer, formatter, build and Desktop E2E were NOT RUN by instruction. The added tests are unexecuted and provide no validation result. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; Phase 28 remains RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-15 — Refreshed branch consolidation audit (GitHub live state; no merge)
 
 - Rechecked PRs #298–#305 against the live repository. Audit snapshot (before the documentation-only refresh commits) used `main` head `47c9ac652429ce71f83a3a2612f7dd0fb8804087`. PR #305 head: `0a24773588e9f27931ad4626ae06b675a9392592`; comparison at that snapshot was diverged, 369 commits ahead / 102 behind, merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`. GitHub reports #305 `mergeable=false`; do not merge wholesale.
