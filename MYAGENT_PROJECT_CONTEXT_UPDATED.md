@@ -1,3 +1,11 @@
+
+
+## 2026-10-15 — ProviderBridge legacy signature compatibility checkpoint
+
+- Latest developer-provided focused run: `python -m pytest tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py tests/test_task_scheduler.py -q` resulted in **1 failed, 11 passed**. The path-traversal test now proceeds past local semantic-resolution failure, but provider actions were empty.
+- Main now contains a targeted compatibility change at `24696c226c4932b76eec2dd8543c9e628d4f8917`: `ProviderBridge` checks whether the provider's `send` signature supports `interaction_kind` before passing that keyword. Regression coverage was added at `ab076d671086ba1372631aca0b328b0c67fd7816`.
+- These changes have **not yet been validated locally**. Rerun the focused provider/action/scheduler tests and `tests/test_provider_bridge.py`; do not claim success until the developer supplies actual output.
+- Security invariant remains: the provider's `../escaped.txt` action must pass through ActionProtocol and ActionValidator and be rejected before Workspace write. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 ## 2026-10-11 — Phase 25.7 — repeated macOS reproduction
 - A second developer-provided macOS run reproduces the 22,953-character installer evaluation failure (`FWFEvaluateJavaScriptError`) despite successful bridge smoke, preflight, and inert 4–32 KiB comment payloads. Post-failure state: `iframeCount=2`, `installerEntered=false`, `probePresent=false`, zero captured records, observer timeout, empty non-JSON response.
 - The available host-engine parse of extracted installer source does not establish WebKit compatibility or byte-for-byte identity with the generated runtime string. Root cause remains unknown; no source fix is justified without complete native NSError details and the exact generated script from the current branch.
