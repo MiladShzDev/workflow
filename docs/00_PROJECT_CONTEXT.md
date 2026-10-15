@@ -1,3 +1,12 @@
+## 2026-10-15 — Branch consolidation audit (structural only)
+
+- PR #305 is the newest cumulative candidate built on PR #298, but GitHub reports it non-mergeable against current `main` (369 commits ahead, 98 behind). It contains provider-capability routing and extension-aware artifact-generation changes.
+- Sibling PRs #299 (Workspace UI refresh), #300 (semantic verification admission), and #302 (SSE capture/fallback diagnostics) contain distinct work. Bounded slices already ported to `main` do not mean the full PRs are redundant.
+- PR #301's 256 KiB SSE limit is stale against the current 1 MiB limit. PR #304 is a separate documentation-only Phase 28 proposal and is non-mergeable as-is.
+- No PR was merged or closed; no tests/analyzers/formatters/Desktop E2E were run. Continue by reconciling PR #305's unique slice against current `main`; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
 - Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
 - The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
