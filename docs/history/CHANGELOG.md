@@ -368,3 +368,9 @@
 
 - Ported a bounded single correction attempt for invalid provider planning response shape and added focused regression cases. Strict normalization remains mandatory; logs avoid provider content. Commits: `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`.
 - Validation deferred per user direction; PR #298 remains open/unmerged and this slice does not mark the branch or phase accepted.
+
+
+### 2026-10-15 — PR #298 existing-workspace task routing slice transferred to main
+
+- Ported canonical execution-intent adaptation and existing-workspace artifact routing into the Application Intent Integration boundary, wired TaskRunner to prefer that canonical intent, and added focused regression tests. Commits: `bb9c18abcfada900a0a23afe9879cb04b06e3e4f`, `abbd9d8dcc0d8fc53aaffcafb60f7fd30f0b3a48`, `d883855b7cfd298178700c5d1982c510a3e308ca`.
+- Validation deferred by user direction. PR #298 remains unmerged; branch transfer does not imply testing or acceptance.
