@@ -1,3 +1,11 @@
+## 2026-10-15 — Batch 25.8 registry reuse refinement (validation pending)
+
+- The existing `ArtifactManager` / `ProjectArtifact` / `SoftwareFactoryArtifactBoundary` remain the authoritative artifact metadata and lifecycle-evidence path; the new `ArtifactCapabilityRegistry` is only the format/capability validation boundary and does not replace them.
+- The registry now owns extension-to-format inference. `TaskOutputContractExecutor` validates registered formats by destination extension even when `format_id` was omitted; explicit format declarations still take precedence and mismatches fail closed. Unknown source-code extensions retain the legacy text path; known binary ZIP destinations fail closed because provider output and canonical file actions are still text-only.
+- Added focused tests for registry inference. Tests/static checks have **not** been run locally. Workspace read-back verification and integration with existing artifact evidence remain pending. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Batch 25.8 implementation started: artifact capability registry
 
 - Added an explicit artifact capability registry and requirement/result contracts for text, Markdown, JSON, CSV, and ZIP-container validation; capability registration is extensible and rejects duplicate formats/extensions.
