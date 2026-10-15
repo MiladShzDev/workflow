@@ -1,3 +1,12 @@
+## 2026-10-15 — ProviderBridge legacy send-signature compatibility (LOCAL VALIDATION PENDING)
+
+- Developer-machine command: `python -m pytest tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py tests/test_task_scheduler.py -q`.
+- Supplied result after the explicit-provider semantic fallback: **1 failed, 11 passed**. The path-traversal test reached provider execution but received zero actions; the captured warning showed the mock provider lacks `capabilities`, and the provider bridge's send call also used the newer `interaction_kind` keyword against the legacy two-argument mock signature.
+- Source commit `24696c226c4932b76eec2dd8543c9e628d4f8917` updates `ProviderBridge` to inspect the bound `send` signature and pass `interaction_kind` only when supported. It does not retry after a `TypeError`, avoiding duplicate provider operations.
+- Regression test commit `ab076d671086ba1372631aca0b328b0c67fd7816` covers a legacy two-argument provider returning a fenced JSON action and asserts the action is extracted.
+- **Validation pending:** rerun the focused provider/action/scheduler tests and the ProviderBridge tests locally. No test pass is claimed for these commits. The path traversal must still be rejected by ActionValidator before any Workspace write.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Phase 25.7 — inert WebKit payload-size ladder (REMOTE DIAGNOSTIC EDIT / LOCAL VALIDATION PENDING)
 
 - Source commit: `2c1a0b7357498e367a15028f5171e4c3e9f84063`.
