@@ -839,3 +839,9 @@ Current state: Phase 18 remains active. The next batch is not predefined and mus
 - Latest user-reported local result before the newest source edit: `flutter test` passed all 265 tests.
 - Latest source commit `bedd76d2bc8cd0e35b59ca7c588686658562b1a4` restores a bounded installer character-count diagnostic. It is not yet locally validated.
 - Real macOS WebView installer failure remains unresolved. Phase 25.7 is OPEN / NOT ACCEPTED, PR #295 remains draft/unmerged, and Phase 26 remains blocked until real Desktop E2E creates and reads back the exact required workspace files.
+
+
+### 2026-10-15 — Semantic admission requires completed provider stream (validation pending)
+- Fixed the Desktop bridge acceptance condition so a generally acceptable semantic network candidate cannot be returned while `semanticStreamComplete` is false.
+- Added regression cases for incomplete stream, completed stream, and unacceptable candidate.
+- Validation has not been run locally; this does not establish Phase 25.7 acceptance. Continue to require focused Flutter tests, `flutter analyze`, and real macOS Desktop E2E with exact Workspace read-back.
