@@ -727,3 +727,9 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The validation log now reads optional request parameters and action name defensively, so diagnostic formatting does not assume those attributes exist or that parameters is a dictionary. The action validation and execution contract is otherwise unchanged.
 - Focused executor tests and the relevant backend regression suite have not been run for this change. No test pass is claimed; PR #298 remains unmerged.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-15 — Explicit-provider semantic fallback regression fix (validation pending)
+
+- Developer ran `python -m pytest tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py tests/test_task_scheduler.py -q`: **1 failed, 11 passed**. The failure was `test_provider_path_traversal_action_is_rejected_before_workspace_write`, which returned `semantic_resolution_failed` before the explicitly selected provider could return an action for normal validation.
+- Updated `backend/agent/execution/execution_engine.py` in commit `f5623fc5eb4f4c28de533607aeb1a53da60f6535`: when an explicit `provider_name` is supplied, local semantic-resolution failure now falls through to that provider instead of terminating early. Provider-returned actions remain subject to strict ActionProtocol normalization and the existing ActionValidator/ActionExecutor boundary.
+- This is a targeted regression fix, not a test pass. The same focused test command must be rerun locally; additional failures must be addressed before claiming validation. PR #298 remains unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
