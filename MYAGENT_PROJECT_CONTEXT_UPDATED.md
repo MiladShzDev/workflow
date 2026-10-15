@@ -1,3 +1,11 @@
+## 2026-10-15 — Provider observer timeout diagnostics (validation pending)
+
+- Latest Desktop `log.txt` shows semantic admission accepted for request `74c6e362-ff1c-4c99-b5f2-f1600c8fed37`, followed by a Claude execution observer timeout and an empty Bridge response. The log does not establish whether Claude failed to generate a new answer or whether the observer could not identify it.
+- Added privacy-safe provider timeout diagnostics for page readiness/URL, assistant-message candidate counts and text lengths, send/stop control counts, input availability, and initial UI baselines. No response body or prompt text is logged, and acceptance/execution behavior is unchanged.
+- Local Flutter validation and a fresh real macOS Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Incomplete execution SSE acceptance guard (validation pending)
 
 - Latest Desktop log showed execution SSE capture incomplete (12,717 characters, no terminal marker) while the bridge treated a 187-character non-JSON text as acceptable.
