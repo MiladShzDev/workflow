@@ -1,3 +1,10 @@
+## 2026-10-15 — Execution SSE extraction diagnostics (validation pending)
+
+- Added privacy-safe ChatGPT execution SSE event/response-shape diagnostics and a Flutter regression test. The supplied trace lacks the raw SSE payload, so the exact extraction failure remains undetermined.
+- This is diagnostic instrumentation only. Focused Flutter validation and fresh real macOS Desktop E2E remain pending. Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — ChatGPT execution response extraction guard (validation pending)
 
 - The developer-provided task response for request `eaff240a-8901-46e4-bde2-df09db3df0a2` records `Response complete` as the execution result, no Actions, `source_extracted=false`, and `provider_response_not_executable`.
