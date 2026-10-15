@@ -1676,6 +1676,32 @@ class WebViewBridgeService {
                           state.latest_sse = captured;
                           state.latest_sse_at = Date.now();
                         }
+                        // The provider's explicit [DONE] SSE event is terminal
+                        // even if WebKit leaves the cloned reader open. Do not
+                        // infer completion from an arbitrary status patch here:
+                        // this capture hook has no request-scoped user-message
+                        // proof to safely distinguish historical context events.
+                        var hasDoneMarker =
+                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured);
+                        if (hasDoneMarker &&
+                            captureGeneration === Number(state.capture_generation || 0)) {
+                          completed = true;
+                          state.semantic_sse = captured;
+                          state.semantic_sse_at = Date.now();
+                          state.latest_sse = captured;
+                          state.latest_sse_at = Date.now();
+                          state.semantic_sse_complete = true;
+                          state.semantic_sse_complete_at = Date.now();
+                          state.latest_sse_complete = true;
+                          state.latest_sse_complete_at = Date.now();
+                          try {
+                            var terminalCancel = reader.cancel();
+                            if (terminalCancel && typeof terminalCancel.catch === 'function') {
+                              terminalCancel.catch(function() {});
+                            }
+                          } catch (_) {}
+                          break;
+                        }
                         // Keep the capture bounded even if a provider response
                         // is unexpectedly large. A truncated stream is never
                         // marked complete and therefore cannot be accepted.
