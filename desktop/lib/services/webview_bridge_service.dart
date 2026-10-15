@@ -1449,16 +1449,18 @@ class WebViewBridgeService {
           final semanticSseComplete =
               interactionKind == 'semantic_admission' &&
               sse is String &&
-              sse.trim().isNotEmpty &&
-              streamTransferComplete &&
-              (decoded['semantic_sse_complete'] == true ||
-                  isChatGPTSseTerminal(sse));
+              isChatGPTCapturedStreamComplete(
+                sse,
+                captureComplete: decoded['semantic_sse_complete'] == true,
+                transferComplete: streamTransferComplete,
+              );
           final latestSseComplete =
               latestSse is String &&
-              latestSse.trim().isNotEmpty &&
-              streamTransferComplete &&
-              (decoded['latest_sse_complete'] == true ||
-                  isChatGPTSseTerminal(latestSse));
+              isChatGPTCapturedStreamComplete(
+                latestSse,
+                captureComplete: decoded['latest_sse_complete'] == true,
+                transferComplete: streamTransferComplete,
+              );
           final streamComplete = interactionKind == 'semantic_admission'
               ? semanticSseComplete
               : latestSseComplete;
@@ -2616,6 +2618,20 @@ JSON.stringify({
   /// marker. This is intentionally independent of Fetch ReadableStream
   /// completion: some providers emit a final message patch while the reader
   /// remains open.
+  @visibleForTesting
+  static bool isChatGPTCapturedStreamComplete(
+    String sseText, {
+    required bool captureComplete,
+    required bool transferComplete,
+  }) {
+    // A terminal marker can occur in a partial capture. Completion requires
+    // both the probe's end-of-stream signal and a complete bridge transfer.
+    return captureComplete &&
+        transferComplete &&
+        sseText.trim().isNotEmpty &&
+        isChatGPTSseTerminal(sseText);
+  }
+
   @visibleForTesting
   static bool isChatGPTSseTerminal(String sseText) {
     bool isTerminalPatch(dynamic value) {
