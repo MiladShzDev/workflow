@@ -1,3 +1,11 @@
+
+
+## 2026-10-15 — Provider observer timeout diagnostics (validation pending)
+
+- Scope: `desktop/lib/services/webview_bridge_service.dart`; provider response observer timeout instrumentation.
+- Change: on observer timeout, log privacy-safe page/UI state and baseline response/message/body lengths for any provider. No response text is emitted; execution acceptance behavior is unchanged.
+- Validation command: NOT RUN in this environment. Required on developer machine: `cd desktop && flutter test test/services/webview_bridge_service_test.dart` and `flutter analyze`, followed by a real macOS Desktop E2E.
+- Result: NOT VALIDATED. This change does not prove provider execution, Action validation, file creation, or exact Workspace read-back. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
 ## 2026-10-15 — Require explicit SSE capture completion (validation pending)
 
 - Latest Desktop run reports focused Flutter tests passed (`+16`) and `flutter analyze` completed with 60 existing findings (including 2 warnings). The real Desktop E2E still failed.
