@@ -1,3 +1,12 @@
+## 2026-10-15 — Batch 25.8 implementation started: artifact capability registry
+
+- Added an explicit artifact capability registry and requirement/result contracts for text, Markdown, JSON, CSV, and ZIP-container validation; capability registration is extensible and rejects duplicate formats/extensions.
+- Added opt-in format-aware validation before provider-produced text reaches the existing TaskOutputContract → ActionProtocol → ActionExecutor path. Legacy contracts without an explicit format remain compatible.
+- Added focused registry and output-contract tests, but they have **not been run locally** in this environment. Static/runtime correctness is therefore not yet established.
+- This is not yet end-to-end binary artifact production: the current provider content contract remains text-only, and ZIP is validation-only. Read-back verification, Task acceptance evidence integration, binary-safe canonical Action execution, local tests, and real Desktop E2E remain pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
 ## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
 
 - Defined Batch 25.8 to address generic artifact generation as a registered capability rather than scattered extension-specific logic.
