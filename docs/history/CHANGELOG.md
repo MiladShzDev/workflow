@@ -1,3 +1,11 @@
+## 2026-10-15 — Reject ChatGPT completion marker as execution content (local validation pending)
+
+- The real task response recorded `Response complete` as the execution result with no Actions and `source_extracted=false`.
+- Desktop response handling now rejects completion-marker text as a provider answer, does not use DOM text as a substitute when an execution SSE stream has been captured, and reports a terminal extraction failure when a completed stream cannot be reconstructed.
+- Added Flutter regression tests. Local Flutter validation and real Desktop E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-15 — Correct Markdown artifact generation and extraction (local validation pending)
 
 - Fixed the coding-artifact path so `.md` requests ask the Provider for the actual Markdown document instead of generic source code; `.txt` requests now use a plain-text content contract.
