@@ -1,3 +1,12 @@
+## 2026-10-15 — ProviderBridge compatibility: focused local tests passed
+
+- Developer-provided local results from `backend/`:
+  - `python -m pytest tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py tests/test_task_scheduler.py -q` — **12 passed in 0.18s**.
+  - `python -m pytest tests/test_provider_bridge.py -q` — **21 passed in 0.06s**.
+- The focused path-traversal regression and ProviderBridge tests pass after commits `24696c226c4932b76eec2dd8543c9e628d4f8917` and `ab076d671086ba1372631aca0b328b0c67fd7816`.
+- Evidence is limited to these two commands; no full backend suite, Desktop E2E, or Phase 25.7 acceptance is claimed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-15 — ProviderBridge legacy send-signature compatibility (LOCAL VALIDATION PENDING)
 
 - Developer-machine command: `python -m pytest tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py tests/test_task_scheduler.py -q`.
