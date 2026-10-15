@@ -223,7 +223,7 @@ class CodingTaskDecomposer:
     @classmethod
     def _requested_bullet_count(cls, normalized_task: str) -> int | None:
         match = re.search(
-            r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+bullets?\b",
+            r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+bullets?(?:\s+points?)?\b",
             normalized_task,
         )
         if match:
