@@ -1,3 +1,10 @@
+## 2026-10-15 — Production execution path uses artifact validation and Workspace read-back (validation pending)
+
+- Connected the existing `_ProductionTaskExecutor` provider-output contract path to the existing `ArtifactCapabilityRegistry`: explicit `format_id` wins; otherwise a registered destination extension is inferred. Known formats are validated before binding output to the canonical Action path.
+- After successful Action execution, registered text artifacts are read back through the same injected `FileSystemManager`; exact text, byte size, SHA-256, and observed format validity must match before the task is reported completed.
+- The existing `FileSystemManager` instance is shared with production executor and filesystem side-effect reconciliation. No new writer, executor, or ArtifactManager was added. Unknown legacy source extensions keep their previous path; binary formats remain unsupported by the current text provider contract.
+- Added a production-path regression test that expects malformed JSON to be rejected before Workspace mutation. Tests and static analysis have not been run locally; real Workspace/Desktop E2E remains pending. Batch 25.8 is not accepted.
+
 ## 2026-10-15 — Verify registered artifact output through Workspace read-back (validation pending)
 
 - After canonical Action success, registered text formats are now read back through the existing `FileSystemManager`; exact content, byte size, SHA-256, and format validity must match before the task is reported completed.
