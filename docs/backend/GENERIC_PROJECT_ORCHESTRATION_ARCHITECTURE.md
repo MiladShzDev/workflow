@@ -198,3 +198,26 @@ For provider-planned project execution, each Task is now bound to a typed PROVID
 Project and generic Task routing consume durable CapabilityProfile state. A newly configured supported text Provider is bootstrapped with the `text-generation` capability and `text` modality from the runtime adapter contract before TaskRouter evaluates eligibility. Provider-specific declared capabilities remain specialization metadata; later probe/task/verification/history evidence can refine those values.
 
 This bootstrap is intentionally provider-name agnostic and does not create implicit multi-provider execution.
+
+
+## Batch 25.8 — General Artifact Production Capability (DEFINED; implementation pending)
+
+Artifact production is a capability selected for a Task, not a special case embedded in Agent Core. The normalized artifact requirement identifies format/media type, destination, constraints, dependencies, and verification predicates. An explicit registry maps eligible producer adapters and validators to those requirements.
+
+Target flow:
+
+```
+Task artifact requirements
+ → normalized artifact contract
+ → producer/validator registry + dependency eligibility
+ → provider/library/approved tool adapter
+ → format-specific validation
+ → ActionProtocol → ActionValidator → ActionExecutor
+ → Workspace read-back
+ → format-aware Verification evidence
+ → existing ProjectExecutionLoop terminal decision
+```
+
+The registry and adapters do not execute Tasks or mutate Workspace. Existing ProjectExecutionLoop remains the sole Project execution authority; ActionExecutor remains the sole Workspace mutation boundary. Verification evidence must distinguish file existence, byte/content integrity, format structure, requirement-specific semantics, and downstream usability as applicable.
+
+A format is supported only when a producer, dependency policy, validator, and tests are registered. Unknown formats or missing dependencies fail explicitly; extensions and MIME labels alone are not evidence of validity. This is an extensibility contract, not a claim of native support for every format. See `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`.
