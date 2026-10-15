@@ -1079,3 +1079,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Added one bounded correction turn in `ProviderProjectPlanningAdapter` for JSON/schema normalization failures only. The retry keeps the canonical planning inputs, asks for one fresh object, and runs the same strict validation. A second invalid response fails closed; identity/graph/materialization failures are not retried.
 - Added backend regression tests for one successful repair and for rejection after a second invalid response. Tests have **not been run in this environment**; run `python -m unittest tests.test_provider_project_planning` from `backend` and then rerun the real Desktop E2E.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Execution stream terminal-frame diagnosis (validation pending)
+
+- The supplied macOS E2E log shows a final `[DONE]` frame and complete bridge transfer, but `latest_sse_complete=false` because the cloned Fetch reader remained open. The observer repeatedly waited and timed out.
+- Changed completion detection to recognize `[DONE]` only when it is the final non-empty SSE line and the captured buffer transfer is complete; added regression coverage for final marker, data after marker, and incomplete transfer.
+- Important remaining failure: extraction produced a 212-character non-JSON response. This patch does not make that candidate executable, does not prove ActionProtocol/Validator/Executor ran, and does not prove Workspace read-back.
+- Validation pending: `cd desktop && flutter test test/services/webview_bridge_service_test.dart && flutter analyze`, followed by fresh real macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
