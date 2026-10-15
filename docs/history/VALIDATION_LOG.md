@@ -1,3 +1,13 @@
+## 2026-10-15 — Require explicit SSE capture completion (validation pending)
+
+- Latest Desktop run reports focused Flutter tests passed (`+16`) and `flutter analyze` completed with 60 existing findings (including 2 warnings). The real Desktop E2E still failed.
+- For request `5865ce4d-3460-42f4-87d4-68701209c013`, the execution capture reports `capture_complete=false`, `terminal_marker_seen=true`, `done_marker_count=0`; extraction produced 191 characters of non-JSON text, yet the bridge logged `E2E SEMANTIC_ACCEPTED` and `EXECUTION COMPLETED EVENT SENT`.
+- Root cause: completion logic treated an SSE terminal marker as sufficient even when the probe explicitly reported capture incomplete. Completion now requires explicit capture completion, complete bridge transfer, and a terminal marker. Added a regression test for the incomplete-capture/terminal-marker combination.
+- Validation for this latest patch: NOT RUN. Repeat the focused Flutter test and real Desktop E2E; verify no completion event is emitted for incomplete or non-JSON execution output, and verify exact file read-back after a valid ActionExecutor result.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Require complete ChatGPT execution SSE before acceptance (validation pending)
 
 - Latest supplied `log.txt` for request `323a1f67-291e-4a11-bda4-9fb900020d49` records an execution capture of 12,717 characters, `capture_complete=false`, no terminal marker, and a 187-character non-JSON extracted response. The bridge nevertheless classified any nonempty non-transient execution text as acceptable.
