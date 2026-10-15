@@ -1753,3 +1753,11 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 
 - `backend/tests/test_project_execution_application.py` now registers `CreateFileAction(FileSystemManager(execution_workspace))` in the test registry, matching the production action boundary. Commit: `b4ba8dc85fc65d3add6a15a8041f448178fc3d0c`.
 - Compared PR #301 (small 128→256 KiB capture limit adjustment) and PR #302 (adaptive capture budget, terminal-marker detection, and DOM/body-delta fallback). Main does not yet include the PR #298 bridge foundation, so neither patch is a safe standalone transfer. Defer SSE changes until the dependency slice is ported and reviewed; tests not run, Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-15 — PR #298 bounded ChatGPT SSE bridge foundation transferred
+
+- Ported the Desktop WebView bridge foundation from PR #298 directly to `main`: bounded 1 MiB ChatGPT conversation-stream capture, generation-scoped capture to avoid mixing requests, bounded chunked WebKit-to-Dart transfer, explicit incomplete-transfer rejection, terminal-stream checks, and strict planning-envelope extraction before normal backend validation. The bridge remains a transport boundary; this does not accept provider output or bypass backend validation.
+- Removed the branch's raw semantic-candidate diagnostic before transfer; logs retain bounded metadata rather than printing provider response content.
+- Commit: `88ce5f8ad12a909cfecc739de3bb88e8fec1ea65`.
+- Tests/analyzer/formatting and real Desktop E2E were not run per user direction. This is an unvalidated code transfer only; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
