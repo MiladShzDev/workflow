@@ -1,3 +1,9 @@
+## 2026-10-15 — Execution SSE extraction diagnostics (NOT VALIDATED)
+
+- Developer-provided log shows `sseLength=7552`, `extracted=true`, and a 108-byte non-JSON bridge response. The actual SSE payload is absent, so no exact extractor root cause can be established from this trace.
+- Added privacy-safe execution SSE event and response-shape diagnostics plus a regression test. No local test, analyzer, build, or new Desktop E2E result is available for this edit yet.
+- Next validation: run `flutter test test/services/webview_bridge_service_test.dart`, then capture a fresh real macOS Desktop E2E and inspect `CHATGPT SSE CAPTURE DIAGNOSTICS` / `CHATGPT RESPONSE SSE EVENT DIAGNOSTICS`. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-15 — Reject ChatGPT completion marker as execution content — VALIDATION PENDING
 
 - Evidence: developer-provided task response for request `eaff240a-8901-46e4-bde2-df09db3df0a2` records `execution.result="Response complete"`, zero actions, `source_extracted=false`, and terminal reason `provider_response_not_executable`.
