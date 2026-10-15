@@ -214,6 +214,19 @@ class ArtifactCapabilityRegistry:
         for extension in capability.extensions:
             self._extension_index[extension] = capability.format_id
 
+    def infer_format(self, relative_path: str) -> str | None:
+        """Return the registered format for a known extension, if any.
+
+        Unknown extensions deliberately return None so legacy source-code
+        outputs keep their existing path; callers that declare a format still
+        go through strict resolve() and cannot bypass mismatch checks.
+        """
+        if not isinstance(relative_path, str) or not relative_path.strip():
+            return None
+        normalized_path = relative_path.replace("\\\\", "/")
+        suffix = PurePosixPath(normalized_path).suffix.lower()
+        return self._extension_index.get(suffix)
+
     def resolve(self, format_id: str, relative_path: str) -> ArtifactCapability:
         if not isinstance(format_id, str) or not format_id.strip():
             raise ArtifactCapabilityError("format_id is required")
