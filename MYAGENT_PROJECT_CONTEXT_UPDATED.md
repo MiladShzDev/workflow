@@ -1720,3 +1720,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 
 - Transferred the independent Desktop refresh behavior and widget test directly to `main`, avoiding PR #299's diverged ancestry. Commits: `0d1e0abfe55ac1db651280b6135b675d0770fe88`, `2b335932a080b3c7e729c3290f76885d96208ad1`, `19bcfbef4977793658170154ee25e260160b885a`.
 - No tests were run, by current user direction. PR #299 is not considered fully integrated; the main execution path and remaining branch differences still need reconciliation. Branch transfer is not acceptance.
+
+
+## 2026-10-15 — PR #298 provider-planning correction slice transferred to main (validation deferred)
+
+- Added one bounded correction attempt for malformed Provider Project Planning response shape, retaining strict normalization and content-safe lifecycle logs; added focused regression cases. Commits: `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`.
+- Tests intentionally not run. This is an isolated transfer, not a merge of PR #298. Existing-workspace task admission/routing remains the next dependency slice; branch transfer is not acceptance.
