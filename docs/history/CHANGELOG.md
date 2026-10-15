@@ -1,3 +1,9 @@
+## 2026-10-15 — Execution SSE extraction diagnostics (validation pending)
+
+- The supplied macOS trace records a 7,552-character ChatGPT SSE capture marked extracted, but only a 108-byte non-JSON response reached Backend. The captured stream/body itself was not included in the log, so the exact reconstruction failure is not yet proven.
+- Added privacy-safe event-path/operation/fragment-length diagnostics and extracted-response JSON-shape metadata for execution interactions. Response text is not logged. Added a focused Flutter regression test for diagnostic coverage.
+- Diagnostic instrumentation only; this is not claimed as an extraction fix. Focused Flutter tests and a fresh macOS Desktop E2E remain pending. Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-15 — Reject ChatGPT completion marker as execution content (local validation pending)
 
 - The real task response recorded `Response complete` as the execution result with no Actions and `source_extracted=false`.
