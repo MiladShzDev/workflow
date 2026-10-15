@@ -1,3 +1,9 @@
+## 2026-10-15 — Follow-up after developer flutter analyze (fix applied; rerun pending)
+
+- Developer-provided `flutter analyze` output exposed a malformed orphan `CHATGPT PLANNING RAW ROUTING` debug block in `webview_bridge_service.dart`. The unmatched closing brace broke parsing of `_readChatGPTNetworkSemanticResponse`, producing cascading undefined-name/class-member errors and the apparent `readLastResponse` error.
+- Removed that orphan block in commit `a2a7487d277ac398d84dc5a17f65949ea68301e9`. The surrounding execution SSE diagnostics remain in place.
+- This is not locally validated from this environment. Pull the branch and rerun the focused Flutter test plus `flutter analyze`; if any independent diagnostics remain, address those next. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-15 — Execution SSE extraction diagnostics (NOT VALIDATED)
 
 - Developer-provided log shows `sseLength=7552`, `extracted=true`, and a 108-byte non-JSON bridge response. The actual SSE payload is absent, so no exact extractor root cause can be established from this trace.
