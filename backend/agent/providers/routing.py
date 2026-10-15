@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping, Sequence
 
-from agent.providers.health import ProviderHealthTracker
 from agent.providers.capabilities import matching_capability_confidence
+from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition
 from agent.providers.quota import ProviderQuotaTracker
