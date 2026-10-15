@@ -2641,12 +2641,29 @@ JSON.stringify({
     required bool captureComplete,
     required bool transferComplete,
   }) {
-    // A terminal marker can occur in a partial capture. Completion requires
-    // both the probe's end-of-stream signal and a complete bridge transfer.
-    return captureComplete &&
-        transferComplete &&
-        sseText.trim().isNotEmpty &&
-        isChatGPTSseTerminal(sseText);
+    if (!transferComplete || sseText.trim().isEmpty) return false;
+
+    // Fetch reader completion is the strongest signal. Some provider streams
+    // deliver a complete SSE [DONE] frame while the cloned reader remains open;
+    // accept that protocol terminal only when it is the final non-empty frame
+    // and the bridge has transferred the entire captured buffer.
+    return (captureComplete && isChatGPTSseTerminal(sseText)) ||
+        _hasChatGPTDoneMarkerAtEnd(sseText);
+  }
+
+  @visibleForTesting
+  static bool _hasChatGPTDoneMarkerAtEnd(String sseText) {
+    if (!sseText.endsWith('\\n') && !sseText.endsWith('\\r')) {
+      return false;
+    }
+    final nonEmptyLines = sseText
+        .split(RegExp(r'\\r?\\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    if (nonEmptyLines.isEmpty) return false;
+    final finalLine = nonEmptyLines.last;
+    return finalLine == 'data: [DONE]';
   }
 
   @visibleForTesting
