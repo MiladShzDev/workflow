@@ -856,6 +856,80 @@ class WebViewBridgeService {
         );
       }
     }
+    try {
+      final diagnosticResult =
+          await controller.runJavaScriptReturningResult('''
+(() => {
+  const visible = (element) => {
+    if (!element) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+        getComputedStyle(element).visibility !== "hidden";
+  };
+  const selectors = [
+    '[data-testid*="conversation-turn"]',
+    '[data-testid*="message"]',
+    '[data-message-author-role="assistant"]',
+    '.font-claude-message'
+  ];
+  const messages = [];
+  for (const selector of selectors) {
+    for (const element of document.querySelectorAll(selector)) {
+      if (!messages.includes(element)) messages.push(element);
+    }
+  }
+  const visibleMessages = messages.filter(visible);
+  const last = visibleMessages.length
+      ? visibleMessages[visibleMessages.length - 1]
+      : (messages.length ? messages[messages.length - 1] : null);
+  const buttons = Array.from(document.querySelectorAll("button"));
+  const stopButtons = buttons.filter((button) => {
+    const label = (button.getAttribute("aria-label") || "").toLowerCase();
+    const testId = (button.getAttribute("data-testid") || "").toLowerCase();
+    return label.includes("stop") || testId.includes("stop");
+  });
+  const sendButtons = buttons.filter((button) => {
+    const label = (button.getAttribute("aria-label") || "").toLowerCase();
+    const testId = (button.getAttribute("data-testid") || "").toLowerCase();
+    return label.includes("send") || testId.includes("send") ||
+        button.type === "submit";
+  });
+  const visibleInputs = Array.from(document.querySelectorAll(
+    'textarea, [contenteditable="true"], [role="textbox"]'
+  )).filter(visible);
+  return JSON.stringify({
+    href: location.href,
+    title: document.title,
+    ready_state: document.readyState,
+    body_text_chars: (document.body && document.body.innerText || "").length,
+    message_candidate_count: messages.length,
+    visible_message_count: visibleMessages.length,
+    last_message_text_chars: last
+        ? (last.innerText || last.textContent || "").trim().length : 0,
+    stop_button_count: stopButtons.length,
+    visible_stop_button_count: stopButtons.filter(visible).length,
+    send_button_count: sendButtons.length,
+    visible_send_button_count: sendButtons.filter(visible).length,
+    visible_input_count: visibleInputs.length,
+    send_diagnostics: window.__myagentSendDiagnostics || null
+  });
+})();
+''').timeout(javascriptTimeout);
+      debugPrint(
+        'PROVIDER RESPONSE TIMEOUT DIAGNOSTICS '
+        'provider=$provider request=$requestId kind=$interactionKind '
+        'initial_response_chars=${initialResponse?.length ?? -1} '
+        'initial_message_count=${initialMessageCount ?? -1} '
+        'initial_body_chars=${initialBodyText?.length ?? -1} '
+        'snapshot=${_decodeJavaScriptResult(diagnosticResult)}',
+      );
+    } catch (error) {
+      debugPrint(
+        'PROVIDER RESPONSE TIMEOUT DIAGNOSTICS UNAVAILABLE '
+        'provider=$provider request=$requestId kind=$interactionKind '
+        'error=${error.runtimeType}',
+      );
+    }
     debugPrint('OBSERVER TIMEOUT FOR $provider REQUEST $requestId');
     return const _ObservationResult(reason: 'response_timeout');
   }
