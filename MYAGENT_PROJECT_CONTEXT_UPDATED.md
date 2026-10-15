@@ -1,3 +1,12 @@
+## 2026-10-15 — Scheduler checkpoint/resume regression validation (focused PASS)
+
+- Developer-reported local results on `fix/existing-workspace-task-admission`: targeted regressions **4 passed in 0.12s**; the same 14-module backend regression suite **96 passed in 0.83s**.
+- Scheduler final-batch checkpointing now completes instead of returning a spurious checkpoint, and resumed scheduling accounts for initially completed tasks without redispatching them. The provider fail-closed test assertion now matches the existing production reason string.
+- This validates only the reported backend test scope. Full backend validation and real macOS Desktop E2E are not established by these results.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Backend planning correction diagnostics (validation pending)
 
 - Added privacy-safe lifecycle logs around the single bounded Provider Project Planning correction attempt and regression coverage for success/failure.
