@@ -819,14 +819,17 @@ class _ProjectTaskDispatcher:
                         return recovered
                     continue
 
+                routing_outcome = getattr(routing, "outcome", None)
+                routing_session = getattr(routing_outcome, "session", None)
+                routing_decision = getattr(routing_outcome, "routing_decision", None)
                 self._logger.info(
                     "E2E ROUTING request=%s task=%s operation=%s routable=%s provider=%s reason=%s",
                     self.request_id_prefix,
                     task.id,
                     operation.kind.value if operation is not None else None,
                     routing.routable,
-                    getattr(routing.outcome.session, "provider_id", None) if routing.outcome.session is not None else None,
-                    routing.outcome.routing_decision.blocked_reason if not routing.routable else "selected",
+                    getattr(routing_session, "provider_id", None),
+                    getattr(routing_decision, "blocked_reason", None) if not routing.routable else "selected",
                 )
 
                 if not routing.routable:
