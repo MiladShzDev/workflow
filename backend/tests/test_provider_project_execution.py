@@ -125,7 +125,7 @@ class ProviderProjectExecutionRegressionTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(result.status, TaskStatus.FAILED)
-        self.assertIn("without executable actions", result.reason)
+        self.assertIn("no executable actions", result.reason)
 
 
 if __name__ == "__main__":

@@ -64,6 +64,7 @@ class TaskSchedulingResult:
     status: TaskScheduleStatus
     stopped_task_id: str | None = None
     stop_reason: str | None = None
+    initial_completed_task_ids: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
         if not isinstance(self.graph, TaskGraph):
@@ -74,8 +75,12 @@ class TaskSchedulingResult:
             raise ValueError("outcomes must be a tuple")
         if not isinstance(self.status, TaskScheduleStatus):
             raise ValueError("status must be a TaskScheduleStatus")
+        if not isinstance(self.initial_completed_task_ids, frozenset):
+            raise ValueError("initial_completed_task_ids must be a frozenset")
 
         graph_ids = set(self.graph.task_ids)
+        if not self.initial_completed_task_ids.issubset(graph_ids):
+            raise ValueError("initial_completed_task_ids contains an unknown task")
         seen: set[str] = set()
         for wave in self.waves:
             if not isinstance(wave, TaskScheduleWave):
@@ -97,9 +102,18 @@ class TaskSchedulingResult:
                 raise ValueError("outcomes must not repeat a task")
             outcome_ids.add(outcome.task_id)
 
+        if self.initial_completed_task_ids.intersection(seen):
+            raise ValueError("initially completed tasks must not appear in schedule waves")
+        for outcome in self.outcomes:
+            if (
+                outcome.task_id in self.initial_completed_task_ids
+                and outcome.status is not TaskStatus.COMPLETED
+            ):
+                raise ValueError("initially completed tasks must have completed outcomes")
+
         if self.status is TaskScheduleStatus.COMPLETED:
-            if seen != graph_ids or outcome_ids != graph_ids:
-                raise ValueError("completed scheduling requires every task to be traversed")
+            if seen.union(self.initial_completed_task_ids) != graph_ids or outcome_ids != graph_ids:
+                raise ValueError("completed scheduling requires every task to be traversed or initially completed")
             if any(outcome.status is not TaskStatus.COMPLETED for outcome in self.outcomes):
                 raise ValueError("completed scheduling requires all tasks to complete")
         else:
@@ -164,7 +178,11 @@ class DeterministicTaskScheduler:
         completed: set[str] = set(initial_completed)
         traversed: set[str] = set(initial_completed)
         waves: list[TaskScheduleWave] = []
-        outcomes: list[TaskExecutionOutcome] = []
+        outcomes: list[TaskExecutionOutcome] = [
+            TaskExecutionOutcome(task_id, TaskStatus.COMPLETED)
+            for task_id in graph.task_ids
+            if task_id in initial_completed
+        ]
 
         while len(completed) < len(graph.tasks):
             ready = tuple(
@@ -177,6 +195,7 @@ class DeterministicTaskScheduler:
                     graph=graph,
                     waves=tuple(waves),
                     outcomes=tuple(outcomes),
+                    initial_completed_task_ids=frozenset(initial_completed),
                     status=TaskScheduleStatus.BLOCKED,
                     stopped_task_id=self._last_outcome_id(outcomes),
                     stop_reason="no runnable task remains before graph completion",
@@ -222,6 +241,7 @@ class DeterministicTaskScheduler:
                     graph=graph,
                     waves=tuple(waves),
                     outcomes=tuple(outcomes),
+                    initial_completed_task_ids=frozenset(initial_completed),
                     status=self._schedule_status(failed.status),
                     stopped_task_id=failed.task_id,
                     stop_reason=failed.reason or f"task_{failed.status.value}",
@@ -233,11 +253,16 @@ class DeterministicTaskScheduler:
                 if outcome.status is TaskStatus.COMPLETED
             )
 
-            if stop_after and stop_after.issubset(completed):
+            if (
+                stop_after
+                and stop_after.issubset(completed)
+                and len(completed) < len(graph.tasks)
+            ):
                 return TaskSchedulingResult(
                     graph=graph,
                     waves=tuple(waves),
                     outcomes=tuple(outcomes),
+                    initial_completed_task_ids=frozenset(initial_completed),
                     status=TaskScheduleStatus.CHECKPOINTED,
                     stopped_task_id=outcomes[-1].task_id,
                     stop_reason="batch_checkpoint_reached",
@@ -247,6 +272,7 @@ class DeterministicTaskScheduler:
             graph=graph,
             waves=tuple(waves),
             outcomes=tuple(outcomes),
+            initial_completed_task_ids=frozenset(initial_completed),
             status=TaskScheduleStatus.COMPLETED,
         )
 
