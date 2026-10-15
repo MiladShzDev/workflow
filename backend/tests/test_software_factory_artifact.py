@@ -124,6 +124,47 @@ class SoftwareFactoryArtifactBoundaryTests(unittest.TestCase):
             self.assertEqual(result.run.artifacts, (result.artifact,))
             self.assertIsNone(result.run.terminal_status)
 
+    def test_registered_json_artifact_is_validated_before_registration(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "result.json").write_text('{"ok": true}', encoding="utf-8")
+            project, task, verification = self._fixture()
+            manager = self._manager(root, project)
+
+            result = SoftwareFactoryArtifactBoundary(manager).register_artifact(
+                verification=verification,
+                task=task,
+                artifact_id="json-result",
+                kind=ProjectArtifactKind.SOURCE,
+                relative_path="result.json",
+            )
+
+            self.assertTrue(result.run.stages[-1].success)
+            self.assertEqual(result.artifact.byte_size, len(b'{"ok": true}'))
+            self.assertEqual(result.artifact.sha256, hashlib.sha256(b'{"ok": true}').hexdigest())
+            self.assertEqual(manager.get("json-result"), result.artifact)
+
+    def test_invalid_registered_json_fails_artifact_stage_without_registration(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "result.json").write_text("{invalid json", encoding="utf-8")
+            project, task, verification = self._fixture()
+            manager = self._manager(root, project)
+
+            result = SoftwareFactoryArtifactBoundary(manager).register_artifact(
+                verification=verification,
+                task=task,
+                artifact_id="invalid-json-result",
+                kind=ProjectArtifactKind.SOURCE,
+                relative_path="result.json",
+            )
+
+            self.assertFalse(result.run.stages[-1].success)
+            self.assertEqual(result.run.stages[-1].stage, SoftwareFactoryStage.ARTIFACT)
+            self.assertEqual(result.run.terminal_status, SoftwareFactoryTerminalStatus.FAILED)
+            self.assertIsNone(result.artifact)
+            self.assertEqual(manager.list(), ())
+
     def test_requires_successful_verification(self):
         project, task, verification = self._fixture(status=VerificationStatus.FAILED)
         failed_run = SoftwareFactoryRun(
