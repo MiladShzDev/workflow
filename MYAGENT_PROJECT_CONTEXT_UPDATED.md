@@ -1984,3 +1984,9 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 - The provider planning adapter now has one bounded correction attempt for JSON/schema normalization errors. It does not retry identity/graph/materialization failures and still rejects a second invalid response.
 - Added regression tests for correction success and fail-closed behavior. Backend tests and real macOS Desktop E2E remain pending; no pass is claimed.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Semantic admission completion guard (validation pending)
+
+- Follow-up to the latest Desktop log: semantic admission was logged as accepted even though the stream was incomplete. Updated the bridge to require confirmed stream completion before returning a network semantic candidate and added a focused regression test.
+- This closes the identified acceptance-condition gap in code, but is not evidence that the provider capture itself completes reliably. Local Flutter validation and fresh real Desktop E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
