@@ -1,4 +1,5 @@
 from types import MappingProxyType
+from typing import Mapping
 
 from agent.providers.models import ProviderDefinition, ProviderType
 
@@ -18,7 +19,7 @@ def canonical_capability(capability: str) -> str:
 
 
 def matching_capability_confidence(
-    specialization_confidence,
+    specialization_confidence: Mapping[str, float],
     required_capability: str,
 ) -> float:
     canonical_required = canonical_capability(required_capability)
