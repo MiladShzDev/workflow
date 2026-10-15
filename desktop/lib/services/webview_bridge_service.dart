@@ -1486,6 +1486,30 @@ class WebViewBridgeService {
         // pass intent_class/operations to the backend planner and cause a
         // deterministic "provider planning response is not valid JSON" or
         // missing-fields rejection.
+        //
+        // Execution must also fail closed when a captured stream cannot be
+        // reconstructed. Otherwise a short DOM fragment such as a provider
+        // completion label can be mistaken for the assistant's answer.
+        if (interactionKind == 'execution' &&
+            latestSse is String &&
+            latestSse.trim().isNotEmpty) {
+          final executionStreamComplete = streamTransferComplete &&
+              (decoded['latest_sse_complete'] == true ||
+                  isChatGPTSseTerminal(latestSse));
+          debugPrint(
+            'CHATGPT EXECUTION EXTRACTION FAILED '
+            'sseLength=\${latestSse.length} '
+            'transferComplete=$streamTransferComplete '
+            'streamComplete=$executionStreamComplete',
+          );
+          return _ChatGPTSemanticObservation(
+            captured: true,
+            streamComplete: executionStreamComplete,
+            failureReason: executionStreamComplete
+                ? 'execution_response_extraction_failed'
+                : null,
+          );
+        }
 
         final diagnosticsResult = await controller.runJavaScriptReturningResult('''
 (() => {
