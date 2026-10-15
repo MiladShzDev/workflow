@@ -221,3 +221,12 @@ Task artifact requirements
 The registry and adapters do not execute Tasks or mutate Workspace. Existing ProjectExecutionLoop remains the sole Project execution authority; ActionExecutor remains the sole Workspace mutation boundary. Verification evidence must distinguish file existence, byte/content integrity, format structure, requirement-specific semantics, and downstream usability as applicable.
 
 A format is supported only when a producer, dependency policy, validator, and tests are registered. Unknown formats or missing dependencies fail explicitly; extensions and MIME labels alone are not evidence of validity. This is an extensibility contract, not a claim of native support for every format. See `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`.
+
+
+## Artifact Capability Extension Point — Batch 25.8
+
+Artifact format metadata and deterministic candidate validation live in `agent.domain.artifact_capability`, separate from the existing executable `ActionRegistry`. A `TaskOutputContract` may opt into a declared `format_id`; `TaskOutputContractExecutor` validates that candidate before binding it to the existing canonical Action path. Contracts without `format_id` retain legacy behavior during migration.
+
+The initial registry provides validators for UTF-8 text, Markdown, JSON, CSV and ZIP container structure, and supports explicit required-module checks, side-effect-free availability probes, duplicate registration rejection, extension/format matching, and bounded payload size. The ZIP capability is validation-only. The current provider content interface is still text-only, so this does not yet establish binary artifact creation.
+
+The registry does not write Workspace, run producers, install dependencies, or decide Task terminal state. Workspace mutation remains `ActionProtocol → ActionValidator → ActionExecutor`; format-aware read-back evidence must be collected by an authorized verifier and passed to existing Verification / ProjectExecutionLoop. Local tests/static checks and end-to-end integration remain pending.
