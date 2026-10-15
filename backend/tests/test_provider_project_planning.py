@@ -505,5 +505,50 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertFalse(hasattr(transport, "execution_loop"))
 
 
+    def test_provider_planning_retries_once_after_invalid_response_shape(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = []
+
+            async def plan(self, *, prompt, request_id):
+                self.calls.append(json.loads(prompt))
+                return {"schema_version": "1"} if len(self.calls) == 1 else _payload()
+
+        import asyncio
+        transport = FakeTransport()
+        result = asyncio.run(
+            ProviderProjectPlanningAdapter(transport=transport).plan(
+                request=_request(),
+                user_request="Build a generic product",
+                request_id="request-repair",
+            )
+        )
+        self.assertEqual(result.schema_version, "1")
+        self.assertEqual(len(transport.calls), 2)
+        self.assertNotIn("correction", transport.calls[0])
+        self.assertIn("correction", transport.calls[1])
+
+    def test_provider_planning_repair_is_bounded_to_one_retry(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = 0
+
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                return {"schema_version": "1"}
+
+        import asyncio
+        transport = FakeTransport()
+        with self.assertRaises((TypeError, ValueError)):
+            asyncio.run(
+                ProviderProjectPlanningAdapter(transport=transport).plan(
+                    request=_request(),
+                    user_request="Build a generic product",
+                    request_id="request-invalid-twice",
+                )
+            )
+        self.assertEqual(transport.calls, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
