@@ -1,6 +1,6 @@
 ## 2026-10-15 — Add privacy-safe backend planning correction diagnostics
 
-- Added lifecycle logs for first-response normalization rejection, bounded correction start, correction success, and second-response rejection.
+- Added lifecycle logs for first-response normalization rejection, bounded correction start, correction transport failure, correction success, and second-response rejection.
 - Log records contain only attempt number, exception type, and lifecycle state; provider response content, prompt text, request IDs, and validation messages are omitted.
 - Added regression tests for successful correction and fail-closed rejection after the single correction attempt. Tests have not been run in this environment.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
