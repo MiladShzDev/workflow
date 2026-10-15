@@ -477,6 +477,43 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertGreaterEqual(evidence.latency_ms, 0)
 
 
+    def test_legacy_provider_send_signature_remains_supported(self):
+        class LegacyProvider:
+            name = "mock"
+
+            def status(self):
+                return {"connected": True}
+
+            async def send(self, prompt, request_id):
+                return {
+                    "result": """```json
+{
+  "action": "create_file",
+  "path": "../escaped.txt",
+  "content": "must not be written"
+}
+```"""
+                }
+
+        init_registry(MockManager(LegacyProvider()))
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.execute("mock", "create a provider file", "request-legacy-send")
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(
+            result["actions"],
+            [{
+                "name": "create_file",
+                "parameters": {
+                    "path": "../escaped.txt",
+                    "content": "must not be written",
+                },
+            }],
+        )
+
     def test_explicit_provider_failure_preserves_original_reason(self):
         provider = MockProvider()
 
