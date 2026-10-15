@@ -37,6 +37,7 @@ class TaskOutputContract:
     mode: TaskOutputMode
     section: str | None = None
     symbol: str | None = None
+    format_id: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.task_id, str) or not self.task_id.strip():
@@ -51,6 +52,11 @@ class TaskOutputContract:
             raise ValueError("mode must be TaskOutputMode")
         section = self._optional_text(self.section, "section", MAX_SECTION_LENGTH)
         symbol = self._optional_text(self.symbol, "symbol", MAX_SYMBOL_LENGTH)
+        format_id = self._optional_text(self.format_id, "format_id", 64)
+        if format_id is not None:
+            format_id = format_id.lower()
+            if not format_id[0].isalpha() or any(not (char.isalnum() or char in "_.-") for char in format_id):
+                raise ValueError("format_id has invalid syntax")
         if self.mode is TaskOutputMode.UPDATE_SECTION and not section:
             raise ValueError("UPDATE_SECTION requires section")
         if self.mode is TaskOutputMode.UPDATE_SYMBOL and not symbol:
@@ -63,6 +69,7 @@ class TaskOutputContract:
         object.__setattr__(self, "relative_path", path)
         object.__setattr__(self, "section", section)
         object.__setattr__(self, "symbol", symbol)
+        object.__setattr__(self, "format_id", format_id)
 
     @staticmethod
     def _text(value: Any, field_name: str, maximum: int) -> str:
