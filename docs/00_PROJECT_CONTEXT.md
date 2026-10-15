@@ -1,3 +1,11 @@
+## 2026-10-15 — ChatGPT execution response extraction guard (validation pending)
+
+- The developer-provided task payload for request `eaff240a-8901-46e4-bde2-df09db3df0a2` shows `execution.result="Response complete"`, no Actions, and `source_extracted=false`; file creation never reached Action generation.
+- Desktop bridge changes now reject completion-marker text, avoid DOM fallback after execution-network capture, and fail closed on completed but unextractable streams. Focused Flutter regression tests were added.
+- Flutter tests/analyze and a fresh real Desktop E2E have not been run after these changes. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Markdown artifact generation correction (local validation pending)
 
 - The follow-up request routed successfully to ChatGPT, but the .md artifact failed before Action creation because the decomposer used a source-code prompt and the extractor accepted only code-shaped output. The recorded terminal reason was provider_response_not_executable.
