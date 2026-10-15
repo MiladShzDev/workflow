@@ -218,11 +218,21 @@ class _ProductionTaskExecutor:
             if expectation is None:
                 continue
             path_text, expected_content, under_root = expectation
-            expected_path = (
-                f"{under_root}/{path_text}"
-                if under_root
-                else f"{self._project_name_value}/{path_text}" if self._project_name_value else path_text
-            ).replace("\\", "/")
+            normalized_path = path_text.replace("\\", "/").strip("/")
+            normalized_project = (
+                self._project_name_value.replace("\\", "/").strip("/")
+                if self._project_name_value
+                else None
+            )
+            if under_root:
+                expected_path = f"{under_root}/{normalized_path}"
+            elif normalized_project and normalized_path != normalized_project and not normalized_path.startswith(
+                f"{normalized_project}/"
+            ):
+                expected_path = f"{normalized_project}/{normalized_path}"
+            else:
+                expected_path = normalized_path
+            expected_path = expected_path.replace("\\", "/")
             matching = tuple(
                 action
                 for action in actions
