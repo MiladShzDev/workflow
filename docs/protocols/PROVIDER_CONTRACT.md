@@ -31,6 +31,12 @@ A semantic_admission interaction is internal NLU control-plane data only. It mus
 
 Provider calls carry an explicit interaction kind across the ProviderSession → WebView bridge boundary. semantic_admission is non-executing NLU interpretation; execution is user-facing provider response generation. The same outer request_id may correlate both interactions, but interaction_kind is the lifecycle discriminator.
 
+## Capability Identity and Routing
+
+Provider catalog capability IDs and task-router domain capability IDs are not guaranteed to use identical names. Routing must apply only explicit, centrally defined capability aliases when matching declared capability evidence to task requirements. The current compatibility alias is `code-generation` ↔ `coding`.
+
+Alias matching does not rewrite the provider's persisted declaration or imply capabilities not declared by the provider. In particular, `code-execution` is not an alias for `coding`; execution capability must not be inferred from code-generation capability.
+
 ## Routing
 Provider selection باید policy-driven باشد و fan-out ناخواسته ایجاد نکند.
 
