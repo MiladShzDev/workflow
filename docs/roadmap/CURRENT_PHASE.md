@@ -1,3 +1,14 @@
+## 2026-10-15 — Batch 25.8 implementation started (not accepted)
+
+- Added the initial ArtifactCapabilityRegistry and opt-in TaskOutputContract.format_id validation before canonical Action binding.
+- Implemented stdlib validators for text, Markdown, JSON, CSV and ZIP container structure, plus dependency/probe eligibility and bounded payload sizes.
+- Added tests; local execution and static analysis are pending. No validation PASS is claimed.
+- Remaining in this batch: test/analysis, read-back and format-aware verification evidence, safe binary artifact path design, integration with Task acceptance, and a later real Desktop E2E.
+- ZIP is validation-only. Binary production and universal format support are not implemented.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
 
 Batch 25.8 is defined after reviewing the Phase 25 generic-orchestration architecture and current provider-backed artifact contract.
