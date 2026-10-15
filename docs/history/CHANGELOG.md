@@ -1,3 +1,9 @@
+## 2026-10-15 — Shared filesystem boundary and Windows-path inference correction (validation pending)
+
+- Consolidated production filesystem actions, post-write artifact read-back, and side-effect reconciliation on the same `FileSystemManager` instance.
+- Corrected registered-format inference to normalize single Windows path separators and added a focused regression assertion.
+- These changes have not been tested locally; they do not constitute Batch 25.8 acceptance.
+
 ## 2026-10-15 — Production execution path uses artifact validation and Workspace read-back (validation pending)
 
 - Connected the existing `_ProductionTaskExecutor` provider-output contract path to the existing `ArtifactCapabilityRegistry`: explicit `format_id` wins; otherwise a registered destination extension is inferred. Known formats are validated before binding output to the canonical Action path.
