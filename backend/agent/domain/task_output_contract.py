@@ -55,7 +55,7 @@ class TaskOutputContract:
         format_id = self._optional_text(self.format_id, "format_id", 64)
         if format_id is not None:
             format_id = format_id.lower()
-            if not format_id[0].isalpha() or any(not (char.isalnum() or char in "_.-") for char in format_id):
+            if not ("a" <= format_id[0] <= "z") or any(not ("a" <= char <= "z" or "0" <= char <= "9" or char in "_.-") for char in format_id):
                 raise ValueError("format_id has invalid syntax")
         if self.mode is TaskOutputMode.UPDATE_SECTION and not section:
             raise ValueError("UPDATE_SECTION requires section")
