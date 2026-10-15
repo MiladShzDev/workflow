@@ -184,7 +184,8 @@ class ProviderProjectPlanningAdapter:
         request = envelope.request
         return json.dumps(
             {
-                "system": "MYAGENT generic Project planner. Return planning data only; never execute.",
+                "system": "MYAGENT generic Project planner. The entire prompt is delivered as a user message, so follow this instruction explicitly: return ONLY one valid RFC 8259 JSON object matching required_shape. Do not return Markdown, code fences, DIL, prose, explanations, headings, or any text outside the JSON object. Copy schema_version, request_id, mission_id, project_id, and workspace_id exactly from this request. Use concrete values instead of the descriptive placeholders in required_shape. Keep every phase, batch, task, documentation_intent, routing_requirement, and output_contract reference internally consistent. This is planning only: never claim to have executed actions or created/read files.",
+                "output_format": "JSON_OBJECT_ONLY: no markdown fences, no commentary, no DIL, no prefix or suffix text.",
                 "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
                 "request_id": envelope.request_id,
                 "user_request": envelope.user_request,
