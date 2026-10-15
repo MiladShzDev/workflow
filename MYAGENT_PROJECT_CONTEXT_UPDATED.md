@@ -1,3 +1,13 @@
+## 2026-10-15 — Branch consolidation audit (no merge performed)
+
+- Structural audit of PRs #298–#305 completed. PR #305 is a cumulative descendant of the #298 existing-workspace branch and adds provider capability alias routing plus extension-aware artifact generation, but GitHub reports it `mergeable=false`; its head is 369 commits ahead and 98 behind current `main`.
+- The latest branch does not subsume all sibling work. PR #299 (Workspace UI refresh), #300 (semantic verification admission), and #302 (SSE capture/fallback diagnostics) contain distinct changes; bounded portions are already ported to `main`, while the broad PRs are not merged wholesale.
+- PR #301's 256 KiB capture budget is stale versus the current 1 MiB `main` limit. PR #304 is a separate docs-only Phase 28 acceptance proposal and is non-mergeable as-is; Phase 28 remains gated.
+- Safe disposition: no broad merge and no PR closure yet. Next, reconcile PR #305's unique architectural slice against current `main`, then confirm each sibling's unique features before closing redundant PRs.
+- This was a Git ancestry/metadata audit only. No tests, formatters, analyzers, or real Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Semantic verification admission implementation transferred to main (validation pending)
 
 - Commits: `8e88a7f873adb93cbed8691d757c4f02d3411d6a` (resolver) and `e741176a6a362a7f386bce30845519bb91e8f895` (focused tests); validation/changelog recorded in commits `693b82fd51b971daffa4f499c0650ce2ae6efc4a` and `808177c4265a2469917d2c10131608ccee7b4543`.
