@@ -19,6 +19,59 @@ class CodingTaskDecomposerTest(unittest.TestCase):
         self.assertIn("Return only the source code", plan.provider_prompt)
         self.assertIn("test01.dart", plan.provider_prompt)
 
+    def test_markdown_artifact_uses_document_prompt_not_source_code_prompt(self):
+        task = (
+            "فقط فایل workspace_e2e_test.md را در workspace فعلی ایجاد کن. "
+            "داخل آن یک عنوان و سه bullet قرار بده. هیچ پروژه‌ای ایجاد نکن "
+            "و هیچ فایل دیگری را تغییر نده."
+        )
+
+        plan = self.decomposer.decompose(task)
+
+        self.assertIsNotNone(plan)
+        self.assertEqual(plan.path, "workspace_e2e_test.md")
+        self.assertEqual(plan.intent, "markdown_file_generation")
+        self.assertIn("actual, complete Markdown document", plan.provider_prompt)
+        self.assertIn("Do not describe Markdown formatting", plan.provider_prompt)
+        self.assertNotIn("source code", plan.provider_prompt.lower())
+
+    def test_markdown_artifact_extracts_heading_and_requested_bullet_count(self):
+        task = (
+            "Create workspace_e2e_test.md with one title and three bullet points."
+        )
+        response = (
+            "# Workspace E2E Test\n\n"
+            "- First item\n"
+            "- Second item\n"
+            "- Third item"
+        )
+
+        source = self.decomposer.extract_source(
+            response,
+            path="workspace_e2e_test.md",
+            task=task,
+        )
+
+        self.assertEqual(source, response)
+
+    def test_markdown_extraction_rejects_provider_description_instead_of_document(self):
+        task = (
+            "فقط فایل workspace_e2e_test.md را ایجاد کن؛ "
+            "داخل آن یک عنوان و سه bullet قرار بده."
+        )
+        response = (
+            "Markdown heading and bullet formatting.\n"
+            "- Confirm no other files are modified."
+        )
+
+        source = self.decomposer.extract_source(
+            response,
+            path="workspace_e2e_test.md",
+            task=task,
+        )
+
+        self.assertIsNone(source)
+
     def test_explicit_literal_content_request_stays_on_local_semantic_path(self):
         plan = self.decomposer.decompose(
             "فایل test_engine.txt را بساز content: hello"
