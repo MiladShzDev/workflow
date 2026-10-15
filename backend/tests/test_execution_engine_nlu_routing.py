@@ -187,6 +187,7 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
             "openai",
             "say hello",
             "request-pre-resolved",
+            interaction_kind="execution",
         )
 
     async def test_provider_nlu_create_file_reaches_real_workspace_executor(self) -> None:
