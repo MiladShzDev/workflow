@@ -808,3 +808,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - `IntentConverter` now preserves explicitly supplied canonical file paths and content (including empty content) instead of overwriting them with raw-text heuristics. Project artifact verification path matching now normalizes separators and avoids duplicating the project directory prefix. Added a focused test for routing a pre-admitted intent through the local action boundary.
 - Commits: `1ebe6b9df1ae83af731775d4f2ca1f8bd9504009`, `3071b2daf5bb5e85bd453ea3c318fb0c103ded17`, `79df10c6dae633125f65ae4d8a5c5222b62540dd`, `29f7fc2e2437e195714cf3a6a856b98741736a84`.
 - Tests intentionally not run per user direction. This remains an isolated transfer from open PR #298; no acceptance is implied.
+
+
+## 2026-10-15 — PR #298 multi-file semantic parameter regression coverage transferred (validation deferred)
+
+- Added a focused regression test proving explicit paths/content for two file operations survive `IntentConverter` and `ActionMapper` unchanged when the user request contains a version-like token (`25.7`). This protects the canonical-parameter precedence fix transferred in the prior slice.
+- Commit: `4a9d7b9344c22878a2441c2f14fd7571bedd274e`.
+- Tests intentionally not run per user direction. PR #298 remains open and only partially transferred; Desktop SSE/capture changes are deferred until comparison with overlapping PRs #301/#302 to avoid merging competing approaches.
