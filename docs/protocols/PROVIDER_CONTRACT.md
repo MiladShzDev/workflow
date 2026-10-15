@@ -37,6 +37,13 @@ Provider catalog capability IDs and task-router domain capability IDs are not gu
 
 Alias matching does not rewrite the provider's persisted declaration or imply capabilities not declared by the provider. In particular, `code-execution` is not an alias for `coding`; execution capability must not be inferred from code-generation capability.
 
+## Artifact Content Generation
+
+- Coding-artifact decomposition must use an output contract appropriate to the requested file type. Markdown (`.md`) requests require the actual Markdown document, not a description of Markdown formatting; plain-text (`.txt`) requests require the requested text content.
+- The backend must pass the requested artifact path and original task into extraction so the extractor can apply the relevant content-shape checks before creating a canonical `create_file` Action.
+- For a request that specifies a Markdown heading and a bullet count, extraction must reject responses that omit the heading or do not match the requested number of list items. Rejected output must fail closed; it must never be written as an artifact.
+- Provider output remains untrusted. A valid extracted artifact is still converted to an Action and must pass the existing ActionProtocol, ActionValidator, and ActionExecutor boundaries before Workspace mutation.
+
 ## Routing
 Provider selection باید policy-driven باشد و fan-out ناخواسته ایجاد نکند.
 
