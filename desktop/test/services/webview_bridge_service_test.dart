@@ -76,6 +76,37 @@ void main() {
   );
 
   test(
+    'semantic admission waits for a plausible candidate until stream completion',
+    () {
+      const candidate = '{"intent_class":"create_project","operations":[]}';
+      expect(
+        WebViewBridgeService.shouldAcceptSemanticNetworkCandidate(
+          candidate,
+          true,
+          false,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.shouldAcceptSemanticNetworkCandidate(
+          candidate,
+          true,
+          true,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.shouldAcceptSemanticNetworkCandidate(
+          candidate,
+          false,
+          true,
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test(
     'semantic admission does not reject an empty candidate',
     () {
       expect(
