@@ -1,3 +1,9 @@
+## 2026-10-15 — Production-path artifact validation/read-back wiring (NOT VALIDATED)
+
+- Source change: `_ProductionTaskExecutor` in `backend/agent/runtime/project_execution_application.py` now validates registered text formats using the existing `ArtifactCapabilityRegistry` before canonical Action execution, then reads the file back through the shared `FileSystemManager` and checks exact content, byte size, SHA-256, and format validity.
+- Regression test added in `backend/tests/test_project_execution_application.py` for malformed JSON rejection before Workspace mutation.
+- Validation status: **NOT RUN**. No claim is made that unit tests, static analysis, CI, or real Desktop E2E passed. Required next commands from `backend`: run the focused project execution application test module and relevant artifact/task-output contract tests, then the full backend test suite and static checks. Follow with real Workspace read-back and Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-15 — Batch 25.8 artifact capability registry (NOT RUN)
 
 - Scope: backend/agent/domain/artifact_capability.py, optional format binding in TaskOutputContract, and pre-action validation in TaskOutputContractExecutor.
