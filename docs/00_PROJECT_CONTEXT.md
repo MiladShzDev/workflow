@@ -1,3 +1,13 @@
+## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
+
+Batch 25.8 is now DEFINED, implementation pending. It introduces a registry-driven path for artifact requirements, producer/validator adapters, dependency availability checks, format-aware verification, and evidence-based Task completion while preserving the existing ProjectExecutionLoop and ActionProtocol → ActionValidator → ActionExecutor authorities.
+
+Definition: `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`.
+
+This does not establish support for every file format and does not close Phase 25.7. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked. Local validation has not been run for this definition.
+
+---
+
 ## 2026-10-15 — Incomplete execution SSE acceptance guard (validation pending)
 
 - Latest Desktop log showed execution SSE capture incomplete (12,717 characters, no terminal marker) while the bridge treated a 187-character non-JSON text as acceptable.
