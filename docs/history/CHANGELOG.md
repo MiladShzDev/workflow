@@ -1,3 +1,9 @@
+## 2026-10-15 — Desktop execution SSE completion gate
+
+- Prevented ChatGPT execution response acceptance until the captured SSE stream is complete.
+- Added a regression test for incomplete versus complete execution candidates.
+- Validation remains pending; no successful artifact creation or Phase 25.7 acceptance is claimed.
+
 ## 2026-10-15 — Flutter analyzer parse regression corrected
 
 - Developer-provided `flutter analyze` output exposed a malformed orphan debug block in `webview_bridge_service.dart`, which caused a Dart parse failure and cascading analyzer errors. Removed the orphan block in `a2a7487d277ac398d84dc5a17f65949ea68301e9`.
