@@ -1,3 +1,10 @@
+## 2026-10-15 — ProviderBridge legacy send-signature compatibility (validation pending)
+
+- Preserved compatibility with providers whose `send` method accepts only `prompt` and `request_id`, while continuing to pass `interaction_kind` to adapters that explicitly support it or accept keyword arguments.
+- Added a regression test for extracting a fenced JSON action from a legacy-signature provider. This is intended to let the provider action reach the canonical ActionProtocol/ActionValidator/ActionExecutor path; path traversal must be rejected before Workspace mutation.
+- Source commit: `24696c226c4932b76eec2dd8543c9e628d4f8917`; regression test commit: `ab076d671086ba1372631aca0b328b0c67fd7816`.
+- Local validation remains pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-11 — Preserve provider failure diagnostics (local validation pending)
 
 - `ProviderBridge.execute` now recognizes explicit `success: false` provider envelopes before response parsing and returns their reason instead of masking them as `Provider returned an empty response`.
