@@ -391,3 +391,9 @@
 
 - Fixed the `test_project_execution_application.py` fixture to register the concrete file-creation action with the workspace-backed filesystem manager. Commit: `b4ba8dc85fc65d3add6a15a8041f448178fc3d0c`.
 - Compared PR #301 (256 KiB capture-budget increase) with PR #302 (adaptive capture, terminal detection, semantic fallback). Deferred SSE transfer because both depend on bridge changes not present on `main`, and #302 is broad and unvalidated. No tests run; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-15 — Bounded ChatGPT SSE bridge foundation
+
+- Ported PR #298's bounded ChatGPT conversation SSE capture and chunked transfer foundation to `main`, including capture-generation isolation, incomplete-transfer rejection, terminal-state handling, and strict planning-envelope extraction before backend validation. Removed raw semantic-candidate logging.
+- Commit: `88ce5f8ad12a909cfecc739de3bb88e8fec1ea65`. No tests, analyzer, formatter, or Desktop E2E were run per user direction. Phase 25.7 remains OPEN / NOT ACCEPTED.
