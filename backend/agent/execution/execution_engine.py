@@ -505,6 +505,10 @@ class ExecutionEngine:
             explanation_only = (
                 isinstance(semantic, dict)
                 and semantic.get("requires_execution") is False
+                and not (
+                    capability == "coding"
+                    and self.coding_task_decomposer.decompose(task) is not None
+                )
             )
             if explanation_only:
                 execution = {
