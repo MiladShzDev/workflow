@@ -1,3 +1,12 @@
+## 2026-10-15 — Backend planning correction diagnostics (validation pending)
+
+- Added privacy-safe lifecycle logs around the single bounded Provider Project Planning correction attempt and regression coverage for success/failure.
+- No retry count, normalization rules, materialization boundaries, or Workspace permissions were relaxed.
+- Focused backend tests and real macOS Desktop E2E are pending; this change is not validated yet.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-14 — Planning retry was blocked by Desktop transport rejection
 
 - Latest supplied `log.txt` shows semantic admission accepted, but the completed ChatGPT planning response contains no `schema_version` and is not parseable as the required planning envelope. The developer-reported backend focused suite passes 36 tests; the real Desktop E2E still fails.
