@@ -175,8 +175,8 @@ void main() {
   test(
     'terminal SSE marker does not override incomplete capture status',
     () {
-      const terminalSse = 'data: {"message":{"author":{"role":"assistant"}}}\\n\\n'
-          'data: [DONE]\\n\\n';
+      const terminalSse = 'data: {"message":{"author":{"role":"assistant"}}}\n\n'
+          'data: [DONE]\n\n';
       expect(
         WebViewBridgeService.isChatGPTCapturedStreamComplete(
           terminalSse,
