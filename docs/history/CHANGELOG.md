@@ -309,3 +309,9 @@
 - Transferred the isolated scheduler completion/resume correction and its regression tests to `main` from the conflicted existing-workspace implementation branch, without merging PR #298.
 - Focused scheduler tests remain pending; see `docs/history/VALIDATION_LOG.md`. This is not acceptance of the source PR or Phase 25.7.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+### 2026-10-15 — Scheduler focused test validation
+
+- Recorded the developer-reported local result for `python -m pytest tests/test_task_scheduler.py -q`: **10 passed in 0.16s**.
+- Broader backend regression tests and real Desktop E2E remain unverified; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
