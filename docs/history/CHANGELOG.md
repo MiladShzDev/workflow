@@ -554,3 +554,10 @@
 
 - Added exactly one correction attempt when provider planning output fails JSON/schema normalization. The corrected output is subject to unchanged strict validation; invalid second responses still fail closed.
 - Added regression tests for repair success and repeated invalid output. Runtime validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-15 — Require complete SSE before semantic admission (validation pending)
+
+- The supplied Desktop log showed `semantic_admission` accepted while `stream_complete=false`. The bridge previously accepted any non-empty network candidate marked generally acceptable, without gating semantic acceptance on confirmed stream completion.
+- Added a dedicated acceptance predicate requiring a non-empty candidate, the existing acceptability check, and `streamComplete=true`; added regression coverage for incomplete, complete, and unacceptable candidates.
+- Local Flutter tests, `flutter analyze`, and real macOS Desktop E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
