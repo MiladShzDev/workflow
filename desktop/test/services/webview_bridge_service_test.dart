@@ -141,6 +141,22 @@ void main() {
   );
 
   test(
+    'execution SSE diagnostics report response shape without response text',
+    () {
+      const sse = 'data: {"o":"append","p":"/message/content/parts/0","v":"PRIVATE_BODY"}\n'
+          'data: {"o":"replace","p":"/message/status","v":"finished_successfully"}\n';
+      final diagnostics =
+          WebViewBridgeService.inspectChatGPTResponseEventDiagnostics(sse);
+
+      expect(diagnostics, contains('"extracted_chars":12'));
+      expect(diagnostics, contains('"extracted_json_parseable":false'));
+      expect(diagnostics, contains('"/message/content/parts/0"'));
+      expect(diagnostics, contains('"value_length":12'));
+      expect(diagnostics, isNot(contains('PRIVATE_BODY')));
+    },
+  );
+
+  test(
     'ChatGPT completion marker is rejected as execution response content',
     () {
       expect(
