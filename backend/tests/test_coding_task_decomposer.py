@@ -54,6 +54,26 @@ class CodingTaskDecomposerTest(unittest.TestCase):
 
         self.assertEqual(source, response)
 
+    def test_markdown_extraction_strips_provider_chrome_before_document(self):
+        task = "Create workspace_e2e_test.md with one title and three bullet points."
+        response = (
+            "Skip to content\\nChatGPT\\nHere is the file:\\n\\n"
+            "# Workspace E2E Test\\n\\n"
+            "- First item\\n- Second item\\n- Third item"
+        )
+
+        source = self.decomposer.extract_source(
+            response,
+            path="workspace_e2e_test.md",
+            task=task,
+        )
+
+        self.assertEqual(
+            source,
+            "# Workspace E2E Test\\n\\n"
+            "- First item\\n- Second item\\n- Third item",
+        )
+
     def test_markdown_extraction_rejects_provider_description_instead_of_document(self):
         task = (
             "فقط فایل workspace_e2e_test.md را ایجاد کن؛ "
