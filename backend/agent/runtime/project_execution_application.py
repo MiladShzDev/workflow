@@ -95,6 +95,7 @@ class _ProductionTaskExecutor:
         project_name: str | None = None,
         mission_acceptance_criteria: tuple[str, ...] = (),
         output_contract_binding: TaskOutputContractBinding | None = None,
+        filesystem_manager: FileSystemManager | None = None,
     ) -> None:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
@@ -108,8 +109,10 @@ class _ProductionTaskExecutor:
         if output_contract_binding is not None and not isinstance(output_contract_binding, TaskOutputContractBinding):
             raise ValueError("output_contract_binding must be TaskOutputContractBinding")
         self._output_contract_binding = output_contract_binding
+        if filesystem_manager is not None and not isinstance(filesystem_manager, FileSystemManager):
+            raise TypeError("filesystem_manager must be FileSystemManager")
         self._artifact_registry = default_text_artifact_registry()
-        self._filesystem = FileSystemManager(workspace_manager)
+        self._filesystem = filesystem_manager or FileSystemManager(workspace_manager)
         self._last_results: dict[str, ActionResult] = {}
         self._provider_results: dict[str, dict] = {}
         self._application_run_succeeded = False
@@ -885,6 +888,7 @@ class ProjectExecutionApplicationBoundary:
                 if plan.output_contracts
                 else None
             ),
+            filesystem_manager=filesystem,
         )
         if self._provider_bridge is not None:
             executor.configure_provider_bridge(self._provider_bridge)
