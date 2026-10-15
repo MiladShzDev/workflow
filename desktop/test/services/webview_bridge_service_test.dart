@@ -6,6 +6,50 @@ import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
   test(
+    'ChatGPT SSE capture limit exceeds the previous 256 KiB truncation',
+    () {
+      expect(
+        WebViewBridgeService.chatGPTSseCaptureByteLimit,
+        greaterThan(256 * 1024),
+      );
+    },
+  );
+
+  test(
+    'network SSE transfer rejects a 64 KiB prefix of a longer response',
+    () {
+      expect(
+        WebViewBridgeService.isChatGPTNetworkPayloadTransferComplete(
+          64 * 1024,
+          181316,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTNetworkPayloadTransferComplete(
+          181316,
+          181316,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'network capture ignores results from an earlier interaction generation',
+    () {
+      expect(
+        WebViewBridgeService.isChatGPTNetworkCaptureGenerationCurrent(4, 5),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTNetworkCaptureGenerationCurrent(5, 5),
+        isTrue,
+      );
+    },
+  );
+
+  test(
     'semantic admission rejects an invalid captured network candidate',
     () {
       expect(
@@ -152,5 +196,56 @@ void main() {
       );
     },
   );
+
+
+  test('planning response extracts a single versioned JSON envelope from Markdown', () {
+    const planningJson =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create a generic project","tasks":[]}';
+    final extracted = WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+      'Here is the plan:\n\n```json\n$planningJson\n```',
+    );
+
+    expect(extracted, isNotNull);
+    expect(jsonDecode(extracted!), jsonDecode(planningJson));
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        'Here is the plan:\n\n```json\n$planningJson\n```',
+      ),
+      isTrue,
+    );
+  });
+
+  test('planning response rejects malformed or ambiguous JSON envelopes', () {
+    const valid =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create a generic project"}';
+    expect(
+      WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+        '```json\n{"schema_version":"1","plan_id":"broken"}\n```',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+        '$valid\n$valid',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
+        'This is a plan but contains no versioned envelope.',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.extractChatGPTPlanningJsonFromText(
+        'MYAGENT generic Project planner $valid',
+      ),
+      isNull,
+    );
+  });
 
 }
