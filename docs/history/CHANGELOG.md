@@ -1,3 +1,12 @@
+## 2026-10-15 — Correct Markdown artifact generation and extraction (local validation pending)
+
+- Fixed the coding-artifact path so `.md` requests ask the Provider for the actual Markdown document instead of generic source code; `.txt` requests now use a plain-text content contract.
+- Passed the requested path and original task into extraction. Markdown requests that specify a heading and bullet count are accepted only when the response has the required structure; descriptive/non-artifact responses fail closed.
+- Added regression tests for the real `workspace_e2e_test.md` request shape and for rejecting the previously observed metadata-like Provider response.
+- Local tests, compile checks, and real Desktop E2E have not been run after this change. No PASS or E2E success is claimed.
+
+---
+
 ## 2026-10-15 — Canonical provider capability alias routing (local validation pending)
 
 - Added explicit `code-generation` ↔ `coding` alias matching at the TaskRouter capability-evidence boundary while preserving provider-declared capability metadata.
