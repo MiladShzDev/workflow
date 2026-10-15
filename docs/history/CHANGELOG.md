@@ -1,3 +1,9 @@
+## 2026-10-15 — Batch 25.8 registry-owned format inference (validation pending)
+
+- Reused the existing `ArtifactCapabilityRegistry` as the single extension-to-format lookup rather than adding another mapping in the decomposer or action layer.
+- `TaskOutputContractExecutor` now validates known registered formats inferred from destination extension, while explicit `format_id` remains authoritative and mismatch is rejected. Unknown source-code extensions keep the legacy text path; binary ZIP destinations fail closed because the current provider and canonical Action contracts accept text only.
+- Added focused registry inference tests. Local tests/static checks have not been run. Existing `ArtifactManager` / `SoftwareFactoryArtifactBoundary` remain unchanged and authoritative for artifact metadata/evidence. Batch 25.8 remains in progress.
+
 ## 2026-10-15 — Batch 25.8 initial artifact capability registry
 
 - Added explicit format capability, requirement and validation-result contracts with duplicate registration rejection, dependency probes, payload size bounds, and validators for text, Markdown, JSON, CSV and ZIP container structure.
