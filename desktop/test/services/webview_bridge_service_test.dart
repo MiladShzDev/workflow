@@ -222,13 +222,23 @@ void main() {
   );
 
   test(
-    'terminal SSE marker does not override incomplete capture status',
+    'final SSE DONE frame completes a fully transferred capture',
     () {
       const terminalSse = 'data: {"message":{"author":{"role":"assistant"}}}\n\n'
           'data: [DONE]\n\n';
+      const partialAfterDone =
+          'data: [DONE]\n\ndata: {"unfinished":"later frame"}';
       expect(
         WebViewBridgeService.isChatGPTCapturedStreamComplete(
           terminalSse,
+          captureComplete: false,
+          transferComplete: true,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTCapturedStreamComplete(
+          partialAfterDone,
           captureComplete: false,
           transferComplete: true,
         ),
@@ -237,7 +247,7 @@ void main() {
       expect(
         WebViewBridgeService.isChatGPTCapturedStreamComplete(
           terminalSse,
-          captureComplete: true,
+          captureComplete: false,
           transferComplete: false,
         ),
         isFalse,
