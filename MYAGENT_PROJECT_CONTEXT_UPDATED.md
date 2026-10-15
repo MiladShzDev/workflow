@@ -1,3 +1,12 @@
+## 2026-10-15 — Semantic verification admission implementation transferred to main (validation pending)
+
+- Commits: `8e88a7f873adb93cbed8691d757c4f02d3411d6a` (resolver) and `e741176a6a362a7f386bce30845519bb91e8f895` (focused tests); validation/changelog recorded in commits `693b82fd51b971daffa4f499c0650ce2ae6efc4a` and `808177c4265a2469917d2c10131608ccee7b4543`.
+- Semantic admission recognizes read-back, exact-content verification, Workspace UI visibility, and verified-result reporting steps; dependency indexes emitted as non-negative JSON integers are normalized to strings. This is planning/canonicalization only, not execution evidence.
+- Next: from `backend/`, run `python -m unittest tests.test_semantic_admission_verification_operations -v` plus relevant semantic resolver/provider regression tests. Tests have not been run here.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop E2E proves both required files are created, read back exactly, and visible without restart. Phase 26 remains blocked.
+
+---
+
 
 
 ## 2026-10-15 — ProviderBridge legacy signature compatibility checkpoint
