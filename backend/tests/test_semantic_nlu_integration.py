@@ -112,5 +112,47 @@ class SemanticNLUIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(semantic.metadata["goal"], "CREATE_APPLICATION")
 
 
+    def test_explicit_multi_file_parameters_are_not_overridden_by_version_number(self):
+        from agent.semantic.models import Operation, ProviderIntent
+
+        semantic = ProviderIntent(
+            intent="file_operation",
+            requires_execution=True,
+            explanation=(
+                "Create the Batch 25.7 acceptance artifacts: "
+                "README.md and acceptance.txt."
+            ),
+            operations=[
+                Operation(
+                    type="file_operation",
+                    parameters={
+                        "_canonical_action": "create_file",
+                        "path": "README.md",
+                        "content": "Batch 25.7 acceptance artifact.",
+                    },
+                ),
+                Operation(
+                    type="file_operation",
+                    parameters={
+                        "_canonical_action": "create_file",
+                        "path": "acceptance.txt",
+                        "content": "PROJECT_E2E_OK",
+                    },
+                ),
+            ],
+        )
+
+        structured = IntentConverter().convert(semantic)
+        actions = ActionMapper().map(structured)
+
+        self.assertEqual(
+            [(action.parameters["path"], action.parameters["content"]) for action in actions],
+            [
+                ("README.md", "Batch 25.7 acceptance artifact."),
+                ("acceptance.txt", "PROJECT_E2E_OK"),
+            ],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
