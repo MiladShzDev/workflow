@@ -92,6 +92,21 @@ class CodingTaskDecomposerTest(unittest.TestCase):
 
         self.assertIsNone(source)
 
+    def test_plain_text_artifact_accepts_text_content_and_rejects_refusal(self):
+        content = self.decomposer.extract_source(
+            "A short note for the workspace.",
+            path="note.txt",
+            task="Create note.txt with a short note.",
+        )
+        refusal = self.decomposer.extract_source(
+            "I cannot create the file in your local computer.",
+            path="note.txt",
+            task="Create note.txt with a short note.",
+        )
+
+        self.assertEqual(content, "A short note for the workspace.")
+        self.assertIsNone(refusal)
+
     def test_explicit_literal_content_request_stays_on_local_semantic_path(self):
         plan = self.decomposer.decompose(
             "فایل test_engine.txt را بساز content: hello"
