@@ -1,3 +1,10 @@
+## 2026-10-15 — Batch 25.8 implementation started
+
+An initial explicit artifact capability registry now describes format metadata, required Python modules, availability probes, size bounds, and validators for text, Markdown, JSON, CSV, and ZIP containers. TaskOutputContract can opt into format validation before the existing canonical Action execution boundary. This is a partial implementation only: the provider output API is still text-only, ZIP is validation-only, and Workspace read-back/verification integration is not complete. Focused tests have been added but not run locally. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+Definition: docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md.
+
+---
 ## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
 
 Batch 25.8 is now DEFINED, implementation pending. It introduces a registry-driven path for artifact requirements, producer/validator adapters, dependency availability checks, format-aware verification, and evidence-based Task completion while preserving the existing ProjectExecutionLoop and ActionProtocol → ActionValidator → ActionExecutor authorities.
