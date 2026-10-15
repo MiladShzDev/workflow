@@ -208,7 +208,9 @@ class ProviderProjectPlanningAdapter:
             raise RuntimeError("no connected provider is available for project planning")
 
         def rank(provider: Any) -> tuple[int, str]:
-            capabilities = set(provider.capabilities())
+            capability_reader = getattr(provider, "capabilities", None)
+            declared_capabilities = capability_reader() if callable(capability_reader) else ()
+            capabilities = set(declared_capabilities) if isinstance(declared_capabilities, (list, tuple, set, frozenset)) else set()
             index = next(
                 (i for i, capability in enumerate(self._CAPABILITY_PREFERENCE) if capability in capabilities),
                 len(self._CAPABILITY_PREFERENCE),
@@ -249,7 +251,11 @@ class ProviderProjectPlanningAdapter:
                 "provider_capability_vocabulary": sorted({
                     capability
                     for provider in get_all_providers()
-                    for capability in provider.capabilities()
+                    for capability in (
+                        getattr(provider, "capabilities")()
+                        if callable(getattr(provider, "capabilities", None))
+                        else ()
+                    )
                 }),
                 "routing_guidance": {
                     "rule": "required_capabilities must use provider capability vocabulary; do not use Workspace action names.",
