@@ -1,3 +1,16 @@
+## 2026-10-15 — Refreshed branch consolidation audit (GitHub live state; no merge)
+
+- Rechecked PRs #298–#305 against the live repository. Current `main` head: `47c9ac652429ce71f83a3a2612f7dd0fb8804087`. PR #305 head: `0a24773588e9f27931ad4626ae06b675a9392592`; comparison is diverged, 369 commits ahead / 102 behind, merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`. GitHub reports #305 `mergeable=false`; do not merge wholesale.
+- #305 contains #298's ancestry (the #298 head is an ancestor of #305), but not all sibling work. Against #305, #299 has 6 unique commits, #300 has 27, #301 has 29, and #302 has 517 according to GitHub compare results; these counts are ancestry metadata, not proof that every change is needed or absent from `main`.
+- #299 has a distinct Desktop WorkspaceExplorer refresh-token change; #300 has semantic-admission diagnostics/verification handling; #302 has adaptive SSE capture/terminal handling, fallback extraction and Workspace visibility-verification changes. Their broad branches must be reviewed as architectural slices, not merged wholesale.
+- #301's documented 256 KiB cap is stale against the 1 MiB cap recorded for current `main`; do not port that old limit over current behavior without source-level reconciliation.
+- #304 is a separate documentation-only Phase 28 contract proposal. It is 7 commits ahead / 648 behind `main` by current compare metadata and GitHub reports it non-mergeable as-is. Preserve its unique contract/roadmap content for a targeted documentation reconciliation; Phase 28 remains RESERVED / NOT ACTIVE.
+- Current PR states: #298–#305 remain open and draft; #301 and #302 show mergeable metadata against their declared non-main bases, which does not establish safety against `main`. No PR was merged or closed.
+- Disposition: retain all PRs/branches. Next safe implementation slice is to compare #305's provider capability alias and extension-aware artifact extraction against current `main` at function/contract level, then transfer only the necessary cohesive changes and direct regressions. Reconcile #299/#300/#302 and #304 independently before any closure decision.
+- Structural GitHub review only. No tests, analyzer, formatter, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Branch consolidation audit (no merge performed)
 
 - Structural audit of PRs #298–#305 completed. PR #305 is a cumulative descendant of the #298 existing-workspace branch and adds provider capability alias routing plus extension-aware artifact generation, but GitHub reports it `mergeable=false`; its head is 369 commits ahead and 98 behind current `main`.
