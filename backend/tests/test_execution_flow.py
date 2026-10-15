@@ -298,7 +298,7 @@ class ProviderMultiActionExecutionFilesystemE2ETests(unittest.IsolatedAsyncioTes
             def status(self):
                 return {"connected": True}
 
-            async def send(self, prompt, request_id):
+            async def send(self, prompt, request_id, *, interaction_kind="execution"):
                 return {
                     "result": """```json
 {
