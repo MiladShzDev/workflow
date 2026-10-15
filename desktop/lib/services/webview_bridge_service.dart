@@ -571,6 +571,9 @@ class WebViewBridgeService {
               'reason=awaiting_stream_completion '
               'response_extracted=${networkSemanticResponse != null}',
             );
+            // Do not let a stable DOM snapshot bypass the network stream's
+            // incomplete status for semantic admission or provider planning.
+            continue;
           }
         }
 
