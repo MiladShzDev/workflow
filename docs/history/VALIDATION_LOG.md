@@ -1,3 +1,13 @@
+## 2026-10-15 — Reject ChatGPT completion marker as execution content — VALIDATION PENDING
+
+- Evidence: developer-provided task response for request `eaff240a-8901-46e4-bde2-df09db3df0a2` records `execution.result="Response complete"`, zero actions, `source_extracted=false`, and terminal reason `provider_response_not_executable`.
+- Desktop bridge now treats `Response complete` / `Response completed` as transient provider state, waits rather than falling back to DOM while a captured execution stream is incomplete, and fails closed when a completed stream cannot be extracted or yields an invalid completion marker.
+- Added Flutter regression tests for marker rejection and incomplete-vs-complete execution stream handling.
+- Validation: NOT RUN in this environment. Flutter tests/analyze and a fresh macOS Desktop E2E are still required; no PASS is claimed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Markdown artifact response/extraction correction — VALIDATION PENDING
 
 - Scope: extension-aware provider prompts and extraction for .md/.txt coding artifacts; preserve strict ActionProtocol → ActionValidator → ActionExecutor execution boundary.
