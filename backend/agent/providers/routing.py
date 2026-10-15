@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Mapping, Sequence
 
 from agent.providers.health import ProviderHealthTracker
+from agent.providers.capabilities import matching_capability_confidence
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition
 from agent.providers.quota import ProviderQuotaTracker
@@ -152,7 +153,10 @@ class TaskRouter:
                 continue
 
             capability_values = [
-                profile.specialization_confidence.get(capability, 0.0)
+                matching_capability_confidence(
+                    profile.specialization_confidence,
+                    capability,
+                )
                 for capability in requirements.required_capabilities
             ]
             if any(value <= 0.0 for value in capability_values):
