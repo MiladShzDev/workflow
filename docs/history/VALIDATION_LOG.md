@@ -1,3 +1,15 @@
+## 2026-10-15 — Refreshed branch consolidation audit (STRUCTURAL ONLY; no tests run)
+
+- Current `main` head from GitHub compare metadata: `47c9ac652429ce71f83a3a2612f7dd0fb8804087`.
+- PR #305 head `0a24773588e9f27931ad4626ae06b675a9392592` is 369 commits ahead and 102 behind `main`, with merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`; GitHub reports `mergeable=false`. No merge was attempted.
+- Current comparisons show #298 is in #305 ancestry. Relative to #305, #299/#300/#301/#302 report 6/27/29/517 commits ahead respectively. These counts identify ancestry divergence only and do not establish content equivalence.
+- Changed-file/patch review confirms separate scopes: #305 provider capability alias matching and extension-aware artifact extraction; #299 Desktop WorkspaceExplorer refresh; #300 semantic verification admission/diagnostics; #302 adaptive SSE capture/terminal detection/fallback extraction plus Workspace visibility-verification path; #304 Phase 28 acceptance contract and roadmap documents. #301's 256 KiB cap is stale versus the 1 MiB cap documented on current `main`.
+- PR #304 is 7 commits ahead / 648 behind `main` by compare metadata and is reported non-mergeable as-is. Keep its acceptance contract for a targeted docs-only reconciliation; Phase 28 remains RESERVED / NOT ACTIVE.
+- Disposition: keep #298–#305 open; do not merge broad divergent branches or close PRs. Next work should reconcile #305's bounded provider-routing/artifact-generation slice against current `main`, then reconcile sibling deltas independently.
+- Evidence scope: GitHub PR metadata, changed-file lists, compare metadata and selected file patches only. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN. No acceptance is inferred. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Branch consolidation audit (structural only; no tests run)
 
 - Compared open PRs #298–#305 against `main` and each other using GitHub commit ancestry and changed-file metadata. This is a history/dependency audit only; no tests, formatters, analyzers, or Desktop E2E were run.
