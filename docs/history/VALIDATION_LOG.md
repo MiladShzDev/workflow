@@ -1,3 +1,13 @@
+## 2026-10-15 — Require complete ChatGPT execution SSE before acceptance (validation pending)
+
+- Latest supplied `log.txt` for request `323a1f67-291e-4a11-bda4-9fb900020d49` records an execution capture of 12,717 characters, `capture_complete=false`, no terminal marker, and a 187-character non-JSON extracted response. The bridge nevertheless classified any nonempty non-transient execution text as acceptable.
+- Root cause at the Desktop acceptance boundary: `isAcceptableChatGPTNetworkResponse()` did not require stream completion, so the incomplete candidate could bypass the existing wait/reject checks.
+- Updated execution acceptance to require `semanticStreamComplete`; semantic-admission and planning acceptance paths are unchanged. Added a regression test asserting an incomplete Markdown fragment is rejected and the same candidate is transport-acceptable only after stream completion. Backend artifact validation and ActionProtocol → ActionValidator → ActionExecutor remain mandatory.
+- Validation: NOT RUN in this environment. Focused Flutter test, `flutter analyze`, and a fresh real macOS Desktop E2E are required. Do not claim the artifact was created.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Desktop focused test and analyzer rerun (developer-reported)
 
 - Branch update fast-forwarded from `5d5f6119` to `d6d88b09`.
