@@ -1,6 +1,6 @@
 ## ADR-042 — Registry-Driven Artifact Production and Format-Aware Verification
 
-**Status:** Proposed — Batch 25.8 definition; implementation and validation pending.
+**Status:** Proposed — initial registry slice implemented; local validation and end-to-end integration pending.
 
 **Context**
 
