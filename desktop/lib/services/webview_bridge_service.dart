@@ -2653,11 +2653,11 @@ JSON.stringify({
 
   @visibleForTesting
   static bool _hasChatGPTDoneMarkerAtEnd(String sseText) {
-    if (!sseText.endsWith('\\n') && !sseText.endsWith('\\r')) {
+    if (!sseText.endsWith('\n') && !sseText.endsWith('\r')) {
       return false;
     }
     final nonEmptyLines = sseText
-        .split(RegExp(r'\\r?\\n'))
+        .split(RegExp(r'\r?\n'))
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .toList();
