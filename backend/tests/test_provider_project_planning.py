@@ -614,5 +614,37 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertNotIn("request-privacy-test", logs)
 
 
+    def test_logs_correction_transport_failure_and_propagates_error(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = 0
+
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                if self.calls == 1:
+                    return {"private_provider_text": "do not log this"}
+                raise RuntimeError("private transport detail")
+
+        import asyncio
+
+        adapter = ProviderProjectPlanningAdapter(transport=FakeTransport())
+        with self.assertLogs("agent.domain.provider_project_planning", level="ERROR") as captured:
+            with self.assertRaisesRegex(RuntimeError, "private transport detail"):
+                asyncio.run(
+                    adapter.plan(
+                        request=_request(),
+                        user_request="Build a generic product",
+                        request_id="request-privacy-test",
+                    )
+                )
+
+        logs = "\n".join(captured.output)
+        self.assertIn("provider_planning_correction_request_failed", logs)
+        self.assertIn("error_type=RuntimeError", logs)
+        self.assertNotIn("private transport detail", logs)
+        self.assertNotIn("do not log this", logs)
+        self.assertNotIn("request-privacy-test", logs)
+
+
 if __name__ == "__main__":
     unittest.main()
