@@ -1,3 +1,19 @@
+## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
+
+**Status: DEFINED — implementation pending.**
+
+Phase 25.8 addresses the generic artifact-production capability gap discovered during Phase 25 provider-backed Desktop execution. The target is a registry-driven producer/validator extension point, dependency/tool eligibility, canonical Workspace mutation, and format-aware verification evidence integrated into the existing TaskGraph and ProjectExecutionLoop.
+
+Definition: `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`.
+
+Architecture: `docs/backend/GENERIC_PROJECT_ORCHESTRATION_ARCHITECTURE.md`.
+
+Constraints: no provider-direct filesystem mutation, no parallel executor/scheduler/verifier, and no relaxation of ActionProtocol/ActionValidator/ActionExecutor or existing lifecycle/recovery boundaries. Initial implementation must use a small representative set and establish the extensibility contract; follow-on adapters can expand format coverage.
+
+Phase 25.7 remains OPEN / NOT ACCEPTED. Phase 26 remains blocked.
+
+---
+
 ## 2026-09-27 — Phase 23.7.5 Defined
 
 Phase 23.7.5 is the active bounded slice: compose durable unresolved-operation reconciliation into the canonical `ProjectExecutionLoop` recovery path without introducing a parallel recovery authority.
