@@ -1,3 +1,11 @@
+## 2026-10-15 — Batch 25.8 Workspace read-back verification (validation pending)
+
+- Reused the existing secure `FileSystemManager` for post-Action read-back of registered text artifacts; no second filesystem or artifact authority was added.
+- Completion now requires exact read-back text, byte-size and SHA-256 agreement, and successful revalidation of the observed file content. Contract-backed composition forwards a caller-supplied manager; registered formats fail closed before provider execution when it is absent.
+- Focused constructor tests were added, but tests/static analysis have not been run locally. Application call-site wiring and real Workspace E2E remain pending. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Batch 25.8 registry reuse refinement (validation pending)
 
 - The existing `ArtifactManager` / `ProjectArtifact` / `SoftwareFactoryArtifactBoundary` remain the authoritative artifact metadata and lifecycle-evidence path; the new `ArtifactCapabilityRegistry` is only the format/capability validation boundary and does not replace them.
