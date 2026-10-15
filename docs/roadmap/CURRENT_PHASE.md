@@ -1,3 +1,15 @@
+## 2026-10-15 — Phase 25.8 Defined: General Artifact Production Capability
+
+Batch 25.8 is defined after reviewing the Phase 25 generic-orchestration architecture and current provider-backed artifact contract.
+
+- Definition: `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`.
+- Target: normalized artifact requirements → producer/validator registry → dependency eligibility → format-aware validation → canonical ActionProtocol/ActionValidator/ActionExecutor mutation → Workspace read-back → existing Verification/ProjectExecutionLoop decision.
+- Initial representative formats: text, Markdown, JSON, CSV, plus one binary/container format selected after inspecting actual dependencies and tool policy.
+- Implementation and local validation are pending. This is a definition, not a feature-complete or E2E pass.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-09-28 — Batch 228 Closure & Fresh Audit
 
 Batch 228 — Canonical Natural-Language Intent Resolution Integration is merged to `main` via PR #248 at `72d39e51cfd926de928285f5dbfe6f6a09de4250` and Issue #228 is completed.
