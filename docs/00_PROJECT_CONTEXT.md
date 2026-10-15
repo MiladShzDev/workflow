@@ -1,3 +1,12 @@
+## Current status update — 2026-10-15 — Scheduler checkpoint/resume regressions validated
+
+- On branch `fix/existing-workspace-task-admission`, the developer reported local validation of the scheduler/provider regression slice: targeted tests **4 passed in 0.12s**, followed by the same 14-module backend regression suite **96 passed in 0.83s**.
+- The fixes cover final-batch checkpoint completion, resume accounting for initially completed tasks without redispatch, and a fail-closed provider test assertion matching the production reason.
+- Evidence is developer-reported local pytest output; no tests were run through GitHub Actions. This does not establish a full backend-suite pass or real macOS Desktop E2E acceptance.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## Current status update — 2026-10-14 — Phase 25 evidence recovery
 
 - Repository audit recovered existing local validation records for Batches 25.1A/25.1B, 25.2A/25.2B, and 25.3–25.6. Implementation PRs #261, #262, #264, #265, #268, #269, #274 and #276 are merged. The canonical Phase 25 acceptance checklist and roadmap now index this evidence.
