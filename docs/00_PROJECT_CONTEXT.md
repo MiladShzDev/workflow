@@ -1,3 +1,9 @@
+## 2026-10-15 — Batch 25.8 registry reuse refinement (validation pending)
+
+The format registry now infers registered formats from known destination extensions and the existing TaskOutputContractExecutor performs validation before canonical Action binding. This does not introduce a second artifact metadata manager: Phase 16 `ArtifactManager` / `ProjectArtifact` and Phase 18 `SoftwareFactoryArtifactBoundary` remain the artifact identity, metadata, and lifecycle-evidence authorities. Unknown source-code extensions preserve legacy behavior; binary ZIP output is rejected at the text-only provider boundary. Focused inference tests were added but not run locally. Read-back verification and evidence integration remain pending. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Batch 25.8 implementation started
 
 An initial explicit artifact capability registry now describes format metadata, required Python modules, availability probes, size bounds, and validators for text, Markdown, JSON, CSV, and ZIP containers. TaskOutputContract can opt into format validation before the existing canonical Action execution boundary. This is a partial implementation only: the provider output API is still text-only, ZIP is validation-only, and Workspace read-back/verification integration is not complete. Focused tests have been added but not run locally. Batch 25.8 is not accepted; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
