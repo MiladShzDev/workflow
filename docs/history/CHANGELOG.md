@@ -362,3 +362,9 @@
 
 - Ported the task-terminal workspace rescan, explorer refresh token, and focused widget regression test directly to `main` without importing the dependent branch history. Commits: `0d1e0abfe55ac1db651280b6135b675d0770fe88`, `2b335932a080b3c7e729c3290f76885d96208ad1`, `19bcfbef4977793658170154ee25e260160b885a`.
 - Validation intentionally deferred; this does not merge PR #299 or imply Phase acceptance. PR #298 remains the upstream execution-path transfer to reconcile.
+
+
+### 2026-10-15 — PR #298 provider-planning correction slice transferred to main
+
+- Ported a bounded single correction attempt for invalid provider planning response shape and added focused regression cases. Strict normalization remains mandatory; logs avoid provider content. Commits: `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`.
+- Validation deferred per user direction; PR #298 remains open/unmerged and this slice does not mark the branch or phase accepted.
