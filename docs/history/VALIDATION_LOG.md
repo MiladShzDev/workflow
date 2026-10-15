@@ -784,3 +784,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Added `desktop/test/screens/workspace_explorer_refresh_test.dart` for the external refresh-token path. Tests/analyzer were intentionally not run per the current workflow priority.
 - Source commits: `0d1e0abfe55ac1db651280b6135b675d0770fe88`, `2b335932a080b3c7e729c3290f76885d96208ad1`; test commit: `19bcfbef4977793658170154ee25e260160b885a`.
 - This is an isolated code transfer, not a merge of PR #299 or #298. PR #299 remains open pending reconciliation; PR #298's execution-path changes still need ordered transfer. No test or acceptance claim is made.
+
+
+## 2026-10-15 — PR #298 provider-planning correction slice transferred to main (validation deferred)
+
+- Ported the bounded one-retry correction path for malformed Provider Project Planning response shape to `backend/agent/domain/provider_project_planning.py`. The retry remains limited to one correction turn; strict normalization/materialization remain authoritative. Lifecycle logs omit provider/user response content; the correction prompt receives only the exception type, not the exception text.
+- Added focused regression cases for one successful correction and fail-closed behavior after the single retry in `backend/tests/test_provider_project_planning.py`.
+- Commits: `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`.
+- Tests intentionally not run per current user direction. This is an isolated transfer from PR #298, not a merge of that PR; existing-workspace task admission/routing remains to be transferred in dependency order.
