@@ -25,8 +25,24 @@ class FakeProvider:
     def status(self):
         return {"connected": True}
 
-    async def send(self, message, request_id):
-        self.sent.append((message, request_id))
+    async def send(self, message, request_id, *, interaction_kind="execution"):
+        self.sent.append((message, request_id, interaction_kind))
+        if interaction_kind == "semantic_admission":
+            return {
+                "success": True,
+                "request_id": request_id,
+                "response": {
+                    "language": "en",
+                    "confidence": 0.99,
+                    "intent_class": "TASK",
+                    "evidence": ["integration test semantic admission"],
+                    "goal": "Execute the requested task through the provider action pipeline.",
+                    "entities": {},
+                    "requirements": [],
+                    "constraints": {},
+                    "operations": [],
+                },
+            }
         return self.response
 
 
