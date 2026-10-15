@@ -397,3 +397,9 @@
 
 - Ported PR #298's bounded ChatGPT conversation SSE capture and chunked transfer foundation to `main`, including capture-generation isolation, incomplete-transfer rejection, terminal-state handling, and strict planning-envelope extraction before backend validation. Removed raw semantic-candidate logging.
 - Commit: `88ce5f8ad12a909cfecc739de3bb88e8fec1ea65`. No tests, analyzer, formatter, or Desktop E2E were run per user direction. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-15 — WebView SSE regression coverage ported
+
+- Ported focused tests for bounded bridge capture diagnostics, SSE reconstruction/terminal detection, strict planning-envelope extraction, ambiguity rejection, and safe backend-correction forwarding of complete invalid candidates. Commits: `00a9a7be58a434cf37c4edc1dca25e6c380c1c18`, `74bfbd4d40e59d04041170609908404e2f00eeab`.
+- Validation was not run per user direction; no pass claim or Phase 25.7 acceptance is implied.
