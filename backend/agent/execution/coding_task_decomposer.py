@@ -201,8 +201,12 @@ class CodingTaskDecomposer:
             and any(token in normalized_task for token in ("bullet", "bullets", "لیست", "فهرست"))
         )
 
-        heading_pattern = re.compile(r"(?m)^\s{0,3}#{1,6}\s+\S")
-        bullet_pattern = re.compile(r"(?m)^\s*[-*+]\s+\S")
+        heading_pattern = re.compile(r"(?m)^\\s{0,3}#{1,6}\\s+\\S")
+        heading_match = heading_pattern.search(text)
+        if heading_match:
+            # Drop provider UI chrome or preface text before the actual document.
+            text = text[heading_match.start():].strip()
+        bullet_pattern = re.compile(r"(?m)^\\s*[-*+]\\s+\\S")
         has_heading = bool(heading_pattern.search(text))
         bullet_count = len(bullet_pattern.findall(text))
 
