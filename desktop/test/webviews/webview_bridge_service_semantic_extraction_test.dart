@@ -846,4 +846,98 @@ void main() {
       isFalse,
     );
   });
+
+  test('accepts fresh semantic DOM fallback only after a new assistant message', () {
+    const candidate =
+        '{"intent_class":"TASK","language":"en","confidence":0.9,'
+        '"goal":"create a file","operations":[{"kind":"create_file"}]}';
+
+    expect(
+      WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+        candidate,
+        'create a file',
+        'old assistant response',
+        2,
+        3,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+        candidate,
+        'create a file',
+        null,
+        3,
+        3,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+        candidate,
+        'create a file',
+        null,
+        null,
+        3,
+      ),
+      isFalse,
+    );
+  });
+
+  test('rejects semantic DOM fallback that replays prompt or baseline response', () {
+    const candidate =
+        '{"intent_class":"TASK","language":"en","confidence":0.9,'
+        '"goal":"create a file","operations":[{"kind":"create_file"}]}';
+
+    expect(
+      WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+        candidate,
+        candidate,
+        'old assistant response',
+        2,
+        3,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
+        candidate,
+        'create a file',
+        candidate,
+        2,
+        3,
+      ),
+      isFalse,
+    );
+  });
+
+  test('prefers a valid fresh DOM semantic candidate over invalid body delta', () {
+    const candidate =
+        '{"intent_class":"TASK","language":"en","confidence":0.9,'
+        '"goal":"create a file","operations":[{"kind":"create_file"}]}';
+
+    expect(
+      WebViewBridgeService.selectFreshChatGPTSemanticFallbackCandidate(
+        candidate,
+        'not JSON',
+        'create a file',
+        null,
+        2,
+        3,
+      ),
+      candidate,
+    );
+    expect(
+      WebViewBridgeService.selectFreshChatGPTSemanticFallbackCandidate(
+        null,
+        'not JSON',
+        'create a file',
+        null,
+        2,
+        3,
+      ),
+      isNull,
+    );
+  });
+
 }
