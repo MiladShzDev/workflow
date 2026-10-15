@@ -822,3 +822,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Ported a focused test-fixture correction from PR #298: the provider-output contract test now registers `CreateFileAction` with the workspace-backed `FileSystemManager`, rather than constructing an empty `ActionRegistry`. Commit: `b4ba8dc85fc65d3add6a15a8041f448178fc3d0c`.
 - Compared open PR #301 and #302. PR #301 only raises the SSE byte budget from 128 KiB to 256 KiB and adds capture diagnostics. PR #302 proposes a 4 MiB fallback/adaptive 1–8 MiB budget, terminal detection, and semantic DOM/body-delta fallback, but is a much broader draft (34 files / 490 commits) with no local validation reported. Neither SSE branch is a clean standalone transfer onto current `main`, which does not yet contain the PR #298 bridge foundation. No SSE changes were cherry-picked or merged in this step; keep Phase 25.7 OPEN / NOT ACCEPTED.
 - Tests were not run, per user direction.
+
+
+## 2026-10-15 — PR #298 bounded ChatGPT SSE bridge foundation transferred
+
+- Ported the Desktop WebView bridge foundation from PR #298 directly to `main`: bounded 1 MiB ChatGPT conversation-stream capture, generation-scoped capture to avoid mixing requests, bounded chunked WebKit-to-Dart transfer, explicit incomplete-transfer rejection, terminal-stream checks, and strict planning-envelope extraction before normal backend validation. The bridge remains a transport boundary; this does not accept provider output or bypass backend validation.
+- Removed the branch's raw semantic-candidate diagnostic before transfer; logs retain bounded metadata rather than printing provider response content.
+- Commit: `88ce5f8ad12a909cfecc739de3bb88e8fec1ea65`.
+- Tests/analyzer/formatting and real Desktop E2E were not run per user direction. This is an unvalidated code transfer only; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
