@@ -1688,3 +1688,12 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - The latest macOS log fails at `FWFEvaluateJavaScriptError` before the installer-entry marker. Reviewing the exact installer template exposed three newline escapes inside a non-raw Dart triple-quoted string that were not doubled for Dart; Dart would turn them into physical line feeds inside JavaScript single-quoted literals, explaining the pre-entry syntax failure.
 - Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` corrects the two appended separators and the line-boundary lookup. This diagnosis is source-based and needs a new macOS run to confirm.
 - Acceptance still requires desktop-driven creation in `Batch25Acceptance` and read-back verifying `README.md` exactly `Batch 25.7 acceptance artifact.` and `acceptance.txt` exactly `PROJECT_E2E_OK`. The prompt's `PROJECT_EE_OK` is incorrect. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Current integration status on main
+
+- PR #295 has been merged into `main` at `e0e741a635fe43942ef0eb925faf5a5aa2f1c339`; PR #296 at `3c915718e174e09205acd63853b836990883928e`; and PR #297 at `363da9171f109351c539104220d60f2c26972913`.
+- These merges transfer implementation to `main` for continued work; they do **not** mean the code is accepted or validated.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**. Real developer-machine Desktop E2E, exact Workspace artifact creation/read-back, local tests/format/analyze, and verification of UI freshness remain outstanding unless separately evidenced.
+- PR #298 (existing-workspace task admission), #299 (Workspace UI refresh), #300 (semantic verification admission), #304 (Phase 28 acceptance definition), and #305 (provider routing/Markdown artifact generation) are not yet integrated into `main`. Current PR conflict/mergeability status must be rechecked before continuing. PR #301 and #302 are alternative SSE-capture approaches on the same file and must not be merged blindly together.
+- Continue all new work directly on `main`; do not create new branches. Record each code-transfer checkpoint in `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`, keeping implementation transfer separate from validation/acceptance.
