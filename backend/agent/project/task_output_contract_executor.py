@@ -11,6 +11,11 @@ from typing import Protocol, runtime_checkable
 
 from agent.actions.executor import ActionExecutor
 from agent.domain.models import Task, TaskStatus
+from agent.domain.artifact_capability import (
+    ArtifactCapabilityRegistry,
+    ArtifactRequirement,
+    default_text_artifact_registry,
+)
 from agent.domain.project_execution_loop import (
     ProjectTaskExecutionResult,
     ProjectTaskExecutor,
@@ -44,6 +49,7 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
         contracts: tuple[TaskOutputContract, ...],
         content_provider: ProjectTaskContentProvider,
         action_executor: ActionExecutor,
+        artifact_registry: ArtifactCapabilityRegistry | None = None,
     ) -> None:
         if not contracts or any(not isinstance(item, TaskOutputContract) for item in contracts):
             raise ValueError("contracts must contain TaskOutputContract entries")
@@ -56,6 +62,9 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
             raise ValueError("each Task must have exactly one output contract")
         self._content_provider = content_provider
         self._action_executor = action_executor
+        if artifact_registry is not None and not isinstance(artifact_registry, ArtifactCapabilityRegistry):
+            raise TypeError("artifact_registry must be ArtifactCapabilityRegistry")
+        self._artifact_registry = artifact_registry or default_text_artifact_registry()
 
     async def execute(
         self,
@@ -116,6 +125,19 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
                 routing=routing,
                 contract=contract,
             )
+            # Explicitly formatted artifacts are validated before they can be
+            # converted into a canonical Workspace mutation. Legacy contracts
+            # without format_id preserve their existing behavior.
+            if contract.format_id is not None:
+                self._artifact_registry.validate(
+                    ArtifactRequirement(
+                        task_id=task.id,
+                        artifact_id=task.id,
+                        relative_path=contract.relative_path,
+                        format_id=contract.format_id,
+                    ),
+                    content,
+                )
             action = contract.bind_provider_output(content)
             result = self._action_executor.execute(action)
         except Exception as exc:
