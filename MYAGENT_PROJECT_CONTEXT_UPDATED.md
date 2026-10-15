@@ -1761,3 +1761,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Removed the branch's raw semantic-candidate diagnostic before transfer; logs retain bounded metadata rather than printing provider response content.
 - Commit: `88ce5f8ad12a909cfecc739de3bb88e8fec1ea65`.
 - Tests/analyzer/formatting and real Desktop E2E were not run per user direction. This is an unvalidated code transfer only; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+## 2026-10-15 — WebView SSE regression tests transferred (validation deferred)
+
+- Ported the PR #298 bridge test coverage matching the newly transferred implementation: bounded capture/chunk-transfer diagnostics without leaking provider content; planning SSE reconstruction and terminal detection; strict versioned planning-envelope extraction, malformed/ambiguous candidate rejection, and forwarding of complete invalid planning candidates to backend correction only when the stream is complete.
+- Commits: semantic extraction tests `00a9a7be58a434cf37c4edc1dca25e6c380c1c18`; WebView bridge service tests `74bfbd4d40e59d04041170609908404e2f00eeab`.
+- Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. These are transferred regression assertions, not evidence that they pass. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
