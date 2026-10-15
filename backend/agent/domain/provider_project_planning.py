@@ -10,6 +10,7 @@ here.
 from __future__ import annotations
 
 import json
+import logging
 import math
 from dataclasses import dataclass, replace
 from typing import Any, Protocol
@@ -29,6 +30,8 @@ from agent.domain.task_output_contract import TaskOutputContract, TaskOutputCont
 from agent.providers.routing import TaskRoutingRequirements
 from agent.router.provider_registry import get_all_providers
 
+
+logger = logging.getLogger(__name__)
 
 SUPPORTED_PROVIDER_PLANNING_VERSION = "1"
 MAX_PHASES = 32
@@ -148,11 +151,48 @@ class ProviderProjectPlanningAdapter:
             request_id=request_id,
         )
         raw = await self._request_provider(envelope)
-        response = self.normalize_response(raw)
+        try:
+            response = self.normalize_response(raw)
+        except (TypeError, ValueError) as first_error:
+            # One bounded correction attempt for malformed response shape only.
+            # Keep provider/user content out of logs and never relax validation.
+            logger.warning(
+                "provider_planning_normalization_rejected attempt=1 error_type=%s correction_available=true",
+                type(first_error).__name__,
+            )
+            logger.info("provider_planning_correction_started")
+            try:
+                raw = await self._request_provider(
+                    envelope,
+                    correction_feedback=type(first_error).__name__,
+                )
+            except Exception as correction_error:
+                logger.error(
+                    "provider_planning_correction_request_failed error_type=%s",
+                    type(correction_error).__name__,
+                )
+                raise
+            try:
+                response = self.normalize_response(raw)
+            except (TypeError, ValueError) as second_error:
+                logger.error(
+                    "provider_planning_normalization_rejected attempt=2 error_type=%s correction_available=false",
+                    type(second_error).__name__,
+                )
+                raise
+            logger.info("provider_planning_correction_accepted")
         return self._materialize(envelope.request, response)
 
-    async def _request_provider(self, envelope: ProviderProjectPlanningRequest) -> Any:
-        prompt = self._build_prompt(envelope)
+    async def _request_provider(
+        self,
+        envelope: ProviderProjectPlanningRequest,
+        *,
+        correction_feedback: str | None = None,
+    ) -> Any:
+        prompt = self._build_prompt(
+            envelope,
+            correction_feedback=correction_feedback,
+        )
         if self._transport is not None:
             return await self._transport.plan(prompt=prompt, request_id=envelope.request_id)
 
@@ -180,10 +220,13 @@ class ProviderProjectPlanningAdapter:
         )
 
     @staticmethod
-    def _build_prompt(envelope: ProviderProjectPlanningRequest) -> str:
+    def _build_prompt(
+        envelope: ProviderProjectPlanningRequest,
+        *,
+        correction_feedback: str | None = None,
+    ) -> str:
         request = envelope.request
-        return json.dumps(
-            {
+        payload = {
                 "system": "MYAGENT generic Project planner. The entire prompt is delivered as a user message, so follow this instruction explicitly: return ONLY one valid RFC 8259 JSON object matching required_shape. Do not return Markdown, code fences, DIL, prose, explanations, headings, or any text outside the JSON object. Copy schema_version, request_id, mission_id, project_id, and workspace_id exactly from this request. Use concrete values instead of the descriptive placeholders in required_shape. Keep every phase, batch, task, documentation_intent, routing_requirement, and output_contract reference internally consistent. This is planning only: never claim to have executed actions or created/read files.",
                 "output_format": "JSON_OBJECT_ONLY: no markdown fences, no commentary, no DIL, no prefix or suffix text.",
                 "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
@@ -269,9 +312,18 @@ class ProviderProjectPlanningAdapter:
                         "symbol": None
                     }]
                 },
-            },
-            ensure_ascii=False,
-        )
+            }
+        if correction_feedback is not None:
+            payload["correction"] = {
+                "previous_response_rejected_because": correction_feedback[:120],
+                "instruction": (
+                    "This is one bounded repair attempt. Return a fresh, complete "
+                    "JSON object matching required_shape, with schema_version as "
+                    "the string \"1\" and every required field. No Markdown, "
+                    "commentary, or execution claims."
+                ),
+            }
+        return json.dumps(payload, ensure_ascii=False)
 
     @classmethod
     def normalize_response(cls, raw: Any) -> ProviderProjectPlanningResponse:
