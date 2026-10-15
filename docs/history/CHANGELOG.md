@@ -561,3 +561,11 @@
 - The supplied Desktop log showed `semantic_admission` accepted while `stream_complete=false`. The bridge previously accepted any non-empty network candidate marked generally acceptable, without gating semantic acceptance on confirmed stream completion.
 - Added a dedicated acceptance predicate requiring a non-empty candidate, the existing acceptability check, and `streamComplete=true`; added regression coverage for incomplete, complete, and unacceptable candidates.
 - Local Flutter tests, `flutter analyze`, and real macOS Desktop E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Honor final SSE [DONE] frame when the cloned reader remains open (validation pending)
+
+- Latest real Desktop log: execution capture was below the 1 MiB cap, transferred to Dart, ended on an SSE line boundary, and its final data payload was `[DONE]`; however, the cloned Fetch reader did not report EOF, so `capture_complete=false` caused repeated waits and a 60-second timeout.
+- Updated stream completion to accept a final `[DONE]` frame only when it is the final non-empty SSE line and the full captured buffer transfer completed. A terminal marker followed by further payload, or an incomplete bridge transfer, remains rejected.
+- Added focused regression coverage. The same log also shows the extracted execution response is 212 characters and not valid JSON, so this change addresses the timeout condition only; it does not establish that a valid artifact response is available or that an Action ran.
+- Flutter tests, analyzer, and fresh real Desktop E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
