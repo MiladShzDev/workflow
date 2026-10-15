@@ -33,6 +33,8 @@ void main() {
 
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
+    expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
+    expect(WebViewBridgeService.chatGPTSseCaptureByteLimit, 1024 * 1024);
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
   });
 
@@ -806,6 +808,42 @@ void main() {
     expect(
       WebViewBridgeService.extractChatGPTJsonFromSse(jsonEncode(template)),
       isNull,
+    );
+  });
+
+
+  test('forwards complete invalid planning output for backend correction retry', () {
+    expect(
+      WebViewBridgeService.shouldForwardInvalidPlanningCandidateToBackend(
+        'ChatGPT returned prose instead of the planning envelope',
+        streamComplete: true,
+        networkResponseAcceptable: false,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldForwardInvalidPlanningCandidateToBackend(
+        'partial response',
+        streamComplete: false,
+        networkResponseAcceptable: false,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldForwardInvalidPlanningCandidateToBackend(
+        '{"schema_version":"1"}',
+        streamComplete: true,
+        networkResponseAcceptable: true,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldForwardInvalidPlanningCandidateToBackend(
+        '  ',
+        streamComplete: true,
+        networkResponseAcceptable: false,
+      ),
+      isFalse,
     );
   });
 }
