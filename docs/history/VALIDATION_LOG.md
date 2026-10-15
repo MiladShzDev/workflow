@@ -671,3 +671,15 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - The latest trace fails during `evaluateJavaScript` before `__myagentNetworkProbeInstallerEntered` becomes true. Inspection of the captured installer template found three JavaScript string-literal newline escapes inside a non-raw Dart triple-quoted string that were not escaped for Dart. Dart converts `\n` to physical line feeds, making the generated JavaScript invalid before its first statement.
 - Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` doubles the backslashes in two newline appends and the line-boundary lookup. This is a source-inspection diagnosis, not a confirmed runtime fix.
 - `dart format`, focused tests, `flutter analyze`, macOS build, and desktop E2E have not been run here. Rerun on macOS and verify installer-entry/probe diagnostics. Phase 25.7 remains OPEN / NOT ACCEPTED until Workspace creates both required files and reads back exact contents; Phase 26 remains blocked. The prompt still says `PROJECT_EE_OK`; required sentinel is `PROJECT_E2E_OK`.
+
+
+## 2026-10-15 — Integration checkpoint: Phase 25.7 work transferred to main (NOT ACCEPTED)
+
+- PR #295 was merged into `main` by merge commit `e0e741a635fe43942ef0eb925faf5a5aa2f1c339`.
+- Purpose of merge: transfer the current implementation and evidence/runbook work to `main` so follow-up implementation can continue there. **Merge status is not implementation acceptance.**
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**. The real developer-machine Desktop E2E has not been evidenced as passing; exact-content creation and read-back of both required Workspace files remains a gate:
+  - `Batch25Acceptance/README.md` = `Batch 25.7 acceptance artifact.`
+  - `Batch25Acceptance/acceptance.txt` = `PROJECT_E2E_OK`
+- Local formatting, analysis, focused tests, and real Desktop E2E were **not run as part of this GitHub merge operation**. No PASS is claimed.
+- Phase 26 remains blocked by the Phase 25.7 acceptance gate.
+- Next work proceeds directly on `main`: inspect the merged state, record remaining gaps, and integrate the next dependent implementation slice without treating merged code as accepted.
