@@ -118,6 +118,11 @@ class ArtifactManager:
     def identity(self) -> ProjectLifecycleIdentity:
         return self._identity
 
+    @property
+    def filesystem(self) -> FileSystemManager:
+        """Expose the canonical filesystem boundary used for artifact metadata."""
+        return self._filesystem
+
     def register(
         self,
         artifact_id: str,
