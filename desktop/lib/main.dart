@@ -66,6 +66,7 @@ class _AgentShellState extends State<AgentShell> {
   int _selectionGeneration = 0;
   int _tasksGeneration = 0;
   int _fileOpenGeneration = 0;
+  int _workspaceRefreshToken = 0;
 
   @override
   void initState() {
@@ -182,6 +183,7 @@ class _AgentShellState extends State<AgentShell> {
       activeProgress = const [];
     });
     await loadTasks();
+    await refreshWorkspaceEntries();
     if (!mounted) return;
     if (result['data'] != null) {
       setState(() {
@@ -191,6 +193,15 @@ class _AgentShellState extends State<AgentShell> {
     }
     final status = result['status'] ?? 'unknown';
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(status == 'completed' ? 'Task completed' : 'Task finished')));
+  }
+
+  Future<void> refreshWorkspaceEntries() async {
+    final entries = await WorkspaceService.scanWorkspace();
+    if (!mounted) return;
+    setState(() {
+      workspaceEntries = entries;
+      _workspaceRefreshToken++;
+    });
   }
 
   void _applyTaskProgress(Map<String, dynamic> status) {
@@ -349,6 +360,7 @@ class _AgentShellState extends State<AgentShell> {
                 Expanded(flex: 2, child: WorkspaceExplorer(
                   filePath: openedFilePath,
                   content: openedFileContent,
+                  refreshToken: _workspaceRefreshToken,
                   onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
                 )),
               ]);
