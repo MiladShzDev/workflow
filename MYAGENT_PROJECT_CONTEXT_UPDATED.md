@@ -1990,3 +1990,11 @@ The latest user-provided Desktop log proves that semantic admission now succeeds
 
 - Follow-up to the latest Desktop log: semantic admission was logged as accepted even though the stream was incomplete. Updated the bridge to require confirmed stream completion before returning a network semantic candidate and added a focused regression test.
 - This closes the identified acceptance-condition gap in code, but is not evidence that the provider capture itself completes reliably. Local Flutter validation and fresh real Desktop E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Execution SSE final-frame handling (validation pending)
+
+- Latest supplied Desktop log confirms semantic admission eventually completed, but execution timed out because the captured stream ended with a final `[DONE]` frame while the cloned reader's EOF flag remained false.
+- Desktop completion detection now accepts a final `[DONE]` only when it is the final non-empty SSE line and the bridge transfer completed; incomplete transfer and payload after `[DONE]` remain rejected.
+- Extracted execution content remains non-JSON (212 characters), so this is not an E2E success and does not prove an Action or artifact was created. Focused Flutter validation and real Desktop E2E remain pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
