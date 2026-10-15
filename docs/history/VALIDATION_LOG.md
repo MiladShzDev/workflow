@@ -1,3 +1,12 @@
+## 2026-10-15 — Scheduler checkpoint/resume regression suite — DEVELOPER-REPORTED PASS
+
+- Source: developer-provided local pytest output on branch `fix/existing-workspace-task-admission`, after `git pull --ff-only origin fix/existing-workspace-task-admission` reported `Already up to date`.
+- Focused command from `backend/`: four targeted regressions covering final-batch completion, resumed execution with precompleted tasks, fail-closed provider execution without actions, and scheduler resume accounting — **4 passed in 0.12s**.
+- The same previously failing 14-module backend regression suite was rerun locally — **96 passed in 0.83s**.
+- These results validate the reported local test scope only. They do not establish a full backend-suite pass or real macOS Desktop E2E acceptance.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
 ## 2026-10-15 — Planning correction lifecycle diagnostics — VALIDATION PENDING
 
 - Change: privacy-safe lifecycle logging in `ProviderProjectPlanningAdapter.plan()` plus regression tests for successful correction, correction transport failure, and strict rejection after the second invalid response.
