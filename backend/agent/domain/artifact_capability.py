@@ -98,6 +98,11 @@ def validate_csv(payload: bytes) -> None:
 def validate_zip_container(payload: bytes) -> None:
     try:
         with zipfile.ZipFile(io.BytesIO(payload), "r") as archive:
+            members = archive.infolist()
+            if len(members) > 10_000:
+                raise ArtifactCapabilityError("ZIP artifact contains too many entries")
+            if sum(member.file_size for member in members) > 64 * 1024 * 1024:
+                raise ArtifactCapabilityError("ZIP artifact expands beyond the validation limit")
             bad_member = archive.testzip()
             if bad_member is not None:
                 raise ArtifactCapabilityError("ZIP artifact contains a corrupt member")
