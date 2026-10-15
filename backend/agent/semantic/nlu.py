@@ -93,9 +93,21 @@ or use single quotes inside the JSON string instead.
   ]
 }}
 
+Dependency contract:
+- Each dependency identifies a zero-based operation index.
+- Prefer JSON strings such as "depends_on": ["0", "2"].
+- For compatibility with providers that emit JSON numbers, non-negative integer indexes are normalized to decimal strings by the canonicalizer.
+- Do not emit negative numbers, booleans, nulls, objects, or blank strings as dependencies.
+
 For literal file creation use:
 kind=create_file
 parameters={{"path":"relative/path","content":"exact content"}}
+
+For reading a file back use kind=read_file with parameters={{"path":"relative/path"}}.
+For exact-content verification use kind=verify_file_content with parameters={{"path":"relative/path","expected_content":"exact content"}}.
+For a requested UI visibility check use kind=verify_workspace_ui_visibility with parameters={{"path":"relative/path"}}.
+For a final summary use kind=report_operation_results with parameters={{"operation_indexes":[0,1],"only_report_verified_results":true}}.
+These are semantic plan steps, not permission to claim success; execution and read-back evidence must be checked independently.
 
 The result is untrusted semantic data and will be validated by MYAGENT.
 USER REQUEST:
@@ -138,10 +150,12 @@ class NaturalLanguageIntentResolver:
     """Canonical, non-executing language-to-intent boundary."""
 
     _ALLOWED_OPERATIONS = {
-        "create_file", "write_file", "delete_file", "move_file",
+        "create_file", "write_file", "read_file", "delete_file", "move_file",
         "create_directory", "list_files", "search_files", "command",
-        "computer_use", "create_project", "implement", "write_tests",
-        "run_tests", "run_application", "analyze", "repair",
+        "verify_file_content", "verify_workspace_ui_visibility",
+        "report_operation_results", "computer_use", "create_project",
+        "implement", "write_tests", "run_tests", "run_application",
+        "analyze", "repair",
     }
 
     def __init__(self, interpreter: ProviderSemanticInterpreter | None = None) -> None:
@@ -189,6 +203,14 @@ class NaturalLanguageIntentResolver:
         if payload.get("success") is not True:
             diagnostic["failure"] = "provider_response_unsuccessful"
             diagnostic["success"] = payload.get("success")
+            # Preserve the bounded, machine-readable failure code from the
+            # provider bridge. Never include the response body or prompt here.
+            reason = payload.get("reason")
+            if isinstance(reason, str) and reason.strip():
+                diagnostic["provider_failure_reason"] = reason.strip()[:120]
+            provider = payload.get("provider")
+            if isinstance(provider, str) and provider.strip():
+                diagnostic["provider"] = provider.strip()[:80]
             return diagnostic
 
         response = payload.get("response")
@@ -258,7 +280,64 @@ class NaturalLanguageIntentResolver:
                         diagnostic["failure"] = "operation_shape_invalid"
                         diagnostic["invalid_operation_indexes"] = invalid_operations
                     else:
-                        diagnostic["failure"] = "canonical_validation_failed"
+                        # Mirror the remaining canonicalizer rejection checks so
+                        # real provider failures identify the exact invalid field.
+                        evidence = response.get("evidence", [])
+                        if evidence is None:
+                            evidence = []
+                        if any(not isinstance(item, str) or not item.strip() for item in evidence):
+                            diagnostic["failure"] = "evidence_item_invalid"
+                        elif any(
+                            any(
+                                not (
+                                    (isinstance(dep, int) and not isinstance(dep, bool) and dep >= 0)
+                                    or (isinstance(dep, str) and dep.strip())
+                                )
+                                for dep in item.get("depends_on", [])
+                            )
+                            for item in operations
+                        ):
+                            diagnostic["failure"] = "dependency_value_invalid"
+                            diagnostic["dependency_value_types"] = [
+                                {
+                                    "operation_index": index,
+                                    "types": [type(dep).__name__ for dep in item.get("depends_on", [])],
+                                }
+                                for index, item in enumerate(operations)
+                                if isinstance(item, dict)
+                                and isinstance(item.get("depends_on", []), list)
+                                and any(
+                                    not (
+                                        (isinstance(dep, int) and not isinstance(dep, bool) and dep >= 0)
+                                        or (isinstance(dep, str) and dep.strip())
+                                    )
+                                    for dep in item.get("depends_on", [])
+                                )
+                            ]
+                        elif any(
+                            item.get("kind") in {"create_file", "write_file"}
+                            and (
+                                not isinstance(item.get("parameters", {}).get("path"), str)
+                                or not item.get("parameters", {}).get("path", "").strip()
+                                or not isinstance(item.get("parameters", {}).get("content"), str)
+                            )
+                            for item in operations
+                        ):
+                            diagnostic["failure"] = "file_operation_parameters_invalid"
+                            diagnostic["invalid_file_operation_indexes"] = [
+                                index for index, item in enumerate(operations)
+                                if isinstance(item, dict)
+                                and item.get("kind") in {"create_file", "write_file"}
+                                and (
+                                    not isinstance(item.get("parameters", {}).get("path"), str)
+                                    or not item.get("parameters", {}).get("path", "").strip()
+                                    or not isinstance(item.get("parameters", {}).get("content"), str)
+                                )
+                            ]
+                        elif not operations and not response.get("goal", "").strip() and not response.get("requirements", []):
+                            diagnostic["failure"] = "semantic_graph_empty"
+                        else:
+                            diagnostic["failure"] = "canonical_validation_failed"
         return diagnostic
 
     def resolve(self, text: str) -> NaturalLanguageIntent | None:
@@ -330,16 +409,25 @@ class NaturalLanguageIntentResolver:
                 continue
             if not isinstance(parameters, dict) or not isinstance(operation_constraints, dict):
                 return None
-            if not isinstance(depends_on, list) or any(
-                not isinstance(value, str) or not value.strip() for value in depends_on
-            ):
+            if not isinstance(depends_on, list):
                 return None
+            canonical_dependencies: list[str] = []
+            for value in depends_on:
+                # Provider models sometimes serialize zero-based operation indexes
+                # as JSON numbers. Accept only non-negative integers (not bool) and
+                # normalize them to the canonical string representation.
+                if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+                    canonical_dependencies.append(str(value))
+                elif isinstance(value, str) and value.strip():
+                    canonical_dependencies.append(value)
+                else:
+                    return None
 
             canonical_parameters = dict(parameters)
             if operation_constraints:
                 canonical_parameters["constraints"] = dict(operation_constraints)
-            if depends_on:
-                canonical_parameters["depends_on"] = list(depends_on)
+            if canonical_dependencies:
+                canonical_parameters["depends_on"] = canonical_dependencies
 
             if kind in {"create_file", "write_file"}:
                 path = canonical_parameters.get("path")
