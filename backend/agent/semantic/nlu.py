@@ -40,7 +40,9 @@ class ExistingProviderLanguageInterpreter:
             )
 
         def rank(provider):
-            capabilities = set(provider.capabilities())
+            capability_reader = getattr(provider, "capabilities", None)
+            declared_capabilities = capability_reader() if callable(capability_reader) else ()
+            capabilities = set(declared_capabilities) if isinstance(declared_capabilities, (list, tuple, set, frozenset)) else set()
             preference = next(
                 (
                     index
