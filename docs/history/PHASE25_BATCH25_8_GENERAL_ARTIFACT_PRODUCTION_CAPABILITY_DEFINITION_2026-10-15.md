@@ -1,5 +1,10 @@
 
 
+## 10.6 Verified registration checks the real Workspace artifact — implementation pending validation
+
+The canonical `SoftwareFactoryArtifactBoundary` now validates registered text formats using the actual Workspace file before invoking the existing `ArtifactManager`. It compares content validation, byte size, SHA-256, and registered artifact metadata. A malformed registered JSON artifact must end with a failed ARTIFACT stage and leave the registry unchanged. Binary artifact registration remains fail-closed because the current canonical filesystem read-back is text-only. Regression tests were added but have not been executed. Batch 25.8 is not accepted.
+
+
 ## 10.5 Shared filesystem boundary and path inference correction — validation pending
 
 Production filesystem Actions, artifact read-back, and side-effect reconciliation now reuse one `FileSystemManager` instance. Extension inference normalizes Windows separators and has a focused regression assertion. Local tests/static checks have not been run; the environment could not clone the repository because `github.com` was not resolvable. Batch 25.8 remains unaccepted; real Workspace and Desktop E2E evidence are still required.
