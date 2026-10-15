@@ -119,12 +119,31 @@ void main() {
     },
   );
   test(
+    'semantic admission waits even when an incomplete candidate looks acceptable',
+    () {
+      expect(
+        WebViewBridgeService.shouldWaitForIncompleteSemanticNetworkCandidate(
+          '{"intent_class":"create_project","operations":[]}',
+          false,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.shouldWaitForIncompleteSemanticNetworkCandidate(
+          '{"intent_class":"create_project","operations":[]}',
+          true,
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test(
     'semantic admission waits for an incomplete invalid network candidate',
     () {
       expect(
         WebViewBridgeService.shouldWaitForIncompleteSemanticNetworkCandidate(
           '"en", "confidence":',
-          false,
           false,
         ),
         isTrue,
@@ -138,7 +157,6 @@ void main() {
       expect(
         WebViewBridgeService.shouldWaitForIncompleteSemanticNetworkCandidate(
           'not-json',
-          false,
           true,
         ),
         isFalse,
