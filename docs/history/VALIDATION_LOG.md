@@ -837,3 +837,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Ported the PR #298 bridge test coverage matching the newly transferred implementation: bounded capture/chunk-transfer diagnostics without leaking provider content; planning SSE reconstruction and terminal detection; strict versioned planning-envelope extraction, malformed/ambiguous candidate rejection, and forwarding of complete invalid planning candidates to backend correction only when the stream is complete.
 - Commits: semantic extraction tests `00a9a7be58a434cf37c4edc1dca25e6c380c1c18`; WebView bridge service tests `74bfbd4d40e59d04041170609908404e2f00eeab`.
 - Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. These are transferred regression assertions, not evidence that they pass. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Fresh Semantic DOM/body-delta fallback isolated from PR #302 (validation deferred)
+
+- Ported a narrow part of PR #302's semantic fallback to `main`: when a complete ChatGPT SSE stream has no extractable semantic payload, the observer now checks the current assistant DOM response and body delta rather than immediately failing. A candidate is considered only if it passes the existing semantic JSON/template checks, a new assistant message is observed, and the candidate differs from the submitted prompt and any non-empty baseline response. DOM is preferred over body delta. No adaptive 4 MiB capture-budget change or broad PR #302 merge was taken.
+- Commits: bridge implementation `b76bcbadc16e0abd47cdc7c578934a260b8f5d65`; focused regression tests `efa9a76a4440858f225dbf1ab114fa940173175a`.
+- Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. This is not evidence of passing tests or Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
