@@ -1714,3 +1714,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Phase 25.7 remains **OPEN / NOT ACCEPTED**. Real developer-machine Desktop E2E, exact Workspace artifact creation/read-back, local tests/format/analyze, and verification of UI freshness remain outstanding unless separately evidenced.
 - PR #298 (existing-workspace task admission), #299 (Workspace UI refresh), #300 (semantic verification admission), #304 (Phase 28 acceptance definition), and #305 (provider routing/Markdown artifact generation) are not yet integrated into `main`. Current PR conflict/mergeability status must be rechecked before continuing. PR #301 and #302 are alternative SSE-capture approaches on the same file and must not be merged blindly together.
 - Continue all new work directly on `main`; do not create new branches. Record each code-transfer checkpoint in `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`, keeping implementation transfer separate from validation/acceptance.
+
+
+## 2026-10-15 — PR #299 Workspace refresh slice transferred to main (validation deferred)
+
+- Transferred the independent Desktop refresh behavior and widget test directly to `main`, avoiding PR #299's diverged ancestry. Commits: `0d1e0abfe55ac1db651280b6135b675d0770fe88`, `2b335932a080b3c7e729c3290f76885d96208ad1`, `19bcfbef4977793658170154ee25e260160b885a`.
+- No tests were run, by current user direction. PR #299 is not considered fully integrated; the main execution path and remaining branch differences still need reconciliation. Branch transfer is not acceptance.
