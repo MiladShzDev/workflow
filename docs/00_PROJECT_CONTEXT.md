@@ -1,6 +1,6 @@
 ## 2026-10-15 — Refreshed branch consolidation audit (no merge)
 
-- Live `main` head: `47c9ac652429ce71f83a3a2612f7dd0fb8804087`. PR #305 is diverged (369 ahead / 102 behind; merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`) and GitHub reports `mergeable=false`; do not merge wholesale.
+- At the audit snapshot before documentation refresh commits, `main` was `47c9ac652429ce71f83a3a2612f7dd0fb8804087`; PR #305 was diverged (369 ahead / 102 behind; merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`) and GitHub reports `mergeable=false`; do not merge wholesale.
 - #305 includes #298 ancestry, but sibling branches have unique deltas by ancestry comparison: #299 6 commits, #300 27, #301 29, #302 517 relative to #305. These numbers do not replace code/content review.
 - Preserve #299 UI refresh, #300 semantic verification diagnostics, #302 adaptive SSE/fallback/visibility verification, and #304's Phase 28 acceptance contract until each unique slice is reconciled. #301's 256 KiB limit is stale versus the 1 MiB cap documented for current `main`.
 - No PR merged/closed. Structural review only; tests/analyzers/formatters/Desktop E2E not run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 blocked; Phase 28 RESERVED / NOT ACTIVE.
