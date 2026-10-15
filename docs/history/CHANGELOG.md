@@ -1,3 +1,8 @@
+## 2026-10-15 — Flutter analyzer parse regression corrected
+
+- Developer-provided `flutter analyze` output exposed a malformed orphan debug block in `webview_bridge_service.dart`, which caused a Dart parse failure and cascading analyzer errors. Removed the orphan block in `a2a7487d277ac398d84dc5a17f65949ea68301e9`.
+- Focused tests and analyzer must be rerun against this branch; no pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-15 — Execution SSE extraction diagnostics (validation pending)
 
 - Latest supplied macOS trace: ChatGPT SSE capture is 7,552 characters and marked extracted, but only a 108-byte non-JSON response reaches Backend. The raw stream was not included, so the reconstruction failure is not yet proven.
