@@ -57,9 +57,9 @@ class CodingTaskDecomposerTest(unittest.TestCase):
     def test_markdown_extraction_strips_provider_chrome_before_document(self):
         task = "Create workspace_e2e_test.md with one title and three bullet points."
         response = (
-            "Skip to content\\nChatGPT\\nHere is the file:\\n\\n"
-            "# Workspace E2E Test\\n\\n"
-            "- First item\\n- Second item\\n- Third item"
+            "Skip to content\nChatGPT\nHere is the file:\n\n"
+            "# Workspace E2E Test\n\n"
+            "- First item\n- Second item\n- Third item"
         )
 
         source = self.decomposer.extract_source(
@@ -70,8 +70,8 @@ class CodingTaskDecomposerTest(unittest.TestCase):
 
         self.assertEqual(
             source,
-            "# Workspace E2E Test\\n\\n"
-            "- First item\\n- Second item\\n- Third item",
+            "# Workspace E2E Test\n\n"
+            "- First item\n- Second item\n- Third item"
         )
 
     def test_markdown_extraction_rejects_provider_description_instead_of_document(self):
@@ -130,7 +130,7 @@ class CodingTaskDecomposerTest(unittest.TestCase):
 
     def test_provider_webview_chrome_is_not_written_to_source(self):
         source = self.decomposer.extract_source(
-            "Skip to content\n"
+            "Skip to content\nChatGPT\nHere is the file:\n\n"
             "ChatGPT\n\n"
             "import 'package:flutter/material.dart';\n\n"
             "class Test01 extends StatelessWidget {\n"
