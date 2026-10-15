@@ -1,3 +1,11 @@
+## 2026-10-15 — Markdown artifact generation correction (local validation pending)
+
+- The follow-up request routed successfully to ChatGPT, but the .md artifact failed before Action creation because the decomposer used a source-code prompt and the extractor accepted only code-shaped output. The recorded terminal reason was provider_response_not_executable.
+- The current branch now uses extension-aware prompts and extraction for Markdown/plain-text artifacts, validates requested Markdown heading/list structure, and rejects the observed descriptive response rather than writing it as a file.
+- Focused local tests and a fresh macOS Desktop E2E are pending. This is implementation-only evidence; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Provider capability alias routing fix (local validation pending)
 
 - The reported real task was admitted successfully but failed during provider selection: the task router required `coding`, while the enabled bundled ChatGPT/Claude definitions declared `code-generation`; no routing candidates were produced.
