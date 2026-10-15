@@ -1,3 +1,9 @@
+## 2026-10-15 — Explicit SSE capture completion guard
+
+- A terminal marker no longer overrides `capture_complete=false`; execution acceptance requires explicit capture completion and complete bridge transfer.
+- Added regression coverage for terminal marker with incomplete capture.
+- Validation pending; no successful Workspace artifact creation is claimed.
+
 ## 2026-10-15 — Desktop execution SSE completion gate
 
 - Prevented ChatGPT execution response acceptance until the captured SSE stream is complete.
