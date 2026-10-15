@@ -744,6 +744,65 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
             self.assertIsNotNone(provider_result)
             self.assertEqual(provider_result["requests"][0].parameters["path"], "Batch25Acceptance/README.md")
 
+    def test_registered_json_artifact_is_rejected_before_workspace_mutation_when_invalid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace = workspace_manager.create_project_workspace(
+                "project-json-artifact",
+                "workspace-json-artifact",
+            )
+            execution_workspace = WorkspaceManager(project_workspaces_root=workspace.root_path.parent)
+            execution_workspace.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(execution_workspace)
+            registry = ActionRegistry()
+            registry.register(CreateFileAction(filesystem))
+            executor = _ProductionTaskExecutor(
+                ActionExecutor(
+                    registry,
+                    workspace_manager=execution_workspace,
+                    command_executor=CommandExecutor(),
+                ),
+                execution_workspace,
+                project_name="project-json-artifact",
+                output_contract_binding=TaskOutputContractBinding(
+                    contracts=(
+                        TaskOutputContract(
+                            task_id="task-create-json",
+                            relative_path="project-json-artifact/data/result.json",
+                            mode=TaskOutputMode.CREATE_FILE,
+                        ),
+                    )
+                ),
+                filesystem_manager=filesystem,
+            )
+            executor._provider_bridge = SimpleNamespace()
+
+            class _Runtime:
+                async def execute(self, **_):
+                    return SimpleNamespace(
+                        status=SimpleNamespace(value="completed"),
+                        response={"result": "{invalid json"},
+                        selected_provider_id="provider-production",
+                        terminal_reason="",
+                    )
+
+            executor._provider_runtime = _Runtime()
+            task = Task(
+                id="task-create-json",
+                mission_id="mission-json-artifact",
+                project_id="project-json-artifact",
+                title="Create JSON artifact",
+                description="Create a valid JSON document.",
+                acceptance_criteria=("project-json-artifact/data/result.json exists.",),
+            )
+            routing = SimpleNamespace(outcome=SimpleNamespace(session=object()))
+
+            result = asyncio.run(executor._execute_provider_task(task=task, routing=routing))
+
+            self.assertEqual(result.status, TaskStatus.FAILED)
+            self.assertFalse((workspace.root_path / "project-json-artifact" / "data" / "result.json").exists())
+            self.assertIsNone(executor.provider_result_for(task.id))
+
     def test_provider_actions_are_rejected_when_path_does_not_match_acceptance_contract(self):
         with tempfile.TemporaryDirectory() as directory:
             workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
