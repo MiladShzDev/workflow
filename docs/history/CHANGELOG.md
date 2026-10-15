@@ -1,3 +1,9 @@
+## 2026-10-15 — Verify registered artifact output through Workspace read-back (validation pending)
+
+- After canonical Action success, registered text formats are now read back through the existing `FileSystemManager`; exact content, byte size, SHA-256, and format validity must match before the task is reported completed.
+- `GenericProjectExecutionComposition.execute` accepts the existing manager as an optional input and forwards it to `TaskOutputContractExecutor`. A registered-format contract fails closed at executor construction if the read-back manager is missing; unknown legacy source extensions preserve behavior.
+- Added focused constructor tests. Tests/static analysis have not been run locally. Application call-site wiring and real Workspace verification remain pending. Batch 25.8 is not accepted.
+
 ## 2026-10-15 — Batch 25.8 registry-owned format inference (validation pending)
 
 - Reused the existing `ArtifactCapabilityRegistry` as the single extension-to-format lookup rather than adding another mapping in the decomposer or action layer.
