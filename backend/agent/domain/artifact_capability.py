@@ -223,7 +223,7 @@ class ArtifactCapabilityRegistry:
         """
         if not isinstance(relative_path, str) or not relative_path.strip():
             return None
-        normalized_path = relative_path.replace("\\\\", "/")
+        normalized_path = relative_path.replace("\\", "/")
         suffix = PurePosixPath(normalized_path).suffix.lower()
         return self._extension_index.get(suffix)
 
