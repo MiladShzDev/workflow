@@ -788,17 +788,18 @@ class ProjectExecutionApplicationBoundary:
             project_workspaces_root=workspace.root_path.parent,
         )
         execution_workspace.set_workspace(str(workspace.root_path))
+        filesystem = FileSystemManager(execution_workspace)
         action_registry = ActionRegistry()
         command_executor = CommandExecutor()
         action_registry.register(ProcessAction(self._process_manager, execution_workspace))
         action_registry.register(CommandAction(command_executor, execution_workspace))
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         filesystem_actions = (
-            CreateFileAction(FileSystemManager(execution_workspace)),
-            ReadFileAction(FileSystemManager(execution_workspace)),
-            WriteFileAction(FileSystemManager(execution_workspace)),
-            DeleteFileAction(FileSystemManager(execution_workspace)),
-            MoveFileAction(FileSystemManager(execution_workspace)),
+            CreateFileAction(filesystem),
+            ReadFileAction(filesystem),
+            WriteFileAction(filesystem),
+            DeleteFileAction(filesystem),
+            MoveFileAction(filesystem),
         )
         for action in filesystem_actions:
             action_registry.register(action)
@@ -876,7 +877,6 @@ class ProjectExecutionApplicationBoundary:
                     for task in model.task_graph.tasks
                 },
             )
-        filesystem = FileSystemManager(execution_workspace)
         executor = _ProductionTaskExecutor(
             action_executor,
             execution_workspace,
