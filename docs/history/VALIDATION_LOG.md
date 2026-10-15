@@ -800,3 +800,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Updated `TaskRunner` to forward `execution_intent` first, falling back to `resolved_intent`, into the existing submission path. Added focused integration tests for canonical TASK operation forwarding and existing-workspace artifact routing.
 - Commits: `bb9c18abcfada900a0a23afe9879cb04b06e3e4f`, `abbd9d8dcc0d8fc53aaffcafb60f7fd30f0b3a48`, `d883855b7cfd298178700c5d1982c510a3e308ca`.
 - Tests intentionally not run, per user direction. This is another isolated slice from PR #298, not a merge of the full PR. Remaining branch changes and downstream PR overlap still require ordered reconciliation.
+
+
+## 2026-10-15 — PR #298 canonical execution path slice transferred to main (validation deferred)
+
+- `ExecutionEngine` now routes a pre-admitted canonical `StructuredIntent` through the local `ActionMapper` and existing `_execute_actions` boundary before attempting new NLU/provider planning. Explanation-only provider results remain non-executable for non-coding capabilities, while coding capability keeps its artifact path.
+- `IntentConverter` now preserves explicitly supplied canonical file paths and content (including empty content) instead of overwriting them with raw-text heuristics. Project artifact verification path matching now normalizes separators and avoids duplicating the project directory prefix. Added a focused test for routing a pre-admitted intent through the local action boundary.
+- Commits: `1ebe6b9df1ae83af731775d4f2ca1f8bd9504009`, `3071b2daf5bb5e85bd453ea3c318fb0c103ded17`, `79df10c6dae633125f65ae4d8a5c5222b62540dd`, `29f7fc2e2437e195714cf3a6a856b98741736a84`.
+- Tests intentionally not run per user direction. This remains an isolated transfer from open PR #298; no acceptance is implied.
