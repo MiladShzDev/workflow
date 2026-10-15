@@ -1399,12 +1399,6 @@ class WebViewBridgeService {
             latestSse.trim().isNotEmpty) {
           debugPrint(inspectChatGPTResponseEventDiagnostics(latestSse));
         }
-          debugPrint(
-            'CHATGPT PLANNING RAW ROUTING '
-            'request_capture=' +
-            inspectChatGPTPlanningRoutingThresholds(latestSse),
-          );
-        }
         final extractedProviderResponse =
             extractChatGPTNetworkResponseFromProbePayload(
           decoded,
