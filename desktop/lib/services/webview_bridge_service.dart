@@ -726,7 +726,11 @@ class WebViewBridgeService {
         // lifecycle wait for DOM stability when the provider response surface
         // is known to be unreliable.
         if (networkSemanticResponse != null &&
-            networkResponseAcceptable &&
+            shouldAcceptSemanticNetworkCandidate(
+              networkSemanticResponse,
+              networkResponseAcceptable,
+              semanticStreamComplete,
+            ) &&
             !candidateRejected) {
           final networkFinalResponse = networkSemanticResponse.trim();
           debugPrint(
@@ -929,6 +933,19 @@ class WebViewBridgeService {
     return response.trim().isNotEmpty &&
         streamComplete &&
         !networkResponseAcceptable;
+  }
+
+  @visibleForTesting
+  static bool shouldAcceptSemanticNetworkCandidate(
+    String response,
+    bool networkResponseAcceptable,
+    bool streamComplete,
+  ) {
+    // A plausible snapshot can still be a prefix of the provider response.
+    // Semantic admission must wait until the stream is confirmed complete.
+    return response.trim().isNotEmpty &&
+        networkResponseAcceptable &&
+        streamComplete;
   }
 
   @visibleForTesting
