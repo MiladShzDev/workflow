@@ -1,3 +1,9 @@
+## 2026-10-15 — Shared filesystem boundary and path inference correction (NOT VALIDATED)
+
+- Static source inspection confirms production filesystem actions, artifact read-back, and side-effect reconciliation now receive the same `FileSystemManager` instance. The artifact registry's extension inference normalizes Windows separators, with a regression test added.
+- Local test execution was attempted but could not start: this environment cannot resolve `github.com`, so a checkout could not be obtained. GitHub combined status returned no status entries for the inspected branch head. No test, analyzer, CI, or E2E success is claimed.
+- Next validation: run focused backend tests and static checks in a network-enabled/local checkout, then verify actual Workspace read-back and real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
 ## 2026-10-15 — Production-path artifact validation/read-back wiring (NOT VALIDATED)
 
 - Source change: `_ProductionTaskExecutor` in `backend/agent/runtime/project_execution_application.py` now validates registered text formats using the existing `ArtifactCapabilityRegistry` before canonical Action execution, then reads the file back through the shared `FileSystemManager` and checks exact content, byte size, SHA-256, and format validity.
