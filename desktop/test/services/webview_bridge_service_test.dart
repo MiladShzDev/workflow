@@ -173,6 +173,27 @@ void main() {
   );
 
   test(
+    'execution response is not acceptable before the SSE stream completes',
+    () {
+      const partialArtifact = '# Workspace E2E Test\\n\\n- Verify task admission.';
+      expect(
+        WebViewBridgeService.isAcceptableChatGPTExecutionResponse(
+          partialArtifact,
+          false,
+        ),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isAcceptableChatGPTExecutionResponse(
+          partialArtifact,
+          true,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
     'invalid execution network candidate waits until stream completion',
     () {
       expect(
