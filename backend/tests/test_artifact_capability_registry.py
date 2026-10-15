@@ -53,7 +53,7 @@ def test_malformed_json_and_empty_text_are_rejected() -> None:
         registry.validate(requirement("notes.txt", "text"), "  ")
 
 
-@pytest.mark.parametrize("path", ["../escape.json", "/tmp/escape.json", "folder/../../escape.json"])
+@pytest.mark.parametrize("path", ["../escape.json", "/tmp/escape.json", "folder/../../escape.json", "C:/outside.json", "folder/file.json/"])
 def test_requirement_rejects_workspace_escape(path: str) -> None:
     with pytest.raises(ArtifactCapabilityError, match="workspace-relative"):
         requirement(path, "json")
