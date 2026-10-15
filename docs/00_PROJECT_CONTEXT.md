@@ -1,3 +1,12 @@
+## 2026-10-15 — Incomplete execution SSE acceptance guard (validation pending)
+
+- Latest Desktop log showed execution SSE capture incomplete (12,717 characters, no terminal marker) while the bridge treated a 187-character non-JSON text as acceptable.
+- Desktop execution response acceptance now requires the captured stream to be complete; a focused regression test was added. This change is not yet locally validated.
+- Required: focused Flutter test, `flutter analyze`, and fresh real macOS Desktop E2E confirming exact file read-back and no unrelated changes.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 ## 2026-10-15 — Flutter analyzer parse regression corrected
 
 - Developer-provided `flutter analyze` output exposed a malformed orphan debug block in `webview_bridge_service.dart`, which caused a Dart parse failure and cascading analyzer errors. Removed the orphan block in `a2a7487d277ac398d84dc5a17f65949ea68301e9`.
