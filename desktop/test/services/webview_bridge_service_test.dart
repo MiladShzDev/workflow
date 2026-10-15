@@ -140,6 +140,51 @@ void main() {
     },
   );
 
+  test(
+    'ChatGPT completion marker is rejected as execution response content',
+    () {
+      expect(
+        WebViewBridgeService.isTransientProviderState('Response complete'),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.isAcceptableChatGPTNetworkResponse(
+          'Response complete',
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test(
+    'invalid execution network candidate waits until stream completion',
+    () {
+      expect(
+        WebViewBridgeService.shouldWaitForIncompleteExecutionNetworkResponse(
+          'Response complete',
+          false,
+          false,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.shouldRejectInvalidExecutionNetworkResponse(
+          'Response complete',
+          false,
+          true,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.shouldRejectInvalidExecutionNetworkResponse(
+          'A valid Markdown document',
+          true,
+          true,
+        ),
+        isFalse,
+      );
+    },
+  );
 
   test(
     'planning SSE reconstructs content patches and ignores protocol metadata',
