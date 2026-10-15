@@ -1,3 +1,11 @@
+## 2026-10-15 — Fix scheduler final checkpoint and resume accounting
+
+- Scheduler now returns `COMPLETED` when the requested checkpoint coincides with the final batch, and records initially completed tasks in resume outcomes without redispatching them.
+- Added scheduler regression coverage for resumed execution with precompleted tasks; aligned the provider fail-closed assertion with the existing production reason string.
+- Developer-reported local validation: targeted regressions **4 passed in 0.12s**; the same 14-module backend regression suite **96 passed in 0.83s**.
+- This is focused backend regression evidence, not full Phase 25.7 Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
 ## 2026-10-15 — Add privacy-safe backend planning correction diagnostics
 
 - Added lifecycle logs for first-response normalization rejection, bounded correction start, correction transport failure, correction success, and second-response rejection.
