@@ -1,3 +1,13 @@
+## 2026-10-15 — Batch 25.8 artifact capability registry (NOT RUN)
+
+- Scope: backend/agent/domain/artifact_capability.py, optional format binding in TaskOutputContract, and pre-action validation in TaskOutputContractExecutor.
+- Added tests: backend/tests/test_artifact_capability_registry.py and additional backend/tests/test_task_output_contract.py cases.
+- Required local commands from backend/: python -m pytest tests/test_artifact_capability_registry.py tests/test_task_output_contract.py -q; then relevant Project execution regressions and python -m compileall agent tests.
+- Command result: **NOT RUN**. The current environment has repository connector access but no local checkout suitable for executing these tests.
+- Status: **NOT VALIDATED**. No PASS is claimed. This change is not binary artifact production or Batch 25.8 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
 
 
 ## 2026-10-15 — Provider observer timeout diagnostics (validation pending)
