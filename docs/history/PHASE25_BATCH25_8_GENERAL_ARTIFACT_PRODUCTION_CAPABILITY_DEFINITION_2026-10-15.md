@@ -28,6 +28,21 @@ The design must support adding new formats and domain-specific producers without
 - `docs/protocols/PROVIDER_CONTRACT.md` already requires format-appropriate artifact content and rejects malformed Markdown/text before canonical file creation.
 - The current branch context records Phase 25.7 as OPEN / NOT ACCEPTED, Phase 26 blocked, and local Flutter/E2E validation pending. This batch cannot claim to close those gates.
 
+## 3.1 Confirmed implementation audit (source inspection; not runtime validation)
+
+The following current-branch source files were inspected:
+
+- `backend/agent/actions/registry.py`: the existing `ActionRegistry` registers executable Actions by name. It is an Action registry, not an artifact-format producer/validator registry; it should not be overloaded with format-specific behavior.
+- `backend/agent/actions/create_file.py` and `write_file.py`: current file actions pass content to `FileSystemManager.write_text`; `CreateFileAction` explicitly requires a Python string. This is a text-write boundary, not a binary/container-format production API.
+- `backend/agent/filesystem.py`: existing Workspace-relative path and symlink protections must be reused; any binary-safe write/read extension must preserve those protections and race-resistant filesystem handling.
+- `backend/agent/domain/task_output_contract.py`: `TaskOutputContract` binds Task identity, relative path and mutation mode, with bounded text output. It is a useful existing target-binding contract, but currently does not express format/media type, byte output, producer dependencies, or format-specific acceptance predicates.
+- `backend/agent/project/task_output_contract_executor.py`: `ProjectTaskContentProvider.produce(...) -> str` returns text and the executor delegates mutation to the existing `ActionExecutor`. This is the strongest existing integration seam; do not create a parallel Task executor.
+- `backend/agent/execution/coding_task_decomposer.py`: artifact decomposition uses a hard-coded filename-extension regex and extension-specific prompt branches. This is a concrete genericity gap; replace or progressively delegate extension selection to artifact capabilities rather than growing the regex indefinitely.
+- `backend/agent/domain/verification.py` and `backend/agent/project/project_verification_integrator.py`: verification is evidence-driven and separate from mutation; the integrator explicitly consumes evidence and does not itself inspect files. Artifact evidence should be collected by an authorized verifier and passed through this existing contract.
+- `backend/requirements.txt`: current declared runtime dependencies are primarily the API/runtime stack; no dedicated PDF, DOCX, XLSX, image, audio, or video production/validation library is declared there. Binary-format adapters must therefore declare/check dependencies and cannot assume those toolchains are installed.
+
+This is source inspection only. No local tests, analyzer, build, or Desktop E2E was run by this repository inspection.
+
 ## 4. Target flow
 
 ```
