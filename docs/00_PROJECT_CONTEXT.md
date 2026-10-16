@@ -879,3 +879,8 @@ Current state: Phase 18 remains active. The next batch is not predefined and mus
 ## 2026-10-16 — PR #305 Markdown extraction review checkpoint
 
 Main retains stricter coding-task extraction behavior than the PR source: literal-content requests bypass artifact generation, and Markdown/plain-text artifacts preserve fenced examples. The source globally unwraps fences, so no code was ported. Other selected scheduler/execution/semantic files are identical between main and source. No validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+
+## 2026-10-16 — PR #305 provider capability-reader review checkpoint
+
+The PR source tolerates missing or malformed provider capability metadata in semantic NLU, whereas main calls the capability method directly. This defensive fallback was not ported because it can mask provider contract failures and still select the provider. Capability alias normalization is already present on main. No validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
