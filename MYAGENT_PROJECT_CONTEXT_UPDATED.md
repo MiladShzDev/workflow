@@ -1,3 +1,9 @@
+## Branch migration live review — 2026-10-16
+
+Audit baseline `e83a3d240cc3157b32d278bcc7ce915b61b46988`. #298, #302 and #305 remain OPEN with unresolved cross-layer capability scope. Comparisons: #298 207 ahead / 475 behind (37 files), #302 593 / 475 (51 files), #305 369 / 475 (65 files). Scheduler and artifact-registry implementation/test files already match main; do not duplicate them. No new runtime slice was proven safe to transfer. #307/#308 are CLOSED / MERGED. Validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Branch migration disposition — 2026-10-16 (NOT VALIDATED)
 
 Audit baseline `a86450ff2a5c7d65078ee73bff05b3278c7e3e81`. #307 and #308 are closed/merged. #298, #302 and #305 remain open with unresolved cross-layer scope. History comparisons are #298 207 ahead / 472 behind (37 files), #302 593 / 472 (51 files), #305 369 / 472 (65 files); these are not capability counts. No further safe code slice was established in the latest review. Tests and validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
