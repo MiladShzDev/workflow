@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 workspace-verification delta review
+
+- Kept main's stricter duplicate-path rejection in the visibility verifier and terminal-request guards in task evidence endpoints; source does not preserve both protections in the corresponding code.
+- Execution-engine changes were not independently ported. Workspace service/UI and explorer test files are already identical to the source snapshot. No validation commands were run; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 cancellation-race review (no code ported)
 
 - Deferred source-side early cancellation, bounded pending IDs, and page cancellation signalling because they interact with request lifecycle/controller activation and were not validated against ID reuse and stale-cancellation races.
