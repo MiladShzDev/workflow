@@ -135,6 +135,36 @@ class FileSystemManagementTests(unittest.TestCase):
             self.assertFalse((root / "old").exists())
             self.assertEqual((root / "new" / "file.txt").read_text(encoding="utf-8"), "x")
 
+    def test_move_rejects_existing_destination_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            source = root / "source.txt"
+            destination = root / "destination.txt"
+            source.write_text("source content", encoding="utf-8")
+            destination.write_text("destination content", encoding="utf-8")
+            filesystem = self._filesystem(root)
+
+            with self.assertRaises(FileExistsError):
+                filesystem.move_file("source.txt", "destination.txt")
+
+            self.assertEqual(source.read_text(encoding="utf-8"), "source content")
+            self.assertEqual(destination.read_text(encoding="utf-8"), "destination content")
+
+    def test_move_rejects_existing_destination_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            (root / "source.txt").write_text("source content", encoding="utf-8")
+            (root / "destination").mkdir()
+            filesystem = self._filesystem(root)
+
+            with self.assertRaises(FileExistsError):
+                filesystem.move_file("source.txt", "destination")
+
+            self.assertTrue((root / "source.txt").exists())
+            self.assertTrue((root / "destination").is_dir())
+
     def test_move_rejects_destination_through_symlink(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
