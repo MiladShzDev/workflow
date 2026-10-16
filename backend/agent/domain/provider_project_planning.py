@@ -321,7 +321,8 @@ class ProviderProjectPlanningAdapter:
                         "relative_path": "string",
                         "mode": "create_file",
                         "section": None,
-                        "symbol": None
+                        "symbol": None,
+                        "format_id": None
                     }]
                 },
             }
@@ -720,6 +721,7 @@ class ProviderProjectPlanningAdapter:
             mode=mode,
             section=item.get("section"),
             symbol=item.get("symbol"),
+            format_id=item.get("format_id"),
         )
 
     @classmethod
