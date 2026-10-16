@@ -1,3 +1,11 @@
+## 2026-10-16 — PR #305 Desktop response-transport dependency review
+
+- Follow-up full-file review found additional PR #305 behavior not present in current `main`'s Desktop bridge: reject a completed execution stream when extraction yields no response; keep waiting rather than allowing a stable DOM snapshot to bypass an incomplete network stream; reject/wait on malformed execution candidates based on stream completion; and forward a complete but invalid planning candidate to the backend's bounded correction path. The PR also adds response-event structural diagnostics (event operation/path and bounded metadata, without response text).
+- These changes are not a diagnostics-only isolated patch: response acceptance and wait/reject decisions change the transport contract for execution and planning and are interwoven with semantic-admission fallback, stream-completion state, extraction selection, request correlation, and backend correction. Moving only the logger would not resolve the recorded 108-byte non-JSON response, while moving only the rejection/wait branches could introduce false failures or timeouts if extraction/capture completion semantics differ. Do not port these fragments independently.
+- Decision: keep PR #305 unmerged and defer this cohesive Desktop transport + backend planning/extraction behavior until its complete contract and local regression/E2E evidence can be reviewed. No code port or PR state change. Static source inspection only; no tests, formatter, analyzer, build, CI, or Desktop E2E run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #299/#300/#301/#304/#305 capability reconciliation (no additional code port)
 
 - Refreshed live PR metadata and reviewed changed-file inventories plus focused patches. PRs #299, #300, #301, #304, #305 remain OPEN / Draft / NOT MERGED. Their current heads are respectively `1d378bb4c699c5d94c5be7c15fd3705731ff8816`, `18da74cae6436f1a354657f6683b8abc7e91a390`, `d143a5f8dcb175b663663cf112fdc4e38510d9da`, `a8d20e0de93765b55f1e00a144659ac84ed1549d`, and `0a24773588e9f27931ad4626ae06b675a9392592`. The live open-PR search still returns the same seven tracked PRs (#298, #299, #300, #301, #302, #304, #305).
