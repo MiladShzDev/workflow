@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #305 defensive provider capability metadata handling (validation pending)
+
+- Added `_declared_provider_capabilities` to safely normalize optional provider capability metadata for ranking and prompt vocabulary generation. Missing/non-callable readers and malformed containers are treated as unavailable metadata; reader exceptions are not suppressed.
+- Target commit: `68c717ac6bce33f6c351e6c8bc4b95148fe08616`; source PR #305 head `0a24773588e9f27931ad4626ae06b675a9392592`.
+- This is a bounded defensive compatibility change, not validation evidence. No tests, formatter, analyzer, build or Desktop E2E were run; phase gates unchanged.
+
 ## 2026-10-16 — PR #304 Phase 28 acceptance definition transferred (gated)
 
 - Added the documentation-only Phase 28 acceptance definition at `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`.
