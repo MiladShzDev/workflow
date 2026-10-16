@@ -1,3 +1,29 @@
+## 2026-10-16 — Capability-level transfer audit for closed and open migration PRs
+
+Fresh GitHub PR metadata and source-file read-back were used. Compare counts below reflect divergent commit histories, not missing-capability totals.
+
+### Closed PR capability disposition
+
+| PR | Capability checked against `main` | Final disposition |
+|---|---|---|
+| #299 `fix/workspace-ui-auto-refresh` @ `1d378bb4c699c5d94c5be7c15fd3705731ff8816` | `desktop/lib/main.dart` contains task-terminal `refreshWorkspaceEntries()` and refresh-token increment; `desktop/lib/screens/workspace_explorer.dart` reacts to `refreshToken`; `desktop/test/screens/workspace_explorer_refresh_test.dart` exists on `main`; the validation log records the scope. | **CAPABILITY TRANSFERRED / PR ALREADY CLOSED.** Preserve source ref because it is part of the stacked migration history. No branch deletion. |
+| #300 `fix/semantic-admission-verification-operations` @ `18da74cae6436f1a354657f6683b8abc7e91a390` | `backend/agent/semantic/nlu.py` recognizes `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results`; canonical dependency normalization and bounded provider-failure diagnostics are present. The regression test `backend/tests/test_semantic_admission_verification_operations.py`, WebView native error diagnostics, and bridge documentation are present on `main`. | **REVIEWED CAPABILITY SCOPE TRANSFERRED / PR ALREADY CLOSED.** This is not a claim that all historical commits were merged. Keep source ref as #302 uses it as its base. |
+| #301 `fix/phase25-7-semantic-sse-capture-limit` @ `d143a5f8dcb175b663663cf112fdc4e38510d9da` | Its interaction-aware diagnostics and `at_capture_limit` evidence are present on `main`. The PR's proposed 256 KiB capture limit is not present; current `main` uses a 1 MiB finite limit with matching assertions. | **DIAGNOSTIC CAPABILITY TRANSFERRED; 256 KiB LIMIT SUPERSEDED, NOT PORTED. PR ALREADY CLOSED.** Do not reapply its stale cap. Preserve source ref as #302 is stacked on this history. |
+| #304 `phase28-product-capability-correctness-acceptance` @ `a8d20e0de93765b55f1e00a144659ac84ed1549d` | Phase 28 contract, definition, roadmap registration, project context, changelog and validation entry are present on `main`; Phase 28 remains explicitly RESERVED / NOT ACTIVE. | **DOCUMENTATION SCOPE TRANSFERRED / PR ALREADY CLOSED.** No Phase 28 activation implied. Preserve source ref. |
+| #306 `fix/execution-response-contract-2026-10-15` @ `f14989b4676315c800b068bb76baca897807225c` | Bounded canonical execution-response acceptance gate, regression cases and Desktop contract are present on `main`. | **CAPABILITY TRANSFERRED / PR ALREADY CLOSED AND MERGED INTO NON-MAIN BASE.** Preserve source ref; no claim of whole branch-history merge. |
+
+### Open PR disposition — live heads rechecked
+
+| PR | Live head | Compare against `main` | Final action |
+|---|---|---:|---|
+| #298 | `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | 207 ahead / 424 behind; 37 compared files | **KEEP OPEN.** Existing-workspace admission is on `main`, but remaining planning, scheduler/checkpoint, execution/intent and Desktop changes remain coupled. |
+| #302 | `b37533d2c4a7930f6d138ddc7c150f63105609d7` | 593 ahead / 424 behind; 51 compared files | **KEEP OPEN.** Visibility verification and selected diagnostics exist on `main`; adaptive SSE capture, terminal detection, cancellation/lifecycle, semantic fallback freshness and WebKit recovery remain coupled. Preserve the current finite 1 MiB capture limit and cancellation contract. |
+| #305 | `0a24773588e9f27931ad4626ae06b675a9392592` | 369 ahead / 424 behind; 65 compared files | **KEEP OPEN.** Alias routing and extension-aware extraction are on `main`; the artifact registry/format binding/read-back integration is not complete as a production slice. The branch executor can report read-back mismatch after mutation without restoring the prior file. Design rollback-safe transaction semantics before porting. |
+
+**Final decision:** PRs #299, #300, #301, #304 and #306 are already closed; their reviewed capability scopes are transferred or explicitly superseded as stated above. No additional PR state change is required for them. Keep #298, #302 and #305 open because their remaining capabilities are not fully reconciled. Do not delete source refs, including stacked bases. No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run in this audit; code capability presence is not test-pass evidence. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Fresh live-head audit and final migration dispositions
 
 Live PR metadata was re-read and open heads were compared with current `main`. Compare counts describe divergent Git history, not a count of missing capabilities.
