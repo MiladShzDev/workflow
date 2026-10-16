@@ -1,6 +1,6 @@
 ## 2026-10-16 — Final live-head reconciliation for branch migration
 
-- Refreshed the authoritative `docs/history/BRANCH_MIGRATION_REGISTER.md` against current GitHub PR metadata and `main` at `292c2b30e716f1b3346df7541a2df59843fe8f86`.
+- Refreshed the authoritative `docs/history/BRANCH_MIGRATION_REGISTER.md` against current GitHub PR metadata and the audit-start `main` snapshot `292c2b30e716f1b3346df7541a2df59843fe8f86`.
 - #298 remains OPEN (207 ahead / 402 behind; 37 files), #302 remains OPEN (593 ahead / 402 behind; 51 files), and #305 remains OPEN (369 ahead / 402 behind; 65 files): each still has cross-cutting capabilities not fully transferred, so neither whole-branch merge nor closure is safe.
 - #299, #300, #301 and #304 remain CLOSED / UNMERGED for their reviewed duplicate/superseded scopes. #306 remains CLOSED / MERGED into a non-main base; its bounded execution-response gate is separately on `main`. No source branch refs were deleted.
 - Static comparison and document read-back only. No tests, formatters, analyzers, builds, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
