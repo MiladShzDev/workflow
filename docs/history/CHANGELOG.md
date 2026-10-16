@@ -1,3 +1,12 @@
+## 2026-10-16 — Fresh live-head branch migration audit
+
+- Refreshed `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `b7063b9c97f650893d750038e03877f3ba009c24`) with current live PR states and compare counts: #298 207 ahead / 421 behind (37 compared files), #302 593 / 421 (51), #305 369 / 421 (65). These are divergent-history counts, not missing-capability counts.
+- #298 remains open: admission is represented on `main`, but planning/scheduler/execution/intent/Desktop changes remain coupled. #302 remains open: visibility verification is present, but SSE/cancellation/lifecycle/fallback recovery remain coupled. #305 remains open: aliases and text extraction are present; artifact registry/format binding/read-back integration is incomplete, and the branch executor lacks rollback after read-back mismatch.
+- #306 is complete for its reviewed bounded execution-response capability on `main`; its PR is already closed/merged into a non-main base. #299/#300/#301/#304 remain closed unmerged for recorded scopes. All source refs are preserved.
+- No runtime code was ported and no PR was closed in this pass because no open branch is fully migrated and no safe isolated runtime slice was established. Static inspection and read-back only; no tests, formatters, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live-head migration decisions refreshed
 
 - Refreshed `docs/history/BRANCH_MIGRATION_REGISTER.md` from live PR state and current compare baseline `1c35c7e2758d5052a2da8f3aca6a8d3daa3d1ae9` (register commit `48ee59a7e9d60972d7a3cf63f83264f1fc8f54a4`).
