@@ -1885,3 +1885,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Ported a narrow, request-safe part of PR #302's stream-terminal handling to `main`: while capturing the cloned ChatGPT conversation stream, an explicit SSE `data: [DONE]` marker now marks the capture complete and requests reader cancellation, even if the cloned reader otherwise stays open. State publication remains generation-scoped; the existing byte cap remains in force. Did not port status/end-turn patch heuristics because this capture hook does not currently establish request-scoped proof that such events belong to the current assistant response.
 - Commit: `5e44cb51dcc0afcfc499bdd805f133c358fa6202`.
 - Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. This does not establish test success or Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-16 — PR #298 residual-slice reconciliation (no duplicate code)
+
+- Compared source head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` with current `main` for `application_intent_integration.py` and `execution_engine.py`. The canonical intent adaptation, existing-workspace routing, and guarded local ActionProtocol path are already present on `main`; no duplicate code transfer was needed.
+- Updated the migration register and changelog. PR #298 remains open/Draft and the flow remains unaccepted. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
