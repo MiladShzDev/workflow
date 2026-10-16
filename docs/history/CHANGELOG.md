@@ -1007,3 +1007,12 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - PR #298 remaining semantic execution/path/action reconciliation is coupled across admission, contracts, Workspace security and verification; no isolated safe code transfer was justified.
 - PR #300's semantic operation guidance is already on main. Native WebKit error-detail logging was not copied because its content is not proven safe for logs and would not itself repair process termination.
 - Static review only; no validation commands run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+### 2026-10-16 — Live branch migration reconciliation (NOT VALIDATED)
+
+- Re-read current main and live PR metadata. Audit baseline before documentation changes: `b7cb344ae728605ca6436a41cbf4a24096af394a`.
+- #298 remains OPEN/non-mergeable (207 ahead / 490 behind); #302 remains OPEN and stacked on a non-main base (593 / 490); #305 remains OPEN/non-mergeable (369 / 490). These are history divergence counts, not missing-capability counts.
+- No additional safe code/test slice was transferred: inspected candidate tests depend on runtime contract or request-lifecycle changes that are not independently present on main. #298/#302/#305 remain Partially migrated / Unresolved and must stay open.
+- #306 is merged into #305's branch, not proven merged into main. #307/#308/#309/#310 are merged into main for their explicitly bounded slices only. #299/#300/#301/#304 are closed/unmerged per live metadata; #301's non-null merge SHA conflicts with merged=false and must not be treated as merged without ancestry/content proof.
+- Migration Register updated: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `81dc236a662ecbf538865f34af434ee4596af9aa`; this commit records the fresh evidence and decisions.
+- No runtime code changed; no PR was newly closed; no branch ref was deleted. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
