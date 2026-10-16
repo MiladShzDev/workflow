@@ -1,3 +1,31 @@
+## ADR-047 — Bounded Desktop Bridge Cancellation Before Activation
+
+**Status:** Implemented on main; regression tests added but NOT RUN.
+
+**Context**
+
+The `/cancel` HTTP request can race ahead of `/send` reaching the Desktop bridge. Previously, `cancel` rejected every inactive request, so a cancellation accepted by the outer request lifecycle could be lost at this boundary and the later `send` could still submit the prompt.
+
+**Decision**
+
+- Active requests use the existing request-scoped cancellation flag.
+- Cancellation for an inactive, non-empty request ID is recorded in a bounded, one-shot pending set with a maximum of 256 entries.
+- `send` consumes a pending cancellation synchronously before provider-controller lookup, request activation, or any asynchronous wait; it returns `cancelled` without submitting the prompt.
+- Duplicate cancellation for an already pending ID is idempotently accepted. Blank IDs and requests exceeding the pending-set capacity are rejected.
+- Acceptance of a pending cancellation is not evidence that a Provider interaction already in progress was stopped. Existing active-request cancellation semantics remain unchanged.
+
+**Rationale**
+
+This closes the cancel-before-activation race while keeping memory bounded and preserving the WebView bridge as transport rather than execution authority.
+
+**Consequences**
+
+- The Desktop bridge and request lifecycle contracts now explicitly describe pending cancellation semantics.
+- Regression coverage verifies one-shot consumption and that the subsequent same-ID send does not inherit the cancellation.
+- Tests, formatter, analyzer, build, and Desktop E2E were NOT RUN; this is not Phase 25.7 acceptance evidence.
+
+---
+
 ## ADR-046 — Artifact Format Validation at the ArtifactManager Boundary
 
 **Status:** Implemented on main; local validation and end-to-end artifact publication acceptance pending.
