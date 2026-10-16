@@ -2099,3 +2099,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Migration register updated and read back: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `d0c39940b7deeaaaf16deeff2a44561713c29fdb`, blob SHA `7dd7d82adc47c60c7e5c849425adae4db42343d7`.
 - No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
+
+## 2026-10-16 — PR #301 safe SSE diagnostic subset port
+
+- Compared PR #301 with main. Kept main's 1 MiB SSE capture limit; did not port the PR's 256 KiB cap. Ported the bounded diagnostics correction only: semantic-admission diagnostics use `semantic_sse` plus `semantic_sse_complete`, and the summary now reports `at_capture_limit`.
+- Commits on main: implementation `5a2986e6c37dad4b5d59c25df2bb3b5c4e97074b`; regression assertion `193c10fb5978ad19534c60554e53445eb1b5628a`; migration-register entry `a1bc6e80a3e8965ec0d9d0288b9f8ba365a9eef7`.
+- Files were read back from main and the expected markers/blobs were confirmed. Static review only: the new assertion and all other tests remain NOT RUN; no formatter, analyzer, build, CI, or Desktop E2E was run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
