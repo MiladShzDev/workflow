@@ -3,7 +3,7 @@
 - Added optional `TaskOutputContract.format_id` with normalized syntax validation.
 - Production provider-task execution now validates known registered text formats before canonical Action mutation and verifies exact Workspace read-back content, byte size, SHA-256, and format using the shared `FileSystemManager`.
 - Added regression coverage for format ID handling and rejecting malformed registered JSON before Action execution. Tests were NOT RUN.
-- This is an incomplete Phase 25.8 capability: read-back failure can occur after mutation, rollback/concurrent prior-state protection is absent, verified artifacts are not yet registered with `ArtifactManager`, and generic-composition execution has not been wired to this path. Batch 25.8 remains NOT ACCEPTED.
+- This is an incomplete Phase 25.8 capability: read-back failure can occur after mutation and rollback/concurrent prior-state protection is absent. The separate `SoftwareFactoryArtifactBoundary` now validates known registered text formats before `ArtifactManager` registration, but production execution is not automatically wired to that boundary and `ProjectLifecycleComposer.register_artifact` still bypasses format validation. Generic-composition execution also lacks equivalent checks. Batch 25.8 remains NOT ACCEPTED.
 - Commits: `ed638ca4d03e2977f5c71d4c3d73ba2b7e738a4f`, `74e96e9ad869119913dfde28de36f6daf46e4409`, `4c48943c0f31bef2f8d93e0f6f2da69e84caf367`, `295340a9e16b4735893e6f7ee95c35de2160795f`.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
