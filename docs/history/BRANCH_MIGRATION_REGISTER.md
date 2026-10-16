@@ -1,3 +1,12 @@
+## 2026-10-16 — PR #301/#304 live recheck (no new code port)
+
+- Refreshed live PR metadata: #301 remains OPEN / Draft / NOT MERGED (head `d143a5f8dcb175b663663cf112fdc4e38510d9da`, base `fix/semantic-admission-verification-operations`, mergeable=true); #304 remains OPEN / Draft / NOT MERGED (head `a8d20e0de93765b55f1e00a144659ac84ed1549d`, base `main`, mergeable=false). Mergeability is GitHub metadata, not acceptance or validation.
+- PR #301 changes the SSE capture limit from 128 KiB to 256 KiB and changes semantic-admission diagnostics to inspect a different capture source. Main already has a 1 MiB bounded capture limit; adopting the old lower limit would regress headroom, and the diagnostic-source change depends on the probe payload's capture semantics. No code/test patch was transferred.
+- PR #304's Phase 28 contract and registration content are already present on main from the previously recorded documentation slice; no duplicate documentation was added. Phase 28 remains RESERVED / NOT ACTIVE.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED. Source PRs remain open and branches untouched.
+
+---
+
 ## 2026-10-16 — PR #302 remaining SSE/semantic capture review (no code ported)
 
 - Re-read live project rules, root context, migration register, and PR #302 status. PR #302 remains OPEN / Draft / unmerged at head b37533d2c4a7930f6d138ddc7c150f63105609d7.
