@@ -631,3 +631,10 @@
 - Compared the remaining candidate executor, scheduler, semantic converter/resolver, and task-runner files against the live source refs; inspected files are already identical to main, so no duplicate code was copied.
 - Rejected PR #301's obsolete 128→256 KiB SSE capture-cap change; main retains the bounded 1 MiB bridge foundation. Native WebKit exception-detail logging was not ported because its details are not guaranteed to exclude sensitive data.
 - No validation commands were run. PRs #298, #300 and #301 remain open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+### 2026-10-16 — PR #298/#299/#305 dependency-boundary review
+
+- PR #299 Workspace refresh changes are already present on main; no stale Explorer overwrite was made.
+- PR #298/#305 execution, provider routing, durable operation reconciliation and artifact-capability changes remain coupled across admission, verification, secure Workspace read-back and rollback boundaries. No isolated code change was justified in this pass.
+- Static review only; no validation commands run. PRs #298, #299 and #305 remain open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
