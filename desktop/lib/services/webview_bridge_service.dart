@@ -117,9 +117,11 @@ class WebViewBridgeService {
 
     _startRequest(requestId);
 
-    final initialSnapshot = await _readProviderResponseSnapshot(controller, provider);
-
     try {
+      // Snapshot acquisition belongs to the request lifecycle. Keep it inside
+      // try/finally so a WebView/JavaScript failure cannot leak active state.
+      final initialSnapshot = await _readProviderResponseSnapshot(controller, provider);
+
       if (_isCancelled(requestId)) {
         return _failure(provider, requestId, 'cancelled');
       }
