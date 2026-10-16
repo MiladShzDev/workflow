@@ -26,6 +26,13 @@ class CodingTaskDecomposerTest(unittest.TestCase):
 
         self.assertIsNone(plan)
 
+    def test_natural_language_literal_content_request_stays_on_local_semantic_path(self):
+        plan = self.decomposer.decompose(
+            'task: create a file named acceptance_probe.txt containing exactly the text "MYAGENT_ACCEPTANCE_OK"'
+        )
+
+        self.assertIsNone(plan)
+
     def test_provider_source_is_extracted_from_markdown_code_fence(self):
         source = self.decomposer.extract_source(
             "Here is the file:\n\n```dart\n"
