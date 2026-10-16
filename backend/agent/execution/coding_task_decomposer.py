@@ -145,7 +145,7 @@ class CodingTaskDecomposer:
         )
         if not is_document_artifact:
             fenced = re.findall(
-                r"\x60\x60\x60(?:[A-Za-z0-9_+-]+)?\\s*\\n?(.*?)\x60\x60\x60",
+                r"\x60\x60\x60(?:[A-Za-z0-9_+-]+)?\s*\n?(.*?)\x60\x60\x60",
                 text,
                 flags=re.DOTALL,
             )
