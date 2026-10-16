@@ -1,3 +1,23 @@
+## 2026-10-16 — PR #302 terminal semantic fallback failure bounded and ported (NOT VALIDATED)
+
+### Contract gap and implementation
+The canonical Request Lifecycle/Desktop Bridge contracts say finalized semantic-admission capture must fail closed instead of being misreported as the generic 60-second transport timeout. Main previously continued observing after a terminal SSE stream with no extractable network semantic payload, even when no fresh valid DOM/body fallback appeared.
+
+Ported this scoped behavior from `fix/adaptive-chatgpt-sse-capture`:
+- `desktop/lib/services/webview_bridge_service.dart`: for `semantic_admission` only, count consecutive missing/rejected fallback samples when capture is available, the SSE stream is terminal, and no network semantic response exists. After three consecutive misses (with the existing one-second poll interval), return `semantic_payload_missing` or `semantic_fallback_rejected`. A valid fallback resets the counter. Incomplete streams and other interaction kinds do not trigger the terminal gate.
+- `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`: added helper-level regression coverage for misses 1/2/3, incomplete stream, valid fallback, and rejected fallback.
+- Updated Request Lifecycle and Desktop Bridge contracts; added ADR-048.
+- The 1 MiB SSE capture cap remains unchanged. Adaptive 4–8 MiB capture was not adopted.
+
+Status: **PARTIALLY PORTED — NOT VALIDATED — NOT ACCEPTED**. Regression tests were added but NOT RUN. This is not a real macOS Desktop E2E result and does not close PR #302. PR #302 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED for freshness correlation, broader lifecycle/recovery coupling, active-provider cancellation proof, and real Desktop acceptance.
+
+Commits: implementation `f598570da2988753dd68ce6a371b7b7960920efa`; tests `94cf79443b6c64f596407710b74635330ea52df7`; Desktop contract `2f82aa90e4d67113c80b8b0766fe1ead4c89e4de`; ADR-048 `333cdf9d8cdedd126b6c1820d55d8524826db8dc`; Request Lifecycle contract `0bac76688f21eaebb0da7e7610afa7351be3e7bb`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Contract-driven reconciliation of open PR capabilities (NOT VALIDATED)
 
 Live baseline: `main` at `2611a4b5f4aa781fe5d639ce91ca3a250ab6c159` before this audit entry.
