@@ -1,3 +1,12 @@
+## 2026-10-16 — Live branch migration disposition reconciled
+
+- Refreshed PR metadata and compare results against `main` `02e00f1d6ec584493a6b4b767450b92c2c5aecc2`; authoritative matrix is at the top of `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+- #299/#300/#301/#304/#306 were already closed; their reviewed capability scopes are on `main` or explicitly superseded. PR #306's bounded execution-response gate is present on `main`, though its historical branch was merged into #305's non-main base.
+- #298/#302/#305 remain open because their remaining changes are coupled or unsafe to port unchanged. In particular, #305's format-aware artifact registration/read-back requires rollback-safe mutation semantics. The defensive ActionExecutor logging adjustment is already present on `main`; it was not duplicated.
+- No branch refs deleted; stacked bases preserved. No runtime change made because no additional dependency-complete, rollback-safe production slice was established in this pass. No tests, formatters, analyzers, builds, CI/GitHub Actions or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Branch capability transfer reconciliation
 
 - Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `b3e98711f09e0478c3103232076c95dd88518823`) after checking live PR metadata and reading current `main` source files.
