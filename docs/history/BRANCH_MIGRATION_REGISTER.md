@@ -1,3 +1,27 @@
+## 2026-10-16 — Final disposition matrix from live PR heads
+
+Audit baseline: `main` commit `281cbe30f020712b231bf69673880bae8963dd99`. GitHub compare counts below describe divergent history, not missing-feature counts. The live PR metadata and current branch heads were re-read for this disposition.
+
+| PR | Head branch | Current PR state | Migration disposition | Required action |
+|---|---|---|---|---|
+| #298 | `fix/existing-workspace-task-admission` | OPEN / unmerged | PARTIAL / NOT MIGRATED. Existing-workspace admission is on `main`, but remaining changes span planning, scheduling, execution, semantic intent, Desktop bridge and contracts. Compare: 207 ahead / 415 behind; 37 files. | KEEP OPEN. No whole-branch merge; next work must isolate and reconcile one complete execution/admission contract slice. |
+| #299 | `fix/workspace-ui-auto-refresh` | CLOSED / unmerged | CLOSED AS SUPERSEDED for the reviewed scope; not evidence that every branch commit was ported. | Keep PR closed. Preserve source ref; no branch deletion. |
+| #300 | `fix/semantic-admission-verification-operations` | CLOSED / unmerged | CLOSED AS SUPERSEDED for the reviewed scope; not evidence that every branch commit was ported. | Keep PR closed. Preserve source ref; no branch deletion. |
+| #301 | `fix/phase25-7-semantic-sse-capture-limit` | CLOSED / unmerged | CLOSED AS SUPERSEDED for the reviewed scope; do not import a standalone capture-limit change that conflicts with current transport/lifecycle contracts. | Keep PR closed. Preserve source ref; no branch deletion. |
+| #302 | `fix/adaptive-chatgpt-sse-capture` | OPEN / unmerged | PARTIAL / NOT MIGRATED. Visibility verification is on `main`; remaining cancellation, lifecycle, terminal-state, SSE bounds, fallback deadlines and UI recovery are coupled. Compare: 593 ahead / 415 behind; 51 files. | KEEP OPEN. Reconcile request lifecycle and cancellation contracts before considering a bounded transport port. |
+| #304 | `phase28-product-capability-correctness-acceptance` | CLOSED / unmerged | CLOSED / RESERVED-SCOPE DOCUMENTATION; not a code-transfer completion claim. Phase 28 remains RESERVED / NOT ACTIVE. | Keep PR closed. Preserve source ref; no branch deletion. |
+| #305 | `fix/provider-capability-alias-routing-2026-10-15` | OPEN / unmerged | PARTIAL / NOT MIGRATED. Capability aliases and extension-aware extraction are on `main`; artifact registry/producer integration remains absent as a complete safe slice. Compare: 369 ahead / 415 behind; 65 files. Its current executor can report read-back mismatch without restoring the previous Workspace file. | KEEP OPEN. Define and implement atomic/rollback-safe artifact transaction across contract, registry, filesystem boundary and production composition before porting. |
+| #306 | `fix/execution-response-contract-2026-10-15` | CLOSED / merged into #305 branch (not directly merged to `main`) | CAPABILITY MIGRATED TO `main`. Its bounded execution-response acceptance gate, focused regression cases and Desktop contract were independently ported and read back on `main` (commits `c1e3aabaa7ddde1a0781dd02517a1113b4f48950`, `f6dee11fc79fe7c007bc3e7eaa324884a5cf7f2d`, `43b5ea9b68fd2b61ec959f7e4c419b097ce76800`). This confirms the reviewed capability, not a blanket claim that every commit from its source history is on `main`. | PR already closed. Keep source ref; no branch deletion. |
+
+### Final branch/PR decision
+
+- No currently open PR has all of its reviewed capabilities reconciled onto `main`; therefore #298, #302 and #305 must remain open. Closing them would conceal outstanding migration work.
+- #299, #300, #301 and #304 stay closed for their reviewed superseded/reserved scopes. #306 stays closed because its bounded capability is already represented on `main`; its PR had already been merged into the non-main #305 base.
+- Do not delete source branch refs: PR closure/merge status is separate from branch deletion, and the repository rules prohibit casual source-ref deletion.
+- No whole-branch merges, force operations, or code changes were made in this audit. Validation is static metadata/source/document read-back only; no tests, formatters, analyzers, builds, CI or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Continued safe-port audit against live branch heads
 
 - Compared the current open PR heads against the exact `main` snapshot `4d6ef4373410c32b01d43f43d3ce747a5a693f0b`. PR heads remain unchanged; ahead/behind counts describe divergent commit history, not a direct measure of missing functionality:
