@@ -794,3 +794,14 @@ This follow-up re-read live PR metadata and compared the three open migration br
 - No branch refs were deleted. Closed PRs and branch refs are separate; the stacked-history branches remain preserved until their dependencies/provenance are explicitly audited.
 - This follow-up found no independent runtime patch that could be safely transplanted without copying a larger cross-layer diff or weakening current contracts. No runtime code changed.
 - Validation was NOT RUN under project restrictions. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — File-level reconciliation of already-present capabilities
+
+This pass inspected exact live file contents on `main` against the open branch heads. The following are **file/capability-level matches**, not proof that the whole PR is complete:
+
+- **#298:** `backend/agent/domain/task_scheduler.py` and `backend/tests/test_task_scheduler.py` have identical Git blob SHAs on `main` and `fix/existing-workspace-task-admission` (`bf933a8212c7560bf87468b9df8cdc2d3714f7f3`, `fa03845916e43942e222f8821189afc8d63d00dd`). Do not copy these files again. Provider planning, execution, application integration, and Desktop bridge remain divergent.
+- **#302:** `desktop/lib/screens/workspace_explorer.dart` and `desktop/test/screens/workspace_explorer_test.dart` have identical Git blob SHAs on `main` and `fix/adaptive-chatgpt-sse-capture` (`7486805126d787dc1357774b4f6576ea554ba33a`, `b93227429d522328a704d948285e8eea31db6497`). Do not copy these files again. `desktop/lib/services/webview_bridge_service.dart`, its tests, execution engine, request lifecycle, and visibility verification still differ.
+- **#305:** `backend/agent/domain/artifact_capability.py` has identical blob SHA on `main` and the branch (`53c8805b8f09fb44d1206e4063b6b8de933dce95`). Provider routing source lines also match line-for-line despite a different blob SHA. Do not reapply the alias/registry slice. `backend/agent/execution/coding_task_decomposer.py` on main additionally preserves Markdown/plain-text document fences; the older branch version lacks that guard and must not overwrite main. The output-contract executor and SoftwareFactory registration code still diverge and require a complete, concurrency-safe transaction design before any transfer.
+- **PR disposition:** these exact file matches close only those scoped sub-capabilities. None proves every intended capability and dependency in #298, #302, or #305 has landed or been formally superseded. Keep all three PRs OPEN. #299/#300/#301/#304 remain already CLOSED/UNMERGED; #306 remains already CLOSED/MERGED into #305, not main. No PR state or branch ref was changed.
+- **Validation:** no tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
