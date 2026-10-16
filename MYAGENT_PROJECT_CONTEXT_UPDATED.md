@@ -2541,3 +2541,9 @@ Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE
 - P0: implement expected-prior-state/ownership-safe Workspace publication and reconciliation; then wire verified Artifact registration through the existing ArtifactManager only after exact secure read-back, preserving request/project/task/operation identity.
 - All three PRs remain OPEN / DRAFT / PARTIALLY MIGRATED / NOT ACCEPTED. No closure or remote branch deletion is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+## Migration continuation — 2026-10-16 (source verified; NOT VALIDATED)
+
+A bounded lifecycle-safety improvement from open PR #302 is now on `main` at commit `3e03d00fa84a1c5879176c30c707703b40e5c5ae`: initial Provider response snapshot acquisition is inside the Desktop Bridge request `try/finally`, ensuring the existing request cleanup runs if snapshot acquisition throws. The fetched `desktop/lib/services/webview_bridge_service.dart` blob is `ca31565320335a5743a8ffd2c8e1e61269da2a1f`; the fixed 1 MiB SSE cap remains. Migration Register source verification was finalized in commit `3b138d88d7c0791124154dacec6c19b453203f0b`.
+
+Open PRs #298, #302 and #305 remain PARTIAL / NOT ACCEPTED; no branch is eligible for closure. First implementation priorities remain ownership/expected-prior-state-safe Workspace publication and verified ArtifactManager registration only after exact secure read-back. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
