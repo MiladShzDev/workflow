@@ -2592,36 +2592,46 @@ JSON.stringify({
   /// remains open.
   @visibleForTesting
   static bool isChatGPTSseTerminal(String sseText) {
-    bool isTerminalPatch(dynamic value) {
+    bool isTerminalPatch(dynamic value, [int depth = 0]) {
+      // Provider-controlled JSON must not trigger unbounded recursion.
+      if (depth > 32) return false;
       if (value is List) {
-        return value.any(isTerminalPatch);
+        return value.any((item) => isTerminalPatch(item, depth + 1));
       }
       if (value is! Map) return false;
+
+      // Some provider snapshots carry terminal metadata as ordinary message
+      // fields rather than JSON-patch path/value records.
+      if (value['status'] == 'finished_successfully' ||
+          value['end_turn'] == true) {
+        return true;
+      }
 
       final path = value['p'];
       final operation = value['o'];
       final patchValue = value['v'];
+      final validOperation = operation is String &&
+          (operation == 'replace' || operation == 'add' || operation == 'patch');
       if (path == '/message/status' &&
-          operation is String &&
-          (operation == 'replace' || operation == 'add' || operation == 'patch') &&
+          validOperation &&
           patchValue == 'finished_successfully') {
         return true;
       }
       if (path == '/message/end_turn' &&
-          patchValue == true &&
-          (operation == 'replace' || operation == 'add' || operation == 'patch')) {
+          validOperation &&
+          patchValue == true) {
         return true;
       }
-      if (patchValue is List && patchValue.any(isTerminalPatch)) {
-        return true;
-      }
-      return false;
+
+      // Terminal metadata can be nested in message envelopes or patch values.
+      return value.values.any((nested) => isTerminalPatch(nested, depth + 1));
     }
 
     for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       final payload = line.substring(5).trim();
+      // Keep the explicit SSE terminal marker already present on main.
       if (payload == '[DONE]') return true;
       if (payload.isEmpty) continue;
       try {
@@ -2632,7 +2642,6 @@ JSON.stringify({
     }
     return false;
   }
-
   @visibleForTesting
   static String inspectChatGPTPlanningCandidate(
     String response, {
