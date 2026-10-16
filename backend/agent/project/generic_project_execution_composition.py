@@ -31,6 +31,7 @@ from agent.project.task_output_contract_executor import (
     TaskOutputContractExecutor,
 )
 from agent.actions.executor import ActionExecutor
+from agent.filesystem import FileSystemManager
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 
 
@@ -82,6 +83,7 @@ class GenericProjectExecutionComposition:
         verifier: ProjectTaskVerifier,
         content_provider: ProjectTaskContentProvider | None = None,
         action_executor: ActionExecutor | None = None,
+        filesystem_manager: FileSystemManager | None = None,
         orchestration_policy: ProviderOrchestrationPolicy | None = None,
         routing_policy: RoutingPolicy | None = None,
         recovery_policy: RecoveryPolicy | None = None,
@@ -108,6 +110,10 @@ class GenericProjectExecutionComposition:
             raise TypeError("content_provider must implement ProjectTaskContentProvider")
         if action_executor is not None and not isinstance(action_executor, ActionExecutor):
             raise TypeError("action_executor must be ActionExecutor")
+        if filesystem_manager is not None and not isinstance(filesystem_manager, FileSystemManager):
+            raise TypeError("filesystem_manager must be FileSystemManager")
+        if filesystem_manager is not None and action_executor is None:
+            raise ValueError("filesystem_manager requires action_executor")
         if not isinstance(verifier, ProjectTaskVerifier):
             raise TypeError("verifier must implement ProjectTaskVerifier")
 
@@ -135,6 +141,7 @@ class GenericProjectExecutionComposition:
                 contracts=validated.output_contracts.contracts,
                 content_provider=content_provider,
                 action_executor=action_executor,
+                filesystem_manager=filesystem_manager,
             )
         if not isinstance(effective_executor, ProjectTaskExecutor):
             raise ValueError("executor or the complete content_provider/action_executor pair is required")
