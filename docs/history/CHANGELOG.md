@@ -1,3 +1,11 @@
+## 2026-10-16 — Visibility verifier regression coverage merged
+
+- Merged PR #308 at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`: test-only additions for duplicate evidence after successful verification and invalid expected-path bounds. Test file read back from `main`; tests NOT RUN.
+- Re-audited open PRs against main `8cf8b336a2ea5c088cfe2ce54917831fc423485e`: #298 207/468 (37 files), #302 593/468 (51 files), #305 369/468 (65 files), ahead/behind. All three remain open; no additional full branch migration is established.
+- The #308 source branch ref remains because branch deletion is unavailable through the connector. Validation commands NOT RUN.
+
+---
+
 ## 2026-10-16 — Refreshed branch disposition (NOT VALIDATED)
 
 - Re-audited #298, #302 and #305 against `main` `70150d41094eb4902be83e2787c373358cb64785`. They remain OPEN because their complete cross-layer capability scopes are not migrated; no whole divergent branch was merged.
