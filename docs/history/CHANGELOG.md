@@ -638,3 +638,9 @@
 - PR #299 Workspace refresh changes are already present on main; no stale Explorer overwrite was made.
 - PR #298/#305 execution, provider routing, durable operation reconciliation and artifact-capability changes remain coupled across admission, verification, secure Workspace read-back and rollback boundaries. No isolated code change was justified in this pass.
 - Static review only; no validation commands run. PRs #298, #299 and #305 remain open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+### 2026-10-16 — PR #298 explicit-provider fallback review
+
+- Reviewed the remaining direct admitted-intent execution and explicit-provider fallback changes. They cross the semantic admission/execution boundary and Action validation; exception text logging is not proven free of sensitive content. No code was ported.
+- Static review only; no validation commands run. PR #298 remains open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
