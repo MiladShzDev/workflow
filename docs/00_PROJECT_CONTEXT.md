@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #302 application-intent review checkpoint
+
+The PR's `application_intent_integration.py` changes couple semantic admission, existing-workspace routing, verification metadata, and filesystem action mapping. No portion was transferred because static review without the permitted validation evidence was insufficient to establish safe compatibility. No code or validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 WebKit recovery review checkpoint
 
 WebKit process-termination recovery changes span the widget, manager, provider runtime, and tests, so they were not partially ported without sufficient lifecycle evidence. The bridge-server reason-string delta was also deferred pending compatibility evidence. No code or validation evidence added. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
