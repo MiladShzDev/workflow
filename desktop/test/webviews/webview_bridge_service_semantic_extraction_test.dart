@@ -28,6 +28,7 @@ void main() {
     expect(diagnostics, contains('"valid_json_data_line_count":1'));
     expect(diagnostics, contains('"invalid_json_data_line_count":1'));
     expect(diagnostics, contains('"done_marker_count":1'));
+    expect(diagnostics, contains('"at_capture_limit":false'));
     expect(diagnostics, isNot(contains('SECRET_PLAN_TEXT')));
   });
 
