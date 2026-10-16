@@ -483,6 +483,7 @@ class WebViewBridgeService {
     String? lastSignature;
     String? lastResponse;
     int stableCount = 0;
+    var completedSemanticFallbackMissSamples = 0;
 
     while (DateTime.now().isBefore(deadline)) {
       if (_isCancelled(requestId)) {
@@ -608,6 +609,38 @@ class WebViewBridgeService {
                         snapshot.messageCount,
                       ))
             : false;
+
+        // Once the semantic SSE stream is terminal, allow only a short bounded
+        // window for a fresh DOM/body fallback. Do not turn a known missing or
+        // rejected semantic payload into the generic 60-second timeout.
+        if (interactionKind == 'semantic_admission' &&
+            semanticCaptureAvailable &&
+            semanticStreamComplete &&
+            networkSemanticResponse == null) {
+          if (finalCandidate.isEmpty || candidateRejected) {
+            completedSemanticFallbackMissSamples++;
+          } else {
+            completedSemanticFallbackMissSamples = 0;
+          }
+          if (shouldFailCompletedSemanticFallback(
+            streamComplete: semanticStreamComplete,
+            candidatePresent: finalCandidate.isNotEmpty,
+            candidateRejected: candidateRejected,
+            consecutiveMisses: completedSemanticFallbackMissSamples,
+          )) {
+            final reason = finalCandidate.isEmpty
+                ? 'semantic_payload_missing'
+                : 'semantic_fallback_rejected';
+            debugPrint(
+              'E2E SEMANTIC_FALLBACK_TERMINAL_FAILURE provider=$provider '
+              'request=$requestId reason=$reason '
+              'miss_samples=$completedSemanticFallbackMissSamples',
+            );
+            return _ObservationResult(reason: reason);
+          }
+        } else {
+          completedSemanticFallbackMissSamples = 0;
+        }
 
         if ((interactionKind == 'semantic_admission' ||
                 interactionKind == 'planning') &&
@@ -925,6 +958,18 @@ class WebViewBridgeService {
     return response.trim().isNotEmpty &&
         !networkResponseAcceptable &&
         !streamComplete;
+  }
+
+  @visibleForTesting
+  static bool shouldFailCompletedSemanticFallback({
+    required bool streamComplete,
+    required bool candidatePresent,
+    required bool candidateRejected,
+    required int consecutiveMisses,
+  }) {
+    return streamComplete &&
+        (!candidatePresent || candidateRejected) &&
+        consecutiveMisses >= 3;
   }
 
   @visibleForTesting
