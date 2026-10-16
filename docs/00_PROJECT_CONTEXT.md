@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #302 WebKit recovery review checkpoint
+
+WebKit process-termination recovery changes span the widget, manager, provider runtime, and tests, so they were not partially ported without sufficient lifecycle evidence. The bridge-server reason-string delta was also deferred pending compatibility evidence. No code or validation evidence added. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 UI/TaskRunner reconciliation checkpoint
 
 The Desktop workspace refresh and Backend TaskRunner deltas were reviewed against live source and main. Workspace Explorer and WorkspaceService are identical; the main.dart refresh difference and TaskRunner lifecycle/semantic-admission changes need a more bounded contract before transfer. No code was ported in this pass and no validation commands were run. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
