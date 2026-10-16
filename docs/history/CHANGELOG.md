@@ -1,3 +1,10 @@
+## 2026-10-16 — PR #300 residual semantic-diagnostics reconciliation (NOT VALIDATED)
+
+- Compared the open Draft PR #300 source head `18da74cae6436f1a354657f6683b8abc7e91a390` with current `main`. Its bounded provider failure metadata, semantic field-level rejection diagnostics, verification operation allowlist/prompt, regression test, and WebView native-error logging are already present on `main`; no further code patch was needed.
+- This is a source-scope reconciliation, not PR acceptance or evidence that tests pass. No tests, formatter, analyzer, build, or Desktop E2E were run. PR #300 remains open/Draft; Phase 25.7 remains OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #302 workspace API scoped directory listing (NOT VALIDATED)
 
 - Ported the isolated `GET /api/v1/workspace/scan` change in `backend/api/workspace.py`: an optional `path` query parameter defaults to `.` and is passed to the existing `filesystem.scan(path)` boundary.
