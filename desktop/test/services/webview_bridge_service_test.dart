@@ -198,6 +198,34 @@ void main() {
   );
 
 
+  test('execution responses require a complete canonical Action envelope', () {
+    const valid =
+        '{"actions":[{"name":"create_file","parameters":{"path":"README.md","content":"ok"}}]}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTExecutionResponse(valid, true),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTExecutionResponse(valid, false),
+      isFalse,
+    );
+
+    for (final invalid in [
+      'The file was created successfully.',
+      '{"actions":[]}',
+      '{"actions":[{"name":"create_file"}]}',
+      '{"operations":[{"kind":"create_file","parameters":{}}]}',
+      '{not json}',
+    ]) {
+      expect(
+        WebViewBridgeService.isAcceptableChatGPTExecutionResponse(invalid, true),
+        isFalse,
+        reason: 'must reject invalid execution response: $invalid',
+      );
+    }
+  });
+
   test('planning response extracts a single versioned JSON envelope from Markdown', () {
     const planningJson =
         '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
