@@ -1,3 +1,12 @@
+## 2026-10-16 — PR #298/#302 capability-level reconciliation (no additional code port)
+
+- Re-read the project rules, root context, and this register from live `main`; reviewed the full changed-file inventories and targeted implementation patches for PR #298 and PR #302. Both PRs remain OPEN / Draft / NOT MERGED at heads `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` and `b37533d2c4a7930f6d138ddc7c150f63105609d7`. The live open-PR search still returns the same seven tracked PRs (#298, #299, #300, #301, #302, #304, #305).
+- PR #298's existing-workspace admission fallback, local execution-intent adapter, bounded planning correction, and canonical-content preservation are already represented on `main`; no duplicate port is needed. Current `provider_project_planning.py` intentionally sends only the exception type as correction feedback, while the PR patch includes truncated raw exception text. Keep the safer main behavior; provider/error text is untrusted and may contain sensitive data or instruction-like content. The remaining PR #298 diff crosses semantic admission, planning, Action conversion/validation, task execution, and Desktop transport; no missing independent code slice was established.
+- PR #302's Workspace visibility verifier and task API challenge/evidence endpoints already exist on `main`. Main also retains a finite 1 MiB ChatGPT SSE capture limit and terminal-marker handling. The proposed device-memory-adaptive 1–8 MiB capture would relax the current bound and is not justified by evidence that the 1 MiB cap is the active failure. The PR's task polling diagnostics include status/error text in debug output; this is not accepted as a safe standalone port. Remaining changes span request lifecycle, semantic fallback freshness/correlation, Workspace visibility verification, backend terminal guards, and WebView/task UI behavior; partial transfer risks inconsistent verification and cancellation semantics.
+- Decision: no code port, no merge/close, no branch deletion/creation, and no destructive Git operation. This was static architectural/source review only. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #305 artifact-path dependency audit (no partial port)
 
 - Re-read canonical project rules/context and refreshed live PR metadata before this review. PRs #298, #299, #300, #301, #302, #304, #305 are still OPEN / Draft / NOT MERGED; no new open PR was returned by the live search.
