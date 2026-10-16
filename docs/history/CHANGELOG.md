@@ -1,3 +1,12 @@
+## 2026-10-16 — Migration audit refreshed against latest main
+
+- Rechecked live PR state and compare metadata against `main` `3879b712525d5a9135d4addf4b6919b0df48c2b5`; current migration register commit: `76e2260caa97682a7110f41f49421d6cc322d1a0`.
+- Open PR comparisons: #298 207 ahead / 430 behind (37 files); #302 593 / 430 (51 files); #305 369 / 430 (65 files). These are history-divergence counts, not a measure of missing features.
+- #305 remains unsafe to close: atomic file publication exists, but format validation, prior-state concurrency protection, read-back verification and ArtifactManager registration do not yet share one safe transaction. No runtime code was ported in this pass; do not close #305 until that boundary is implemented and validated.
+- Closed PRs #299/#300/#301/#304/#306 remain closed. Their reviewed capability scopes are present or superseded on `main`; source refs remain preserved due to stacked-history dependencies. No tests/builds/formatters/analyzers/CI/Desktop E2E were run.
+
+---
+
 ## 2026-10-16 — Live branch migration disposition reconciled
 
 - Refreshed PR metadata and compare results against `main` `02e00f1d6ec584493a6b4b767450b92c2c5aecc2`; authoritative matrix is at the top of `docs/history/BRANCH_MIGRATION_REGISTER.md`.
