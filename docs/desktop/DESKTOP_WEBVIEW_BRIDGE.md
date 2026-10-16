@@ -31,6 +31,12 @@ Bridge requestها باید با `request_id` قابل ردیابی باشند �
 - `POST /cancel` برای payload نامعتبر `400` می‌دهد؛ برای request فعال `success: true` و `status: cancelled` و برای request غیر‌فعال `success: false` و `reason: request_not_active` برمی‌گرداند.
 - `GET /response` بدون provider معتبر `400 / invalid_provider` برمی‌گرداند.
 
+## Execution response acceptance
+
+For an interaction that emits `execution_completed`, a stable DOM fallback is not sufficient evidence of executable output. The Desktop bridge must fail closed unless the response is a complete JSON object with a non-empty `actions` list; each action must have a non-empty string `name` and a `parameters` map. Incomplete streams, plain-text success claims, malformed JSON, empty action lists, and wrong-shape payloads must not emit `execution_completed`. Backend ActionProtocol/ActionValidator remains the canonical authorization and execution boundary; this Desktop check is only an early transport-shape gate.
+
+This bounded response-contract slice was ported to `main` on 2026-10-16. Regression coverage was added but not run in this environment; this is not Phase 25.7 acceptance evidence.
+
 ## Failure Handling
 Bridge باید malformed payload، timeout، disconnect و cancellation را به شکل قابل مشاهده مدیریت کند و state جعلی موفقیت تولید نکند.
 
