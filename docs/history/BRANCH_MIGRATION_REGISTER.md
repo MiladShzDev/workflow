@@ -1,3 +1,27 @@
+## 2026-10-16 — Real Workspace write/read-back regression migrated; open branches re-audited
+
+### Transfer
+- **PR #310** — [test: verify real workspace artifact writes and readback](https://github.com/MiladShzDev/workflow/pull/310) — CLOSED / MERGED into `main` at `f1e8d17bb79d1281cad08b4adb6b29c71b7b9034`.
+- Added one regression test to `backend/tests/test_execution_engine_local_actions.py`. It exercises two local `create_file` actions against an isolated temporary Workspace and reads the files back through `FileSystemManager`. Runtime code already existed on main; no production implementation was copied from a divergent branch.
+- The test file was read back and verified after writing. PR merge was confirmed by GitHub. Tests and all prohibited validation remain NOT RUN.
+
+### Open-branch status
+Compared against `main` `da75471a35f27e481b094e1bd7e9c377ea301939` immediately before this register-only update. Ahead/behind values are Git-history counts, not missing-feature counts.
+
+| PR | State | Compare | Decision |
+|---|---|---|---|
+| #298 `fix/existing-workspace-task-admission` | OPEN, unmerged, non-mergeable | DIVERGED; 207 ahead / 486 behind; 37 files | KEEP OPEN. Scheduler/test and planning retry/privacy test coverage are present on main, but execution engine, application intent integration, semantic routing, Desktop bridge and remaining tests are not proven complete as an independent safe slice. |
+| #302 `fix/adaptive-chatgpt-sse-capture` | OPEN, unmerged; stacked on #300-derived base | DIVERGED; 593 ahead / 486 behind; 51 files | KEEP OPEN. WebKit recovery (#307), workspace explorer slices, verifier regressions (#308), and bounded planning tests (#309) are on main; adaptive SSE/capture, cancellation/request lifecycle, visibility verification integration, TaskRunner and Desktop bridge still require cross-layer reconciliation. Do not merge the stacked branch wholesale. |
+| #305 `fix/provider-capability-alias-routing-2026-10-15` | OPEN, unmerged, non-mergeable | DIVERGED; 369 ahead / 486 behind; 65 files | KEEP OPEN. Alias/registry foundations and related tests are represented on main. Production artifact format binding, secure Workspace read-back, concurrency-safe conditional publication/rollback, and ArtifactManager registration/failure semantics remain unresolved. |
+
+### Closure decision
+- No currently open branch is proven to have its entire intended capability transferred or formally superseded. Do not close #298, #302 or #305.
+- #307, #308, #309 and #310 are CLOSED / MERGED. Their source branch refs have not been deleted. #299/#300/#301/#304 remain CLOSED / UNMERGED; #306 remains merged into #305, not main.
+- No branch refs were deleted or force-updated. The available GitHub operations in this session do not expose a branch-ref deletion action.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Provider-planning correction regression tests migrated
 
 Audit baseline before this transfer: `main` `f06db3694a1e9ab52ff203ad231b1da0af1d0c98`.
