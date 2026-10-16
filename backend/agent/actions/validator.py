@@ -115,8 +115,14 @@ class ActionValidator:
                     message="File path must be a string",
                 )
 
-            content = parameters.get("content", "")
-            if content is not None and not isinstance(content, str):
+            if "content" not in parameters:
+                return ActionResult(
+                    success=False,
+                    message="File content is required",
+                )
+
+            content = parameters["content"]
+            if not isinstance(content, str):
                 return ActionResult(
                     success=False,
                     message="File content must be a string",
