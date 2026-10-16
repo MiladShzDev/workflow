@@ -1,3 +1,22 @@
+## 2026-10-16 — Contract-driven reconciliation of open PR capabilities (NOT VALIDATED)
+
+Live baseline: `main` at `2611a4b5f4aa781fe5d639ce91ca3a250ab6c159` before this audit entry.
+
+| PR | Live state | Current disposition |
+|---|---|---|
+| [#298](https://github.com/MiladShzDev/workflow/pull/298) | OPEN / DRAFT / `merged=false`; head `fix/existing-workspace-task-admission` | PARTIALLY MIGRATED / UNRESOLVED. Canonical local-intent execution, `execution_intent` handoff, explicit-provider fallback, scheduler checkpoint/resume behavior, and path/content matching fixes inspected from the branch are already present on main. Main's planning correction intentionally sends only the exception type as feedback, avoiding the branch's raw exception text. The branch's complete divergent history is not proof of missing functionality; keep open for remaining admission/execution integration and acceptance gaps. |
+| [#302](https://github.com/MiladShzDev/workflow/pull/302) | OPEN / DRAFT / `merged=false`; stacked on `fix/semantic-admission-verification-operations` | PARTIALLY MIGRATED / UNRESOLVED. Main already has the canonical Action envelope/fallback rejection, freshness-gated semantic fallback helpers, terminal/capture diagnostics, and a fixed 1 MiB SSE capture bound. The bounded one-shot pre-activation cancellation slice was just ported (ADR-047). Adaptive 4–8 MiB capture, broader cancellation signaling, and coupled Desktop lifecycle/process-recovery work were not adopted as a wholesale patch; local Desktop/E2E evidence remains absent. Do not retarget or merge the stacked PR blindly. |
+| [#305](https://github.com/MiladShzDev/workflow/pull/305) | OPEN / DRAFT / `merged=false` | PARTIALLY MIGRATED / UNRESOLVED. Capability alias matching (`code-generation` ↔ `coding`), Markdown/plain-text generation/extraction, explicit `format_id`, format validation, exact read-back, and generic TaskOutputContractExecutor format/read-back checks are present on main. Main has stronger shared-boundary validation than the branch in the inspected paths. Remaining gaps are transaction-safe Workspace publication, concurrency-aware prior-state protection/rollback, and automatic ArtifactManager registration of verified production/generic output. Keep open. |
+
+Fresh compare to current main reports Git-history divergence (not feature completeness): #298 207 ahead / 591 behind; #302 593 ahead / 591 behind; #305 369 ahead / 591 behind. Their changed-file sets overlap extensively because their histories are divergent; do not use those counts as feature inventories.
+
+No open PR qualifies for closure: each still has unresolved capability/acceptance work. The GitHub connector exposes no branch-ref deletion operation; no branch was deleted and no ref was moved to simulate deletion. Scoped feature disposition is now explicit: already-on-main/superseded items need no duplicate transplant; incomplete items remain listed as first-priority follow-up work.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #302 bounded pre-activation cancellation slice ported (NOT VALIDATED)
 
 ### Contract and implementation disposition
