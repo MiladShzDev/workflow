@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #300 / #302 follow-up checkpoint
+
+- Confirmed PR #300 semantic NLU and PR #302 workspace scan endpoint are byte-identical to main. Retained main's stricter duplicate-path rejection and terminal-request guards in workspace visibility verification. Did not port native WebView exception-detail logging due unresolved sensitive-data risk.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PR #300 and #302 remain OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #305 artifact production seam follow-up checkpoint
 
 - Rechecked provider routing, capability aliases, Markdown extraction, output contracts, and artifact registration against PR #305. Alias matching/routing is already on main; main preserves fenced examples in Markdown/text artifacts, while the PR source unwraps them globally.
