@@ -1627,3 +1627,30 @@ The current open-PR patches were fetched and reviewed beyond the prior filename/
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Targeted branch-source comparison and final closure gate (NOT VALIDATED)
+
+This pass re-read the current root project entrypoint, canonical Provider/Request Lifecycle/Action contracts, ADRs, current open-PR metadata, and selected source files at both main and PR heads. Current live PR state is #298 OPEN/DRAFT (base main, head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`), #302 OPEN/DRAFT (base `fix/semantic-admission-verification-operations`, head `b37533d2c4a7930f6d138ddc7c150f63105609d7`), and #305 OPEN/DRAFT (base main, head `0a24773588e9f27931ad4626ae06b675a9392592`). None is merged.
+
+### Fresh source evidence
+
+- **#305 capability aliases:** main `backend/agent/providers/capabilities.py` blob `1de895a0f4c9ca6ded3c66ad9b78a0d2fb22759f` and PR-head blob `556a62611f864c956e032810774172ea06069100` both define the `code-generation` → `coding` alias and normalize only at matching time. The PR's routing capability is already present on main; no transfer needed.
+- **#305 artifact extraction:** main `backend/agent/execution/coding_task_decomposer.py` blob `3f4ae13c6c7dfcee1351f9378b7c8f4d7272e14d` is newer than PR-head blob `91e1e6bc623ecb6128009f5b39bb151ce363d079` and preserves the explicit-literal-content/local-semantic guard plus newer Markdown/plain-text behavior. Do not replace it with the branch version.
+- **#298 admission/execution:** main and PR head versions of `application_intent_integration.py` and `execution_engine.py` have materially divergent blobs (main `16f301cbbf356f13acc2382b7062bb3fb32e78f9` / `c3a0f2acda6ee96b4c4be0f946cdcf3bac84376d`; branch `90aaa0be2d2d19a319965521611389f8a83825ce` / `e4929e16417e62c64b1085c0433679ec8c20b5d8`). The fallback is not an isolated helper: accepting it without the full Project identity, allowlist, canonical Action and exact Workspace read-back chain would bypass the intended acceptance proof. Keep the capability incomplete; do not transplant these files wholesale.
+- **#302 bridge:** main bridge blob `3e2f5da7237547303df5b455c71c7092cc1c1d37` retains the 1 MiB SSE capture budget, bounded terminal fallback and pre-activation cancellation tombstones. PR head blob `6d0e6ca53441da015650575c98fffc6e22eda52e` changes the capture budget and request-controller/lifecycle handling. This remains coupled to ADR-048 bounded-resource policy, freshness, terminal semantics and cancellation; no bridge transplant.
+- The canonical contracts continue to require untrusted Provider output to pass the Action boundary, exact Workspace read-back for registered formats, lifecycle-safe cancellation, and honest limits around concurrent publication/reconciliation. The remaining ArtifactManager wiring and ownership/prior-state-aware publication are not proven complete by any of these PR heads.
+
+### Final disposition for the currently open migration set
+
+- **#298: PARTIAL / NOT ACCEPTED / KEEP OPEN.** Complete Project identity fallback policy, operation allowlist/path/content validation, canonical Action execution and exact Workspace read-back acceptance.
+- **#302: PARTIAL / NOT ACCEPTED / KEEP OPEN.** Complete freshness, terminal/lifecycle/recovery and active-provider cancellation evidence while preserving the 1 MiB capture cap unless an explicit architecture decision changes it; real Desktop acceptance is outstanding.
+- **#305: PARTIAL / NOT ACCEPTED / KEEP OPEN.** Routing aliases and Markdown/plain-text extraction are already represented on main. Remaining work is safe ownership/prior-state-aware publication/reconciliation and production + generic ArtifactManager registration only after exact Workspace read-back, preserving request/operation identity. Never pass raw exception strings or provider/page content into correction prompts or diagnostics.
+
+No currently open PR satisfies the closure gate: none has all intended capability scope transferred or explicitly superseded with source-level evidence. Therefore no PR was closed. The available GitHub connector has no remote branch-ref deletion operation, so no branch was deleted. Previously merged bounded-slice PRs are not evidence that these three broader PR scopes are complete.
+
+First implementation work on main remains ordered as: (1) ownership/expected-prior-state fingerprint-aware Workspace publication and safe reconciliation; (2) ArtifactManager registration after exact read-back for production and generic paths with identity preserved; (3) #298 admission-to-execution acceptance; (4) #302 lifecycle/freshness/recovery/cancellation and real Desktop acceptance.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
