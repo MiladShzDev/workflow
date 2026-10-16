@@ -258,7 +258,7 @@ class FileSystemManager:
         descriptor = -1
         try:
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(temporary_name, flags, 0o600, dir_fd=parent_fd)
+            descriptor = os.open(temporary_name, flags, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH, dir_fd=parent_fd)
             with os.fdopen(descriptor, "wb") as handle:
                 descriptor = -1
                 handle.write(content.encode("utf-8"))
