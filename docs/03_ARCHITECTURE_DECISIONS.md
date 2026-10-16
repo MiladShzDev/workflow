@@ -1,3 +1,28 @@
+## ADR-045 — Request-scoped Desktop Workspace Visibility Verification
+
+**Status:** Implemented on main; local validation and real Desktop acceptance pending.
+
+**Context**
+
+Filesystem existence and exact-content read-back do not prove that the Desktop Workspace Explorer rendered the requested paths. Root-only scans also cannot establish visibility of nested files.
+
+**Decision**
+
+For semantic metadata containing `ui_visibility_paths`, the backend creates a short-lived challenge scoped to the outer request ID. The Desktop Explorer polls while that request is active, scans each expected path's parent directory, scrolls the expected row into the list viewport, waits for a Flutter frame, checks that the row intersects the viewport, and submits the path with the opaque challenge token. The backend rejects invalid tokens, malformed/traversal paths, unexpected paths, terminal requests, and incomplete evidence. The execution engine waits at most 25 seconds and fails closed unless every expected path is reported. Exact file-content read-back remains an independent check.
+
+**Rationale**
+
+This preserves the boundary between filesystem action success and actual Desktop presentation, prevents a missing UI signal from being reported as success, and correlates evidence to one active request.
+
+**Consequences**
+
+- Added `WorkspaceVisibilityVerifier`, GET/POST challenge endpoints, ExecutionEngine verification integration, Desktop polling/render evidence, and nested-directory navigation.
+- Challenge state is in-memory and is not recovered after backend restart; missing or incomplete evidence fails closed.
+- Tests were added but have NOT been run in this environment. Local backend/Flutter tests, formatting/analyzer and a fresh Desktop E2E remain required.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+---
+
 ## ADR-041 — Copilot Embedded Authentication Boundary
 
 **Status:** Proposed — embedded authentication unresolved; external-browser fallback removed.
