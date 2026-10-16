@@ -1561,3 +1561,22 @@ Implementation order on main remains:
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Additional migration-ref source comparison (NOT VALIDATED)
+
+A fresh branch inventory and targeted main-versus-branch file reads were used to check whether recent `migration/*` refs or older provider/intent refs contain additional safe, missing capability slices. Compare counts are history metadata only.
+
+- `migration/existing-workspace-real-action-readback-test-2026-10-16`: the changed test file `backend/tests/test_execution_engine_local_actions.py` has identical blob SHA on main and branch (`4a2a11902b129fd3277a7e47e3f00cc2e128cbd1)); no transfer needed.
+- `migration/phase25-7-visibility-verifier-regressions-2026-10-16`: `backend/tests/test_workspace_visibility_verifier.py` is identical on main and branch (blob `eda48c72aadaa1ec3e72fc128afd2ad951bd4870)); no transfer needed.
+- `migration/provider-planning-repair-regression-tests-2026-10-16`: branch version of `backend/tests/test_provider_project_planning.py` is older/shorter than main (branch blob `4e487588859961ba20fe9180350882a4f9a1abdc`; main blob `f2a870fc7806edd66320f18fe6772f59dcdd1782`). Main includes later privacy-safe correction failure assertions; do not replace main with the branch version.
+- `migration/phase25-7-webkit-process-recovery-2026-10-16`: compare shows Desktop WebView manager/runtime and tests diverged (4 commits ahead, 165 behind). No whole-file transplant; lifecycle/recovery changes need focused review against current cancellation, process ownership and terminal-state contracts.
+- `fix/intent-converter-persian-file-content`: branch intent converter is older/shorter than main (branch blob `42434d58bf7a53f72f9cb8ff72c03262ebc940bd`; main blob `ac29f3396a66cd98a6a424f95e0e20d347d25922`). Keep main; do not regress current content-extraction behavior.
+- `fix/provider-request-identity-contract`: branch `desktop/lib/services/provider_service.dart` is older than main (branch blob `5acef6dbc604d30115162402933b092a512bd8c9`; main blob `272aa614f3d83c2670bb27d21b5fe2f04171cd08`). No replacement; request identity and polling semantics must be compared as a focused contract slice if any unique behavior is later found.
+- `fix/task-routing-result-lifecycle` and `fix/natural-language-provider-admission` currently compare as behind-only with no branch-only file changes; no transplant is indicated.
+
+These refs do not currently appear as open PRs in the fresh repository-wide open-PR search. This is not proof that the refs may be deleted; no deletion was performed. No source-code changes were made in this pass because the reviewed migration test files are identical to main, other candidates are older than main, or the remaining diff is coupled to lifecycle/security behavior and has not been isolated safely.
+
+Closure/deletion rule remains: preserve refs until every capability is either present on main or explicitly superseded with source-level evidence. Current open PRs #298, #302 and #305 remain PARTIAL / NOT ACCEPTED / KEEP OPEN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
