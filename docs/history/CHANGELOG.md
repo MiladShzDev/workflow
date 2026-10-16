@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 remaining capture review
+
+- Reviewed remaining bridge/service tests and documentation for semantic fallback freshness, completed-stream classification, cancellation, and SSE diagnostics. No further code ported because the changes are coupled to request lifecycle and fail-closed admission invariants.
+- Kept main's 1 MiB capture bound and explicit [DONE] completion behavior. No validation commands run; phase gates unchanged.
+
 ## 2026-10-16 — PR #305 provider/artifact review
 
 - Confirmed selected execution, semantic conversion, and capability-routing files are already identical or already reconciled on main. Deferred coupled planning retry/documentation-contract differences and the Phase 25.8 artifact capability registry; source forwards raw validation feedback whereas main bounds it to exception type/length.
