@@ -1,3 +1,11 @@
+## 2026-10-16 — Closed superseded SSE cap PR #301
+
+- Closed PR #301 without merging because its proposed 256 KiB SSE cap is not accepted; `main` retains the finite 1 MiB cap and the safe content-free diagnostics subset was already ported separately.
+- Retained the source branch; verified the PR is closed and unmerged. No tests, formatter, analyzer, build, CI or Desktop E2E were run.
+- Open tracked migration PRs remain #298, #302 and #305. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Closed fully reconciled migration PRs #299, #300 and #304
 
 - Closed PR #299 without merging: its Workspace refresh-only scope is already present on `main`, including stronger refresh race/load-generation protections. The branch ref was retained.
