@@ -91,3 +91,10 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - Re-read the open Draft PR #298 at source head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` (base `main`) and compared its remaining patches in `backend/agent/runtime/application_intent_integration.py` and `backend/agent/execution/execution_engine.py` with current `main`.
 - The canonical execution-intent adaptation, existing-workspace routing, local ActionMapper/ActionProtocol path, and explicit-provider fallback logic are already present in current `main`; transferring the same hunks again would duplicate existing behavior. The existing-workspace flow remains NOT ACCEPTED until the full acceptance/validation gates are met.
 - No code commit was warranted by this comparison. PR #298 remains OPEN / Draft / NOT MERGED. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #300 residual semantic-diagnostics reconciliation (no duplicate code)
+
+- Re-read open Draft PR #300 at source head `18da74cae6436f1a354657f6683b8abc7e91a390` and compared the semantic resolver, regression test, and WebView diagnostic slice against current `main`.
+- The bounded provider-failure reason/provider diagnostics, field-level semantic rejection diagnostics, verification-operation allowlist and prompt, regression file, and bounded WebKit native-error logging are already present on `main`. No additional unique code hunk was justified; copying the source patches again would duplicate behavior. Older PR documentation text was not copied because it is historical and already represented in the migration ledger.
+- PR #300 remains OPEN / Draft / NOT MERGED. No tests, formatter, analyzer, build, or Desktop E2E were run. Status remains PORTED — NOT VALIDATED; Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
