@@ -1,3 +1,13 @@
+## 2026-10-16 — File-level branch reconciliation (NOT VALIDATED)
+
+- Compared selected live source/test files between open PR heads and `main`. Confirmed exact shared blobs for #298 scheduler + scheduler tests, #302 Workspace Explorer + widget tests, and #305 artifact capability registry. These slices were already in main and were not copied again.
+- Confirmed main's Markdown/plain-text extraction guard is newer than the #305 branch version; do not overwrite it with the branch copy.
+- Updated Migration Register in commit `42e70cb14b5bd5e80a8fe67e1e78053c9c47ddea`; GitHub read-back verified.
+- #298, #302 and #305 remain OPEN because other production files/capabilities differ and are not proven complete. No PR closure or branch-ref deletion occurred.
+- Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Follow-up branch migration audit (NOT VALIDATED)
 
 - Re-read live PR state and compared open branches against audit-start `main` `11d75f4febd60f5de7411e24828a8a5f47285ce9`: #298 207 ahead / 444 behind (37 files); #302 593 / 444 (51 files); #305 369 / 444 (65 files). Divergence counts are not capability-completion metrics.
