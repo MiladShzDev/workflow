@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 WebKit recovery review checkpoint
+
+- WebKit termination recovery is a coupled multi-file lifecycle change and was not partially transferred. The bridge-server reason-string change remains deferred pending consumer compatibility evidence.
+- No code or validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 UI/TaskRunner reconciliation checkpoint
 
 - `desktop/lib/screens/workspace_explorer.dart` and `desktop/lib/services/workspace_service.dart` are byte-identical on main/source. The main.dart workspace-refresh difference was not transferred because replacement could alter current refresh behavior and combining both paths duplicates scans. TaskRunner source changes mix deferred cancellation, semantic-admission race handling, intent selection, and diagnostics; no safe independent hunk was established.
