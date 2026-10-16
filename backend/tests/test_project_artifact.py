@@ -96,7 +96,7 @@ class ProjectArtifactTests(unittest.TestCase):
             artifact = self._manager(root).register(
                 "artifact-1",
                 "op-1",
-                ProjectArtifactKind.BINARY,
+                ProjectArtifactKind.SOURCE,
                 "build.txt",
             )
             self.assertEqual(artifact.byte_size, len(content))
