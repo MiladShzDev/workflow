@@ -246,3 +246,12 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - Inspected its remaining execution-engine and application-intent patches. The source adds direct execution of pre-admitted structured local intents and broadens fallback to an explicitly selected provider when local semantic resolution raises. These changes interact with the admission-to-execution contract, provider selection semantics, action validation, and the existing execution path; the fallback also logs exception text, which is not established as safe for logs. No partial hunk was ported.
 - The proposed existing-workspace predicate accepts a bounded operation vocabulary and path strings, but a static patch review alone does not establish full safety across canonical path resolution, symlink/workspace boundaries, action validation, and UI evidence. No code was transferred.
 - No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #305 artifact production seam and routing follow-up
+
+- Re-read `MYAGENT_PROJECT_RULES.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and this register from `main`. PR #305 remains OPEN / Draft / NOT MERGED at `0a24773588e9f27931ad4626ae06b675a9392592`.
+- Rechecked provider capability/routing diffs: the functional alias matching and routing integration are already present on main; the remaining differences are comments/formatting only. No duplicate or cosmetic code was ported.
+- `backend/agent/execution/coding_task_decomposer.py` on main intentionally preserves fenced examples in Markdown and text artifacts; the PR source globally unwraps fenced blocks and can corrupt literal document content. Main was retained.
+- The artifact production seam remains incomplete as a coherent vertical slice: source introduces `format_id`, a new capability registry, format validators, executor integration, Workspace read-back/hash checks, and ArtifactManager metadata/rollback. These components depend on each other and the canonical text-only Action/filesystem contract; no subset was copied into production without its complete integration and validation evidence. Binary output remains fail-closed.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
