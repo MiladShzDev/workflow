@@ -1,3 +1,14 @@
+## Migration status update — 2026-10-16 (Live contract audit; NOT VALIDATED)
+
+Live GitHub metadata reconfirmed PR #298, #302 and #305 are OPEN / DRAFT / `merged=false`; #302 remains stacked on `fix/semantic-admission-verification-operations`. No merge was inferred from its merge SHA. The refreshed Migration Register records live compare counts and branch-specific capability decisions. Current main already contains the scoped execution-intent/scheduler/path matching, provider capability alias and artifact format/read-back behavior, plus bounded Desktop cancellation and terminal semantic fallback. Remaining priority is transactional/concurrency-safe Workspace publication and wiring verified production/generic outputs into the existing ArtifactManager after read-back. Broad divergent execution-response/SSE branches were not transplanted wholesale. No PR was closed and no branch ref was deleted.
+
+Migration Register: [docs/history/BRANCH_MIGRATION_REGISTER.md](docs/history/BRANCH_MIGRATION_REGISTER.md).
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (Terminal semantic fallback bounded; NOT VALIDATED)
 
 A scoped capability from PR #302 is now on main: when semantic-admission SSE is terminal but has no extractable network payload, the bridge permits three consecutive one-second samples for a fresh valid DOM/body fallback, then fails deterministically with `semantic_payload_missing` or `semantic_fallback_rejected`. Valid fallback resets the counter; incomplete streams do not trigger this gate. The 1 MiB SSE capture cap remains unchanged. ADR-048 and the Request Lifecycle/Desktop Bridge contracts are updated.
