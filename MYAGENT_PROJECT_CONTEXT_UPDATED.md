@@ -1,3 +1,9 @@
+## Migration status update — 2026-10-16 (additional source audit)
+
+Migration Register updated in commit 9e934b13d0346e35c3e01d7c949687a8ca5fb3e8. Source-blob inspection confirms #305 Markdown/plain-text generation and artifact-registry tests already exist on main, with additional fenced-content coverage. #302 terminal SSE handling and capture-limit diagnostics are also on main; adaptive deviceMemory scaling is not adopted. The remaining transaction/execution and request-lifecycle scope means #298, #302, #305 stay OPEN / PARTIALLY MIGRATED / UNRESOLVED. No runtime code changed and no remote branch ref was deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (live audit)
 
 Audit baseline `main`: `5d17e237f086ab1513e562bbfc29eb29cb515578`. Migration Register refreshed in commit `6e50e3b5a46992d6a69542a90e06969f64cf7c41`. Live comparisons: #298 207 ahead / 499 behind (37 files), #302 593 ahead / 499 behind (51 files; PR base is a stacked non-main branch), #305 369 ahead / 499 behind (65 files). All three remain OPEN / PARTIALLY MIGRATED / UNRESOLVED; their remaining cross-layer scopes are not proven fully transferred or superseded, so none qualifies for closure. #299/#300/#301/#304 remain closed/unmerged; #306 is merged into #305's non-main base; #307–#310 are merged to main for bounded scopes. No runtime code changed and no remote branch ref was deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
