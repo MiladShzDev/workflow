@@ -1,3 +1,11 @@
+## 2026-10-16 — Branch migration final disposition refresh
+
+- Live PR/head comparison and the final per-branch decisions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (register commit `1b1ff203d311b893b43f99cffaa6a8c63f248e4b`).
+- #298, #302 and #305 remain open/unmerged because missing capabilities are coupled across execution, lifecycle/transport, or artifact-production/Workspace verification. #299, #300, #301 and #304 remain closed unmerged for their reviewed duplicate/superseded scopes. #306 is closed/merged into a non-main base; its bounded execution-response gate is now independently represented on `main`.
+- No source branch refs were deleted. Static inspection only; no tests, analyzers, builds, CI or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Execution response gate migration checkpoint
 
 - Ported the isolated PR #306 execution-response shape gate to `main` in `desktop/lib/services/webview_bridge_service.dart`, added unexecuted regression coverage, and documented the Desktop contract. This rejects invalid/incomplete execution response shapes before `execution_completed`; backend ActionProtocol/ActionValidator remains authoritative.
