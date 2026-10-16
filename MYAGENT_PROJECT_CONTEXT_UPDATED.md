@@ -1,3 +1,13 @@
+## 2026-10-16 — Latest branch migration disposition (NOT VALIDATED)
+
+- Current main at audit start: `6eaab0b210dc81e2e71c8c306185f7a566a073b8`.
+- PR #307 is closed/merged; it transfers the isolated WebKit content-process recovery slice from #302. The source branch ref still exists because branch deletion is unavailable through this connector.
+- #298, #302 and #305 remain open: their full cross-layer capability scopes are incomplete. #302's TaskService terminal outcomes already exist on main; do not reapply them.
+- Compare against main: #298 207 ahead / 460 behind (37 files); #302 593 ahead / 460 behind (51 files); #305 369 ahead / 460 behind (65 files). These counts describe history divergence, not missing features.
+- No additional safe standalone runtime slice was established in this audit; no runtime code changed. Validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Isolated WebKit recovery migrated
 
 - PR #307 merged into `main` at `169121aed7c2b5fd74b227bb8715bf9003ff8cde`; it migrates only the isolated WebKit process-termination recovery slice from #302.
