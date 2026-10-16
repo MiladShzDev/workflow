@@ -1,3 +1,9 @@
+## Migration status update — 2026-10-16 (live branch disposition)
+
+Migration Register refreshed against audit baseline `main` `f10b70d8b913f288d1c790fafc692094f8b8d026` (register commit `6c310c3aafc37b6f98544fdd7dde894c707686cd`; changelog commit `5bae6d785424c1dc4431b7d2a230358d70340a87`). At that baseline #298 was 207 ahead / 505 behind, #302 593 / 505 (stacked on a non-main base), and #305 369 / 505; these are Git-history divergence counts, not capability counts. #298/#302/#305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED because their complete scopes are not proven transferred or superseded. No independent safe runtime slice was established; no runtime code changed. #307–#310 are merged for bounded slices; prior closed-PR dispositions remain in the register. No branch refs deleted or force-updated. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (additional source audit)
 
 Migration Register updated in commit 9e934b13d0346e35c3e01d7c949687a8ca5fb3e8. Source-blob inspection confirms #305 Markdown/plain-text generation and artifact-registry tests already exist on main, with additional fenced-content coverage. #302 terminal SSE handling and capture-limit diagnostics are also on main; adaptive deviceMemory scaling is not adopted. The remaining transaction/execution and request-lifecycle scope means #298, #302, #305 stay OPEN / PARTIALLY MIGRATED / UNRESOLVED. No runtime code changed and no remote branch ref was deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
