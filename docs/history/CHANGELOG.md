@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 cancellation-race review (no code ported)
+
+- Deferred source-side early cancellation, bounded pending IDs, and page cancellation signalling because they interact with request lifecycle/controller activation and were not validated against ID reuse and stale-cancellation races.
+- PR #302 remains open/draft/unmerged. No tests or validation commands were run; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 application-intent integration review (no code ported)
 
 - Deferred the source changes to semantic routing, existing-workspace intent selection, verification operations, and `create_project` to `create_directory` mapping because they form a coupled execution-contract change and were not established as safe by static review alone.
