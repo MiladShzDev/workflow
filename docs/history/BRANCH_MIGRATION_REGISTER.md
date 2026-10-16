@@ -1050,3 +1050,33 @@ Ahead/behind values are Git-history divergence, not feature counts. The compare 
 - PRs already closed remain closed; source branch-ref deletion was not performed. The available connector exposes no branch-ref deletion operation. Do not claim remote branch refs were deleted.
 - This reconciliation updates evidence only; no runtime code was changed. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E: **NOT RUN (project constraint)**.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Final feature-level disposition refresh (NOT VALIDATED)
+
+This entry supersedes earlier statements in this register where later live file-content inspection provides stronger evidence. The audit is feature-scoped; a PR merge SHA or a closed PR is not, by itself, proof that all intended code reached main.
+
+### Reconciliation outcomes
+
+| PR | Live PR state | Feature-level disposition on current main | Action |
+|---|---|---|---|
+| #298 | OPEN, unmerged, non-mergeable; head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | Partially migrated / unresolved. Scheduler, scheduler tests, and bounded ActionExecutor diagnostic behavior are present; remaining admission/planning/execution/semantic/Desktop changes are coupled and not proven fully transferred. | KEEP OPEN; do not merge wholesale. |
+| #299 | CLOSED, unmerged; head `1d378bb4c699c5d94c5be7c15fd3705731ff8816` | Superseded on main: Workspace refresh test/path exists, and main has stronger load-generation/race handling than the branch's older implementation. | PR already closed; no further close action. Source ref deletion unavailable. |
+| #300 | CLOSED, unmerged; head `18da74cae6436f1a354657f6683b8abc7e91a390` | Relevant semantic-verification operation guidance is present on main; this audit does not certify every historical branch commit as transferred. | PR already closed; retain bounded/superseded classification, not whole-history merge. |
+| #301 | CLOSED, unmerged according to live metadata; head `d143a5f8dcb175b663663cf112fdc4e38510d9da`; metadata has a non-null merge SHA despite `merged=false` | Partially migrated / superseded. The semantic SSE diagnostic selection and `at_capture_limit` metadata are present on main; the branch's 256 KiB capture limit is intentionally not adopted because main retains the 1 MiB bound. The inconsistent merge metadata is not used as evidence. | PR already closed; do not mark whole PR fully transferred. |
+| #302 | OPEN, unmerged, stacked on #300; head `b37533d2c4a7930f6d138ddc7c150f63105609d7` | Partially migrated / unresolved. WebKit recovery was transferred via #307; adaptive SSE, terminal/fallback behavior, deferred request/cancellation lifecycle, verifier and bridge changes remain coupled. | KEEP OPEN; do not retarget/merge wholesale without contract reconciliation. |
+| #304 | CLOSED, unmerged; head `a8d20e0de93765b55f1e00a144659ac84ed1549d` | Superseded/transferred at the intended documentation scope: Phase 28 acceptance contract/definition is present on main. Phase 28 remains RESERVED / NOT ACTIVE. | PR already closed; no further close action. |
+| #305 | OPEN, unmerged, non-mergeable; head `0a24773588e9f27931ad4626ae06b675a9392592` | Partially migrated / unresolved. Registry foundations exist, but production output-contract execution and concurrency-safe publish/read-back/registration/rollback transaction are not proven complete. | KEEP OPEN; do not merge wholesale. |
+| #306 | CLOSED, merged into #305 branch; head/merge SHA `f14989b4676315c800b068bb76baca897807225c` | **PR-specific feature transferred/superseded on main by content evidence.** The current main bridge service has the complete canonical Action-envelope validator and DOM-fallback rejection guard. Equivalent regression coverage exists in `desktop/test/services/webview_bridge_service_test.dart` (the source patch placed it in a different test file). This is a content-level finding, not a claim that the PR merge commit is an ancestor of main. | PR already closed. Do not merge #305 ancestry merely to bring in #306. Remote branch deletion not performed. |
+| #307 | CLOSED, merged to main | Transferred bounded WebKit process-recovery slice. | Complete for the stated slice only. |
+| #308 | CLOSED, merged to main | Transferred bounded Workspace visibility verifier regression coverage. | Complete for the stated slice only. |
+| #309 | CLOSED, merged to main | Transferred bounded provider-planning repair/privacy/failure regression coverage. | Complete for the stated slice only. |
+| #310 | CLOSED, merged to main | Transferred bounded real Workspace action/read-back regression coverage. | Complete for the stated slice only. |
+
+### Final decision
+
+- No currently open PR (#298, #302, #305) has its entire intended feature scope proven transferred or formally superseded. Keep all three open; do not close them on partial similarity or historical merge metadata.
+- PR-specific #306 behavior is already present on main and its PR is already closed. #299 and #304 are superseded at their scoped feature/documentation level; #301 is only partially migrated because its capture-limit change was deliberately not adopted. #300's scoped semantic guidance is present, but this entry does not certify every historical commit as transferred.
+- No additional runtime code was changed in this pass. No branch ref was deleted, and no remote branch deletion is claimed.
+- Validation commands remain prohibited for this task: tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**.
+- Phase 25.7: OPEN / NOT ACCEPTED. Phase 26: BLOCKED. Phase 28: RESERVED / NOT ACTIVE.
