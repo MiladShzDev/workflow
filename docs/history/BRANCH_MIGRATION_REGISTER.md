@@ -1,3 +1,22 @@
+## 2026-10-16 — Refreshed live branch disposition (NOT VALIDATED)
+
+Live audit baseline: `main` `70150d41094eb4902be83e2787c373358cb64785`. The audit re-fetched PR metadata and compared #298, #302 and #305 against this exact main snapshot.
+
+| PR | GitHub state | Compare to main | Decision |
+|---|---|---|---|
+| #298 | OPEN / not merged / non-mergeable | DIVERGED; 207 ahead / 463 behind; 37 changed files | Keep open. Remaining provider planning, execution/application-intent integration, semantic conversion, diagnostics and Desktop bridge work are interdependent; no independent safe runtime slice was proven in this pass. |
+| #302 | OPEN / not merged; base is `fix/semantic-admission-verification-operations` | DIVERGED; 593 ahead / 463 behind; 51 changed files | Keep open. WebKit process recovery is already on main via #307. TaskService terminal outcome work is present on main. Remaining SSE capture generation/transfer, request cancellation/lifecycle, visibility verification and bridge/runtime wiring need a coherent integration slice. |
+| #305 | OPEN / not merged / non-mergeable | DIVERGED; 369 ahead / 463 behind; 65 changed files | Keep open. Registry foundation is on main, but production format-bound output contract, safe conditional publication, read-back, and ArtifactManager registration/failure semantics are not complete as one transaction. |
+| #307 | CLOSED / MERGED | Four-file WebKit recovery slice merged at `169121aed7c2b5fd74b227bb8715bf9003ff8cde` | Correctly closed after merge. The source branch ref remains; branch-ref deletion is unavailable through the connector. |
+| #299/#300/#301/#304 | CLOSED / UNMERGED | Previously audited | Keep closed; capabilities were already represented or superseded on main as recorded in this register. |
+| #306 | CLOSED / MERGED into #305, not main | Stacked branch | Keep closed; its merge does not complete #305. |
+
+The ahead/behind counts are Git-history divergence, not missing-feature counts. No whole divergent branch was merged. No additional independently safe runtime patch was established in this pass, so no runtime code was changed. No PR was closed merely because some of its capabilities had been transferred; #298/#302/#305 retain unresolved scope.
+
+Branch refs were not deleted or force-updated. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Latest branch migration disposition (NOT VALIDATED)
 
 - Live `main` at audit start: `6eaab0b210dc81e2e71c8c306185f7a566a073b8`.
