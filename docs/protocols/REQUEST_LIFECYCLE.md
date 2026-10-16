@@ -38,7 +38,7 @@ RequestWorker با semaphore bounded concurrency را enforce می‌کند. ا�
 ## Cancellation
 Cancellation در `queued` و `running` قابل اعمال است. `CancelledError` از execution به worker propagate می‌شود و worker آن را swallow نمی‌کند. task مربوط به request باید پس از cancellation دیگر execution را ادامه ندهد.
 
-در مسیر Desktop Bridge نیز موفقیت cancellation فقط زمانی معتبر است که پاسخ cancellation:
+در Desktop Bridge، cancellation برای request فعال فوراً ثبت می‌شود؛ برای race بین ارسال cancel و فعال‌شدن `/send` نیز Bridge می‌تواند یک tombstone محدود و یک‌بارمصرف ثبت کند. در این حالت `success: true` به معنی پذیرفتن درخواست cancellation است، نه ادعای توقف اجرای Provider که هنوز شروع نشده است. `send` باید tombstone را پیش از controller lookup، فعال‌سازی و هر `await` مصرف کند و هیچ promptی را برای آن request ارسال نکند. ظرفیت tombstoneها ۲۵۶ است؛ اگر پر باشد، cancellation غیرفعال رد می‌شود. در Desktop Bridge موفقیت cancellation فقط زمانی معتبر است که پاسخ cancellation:
 - `success: true` با نوع دقیق boolean داشته باشد؛
 - `request_id` رشته‌ای و دقیقاً برابر request درخواستی باشد؛
 - `status: "cancelled"` داشته باشد.
