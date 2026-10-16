@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #305 guarded optional routing diagnostics (NOT VALIDATED)
+
+- Transferred a narrow defensive-logging slice from PR #305 to `backend/agent/domain/project_execution_loop.py`. Routing diagnostics now read optional outcome/session/decision values safely and avoid dereferencing absent nested objects.
+- Target commit: `b18efc2fdf4935c88dde6d4e06f0c1b33a049170`. This changes diagnostic robustness only; provider selection and execution behavior are unchanged.
+- Tests, formatter, analyzer, build and Desktop E2E were NOT run. Status: PORTED — NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #300 bounded WebView semantic failure diagnostics (NOT VALIDATED)
 
 - Ported the source branch's diagnostic-only delta to `desktop/lib/services/webview_bridge_service.dart`: native `PlatformException` metadata is serialized and capped at 1200 characters; non-native error detail is whitespace-normalized and capped at 500 characters. The existing `chatgpt_webview_javascript_unavailable` failure contract and control flow remain unchanged.
