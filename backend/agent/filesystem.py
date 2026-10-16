@@ -360,6 +360,12 @@ class FileSystemManager:
         destination_parent_fd = -1
         try:
             destination_parent_fd, destination_name = self._open_parent_directory(destination_path, create_missing=True)
+            try:
+                os.stat(destination_name, dir_fd=destination_parent_fd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                raise FileExistsError(f"Destination already exists: {destination}")
             os.rename(source_name, destination_name, src_dir_fd=source_parent_fd, dst_dir_fd=destination_parent_fd)
         finally:
             os.close(source_parent_fd)
