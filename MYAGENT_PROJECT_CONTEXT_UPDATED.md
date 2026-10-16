@@ -1232,6 +1232,8 @@ Perform a fresh repository/code/contract audit before defining the next 23.6 bat
 
 # MYAGENT Project Context — Canonical Entry Point
 
+- Branch-to-main migration ledger: `docs/history/BRANCH_MIGRATION_REGISTER.md` — source PR/branch, transferred component, exact files/commits, validation state, known gaps and next migration order.
+
 ## Current Project State — Phase 23.6
 
 Phase 23.6.1 — **Durable Plan Revision Identity & Lineage** is closed and locally validated.
