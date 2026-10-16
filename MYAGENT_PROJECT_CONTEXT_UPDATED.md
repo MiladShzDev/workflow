@@ -2531,4 +2531,13 @@ Live PR disposition remains #298 OPEN / PARTIALLY MIGRATED / NOT ACCEPTED; #302 
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Consolidated disposition of remaining capabilities in open PRs #298, #302 and #305
+
+- Live source comparison found no safe isolated runtime/test slice to transfer from the three current heads in this pass; do not wholesale merge any diverged branch.
+- #298: scheduler checkpoint/resume code is byte-identical to main; do not transfer raw `str(first_error)` correction feedback because it can disclose untrusted provider/user content. Keep the remaining admission → provider → canonical Action → exact Workspace read-back chain open for real Desktop acceptance.
+- #302: reject adaptive 1–8 MiB SSE capture because ADR-048 fixes the cap at 1 MiB. Verification-operation adaptation and Workspace UI visibility evidence remain coupled to freshness/correlation, operation outcomes, lifecycle terminal state and cancellation; require real Desktop evidence.
+- #305: `artifact_capability.py` is byte-identical to main; its TaskOutputContractExecutor snapshot is weaker than main's WorkspaceManager identity/constructor guards. The branch-only SoftwareFactory read-back checks do not make mutation/read-back/registration transactional.
+- P0: implement expected-prior-state/ownership-safe Workspace publication and reconciliation; then wire verified Artifact registration through the existing ArtifactManager only after exact secure read-back, preserving request/project/task/operation identity.
+- All three PRs remain OPEN / DRAFT / PARTIALLY MIGRATED / NOT ACCEPTED. No closure or remote branch deletion is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
