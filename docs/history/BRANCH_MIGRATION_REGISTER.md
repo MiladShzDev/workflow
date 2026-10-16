@@ -430,6 +430,8 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - Deferred-task cancellation remains coupled to RequestWorker cancellation, RequestStateManager terminal-state integrity, and late-result guards; no isolated backend hunk was accepted. The same PR’s network/SSE capture and semantic fallback changes remain a separate coupled transport/admission slice.
 - Outcome: no code port; no PR merged/closed; no branch deleted/created; no destructive Git operation. Static source inspection only. No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
 
+- Additional contract check: PR #302 changes the `POST /cancel` inactive-request reason from `request_not_active` to `cancellation_not_registered`, but `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` still specifies `request_not_active`. Do not port this one-line change independently; first reconcile the HTTP contract, backend/Desktop consumers, and regression expectations. No code was changed for this finding.
+
 
 ## 2026-10-16 — PR #301 safe SSE diagnostic subset port
 
