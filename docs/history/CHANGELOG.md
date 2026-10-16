@@ -1025,3 +1025,12 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - #298, #302, and #305 remain OPEN / Partially migrated / Unresolved. No full feature-scope proof justifies closing them: #298 crosses admission/planning/execution/semantic/Desktop boundaries; #302 still couples SSE and request lifecycle/verification changes; #305's artifact publication/read-back/registration/rollback transaction remains unproven.
 - Updated and read back `docs/history/BRANCH_MIGRATION_REGISTER.md` in commit `6b459b2f20a67cb4f1143b28d4a42b11af4bd43e`.
 - No runtime code changed in this reconciliation. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+### 2026-10-16 — Follow-up source/blob audit of migration candidates (NOT VALIDATED)
+
+- Exact blob checks confirm #298's scheduler implementation and scheduler tests, plus `intent_converter.py`, are already identical on main. The bounded planning correction is also present; main uses exception-type-only feedback instead of the branch's exception-message excerpt, preserving a safer privacy boundary.
+- #302's canonical DOM execution-response guard is present on main, but its full bridge file is materially divergent and includes coupled SSE/lifecycle/fallback changes; no additional independent safe slice was transferred.
+- #305's capability alias behavior (`code-generation` → `coding`) is represented on main. Its format-aware output executor and contract additions are not equivalent to main and still lack proven end-to-end publication/read-back/registration/rollback guarantees.
+- Migration Register follow-up evidence committed as `95f3f38a667e827a627de3b3d344a18dd273c2f2`.
+- No runtime code changed; #298/#302/#305 remain OPEN / Partially migrated / Unresolved. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
