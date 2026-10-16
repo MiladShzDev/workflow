@@ -1,3 +1,11 @@
+## 2026-10-16 — PR #302 request-cancellation race review (no code ported)
+
+- Rechecked the live PR and compared `desktop/lib/services/webview_bridge_service.dart` on main (`c529c60ff66d05decb34ab07ad73b0480a7d3137`) and source (`6d0e6ca53441da015650575c98fffc6e22eda52e`).
+- The source adds pending-cancellation handling for cancellation arriving before `send` activates, a bounded pending-ID set (256), request-to-controller association, and best-effort page-side cancellation signalling with JSON-encoded request IDs. These behaviors touch request activation/finish, controller lifecycle, and provider-side stream capture; they are not an isolated text-only hunk.
+- Main's existing `cancel` only accepts currently active request IDs. The source's early-cancel behavior is plausible but requires careful lifecycle/race regression evidence to show pending IDs are consumed exactly once, not applied to a reused ID, and cannot leak/stale-cancel subsequent requests. No such validation was run under this workflow's restrictions, so no code was ported.
+- The source also adds adaptive SSE capture bounds and terminal/fallback behavior in the same large service file; those remain deferred. PR #302 remains OPEN / Draft / unmerged at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
+- No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 application-intent integration review (no code ported)
 
 - Re-read the live project rules, root context, migration register, and PR #302 metadata before this pass. PR #302 is still OPEN / Draft / unmerged at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
