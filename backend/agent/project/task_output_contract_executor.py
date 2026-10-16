@@ -8,9 +8,17 @@ existing ActionExecutor (ActionProtocol -> ActionValidator -> ActionExecutor).
 from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
+import hashlib
 
 from agent.actions.executor import ActionExecutor
+from agent.domain.artifact_capability import (
+    ArtifactCapabilityRegistry,
+    ArtifactContentKind,
+    ArtifactRequirement,
+    default_text_artifact_registry,
+)
 from agent.domain.models import Task, TaskStatus
+from agent.filesystem import FileSystemManager
 from agent.domain.project_execution_loop import (
     ProjectTaskExecutionResult,
     ProjectTaskExecutor,
@@ -44,6 +52,8 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
         contracts: tuple[TaskOutputContract, ...],
         content_provider: ProjectTaskContentProvider,
         action_executor: ActionExecutor,
+        filesystem_manager: FileSystemManager | None = None,
+        artifact_registry: ArtifactCapabilityRegistry | None = None,
     ) -> None:
         if not contracts or any(not isinstance(item, TaskOutputContract) for item in contracts):
             raise ValueError("contracts must contain TaskOutputContract entries")
@@ -56,6 +66,38 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
             raise ValueError("each Task must have exactly one output contract")
         self._content_provider = content_provider
         self._action_executor = action_executor
+        self._filesystem_manager = filesystem_manager
+        self._artifact_registry = artifact_registry or default_text_artifact_registry()
+        if not isinstance(self._artifact_registry, ArtifactCapabilityRegistry):
+            raise TypeError("artifact_registry must be ArtifactCapabilityRegistry")
+        self._format_by_task: dict[str, str] = {}
+        for contract in contracts:
+            format_id = contract.format_id or self._artifact_registry.infer_format(
+                contract.relative_path
+            )
+            if format_id is None:
+                continue
+            capability = self._artifact_registry.resolve(
+                format_id,
+                contract.relative_path,
+            )
+            if capability.content_kind is not ArtifactContentKind.TEXT:
+                raise ValueError(
+                    "binary artifact production is not supported by the text content provider"
+                )
+            if not isinstance(filesystem_manager, FileSystemManager):
+                raise ValueError(
+                    "registered artifact formats require FileSystemManager for secure Workspace read-back"
+                )
+            if action_executor.workspace_manager is None:
+                raise ValueError(
+                    "registered artifact formats require ActionExecutor to be bound to a WorkspaceManager"
+                )
+            if filesystem_manager.workspace_manager is not action_executor.workspace_manager:
+                raise ValueError(
+                    "FileSystemManager and ActionExecutor must share the same WorkspaceManager"
+                )
+            self._format_by_task[contract.task_id] = capability.format_id
 
     async def execute(
         self,
@@ -116,6 +158,16 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
                 routing=routing,
                 contract=contract,
             )
+            format_id = self._format_by_task.get(task.id)
+            requirement = None
+            if format_id is not None:
+                requirement = ArtifactRequirement(
+                    task_id=task.id,
+                    artifact_id=task.id,
+                    relative_path=contract.relative_path,
+                    format_id=format_id,
+                )
+                self._artifact_registry.validate(requirement, content)
             action = contract.bind_provider_output(content)
             result = self._action_executor.execute(action)
         except Exception as exc:
@@ -123,4 +175,23 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
 
         if not result.success:
             return ProjectTaskExecutionResult(TaskStatus.FAILED, result.message[:2048])
+
+        if requirement is not None:
+            try:
+                observed = self._filesystem_manager.read_file(contract.relative_path)
+                metadata = self._filesystem_manager.file_metadata(contract.relative_path)
+                expected_bytes = content.encode("utf-8")
+                expected_sha256 = hashlib.sha256(expected_bytes).hexdigest()
+                if observed.get("content") != content:
+                    raise ValueError("Workspace read-back content does not match provider output")
+                if metadata.get("size") != len(expected_bytes):
+                    raise ValueError("Workspace read-back byte size does not match provider output")
+                if metadata.get("sha256") != expected_sha256:
+                    raise ValueError("Workspace read-back SHA-256 does not match provider output")
+                self._artifact_registry.validate(requirement, observed["content"])
+            except Exception as exc:
+                # Verification happens after the canonical Action mutation. This
+                # reports the failure but does not claim transactional rollback.
+                return ProjectTaskExecutionResult(TaskStatus.FAILED, str(exc)[:2048])
+
         return ProjectTaskExecutionResult(TaskStatus.COMPLETED)
