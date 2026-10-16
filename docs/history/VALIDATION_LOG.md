@@ -1,3 +1,12 @@
+## 2026-10-16 — PR #304 Phase 28 contract/roadmap documentation transfer — NOT RUN
+
+- Scope: documentation-only transfer of the product-capability acceptance contract and roadmap registration from PR #304 at source head `a8d20e0de93765b55f1e00a144659ac84ed1549d`.
+- Files: `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`, `docs/roadmap/ROADMAP.md`, `docs/00_PROJECT_CONTEXT.md`, `docs/history/CHANGELOG.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and migration register.
+- Runtime/code tests, formatter, analyzer, build, link checker and Desktop/provider E2E: NOT RUN. No validation PASS is claimed; this records a docs-only source transfer.
+- Status: documentation transferred, NOT VALIDATED. Phase 28 remains RESERVED / NOT ACTIVE and gated; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED.
+
+---
+
 ## 2026-10-16 — PR #300 WebView failure-diagnostic slice transferred — NOT VALIDATED
 
 - Source: PR #300 `fix/semantic-admission-verification-operations`, source head `18da74cae6436f1a354657f6683b8abc7e91a390`. The semantic resolver already preserves a bounded provider failure reason/name and distinguishes several canonical rejection causes; the regression file `backend/tests/test_semantic_admission_verification_operations.py` is present on main.
