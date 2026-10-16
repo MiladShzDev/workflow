@@ -1,3 +1,18 @@
+## 2026-10-16 — ArtifactManager centralized format validation (PARTIAL / NOT VALIDATED)
+
+- Moved registered-format enforcement to the shared `ArtifactManager.register` boundary so direct lifecycle registration cannot bypass it. Known registered text extensions are read through the bound secure `FileSystemManager`, validated by the canonical artifact registry, and checked against actual byte-size/SHA-256 metadata before the registry record is stored.
+- `SoftwareFactoryArtifactBoundary` now delegates validation to `ArtifactManager` rather than duplicating format checks. `ProjectLifecycleComposer.register_artifact` inherits the same rule through its existing ArtifactManager call.
+- Binary artifact registration fails closed, including explicit `ProjectArtifactKind.BINARY` and registered binary extensions such as ZIP. Unknown legacy extensions remain compatible but do not imply registered-format validity.
+- Added `ADR-046` to `docs/03_ARCHITECTURE_DECISIONS.md` and regression coverage in `backend/tests/test_project_artifact.py` for valid/invalid JSON, binary-kind rejection, and ZIP-extension rejection. Existing SoftwareFactory artifact tests now exercise the centralized manager path. Tests were NOT RUN.
+- Commits: `1a48e5552600e3af90a65fc6a6c9dfc2e6c780cc`, `4600c96422046d651646d930fcf3ae826b4ce50b`, `07cb098c86ed0efed5e52c091d1665df695c055f`, `c97fe8fb1b3b87d6cad304fbed47312e61546f6b`, `52521b16230ce92bd1dccf0047e1b48786cd6030`, ADR `ba76e614f171d758bf86c9d044dc99fa7fa8f528`, Provider Contract `51330345a97db79c8aaedfef65f963b94b1cd545`.
+
+This remains **PARTIAL / NOT VALIDATED / NOT ACCEPTED**. Registration validates the file at the registry boundary but is not a transaction spanning Workspace mutation, read-back, and registration. A post-mutation failure may leave a file changed without registered metadata. The production provider-task path is still not automatically connected to register verified output with ArtifactManager, and the generic TaskOutputContractExecutor does not register its verified result. The next batch must introduce concurrency-safe expected-prior-state protection plus safe rollback/reconciliation and then connect successful read-back to artifact registration. Do not close PR #305 yet.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Generic-composition artifact validation/read-back port (PARTIAL / NOT VALIDATED)
 
 ### Capability migrated from PR #305's contract boundary
