@@ -1,3 +1,11 @@
+## 2026-10-16 — PR #302 terminal admission-state polling compatibility — NOT RUN
+
+- Source PR #302 head `b37533d2c4a7930f6d138ddc7c150f63105609d7`; target commit `ba9423a19227249fb9ed4d0363c6d97506b710a4`.
+- `desktop/lib/services/task_service.dart` now recognizes `intelligence_proposed`, `clarify`, and `rejected` as known terminal statuses in response validation and polling. This matches terminal outcomes already emitted by the backend task runner.
+- No Flutter tests, formatter, analyzer, build, or real Desktop E2E were run. The change is PORTED — NOT VALIDATED and is not acceptance evidence. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #304 Phase 28 contract/roadmap documentation transfer — NOT RUN
 
 - Scope: documentation-only transfer of the product-capability acceptance contract and roadmap registration from PR #304 at source head `a8d20e0de93765b55f1e00a144659ac84ed1549d`.
