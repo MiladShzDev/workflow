@@ -1,3 +1,15 @@
+## 2026-10-16 — Open-PR capability reconciliation
+
+- Re-read canonical provider planning, generic Project orchestration, request lifecycle, Desktop Bridge and Action Protocol contracts against current main and the three open PR branches.
+- Confirmed PR #298's scoped execution-intent, scheduler and path/content matching behavior is already on main; the branch's raw exception feedback is intentionally not copied because main uses privacy-safe exception-type feedback.
+- Confirmed PR #305's capability alias routing, Markdown/plain-text generation, output-format contract, and stronger generic executor validation/read-back behavior are already on main.
+- PR #302's bounded pre-activation cancellation was ported separately. The fixed 1 MiB SSE bound remains; adaptive capture and the remaining coupled Desktop lifecycle work are not accepted.
+- All three PRs remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. No PR was closed and no branch ref was deleted because unresolved work remains and no branch deletion operation is available.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Bounded Desktop cancellation before activation (NOT VALIDATED)
 
 - Ported the narrow queued-cancellation behavior from PR #302: a bounded 256-entry one-shot pending cancellation registry closes the race where `/cancel` arrives before `/send` activates.
