@@ -1,3 +1,13 @@
+## 2026-10-16 — Phase 25.8 artifact capability partially ported (NOT VALIDATED)
+
+The production provider-task path now validates registered text artifact formats before canonical Action execution and verifies exact Workspace read-back content, byte size, SHA-256, and format using the shared `FileSystemManager`. `TaskOutputContract` supports an optional explicit `format_id`. Regression coverage is added but NOT RUN.
+
+Status: PARTIAL / NOT VALIDATED / NOT ACCEPTED. Missing: safe transaction semantics and concurrency-aware prior-state protection, rollback/reconciliation after post-mutation verification failure, ArtifactManager registration after verified read-back, and equivalent checks in generic-composition `TaskOutputContractExecutor`. PR #305 remains OPEN; the migration register records this as an explicit next batch. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## Branch migration status — 2026-10-16 (NOT VALIDATED)
 
 - PR #308 merged test-only workspace visibility verifier regression coverage at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`. Source branch ref remains; branch deletion is unavailable through the connector.
