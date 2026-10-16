@@ -1,3 +1,9 @@
+## Branch migration update — 2026-10-16
+
+PR #309 is CLOSED / MERGED into main at `8f79c285b1ad3b293951e4fb6f1c291fcbf17b7d`, transferring five provider-planning correction regression tests only. Runtime retry/privacy-safe logging behavior was already present on main. This does not complete #298; #298, #302 and #305 remain open with unresolved cross-layer scope. Tests and validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Branch migration live review — 2026-10-16
 
 Audit baseline `e83a3d240cc3157b32d278bcc7ce915b61b46988`. #298, #302 and #305 remain OPEN with unresolved cross-layer capability scope. Comparisons: #298 207 ahead / 475 behind (37 files), #302 593 / 475 (51 files), #305 369 / 475 (65 files). Scheduler and artifact-registry implementation/test files already match main; do not duplicate them. No new runtime slice was proven safe to transfer. #307/#308 are CLOSED / MERGED. Validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
