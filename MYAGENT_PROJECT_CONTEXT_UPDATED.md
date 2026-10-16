@@ -1,3 +1,12 @@
+## 2026-10-16 — Branch migration update
+
+- PR #308 merged test-only visibility verifier regressions at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`; the changed test file was read back from main. Tests were NOT RUN.
+- Source branch refs for #307 and #308 were not deleted because branch-ref deletion is unavailable through the current connector.
+- At audit baseline `8cf8b336a2ea5c088cfe2ce54917831fc423485e`, #298/#302/#305 remain open with incomplete cross-layer scope. Comparisons: #298 207 ahead / 468 behind (37 files); #302 593 / 468 (51 files); #305 369 / 468 (65 files). Counts measure history divergence, not capability gaps.
+- No further runtime migration was proven safe in this pass. Tests, formatter, analyzer/linter, build, CI, link checker and Desktop E2E NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Refreshed branch migration disposition (NOT VALIDATED)
 
 - Latest audit baseline: `main` `70150d41094eb4902be83e2787c373358cb64785`.
