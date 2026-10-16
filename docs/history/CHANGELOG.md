@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 application-intent integration review (no code ported)
+
+- Deferred the source changes to semantic routing, existing-workspace intent selection, verification operations, and `create_project` to `create_directory` mapping because they form a coupled execution-contract change and were not established as safe by static review alone.
+- PR #302 remains open/draft/unmerged. No tests or validation commands were run; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 WebKit recovery/cancellation review (no code ported)
 
 - Reviewed the source WebKit process-termination recovery across the widget, manager, provider runtime, and manager tests. These changes form one coupled lifecycle slice; without running the prohibited tests/build/analyzer, no new transfer was justified. The separate bridge-server reason-string change was deferred because consumer compatibility was not established.
