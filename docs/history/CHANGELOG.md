@@ -674,3 +674,9 @@
 - Confirmed main already recognizes `intelligence_proposed`, `clarify`, and `rejected` terminal statuses and has bounded 1 MiB SSE capture with explicit `[DONE]` handling. No duplicate changes copied.
 - Did not transplant adaptive capture/terminal heuristics or the cancellation reason rename because lifecycle, request-generation and consumer compatibility remain coupled. No additional code was transferred.
 - Static review only; no validation commands run. PR #302 remains open/Draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
+### 2026-10-16 — PR #298 scheduler/planning residual audit
+
+- Confirmed scheduler implementation and its regression tests are already byte-identical between the PR head and main; no duplicate code copied.
+- Deferred remaining planning correction, explicit-provider fallback, admitted-intent execution and semantic parameter changes because exception text may carry untrusted/user content and the changes cross admission, Action validation and Workspace verification boundaries.
+- PR #298 remains open/Draft/unmerged and currently non-mergeable. Static review only; no validation commands run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
