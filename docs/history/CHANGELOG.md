@@ -686,3 +686,9 @@
 - Confirmed PR #300's semantic NLU operations and related regression-test path already exist on main; no duplicate copy was needed.
 - Deferred native WebKit diagnostic logging because serialized exception details are not proven free of sensitive content. PR #301's 256 KiB capture cap is lower than main's existing 1 MiB limit and was not adopted.
 - PR #300 and #301 remain open/Draft/unmerged. Static review only; no validation commands run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+### 2026-10-16 — PR #302/#305 bounded residual review
+
+- Rechecked live PR #302 and #305 heads. PR #302's remaining execution/verification and Desktop lifecycle edits are tightly coupled; no additional isolated safe hunk was transferred.
+- PR #305's remaining artifact-capability work spans the registry, output contract, production execution, canonical read-back/hash verification, metadata/rollback and tests. It was not copied as an incomplete slice; binary production remains fail-closed and Markdown fenced literals remain preserved.
+- Static review only; no validation commands were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
