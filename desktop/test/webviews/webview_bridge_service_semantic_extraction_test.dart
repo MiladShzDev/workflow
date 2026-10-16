@@ -5,6 +5,66 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('completed semantic fallback fails closed after three consecutive misses', () {
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 1,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 2,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 3,
+      ),
+      isTrue,
+    );
+  });
+
+  test('semantic fallback terminal gate preserves incomplete streams and valid candidates', () {
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: false,
+        candidatePresent: false,
+        candidateRejected: false,
+        consecutiveMisses: 3,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: true,
+        candidateRejected: false,
+        consecutiveMisses: 3,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldFailCompletedSemanticFallback(
+        streamComplete: true,
+        candidatePresent: true,
+        candidateRejected: true,
+        consecutiveMisses: 3,
+      ),
+      isTrue,
+    );
+  });
+
   test('SSE capture diagnostics report bounded metadata without provider content', () {
     const secretPayload =
         '{"p":"/message/content/parts/0","o":"append","v":"SECRET_PLAN_TEXT"}';
