@@ -1,3 +1,11 @@
+## 2026-10-16 — Branch migration register final-state clarification
+
+- Corrected the authoritative migration ledger to distinguish migration-scope dispositions from actual GitHub PR state. PRs #298, #302 and #305 remain open and unmerged because their remaining behavior is not fully reconciled on `main`; PRs #299, #300, #301 and #304 are closed unmerged for their recorded duplicate/superseded scopes.
+- No branch was merged, deleted, or rewritten in this documentation-only checkpoint. Register read-back verified after the update. Static review only; no tests, formatter, analyzer, build, CI/GitHub Actions, link checker, or Desktop E2E were run.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Re-audited remaining migration heads
 
 - Static comparison of current heads confirms #298 (existing-workspace admission), #302 (SSE/lifecycle/fallback), and #305 (artifact generation) remain coupled multi-file changes and are not fully represented on `main`; kept these PRs open and made no partial port.
