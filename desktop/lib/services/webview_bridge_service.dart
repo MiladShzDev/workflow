@@ -1514,12 +1514,34 @@ class WebViewBridgeService {
       return const _ChatGPTSemanticObservation();
     } catch (error) {
       // A failed WebKit JavaScript bridge call can mean the content process
-      // has terminated. Do not continue with DOM probes on the same dead
-      // process or turn a definitive bridge failure into a 60-second timeout.
-      debugPrint(
-        'CHATGPT NETWORK SEMANTIC RESPONSE ERROR: '
-        '${error.runtimeType}',
-      );
+      // has terminated. Log bounded native metadata (not page or response
+      // content) to distinguish this from a timeout or JavaScript error.
+      if (error is PlatformException) {
+        final details = jsonEncode(
+          {
+            'code': error.code,
+            'message': error.message,
+            'details': error.details,
+          },
+          toEncodable: (value) => value.toString(),
+        );
+        final boundedDetails = details.length > 1200
+            ? details.substring(0, 1200)
+            : details;
+        debugPrint(
+          'CHATGPT NETWORK SEMANTIC RESPONSE NATIVE ERROR '
+          'type=${error.runtimeType} details=$boundedDetails',
+        );
+      } else {
+        final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ');
+        final boundedDiagnostic = diagnostic.length > 500
+            ? diagnostic.substring(0, 500)
+            : diagnostic;
+        debugPrint(
+          'CHATGPT NETWORK SEMANTIC RESPONSE ERROR '
+          'type=${error.runtimeType} detail=$boundedDiagnostic',
+        );
+      }
       return const _ChatGPTSemanticObservation(
         failureReason: 'chatgpt_webview_javascript_unavailable',
       );
