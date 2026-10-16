@@ -1,3 +1,12 @@
+## Branch migration status — 2026-10-16 (NOT VALIDATED)
+
+- Audited against `main` `70150d41094eb4902be83e2787c373358cb64785`.
+- #307 is closed/merged; only its isolated WebKit process-recovery slice was transferred from #302.
+- #298, #302 and #305 remain open because full feature scope is not yet reconciled. Current history comparison: #298 207 ahead / 463 behind (37 files), #302 593 / 463 (51 files), #305 369 / 463 (65 files). These counts are not feature-completion metrics.
+- No further independent safe runtime slice was proven in this pass. Validation was not run; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Full live PR recheck and migration decision (no new code port)
 
 - Re-read the canonical rules, root project context, and migration register from `main`. Live blob SHAs at inspection: rules `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; root context `8dead9fe4aab4496f8201e8a7a2e2a8ee7ed4ee8`; migration register `4b0e93ddf084edd1cde7a0b6c618939ec54ba85d`.
