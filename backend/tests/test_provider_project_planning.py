@@ -550,5 +550,143 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(transport.calls, 2)
 
 
+    def test_provider_planning_retries_once_when_response_schema_is_invalid(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = []
+            async def plan(self, *, prompt, request_id):
+                self.calls.append((json.loads(prompt), request_id))
+                if len(self.calls) == 1:
+                    return {"plan_id": "plan-1", "mission_id": "mission-1"}
+                return _payload()
+
+        import asyncio
+        transport = FakeTransport()
+        result = asyncio.run(
+            ProviderProjectPlanningAdapter(transport=transport).plan(
+                request=_request(),
+                user_request="Build a generic product with a verifiable workflow",
+                request_id="request-repair",
+            )
+        )
+        self.assertEqual(result.schema_version, "1")
+        self.assertEqual(len(transport.calls), 2)
+        self.assertEqual(transport.calls[0][1], "request-repair")
+        self.assertEqual(transport.calls[1][1], "request-repair")
+        self.assertNotIn("correction", transport.calls[0][0])
+        self.assertIn("correction", transport.calls[1][0])
+        self.assertIn(
+            "fresh complete response",
+            transport.calls[1][0]["correction"]["instruction"],
+        )
+
+    def test_provider_planning_repair_still_fails_closed_after_one_retry(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = 0
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                return {"plan_id": "plan-1", "mission_id": "mission-1"}
+
+        import asyncio
+        transport = FakeTransport()
+        with self.assertRaisesRegex(ValueError, "schema_version"):
+            asyncio.run(
+                ProviderProjectPlanningAdapter(transport=transport).plan(
+                    request=_request(),
+                    user_request="Build a generic product",
+                    request_id="request-invalid-twice",
+                )
+            )
+        self.assertEqual(transport.calls, 2)
+
+    def test_logs_privacy_safe_correction_lifecycle_when_retry_succeeds(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = 0
+
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                if self.calls == 1:
+                    return {"private_provider_text": "do not log this"}
+                return _payload()
+
+        import asyncio
+
+        transport = FakeTransport()
+        adapter = ProviderProjectPlanningAdapter(transport=transport)
+        with self.assertLogs("agent.domain.provider_project_planning", level="INFO") as captured:
+            result = asyncio.run(
+                adapter.plan(
+                    request=_request(),
+                    user_request="Build a generic product",
+                    request_id="request-privacy-test",
+                )
+            )
+
+        logs = "\n".join(captured.output)
+        self.assertEqual(result.plan.plan_id, "plan-1")
+        self.assertIn("provider_planning_normalization_rejected attempt=1", logs)
+        self.assertIn("provider_planning_correction_started", logs)
+        self.assertIn("provider_planning_correction_accepted", logs)
+        self.assertNotIn("do not log this", logs)
+        self.assertNotIn("request-privacy-test", logs)
+
+    def test_logs_second_normalization_failure_without_provider_content(self):
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                return {"private_provider_text": "do not log this"}
+
+        import asyncio
+
+        adapter = ProviderProjectPlanningAdapter(transport=FakeTransport())
+        with self.assertLogs("agent.domain.provider_project_planning", level="ERROR") as captured:
+            with self.assertRaises(ValueError):
+                asyncio.run(
+                    adapter.plan(
+                        request=_request(),
+                        user_request="Build a generic product",
+                        request_id="request-privacy-test",
+                    )
+                )
+
+        logs = "\n".join(captured.output)
+        self.assertIn("provider_planning_normalization_rejected attempt=2", logs)
+        self.assertIn("correction_available=false", logs)
+        self.assertNotIn("do not log this", logs)
+        self.assertNotIn("request-privacy-test", logs)
+
+    def test_logs_correction_transport_failure_and_propagates_error(self):
+        class FakeTransport:
+            def __init__(self):
+                self.calls = 0
+
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                if self.calls == 1:
+                    return {"private_provider_text": "do not log this"}
+                raise RuntimeError("private transport detail")
+
+        import asyncio
+
+        adapter = ProviderProjectPlanningAdapter(transport=FakeTransport())
+        with self.assertLogs("agent.domain.provider_project_planning", level="ERROR") as captured:
+            with self.assertRaisesRegex(RuntimeError, "private transport detail"):
+                asyncio.run(
+                    adapter.plan(
+                        request=_request(),
+                        user_request="Build a generic product",
+                        request_id="request-privacy-test",
+                    )
+                )
+
+        logs = "\n".join(captured.output)
+        self.assertIn("provider_planning_correction_request_failed", logs)
+        self.assertIn("error_type=RuntimeError", logs)
+        self.assertNotIn("private transport detail", logs)
+        self.assertNotIn("do not log this", logs)
+        self.assertNotIn("request-privacy-test", logs)
+
+
 if __name__ == "__main__":
     unittest.main()
