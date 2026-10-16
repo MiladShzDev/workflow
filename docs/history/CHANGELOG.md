@@ -1,3 +1,12 @@
+## 2026-10-16 — Final disposition after safe-slice review
+
+- Rechecked #298, #302 and #305 against main `a86450ff2a5c7d65078ee73bff05b3278c7e3e81`. They remain open; no whole divergent branch was merged. Current history comparisons: #298 207/472 (37 files), #302 593/472 (51 files), #305 369/472 (65 files) ahead/behind.
+- #307 and #308 are merged. #308 adds test-only visibility-verifier replay and invalid-input-bound coverage. No additional independent safe code slice was established.
+- #302 deferred TaskRunner diagnostics/cancellation is coupled to runtime lifecycle changes; tests-only migration would assert absent behavior. #305 remains incomplete until safe artifact publication, read-back, and registration semantics are established.
+- Validation commands NOT RUN. Branch refs not deleted; connector does not expose branch-ref deletion.
+
+---
+
 ## 2026-10-16 — Visibility verifier regression coverage merged
 
 - Merged PR #308 at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`: test-only additions for duplicate evidence after successful verification and invalid expected-path bounds. Test file read back from `main`; tests NOT RUN.
