@@ -72,3 +72,28 @@ RequestStateManager در startup stateهای persisted را بررسی می‌ک
 - semaphore/resource release after cancellation or timeout
 - bounded request concurrency
 - persisted `queued`/`running` requests do not remain non-terminal after process restart
+
+## Desktop Workspace Visibility Evidence Contract
+
+When semantic metadata requests `ui_visibility_paths`, filesystem read-back alone is insufficient. ExecutionEngine registers a request-scoped challenge and waits for Desktop evidence before finalizing the request. The request remains non-terminal while this bounded verification is pending.
+
+### Challenge API
+
+`GET /api/v1/task/{request_id}/workspace-visibility`
+
+- While verification is pending, returns `success: true`, `status: "pending"`, and a challenge with the exact `request_id`, opaque `token`, expected workspace-relative `paths`, `reported_paths`, and `created_at`.
+- No active challenge returns `status: "not_pending"`; a missing request returns `status: "not_found"`.
+- Challenge state is process-local and is not persisted across Backend restarts.
+
+### Evidence API
+
+`POST /api/v1/task/{request_id}/workspace-visibility`
+
+The request body contains a non-empty `token` and a non-empty `rendered_paths` list (maximum 64 paths). Desktop may report only paths in the challenge's expected set. Backend validates request state, token, path normalization and expected-path membership. Partial evidence accumulates; verification succeeds only after every expected path is reported.
+
+Desktop must scan the parent directory, render the expected row, scroll it into the visible list viewport, wait for a Flutter frame, confirm viewport intersection, then submit that path. A scan result alone is not render evidence. Evidence from a stale request, invalid token, malformed path, unexpected path, or terminal request is rejected.
+
+### Timeout and terminal outcome
+
+The verifier has a 25-second bound. Timeout, unavailable verifier, invalid expected paths, or incomplete evidence makes execution fail closed with `workspace_ui_visibility.status = not_verified`. File-content read-back and UI visibility are independent checks. This contract is implementation-only until local tests and the real Desktop E2E are evidenced; it does not accept Phase 25.7.
+
