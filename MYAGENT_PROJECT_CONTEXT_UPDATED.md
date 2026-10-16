@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 UI/TaskRunner reconciliation checkpoint
+
+- `desktop/lib/screens/workspace_explorer.dart` and `desktop/lib/services/workspace_service.dart` are byte-identical on main/source. The main.dart workspace-refresh difference was not transferred because replacement could alter current refresh behavior and combining both paths duplicates scans. TaskRunner source changes mix deferred cancellation, semantic-admission race handling, intent selection, and diagnostics; no safe independent hunk was established.
+- No code or validation evidence added in this pass. PR #302 remains open/draft/unmerged; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 SSE reconciliation checkpoint
 
 - Current main already has the bounded explicit-`[DONE]` SSE path and terminal task-status compatibility. Adaptive 1–8 MiB capture, broader end-turn/status heuristics, and extra diagnostic logging were not ported in this pass; see `docs/history/BRANCH_MIGRATION_REGISTER.md`.
