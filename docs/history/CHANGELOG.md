@@ -1,3 +1,12 @@
+## 2026-10-16 — Refreshed branch disposition (NOT VALIDATED)
+
+- Re-audited #298, #302 and #305 against `main` `70150d41094eb4902be83e2787c373358cb64785`. They remain OPEN because their complete cross-layer capability scopes are not migrated; no whole divergent branch was merged.
+- #298: 207 ahead / 463 behind (37 changed files); #302: 593 / 463 (51 files); #305: 369 / 463 (65 files). Counts represent history divergence, not missing features.
+- #307 remains CLOSED / MERGED for the isolated WebKit process recovery slice. Its source branch ref was not deleted because branch deletion is unavailable through this connector.
+- No additional safe runtime slice was proven; no runtime code changed. Validation commands NOT RUN.
+
+---
+
 ## 2026-10-16 — Latest branch migration disposition (NOT VALIDATED)
 
 - Current main at audit start: `6eaab0b210dc81e2e71c8c306185f7a566a073b8`.
