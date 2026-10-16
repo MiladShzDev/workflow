@@ -1,3 +1,13 @@
+## 2026-10-16 — Follow-up branch migration audit (NOT VALIDATED)
+
+- Re-read live PR state and compared open branches against audit-start `main` `11d75f4febd60f5de7411e24828a8a5f47285ce9`: #298 207 ahead / 444 behind (37 files); #302 593 / 444 (51 files); #305 369 / 444 (65 files). Divergence counts are not capability-completion metrics.
+- Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` in commit `a977bfa6101626650a7409aadb25047328affdbd`; GitHub read-back verified.
+- #298, #302, #305 remain OPEN because their remaining cross-layer scope is not proven fully migrated or dependency-complete. #299/#300/#301/#304 were already CLOSED/UNMERGED; #306 was already CLOSED/MERGED into #305's non-main base. No new PR closure or branch deletion was performed.
+- No independent runtime slice could be proven safe to transplant in this pass. No runtime code changed. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E were NOT RUN.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live branch migration disposition refreshed (NOT VALIDATED)
 
 - Re-read live GitHub pull-request state and compared #298, #302, #305 against audit-start `main` `12333abeaccc9f99e7f4835cad58b6db1d05904a`: #298 207 ahead / 441 behind (37 compared files); #302 593 / 441 (51); #305 369 / 441 (65). These counts describe divergent commit history, not missing capability counts.
