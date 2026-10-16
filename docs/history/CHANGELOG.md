@@ -1,3 +1,15 @@
+## 2026-10-16 — Generic-composition registered artifact validation and read-back
+
+- Wired registered text-format validation into `TaskOutputContractExecutor`: explicit/inferred format resolution, fail-closed binary rejection, candidate validation before canonical Action execution, and exact Workspace read-back checks for content, byte size, SHA-256 and format.
+- Added read-only Workspace-manager identity accessors to `ActionExecutor` and `FileSystemManager`; the generic executor requires both to share the exact same manager instance. `GenericProjectExecutionComposition` now accepts and passes the `FileSystemManager`.
+- Updated generic-composition regression coverage for successful read-back and invalid JSON rejection before mutation; added constructor checks for missing/mismatched secure read-back boundaries. Also migrated an English natural-language literal-content regression into `test_coding_task_decomposer.py`.
+- This remains PARTIAL / NOT VALIDATED / NOT ACCEPTED: post-mutation read-back failure can leave the Workspace changed; concurrency-safe transaction/rollback and ArtifactManager registration remain incomplete. Production provider-task and direct lifecycle registration paths are not fully wired to the shared artifact boundary.
+- Commits: `11c9658490adaac46cfc277da9139f0b66a37a47`, `1b9d5baff73a829b98bae73606fe2f8a5201a8e1`, `1abcef8a1c8aafd1d257598af5512186053c2db8`, `fc480e8c9dba9fa74f16cbf6e064d281ec88c95e`, `f452bc58d1e001288bbc074c1bc5063cab411991`, `d7a27a3f2d3e56e8d2581418c6cb506fa0d3dc1e`, `bbe1dc26748187fdcb44fa6b48581cd3dd37d2ef`, `c36d906d4288ec9941767b246993ca8f73dedcfa`, `4ae9faf1e1bfada0b0cf95e3a0317dabb6fa4fce`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Contract-driven branch reconciliation and literal-content regression
 
 - Reviewed the canonical project context, system architecture, architecture decisions, Action Protocol, Request Lifecycle, Provider Contract, and generic Project planning contract against current code.
