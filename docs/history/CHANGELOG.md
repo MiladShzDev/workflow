@@ -1,3 +1,8 @@
+## 2026-10-16 — Branch migration register established
+
+- Added docs/history/BRANCH_MIGRATION_REGISTER.md as the central ledger for PRs #298–#305. It distinguishes individual transferred slices from whole-PR integration and records source/target commits where available, exact component scope, current validation status, known gaps, stale candidates and next migration order.
+- No PR or source branch was merged, closed, reset, force-pushed or deleted. This was a structural inventory update; tests, analyzer, formatter, build and Desktop E2E were NOT RUN.
+
 ## 2026-10-16 — Atomic no-replace move where supported (tests NOT RUN)
 
 - `FileSystemManager.move_file` uses Linux `renameat2(RENAME_NOREPLACE)` through libc when available, making destination collision rejection atomic for files and directories on supporting filesystems.
