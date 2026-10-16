@@ -1,3 +1,11 @@
+## 2026-10-16 — PR #305 artifact registry foundation transferred (NOT VALIDATED)
+
+- Added the side-effect-free artifact format registry and its focused regression tests to `main`; source blobs were read-back verified exactly. Commits: `9e7433274448e15508ff476a87d5bb34951a91e4` (registry), `85395cc7c6264976803a814ebe2abe325697f319` (tests).
+- The registry is not yet connected to the production Task output executor or ArtifactManager registration. PR #305 remains OPEN pending the concurrency-safe production boundary; #298 and #302 also remain OPEN. Closed PRs and stacked source refs remain preserved.
+- Tests were not run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live migration status rechecked against current main
 
 - Rechecked live PR metadata and refreshed the authoritative branch matrix in `docs/history/BRANCH_MIGRATION_REGISTER.md` (register commit `81add99b4100aff36d54a67b13396549abcad69d`). Audit-start main was `f67c96331e2d5d04bf4091726f468d66e35b27e2`; #298 is 207 ahead / 433 behind (37 files), #302 593 / 433 (51), and #305 369 / 433 (65). These counts reflect divergent history, not missing capabilities.
