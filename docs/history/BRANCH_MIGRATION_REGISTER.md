@@ -1,3 +1,27 @@
+## 2026-10-16 — Generic-composition artifact validation/read-back port (PARTIAL / NOT VALIDATED)
+
+### Capability migrated from PR #305's contract boundary
+The generic-composition `TaskOutputContractExecutor` now shares the registered text-artifact rules used by the project artifact registry:
+- It infers registered text formats from known extensions or honors explicit `TaskOutputContract.format_id`; unsupported formats, extension mismatches, and binary formats fail closed.
+- Registered formats require a `FileSystemManager` bound to the exact same `WorkspaceManager` instance as the canonical `ActionExecutor`; no private executor state or alternate mutation path is used.
+- Candidate content is validated before Action execution. After Action success, the executor verifies exact Workspace read-back content, byte size, SHA-256, and format.
+- `GenericProjectExecutionComposition.execute` now accepts and wires the secure `filesystem_manager` dependency. Unknown legacy source extensions such as `.py` keep the previous path without forced text-format registration.
+- Regression coverage updated in `backend/tests/test_generic_project_execution_composition.py`; added constructor/boundary coverage in `backend/tests/test_task_output_contract_executor.py`. The invalid-JSON case asserts no Workspace mutation. Tests were NOT RUN.
+
+### Explicit incomplete status
+This is **PARTIAL / NOT VALIDATED / NOT ACCEPTED**. Read-back happens after the canonical Action may already have changed the Workspace. A concurrency-safe expected-prior-state transaction and rollback/reconciliation are not implemented, and this generic path does not register verified artifacts with `ArtifactManager`. The separate production provider-task path still is not automatically wired into `SoftwareFactoryArtifactBoundary`; direct `ProjectLifecycleComposer.register_artifact` also still bypasses format validation. Do not mark the overall artifact-production capability complete.
+
+Implementation/test commits: `11c9658490adaac46cfc277da9139f0b66a37a47`, `1b9d5baff73a829b98bae73606fe2f8a5201a8e1`, `1abcef8a1c8aafd1d257598af5512186053c2db8`, `fc480e8c9dba9fa74f16cbf6e064d281ec88c95e`, `f452bc58d1e001288bbc074c1bc5063cab411991`, `d7a27a3f2d3e56e8d2581418c6cb506fa0d3dc1e`, `bbe1dc26748187fdcb44fa6b48581cd3dd37d2ef`, `c36d906d4288ec9941767b246993ca8f73dedcfa`.
+
+Related scoped branch regression commit: `4ae9faf1e1bfada0b0cf95e3a0317dabb6fa4fce`. Contract review dispositions are recorded in the next register entry.
+
+Next batch: implement concurrency-safe expected-prior-state protection plus safe rollback/reconciliation, then wire verified read-back to `ArtifactManager` and route `ProjectLifecycleComposer.register_artifact` through the shared format-validation authority. Phase mapping for the source branch's Batch 25.8 label remains unresolved because main's Batch 25.8 is already assigned to Desktop UX/observability.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Contract-driven branch reconciliation: execution result, provider identity, and literal-content routing
 
 ### Canonical sources read
