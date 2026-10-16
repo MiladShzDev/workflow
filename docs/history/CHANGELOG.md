@@ -1,3 +1,12 @@
+## 2026-10-16 — Safe transfer of execution response acceptance gate
+
+- Ported the isolated execution-response contract from PR #306 to `main` without merging the divergent #305 branch: execution completion now requires a complete JSON Action envelope with a non-empty `actions` list and named actions with parameter maps, including for stable DOM fallback responses.
+- Added focused Desktop regression cases and documented the early transport gate; backend ActionProtocol/ActionValidator remains the canonical authorization boundary.
+- Source and test files were read back from `main` after writes. Tests/analyzers/build/CI/Desktop E2E were not run; no validation PASS or Phase 25.7 acceptance is claimed.
+- Commits: implementation `c1e3aabaa7ddde1a0781dd02517a1113b4f48950`; tests `f6dee11fc79fe7c007bc3e7eaa324884a5cf7f2d`; contract `43b5ea9b68fd2b61ec959f7e4c419b097ce76800`; migration register `d941ed982a1d1a04f9b36efc466b08f2b8484597`.
+
+---
+
 ## 2026-10-16 — Branch migration register final-state clarification
 
 - Corrected the authoritative migration ledger to distinguish migration-scope dispositions from actual GitHub PR state. PRs #298, #302 and #305 remain open and unmerged because their remaining behavior is not fully reconciled on `main`; PRs #299, #300, #301 and #304 are closed unmerged for their recorded duplicate/superseded scopes.
