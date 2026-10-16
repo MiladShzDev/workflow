@@ -1,3 +1,11 @@
+## 2026-10-16 — Final branch migration disposition
+
+- Final live PR states and next actions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `cc4dfb2f1d4b016da2cc64f347b7f425a4e57ebb`); corresponding changelog entry: `docs/history/CHANGELOG.md` (commit `5f313d82033392495c3ee41a1c8d355e02bf1c77`).
+- Audit baseline: `main` `281cbe30f020712b231bf69673880bae8963dd99`. #298 OPEN (207 ahead / 415 behind; 37 files), #302 OPEN (593 / 415; 51 files), #305 OPEN (369 / 415; 65 files); their remaining changes are coupled and not safe for whole-branch merge. #299/#300/#301/#304 remain closed unmerged for reviewed superseded/reserved scopes. #306 remains closed; its bounded execution-response gate, regression cases and Desktop contract are represented on `main`, without deleting the source ref or claiming all branch history was merged.
+- No runtime code changed in this pass; source branch refs were preserved. Static GitHub metadata/diff and documentation read-back only; no tests, formatters, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Continued branch migration audit
 
 - Latest authoritative Migration Register commit: `0b5dd3b60046f7c9c66af5a46bc94cb5ac73d60d`; changelog checkpoint: `ad899c99657d9972138c5e97ff5a41c932553ba9`.
