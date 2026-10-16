@@ -2018,3 +2018,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - PR #299's Workspace refresh-token flow and widget regression test are already present on main. Its older WorkspaceExplorer file was not copied over the evolved implementation.
 - PR #298's remaining changes cross semantic admission, explicit-provider fallback, provider planning, canonical Action execution, secure Workspace path boundaries, and verification evidence. Exception-text logging is not established as privacy-safe. No isolated code hunk was justified and no code was transferred.
 - No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #304/#305 final residual review
+
+- Rechecked the live open Draft PR inventory: #298, #299, #300, #301, #302, #304 and #305; none was merged at the checked heads.
+- PR #304's Phase 28 contract, definition, roadmap registration and NOT RUN validation entry are already on main; no duplicate documentation was copied. Phase 28 remains RESERVED / NOT ACTIVE.
+- PR #305's remaining artifact-capability cluster spans registry, output format contract, production executor, secure Workspace read-back/hash checks, artifact metadata/rollback and regression tests. No isolated complete safe slice was established. Main's Markdown/text artifact handling preserves fenced examples; the source's global fence removal remains unsuitable.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See docs/history/BRANCH_MIGRATION_REGISTER.md.
