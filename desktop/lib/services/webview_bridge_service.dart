@@ -1533,7 +1533,7 @@ class WebViewBridgeService {
           'type=${error.runtimeType} details=$boundedDetails',
         );
       } else {
-        final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ');
+        final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ');
         final boundedDiagnostic = diagnostic.length > 500
             ? diagnostic.substring(0, 500)
             : diagnostic;
