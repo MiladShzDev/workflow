@@ -1,3 +1,14 @@
+## 2026-10-16 — Desktop Bridge pre-activation cancellation (PARTIAL / NOT VALIDATED)
+
+The Desktop Bridge now accepts bounded, one-shot cancellation tombstones for a request ID when cancellation arrives before `send` activation. The marker is consumed before controller lookup or asynchronous work, preventing a queued-cancelled prompt from being submitted. ADR-047 and the Request Lifecycle/Desktop Bridge contracts define this behavior.
+
+Regression coverage was added but NOT RUN. This is a narrow partial port from PR #302, not proof that an already active Provider interaction is interrupted and not Phase 25.7 acceptance evidence. PR #302 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — ArtifactManager owns registered-format validation (PARTIAL / NOT VALIDATED)
 
 Registered-format checks now live in `ArtifactManager.register`. Known text extensions are validated from actual Workspace read-back and their byte-size/SHA-256 metadata is checked before a registry record is stored. Direct `ProjectLifecycleComposer.register_artifact` calls inherit the same checks. `SoftwareFactoryArtifactBoundary` delegates to ArtifactManager, avoiding duplicate validators. Binary artifact registration fails closed; unknown extensions remain a compatibility path, not proof of format validity. ADR-046 records this boundary.
