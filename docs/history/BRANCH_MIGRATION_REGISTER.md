@@ -1,3 +1,16 @@
+## 2026-10-16 — PR #305 safe foundational artifact-registry slice transferred
+
+Audit baseline before this transfer: `main` `85395cc7c6264976803a814ebe2abe325697f319`. Current comparison counts against that baseline: #298 207 ahead / 438 behind (37 files), #302 593 / 438 (51 files), #305 369 / 438 (65 files). These counts measure divergent history, not missing capabilities.
+
+- Transferred the isolated, side-effect-free artifact format registry from #305 to `main`: `backend/agent/domain/artifact_capability.py`, commit `9e7433274448e15508ff476a87d5bb34951a91e4`, source blob `53c8805b8f09fb44d1206e4063b6b8de933dce95`.
+- Transferred its focused regression cases: `backend/tests/test_artifact_capability_registry.py`, commit `85395cc7c6264976803a814ebe2abe325697f319`, source blob `f9871961095d3284fb7f2e66d7e467a23f23d3f4`. Both files were read back from `main` and matched the reviewed source blobs exactly.
+- This is a **foundation-only partial transfer**: registry resolution, format/extension matching, size/path bounds, text/JSON/CSV validation, dependency availability checks, and bounded ZIP-container validation are now present. It is not yet wired into the production output executor or canonical ArtifactManager registration.
+- Keep #305 OPEN: production integration still needs format-bound Task contracts, validation before mutation, secure Workspace read-back, concurrency-safe expected-prior-state checks, and ArtifactManager metadata registration as one coherent acceptance boundary. Do not transplant the branch's current post-write failure path: it can leave a mutated Workspace file after read-back mismatch, and blind rollback could overwrite concurrent user changes.
+- #298 and #302 remain OPEN because their remaining execution/admission and request lifecycle/capture changes are cross-cutting. #299/#300/#301/#304 remain CLOSED / UNMERGED; #306 remains CLOSED / MERGED into a non-main base. No source branch refs were deleted; stacked-history dependencies remain.
+- No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Regression tests are added but **NOT RUN**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live state recheck and final branch disposition
 
 Audit-start `main` SHA: `f67c96331e2d5d04bf4091726f468d66e35b27e2`. Live GitHub PR metadata was re-read for #298, #299, #300, #301, #302, #304, #305 and #306; open-branch comparisons were refreshed against that exact main snapshot. Ahead/behind counts describe divergent commit history, not missing capability counts.
