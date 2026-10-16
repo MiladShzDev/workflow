@@ -1,3 +1,9 @@
+## 2026-10-16 — Atomic create-file cleanup and permissions (tests NOT RUN)
+
+- `FileSystemManager.create_file` writes to a same-directory temporary file and publishes it only after flush/fsync; hard-link publication preserves exclusive-create behavior. Cleanup removes the temporary name when writing or publication fails.
+- Restored the usual `0o644`-subject-to-umask creation mode for the temporary inode so the final hard-linked file does not unintentionally become owner-only.
+- Added a regression test for publication-link failure cleanup and clarified the contract. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
+
 ## 2026-10-16 — ActionValidator create_file content contract aligned (tests NOT RUN)
 
 - `ActionValidator` now rejects missing or null `create_file.content` before execution, matching `CreateFileAction`; explicit empty-string content remains valid.
