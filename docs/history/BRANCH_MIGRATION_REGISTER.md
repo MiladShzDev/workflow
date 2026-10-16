@@ -1,3 +1,14 @@
+## 2026-10-16 — PR #302 workspace-verification delta review (no code ported)
+
+- Re-read live rules/root context/register and PR #302 before review. PR #302 remains OPEN / Draft / unmerged at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
+- Compared source and main for `backend/agent/execution/workspace_visibility_verifier.py`, `backend/agent/execution/execution_engine.py`, and `backend/api/task.py`.
+- No source-only hunk was promoted:
+  - Main's verifier explicitly rejects duplicate normalized expected paths and validates the list before constructing the set. The source collapses normalized paths into a set before checking cardinality; main's behavior is stricter and was retained.
+  - Main's task API checks whether the request is already terminal before exposing/submitting visibility evidence. The source omits these terminal-state guards in the corresponding handlers; main's guard was retained.
+  - Execution-engine differences are intertwined with existing provider fallback and file read-back verification; no independent behavior change was justified.
+- Existing workspace UI/service files and workspace explorer tests were confirmed identical between main and source, so no duplicate port was made.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 request-cancellation race review (no code ported)
 
 - Rechecked the live PR and compared `desktop/lib/services/webview_bridge_service.dart` on main (`c529c60ff66d05decb34ab07ad73b0480a7d3137`) and source (`6d0e6ca53441da015650575c98fffc6e22eda52e`).
