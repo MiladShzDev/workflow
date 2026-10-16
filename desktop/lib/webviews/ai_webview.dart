@@ -36,6 +36,8 @@ class AIWebView extends StatefulWidget {
   final String url;
   final bool hidden;
   final void Function(WebViewController controller)? onControllerReady;
+  final void Function(WebViewController controller)?
+      onWebContentProcessTerminated;
 
   const AIWebView({
     super.key,
@@ -43,6 +45,7 @@ class AIWebView extends StatefulWidget {
     required this.url,
     this.hidden = false,
     this.onControllerReady,
+    this.onWebContentProcessTerminated,
   });
 
   @override
@@ -155,6 +158,15 @@ class _AIWebViewState extends State<AIWebView> {
               'url=${url == null ? '<unavailable>' : AIWebViewDiagnostics.sanitizeUrl(url)} '
               'description=${error.description}',
             );
+
+            if (error.errorType ==
+                WebResourceErrorType.webContentProcessTerminated) {
+              debugPrint(
+                'AIWebView WebKit content process terminated: '
+                'provider=${widget.provider}',
+              );
+              widget.onWebContentProcessTerminated?.call(controller);
+            }
           },
         ),
       )
