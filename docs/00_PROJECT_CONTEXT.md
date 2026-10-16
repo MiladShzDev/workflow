@@ -1,3 +1,14 @@
+## 2026-10-16 — Generic-composition artifact read-back added (PARTIAL / NOT VALIDATED)
+
+The generic-composition `TaskOutputContractExecutor` now validates registered text-format candidates before canonical Action execution and verifies exact Workspace read-back content, byte size, SHA-256 and format after Action success. Registered formats require a `FileSystemManager` bound to the same `WorkspaceManager` as `ActionExecutor`; `GenericProjectExecutionComposition` wires this dependency. Unknown legacy source extensions retain their existing path; binary artifact production fails closed.
+
+This does not complete artifact production. Read-back failure may happen after Workspace mutation; concurrency-safe prior-state protection/rollback and verified `ArtifactManager` registration are still missing. The production provider-task path and direct `ProjectLifecycleComposer.register_artifact` path are not fully integrated with the shared artifact boundary. PR #305 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED. Batch/phase mapping is unresolved because the source branch's Batch 25.8 label conflicts with main's existing Desktop UX/observability Batch 25.8.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Contract-driven branch reconciliation (NOT VALIDATED)
 
 Canonical Action Protocol, Request Lifecycle, Provider Contract and generic planning contracts were compared with the current code and relevant branches. Main already contains the strict ExecutionEngine ActionResult/request-identity failure boundary, Desktop ProviderService queue/status identity validation, Persian file-content conversion, provider failure-reason preservation, and JSON-only planning. Added the missing English natural-language literal-content regression to `backend/tests/test_coding_task_decomposer.py`; no older branch runtime implementation was transplanted.
