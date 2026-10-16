@@ -88,3 +88,24 @@ def test_output_contract_rejects_parent_traversal() -> None:
             relative_path="../outside.txt",
             mode=TaskOutputMode.CREATE_FILE,
         )
+
+
+def test_explicit_format_id_is_normalized_and_preserved() -> None:
+    contract = TaskOutputContract(
+        task_id="task-json",
+        relative_path="reports/result.json",
+        mode=TaskOutputMode.CREATE_FILE,
+        format_id="JSON",
+    )
+
+    assert contract.format_id == "json"
+
+
+def test_explicit_format_id_rejects_invalid_syntax() -> None:
+    with pytest.raises(ValueError, match="format_id has invalid syntax"):
+        TaskOutputContract(
+            task_id="task-json",
+            relative_path="reports/result.json",
+            mode=TaskOutputMode.CREATE_FILE,
+            format_id="../json",
+        )
