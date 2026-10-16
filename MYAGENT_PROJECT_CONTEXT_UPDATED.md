@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #305 provider/artifact review checkpoint
+
+- No code ported: selected execution/semantic files are already identical; planning retry/documentation contracts and Phase 25.8 artifact capability changes remain deferred. Source raw validation feedback is not adopted.
+- No validation evidence added; PR #305 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 workspace-verification review checkpoint
 
 - Retained main's stricter duplicate-path validation and terminal-request guards; no code ported. Workspace UI/service files checked are already identical to source.
