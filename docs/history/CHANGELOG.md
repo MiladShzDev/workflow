@@ -1186,3 +1186,11 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - #305's Markdown/plain-text prompt and extraction behavior plus artifact capability registry tests are already present on main; main's decomposer also preserves fenced examples. The divergent executor/publication transaction remains unresolved.
 - #302's terminal SSE marker handling and capture-limit diagnostics/tests are present on main; adaptive deviceMemory scaling remains intentionally unadopted and the rest of #302 is unresolved.
 - No runtime code changed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Exception-safe initial Desktop response snapshot
+
+- Ported a narrow lifecycle-safety improvement from PR #302 to `desktop/lib/services/webview_bridge_service.dart`: initial Provider snapshot acquisition now occurs inside the request's existing `try/finally`, so snapshot exceptions run the established request cleanup.
+- Main keeps the existing 1 MiB SSE capture cap; no broad PR merge or adaptive capture-budget change was made.
+- Commit: `3e03d00fa84a1c5879176c30c707703b40e5c5ae`. Migration disposition and remaining branch gaps: `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+- Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
