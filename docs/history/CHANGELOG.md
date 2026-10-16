@@ -1,3 +1,11 @@
+## 2026-10-16 — Re-audited remaining migration heads
+
+- Static comparison of current heads confirms #298 (existing-workspace admission), #302 (SSE/lifecycle/fallback), and #305 (artifact generation) remain coupled multi-file changes and are not fully represented on `main`; kept these PRs open and made no partial port.
+- Confirmed #299, #300, #301 and #304 are closed unmerged for their recorded dispositions. No branch refs were deleted.
+- Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` and project context with exact head SHAs and reasons. No tests, formatter, analyzer, build, CI or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Closed superseded SSE cap PR #301
 
 - Closed PR #301 without merging because its proposed 256 KiB SSE cap is not accepted; `main` retains the finite 1 MiB cap and the safe content-free diagnostics subset was already ported separately.
