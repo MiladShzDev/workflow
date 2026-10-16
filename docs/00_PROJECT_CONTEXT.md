@@ -1,3 +1,14 @@
+## 2026-10-16 — Terminal semantic-admission fallback is now bounded (PARTIAL / NOT VALIDATED)
+
+For a terminal SSE capture with no extractable semantic network payload, Desktop now allows three consecutive one-second samples for a fresh valid DOM/body fallback. Missing/rejected candidates then fail with a deterministic semantic payload reason rather than the generic 60-second timeout. Incomplete streams and valid fallbacks do not trigger failure; the 1 MiB capture cap is unchanged. ADR-048 records the decision.
+
+Regression tests were added but NOT RUN. This is not real Desktop E2E acceptance. PR #302 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED for broader lifecycle/freshness/recovery integration and Desktop acceptance.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Open PR contract reconciliation (NOT VALIDATED)
 
 PR #298's scoped execution-intent handoff, scheduler checkpoint/resume, and path/content matching behavior are already on main; raw exception feedback from the branch was not copied because the main implementation uses privacy-safe exception-type feedback. PR #305's capability alias routing, Markdown/plain-text generation, output-format contract, and generic executor format/read-back checks are already on main. PR #302's bounded pre-activation cancellation is now implemented with regression coverage, but tests remain NOT RUN. Adaptive SSE capture and the remaining coupled Desktop lifecycle work remain unaccepted.
