@@ -1,3 +1,14 @@
+## Migration status update — 2026-10-16 (Terminal semantic fallback bounded; NOT VALIDATED)
+
+A scoped capability from PR #302 is now on main: when semantic-admission SSE is terminal but has no extractable network payload, the bridge permits three consecutive one-second samples for a fresh valid DOM/body fallback, then fails deterministically with `semantic_payload_missing` or `semantic_fallback_rejected`. Valid fallback resets the counter; incomplete streams do not trigger this gate. The 1 MiB SSE capture cap remains unchanged. ADR-048 and the Request Lifecycle/Desktop Bridge contracts are updated.
+
+Regression tests were added but NOT RUN; no Desktop E2E acceptance is claimed. PR #302 remains open for the remaining freshness, lifecycle, recovery, and real Desktop acceptance gaps. Migration Register: [docs/history/BRANCH_MIGRATION_REGISTER.md](docs/history/BRANCH_MIGRATION_REGISTER.md).
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (Open PRs reconciled against contracts)
 
 The latest contract-to-code audit found no reason to wholesale-merge any of the three open PRs. PR #298's scoped execution-intent handoff, scheduler checkpoint/resume and path/content matching are already on main; its raw provider-planning exception feedback was not copied because main uses privacy-safe exception-type feedback. PR #305's capability alias routing, Markdown/plain-text generation, output-format contract, and generic executor format/read-back checks are already on main. PR #302's bounded pre-activation cancellation is now ported as ADR-047; adaptive 4–8 MiB SSE capture and the remaining coupled Desktop lifecycle work remain unaccepted.
