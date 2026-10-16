@@ -1,3 +1,14 @@
+## Migration status update — 2026-10-16 (generic-composition artifact read-back partially ported)
+
+The generic-composition `TaskOutputContractExecutor` now validates registered text formats before canonical Action execution and verifies exact Workspace read-back content, byte size, SHA-256 and format afterward. The secure `FileSystemManager` must share the exact same `WorkspaceManager` as `ActionExecutor`. Generic composition wires this dependency; unknown legacy source extensions remain supported and binary artifact production fails closed. Regression tests were added but NOT RUN.
+
+Status remains PARTIAL / NOT VALIDATED / NOT ACCEPTED: a read-back failure can happen after mutation, concurrency-safe prior-state protection/rollback is missing, verified metadata is not yet registered with `ArtifactManager`, production provider-task execution is not connected to the artifact registration boundary, and direct `ProjectLifecycleComposer.register_artifact` still bypasses format validation. PR #305 remains open. See `docs/history/BRANCH_MIGRATION_REGISTER.md` for next-batch scope and branch dispositions.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (contract-driven branch reconciliation)
 
 A narrow missing regression was ported to `backend/tests/test_coding_task_decomposer.py`: English natural-language requests for exact literal file content must stay on the local semantic path instead of being reclassified as provider artifact generation. The runtime guard was already on main; no older branch implementation was copied.
