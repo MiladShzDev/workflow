@@ -1,3 +1,10 @@
+## 2026-10-16 — PR #302 Desktop refresh and TaskRunner reconciliation checkpoint
+
+- Re-read `desktop/lib/main.dart`, `desktop/lib/screens/workspace_explorer.dart`, `desktop/lib/services/workspace_service.dart`, and `backend/agent/task_runner.py` from live `main` and source head `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
+- `workspace_explorer.dart` and `workspace_service.dart` are byte-identical between main and source. In `main.dart`, main already calls `refreshWorkspaceEntries()` after task completion; that helper scans entries and increments `_workspaceRefreshToken`. Source instead increments the token then calls `loadWorkspaceConfig()`, which also resolves active/default workspace and scans entries. This is a meaningful behavioral difference, but replacing the existing helper may lose its independent refresh behavior and adding both paths would duplicate scans. No UI change was ported without a clearer contract for refreshing workspace selection versus entries.
+- The source `backend/agent/task_runner.py` delta combines deferred-task ownership/cancellation, semantic-admission late-result handling, execution-intent selection, and deferred exception diagnostics. These touch request lifecycle and intent semantics together; no isolated hunk was transferred in this pass.
+- Outcome: no new code transfer. PR #302 remains PARTIAL / RECONCILIATION REQUIRED; existing slices remain PORTED — NOT VALIDATED. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 SSE capture reconciliation checkpoint (no additional code ported)
 
 - Live source review: PR #302 remains OPEN / Draft / NOT MERGED at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`, targeting `fix/semantic-admission-verification-operations`; the PR is broad (34 files, 7,163 additions, 283 deletions) and is not a safe unit to merge wholesale.
