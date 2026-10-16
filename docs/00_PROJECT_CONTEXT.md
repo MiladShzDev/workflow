@@ -1,5 +1,7 @@
 ## 2026-10-16 — Atomic no-replace move where supported (tests NOT RUN)
 
+- Branch migration ledger: `docs/history/BRANCH_MIGRATION_REGISTER.md` records source PRs, transferred components, commit provenance, validation state, known gaps and next steps.
+
 - `FileSystemManager.move_file` now uses Linux `renameat2(RENAME_NOREPLACE)` through libc when available, making the destination collision check atomic for files and directories on supporting filesystems.
 - If the primitive is absent or the filesystem reports it unsupported, the implementation falls back to a descriptor-relative destination check followed by rename. That fallback preserves ordinary collision rejection but does not eliminate a concurrent destination-creation race.
 - Added a regression test for the fallback path in addition to existing file/directory collision tests. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
