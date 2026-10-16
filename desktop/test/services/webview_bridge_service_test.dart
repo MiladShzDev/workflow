@@ -33,6 +33,36 @@ void main() {
     expect(WebViewBridgeService.maxPendingCancellationRequests, 256);
   });
 
+  test('pending cancellation tombstones reject overflow and are consumed', () async {
+    final requestIds = List<String>.generate(
+      WebViewBridgeService.maxPendingCancellationRequests,
+      (index) => 'pending-cancel-capacity-$index',
+    );
+    for (final requestId in requestIds) {
+      expect(WebViewBridgeService.cancel(requestId), isTrue);
+    }
+    expect(WebViewBridgeService.cancel('pending-cancel-overflow'), isFalse);
+
+    for (final requestId in requestIds) {
+      final result = await WebViewBridgeService.send(
+        'unregistered-provider',
+        'prompt',
+        requestId,
+      );
+      expect(result['reason'], 'cancelled');
+    }
+    expect(
+      WebViewBridgeService.cancel('pending-cancel-after-consumption'),
+      isTrue,
+    );
+    final consumed = await WebViewBridgeService.send(
+      'unregistered-provider',
+      'prompt',
+      'pending-cancel-after-consumption',
+    );
+    expect(consumed['reason'], 'cancelled');
+  });
+
   test(
     'ChatGPT SSE capture limit exceeds the previous 256 KiB truncation',
     () {
