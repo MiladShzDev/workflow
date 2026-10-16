@@ -938,3 +938,9 @@ The PR source tolerates missing or malformed provider capability metadata in sem
 - The scheduler checkpoint/resume implementation and regression tests are already byte-identical on main and PR #298's source head; no duplicate transfer was needed.
 - Remaining provider-planning recovery, explicit-provider fallback, admitted-intent execution and semantic content/path normalization remain deferred due to potential exception-content exposure and cross-boundary admission/execution/Workspace dependencies.
 - Static review only; no tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #300/#301 semantic bridge residual audit
+
+- PR #300's semantic NLU operations and related regression-test path are already present on main. Native WebKit exception-detail logging remains deferred because the details field is not proven safe to log.
+- PR #301's proposed 256 KiB SSE cap is a downgrade from main's existing 1 MiB limit; main retains explicit `[DONE]` detection. No code was transferred in this pass.
+- Static review only; no tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
