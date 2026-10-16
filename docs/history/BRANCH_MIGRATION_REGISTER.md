@@ -1,3 +1,16 @@
+## 2026-10-16 — Continued live-head audit and safe-transfer decision
+
+- Re-read live PR metadata and compared open heads against `main` snapshot `1c35c7e2758d5052a2da8f3aca6a8d3daa3d1ae9`. Counts are divergent commit history, not a count of missing capabilities:
+  - #298 `fix/existing-workspace-task-admission` `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`: OPEN; 207 ahead / 418 behind; 37 changed files. Existing-workspace admission is already present on `main`; the remaining diff still crosses planning, scheduling, execution, semantic intent, Desktop and contracts. KEEP OPEN.
+  - #302 `fix/adaptive-chatgpt-sse-capture` `b37533d2c4a7930f6d138ddc7c150f63105609d7`: OPEN; 593 ahead / 418 behind; 51 changed files. Visibility verification is already present on `main`; cancellation, lifecycle, terminal detection, capture bounds, fallback deadlines and UI recovery remain coupled. KEEP OPEN.
+  - #305 `fix/provider-capability-alias-routing-2026-10-15` `0a24773588e9f27931ad4626ae06b675a9392592`: OPEN; 369 ahead / 418 behind; 65 changed files. Alias routing and extension-aware extraction are already represented on `main`. The branch adds format-bound artifact validation/read-back integration, but its executor can report read-back failure after mutation without restoring the previous Workspace file. Do not port unchanged; keep open until transaction atomicity/rollback and composition wiring are addressed together.
+- Re-inspected #305's executor and contract against `main`: `main` currently routes output through canonical `ActionExecutor`; branch-only artifact registry/format contract is not yet a safe standalone runtime transplant. No isolated, dependency-complete runtime change was identified in this pass.
+- Final PR dispositions remain: #299/#300/#301/#304 CLOSED / UNMERGED for their reviewed superseded or reserved scopes; #306 CLOSED / MERGED into #305's non-main base, with its bounded execution-response gate, regression cases and Desktop contract independently present on `main`. This is a capability-level transfer claim, not a claim that every historical branch commit is on `main`.
+- No PR state changed in this pass because none of the three open branches is fully migrated. No source branch refs deleted. No whole-branch merge, runtime-code port, force operation or destructive ref operation performed.
+- Static PR metadata, compare, source inspection and document read-back only. No tests, formatters, analyzers, builds, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final disposition matrix from live PR heads
 
 Audit baseline: `main` commit `281cbe30f020712b231bf69673880bae8963dd99`. GitHub compare counts below describe divergent history, not missing-feature counts. The live PR metadata and current branch heads were re-read for this disposition.
