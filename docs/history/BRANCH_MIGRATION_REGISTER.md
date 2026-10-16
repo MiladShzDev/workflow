@@ -1,3 +1,20 @@
+## 2026-10-16 — Safe transfer of PR #306 execution-response gate
+
+- Live metadata confirms PR #306 (`fix/execution-response-contract-2026-10-15`, head `f14989b4676315c800b068bb76baca897807225c`) is marked merged, but its base was `fix/provider-capability-alias-routing-2026-10-15` (the non-main base associated with PR #305), not `main`. Therefore its GitHub “merged” state alone did not mean the capability had reached `main`.
+- Reviewed the bounded #306 patch against current `main` and `docs/protocols/ACTION_PROTOCOL.md`. Ported only the execution response transport-shape gate, not the surrounding #305 branch snapshot:
+  - `desktop/lib/services/webview_bridge_service.dart`: require a completed response with a non-empty `actions` list and each action containing a non-empty string `name` and `parameters` map before a stable DOM fallback can emit `execution_completed`. Invalid shape returns `execution_response_invalid`; no response body is logged.
+  - `desktop/test/services/webview_bridge_service_test.dart`: added focused positive, incomplete-stream, plain-text, empty-actions, missing-parameters, wrong-shape and malformed-JSON cases.
+  - `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`: documented the early transport-shape gate and retained backend ActionProtocol/ActionValidator as the canonical authorization boundary.
+- Read-back verified after each write:
+  - Implementation commit `c1e3aabaa7ddde1a0781dd02517a1113b4f48950`, blob `ba6b6d06d831d38b45fccb741c4241ceacc0c1bc`.
+  - Regression test commit `f6dee11fc79fe7c007bc3e7eaa324884a5cf7f2d`, blob `b9507da2c8e096f7f5576e800f90091734e8eae2`.
+  - Contract documentation commit `43b5ea9b68fd2b61ec959f7e4c419b097ce76800`, blob `3e4093d300adad8da5b279ec0b3a73d762bfbfde`.
+- This is a bounded code transfer, not a merge of #305 and not proof that every #306 behavior is accepted. No tests, formatter, analyzer, build, CI/GitHub Actions, link checker, or Desktop E2E were run. The regression test is added but unexecuted.
+- PR disposition unchanged: #298, #302 and #305 remain OPEN / UNMERGED because their remaining scopes are not fully reconciled on `main`; #299, #300, #301 and #304 remain CLOSED / UNMERGED. PR #306 remains CLOSED / MERGED into its non-main base; source branch refs are not deleted.
+- Phase gates unchanged: Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Fresh migration audit of remaining open heads
 
 **GitHub state distinction:** PRs #298, #302 and #305 remain OPEN and UNMERGED because their remaining capabilities are not fully reconciled on `main`. “Migration item closed” in the table below refers only to a settled/rejected scope at an exact head SHA; it does not mean the GitHub PR itself is closed. PRs #299, #300, #301 and #304 are CLOSED / UNMERGED. No source branch refs are deleted.
