@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/workspace_service.dart';
@@ -5,10 +7,18 @@ import '../services/workspace_service.dart';
 class WorkspaceExplorer extends StatefulWidget {
   final String? filePath;
   final String? content;
-  final int refreshToken;
   final Function(String path, String content)? onFileOpen;
+  final int refreshToken;
+  final String? requestId;
 
-  const WorkspaceExplorer({super.key, this.filePath, this.content, this.refreshToken = 0, this.onFileOpen});
+  const WorkspaceExplorer({
+    super.key,
+    this.filePath,
+    this.content,
+    this.onFileOpen,
+    this.refreshToken = 0,
+    this.requestId,
+  });
 
   @override
   State<WorkspaceExplorer> createState() => _WorkspaceExplorerState();
@@ -18,11 +28,16 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   List<Map<String, dynamic>> files = [];
   int _loadGeneration = 0;
   int _openGeneration = 0;
+  String _currentDirectory = '.';
   String? _selectedPath;
   String? _selectedType;
   late final TextEditingController _editorController = TextEditingController();
   bool _editing = false;
   bool _busy = false;
+  Timer? _visibilityPollTimer;
+  bool _checkingVisibility = false;
+  final ScrollController _workspaceListController = ScrollController();
+  final Map<String, GlobalKey> _visibilityEntryKeys = <String, GlobalKey>{};
 
   @override
   void initState() {
@@ -31,11 +46,16 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     _editorController.text = widget.content ?? '';
     _selectedType = widget.filePath == null ? null : 'file';
     loadFiles();
+    _syncVisibilityPolling();
   }
 
   @override
   void didUpdateWidget(covariant WorkspaceExplorer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.requestId != oldWidget.requestId) {
+      _visibilityEntryKeys.clear();
+      _syncVisibilityPolling();
+    }
     if (widget.refreshToken != oldWidget.refreshToken) {
       loadFiles();
     }
@@ -49,15 +69,160 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
 
   @override
   void dispose() {
+    _visibilityPollTimer?.cancel();
+    _workspaceListController.dispose();
     _editorController.dispose();
     super.dispose();
   }
 
-  Future<void> loadFiles() async {
+  Future<void> loadFiles({
+    String? path,
+    bool Function()? shouldApply,
+  }) async {
+    final target = path ?? _currentDirectory;
     final generation = ++_loadGeneration;
-    final result = await WorkspaceService.scanWorkspace();
-    if (!mounted || generation != _loadGeneration) return;
-    setState(() => files = result);
+    final result = await WorkspaceService.scanWorkspace(path: target);
+    if (!mounted ||
+        generation != _loadGeneration ||
+        (shouldApply != null && !shouldApply())) {
+      return;
+    }
+    debugPrint(
+      'WORKSPACE EXPLORER load generation=$generation refresh_token=${widget.refreshToken} entries=${result.length}',
+    );
+    setState(() {
+      _currentDirectory = target;
+      files = result;
+    });
+  }
+
+  void _syncVisibilityPolling() {
+    _visibilityPollTimer?.cancel();
+    _visibilityPollTimer = null;
+    if (widget.requestId == null || widget.requestId!.trim().isEmpty) return;
+    _visibilityPollTimer = Timer.periodic(
+      const Duration(milliseconds: 750),
+      (_) => unawaited(_checkWorkspaceVisibilityChallenge()),
+    );
+    unawaited(_checkWorkspaceVisibilityChallenge());
+  }
+
+  bool _isVisibilityRequestActive(String requestId) =>
+      mounted && widget.requestId == requestId;
+
+  Future<void> _checkWorkspaceVisibilityChallenge() async {
+    final requestId = widget.requestId;
+    if (requestId == null ||
+        requestId.trim().isEmpty ||
+        !_isVisibilityRequestActive(requestId) ||
+        _checkingVisibility) {
+      return;
+    }
+    _checkingVisibility = true;
+    String? token;
+    try {
+      final challenge = await WorkspaceService.getVisibilityChallenge(requestId);
+      if (!_isVisibilityRequestActive(requestId) || challenge == null) return;
+      if (challenge['request_id'] != requestId) return;
+      token = challenge['token'];
+      final rawPaths = challenge['paths'];
+      if (token is! String || token.isEmpty || rawPaths is! List) return;
+      final reported = challenge['reported_paths'];
+      final alreadyReported = <String>{
+        if (reported is List)
+          for (final item in reported)
+            if (item is String) item,
+      };
+
+      final expectedPaths = <String>[];
+      for (final rawPath in rawPaths) {
+        if (rawPath is! String || rawPath.trim().isEmpty) return;
+        final path = rawPath.replaceAll(String.fromCharCode(92), '/');
+        if (path.startsWith('/') || path.split('/').any((part) => part == '..' || part.isEmpty || part == '.')) {
+          return;
+        }
+        if (!alreadyReported.contains(path)) expectedPaths.add(path);
+      }
+      if (expectedPaths.isEmpty) return;
+
+      final pathsByDirectory = <String, List<String>>{};
+      for (final path in expectedPaths) {
+        final separator = path.lastIndexOf('/');
+        final parent = separator < 0 ? '.' : path.substring(0, separator);
+        pathsByDirectory.putIfAbsent(parent, () => <String>[]).add(path);
+      }
+
+      for (final entry in pathsByDirectory.entries) {
+        for (final path in entry.value) {
+          _visibilityEntryKeys.putIfAbsent(path, () => GlobalKey());
+        }
+        await loadFiles(
+          path: entry.key,
+          shouldApply: () => _isVisibilityRequestActive(requestId),
+        );
+        if (!_isVisibilityRequestActive(requestId)) return;
+        // Wait for Flutter to commit the listing before scrolling to each
+        // expected row and checking that its RenderBox intersects the viewport.
+        await WidgetsBinding.instance.endOfFrame;
+        if (!_isVisibilityRequestActive(requestId) ||
+            !_workspaceListController.hasClients) {
+          return;
+        }
+        for (final path in entry.value) {
+          final index = files.indexWhere((item) => item['path'] == path);
+          if (index < 0) continue;
+          final position = _workspaceListController.position;
+          final targetOffset = (index * 48.0)
+              .clamp(0.0, position.maxScrollExtent)
+              .toDouble();
+          _workspaceListController.jumpTo(targetOffset);
+          await WidgetsBinding.instance.endOfFrame;
+          if (!_isVisibilityRequestActive(requestId)) return;
+          final entryContext = _visibilityEntryKeys[path]?.currentContext;
+          final entryObject = entryContext?.findRenderObject();
+          final viewportObject = position.context.storageContext.findRenderObject();
+          if (entryObject is! RenderBox ||
+              viewportObject is! RenderBox ||
+              !entryObject.attached ||
+              !viewportObject.attached ||
+              !entryObject.hasSize ||
+              !viewportObject.hasSize) {
+            continue;
+          }
+          final entryRect = entryObject.localToGlobal(Offset.zero) & entryObject.size;
+          final viewportRect = viewportObject.localToGlobal(Offset.zero) & viewportObject.size;
+          if (!entryRect.overlaps(viewportRect)) continue;
+          if (!_isVisibilityRequestActive(requestId)) return;
+          await WorkspaceService.reportVisibilityEvidence(
+            requestId: requestId,
+            token: token,
+            renderedPaths: [path],
+          );
+          if (!_isVisibilityRequestActive(requestId)) return;
+        }
+      }
+    } catch (error) {
+      debugPrint('WORKSPACE VISIBILITY evidence attempt failed reason=${error.runtimeType}');
+    } finally {
+      _checkingVisibility = false;
+    }
+  }
+
+  Future<void> _openDirectory(String path) async {
+    setState(() {
+      _selectedPath = path;
+      _selectedType = 'directory';
+      _editorController.clear();
+      _editing = false;
+    });
+    await loadFiles(path: path);
+  }
+
+  Future<void> _navigateUp() async {
+    if (_currentDirectory == '.') return;
+    final parts = _currentDirectory.split('/');
+    final parent = parts.length <= 1 ? '.' : parts.sublist(0, parts.length - 1).join('/');
+    await loadFiles(path: parent);
   }
 
   Future<void> _openFile(String path) async {
@@ -210,10 +375,20 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
 
                   if (narrow) {
                     return Row(children: [
-                      SizedBox(
-                        width: titleWidth,
-                        child: const Text(
-                          'FILES',
+                      if (_currentDirectory != '.')
+                        SizedBox(
+                          width: 28,
+                          child: IconButton(
+                            tooltip: 'Back',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+                            onPressed: _busy ? null : _navigateUp,
+                            icon: const Icon(Icons.arrow_back, size: 18),
+                          ),
+                        ),
+                      Expanded(
+                        child: Text(
+                          _currentDirectory == '.' ? 'FILES' : _currentDirectory,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
                         ),
@@ -241,10 +416,12 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                   }
 
                   return Row(children: [
+                    if (_currentDirectory != '.')
+                      IconButton(tooltip: 'Back', onPressed: _busy ? null : _navigateUp, icon: const Icon(Icons.arrow_back, size: 18)),
                     SizedBox(
                       width: titleWidth,
-                      child: const Text(
-                        'FILES',
+                      child: Text(
+                        _currentDirectory == '.' ? 'FILES' : _currentDirectory,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
@@ -258,6 +435,8 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
             ),
             Expanded(
               child: ListView.builder(
+                controller: _workspaceListController,
+                itemExtent: 48,
                 itemCount: files.length,
                 itemBuilder: (context, index) {
                   final file = files[index];
@@ -267,6 +446,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                   return Material(
                     color: Colors.transparent,
                     child: ListTile(
+                      key: _visibilityEntryKeys[path],
                       dense: true,
                       selected: active,
                       leading: Icon(type == 'directory' ? Icons.folder_outlined : Icons.description_outlined, size: 18),
@@ -282,8 +462,12 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                             )
                           : null,
                       onTap: () async {
+                        if (type == 'directory') {
+                          await _openDirectory(path);
+                          return;
+                        }
                         setState(() { _selectedPath = path; _selectedType = type; });
-                        if (type == 'file') await _openFile(path);
+                        await _openFile(path);
                       },
                     ),
                   );
