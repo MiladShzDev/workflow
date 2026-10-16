@@ -255,3 +255,12 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - `backend/agent/execution/coding_task_decomposer.py` on main intentionally preserves fenced examples in Markdown and text artifacts; the PR source globally unwraps fenced blocks and can corrupt literal document content. Main was retained.
 - The artifact production seam remains incomplete as a coherent vertical slice: source introduces `format_id`, a new capability registry, format validators, executor integration, Workspace read-back/hash checks, and ArtifactManager metadata/rollback. These components depend on each other and the canonical text-only Action/filesystem contract; no subset was copied into production without its complete integration and validation evidence. Binary output remains fail-closed.
 - No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #300 semantic-admission and PR #302 visibility/bridge follow-up
+
+- Re-read project rules, updated context, and this register from `main`. PR #300 remains OPEN / Draft / NOT MERGED at `18da74cae6436f1a354657f6683b8abc7e91a390`; PR #302 remains OPEN / Draft / NOT MERGED at `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
+- PR #300's `backend/agent/semantic/nlu.py` is byte-identical to main (`d567e793af8f9c7da30bd90a2760da01de20111d)); no transfer needed. Its dependency normalization and additional semantic operation kinds are already present on main. Native WebView error-detail logging was not ported because bounded exception details are not proven free of sensitive content.
+- PR #302's workspace scan endpoint is byte-identical to main (`a200cdace475b698358318b947175b7140de98e4`). The visibility verifier source collapses duplicate expected paths into a set before validating count; main retains stricter duplicate-path rejection. The source task endpoint also lacks main's request-terminal guards on evidence handling. No source hunk was transferred.
+- Remaining PR #302 bridge changes are lifecycle/request-correlation coupled; no safe isolated code change was established in this review. No code was transferred.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
