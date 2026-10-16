@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 remaining capture review checkpoint
+
+- No additional code ported: remaining semantic fallback, freshness, cancellation, and SSE diagnostic changes are lifecycle-coupled and not established safe by static review alone.
+- Main retains the 1 MiB capture limit and explicit [DONE] completion handling. No validation evidence added; PR #302 remains open/draft/unmerged.
+
 ## 2026-10-16 — PR #305 provider/artifact review checkpoint
 
 - No code ported: selected execution/semantic files are already identical; planning retry/documentation contracts and Phase 25.8 artifact capability changes remain deferred. Source raw validation feedback is not adopted.
