@@ -1896,3 +1896,30 @@ Fresh content-SHA checks also confirm the following files remain different and m
 The refreshed patch inventory still shows broad, divergent changes (#298: 37 files; #302: 34 files; #305: 65 files). No runtime code was transferred. The existing P0 priorities remain (1) ownership/expected-prior-state-aware Workspace publication and reconciliation, and (2) verified Artifact registration through the existing ArtifactManager only after exact secure read-back, preserving request/project/task/operation identity. Do not close any PR: every PR still has unresolved capability or acceptance requirements. No remote branch deletion was performed or claimed.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Contract-led follow-up migration (PARTIAL / NOT VALIDATED)
+
+### Safe slice ported from PR #302
+
+- Commit: `3e03d00fa84a1c5879176c30c707703b40e5c5ae`.
+- File: `desktop/lib/services/webview_bridge_service.dart`.
+- Change: moved the initial Provider response snapshot into the request's existing `try/finally`. If WebView/JavaScript snapshot acquisition throws, the existing `_finishRequest(requestId)` cleanup now runs rather than leaving the request marked active. This is a narrow lifecycle-safety improvement and does not change SSE limits or execution authority.
+- Source was taken from the independently useful cleanup invariant in PR #302, not from its full divergent file. Main retains the 1 MiB SSE cap and the existing terminal semantic fallback.
+- Post-write fetch/SHA verification is required before considering the migration record complete. No test, formatter, analyzer, build, CI, link checker, or Desktop E2E was run (project constraint).
+
+### Branch capability completeness and disposition
+
+| PR | Contract-led capability status on branch | Main status after this slice | Final disposition |
+|---|---|---|---|
+| #298 `fix/existing-workspace-task-admission` | PARTIAL / NOT ACCEPTED. Scheduler checkpoint/resume and existing-workspace admission overlap main; scoped scheduler blob is identical. Remaining admission/execution integration and Phase 25.7 exact read-back acceptance are not established. | No additional runtime change from this PR in this pass; application integration differs but is coupled to execution identity and downstream lifecycle. | KEEP OPEN. Not all branch code/capabilities are transferred; do not close or delete branch. |
+| #302 `fix/adaptive-chatgpt-sse-capture` | PARTIAL / NOT ACCEPTED. Terminal handling/fallback and pre-activation cancellation overlap main; this pass additionally ports exception-safe initial-snapshot cleanup. Adaptive 4–8 MiB/deviceMemory capture remains intentionally unadopted. Controller-bound active cancellation, freshness/correlation/recovery, and Desktop acceptance remain unresolved. | One bounded lifecycle cleanup improvement is now on main; full bridge file remains divergent. | KEEP OPEN. Not all branch code/capabilities are transferred; do not close or delete branch. |
+| #305 `fix/provider-capability-alias-routing-2026-10-15` | PARTIAL / NOT ACCEPTED. Alias routing, text artifact contracts and format/read-back slices overlap main. Remaining production ArtifactManager registration and transaction-safe Workspace publication are not proven complete. | Do not replace main executor: main's scoped implementation differs and preserves stricter identity/security checks. | KEEP OPEN. Not all branch code/capabilities are transferred; do not close or delete branch. |
+
+### Required first work when implementation resumes on main
+
+1. P0 — design and implement ownership- plus expected-prior-state/fingerprint-aware Workspace publication/reconciliation; never blind-rollback a concurrent writer.
+2. P0 — connect production/generic outputs to the existing ArtifactManager only after exact secure Workspace read-back, preserving request/project/task/operation identity, size and digest checks, and failure semantics. Do not introduce a second executor, filesystem writer, scheduler, verifier or artifact authority.
+3. P1 — finish #298's real Desktop Project → Action → exact read-back acceptance; #302's request freshness/correlation, bounded recovery and active-Provider cancellation proof without enlarging the 1 MiB cap; then reassess only isolated remaining #305 gaps.
+
+No branch qualifies for closure because none has all branch-only capabilities transferred or explicitly superseded with evidence. No PR was closed and no remote branch ref was deleted. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
