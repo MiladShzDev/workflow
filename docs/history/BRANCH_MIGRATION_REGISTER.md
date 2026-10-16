@@ -1923,3 +1923,24 @@ Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E:
 3. P1 — finish #298's real Desktop Project → Action → exact read-back acceptance; #302's request freshness/correlation, bounded recovery and active-Provider cancellation proof without enlarging the 1 MiB cap; then reassess only isolated remaining #305 gaps.
 
 No branch qualifies for closure because none has all branch-only capabilities transferred or explicitly superseded with evidence. No PR was closed and no remote branch ref was deleted. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Follow-up source comparison and final disposition check (NOT VALIDATED)
+
+This follow-up re-read the live main TaskOutputContractExecutor and the same file at PR #305 head after the previous register entry. Source blob evidence:
+
+- main backend/agent/project/task_output_contract_executor.py: `5f2fc5cdd5fdf040189c008acd92a3004c1c11e1`.
+- PR #305 head backend/agent/project/task_output_contract_executor.py: `0b1d24cfd6ae61e7ab204a6057c69b32dd240739`.
+- main docs/protocols/PROVIDER_CONTRACT.md: `0ab6d2e80ae4648d079707b882006e5e1b7b17b0`.
+
+The PR #305 executor snapshot is not a safe transplant: compared with current main, it does not preserve the constructor's requirement that the ActionExecutor have a WorkspaceManager and that the secure FileSystemManager share that exact same WorkspaceManager instance. It also does not solve the documented missing ArtifactManager registration after exact read-back, nor ownership/expected-prior-state-safe publication. Keep the current main implementation; no runtime slice from this executor is accepted in this pass.
+
+### Closure gate — refreshed
+
+- **#298 — KEEP OPEN / PARTIALLY MIGRATED / NOT ACCEPTED.** Existing Workspace admission and scheduler pieces do not prove the full admission → canonical Action → secure read-back chain or the real Desktop acceptance requirement.
+- **#302 — KEEP OPEN / PARTIALLY MIGRATED / NOT ACCEPTED.** Keep ADR-048's 1 MiB SSE capture cap. The exception-safe snapshot cleanup slice is already on main; the remaining freshness/correlation/recovery and active-Provider cancellation evidence is unresolved.
+- **#305 — KEEP OPEN / PARTIALLY MIGRATED / NOT ACCEPTED.** Capability registry is already on main; the branch executor is weaker than main's identity/security guards and does not close publication transaction or post-read-back registration gaps.
+
+No branch is eligible for closure/deletion because unresolved branch-only capabilities remain. The connected GitHub actions available in this session expose PR state updates but no remote branch-delete operation; therefore no branch deletion was performed or claimed. Reassess closure only after each branch's complete capability inventory is marked transferred or demonstrably superseded with evidence.
+
+**First implementation queue on main remains:** (P0) ownership- and expected-prior-state/fingerprint-aware Workspace publication/reconciliation; (P0) registration through the existing ArtifactManager only after exact secure read-back with identity and failure semantics preserved; (P1) real Desktop acceptance for #298 and request freshness/correlation/bounded recovery/active cancellation proof for #302; then reassess remaining #305 slices. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
