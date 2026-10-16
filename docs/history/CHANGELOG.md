@@ -1,3 +1,12 @@
+## 2026-10-16 — Latest branch migration disposition (NOT VALIDATED)
+
+- Current main at audit start: `6eaab0b210dc81e2e71c8c306185f7a566a073b8`.
+- #307 remains closed/merged; #298, #302 and #305 remain open because their full intended scopes are not yet migrated. #302's WebKit recovery slice is already on main through #307, and its TaskService terminal outcome statuses are already present on main.
+- Current comparison: #298 207 ahead / 460 behind (37 files); #302 593 ahead / 460 behind (51 files); #305 369 ahead / 460 behind (65 files). These are commit-history counts, not missing-capability counts.
+- No additional safe independent runtime slice was established in this audit; no runtime code changed. No branch refs deleted or force-updated. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN.
+
+---
+
 ## 2026-10-16 — Isolated WebKit recovery migration (NOT VALIDATED)
 
 - PR #307 was merged into `main` at `169121aed7c2b5fd74b227bb8715bf9003ff8cde`, transferring WebKit content-process recovery from stacked PR #302 as an isolated four-file change.
