@@ -1,3 +1,11 @@
+## 2026-10-16 — Final branch migration disposition recorded
+
+- Added an authoritative disposition table to `docs/history/BRANCH_MIGRATION_REGISTER.md` for current PR heads #298, #299, #300, #301, #302, #304 and #305, including settled main equivalents, remaining coupled work, and explicit reopen triggers.
+- Closed already-present migration items for their reviewed heads to prevent repetitive re-audits. This is not a PR close/merge or a capability/phase acceptance.
+- Updated the root project context to point to the final disposition. Static review and documentation only; no tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Full live PR recheck and migration decision (no new code port)
 
 - Re-read the canonical rules, root project context, and migration register from `main`. Live blob SHAs at inspection: rules `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; root context `8dead9fe4aab4496f8201e8a7a2e2a8ee7ed4ee8`; migration register `4b0e93ddf084edd1cde7a0b6c618939ec54ba85d`.
