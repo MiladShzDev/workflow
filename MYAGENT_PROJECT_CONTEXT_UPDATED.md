@@ -2394,3 +2394,11 @@ Static review found that PR #302 renames the inactive-request response reason fo
 - Keep PRs #298, #302 and #305 open: the remaining feature scopes are coupled and not proven fully transferred/superseded. Do not merge divergent branch histories wholesale.
 - PR-specific #306 behavior is confirmed present on main by source-content inspection (canonical Action envelope validation, DOM fallback guard, and equivalent regression test); this does not imply its merge commit is an ancestor of main. #299 and #304 are superseded at their scoped feature/documentation level. #301's diagnostic slice is present but its 256 KiB limit was not adopted. See the register for the exact per-PR evidence and limitations.
 - No runtime code changed in this reconciliation; no branch ref deletion is claimed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Follow-up source/blob audit
+
+- Latest Migration Register follow-up: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `95f3f38a667e827a627de3b3d344a18dd273c2f2`; changelog follow-up commit `086473e700f09f346d2049082e7282c3bae2957f`.
+- #298 scheduler code/tests and semantic intent converter are byte-identical between the live PR head and main; bounded planning correction and execution-intent handoff are also already represented on main. Main retains a safer exception-type-only correction feedback policy. Remaining execution/application changes are divergent and not safe to replace.
+- #302's DOM canonical-response guard is on main; remaining SSE/request-lifecycle/bridge changes are coupled. #305's capability alias mapping is already on main, but its format-aware executor/read-back/registration changes are not equivalent and complete transaction safety remains unproven.
+- Keep #298, #302 and #305 open. No new runtime code was transferred because the independent safe slices are already present and remaining changes are not proven safe as isolated patches. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
