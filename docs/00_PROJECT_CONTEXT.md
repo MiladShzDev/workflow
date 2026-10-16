@@ -1,3 +1,9 @@
+## 2026-10-16 — Move destination collision handling (tests NOT RUN)
+
+- `FileSystemManager.move_file` now checks the destination entry through its opened parent-directory descriptor and raises `FileExistsError` when a destination already exists, rather than silently replacing an existing file or directory.
+- Added regression tests for existing file and directory destinations; both assert that the source remains intact and the destination is not overwritten. The descriptor-based existence check and subsequent rename are not a portable atomic no-replace primitive, so a concurrent destination-creation race is not claimed to be eliminated.
+- Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
+
 ## 2026-10-16 — Atomic write-file replacement (tests NOT RUN)
 
 - `FileSystemManager.write_text` now stages replacement content in a same-directory temporary file, flushes and fsyncs it, then atomically replaces the destination. A failed write leaves an existing target untouched and removes the temporary name.
