@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #305 artifact production seam follow-up checkpoint
+
+- Rechecked provider routing, capability aliases, Markdown extraction, output contracts, and artifact registration against PR #305. Alias matching/routing is already on main; main preserves fenced examples in Markdown/text artifacts, while the PR source unwraps them globally.
+- Artifact capability registry, format IDs, canonical Action binding, Workspace read-back and hash checks, and ArtifactManager metadata/rollback form one coupled slice. No partial production code was transferred; binary output remains fail-closed.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PR #305 remains OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #298 explicit-provider fallback review checkpoint
 
 - PR #298 remaining patches introduce direct execution of pre-admitted StructuredIntent operations and an explicit-provider fallback on local semantic-resolution errors. The change crosses admission, execution routing and Action validation; its exception-text logging is not proven safe for sensitive data. Existing-workspace path checks also require confirmation against canonical workspace/symlink and UI-evidence boundaries.
