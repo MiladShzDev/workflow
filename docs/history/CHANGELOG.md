@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 WebKit recovery/cancellation review (no code ported)
+
+- Reviewed the source WebKit process-termination recovery across the widget, manager, provider runtime, and manager tests. These changes form one coupled lifecycle slice; without running the prohibited tests/build/analyzer, no new transfer was justified. The separate bridge-server reason-string change was deferred because consumer compatibility was not established.
+- PR #302 remains open/draft/unmerged. No tests or validation commands were run; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 Desktop refresh and TaskRunner reconciliation (no code ported)
 
 - Reviewed the source/main deltas in Desktop workspace refresh and Backend TaskRunner. Workspace Explorer and WorkspaceService are identical. Main's existing terminal refresh helper updates entries and refresh token; the source's alternative also refreshes active/default workspace configuration, but replacing it could change behavior and combining both duplicates scans. TaskRunner changes combine deferred-run cancellation, semantic-admission race handling, intent selection, and diagnostics; these were not copied as an unproven mixed slice.
