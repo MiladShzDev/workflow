@@ -1,3 +1,15 @@
+## 2026-10-16 — Live execution-response/provider/SSE branch compare refresh (NOT VALIDATED)
+
+- Refreshed GitHub compare results against main baseline `746c578467a4f115a6b62ffcfdf405f010a300be` for the execution-response contract/envelope/success branches, provider-definition/planning/failure-reason branches, semantic SSE branches, capability-alias routing, semantic-admission verification, existing-workspace admission, and adaptive ChatGPT SSE capture.
+- The two broad execution-response branches each touch 65 cross-layer files and overlap artifact production, provider planning, execution, semantic admission, Desktop bridge and docs; no wholesale port is safe. The success-contract branch's paired regression test is byte-identical to main, while its engine is an older divergent implementation, so no unique safe slice was identified.
+- Provider-definition API tests, provider-planning JSON-only response, provider failure-reason preservation, and the semantic SSE capture-main branch have zero commits ahead of main in live compares; no duplicate transplant was made. Other branches remain divergent/stacked and are tracked with fresh ahead/behind counts and capability dispositions in the Migration Register.
+- PR #298/#302/#305 remain in the open-PR search set. No PR was closed, no branch ref was moved/deleted, and no runtime code was changed in this documentation-only pass.
+- Migration Register commit: `decc28d9a5ae4265ff2592ce85ef86db02e805a8`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Fail closed after terminal semantic fallback misses (NOT VALIDATED)
 
 - Ported the narrow PR #302 semantic-admission terminal-failure gate. When SSE is terminal but no network payload is extractable, the bridge allows three consecutive one-second samples for a fresh DOM/body fallback; three missing/rejected samples return a deterministic semantic payload failure instead of waiting for the generic 60-second timeout.
