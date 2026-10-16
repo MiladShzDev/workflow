@@ -1,3 +1,22 @@
+## 2026-10-16 — Latest live open-PR status after Desktop migration slices (NOT VALIDATED)
+
+Compare baseline: `main` `8f754b4a2d48ebe8a464c36a9d1cba42b09c7a35`.
+
+| PR | Live status | Base relationship | Compare at baseline |
+|---|---|---|---|
+| [#298](https://github.com/MiladShzDev/workflow/pull/298) | OPEN / DRAFT / `merged=false` | `main` | 207 ahead / 610 behind / 37 changed files |
+| [#302](https://github.com/MiladShzDev/workflow/pull/302) | OPEN / DRAFT / `merged=false` | stacked on `fix/semantic-admission-verification-operations`, not main | 593 ahead / 610 behind / 51 changed files |
+| [#305](https://github.com/MiladShzDev/workflow/pull/305) | OPEN / DRAFT / `merged=false` | `main` | 369 ahead / 610 behind / 65 changed files |
+
+These are commit-history comparisons, not counts of missing features. PR #298's scoped execution-intent/scheduler/path matching behavior and PR #305's capability alias/Markdown/plain-text/output-format/generic read-back behavior are present on main. PR #302 has two additional bounded slices on main: one-shot pre-activation cancellation (ADR-047) and terminal semantic fallback failure after three consecutive misses (ADR-048). The fixed SSE capture budget remains 1 MiB.
+
+**Final disposition for this audit:** none of the three PRs has all intended capabilities proven transferred or superseded, so none is closed. #298 remains unresolved on admission/execution integration; #302 remains unresolved on broader freshness/lifecycle/recovery and real Desktop acceptance; #305 remains unresolved on transactional Workspace publication, concurrency-safe rollback/reconciliation, and automatic ArtifactManager registration of verified output. No branch ref was deleted; the available GitHub connector has no branch-ref deletion operation.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #302 terminal semantic fallback failure bounded and ported (NOT VALIDATED)
 
 ### Contract gap and implementation
