@@ -1,3 +1,16 @@
+## Migration status update — 2026-10-16 (contract-driven branch reconciliation)
+
+A narrow missing regression was ported to `backend/tests/test_coding_task_decomposer.py`: English natural-language requests for exact literal file content must stay on the local semantic path instead of being reclassified as provider artifact generation. The runtime guard was already on main; no older branch implementation was copied.
+
+Architecture-contract review confirms the scoped execution-result contract, provider request identity, Persian file-content conversion, provider failure-reason preservation and JSON-only planning are already present or superseded on main. Several older branches have zero commits ahead of main. The two broad execution-response branches remain unresolved as whole refs because they also contain coupled artifact/planning/routing changes. PRs #298/#302/#305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. No PR was closed; remote branch-ref deletion is unavailable through the current connector.
+
+See `docs/history/BRANCH_MIGRATION_REGISTER.md` for branch-by-branch evidence, the current compare counts and remaining work.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (PR #305 artifact capability partially ported; phase label unresolved)
 
 A bounded part of PR #305's artifact-production capability is now on `main`: `TaskOutputContract.format_id` is explicit, normalized, and propagated through provider planning; the production provider-task path validates registered text formats before canonical Action execution and checks exact Workspace read-back content, size, SHA-256, and format using the shared `FileSystemManager`. `SoftwareFactoryArtifactBoundary` validates known registered text formats before metadata registration. Regression tests were added but NOT RUN.
