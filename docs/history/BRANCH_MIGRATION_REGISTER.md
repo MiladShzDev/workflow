@@ -1,3 +1,12 @@
+## 2026-10-16 — PR #305 capability alias recheck (alias already on main; artifact path blocked)
+
+- Re-read current `main` provider capability/routing files. `backend/agent/providers/capabilities.py` (blob `1de895a0f4c9ca6ded3c66ad9b78a0d2fb22759f`) already defines `CAPABILITY_ALIASES`, `canonical_capability`, and `matching_capability_confidence`; `backend/agent/providers/routing.py` (blob `b1fba358bee2ac8f4733d36cf64a4a46ed1110c6`) already uses `matching_capability_confidence`. Do not port these changes again.
+- Re-inspected PR #305's current changed-file list and targeted patches. It remains a broad multi-file change spanning provider planning/routing, semantic and execution flow, artifact capability registry, output contracts, canonical Action execution, Workspace read-back, Desktop WebView bridge, tests, and acceptance/history docs. Artifact production changes remain BLOCKED / REQUIRES COHESIVE BATCH; no partial port.
+- PR #301 remains unsuitable as an isolated improvement because its 256 KiB proposal is lower than main's existing 1 MiB capture bound. PRs #298/#299/#300/#302 remain reviewed but not ported due to existing main behavior or coupled admission/lifecycle/cancellation/verification boundaries. PR #304's primary contract documentation already exists on main.
+- Outcome: no code port in this checkpoint; no PR merged or closed, no source branch deleted, and no branch created. This is a static review only. No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Full live PR recheck and migration decision (no new code port)
 
 - Re-read the canonical rules, root project context, and migration register from `main`. Live blob SHAs at inspection: rules `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; root context `8dead9fe4aab4496f8201e8a7a2e2a8ee7ed4ee8`; migration register `4b0e93ddf084edd1cde7a0b6c618939ec54ba85d`.
