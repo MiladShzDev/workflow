@@ -668,3 +668,9 @@
 - PR #304's Phase 28 contract, definition, roadmap entry and explicit NOT RUN validation record are already on main; no duplicate transfer was needed and Phase 28 remains RESERVED / NOT ACTIVE.
 - PR #305's remaining artifact-capability changes are a coupled production slice across registry, output contract, executor, secure Workspace read-back, artifact metadata/rollback and tests. No partial code was copied; Markdown fenced examples remain preserved.
 - Static review only; no validation commands run. PRs #304 and #305 remain open/Draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
+### 2026-10-16 — PR #302 terminal-status/SSE residual review
+
+- Confirmed main already recognizes `intelligence_proposed`, `clarify`, and `rejected` terminal statuses and has bounded 1 MiB SSE capture with explicit `[DONE]` handling. No duplicate changes copied.
+- Did not transplant adaptive capture/terminal heuristics or the cancellation reason rename because lifecycle, request-generation and consumer compatibility remain coupled. No additional code was transferred.
+- Static review only; no validation commands run. PR #302 remains open/Draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
