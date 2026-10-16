@@ -34,6 +34,35 @@ class FileSystemManagementTests(unittest.TestCase):
             self.assertFalse((root / "partial.txt").exists())
             self.assertEqual(list(root.iterdir()), [])
 
+    def test_write_text_failure_preserves_existing_content_and_cleans_up(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            target = root / "existing.txt"
+            target.write_text("original content", encoding="utf-8")
+            filesystem = self._filesystem(root)
+
+            with patch("agent.filesystem.os.fsync", side_effect=OSError("disk error")):
+                with self.assertRaises(OSError):
+                    filesystem.write_text("existing.txt", "replacement content")
+
+            self.assertEqual(target.read_text(encoding="utf-8"), "original content")
+            self.assertEqual([entry.name for entry in root.iterdir()], ["existing.txt"])
+
+    def test_write_text_preserves_existing_file_mode(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            target = root / "existing.txt"
+            target.write_text("original content", encoding="utf-8")
+            target.chmod(0o640)
+            filesystem = self._filesystem(root)
+
+            filesystem.write_text("existing.txt", "replacement content")
+
+            self.assertEqual(target.read_text(encoding="utf-8"), "replacement content")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o640)
+
     def test_create_file_link_failure_cleans_up_temporary_file(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
