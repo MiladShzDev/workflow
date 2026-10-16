@@ -1,3 +1,11 @@
+## 2026-10-16 — Execution response gate migration checkpoint
+
+- Ported the isolated PR #306 execution-response shape gate to `main` in `desktop/lib/services/webview_bridge_service.dart`, added unexecuted regression coverage, and documented the Desktop contract. This rejects invalid/incomplete execution response shapes before `execution_completed`; backend ActionProtocol/ActionValidator remains authoritative.
+- Evidence and exact commits: `docs/history/BRANCH_MIGRATION_REGISTER.md` (register commit `d941ed982a1d1a04f9b36efc466b08f2b8484597`); implementation `c1e3aabaa7ddde1a0781dd02517a1113b4f48950`; tests `f6dee11fc79fe7c007bc3e7eaa324884a5cf7f2d`; contract `43b5ea9b68fd2b61ec959f7e4c419b097ce76800`. No tests/analyzers/build/CI/Desktop E2E were run; this is not acceptance evidence.
+- Migration PR state: #298, #302 and #305 remain open/unmerged; #299, #300, #301 and #304 remain closed/unmerged; #306 is merged into its non-main base. Source branch refs remain intact. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Fresh migration audit: remaining heads are not safe to close
 
 - Rechecked the current PR heads against `main`. #298 (`7b14f04bcd34ea92fc9ab8302512925cdf448ea4`), #302 (`b37533d2c4a7930f6d138ddc7c150f63105609d7`) and #305 (`0a24773588e9f27931ad4626ae06b675a9392592`) still contain coupled behavior not fully represented on `main`; none was merged or closed.
