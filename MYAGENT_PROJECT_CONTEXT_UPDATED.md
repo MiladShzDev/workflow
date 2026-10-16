@@ -1,3 +1,12 @@
+## 2026-10-16 — Branch migration capability reconciliation
+
+- Authoritative migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `b3e98711f09e0478c3103232076c95dd88518823`; changelog: commit `b5522e718c8d9db395530ffd501d53bd6c07a812`.
+- Capability scopes already represented or explicitly superseded on `main`: #299 Desktop workspace refresh; #300 semantic verification admission and bounded failure diagnostics; #301 interaction-aware capture diagnostics (its 256 KiB proposal is superseded by the existing 1 MiB finite limit); #304 Phase 28 documentation (still RESERVED / NOT ACTIVE); #306 canonical execution-response gate. These PRs were already closed. Their source refs remain preserved.
+- Keep #298 OPEN (207 ahead / 424 behind; 37 compared files), #302 OPEN (593 / 424; 51), and #305 OPEN (369 / 424; 65): remaining changes are coupled or unsafe to port unchanged. #305 artifact production needs rollback-safe transaction semantics before transfer.
+- No source refs deleted and no PR state changed in this pass. Static code/metadata inspection only; no tests, formatter, analyzer, build, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Fresh live branch migration audit
 
 - Authoritative migration register refreshed at `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `b7063b9c97f650893d750038e03877f3ba009c24`; changelog commit `8f9123d00256d4cf84e4c8b9f6ef81a25d663a06`.
