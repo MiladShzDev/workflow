@@ -34,6 +34,19 @@ class FileSystemManagementTests(unittest.TestCase):
             self.assertFalse((root / "partial.txt").exists())
             self.assertEqual(list(root.iterdir()), [])
 
+    def test_create_file_link_failure_cleans_up_temporary_file(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            filesystem = self._filesystem(root)
+
+            with patch("agent.filesystem.os.link", side_effect=OSError("publish failed")):
+                with self.assertRaises(OSError):
+                    filesystem.create_file("unpublished.txt", "complete content")
+
+            self.assertFalse((root / "unpublished.txt").exists())
+            self.assertEqual(list(root.iterdir()), [])
+
     def test_create_file_rejects_existing_path_without_overwrite(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
