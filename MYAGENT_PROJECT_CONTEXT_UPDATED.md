@@ -1,3 +1,11 @@
+## 2026-10-16 — Narrow Markdown/plain-text artifact extraction slice transferred to main (tests NOT RUN)
+
+- Applied only the artifact-generation changes needed for `.md` and `.txt` provider outputs; no PR or branch was merged or closed.
+- `.md` requests now receive a document-specific prompt; `.txt` requests receive a plain-text prompt. Extraction receives the requested path and original task, strips preface before a Markdown heading, validates requested heading/bullet structure, and rejects known refusal/error text for plain text.
+- Added focused regression tests while preserving existing main-branch tests. These tests are NOT RUN.
+- The canonical `create_file` Action and existing ActionProtocol/ActionValidator/ActionExecutor boundary remain in place.
+- No tests, analyzer, formatter, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-15 — Targeted provider capability-alias slice transferred to main (tests NOT RUN)
 
 - Applied a narrow, cohesive slice from PR #305 directly to `main`; no branch or PR was merged or closed.
