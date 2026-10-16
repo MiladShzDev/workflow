@@ -1,3 +1,12 @@
+## 2026-10-16 — Continued branch migration audit
+
+- Latest authoritative Migration Register commit: `0b5dd3b60046f7c9c66af5a46bc94cb5ac73d60d`; changelog checkpoint: `ad899c99657d9972138c5e97ff5a41c932553ba9`.
+- Compared #298/#302/#305 against main snapshot `4d6ef4373410c32b01d43f43d3ce747a5a693f0b`: #298 207 ahead / 412 behind (37 files); #302 593 / 412 (51 files); #305 369 / 412 (65 files). Existing admission, visibility verification and provider capability alias behaviors are already represented on main.
+- #305's remaining artifact output integration is not safe to port unchanged because read-back failure currently does not restore a previous Workspace file. #298/#302 also retain coupled execution/lifecycle changes. All three remain open; #299/#300/#301/#304 remain closed unmerged for reviewed scopes; #306 remains closed/merged into a non-main base with its bounded gate on main. No branch refs deleted.
+- Static source review/read-back only; no tests, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Continued safe branch migration review
 
 - Latest authoritative register commit: `d508424cf0d78f7dd9ea605a49296e0ffcfaf9e6`; changelog checkpoint: `362d7e2ec42a77f0d39fe8bab90df47f8e681487`.
