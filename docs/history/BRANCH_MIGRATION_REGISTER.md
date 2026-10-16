@@ -805,3 +805,22 @@ This pass inspected exact live file contents on `main` against the open branch h
 - **#305:** `backend/agent/domain/artifact_capability.py` has identical blob SHA on `main` and the branch (`53c8805b8f09fb44d1206e4063b6b8de933dce95`). Provider routing source lines also match line-for-line despite a different blob SHA. Do not reapply the alias/registry slice. `backend/agent/execution/coding_task_decomposer.py` on main additionally preserves Markdown/plain-text document fences; the older branch version lacks that guard and must not overwrite main. The output-contract executor and SoftwareFactory registration code still diverge and require a complete, concurrency-safe transaction design before any transfer.
 - **PR disposition:** these exact file matches close only those scoped sub-capabilities. None proves every intended capability and dependency in #298, #302, or #305 has landed or been formally superseded. Keep all three PRs OPEN. #299/#300/#301/#304 remain already CLOSED/UNMERGED; #306 remains already CLOSED/MERGED into #305, not main. No PR state or branch ref was changed.
 - **Validation:** no tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Disposition review for closed PRs and remaining migration scope
+
+### Capability disposition
+
+- **#299 `fix/workspace-ui-auto-refresh`: capability superseded on `main`.** Its regression test `desktop/test/screens/workspace_explorer_refresh_test.dart` is byte-for-byte identical on the branch and `main` (blob `e5fb59b1bf287d4feae159de86e8c0df4d91643f`). The branch's older `desktop/lib/main.dart` and `workspace_explorer.dart` differ from `main`; do not restore those versions. The current `main` Workspace Explorer is the newer implementation and its dedicated refresh test is already present. PR is already CLOSED / UNMERGED. Mark the feature as superseded/transferred at capability level, not as a merged PR.
+- **#304 `phase28-product-capability-correctness-acceptance`: documentation capability present on `main`.** The Phase 28 definition and acceptance contract have exact matching blob SHAs on the branch and `main` (`622170a8bcf4d562849064679b2c964bc5bfb54a`, `c1da3f954d8a27e89e5d5c0d836c9794e4d3fa4b`). Phase 28 remains RESERVED / NOT ACTIVE. PR is already CLOSED / UNMERGED; capability disposition is superseded/transferred at file level, not a merged PR.
+- **#300 and #301:** remain CLOSED / UNMERGED. Their reviewed semantic verification and SSE capture proposals are represented or superseded by newer main behavior as described in the preceding audit; the older #301 256 KiB capture-limit patch must not replace the current 1 MiB policy.
+- **#306:** remains CLOSED / MERGED into #305, not main. The execution-response contract capability is represented on main, but this does not mean #305's entire ancestry is complete.
+- **#298, #302, #305:** remain OPEN. File-level checks found already-present slices, but their remaining cross-layer scope is still incomplete. Do not merge or close them.
+
+### Branch-ref cleanup
+
+No branch ref was deleted. The available GitHub connector exposes PR close/update and read operations but no branch-ref deletion action in this session; do not claim the refs were deleted. PRs #299/#300/#301/#304/#306 are already closed in GitHub. Preserve branch refs unless an authorized deletion path and dependency audit are available; never delete stacked-history refs merely because their PR is closed.
+
+### Validation and phase gates
+
+No tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
