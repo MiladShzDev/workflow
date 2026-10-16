@@ -3,6 +3,7 @@ import unittest
 
 from agent.actions.models import ActionResult
 from agent.domain.models import Task, TaskStatus
+from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.domain.project_executable_operation import (
     ProjectExecutableOperation,
     ProjectExecutableOperationKind,
@@ -92,6 +93,39 @@ class ProviderProjectExecutionRegressionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(action_executor.requests[0].name, "write_file")
         self.assertEqual(action_executor.requests[0].parameters["path"], "README.md")
         self.assertEqual(executor.provider_result_for(task.id)["provider"], "specialist")
+
+
+    async def test_invalid_registered_artifact_is_rejected_before_action_execution(self):
+        action_executor = _FakeActionExecutor()
+        contract = TaskOutputContract(
+            task_id="task-1",
+            relative_path="reports/result.json",
+            mode=TaskOutputMode.CREATE_FILE,
+        )
+        executor = _ProductionTaskExecutor(
+            action_executor,
+            object(),
+            output_contract_binding=TaskOutputContractBinding((contract,)),
+        )
+        executor._provider_bridge = object()
+        executor._provider_runtime = _FakeRuntime()
+
+        task = self._task()
+        operation = ProjectExecutableOperation(
+            task_id=task.id,
+            project_id=task.project_id,
+            workspace_id="workspace-1",
+            kind=ProjectExecutableOperationKind.PROVIDER_EXECUTION,
+        )
+        routing = SimpleNamespace(
+            outcome=SimpleNamespace(session=SimpleNamespace(provider_id="specialist"))
+        )
+
+        result = await executor.execute(task=task, operation=operation, routing=routing)
+
+        self.assertEqual(result.status, TaskStatus.FAILED)
+        self.assertIn("output contract binding failed", result.reason)
+        self.assertEqual(action_executor.requests, [])
 
     async def test_provider_execution_without_actions_fails_closed(self):
         class EmptyRuntime(_FakeRuntime):
