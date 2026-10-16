@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #305 artifact production seam follow-up
+
+- Provider alias/routing behavior is already present on main. The PR's global fenced-block unwrapping is less safe for literal Markdown/text examples; current main behavior is retained.
+- Artifact registry, format-aware output contract, Action execution, Workspace read-back and artifact metadata/rollback require cohesive integration and validation; no partial port was made. Static review only. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #298 explicit-provider fallback review
 
 - PR #298 proposes direct execution of admitted StructuredIntent operations and fallback to an explicitly selected provider after local semantic-resolution errors. These changes need a cohesive admission/execution contract and careful review of Action validation, workspace boundaries and diagnostic redaction; no partial hunk was transferred.
