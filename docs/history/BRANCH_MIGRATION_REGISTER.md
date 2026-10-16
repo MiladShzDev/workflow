@@ -1,3 +1,26 @@
+## 2026-10-16 — Follow-up source-level migration audit (baseline main 891967ba5bb1032e8303b8e9dd4cd8c9dd5bc25b)
+
+### Fresh compare and PR state
+A second live compare was run after the previous documentation commit. The main branch has advanced by the documentation-only context commit, so behind counts are now 508; these remain history counts, not capability counts.
+
+| PR | Current state | Current compare to main | Decision |
+|---|---|---|---|
+| #298 | OPEN, unmerged, draft, non-mergeable | DIVERGED; 207 ahead / 508 behind; 37 files | KEEP OPEN. `backend/agent/actions/executor.py` is byte-identical to main, but `provider_project_planning.py` and `execution_engine.py` differ materially. Main has defensive provider capability metadata handling and privacy-safe correction feedback (exception type only); branch logs truncated exception text. Do not transplant branch planner wholesale. |
+| #302 | OPEN, unmerged, draft; base is non-main `fix/semantic-admission-verification-operations` | DIVERGED from main; 593 ahead / 508 behind; 51 files | KEEP OPEN. Shared action executor is identical to main; execution-engine differences touch provider fallback and exact read-back flow, while adaptive SSE and request lifecycle remain cross-layer. Do not merge or retarget wholesale. |
+| #305 | OPEN, unmerged, draft, non-mergeable | DIVERGED; 369 ahead / 508 behind; 65 files | KEEP OPEN. Shared action executor is identical to main; the branch output-contract executor adds FileSystemManager read-back checks, but depends on additional Workspace/publication behavior not present on main. Copying it alone does not establish atomic publish, concurrency-safe rollback, or registration failure semantics. |
+
+### Source audit result
+- Inspected the shared `backend/agent/actions/executor.py` at main and all three branch refs: all four blobs are identical (`6eb9dec55382d7b7d94b8e49eec73695d43dec90`). No transfer needed.
+- Reconfirmed meaningful divergence in #298/#305 provider planning and #298/#302 execution engine. The branch versions are not safe isolated replacements; main contains stronger defensive capability handling and privacy-safe diagnostics.
+- #305's output-contract executor is substantially different (main 127 lines; branch 200 lines) and introduces a read-back dependency plus format contract enforcement. Transplanting this module without its complete secure Workspace publication/rollback boundary is unsafe.
+- No new dependency-complete, independent runtime slice was proven in this pass; no runtime code changed.
+- #298, #302, #305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. No PR meets the full-transfer/formal-supersession condition for closure. #307–#310 remain CLOSED / MERGED for their bounded scopes; earlier dispositions remain as recorded below.
+- No branch ref deleted or force-updated. Branch-ref deletion is unavailable through the current connector.
+- Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live migration disposition (audit baseline main f10b70d8b913f288d1c790fafc692094f8b8d026)
 
 ### Fresh repository evidence
