@@ -1,3 +1,11 @@
+## 2026-10-16 — PR #305 artifact-capability dependency review (NOT TRANSFERRED)
+
+- Compared PR #305 source head `0a24773588e9f27931ad4626ae06b675a9392592` with `main`. Existing capability aliases, Markdown/plain-text extraction, defensive routing diagnostics, provider capability metadata guards, and bounded planning correction were already transferred in earlier slices.
+- Deferred the remaining Batch 25.8 artifact-capability cluster as a dependency-coupled unit: the source adds a registry module absent from main and connects it to output contracts, production execution, canonical Workspace read-back, ArtifactManager metadata checks, rollback behavior, and tests. A partial port would be incomplete. Binary production remains fail-closed pending canonical binary read-back.
+- No code was transferred in this pass. Tests, formatter, analyzer, build, and Desktop E2E were not run. PR #305 remains open/Draft; Phase 25.7 remains OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #300 residual semantic-diagnostics reconciliation (NOT VALIDATED)
 
 - Compared the open Draft PR #300 source head `18da74cae6436f1a354657f6683b8abc7e91a390` with current `main`. Its bounded provider failure metadata, semantic field-level rejection diagnostics, verification operation allowlist/prompt, regression test, and WebView native-error logging are already present on `main`; no further code patch was needed.
