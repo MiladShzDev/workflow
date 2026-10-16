@@ -1,3 +1,24 @@
+## 2026-10-16 — Latest live branch disposition after artifact-boundary migration (NOT VALIDATED)
+
+Audit baseline `main`: `78bc16aa9133298796ea02f1222afa1f9e887cdb`.
+
+| PR | Live state | Base | Compare against the baseline |
+|---|---|---|---|
+| #298 | OPEN / DRAFT / `merged=false` | `main` | 207 ahead / 579 behind / 37 changed files |
+| #302 | OPEN / DRAFT / `merged=false` | `fix/semantic-admission-verification-operations` (stacked non-main base) | 593 ahead / 579 behind / 51 changed files |
+| #305 | OPEN / DRAFT / `merged=false` | `main` | 369 ahead / 579 behind / 65 changed files |
+
+Counts are Git-history divergence only, not feature completeness. Keep all three PRs open: #298 still has unresolved admission/execution integration; #302 still has coupled SSE/request-lifecycle/Desktop evidence; #305 still lacks transaction-safe publication and automatic registration of verified output. No PR was merged or closed in this pass.
+
+Completed/superseded scoped branches are recorded in the following contract-driven reconciliation entry. Their branch refs were not deleted because the available GitHub connector exposes no branch-ref deletion operation. Do not report branch deletion or use ref movement to simulate it.
+
+Current artifact capability: PARTIAL / NOT VALIDATED / NOT ACCEPTED. Generic composition now prevalidates registered text formats and verifies Workspace read-back; ArtifactManager centrally validates registered formats for all registration callers. Remaining: concurrency-safe expected-prior-state transaction/rollback, automatic production and generic-path registration of verified artifacts, and local validation/real Workspace/Desktop acceptance.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — ArtifactManager centralized format validation (PARTIAL / NOT VALIDATED)
 
 - Moved registered-format enforcement to the shared `ArtifactManager.register` boundary so direct lifecycle registration cannot bypass it. Known registered text extensions are read through the bound secure `FileSystemManager`, validated by the canonical artifact registry, and checked against actual byte-size/SHA-256 metadata before the registry record is stored.
