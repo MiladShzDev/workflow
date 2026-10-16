@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from agent.domain.artifact_capability import (
+    ArtifactContentKind,
+    ArtifactRequirement,
+    default_text_artifact_registry,
+)
 from agent.domain.project_lifecycle import MAX_OPERATION_ID_LENGTH, ProjectLifecycleIdentity
 from agent.filesystem import FileSystemManager
 
@@ -112,6 +118,7 @@ class ArtifactManager:
             raise TypeError("filesystem must be FileSystemManager")
         self._identity = identity
         self._filesystem = filesystem
+        self._artifact_registry = default_text_artifact_registry()
         self._artifacts: dict[str, ProjectArtifact] = {}
 
     @property
@@ -141,7 +148,32 @@ class ArtifactManager:
         if len(self._artifacts) >= MAX_ARTIFACTS_PER_MANAGER and artifact_id not in self._artifacts:
             raise ValueError("artifact registry capacity exceeded")
 
-        metadata = self._filesystem.file_metadata(relative_path)
+        format_id = self._artifact_registry.infer_format(relative_path)
+        if format_id is not None:
+            capability = self._artifact_registry.resolve(format_id, relative_path)
+            if capability.content_kind is not ArtifactContentKind.TEXT:
+                raise ValueError(
+                    "binary artifact registration is not supported by the current text filesystem boundary"
+                )
+            observed = self._filesystem.read_file(relative_path)
+            content = observed.get("content")
+            validation = self._artifact_registry.validate(
+                ArtifactRequirement(
+                    task_id=artifact_id,
+                    artifact_id=artifact_id,
+                    relative_path=relative_path,
+                    format_id=format_id,
+                ),
+                content,
+            )
+            metadata = self._filesystem.file_metadata(relative_path)
+            expected_sha256 = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            if metadata.get("size") != validation.size_bytes:
+                raise ValueError("artifact byte size changed during Workspace read-back")
+            if metadata.get("sha256") != expected_sha256:
+                raise ValueError("artifact SHA-256 does not match Workspace read-back content")
+        else:
+            metadata = self._filesystem.file_metadata(relative_path)
         if ownership_metadata is None:
             ownership_metadata = ArtifactOwnershipMetadata(
                 ownership=ArtifactOwnership.AGENT,
