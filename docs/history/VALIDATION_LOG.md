@@ -946,3 +946,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Ported a narrow, request-safe part of PR #302's stream-terminal handling to `main`: while capturing the cloned ChatGPT conversation stream, an explicit SSE `data: [DONE]` marker now marks the capture complete and requests reader cancellation, even if the cloned reader otherwise stays open. State publication remains generation-scoped; the existing byte cap remains in force. Did not port status/end-turn patch heuristics because this capture hook does not currently establish request-scoped proof that such events belong to the current assistant response.
 - Commit: `5e44cb51dcc0afcfc499bdd805f133c358fa6202`.
 - Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. This does not establish test success or Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-16 — Contract-led branch migration follow-up (NOT VALIDATED)
+
+- Main commit `3e03d00fa84a1c5879176c30c707703b40e5c5ae` moves initial Provider response snapshot acquisition inside the existing Desktop Bridge request `try/finally` to guarantee cleanup on snapshot exceptions.
+- Source commit/blob evidence was recorded in the Migration Register. This is a scoped lifecycle safety change only; adaptive SSE capture, controller-bound active cancellation, Workspace publication reconciliation, and ArtifactManager registration gaps remain open.
+- No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run (project constraint). No validation pass or Phase 25.7 acceptance is claimed.
