@@ -34,7 +34,7 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 - cancellation یک process باید process group را terminate کند؛ cancellation race پیش از process registration نیز باید مانع اجرای process شود.
 - اجرای synchronous Orchestrator در ExecutionEngine نباید event loop را block کند؛ local action execution باید خارج از event loop اجرا شود تا RequestWorker بتواند timeout/cancellation را اعمال کند.
 
-- `create_file` must create a new workspace file without replacing an existing file; explicit replacement belongs to `write_file`. The filesystem implementation must enforce this atomically to avoid a check-then-write race. A newly created file must not become visible at its final path until its complete contents have been written; a failed write must not leave a partial target file.
+- `create_file` must create a new workspace file without replacing an existing file; explicit replacement belongs to `write_file`. The filesystem implementation must enforce this atomically to avoid a check-then-write race. A newly created file must not become visible at its final path until its complete contents have been written; a failed write must not leave a partial target file. Temporary files must be removed after publication failures, and the final file must retain the normal create-file permission mode subject to the process umask.
 - `create_file` requires an explicit string `content` parameter at validation time; an empty string is valid, but missing or null content must fail closed before action execution.
 
 ## Security
