@@ -1,3 +1,12 @@
+## 2026-10-16 — Continued safe branch migration review
+
+- Latest authoritative register commit: `d508424cf0d78f7dd9ea605a49296e0ffcfaf9e6`; changelog checkpoint: `362d7e2ec42a77f0d39fe8bab90df47f8e681487`.
+- Open heads remain #298 (207 ahead / 409 behind; 37 files), #302 (593 / 409; 51 files), and #305 (369 / 409; 65 files) against audit-start main snapshot `41c5b339ee62f88013734512b1ae63100680d015`. Source review confirms some headline capabilities already exist on main; remaining differences are cross-cutting or dependency-coupled, so no new code slice was safely transplanted and these PRs stay open.
+- #299/#300/#301/#304 remain closed unmerged for reviewed duplicate/superseded scopes. #306 remains closed/merged into a non-main base; its bounded response gate is independently on main. No branch refs deleted.
+- Static inspection/read-back only; no tests, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final live-head reconciliation for branch migration
 
 - Authoritative register refreshed and read-back verified: `docs/history/BRANCH_MIGRATION_REGISTER.md` (latest reconciliation commit `29069b23d7a655198d425a08bca1e179d59250f6`); changelog checkpoint `811f5572617a2ca10f79ef42e118c0cc1df957ba`.
