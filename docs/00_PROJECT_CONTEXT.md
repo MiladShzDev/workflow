@@ -874,3 +874,8 @@ Current state: Phase 18 remains active. The next batch is not predefined and mus
 - Latest user-reported local result before the newest source edit: `flutter test` passed all 265 tests.
 - Latest source commit `bedd76d2bc8cd0e35b59ca7c588686658562b1a4` restores a bounded installer character-count diagnostic. It is not yet locally validated.
 - Real macOS WebView installer failure remains unresolved. Phase 25.7 is OPEN / NOT ACCEPTED, PR #295 remains draft/unmerged, and Phase 26 remains blocked until real Desktop E2E creates and reads back the exact required workspace files.
+
+
+## 2026-10-16 — PR #305 Markdown extraction review checkpoint
+
+Main retains stricter coding-task extraction behavior than the PR source: literal-content requests bypass artifact generation, and Markdown/plain-text artifacts preserve fenced examples. The source globally unwraps fences, so no code was ported. Other selected scheduler/execution/semantic files are identical between main and source. No validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
