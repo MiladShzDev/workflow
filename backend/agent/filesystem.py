@@ -286,22 +286,53 @@ class FileSystemManager:
 
     def write_text(self, relative_path: str, content: str) -> None:
         path = self._resolve_safe_path(relative_path)
-        if path.exists() and path.is_dir():
-            raise IsADirectoryError(relative_path)
         parent_fd, name = self._open_parent_directory(path, create_missing=True)
+        temporary_name = f".myagent-write-{uuid.uuid4().hex}.tmp"
         descriptor = -1
         try:
-            flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(name, flags, 0o644, dir_fd=parent_fd)
+            existing_mode = None
+            try:
+                existing = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                if stat.S_ISLNK(existing.st_mode):
+                    raise ValueError("Symlink paths are not allowed")
+                if not stat.S_ISREG(existing.st_mode):
+                    raise IsADirectoryError(relative_path)
+                existing_mode = stat.S_IMODE(existing.st_mode)
+
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+            descriptor = os.open(
+                temporary_name,
+                flags,
+                existing_mode if existing_mode is not None else 0o644,
+                dir_fd=parent_fd,
+            )
+            if existing_mode is not None:
+                os.fchmod(descriptor, existing_mode)
             with os.fdopen(descriptor, "wb") as handle:
                 descriptor = -1
                 handle.write(content.encode("utf-8"))
                 handle.flush()
                 os.fsync(handle.fileno())
+
+            # Replace the destination only after the complete new content is durable.
+            os.replace(
+                temporary_name,
+                name,
+                src_dir_fd=parent_fd,
+                dst_dir_fd=parent_fd,
+            )
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
-            os.close(parent_fd)
+            try:
+                os.unlink(temporary_name, dir_fd=parent_fd)
+            except FileNotFoundError:
+                pass
+            finally:
+                os.close(parent_fd)
 
     def delete_file(self, relative_path: str) -> None:
         path = self._resolve_safe_path(relative_path)
