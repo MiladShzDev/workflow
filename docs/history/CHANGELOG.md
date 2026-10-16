@@ -611,3 +611,9 @@
 
 - Main already contains Markdown/plain-text artifact generation and shape checks, with additional protection for literal-content requests and preservation of fenced examples in .md/.txt files. The PR source globally unwraps fences and is weaker in this area, so no source code was copied.
 - Scheduler, action executor, project execution loop, and semantic intent converter reviewed in this pass are identical on main/source. PR #305 remains open/draft/unmerged. No validation commands run; phase gates unchanged.
+
+
+### 2026-10-16 — PR #305 provider capability-reader review
+
+- Reviewed the PR's defensive capability-reader fallback in semantic NLU. Not ported because converting missing/malformed provider capability metadata into an empty set could mask a broken provider contract and still select that provider; define an explicit failure policy first. Capability alias matching is already on main.
+- No validation commands run; PR #305 remains open/Draft/unmerged and phase gates remain unchanged.
