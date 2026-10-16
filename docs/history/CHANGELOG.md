@@ -605,3 +605,9 @@
 - PR #299's workspace refresh-token behavior and regression test are already on main; the test file is byte-identical at the compared refs, and the current explorer contains additional evolved behavior that must not be overwritten by the older PR version. No duplicate code was copied.
 - PR #301's proposed 256 KiB SSE capture limit was rejected as stale because current main already uses a bounded 1 MiB capture cap, with 12 KiB chunks and a distinct 64 KiB WebKit/network payload limit. Its diagnostic patch targets an older bridge shape, so no partial diagnostic transplant was made.
 - Both PRs remain open/Draft/unmerged. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+### 2026-10-16 — PR #305 Markdown extraction reconciliation
+
+- Main already contains Markdown/plain-text artifact generation and shape checks, with additional protection for literal-content requests and preservation of fenced examples in .md/.txt files. The PR source globally unwraps fences and is weaker in this area, so no source code was copied.
+- Scheduler, action executor, project execution loop, and semantic intent converter reviewed in this pass are identical on main/source. PR #305 remains open/draft/unmerged. No validation commands run; phase gates unchanged.
