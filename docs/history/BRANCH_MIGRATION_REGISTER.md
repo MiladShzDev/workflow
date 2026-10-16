@@ -1,3 +1,15 @@
+## 2026-10-16 — Provider-planning correction regression tests migrated
+
+Audit baseline before this transfer: `main` `f06db3694a1e9ab52ff203ad231b1da0af1d0c98`.
+
+- **PR #309** — [test: cover provider planning repair privacy and failure paths](https://github.com/MiladShzDev/workflow/pull/309) — CLOSED / MERGED into `main` at `8f79c285b1ad3b293951e4fb6f1c291fcbf17b7d`.
+- Transferred only `backend/tests/test_provider_project_planning.py` (+138 lines; 5 tests). The corresponding bounded retry and privacy-safe logging implementation already existed on main, so no runtime code from the divergent #298 stack was copied.
+- Read-back from the migration branch matched the written file before PR creation. GitHub reported the PR mergeable; squash merge succeeded. Tests were NOT RUN.
+- #298 remains OPEN: this closes only a test-coverage gap, not its remaining provider planning/execution/application/semantic/Desktop capability scope. #302 and #305 also remain OPEN; no entire open branch is proven fully migrated.
+- Latest compare after merge must be refreshed separately; history counts are not feature counts. No branch ref was deleted. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Fresh live comparison and closure decision
 
 Audit baseline: `main` `e83a3d240cc3157b32d278bcc7ce915b61b46988`. Live PR states and file-level comparisons were refreshed against this snapshot.
