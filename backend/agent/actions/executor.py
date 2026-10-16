@@ -27,6 +27,11 @@ class ActionExecutor:
             command_executor,
         )
 
+    @property
+    def workspace_manager(self) -> WorkspaceManager | None:
+        """Expose the Workspace boundary identity without exposing mutation internals."""
+        return self._workspace_manager
+
     def execute(
         self,
         request: ActionRequest,
