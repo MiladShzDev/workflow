@@ -13,7 +13,7 @@ Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE
 
 ## Migration status update — 2026-10-16 (Desktop Bridge cancellation slice ported; NOT VALIDATED)
 
-A bounded one-shot pending-cancellation registry was ported from PR #302. Cancellation arriving before `send` activation is consumed synchronously before provider lookup or asynchronous work, so the prompt is not submitted. ADR-047 and the protocol documents now specify the semantics. Regression coverage was added but NOT RUN. This does not prove cancellation interrupts an already active Provider interaction; PR #302 remains open for its remaining coupled SSE/request-lifecycle/Desktop acceptance gaps.
+A bounded one-shot pending-cancellation registry was ported from PR #302. Cancellation arriving before `send` activation is consumed synchronously before provider lookup or asynchronous work, so the prompt is not submitted. ADR-047 and the protocol documents now specify the semantics. Regression coverage was added for one-shot consumption, bounded-capacity overflow, and reuse after consumption; tests remain NOT RUN. This does not prove cancellation interrupts an already active Provider interaction; PR #302 remains open for its remaining coupled SSE/request-lifecycle/Desktop acceptance gaps.
 
 Migration Register: [docs/history/BRANCH_MIGRATION_REGISTER.md](docs/history/BRANCH_MIGRATION_REGISTER.md). Architecture Decision: ADR-047 in [docs/03_ARCHITECTURE_DECISIONS.md](docs/03_ARCHITECTURE_DECISIONS.md).
 
