@@ -1,3 +1,13 @@
+## 2026-10-16 — Explicit closure of fully reconciled PRs #299 and #304
+
+- At the user's explicit request, closed PR #299 (head `1d378bb4c699c5d94c5be7c15fd3705731ff8816`) without merging: its workspace refresh-only scope is already present on `main`, and main includes stronger refresh race/load-generation protections. This is a duplicate/superseded proposal, not a validation or Phase 25.7 acceptance.
+- At the user's explicit request, closed PR #304 (head `a8d20e0de93765b55f1e00a144659ac84ed1549d`) without merging: its Phase 28 contract, definition and roadmap content are already present on `main`. Phase 28 remains RESERVED / NOT ACTIVE.
+- Both GitHub PR states were read back as `closed`, `merged=false`. Source branch refs were retained; no branch history was deleted or rewritten.
+- The remaining tracked PRs are not closed by this action: #298 and #302 remain blocked as coupled changes; #300 has no independently safe missing slice established; #301 has only its bounded diagnostics subset transferred and its 256 KiB cap proposal rejected; #305's artifact-production work remains a cohesive future batch.
+- Static repository comparison only. No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — FINAL DISPOSITION FOR TRACKED BRANCH MIGRATION (authoritative for the reviewed heads)
 
 This section is the current decision ledger for the seven tracked PR heads below. It supersedes earlier entries only where they describe the same reviewed head and migration question; older entries remain as provenance. **“Closed” below means the migration item is closed for this exact source head, not that the GitHub PR is closed or that the capability is accepted/validated.** Do not re-review or re-transfer a closed item unless the source head changes, new concrete evidence identifies a main regression/gap, or a contract changes.
