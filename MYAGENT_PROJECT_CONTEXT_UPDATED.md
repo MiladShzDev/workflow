@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #298/#300/#301 residual review checkpoint
+
+- Compared the remaining candidate files for PRs #298 and #300 against main: `backend/agent/actions/executor.py`, `backend/agent/domain/task_scheduler.py`, `backend/agent/semantic/intent_converter.py`, `backend/agent/semantic/nlu.py`, and `backend/agent/task_runner.py` were identical at the inspected refs. No duplicate code was transferred.
+- PR #301's 128→256 KiB capture-cap change remains rejected because main already uses the bounded 1 MiB bridge foundation. Native WebKit exception details were not copied into logs without proof they exclude sensitive content.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PRs #298, #300 and #301 remain OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 residual lifecycle review and PR #304 reconciliation
 
 - Re-reviewed remaining PR #302 patches for execution-engine verification, API visibility evidence, semantic routing, deferred-run ownership/cancellation, and Desktop/WebView lifecycle. These cross request identity, cancellation, and UI-evidence boundaries; no additional safe isolated hunk was established. Main retains stricter duplicate normalized-path rejection.
