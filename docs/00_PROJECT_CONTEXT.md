@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #298/#299/#305 dependency-boundary review
+
+- PR #299 Workspace refresh behavior is already present on main. Remaining PR #298/#305 production and artifact-capability differences cross execution admission, durable operation reconciliation, verification, output contracts, secure Workspace read-back and rollback; no independent safe hunk was identified.
+- No code transfer or validation run occurred. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — Residual review of PRs #298, #300 and #301
 
 - Remaining selected executor, scheduler, semantic conversion/resolution and task-runner candidates were compared with their source refs; inspected files are already identical to main. PR #301's smaller capture cap remains rejected, and native exception-detail logging was not transplanted because sensitive-content exclusion is not established.
