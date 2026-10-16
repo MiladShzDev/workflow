@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #300 bounded WebView semantic failure diagnostics (NOT VALIDATED)
+
+- Ported the source branch's diagnostic-only delta to `desktop/lib/services/webview_bridge_service.dart`: native `PlatformException` metadata is serialized and capped at 1200 characters; non-native error detail is whitespace-normalized and capped at 500 characters. The existing `chatgpt_webview_javascript_unavailable` failure contract and control flow remain unchanged.
+- Source: PR #300, branch `fix/semantic-admission-verification-operations`, head `18da74cae6436f1a354657f6683b8abc7e91a390`. Target code commit: `5b2928262bb7448dfd6dbe07112217e24dfc2716`. This adds diagnostic detail only; it does not claim to fix WebKit process termination.
+- Tests, formatter, analyzer, build and Desktop E2E were NOT run. Status: PORTED — NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 SSE terminal metadata delta transferred (NOT VALIDATED)
 
 - Compared the PR #302 terminal detector with current main. Added bounded recognition of root/nested `status: finished_successfully` and `end_turn: true` fields with maximum JSON traversal depth 32; retained JSON-patch terminal markers and the existing explicit `data: [DONE]` marker.
