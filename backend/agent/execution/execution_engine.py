@@ -36,6 +36,7 @@ class ExecutionEngine:
         semantic_analyzer: SemanticAnalyzer | None = None,
         provider_registry: ProviderRegistry | None = None,
         capability_profile_service=None,
+        workspace_visibility_verifier=None,
     ):
         self.router = AIRouter()
         self.task_router = TaskRouter()
@@ -54,6 +55,7 @@ class ExecutionEngine:
         self.process_manager = process_manager
         self.context = context
         self.context_tracker = ContextTracker(context)
+        self.workspace_visibility_verifier = workspace_visibility_verifier
 
     async def cancel(self, request_id: str) -> bool:
         """Cancel active local processes and the provider bridge request."""
@@ -627,7 +629,83 @@ class ExecutionEngine:
             await event_manager.publish({"type": event_type, "request_id": request_id, "action": request.name, "success": result.success, "message": result.message})
 
         execution_success = all(executed.result.success for executed in action_results_raw)
+        semantic = execution_result.get("semantic")
+        semantic_metadata = (
+            semantic.get("metadata", {})
+            if isinstance(semantic, dict)
+            else getattr(semantic, "metadata", {})
+        )
+        verification = None
+        verification_reason = None
+        if isinstance(semantic_metadata, dict) and (
+            semantic_metadata.get("expected_file_contents")
+            or semantic_metadata.get("ui_visibility_paths")
+        ):
+            expected_contents = semantic_metadata.get("expected_file_contents", {})
+            expected_contents = expected_contents if isinstance(expected_contents, dict) else {}
+            read_back = {}
+            for executed in action_results_raw:
+                if executed.request.name != "read_file" or not executed.result.success:
+                    continue
+                data = executed.result.data
+                path = data.get("path") if isinstance(data, dict) else None
+                actual = data.get("content") if isinstance(data, dict) else None
+                if isinstance(path, str) and isinstance(actual, str):
+                    read_back[path] = actual
+            content_checks = {}
+            for path, expected in expected_contents.items():
+                actual = read_back.get(path)
+                matches = isinstance(expected, str) and actual == expected
+                content_checks[path] = {
+                    "success": matches,
+                    "read_back": actual is not None,
+                    "exact_match": matches,
+                }
+                if not matches:
+                    execution_success = False
+            ui_paths = semantic_metadata.get("ui_visibility_paths", [])
+            ui_paths = ui_paths if isinstance(ui_paths, list) else []
+            verification = {
+                "file_content": content_checks,
+                "workspace_ui_visibility": {
+                    "status": "not_verified" if ui_paths else "not_requested",
+                    "paths": ui_paths,
+                    "evidence": None,
+                },
+            }
+            if ui_paths:
+                if self.workspace_visibility_verifier is None:
+                    visibility_result = {
+                        "success": False,
+                        "status": "not_verified",
+                        "reason": "desktop_visibility_verifier_unavailable",
+                    }
+                else:
+                    visibility_result = await self.workspace_visibility_verifier.verify(
+                        request_id,
+                        ui_paths,
+                    )
+                verification["workspace_ui_visibility"] = {
+                    "status": visibility_result.get("status", "not_verified"),
+                    "paths": ui_paths,
+                    "evidence": visibility_result.get("evidence"),
+                    "reason": visibility_result.get("reason"),
+                    "reported_paths": visibility_result.get("reported_paths"),
+                }
+                if visibility_result.get("success") is not True:
+                    execution_success = False
+                    verification_reason = (
+                        "Desktop did not provide complete, request-correlated "
+                        "Workspace Explorer render evidence: "
+                        f"{visibility_result.get('reason', 'verification_failed')}."
+                    )
+            if verification_reason is None and any(not item["success"] for item in content_checks.values()):
+                verification_reason = "At least one file read-back did not exactly match the expected content."
         execution = {"success": execution_success, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": action_results, "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(execution_result.get("semantic"))}
+        if verification is not None:
+            execution["verification"] = verification
+        if verification_reason:
+            execution["reason"] = verification_reason
         context.update_task(task_index, "completed" if execution_success else "failed", completion_message if execution_success else failure_message, execution, action_results)
         await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": provider, "result": execution})
         return {"success": execution_success, "project": project_id, "task": task, "provider": provider, "status": "completed" if execution_success else "failed", "route": route, "execution": execution, "context": context.get_context()}
