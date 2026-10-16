@@ -1,3 +1,19 @@
+## 2026-10-16 — Fresh live-head audit and final migration dispositions
+
+Live PR metadata was re-read and open heads were compared with current `main`. Compare counts describe divergent Git history, not a count of missing capabilities.
+
+| PR | Head / current state | Capability disposition | Final action |
+|---|---|---|---|
+| #298 | `fix/existing-workspace-task-admission` @ `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`; OPEN, unmerged; 207 ahead / 421 behind; 37 compared files | Existing-workspace admission exists on `main`, but the remaining PR diff still spans planning correction, scheduler/checkpoint semantics, execution/intent flow, Desktop bridge and regression contracts. No dependency-complete missing slice was verified safe for transfer. | KEEP OPEN. Do not merge or close; continue with a narrowly isolated admission/execution contract slice. |
+| #302 | `fix/adaptive-chatgpt-sse-capture` @ `b37533d2c4a7930f6d138ddc7c150f63105609d7`; OPEN, unmerged; 593 ahead / 421 behind; 51 compared files | Workspace visibility verification exists on `main`; adaptive capture, terminal recognition, cancellation/lifecycle, semantic fallback freshness and WebKit recovery remain coupled. Main's finite capture bound and current cancellation contract must not be weakened by a partial port. | KEEP OPEN. Reconcile the request lifecycle and cancellation contract before any transport port. |
+| #305 | `fix/provider-capability-alias-routing-2026-10-15` @ `0a24773588e9f27931ad4626ae06b675a9392592`; OPEN, unmerged; 369 ahead / 421 behind; 65 compared files | Capability alias matching and extension-aware Markdown/plain-text extraction are represented on `main`. Main also has `TaskOutputContract` and the canonical `TaskOutputContractExecutor`, but does not have the branch's artifact registry/format binding/read-back integration as a complete production slice. The branch executor can report read-back mismatch after mutation without restoring the prior file. | KEEP OPEN. Do not port the registry or executor unchanged; first define atomic/rollback-safe artifact mutation and integrate registry, output contract, Workspace read-back and production composition together. |
+| #306 | `fix/execution-response-contract-2026-10-15`; CLOSED / merged into #305's non-main base | Its bounded Desktop execution-response acceptance gate, regression cases and bridge contract are independently present on `main` and were read back. This closes the reviewed capability scope, not every historical commit from its source branch. | COMPLETE for the reviewed capability; PR already closed. Preserve the source branch ref. |
+| #299, #300, #301, #304 | CLOSED / unmerged | Closed for their recorded superseded, duplicate, or reserved scopes. Closure is not a claim that every historical commit was ported. Phase 28 remains RESERVED / NOT ACTIVE. | Keep closed; preserve source refs, especially stacked bases. |
+
+**Decision:** no currently open PR is fully reconciled with `main`. Do not close #298, #302 or #305 yet: outstanding capabilities remain. #306 is the only reviewed bounded capability in this set marked complete on `main`; its PR was already closed. No source branch refs were deleted. Static metadata/source inspection and documentation read-back only; no tests, formatters, analyzers, builds, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Continued live-head audit and safe-transfer decision
 
 - Re-read live PR metadata and compared open heads against `main` snapshot `1c35c7e2758d5052a2da8f3aca6a8d3daa3d1ae9`. Counts are divergent commit history, not a count of missing capabilities:
