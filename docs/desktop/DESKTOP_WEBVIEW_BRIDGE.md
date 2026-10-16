@@ -14,7 +14,7 @@ Bridge requestها باید با `request_id` قابل ردیابی باشند �
 - `unregister(provider)` کنترلر Provider را از registry حذف می‌کند.
 - `send(provider, prompt, request_id)` request را فعال ثبت می‌کند و در پایان، چه success و چه failure/cancellation، آن را cleanup می‌کند.
 - requestهای فعال از طریق `isActive(request_id)` قابل تشخیص هستند.
-- `cancel(request_id)` فقط request فعال را cancel می‌کند؛ request غیر‌فعال با `request_not_active` رد می‌شود.
+- `cancel(request_id)` request فعال را علامت‌گذاری می‌کند؛ اگر `/cancel` پیش از رسیدن `/send` به activation برسد، یک tombstone یک‌بارمصرف در registry محدود ۲۵۶تایی ثبت می‌شود. `send` آن را پیش از controller lookup/activation مصرف می‌کند و prompt را submit نمی‌کند. اگر ظرفیت tombstoneها پر باشد، cancellation پذیرفته نمی‌شود و `request_not_active` برمی‌گردد.
 - cancellation باید polling پاسخ را متوقف کند و نباید success جعلی تولید کند.
 
 ## Timeouts / Disconnect
@@ -28,7 +28,7 @@ Bridge requestها باید با `request_id` قابل ردیابی باشند �
 
 - `POST /send` برای payload نامعتبر `400` و `invalid_json` یا `invalid_request` برمی‌گرداند.
 - `POST /send` در failureهای application-level همچنان JSON با `success: false` و `request_id` معتبر برمی‌گرداند.
-- `POST /cancel` برای payload نامعتبر `400` می‌دهد؛ برای request فعال `success: true` و `status: cancelled` و برای request غیر‌فعال `success: false` و `reason: request_not_active` برمی‌گرداند.
+- `POST /cancel` برای payload نامعتبر `400` می‌دهد؛ برای request فعال یا cancellation پیش از activation که در tombstone محدود پذیرفته شده باشد `success: true` و `status: cancelled` برمی‌گرداند؛ برای ID خالی یا وقتی ظرفیت tombstoneهای pending پر است `success: false` و `reason: request_not_active` برمی‌گرداند. `success: true` تأیید پذیرش cancellation است، نه شاهد لغو یک درخواست Provider که از قبل submit شده است.
 - `GET /response` بدون provider معتبر `400 / invalid_provider` برمی‌گرداند.
 
 ## Execution response acceptance
