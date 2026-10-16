@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 SSE reconciliation checkpoint
+
+- Current main already has the bounded explicit-`[DONE]` SSE path and terminal task-status compatibility. Adaptive 1–8 MiB capture, broader end-turn/status heuristics, and extra diagnostic logging were not ported in this pass; see `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+- PR #302 remains open/draft/unmerged. No tests or validation commands were run; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 terminal admission-state polling compatibility (validation pending)
 
 - Ported the narrow Desktop status-state fix to `desktop/lib/services/task_service.dart`: `intelligence_proposed`, `clarify`, and `rejected` are accepted by status validation and terminate polling, consistent with existing Backend TaskRunner responses.
