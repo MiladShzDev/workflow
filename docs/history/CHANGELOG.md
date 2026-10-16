@@ -1034,3 +1034,11 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - #305's capability alias behavior (`code-generation` → `coding`) is represented on main. Its format-aware output executor and contract additions are not equivalent to main and still lack proven end-to-end publication/read-back/registration/rollback guarantees.
 - Migration Register follow-up evidence committed as `95f3f38a667e827a627de3b3d344a18dd273c2f2`.
 - No runtime code changed; #298/#302/#305 remain OPEN / Partially migrated / Unresolved. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Branch migration status refresh
+
+- Refreshed the Migration Register from live PR metadata and compare results at audit baseline `5d17e237f086ab1513e562bbfc29eb29cb515578`; register commit: `6e50e3b5a46992d6a69542a90e06969f64cf7c41`.
+- #298 (207 ahead / 499 behind), #302 (593 / 499; stacked on a non-main base), and #305 (369 / 499) remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. Their remaining execution, request lifecycle, Desktop transport and artifact-transaction capabilities are not fully proven transferred or superseded.
+- #299/#300/#301/#304 remain closed/unmerged; #306 remains merged into #305's non-main base; #307–#310 remain merged to main for their bounded scopes only. No open PR qualified for closure, and no remote branch ref was deleted.
+- No runtime code changed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
