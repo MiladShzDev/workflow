@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #302 cancellation-race review checkpoint
+
+The source's early-cancellation support, bounded pending cancellation registry, and WebView-side cancellation signal interact with request lifecycle and controller identity. They were not ported without race/lifecycle evidence. Adaptive SSE changes remain deferred. No code or validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 application-intent review checkpoint
 
 The PR's `application_intent_integration.py` changes couple semantic admission, existing-workspace routing, verification metadata, and filesystem action mapping. No portion was transferred because static review without the permitted validation evidence was insufficient to establish safe compatibility. No code or validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
