@@ -1,3 +1,16 @@
+## 2026-10-16 — Post-transfer branch-state reconciliation
+
+- Refreshed all eight tracked PR metadata records after the #306 slice transfer. Exact open heads remain unchanged: #298 `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`, #302 `b37533d2c4a7930f6d138ddc7c150f63105609d7`, #305 `0a24773588e9f27931ad4626ae06b675a9392592`. All three remain OPEN / UNMERGED.
+- Latest compare against `main` commit `cb0f31f99c5fe19873410c6c337498224d9d56b2` reports:
+  - #298: 207 ahead / 396 behind, 37 changed files.
+  - #302: 593 ahead / 396 behind, 51 changed files.
+  - #305: 369 ahead / 396 behind, 65 changed files.
+- Closed unmerged PRs #299, #300, #301 and #304 remain closed. PR #306 remains CLOSED / MERGED into the non-main base branch `fix/provider-capability-alias-routing-2026-10-15`; its isolated execution-response gate is now independently represented on `main` via the commits recorded above. This does not reconcile or accept the remaining #305 artifact-production slice.
+- Decision: no additional branch-wide merge or closure. #298 and #302 still have coupled execution/lifecycle/transport changes; #305 still has the unresolved artifact-production integration. Preserve all source refs and histories.
+- Static metadata/diff inspection only. No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Safe transfer of PR #306 execution-response gate
 
 - Live metadata confirms PR #306 (`fix/execution-response-contract-2026-10-15`, head `f14989b4676315c800b068bb76baca897807225c`) is marked merged, but its base was `fix/provider-capability-alias-routing-2026-10-15` (the non-main base associated with PR #305), not `main`. Therefore its GitHub “merged” state alone did not mean the capability had reached `main`.
