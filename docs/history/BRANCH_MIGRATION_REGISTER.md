@@ -1,3 +1,25 @@
+## 2026-10-16 — Live migration disposition (audit baseline main f10b70d8b913f288d1c790fafc692094f8b8d026)
+
+### Fresh repository evidence
+PR metadata and branch comparisons were re-read against this exact main commit. History divergence is not a count of missing features.
+
+| PR | Live PR state | Compare at audit baseline | Decision |
+|---|---|---|---|
+| #298 `fix/existing-workspace-task-admission` | OPEN, unmerged, draft, non-mergeable | DIVERGED; 207 ahead / 505 behind; 37 changed files | KEEP OPEN. Scheduler slice and selected planning regression coverage are already on main; execution engine, application-intent integration, provider planning and semantic/Desktop bridge changes remain coupled and are not proven fully transferred or superseded. |
+| #302 `fix/adaptive-chatgpt-sse-capture` | OPEN, unmerged, draft; based on non-main `fix/semantic-admission-verification-operations` | DIVERGED from main; 593 ahead / 505 behind; 51 changed files | KEEP OPEN. WebKit recovery (#307), visibility-verifier tests (#308), planning-repair tests (#309), and real Workspace write/read-back coverage (#310) are on main. Adaptive SSE capture, cancellation/request lifecycle, TaskRunner, verifier integration and Desktop bridge remain coupled. Do not retarget or merge wholesale. |
+| #305 `fix/provider-capability-alias-routing-2026-10-15` | OPEN, unmerged, draft, non-mergeable | DIVERGED; 369 ahead / 505 behind; 65 changed files | KEEP OPEN. Capability aliases and Markdown/TXT extraction coverage are already represented on main, but output-contract enforcement and safe artifact publication/read-back/registration/rollback are not proven complete. |
+
+### Final disposition for this pass
+- No open PR has its entire intended capability scope proven transferred or formally superseded. Therefore **none of #298, #302, #305 qualifies for closure**.
+- The output-contract executor test from #305 is not an independent safe transplant: it requires a Workspace read-back API/constructor absent on main. Copying the test alone would introduce an incompatible expectation; copying the divergent executor would leave publication/registration/rollback safety unproven.
+- No additional dependency-complete runtime slice was established in this pass; no runtime code changed.
+- #307–#310 are CLOSED / MERGED for their bounded slices. #299, #300, #301 and #304 are CLOSED / UNMERGED with scoped supersession/partial dispositions documented below. #306 is CLOSED / MERGED into #305's non-main base, not directly into main.
+- No remote branch ref was deleted or force-updated. The available GitHub connector does not expose branch-ref deletion; preserve refs, especially stacked branches.
+- Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final live migration re-audit (main f116f2a8257134b4c495a2182062939b0aab24b1)
 
 ### Latest branch state
