@@ -1,3 +1,15 @@
+## 2026-10-16 — PR #299/#300/#301/#304/#305 capability reconciliation (no additional code port)
+
+- Refreshed live PR metadata and reviewed changed-file inventories plus focused patches. PRs #299, #300, #301, #304, #305 remain OPEN / Draft / NOT MERGED. Their current heads are respectively `1d378bb4c699c5d94c5be7c15fd3705731ff8816`, `18da74cae6436f1a354657f6683b8abc7e91a390`, `d143a5f8dcb175b663663cf112fdc4e38510d9da`, `a8d20e0de93765b55f1e00a144659ac84ed1549d`, and `0a24773588e9f27931ad4626ae06b675a9392592`. The live open-PR search still returns the same seven tracked PRs (#298, #299, #300, #301, #302, #304, #305).
+- PR #299 Workspace refresh changes are already represented in `desktop/lib/main.dart` and `desktop/lib/screens/workspace_explorer.dart`; current main additionally carries request-generation/visibility-polling context. No refresh-only port is needed.
+- PR #300's semantic verification operation names and bounded provider failure diagnostics are already present in `backend/agent/semantic/nlu.py`. Its native WebKit error logging change is also present on main, but includes exception message/details; do not duplicate or expand it without a specific privacy-safe diagnostic contract. This review did not establish an independent safe missing slice.
+- PR #301's 256 KiB SSE capture proposal is superseded by the existing 1 MiB finite cap on main. Its diagnostics changes are already represented in the current bridge; no increase to the capture limit is warranted from the reviewed evidence.
+- PR #304's Phase 28 acceptance contract and definition document are already on main; retain Phase 28 as RESERVED / NOT ACTIVE.
+- PR #305's capability alias matching and extension-aware Markdown/plain-text artifact extraction are already represented in current main. The new artifact capability registry and its integration across output contracts, production execution, artifact read-back/metadata, rollback, composition and tests form a cohesive cross-file architectural unit; it is not safe to port as an isolated file or small subset. No additional standalone code port was justified in this review.
+- Decision: no code port, no merge/close, no branch deletion/creation, and no destructive Git operation. Static source review only; no tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #298/#302 capability-level reconciliation (no additional code port)
 
 - Re-read the project rules, root context, and this register from live `main`; reviewed the full changed-file inventories and targeted implementation patches for PR #298 and PR #302. Both PRs remain OPEN / Draft / NOT MERGED at heads `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` and `b37533d2c4a7930f6d138ddc7c150f63105609d7`. The live open-PR search still returns the same seven tracked PRs (#298, #299, #300, #301, #302, #304, #305).
