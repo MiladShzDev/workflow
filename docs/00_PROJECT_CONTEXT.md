@@ -1,3 +1,21 @@
+## 2026-10-16 — Full live PR recheck and migration decision (no new code port)
+
+- Re-read the canonical rules, root project context, and migration register from `main`. Live blob SHAs at inspection: rules `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; root context `8dead9fe4aab4496f8201e8a7a2e2a8ee7ed4ee8`; migration register `4b0e93ddf084edd1cde7a0b6c618939ec54ba85d`.
+- Re-fetched PR metadata for #298, #299, #300, #301, #302, #304, and #305. All seven remain OPEN / Draft / NOT MERGED. Current head SHA and base:
+  - #298: `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`, base `main`, mergeable=false.
+  - #299: `1d378bb4c699c5d94c5be7c15fd3705731ff8816`, base `fix/existing-workspace-task-admission`, mergeable=false.
+  - #300: `18da74cae6436f1a354657f6683b8abc7e91a390`, base `fix/existing-workspace-task-admission`, mergeable=false.
+  - #301: `d143a5f8dcb175b663663cf112fdc4e38510d9da`, base `fix/semantic-admission-verification-operations`, mergeable=true.
+  - #302: `b37533d2c4a7930f6d138ddc7c150f63105609d7`, base `fix/semantic-admission-verification-operations`, mergeable=true.
+  - #304: `a8d20e0de93765b55f1e00a144659ac84ed1549d`, base `main`, mergeable=false.
+  - #305: `0a24773588e9f27931ad4626ae06b675a9392592`, base `main`, mergeable=false.
+- GitHub's current open-PR search returned these same seven PRs; no additional open PR appeared in that search. Mergeability is metadata only and is not acceptance evidence.
+- Compared each source head against current `main`. No new bounded code port was justified: #298/#299/#300/#302 remain entangled with execution admission, task lifecycle, cancellation, semantic freshness/correlation, and Workspace verification; #301's 256 KiB proposal remains below main's 1 MiB capture bound and its diagnostic source depends on capture semantics; #304's contract/docs must not be duplicated; #305's artifact capability registry, output format contract, Action binding, secure read-back, metadata/rollback and production executor form one cohesive multi-file batch. No tests or runtime validation were executed.
+- No source PR was merged/closed, no source branch was deleted, and no new branch was created. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+- Validation restrictions honored: no tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. This checkpoint is a static repository/PR review, not a PASS or acceptance result.
+
+---
+
 ## 2026-10-16 — PR #301/#304 live recheck (no new code port)
 
 - Latest branch migration review found no additional safe code delta in PR #301; main's bounded 1 MiB SSE capture remains preferable to the PR's 256 KiB cap. PR #304's Phase 28 planning contract is already registered on main. No tests or validation commands were run; no acceptance status changed. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
