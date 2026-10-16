@@ -2060,3 +2060,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - PR #299's `desktop/test/screens/workspace_explorer_refresh_test.dart` is byte-identical on main and source (SHA `e5fb59b1bf287d4feae159de86e8c0df4d91643f`). Main already has the refresh-token path and additional WorkspaceExplorer load-generation/race protections; no older source file was copied over it.
 - PR #304's Phase 28 contract and definition are already byte-identical on main. No duplicate docs were copied; Phase 28 remains RESERVED / NOT ACTIVE.
 - No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #298/#300 execution and semantic-boundary audit
+
+- Re-read canonical rules/context/register from main and refreshed live PR #298/#300 metadata and patches. Both remain OPEN / Draft / NOT MERGED; GitHub reports both non-mergeable at their checked heads.
+- PR #298 scheduler and scheduler test are byte-identical on main (`bf933a8212c7560bf87468b9df8cdc2d3714f7f3`, `fa03845916e43942e222f8821189afc8d63d00dd`); ActionExecutor's defensive validation log is also identical on main (`6eb9dec55382d7b7d94b8e49eec73695d43dec90`). Main's provider-planning correction only passes bounded exception-type metadata, not raw exception text. Remaining semantic execution/path/action changes are coupled to admission, Action validation, Workspace boundaries and verification, so no partial code port was made.
+- PR #300's semantic verification operation guidance is already on main. Native WebKit `PlatformException` details were not ported because code/message/details are not proven free of sensitive/page-derived data; this is not a demonstrated process-termination fix.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
