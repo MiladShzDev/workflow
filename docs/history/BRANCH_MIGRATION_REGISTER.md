@@ -775,3 +775,22 @@ This is the current audit snapshot for the migration decision. The SHA above is 
 - The artifact registry/test slice previously transferred from #305 remains in main (commits `9e7433274448e15508ff476a87d5bb34951a91e4` and `85395cc7c6264976803a814ebe2abe325697f319`). It is a foundation, not the full Artifact Transaction.
 - No runtime code was changed in this audit because no additional production slice could be proven dependency-complete and safe to transfer without resolving concurrency, rollback, and registration semantics.
 - Validation remains static only. Tests and all other prohibited validation commands were NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Follow-up live audit against `main` `11d75f4febd60f5de7411e24828a8a5f47285ce9`
+
+This follow-up re-read live PR metadata and compared the three open migration branches against the then-current `main`. Counts are Git-history divergence only. No tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, or Desktop E2E were run.
+
+| PR | Live state / head | Current compare | Remaining capability decision | Close decision |
+|---|---|---|---|---|
+| #298 `fix/existing-workspace-task-admission` | OPEN; `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | 207 ahead / 444 behind; 37 files | Changed files span provider planning, scheduler, execution engine, intent integration, ActionExecutor diagnostics, Desktop bridge and tests. Existing-workspace admission is represented on main, but this cross-layer remainder is not a dependency-complete safe slice based on current evidence. | KEEP OPEN; no merge/close. |
+| #302 `fix/adaptive-chatgpt-sse-capture` | OPEN; `b37533d2c4a7930f6d138ddc7c150f63105609d7` | 593 ahead / 444 behind; 51 files | Diff spans execution engine, task runner/API, workspace visibility verification, cancellation/request lifecycle, Desktop WebView/SSE bridge, recovery and tests. This is not only an adaptive byte-budget patch; request lifecycle and UI/runtime behavior are coupled. | KEEP OPEN; no merge/close. |
+| #305 `fix/provider-capability-alias-routing-2026-10-15` | OPEN; `0a24773588e9f27931ad4626ae06b675a9392592` | 369 ahead / 444 behind; 65 files | Alias routing, extension-aware text extraction, output-contract foundations and artifact registry/test slice are represented on main. The production mutation/read-back/ArtifactManager registration transaction remains incomplete; no concurrency-safe conditional publication/rollback contract has been established. | KEEP OPEN; no merge/close. |
+
+### Closure and branch-ref disposition
+
+- No currently open PR in this migration set has been proven to have its entire intended capability scope transferred or formally superseded. Do not close #298, #302, or #305.
+- #299, #300, #301 and #304 are already CLOSED / UNMERGED; #306 is already CLOSED / MERGED into #305, not main. Their capability-level dispositions remain as recorded in the preceding audit section. No additional close operation is needed.
+- No branch refs were deleted. Closed PRs and branch refs are separate; the stacked-history branches remain preserved until their dependencies/provenance are explicitly audited.
+- This follow-up found no independent runtime patch that could be safely transplanted without copying a larger cross-layer diff or weakening current contracts. No runtime code changed.
+- Validation was NOT RUN under project restrictions. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
