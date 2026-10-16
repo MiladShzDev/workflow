@@ -1,3 +1,12 @@
+## 2026-10-16 — Migration audit refreshed against latest main
+
+- Current migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `76e2260caa97682a7110f41f49421d6cc322d1a0`; changelog entry commit `76129e73b4dab8124a08cb8bdbb003122f714da6`.
+- Latest comparison baseline before these documentation commits: `3879b712525d5a9135d4addf4b6919b0df48c2b5`. #298, #302 and #305 remain open (207/430, 593/430, and 369/430 ahead/behind; 37/51/65 files respectively).
+- No additional production code was safely portable in this pass. #305's next bounded batch is the transaction boundary joining format validation, expected prior-state/concurrency protection, read-back and artifact registration; avoid rollback that overwrites intervening user changes.
+- #299/#300/#301/#304/#306 remain closed; source refs retained. No tests, formatter, analyzer, build, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live branch migration disposition reconciled
 
 - Migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, latest reconciliation commit `44f5c1d1d1b09046e78e5b2e24b0cb71b184e072`; changelog entry commit `5f537ae66e2349c8611d6e74f06ee7c919908f16`.
