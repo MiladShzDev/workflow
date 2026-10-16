@@ -1503,3 +1503,17 @@ Fresh live inspection of PR metadata and the changed source files confirms the f
 - Phase status remains: Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+## 2026-10-16 — Follow-up source-level branch-only hunk review (NOT VALIDATED)
+
+Follow-up inspection compared actual current main source files against PR head versions and fetched targeted PR patches for the three open PRs.
+
+- **#298 / scheduler:** backend/agent/domain/task_scheduler.py has the same blob on main and fix/existing-workspace-task-admission (bf933a8212c7560bf87468b9df8cdc2d3714f7f3). The proposed initial_completed_task_ids behavior is therefore already present; no scheduler transplant is needed.
+- **#305 / generic output contract:** TaskOutputContract already has format_id on main, and TaskOutputContractExecutor already contains registered-format validation and Workspace read-back checks. The branch adds or reshapes adjacent wiring but does not justify replacing the current executor. The branch's coding_task_decomposer.py does not preserve the newer main behavior that avoids unwrapping outer code fences for .md/.txt document artifacts; importing it would regress the contract.
+- **#305 / software-factory artifact registration:** the branch adds format registry checks and metadata comparison around ArtifactManager.register, but the current main implementation has a newer shared ArtifactManager authority boundary. The branch code is not copied as a whole because its post-registration cleanup is not a transaction-safe Workspace publication mechanism and cannot close the outstanding concurrent-mutation/reconciliation gap.
+- **#302:** targeted patch retrieval for desktop/lib/services/webview_bridge_service.dart did not return a usable patch. No inference of equivalence or completeness is made from that missing patch; the PR remains PARTIAL / NOT ACCEPTED.
+- The fresh open-PR search still surfaced only #298, #302 and #305, and a fresh metadata read still reports each as OPEN / DRAFT with merged=false. No PR closure is justified. No source-code port was made because reviewed candidate hunks were already present, superseded by safer main behavior, or not sufficiently isolated to merge without weakening current contracts.
+
+Next main implementation remains the previously ordered unfinished work: ownership- and prior-state-aware Workspace publication/reconciliation; post-read-back ArtifactManager registration with preserved lifecycle identity; the full #298 admission-to-execution acceptance chain; then the #302 lifecycle/recovery/cancellation/Desktop acceptance gaps.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
