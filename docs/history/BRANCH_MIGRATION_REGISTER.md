@@ -1,3 +1,28 @@
+## 2026-10-16 — Final live migration re-audit (main f116f2a8257134b4c495a2182062939b0aab24b1)
+
+### Latest branch state
+Live GitHub PR metadata and compare results were re-read against this main snapshot. Ahead/behind counts are Git history, not missing-capability counts.
+
+| PR | Live state | Compare to main | Decision |
+|---|---|---|---|
+| #298 `fix/existing-workspace-task-admission` | OPEN, unmerged; GitHub reports non-mergeable | DIVERGED; 207 ahead / 487 behind; 37 files | KEEP OPEN. Scheduler and existing-workspace regression slices are already on main, but provider planning, execution engine, application-intent integration, semantic routing, and Desktop bridge remain coupled. |
+| #302 `fix/adaptive-chatgpt-sse-capture` | OPEN, unmerged; mergeable to its current base `fix/semantic-admission-verification-operations`, not directly to main | DIVERGED from main; 593 ahead / 487 behind; 51 files | KEEP OPEN. #307 WebKit recovery, #308 verifier regressions, #309 planning-repair tests, and shared Workspace Explorer slices are already on main. Adaptive SSE/capture, request/cancellation lifecycle, TaskRunner, verifier integration, and Desktop bridge still require reconciliation. Do not merge the stacked PR wholesale. |
+| #305 `fix/provider-capability-alias-routing-2026-10-15` | OPEN, unmerged; GitHub reports non-mergeable | DIVERGED; 369 ahead / 487 behind; 65 files | KEEP OPEN. Alias/registry and output-contract foundations exist on main, but production artifact format enforcement and safe publication/read-back/registration are not complete. |
+
+### Candidate-slice rejection
+- Re-inspected #305's new `backend/tests/test_task_output_contract_executor.py`. It expects `TaskOutputContractExecutor(..., filesystem_manager=...)` and asserts secure read-back is mandatory for registered artifact formats. Current main's executor does not accept that parameter and does not perform that read-back. Copying this test alone would create a failing test; copying the branch executor would introduce an incomplete mutation/verification boundary. Therefore this candidate is NOT transferred.
+- Rechecked the local-action test slice from #298/#305: the real Workspace write/read-back test is already present on main via PR #310. No duplicate transfer.
+- No additional independent production slice was proven dependency-complete in this pass; no runtime code was changed.
+
+### Closure and validation
+- No open PR has its entire intended capability scope proven migrated or formally superseded. Keep #298, #302, and #305 open.
+- #307, #308, #309, and #310 are CLOSED / MERGED. #299, #300, #301, and #304 are CLOSED / UNMERGED with capability dispositions documented in earlier entries; #306 is CLOSED / MERGED into #305, not main.
+- No branch ref was deleted or force-updated. The available GitHub connector operations in this session do not expose a branch-ref deletion action; stacked refs are preserved.
+- Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E were NOT RUN under project restrictions.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Real Workspace write/read-back regression migrated; open branches re-audited
 
 ### Transfer
