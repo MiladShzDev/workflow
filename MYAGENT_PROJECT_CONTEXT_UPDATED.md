@@ -2039,3 +2039,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - `backend/agent/domain/task_scheduler.py` and `backend/tests/test_task_scheduler.py` are byte-identical between main and the PR source head; scheduler resume/checkpoint behavior is already present on main.
 - Did not port the remaining provider-planning correction, broad explicit-provider fallback, admitted-intent execution or semantic path/content changes. The correction forwards raw exception text (bounded to 240 characters) to the provider, and the fallback logs exception text; neither is proven free of sensitive/user content. The other changes cross semantic admission, Action validation, Workspace boundaries and verification.
 - No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #300/#301 semantic diagnostics and capture-cap audit
+
+- Re-read canonical project rules/context and migration register from main, then refreshed live PR #300/#301 metadata and patches. Both remain OPEN / Draft / NOT MERGED.
+- `backend/agent/semantic/nlu.py` is byte-identical on main and PR #300; the semantic admission/verification operation names and the regression-test path already exist on main.
+- Did not port PR #300's native `PlatformException` details logging because code/message/details are not proven free of sensitive or page-derived content. Did not port PR #301's 256 KiB capture cap because main already has a 1 MiB cap and explicit `[DONE]` detection.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
