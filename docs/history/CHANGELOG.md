@@ -1,3 +1,10 @@
+
+
+## 2026-10-16 — PR #304 Phase 28 acceptance contract and roadmap transferred (gated)
+
+- Ported the documentation-only `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and registered Phase 28 in `docs/roadmap/ROADMAP.md`; synchronized the canonical project context with the existing Phase 28 definition.
+- Source: PR #304, branch `phase28-product-capability-correctness-acceptance`, head `a8d20e0de93765b55f1e00a144659ac84ed1549d`. Contract content is source-derived; this does not activate Phase 28.
+- No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 28 remains RESERVED / NOT ACTIVE; Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED.
 ## 2026-10-16 — PR #305 artifact-capability dependency review (NOT TRANSFERRED)
 
 - Compared PR #305 source head `0a24773588e9f27931ad4626ae06b675a9392592` with `main`. Existing capability aliases, Markdown/plain-text extraction, defensive routing diagnostics, provider capability metadata guards, and bounded planning correction were already transferred in earlier slices.
