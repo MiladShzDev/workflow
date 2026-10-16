@@ -1,8 +1,8 @@
-## 2026-10-16 — Closed fully reconciled migration PRs #299 and #304
+## 2026-10-16 — Closed fully reconciled migration PRs #299, #300 and #304
 
 - Closed PR #299 without merging: its Workspace refresh-only scope is already present on `main`, including stronger refresh race/load-generation protections. The branch ref was retained.
-- Closed PR #304 without merging: its Phase 28 acceptance contract, definition and roadmap content are already present on `main`. Phase 28 remains RESERVED / NOT ACTIVE. The branch ref was retained.
-- Recorded the explicit PR closures and reviewed head SHAs in `docs/history/BRANCH_MIGRATION_REGISTER.md`; updated the root project context. Both file writes were read-back verified.
+- Closed PR #300 without merging: its semantic verification operation/allowlist and bounded provider-failure diagnostics are already on `main`; the test-strengthening observation remains separate follow-up work. Its branch ref was retained because PRs #301/#302 still target it.\n- Closed PR #304 without merging: its Phase 28 acceptance contract, definition and roadmap content are already present on `main`. Phase 28 remains RESERVED / NOT ACTIVE. The branch ref was retained.
+- Recorded the explicit PR closures and reviewed head SHAs in `docs/history/BRANCH_MIGRATION_REGISTER.md`; updated the root project context. All three documentation writes were read-back verified.
 - Static comparison only; no tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 ---
