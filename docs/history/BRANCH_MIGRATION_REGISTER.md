@@ -1,3 +1,55 @@
+## 2026-10-16 — Contract-led live audit of open PRs and execution/provider/SSE branches (NOT VALIDATED)
+
+Current main compare baseline: `cb3a072b89e2e2241cb1424b2f3790d84808e1f6`. This is the baseline reported by live compare immediately before this documentation batch.
+
+### Live PR state
+
+| PR | Live state | Base → head | Exact head SHA | Decision |
+|---|---|---|---|---|
+| [#298](https://github.com/MiladShzDev/workflow/pull/298) | OPEN / DRAFT / `merged=false` / `mergeable=false` | `main` → `fix/existing-workspace-task-admission` | `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | Keep open; admission/execution integration and Phase 25.7 evidence remain unresolved. |
+| [#302](https://github.com/MiladShzDev/workflow/pull/302) | OPEN / DRAFT / `merged=false` / `mergeable=true` | `fix/semantic-admission-verification-operations` → `fix/adaptive-chatgpt-sse-capture` | `b37533d2c4a7930f6d138ddc7c150f63105609d7` | Keep open; stacked base must not be retargeted blindly. The populated `merge_commit_sha` is NOT evidence of merge because `merged=false`. |
+| [#305](https://github.com/MiladShzDev/workflow/pull/305) | OPEN / DRAFT / `merged=false` / `mergeable=false` | `main` → `fix/provider-capability-alias-routing-2026-10-15` | `0a24773588e9f27931ad4626ae06b675a9392592` | Keep open; artifact publication/registration gaps remain. |
+
+### Live branch compare and capability classification
+
+Ahead/behind values below are relative to the baseline above and describe Git history, not capability completion.
+
+| Branch | Ahead / behind | Files in compare | Classification / action |
+|---|---:|---:|---|
+| `fix/execution-response-contract-2026-10-15` | 367 / 613 | 65 | DIVERGED; no wholesale port. Crosses provider planning, execution, artifact, semantic, Desktop and docs. |
+| `fix/execution-response-envelope-regression-2026-10-16` | 371 / 613 | 65 | DIVERGED; same cross-layer footprint; no wholesale port. |
+| `fix/execution-response-success-contract` | 2 / 3410 | 2 | DIVERGED; the paired regression test blob is identical to main (`59451ac8a0cf6bfa15793dae81238f2b7c806e1c`); branch engine is older/different. NO-PORT as a whole. |
+| `fix/provider-definition-api-tests` | 0 / 3488 | 0 | No branch-only diff; no transplant. No corresponding open PR surfaced in live open-PR search. |
+| `fix/provider-planning-json-only-response` | 0 / 611 | 0 | No branch-only diff; no transplant. No corresponding open PR surfaced in live open-PR search. |
+| `fix/provider-bridge-preserve-provider-failure-reason` | 0 / 610 | 0 | No branch-only diff; no transplant. No corresponding open PR surfaced in live open-PR search. |
+| `fix/phase25-7-semantic-sse-capture-limit` | 105 / 613 | 28 | DIVERGED; overlaps semantic admission, execution and Desktop; no whole-branch cherry-pick. |
+| `fix/phase25-7-semantic-sse-capture-main` | 0 / 1159 | 0 | No branch-only diff; no transplant. |
+| `fix/provider-capability-alias-routing-2026-10-15` | 369 / 613 | 65 | DIVERGED; alias routing and artifact-format slices already present on main; remaining artifact gaps are tracked below. |
+| `fix/semantic-admission-verification-operations` | 103 / 613 | 28 | DIVERGED; PR #302 base; preserve stack relationship. |
+| `fix/existing-workspace-task-admission` | 207 / 613 | 37 | DIVERGED; scoped execution-intent/scheduler/path matching is already on main; full acceptance unresolved. |
+| `fix/adaptive-chatgpt-sse-capture` | 593 / 613 | 51 | DIVERGED; cancellation and terminal fallback slices already ported; broader lifecycle/recovery/E2E remains unresolved. |
+
+### Contract-to-code findings and remaining work
+
+Canonical contracts reread: `docs/00_PROJECT_CONTEXT.md`, `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/protocols/PROVIDER_CONTRACT.md`, `docs/protocols/REQUEST_LIFECYCLE.md`, and the registered artifact-production section of Provider Contract. The contract requires provider output to remain untrusted and all Workspace mutations to pass through `ActionProtocol → ActionValidator → ActionExecutor`; ProjectExecutionLoop remains the sole project execution authority.
+
+- **Artifact capability — PARTIAL / NOT VALIDATED / NOT ACCEPTED:** current production path validates known text formats before mutation and verifies exact Workspace read-back, byte size, SHA-256 and format afterwards. `ArtifactManager.register` also validates known text formats at the metadata boundary; generic `TaskOutputContractExecutor` has pre-mutation validation and post-mutation read-back. Binary output is unsupported. These are existing main capabilities, not a reason to copy the branch wholesale.
+- **Highest-priority missing artifact slice:** transaction-safe publication/reconciliation and concurrency-aware expected-prior-state fingerprint/ownership. Do not implement blind rollback: it can overwrite concurrent user changes. Design mutation ownership and prior-state compare-and-swap first.
+- **Next artifact integration gap:** automatically register verified production and generic-composition outputs through the existing `ArtifactManager` only after successful read-back, with lifecycle identity/operation identity preserved. The current Provider Contract explicitly says both execution paths are not yet automatically wired to registration after read-back. Keep this as a bounded implementation batch; do not introduce a second executor, writer or artifact authority.
+- **PR #298 — PARTIALLY MIGRATED / UNRESOLVED:** scoped execution intent, scheduler checkpoint/resume and path/content matching are on main. Do not copy raw provider-planning exception text into correction feedback; main's exception-type-only behavior is intentionally privacy-safe. Next: close the admission/execution integration gap with contract-specific evidence, then the real unprefixed PROJECT acceptance chain.
+- **PR #302 — PARTIALLY MIGRATED / UNRESOLVED:** ADR-047 pre-activation cancellation and ADR-048 bounded terminal semantic fallback failure are on main; fixed 1 MiB SSE cap remains. Adaptive capture, broader freshness/lifecycle/recovery, active-provider cancellation evidence and real Desktop acceptance remain unresolved.
+- **Execution-response branches — UNKNOWN/UNRESOLVED at full scope:** no unique isolated safe hunk was established from the older success-contract branch; the two 65-file branches are cross-layer divergent. Preserve current engine, canonical response/Action boundaries, and failure privacy; continue by identifying an invariant-level defect, not transplanting an old engine.
+
+### Closure/deletion decision
+
+No open PR has all intended capability slices demonstrated complete or documented as superseded, so #298, #302 and #305 remain open. The three provider branches with zero commits ahead have no branch-only diff; this does not prove that a PR exists to close, and no matching open PR was returned by live search. No branch ref was moved or deleted. No runtime source was changed in this documentation batch.
+
+Phase status unchanged: Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Latest live open-PR status after Desktop migration slices (NOT VALIDATED)
 
 Compare baseline: `main` `8f754b4a2d48ebe8a464c36a9d1cba42b09c7a35`.
