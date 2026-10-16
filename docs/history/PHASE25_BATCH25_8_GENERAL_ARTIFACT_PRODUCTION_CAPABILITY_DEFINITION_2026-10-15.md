@@ -15,9 +15,9 @@ Production filesystem Actions, artifact read-back, and side-effect reconciliatio
 The actual production application's existing `_ProductionTaskExecutor` now uses the shared `ArtifactCapabilityRegistry` and its existing `TaskOutputContractBinding`. Explicit format IDs take precedence; known destination extensions are inferred from the registry. Registered text formats are validated before Action binding. After canonical Action success, the same `FileSystemManager` instance is used for secure read-back and checks exact text equality, byte size, SHA-256, and format validity. A regression test rejects malformed JSON before workspace mutation. No parallel mutation or artifact-management authority is introduced. Local tests/static checks have not run; real Workspace/Desktop E2E remains pending. Binary production remains unsupported. Batch 25.8 is not accepted.
 # Phase 25 — Batch 25.8: General Artifact Production Capability — Definition
 
-**Status:** IMPLEMENTATION STARTED — local validation and end-to-end integration pending  
-**Date:** 2026-10-15  
-**Parent:** Phase 25 — Generic Autonomous Project Orchestration  
+**Status:** IMPLEMENTATION STARTED — local validation and end-to-end integration pending
+**Date:** 2026-10-15
+**Parent:** Phase 25 — Generic Autonomous Project Orchestration
 **Precondition:** Batch 25.7 / Phase 25 acceptance remains OPEN / NOT ACCEPTED. This batch does not waive or imply that acceptance.
 
 ## 1. Problem statement
