@@ -1,3 +1,14 @@
+## 2026-10-16 — Contract-driven branch reconciliation (NOT VALIDATED)
+
+Canonical Action Protocol, Request Lifecycle, Provider Contract and generic planning contracts were compared with the current code and relevant branches. Main already contains the strict ExecutionEngine ActionResult/request-identity failure boundary, Desktop ProviderService queue/status identity validation, Persian file-content conversion, provider failure-reason preservation, and JSON-only planning. Added the missing English natural-language literal-content regression to `backend/tests/test_coding_task_decomposer.py`; no older branch runtime implementation was transplanted.
+
+The narrow scopes of `fix/execution-response-success-contract`, `fix/provider-request-identity-contract`, `fix/intent-converter-persian-file-content`, and `fix/mpa05-literal-file-content-routing` are complete/superseded on main; see the Migration Register for exact evidence. Several other branches have zero commits ahead of main. The broader divergent refs `fix/execution-response-contract-2026-10-15` and `fix/execution-response-envelope-regression-2026-10-16` remain unresolved as whole refs. PRs #298/#302/#305 remain open because their complete cross-layer scopes are not yet reconciled. No PR was closed and no remote branch ref was deleted.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #305 artifact-production capability partially ported (phase label unresolved; NOT VALIDATED)
 
 The production provider-task path now validates registered text artifact formats before canonical Action execution and verifies exact Workspace read-back content, byte size, SHA-256, and format using the shared `FileSystemManager`. `TaskOutputContract` supports an optional explicit `format_id`, propagated through provider-planning prompt/schema normalization. The separate `SoftwareFactoryArtifactBoundary` also validates known registered text formats against the actual Workspace file before `ArtifactManager` registration and preserves pre-existing registry records on metadata mismatch. Regression coverage is added but NOT RUN.
