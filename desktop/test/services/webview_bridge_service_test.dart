@@ -5,6 +5,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('cancel before activation is consumed by send without submitting work', () async {
+    const requestId = 'cancel-before-activation-regression';
+    expect(WebViewBridgeService.cancel(requestId), isTrue);
+
+    final cancelled = await WebViewBridgeService.send(
+      'unregistered-provider',
+      'prompt',
+      requestId,
+    );
+    expect(cancelled['success'], isFalse);
+    expect(cancelled['reason'], 'cancelled');
+    expect(WebViewBridgeService.isActive(requestId), isFalse);
+
+    // The tombstone is consumed exactly once; a later request with the same
+    // ID does not inherit the earlier cancellation.
+    final next = await WebViewBridgeService.send(
+      'unregistered-provider',
+      'prompt',
+      requestId,
+    );
+    expect(next['reason'], 'controller_not_found');
+  });
+
+  test('inactive cancellation rejects blank IDs and exposes a bounded capacity', () {
+    expect(WebViewBridgeService.cancel('   '), isFalse);
+    expect(WebViewBridgeService.maxPendingCancellationRequests, 256);
+  });
+
   test(
     'ChatGPT SSE capture limit exceeds the previous 256 KiB truncation',
     () {
