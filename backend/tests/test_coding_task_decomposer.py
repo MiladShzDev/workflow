@@ -164,5 +164,32 @@ class CodingTaskDecomposerTest(unittest.TestCase):
         self.assertEqual(content, "A short note for the workspace.")
         self.assertIsNone(refusal)
 
+    def test_markdown_artifact_preserves_fenced_code_examples(self):
+        task = "Create README.md with a heading and a Python code example."
+        response = (
+            "# Example\n\n"
+            + "```" + "python\n"
+            "print('hello')\n"
+            + "```"
+        )
+
+        source = self.decomposer.extract_source(
+            response,
+            path="README.md",
+            task=task,
+        )
+
+        self.assertEqual(source, response)
+
+    def test_plain_text_artifact_preserves_fenced_literal_content(self):
+        response = "Example follows:\n\n" + "```" + "\nkeep this literal\n" + "```"
+        content = self.decomposer.extract_source(
+            response,
+            path="note.txt",
+            task="Create note.txt with the supplied example.",
+        )
+
+        self.assertEqual(content, response)
+
 if __name__ == "__main__":
     unittest.main()
