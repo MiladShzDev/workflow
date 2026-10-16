@@ -1,3 +1,12 @@
+## 2026-10-16 — Live branch migration status
+
+- Latest live-head migration decisions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `48ee59a7e9d60972d7a3cf63f83264f1fc8f54a4`); changelog checkpoint `c9e3c8e8c1ecdbf005051ac7e60de0497da6fa05`.
+- Against audit baseline `1c35c7e2758d5052a2da8f3aca6a8d3daa3d1ae9`, #298 OPEN (207 ahead / 418 behind; 37 files), #302 OPEN (593 / 418; 51 files), and #305 OPEN (369 / 418; 65 files). These counts describe divergent history, not missing capabilities. All three retain cross-cutting changes; #305's artifact output path requires rollback-safe transaction semantics before a safe port.
+- #299/#300/#301/#304 remain closed unmerged for reviewed superseded/reserved scopes. #306 remains closed; its bounded execution-response capability is present on `main`, but its historical source branch ref is preserved.
+- No runtime code changed and no source refs were deleted in this pass. Static metadata/source inspection and document read-back only; no tests, formatters, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final branch migration disposition
 
 - Final live PR states and next actions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `cc4dfb2f1d4b016da2cc64f347b7f425a4e57ebb`); corresponding changelog entry: `docs/history/CHANGELOG.md` (commit `5f313d82033392495c3ee41a1c8d355e02bf1c77`).
