@@ -1533,3 +1533,31 @@ Fresh GitHub metadata and current canonical contracts were re-read for the open 
 - Phase status remains Phase 25.7 **OPEN / NOT ACCEPTED**, Phase 26 **BLOCKED**, Phase 28 **RESERVED / NOT ACTIVE**.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Continued live PR capability/closure gate (NOT VALIDATED)
+
+Fresh GitHub metadata and PR descriptions were re-read after the previous register entry. Current PR states remain:
+- #298 OPEN / DRAFT / `merged=false`, base `main`, head `fix/existing-workspace-task-admission` at `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`.
+- #302 OPEN / DRAFT / `merged=false`, base `fix/semantic-admission-verification-operations`, head `fix/adaptive-chatgpt-sse-capture` at `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
+- #305 OPEN / DRAFT / `merged=false`, base `main`, head `fix/provider-capability-alias-routing-2026-10-15` at `0a24773588e9f27931ad4626ae06b675a9392592`.
+
+### Reconciliation decisions
+
+- **#298 — PARTIAL / NOT ACCEPTED / KEEP OPEN.** Its stated existing-workspace fallback must not admit arbitrary provider-supplied operations. The safe acceptance chain still needs explicit Project identity fallback policy, allowlisted operation kinds, canonical relative-path/content validation, Action boundary enforcement, and exact Workspace/read-back evidence. Scheduler and scoped path matching already on main; do not re-port them.
+- **#302 — PARTIAL / NOT ACCEPTED / KEEP OPEN.** Adaptive 1–8 MiB capture and terminal-marker detection are coupled to bounded resource use, terminal/freshness semantics, fallback selection and request lifecycle. Main retains the 1 MiB cap and already has bounded terminal fallback failure plus pre-activation cancellation. Do not increase the capture cap or transplant the entire bridge implementation without source-level review of all coupled behavior and real Desktop acceptance.
+- **#305 — PARTIAL / NOT ACCEPTED / KEEP OPEN.** PR description confirms capability aliases, extension-aware Markdown/plain-text extraction and shape checks, but main already has these scoped behaviors and newer output-contract/read-back boundaries. PR also describes diagnostic additions: only content-free metadata may be considered; raw SSE, provider response text, prompts, exception strings or page-derived content must not be logged. Transaction-safe Workspace publication, prior-state ownership/fingerprint reconciliation and post-read-back ArtifactManager registration remain open gaps.
+
+### Closure gate
+
+No PR is closed because none has evidence that its complete intended scope is migrated or superseded. #302 remains stacked on its existing base and is not retargeted. No branch ref was deleted; no deletion capability was used. Git ahead/behind counts and a populated merge_commit_sha are not evidence of capability completion or PR merge. This audit changed documentation only; no runtime code was changed because the remaining slices are coupled to unresolved safety/lifecycle contracts or are already represented on main.
+
+Implementation order on main remains:
+1. Design ownership + expected-prior-state fingerprint checks for Workspace publication and reconciliation; never blind-rollback over concurrent user changes.
+2. Connect production and generic verified read-back to the existing ArtifactManager while preserving operation/request/lifecycle identity.
+3. Complete #298 admission-to-execution/path reconciliation and exact artifact acceptance.
+4. Complete #302 lifecycle/freshness/recovery and active-provider cancellation evidence; then obtain real Desktop acceptance.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
