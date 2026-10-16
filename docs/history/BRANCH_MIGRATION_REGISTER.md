@@ -6,7 +6,7 @@ Audit baseline before this transfer: `main` `f06db3694a1e9ab52ff203ad231b1da0af1
 - Transferred only `backend/tests/test_provider_project_planning.py` (+138 lines; 5 tests). The corresponding bounded retry and privacy-safe logging implementation already existed on main, so no runtime code from the divergent #298 stack was copied.
 - Read-back from the migration branch matched the written file before PR creation. GitHub reported the PR mergeable; squash merge succeeded. Tests were NOT RUN.
 - #298 remains OPEN: this closes only a test-coverage gap, not its remaining provider planning/execution/application/semantic/Desktop capability scope. #302 and #305 also remain OPEN; no entire open branch is proven fully migrated.
-- Latest compare after merge must be refreshed separately; history counts are not feature counts. No branch ref was deleted. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+- Final compare after the merge and documentation updates (main `b3c4aad945e29704f732e578fef03f96b0543e7f`): #298 DIVERGED, 207 ahead / 482 behind (37 files); #302 DIVERGED, 593 ahead / 482 behind (51 files); #305 DIVERGED, 369 ahead / 482 behind (65 files). These are Git-history counts, not feature counts. No branch ref was deleted. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 ---
 
