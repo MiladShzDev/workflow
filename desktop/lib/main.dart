@@ -361,6 +361,7 @@ class _AgentShellState extends State<AgentShell> {
                   filePath: openedFilePath,
                   content: openedFileContent,
                   refreshToken: _workspaceRefreshToken,
+                  requestId: activeRequestId,
                   onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
                 )),
               ]);
