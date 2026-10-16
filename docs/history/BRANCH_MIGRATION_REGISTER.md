@@ -264,3 +264,11 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - PR #302's workspace scan endpoint is byte-identical to main (`a200cdace475b698358318b947175b7140de98e4`). The visibility verifier source collapses duplicate expected paths into a set before validating count; main retains stricter duplicate-path rejection. The source task endpoint also lacks main's request-terminal guards on evidence handling. No source hunk was transferred.
 - Remaining PR #302 bridge changes are lifecycle/request-correlation coupled; no safe isolated code change was established in this review. No code was transferred.
 - No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #298/#299 live residual review checkpoint
+
+- Re-read `MYAGENT_PROJECT_RULES.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and this register from `main`. Live GitHub metadata confirms PR #298 remains OPEN / Draft / NOT MERGED at head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` (37 files); PR #299 remains OPEN / Draft / NOT MERGED at head `1d378bb4c699c5d94c5be7c15fd3705731ff8816` (6 files).
+- PR #299's task-terminal Workspace rescan, refresh-token signal, and widget regression test are already represented on `main`. Its source `WorkspaceExplorer` is older than current main, so no stale overwrite or duplicate test was copied.
+- Re-reviewed PR #298's remaining admission/execution/planning changes. Direct admitted-intent execution, explicit-provider fallback, existing-workspace routing, provider planning correction and canonical Action path cross semantic admission, provider selection, durable execution/verification and Workspace safety. The fallback's exception-text logging is not established as privacy-safe, and static source review does not prove canonical path/symlink and UI-evidence gates. No isolated new hunk was justified; no code was transferred.
+- Static reconciliation only. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PR #298 and #299 remain OPEN / Draft / NOT MERGED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
