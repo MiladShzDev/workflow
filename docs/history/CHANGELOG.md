@@ -1,3 +1,12 @@
+## 2026-10-16 — Live-head migration decisions refreshed
+
+- Refreshed `docs/history/BRANCH_MIGRATION_REGISTER.md` from live PR state and current compare baseline `1c35c7e2758d5052a2da8f3aca6a8d3daa3d1ae9` (register commit `48ee59a7e9d60972d7a3cf63f83264f1fc8f54a4`).
+- #298 remains open (207 ahead / 418 behind; 37 files), #302 remains open (593 / 418; 51 files), and #305 remains open (369 / 418; 65 files). The remaining changes are cross-cutting; #305's artifact executor can leave a mutated Workspace file after read-back mismatch and must not be ported unchanged.
+- #299/#300/#301/#304 remain closed unmerged for reviewed superseded/reserved scopes. #306 remains closed/merged into a non-main base; its bounded response acceptance capability is independently present on `main`.
+- No branch refs deleted and no runtime code ported in this pass. Static metadata/source inspection and read-back only; no tests, formatters, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final branch migration dispositions recorded
 
 - Finalized the per-PR disposition matrix in `docs/history/BRANCH_MIGRATION_REGISTER.md` (register commit `cc4dfb2f1d4b016da2cc64f347b7f425a4e57ebb`) using live PR metadata and audit baseline `281cbe30f020712b231bf69673880bae8963dd99`.
