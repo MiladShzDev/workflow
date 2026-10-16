@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #304 Phase 28 acceptance definition transferred (gated)
+
+- Added the documentation-only Phase 28 acceptance definition at `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`.
+- Target commit: `9c84ba24933fc6ab626350a002ed0383d4a5da4d`; source PR #304 head `a8d20e0de93765b55f1e00a144659ac84ed1549d`.
+- Phase 28 remains RESERVED / NOT ACTIVE. This is not implementation, acceptance, or validation evidence. Phase gates remain unchanged; no tests or validation commands were run.
+
 ## 2026-10-16 — PR #305 guarded optional routing diagnostics (validation pending)
 
 - Transferred the narrow defensive-logging change to `backend/agent/domain/project_execution_loop.py`; absent routing outcome/session/decision values no longer cause unsafe nested diagnostic access.
