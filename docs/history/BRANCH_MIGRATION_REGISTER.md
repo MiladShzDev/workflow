@@ -1,3 +1,10 @@
+## 2026-10-16 — PR #302 WebKit recovery/cancellation reconciliation (no code ported)
+
+- Reviewed live PR #302 patches for `desktop/lib/webviews/ai_webview.dart`, `ai_webview_manager.dart`, `provider_runtime.dart`, their manager tests, and `desktop/lib/services/bridge_server.dart`.
+- WebKit content-process recovery is a coupled lifecycle change: it adds a termination callback to the WebView widget, advances manager generations and controller identity checks, changes the runtime key, and adds a listener-driven hidden-runtime rebuild path. It must be reviewed as one coherent lifecycle slice; transferring only one file could leave the recovery path incomplete. Because project instructions prohibit running tests/build/analyzer, this pass does not establish enough evidence to transfer the multi-file lifecycle change safely.
+- The bridge-server delta changes only the failure reason from `request_not_active` to `cancellation_not_registered`. No contract or consumer compatibility evidence was established that justifies changing this externally visible reason string, so it remains unported.
+- No code was transferred. PR #302 remains OPEN / Draft / unmerged; existing bounded slices remain PORTED — NOT VALIDATED. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 Desktop refresh and TaskRunner reconciliation checkpoint
 
 - Re-read `desktop/lib/main.dart`, `desktop/lib/screens/workspace_explorer.dart`, `desktop/lib/services/workspace_service.dart`, and `backend/agent/task_runner.py` from live `main` and source head `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
