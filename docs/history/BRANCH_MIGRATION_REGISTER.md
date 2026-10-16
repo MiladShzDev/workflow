@@ -1,6 +1,7 @@
-## 2026-10-16 — Explicit closure of fully reconciled PRs #299 and #304
+## 2026-10-16 — Explicit closure of fully reconciled PRs #299, #300 and #304
 
 - At the user's explicit request, closed PR #299 (head `1d378bb4c699c5d94c5be7c15fd3705731ff8816`) without merging: its workspace refresh-only scope is already present on `main`, and main includes stronger refresh race/load-generation protections. This is a duplicate/superseded proposal, not a validation or Phase 25.7 acceptance.
+- At the user's explicit request, closed PR #300 (head `18da74cae6436f1a354657f6683b8abc7e91a390`) without merging: the semantic verification operation/allowlist, bounded provider-failure reason, and regression-test scope are already represented on `main`. The separate test-strengthening observation remains a follow-up, not a missing runtime capability. The branch ref is retained; PRs #301/#302 still reference this branch as their base, so it was not deleted.
 - At the user's explicit request, closed PR #304 (head `a8d20e0de93765b55f1e00a144659ac84ed1549d`) without merging: its Phase 28 contract, definition and roadmap content are already present on `main`. Phase 28 remains RESERVED / NOT ACTIVE.
 - Both GitHub PR states were read back as `closed`, `merged=false`. Source branch refs were retained; no branch history was deleted or rewritten.
 - The remaining tracked PRs are not closed by this action: #298 and #302 remain blocked as coupled changes; #300 has no independently safe missing slice established; #301 has only its bounded diagnostics subset transferred and its 256 KiB cap proposal rejected; #305's artifact-production work remains a cohesive future batch.
