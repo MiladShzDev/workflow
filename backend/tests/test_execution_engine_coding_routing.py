@@ -43,7 +43,11 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
             "با نام CounterTest ایجاد کن"
         )
 
-        with patch(
+        with patch.object(
+            engine.coding_task_decomposer,
+            "extract_source",
+            wraps=engine.coding_task_decomposer.extract_source,
+        ) as extract_source, patch(
             "agent.execution.execution_engine.event_manager.publish",
             new=AsyncMock(),
         ):
@@ -55,6 +59,11 @@ class ExecutionEngineCodingRoutingTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["status"], "completed")
+        extract_source.assert_called_once_with(
+            engine.bridge.execute.return_value["result"],
+            path="test02.dart",
+            task=task,
+        )
         engine.router.select_provider.assert_called_once()
         engine.bridge.execute.assert_awaited_once()
 
