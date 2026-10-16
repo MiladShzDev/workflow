@@ -207,3 +207,10 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - Compared `backend/agent/execution/coding_task_decomposer.py` on main (blob `3f4ae13c6c7dfcee1351f9378b7c8f4d7272e14d`) and PR source (blob `91e1e6bc623ecb6128009f5b39bb151ce363d079`). Main includes the source's Markdown/plain-text generation and structure checks, plus additional literal-content-request exclusion and preserves fenced examples for .md/.txt artifacts rather than stripping their inner fences.
 - The source version globally unwraps code fences before format-specific extraction, which can corrupt legitimate fenced examples in documents and lacks main's literal-content guard. Replacing or transplanting this extraction block would regress behavior; no code was ported.
 - Related scheduler and execution/semantic files inspected in this pass are byte-identical between main and PR source. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #305 provider capability-reader robustness review
+
+- Rechecked the live PR set and compared `backend/agent/semantic/nlu.py` on main (blob `d567e793af8f9c7da30bd90a2760da01de20111d`) with PR #305 source (blob `a8cf41072f8d9865a4f64eb84531423d6054e823`). The source guards a missing/non-callable `capabilities` method and non-collection return values; main invokes the method directly.
+- No code was ported: treating malformed provider capability metadata as an empty set may silently admit a connected provider with a broken contract into semantic-interpreter selection. A safer change needs an explicit provider contract/failure policy and focused evidence, not just defensive fallback. Capability alias normalization is already present on main.
+- Other reviewed provider capability/routing changes are either already represented on main or previously assessed; artifact capability production remains a coupled deferred slice. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
