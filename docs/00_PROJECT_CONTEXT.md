@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #302 workspace-verification review checkpoint
+
+Main retains stricter validation than the PR source for duplicate normalized expected paths and terminal-request guards on visibility-evidence endpoints. These protections were not replaced by source behavior. Execution-engine changes remain deferred; workspace service/UI files reviewed here are already identical. No code or validation evidence added. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 cancellation-race review checkpoint
 
 The source's early-cancellation support, bounded pending cancellation registry, and WebView-side cancellation signal interact with request lifecycle and controller identity. They were not ported without race/lifecycle evidence. Adaptive SSE changes remain deferred. No code or validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
