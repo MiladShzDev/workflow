@@ -1,6 +1,7 @@
 import os
 import hashlib
 import stat
+import uuid
 from pathlib import Path
 
 from agent.workspace import WorkspaceManager
@@ -253,19 +254,35 @@ class FileSystemManager:
             raise ValueError("File content must be a string")
         path = self._resolve_safe_path(relative_path)
         parent_fd, name = self._open_parent_directory(path, create_missing=True)
+        temporary_name = f".myagent-create-{uuid.uuid4().hex}.tmp"
         descriptor = -1
         try:
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(name, flags, 0o644, dir_fd=parent_fd)
+            descriptor = os.open(temporary_name, flags, 0o600, dir_fd=parent_fd)
             with os.fdopen(descriptor, "wb") as handle:
                 descriptor = -1
                 handle.write(content.encode("utf-8"))
                 handle.flush()
                 os.fsync(handle.fileno())
+
+            # Publish only after the complete content is written. A hard link
+            # makes the final name appear atomically and fails if it exists.
+            os.link(
+                temporary_name,
+                name,
+                src_dir_fd=parent_fd,
+                dst_dir_fd=parent_fd,
+                follow_symlinks=False,
+            )
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
-            os.close(parent_fd)
+            try:
+                os.unlink(temporary_name, dir_fd=parent_fd)
+            except FileNotFoundError:
+                pass
+            finally:
+                os.close(parent_fd)
 
     def write_text(self, relative_path: str, content: str) -> None:
         path = self._resolve_safe_path(relative_path)
