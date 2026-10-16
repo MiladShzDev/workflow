@@ -2032,3 +2032,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Main already recognizes `intelligence_proposed`, `clarify`, and `rejected` terminal request states. Main's WebView bridge already uses a bounded 1 MiB capture limit and explicit SSE `[DONE]` detection. No duplicate changes were copied.
 - Adaptive capture/terminal heuristics and cancellation-reason rename were deferred because request-generation correlation, cancellation, late-result handling and consumer compatibility remain coupled. No additional code hunk was transferred.
 - No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #298 scheduler and provider-planning residual audit
+
+- Re-read canonical project rules/context and migration register from main and refreshed live PR #298 metadata/patch. PR #298 remains OPEN / Draft / NOT MERGED at `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`; GitHub currently reports it non-mergeable.
+- `backend/agent/domain/task_scheduler.py` and `backend/tests/test_task_scheduler.py` are byte-identical between main and the PR source head; scheduler resume/checkpoint behavior is already present on main.
+- Did not port the remaining provider-planning correction, broad explicit-provider fallback, admitted-intent execution or semantic path/content changes. The correction forwards raw exception text (bounded to 240 characters) to the provider, and the fallback logs exception text; neither is proven free of sensitive/user content. The other changes cross semantic admission, Action validation, Workspace boundaries and verification.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
