@@ -1,3 +1,12 @@
+## 2026-10-16 — Isolated WebKit recovery migrated
+
+- PR #307 merged into `main` at `169121aed7c2b5fd74b227bb8715bf9003ff8cde`; it migrates only the isolated WebKit process-termination recovery slice from #302.
+- Migration Register commit: `fa7f20e894df7d7a844fba5cff9de2a9c5710918`; Changelog commit: `0a7b6a434e59905f85ea1accb2877f5306718419`. Both were read back from GitHub.
+- #302 remains OPEN because its remaining adaptive SSE/request lifecycle/visibility/bridge scope is incomplete. #298 and #305 remain OPEN. PR #307 is closed/merged; its branch ref was not deleted.
+- Validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final live branch disposition snapshot
 
 - Migration Register commit: `0c007e0d645e0087e415a599ff731be6a50cc782`; Changelog commit: `323378d365cb676a20a407c6a04818d658c6a2af`. Both files were read back from GitHub.
