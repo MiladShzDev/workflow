@@ -1,3 +1,12 @@
+## 2026-10-16 — PR #305 provider/artifact review (no code ported)
+
+- Re-read live project rules, canonical root context, migration register, and PR metadata before review. PR #305 remains OPEN / Draft / unmerged at head `0a24773588e9f27931ad4626ae06b675a9392592`.
+- Compared selected source/main files for capability routing, execution logging, semantic conversion, task execution, and provider project planning.
+- `backend/agent/actions/executor.py`, `backend/agent/domain/project_execution_loop.py`, `backend/agent/semantic/intent_converter.py`, and `backend/agent/task_runner.py` are byte-identical on main and the PR source snapshot; no duplicate port was made.
+- Capability alias matching is already present on main. The remaining `provider_project_planning.py` differences include documentation-intent contract changes and bounded correction-retry behavior. Main deliberately bounds correction feedback to the exception type and limits forwarded feedback length; the source forwards a truncated raw validation error. This is not safe to transplant as a small hunk because it changes planning contracts and provider feedback behavior, and may expose user-derived content.
+- Phase 25.8 artifact capability/format registry changes remain deferred: they introduce a new artifact boundary and production registration/read-back integration not yet accepted under project gates. No part of that coupled change was ported.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 workspace-verification delta review (no code ported)
 
 - Re-read live rules/root context/register and PR #302 before review. PR #302 remains OPEN / Draft / unmerged at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
