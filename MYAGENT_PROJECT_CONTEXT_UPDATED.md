@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #300 WebView failure diagnostics transferred (validation pending)
+
+- Added bounded native/non-native diagnostic details when ChatGPT semantic JavaScript observation fails. This is diagnostic hardening only, not a fix for WebKit content-process termination.
+- Code commit: `5b2928262bb7448dfd6dbe07112217e24dfc2716`; full provenance and status are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` and `docs/history/CHANGELOG.md`.
+- Tests, formatter, analyzer, build and Desktop E2E were NOT run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — Workspace visibility verification transferred (validation pending)
 
 - PR #302 Workspace Visibility Verification is now wired across Backend verifier/API/ExecutionEngine and Desktop WorkspaceService/Workspace Explorer/main request lifecycle. It requires request-correlated rendered-row evidence for every expected path and fails closed after a 25-second timeout; exact file-content read-back remains independent.
