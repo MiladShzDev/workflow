@@ -1,3 +1,12 @@
+## 2026-10-16 — Closed fully reconciled migration PRs #299 and #304
+
+- Closed PR #299 without merging because its Workspace refresh scope is already represented on `main`; the current implementation retains stronger refresh race/load-generation protections. The source branch was retained.
+- Closed PR #304 without merging because its Phase 28 acceptance contract, definition and roadmap content are already represented on `main`. Phase 28 remains RESERVED / NOT ACTIVE. The source branch was retained.
+- The exact reviewed heads are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`; both GitHub states were verified as closed and unmerged.
+- No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final branch-migration disposition recorded
 
 - Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` with the authoritative final migration disposition for current heads #298, #299, #300, #301, #302, #304 and #305.
