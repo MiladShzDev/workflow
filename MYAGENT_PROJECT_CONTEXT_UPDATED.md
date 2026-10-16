@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 terminal admission-state polling compatibility (validation pending)
+
+- Ported the narrow Desktop status-state fix to `desktop/lib/services/task_service.dart`: `intelligence_proposed`, `clarify`, and `rejected` are accepted by status validation and terminate polling, consistent with existing Backend TaskRunner responses.
+- Target commit `ba9423a19227249fb9ed4d0363c6d97506b710a4`; source PR #302 head `b37533d2c4a7930f6d138ddc7c150f63105609d7`. Adaptive SSE cap and old diagnostic hunks were not ported; current main capture limits remain unchanged.
+- PORTED — NOT VALIDATED. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 ## 2026-10-16 — PR #304 Phase 28 acceptance contract and roadmap transferred (gated)
 
 - Added the source contract `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and registered Phase 28 in `docs/roadmap/ROADMAP.md`; the definition file was already present on `main`.
