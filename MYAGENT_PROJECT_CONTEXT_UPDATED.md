@@ -1964,3 +1964,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Compared PR #299 source head 1d378bb4c699c5d94c5be7c15fd3705731ff8816 against current main. Workspace refresh-token handling and desktop/test/screens/workspace_explorer_refresh_test.dart already exist on main; the test file is byte-identical. The current WorkspaceExplorer is substantially evolved beyond the source branch, so the older file was not copied over it.
 - Compared PR #301 source head d143a5f8dcb175b663663cf112fdc4e38510d9da. Its 256 KiB SSE capture cap is stale: current main keeps a 1 MiB bounded capture cap, 12 KiB transfer chunks, and a separate 64 KiB network/WebKit payload limit. The PR's diagnostic changes target an older bridge shape; no partial transplant was justified without reconciling current request-generation isolation, completeness checks, and diagnostic flow.
 - PR #299 and PR #301 remain OPEN / Draft / NOT MERGED. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #305 Markdown extraction review checkpoint
+
+- Main already has the PR's Markdown/plain-text generation checks and adds a literal-content-request guard plus preservation of fenced examples in document artifacts. The PR source globally strips fences, so no code was ported.
+- Selected scheduler/execution/semantic files are identical between main and source. No tests or validation commands were run. PR #305 remains open/draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
