@@ -15,7 +15,7 @@ For provider-backed requests requiring semantic admission, the lifecycle is orde
 
 ### Stage A — Semantic Admission
 
-The provider returns only a canonical NaturalLanguageIntent graph. This output is internal control-plane data and is never the user-facing response. Malformed or non-canonical non-empty output fails closed with semantic_resolution_failed. Stage A cannot emit execution_completed.
+The provider returns only a canonical NaturalLanguageIntent graph. This output is internal control-plane data and is never the user-facing response. Malformed or non-canonical non-empty output fails closed with semantic_resolution_failed. Once the Desktop SSE capture is terminal, a missing or rejected network candidate gets at most three consecutive one-second samples to yield a fresh valid DOM/body fallback; otherwise the bridge returns a deterministic semantic payload failure rather than the generic 60-second timeout. Stage A cannot emit execution_completed.
 
 ### Stage B — Provider Execution
 
