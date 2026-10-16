@@ -2053,3 +2053,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - PR #302's residual changes remain coupled across deferred task lifecycle/cancellation, semantic admission, Workspace verification evidence, terminal-state guards and WebView lifecycle. No additional isolated safe hunk was justified; previously ported defensive behavior must not be overwritten.
 - PR #305's artifact-capability work remains a cross-file implementation spanning registry, output contract, production executor, canonical Workspace read-back/hash verification, artifact registration/rollback and regression coverage. No partial transfer was made; binary production remains fail-closed and fenced Markdown literals remain protected.
 - No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #299/#304 refresh-path and Phase 28 audit
+
+- Re-read canonical rules/context/register from main and refreshed live PR #299/#304 metadata and patches. Both remain OPEN / Draft / NOT MERGED; GitHub reports both non-mergeable at the checked heads.
+- PR #299's `desktop/test/screens/workspace_explorer_refresh_test.dart` is byte-identical on main and source (SHA `e5fb59b1bf287d4feae159de86e8c0df4d91643f`). Main already has the refresh-token path and additional WorkspaceExplorer load-generation/race protections; no older source file was copied over it.
+- PR #304's Phase 28 contract and definition are already byte-identical on main. No duplicate docs were copied; Phase 28 remains RESERVED / NOT ACTIVE.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
