@@ -1,3 +1,16 @@
+## 2026-10-16 — Final disposition refresh after live PR/head comparison
+
+- Refetched the live state of #298, #299, #300, #301, #302, #304, #305 and #306, searched the repository's open PRs, and compared the three still-open migration heads with current `main`.
+- Exact open/unmerged heads:
+  - #298 `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` — 207 ahead / 398 behind; 37 changed files. Keep OPEN: existing-workspace task admission remains coupled to planning, scheduler/checkpoint, execution and canonical-content protections.
+  - #302 `b37533d2c4a7930f6d138ddc7c150f63105609d7` — 593 ahead / 398 behind; 51 changed files. Keep OPEN: SSE/semantic admission, terminal/cancellation behavior, and WebKit process recovery cross Desktop/backend lifecycle boundaries. The inactive-cancellation reason also conflicts with the current Desktop contract.
+  - #305 `0a24773588e9f27931ad4626ae06b675a9392592` — 369 ahead / 398 behind; 65 changed files. Keep OPEN: the artifact capability registry and format binding require a cohesive producer/execution/Workspace read-back/verification/rollback integration; provider alias matching itself is already on `main`.
+- Closed/unmerged and considered reconciled for their reviewed heads: #299, #300, #301, #304. They stay closed; source refs are retained. #306 is CLOSED / MERGED into #305's non-main base; its execution-response acceptance gate has been separately ported to `main` and read-back verified. Thus #306 is complete for its bounded PR scope, but its source ref is retained rather than deleted.
+- No additional branch was safe to merge or close in this pass. Do not close #298/#302/#305 until their missing capabilities are either transferred and read-back verified or explicitly superseded by an approved architecture decision. Do not delete source refs merely because a PR is closed; stacked branches may depend on them.
+- Static metadata and source comparison only. No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #305 bounded provider-alias slice rechecked
 
 - Compared the exact #305 head `0a24773588e9f27931ad4626ae06b675a9392592` against current `main` for `backend/agent/providers/capabilities.py`, `backend/agent/providers/routing.py`, and `backend/tests/test_provider_routing.py`.
