@@ -956,3 +956,10 @@ The PR source tolerates missing or malformed provider capability metadata in sem
 - PR #299's Workspace refresh test is already present on main. The current main implementation includes refresh-token handling and additional load-generation/race safeguards; the older source was not copied over it.
 - PR #304's Phase 28 contract and definition documents are already on main; no duplicate transfer was needed. Phase 28 remains RESERVED / NOT ACTIVE.
 - No tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #298/#300 execution and semantic-boundary audit
+
+- PR #298 scheduler changes/tests and defensive ActionExecutor logging are already on main. The safer provider-planning feedback boundary on main was preserved; raw exception text from the source was not copied.
+- PR #298's remaining admitted-intent execution and path/action reconciliation is coupled to semantic admission, Action validation, Workspace security and verification; no isolated safe code change was transferred.
+- PR #300's semantic verification-operation guidance is already on main. Native WebKit error-detail logging was not copied because the fields are not proven free of sensitive/page-derived content and would not resolve the process-termination failure.
+- No tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
