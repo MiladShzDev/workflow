@@ -1,3 +1,15 @@
+## 2026-10-16 — Desktop bridge pre-activation cancellation regression — NOT RUN
+
+- Scope: bounded one-shot pending cancellation in `WebViewBridgeService`; test added in `desktop/test/services/webview_bridge_service_test.dart`.
+- Contract: ADR-047, `docs/protocols/REQUEST_LIFECYCLE.md`, and `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
+- Evidence: source and regression test were written to main; no command was executed and no test result is claimed.
+- Status: NOT VALIDATED / NOT ACCEPTED. Active provider interruption and real Desktop E2E remain unverified.
+- Commits: implementation `b233a8a6fcbdd23e24fb1c712aba9b24ab202703`; regression test `0d90f0d9342bce6573db6916b3e3f86bb0d65262`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — PR #302 terminal admission-state polling compatibility — NOT RUN
 
 - Source PR #302 head `b37533d2c4a7930f6d138ddc7c150f63105609d7`; target commit `ba9423a19227249fb9ed4d0363c6d97506b710a4`.
