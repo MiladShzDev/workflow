@@ -1,3 +1,12 @@
+## 2026-10-16 — PR #300 WebView failure-diagnostic slice transferred — NOT VALIDATED
+
+- Source: PR #300 `fix/semantic-admission-verification-operations`, source head `18da74cae6436f1a354657f6683b8abc7e91a390`. The semantic resolver already preserves a bounded provider failure reason/name and distinguishes several canonical rejection causes; the regression file `backend/tests/test_semantic_admission_verification_operations.py` is present on main.
+- Transferred WebView bridge diagnostics log bounded native `PlatformException` metadata (maximum 1200 serialized characters) or bounded non-native error text (maximum 500 characters), without intentionally logging prompt/response bodies. Documentation now explicitly states that this is observability hardening, not a fix for WebKit process termination.
+- Main commits: bridge `5b2928262bb7448dfd6dbe07112217e24dfc2716`; whitespace normalization `054704f1e22d6fc421d528259bca0ad441fe4a31`; documentation `b7ba71787083714e6f05a6fa2b95956f78af36cd`. Register update: `e0f5a0f966b0849635671255c44b7082deb41cec`.
+- Tests, formatter, analyzer, build, and Desktop E2E were NOT run. The source PR is still open/draft and this is a bounded port, not a PR merge. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Narrow Markdown/plain-text artifact extraction slice transferred to main (tests NOT RUN)
 
 - Applied only the artifact-generation changes needed for `.md` and `.txt` provider outputs; no PR or branch was merged or closed.
