@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #302 bounded SSE review checkpoint
+
+PR #302 remains open/draft/unmerged. Current main already contains terminal task-status compatibility and bounded SSE completion for explicit `[DONE]`; adaptive 1–8 MiB capture and broader end-turn/status heuristics were not transferred due to capture-bound and request-scoped terminal-evidence risks. See `docs/history/BRANCH_MIGRATION_REGISTER.md`. No validation commands were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## Phase 28 — Product Capability Correctness, Request Fidelity & Project Creation Acceptance
 
 **Status: RESERVED / NOT ACTIVE.** Tracking issue: [#303](https://github.com/MiladShzDev/workflow/issues/303). Contract: `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`. Definition: `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`.
