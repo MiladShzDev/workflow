@@ -650,3 +650,8 @@
 
 - Provider alias/routing behavior is already represented on main; remaining diffs are non-functional. Main's Markdown/text extraction deliberately preserves fenced examples, unlike the PR's global fence unwrapping.
 - Artifact capability, output format contract, canonical Action execution, Workspace read-back and artifact metadata rollback remain a coupled implementation slice; no partial production code was transferred. No validation commands were run.
+
+
+### 2026-10-16 — PR #300 semantic admission and PR #302 visibility follow-up
+
+- Confirmed semantic NLU and workspace scan endpoint already match main. Retained main's stricter duplicate-path and terminal-request guards in workspace visibility verification. Did not port native WebView exception details into logs because their sensitivity is not established. No code or validation run.
