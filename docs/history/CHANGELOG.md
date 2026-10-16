@@ -1,3 +1,13 @@
+## 2026-10-16 — Final live branch disposition snapshot (NOT VALIDATED)
+
+- Rechecked GitHub metadata for PRs #298–#306 and comparisons against main `fe8accc89a2f21c9d2dd680f49a5cd89b48ea1e8`; current ahead/behind and mergeability findings are recorded in Migration Register commit `0c007e0d645e0087e415a599ff731be6a50cc782`.
+- #298/#302/#305 remain open because their remaining cross-layer capability is incomplete; #299/#300/#301/#304 are already closed/unmerged; #306 is already merged into #305, not main.
+- No PR state was changed and no branch ref was deleted. The connector does not expose branch-ref deletion, and stacked branch dependencies must be preserved.
+- No runtime code transferred in this pass because no additional independent patch was proven safe. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Closed-PR capability disposition review (NOT VALIDATED)
 
 - Reconciled #299 and #304 against exact live file contents on `main`: #299's refresh regression test is identical and the older UI implementation is superseded by current main; #304's Phase 28 definition and acceptance contract have exact matching blobs on main.
