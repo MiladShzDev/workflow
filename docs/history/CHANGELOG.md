@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 Desktop refresh and TaskRunner reconciliation (no code ported)
+
+- Reviewed the source/main deltas in Desktop workspace refresh and Backend TaskRunner. Workspace Explorer and WorkspaceService are identical. Main's existing terminal refresh helper updates entries and refresh token; the source's alternative also refreshes active/default workspace configuration, but replacing it could change behavior and combining both duplicates scans. TaskRunner changes combine deferred-run cancellation, semantic-admission race handling, intent selection, and diagnostics; these were not copied as an unproven mixed slice.
+- PR #302 remains open/draft/unmerged. No tests or validation commands were run; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 SSE capture reconciliation checkpoint (no additional code ported)
 
 - Re-read the live PR and compared the source Desktop services with current `main`. The task-status compatibility change is already present on main; remaining task-service differences are diagnostic logging that includes bounded message/reason/error fields, so they were not copied.
