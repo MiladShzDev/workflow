@@ -1,0 +1,66 @@
+# Branch-to-main Migration Register
+
+Last reviewed: 2026-10-16
+Repository: MiladShzDev/workflow
+
+## Rules
+
+- All implementation work is applied directly to main. Do not create branches, merge divergent PRs wholesale, close PRs, or delete source branches as part of this workflow.
+- A feature is not considered validated merely because its code or tests exist on main.
+- Each transferred slice must record source PR/branch/head, scope, exact files, source/target commits, dependencies, tests, commands actually run, results, known gaps and next action.
+- Current phase gates remain: Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## Status definitions
+
+- PORTED — NOT VALIDATED: bounded slice is committed to main; local validation remains pending.
+- PRESENT ON MAIN — SOURCE REVIEWED: equivalent behavior is visible on main; this does not mean the source PR as a whole was merged.
+- PARTIAL / RECONCILIATION REQUIRED: some behavior may exist on main, but the source branch's unique delta has not been fully reconciled.
+- NOT PORTED — REVIEW REQUIRED: source feature remains a candidate; review code, contracts, dependencies and regressions before transfer.
+- DO NOT PORT AS-IS: source content is stale or unsafe to transfer unchanged.
+- RESERVED / GATED: do not activate until phase gates permit it.
+
+## Migration ledger
+
+| Source | Component/system | Files or scope | Provenance on main | Status and follow-up |
+|---|---|---|---|---|
+| PR #305, fix/provider-capability-alias-routing-2026-10-15 | Provider capability alias routing | backend/agent/providers/capabilities.py; backend/agent/providers/routing.py; backend/tests/test_provider_routing.py | c1b3a7d279327cd6d32c670f3f31110652343e5e; df0b7b55a684e02472da47f666d6df5f8c02193c; 5951270b123c0326cf8417beb866bf5ed278478a | PORTED — NOT VALIDATED. Tests were added but not run here. code-execution must remain distinct from coding. This is not the full PR #305. |
+| PR #305 | Extension-aware Markdown/plain-text artifact extraction | backend/agent/execution/coding_task_decomposer.py; backend/agent/execution/execution_engine.py; backend/tests/test_coding_task_decomposer.py; backend/tests/test_execution_engine_coding_routing.py; provider/action contracts and history | 24a6ddf; 94dcdc5; 1d4ff64; 3a8e092; f6fa027; 9d1a5e8; 611f639; b0d09e0; 95f1185 | PORTED — NOT VALIDATED. Markdown and plain-text prompts/extraction use requested path/task. Focused tests remain unrun; Desktop E2E is not accepted. |
+| PR #305 | Preserve fenced literal examples in Markdown/plain-text artifacts | backend/agent/execution/coding_task_decomposer.py; backend/tests/test_coding_task_decomposer.py | ecd4020; e4c29f3; 57c9f02 | PORTED — NOT VALIDATED. Fences are retained for document artifacts and unwrapped only for source-code extraction. Tests remain unrun. |
+| PR #298, fix/existing-workspace-task-admission | Existing-workspace artifact-task admission and provider planning | Backend intent integration, provider project planning, scheduler/execution, action boundary, tests and Desktop bridge | No whole-branch merge. Branch is an ancestor of later cumulative PRs. | PARTIAL / RECONCILIATION REQUIRED. Identify current-main equivalents first; preserve ActionProtocol → ActionValidator → ActionExecutor. Port only bounded missing behavior. |
+| PR #299, fix/workspace-ui-auto-refresh | Workspace UI refresh after agent task mutation | desktop/lib/main.dart; desktop/lib/screens/workspace_explorer.dart; desktop/test/screens/workspace_explorer_refresh_test.dart | Current main source contains refresh-token state, terminal-task workspace rescan, WorkspaceExplorer reload and corresponding widget test. No separate merge of PR #299 occurred in this audit. | PRESENT ON MAIN — SOURCE REVIEWED. Test not run here. Audit the rest of PR #299 before deciding whether it has any remaining unique changes. |
+| PR #300, fix/semantic-admission-verification-operations | Semantic admission for read-back/exact-content/UI verification and rejection diagnostics | backend/agent/semantic/nlu.py; backend/tests/test_semantic_admission_verification_operations.py plus inherited files | No whole-branch merge; branch depends on #298 and contains many inherited changes. | NOT PORTED — REVIEW REQUIRED. Compare NLU rules/tests against main and transfer only missing semantic operations/diagnostics as a focused slice. |
+| PR #301, fix/phase25-7-semantic-sse-capture-limit | ChatGPT SSE capture limit | Desktop WebView bridge and tests | Source PR proposes 256 KiB; current main documents a 1 MiB bound. | DO NOT PORT AS-IS. Do not regress to 256 KiB. Review any independent diagnostic change separately. |
+| PR #302, fix/adaptive-chatgpt-sse-capture | Adaptive SSE bounds/terminal detection; semantic fallback; Workspace visibility verification | Desktop WebView/Workspace/task services; backend task execution/verifier; tests and protocol docs | No whole-branch merge; very large divergent diff with inherited #298/#300 content. | PARTIAL / RECONCILIATION REQUIRED. Split into three batches: SSE capture/terminal behavior; semantic fallback; Workspace visibility verification/lifecycle. Reconcile each against main first. |
+| PR #304, phase28-product-capability-correctness-acceptance | Phase 28 acceptance contract and roadmap | docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md; Phase 28 definition; roadmap/context/history docs | Documentation-only branch; not merged. | RESERVED / GATED. Preserve unique material for later targeted reconciliation; do not activate Phase 28 or imply acceptance before its gates. |
+
+## Current GitHub comparison snapshot (2026-10-16)
+
+| PR | Head branch | Declared base | Comparison with main | Decision |
+|---|---|---|---|---|
+| #298 | fix/existing-workspace-task-admission | main | Diverged, 207 ahead / 166 behind | Keep open; no wholesale merge |
+| #299 | fix/workspace-ui-auto-refresh | #298 branch | Diverged, 82 ahead / 166 behind main | Keep open until unique deltas are reconciled |
+| #300 | fix/semantic-admission-verification-operations | #298 branch | Diverged, 103 ahead / 166 behind main | Review semantic slice |
+| #301 | fix/phase25-7-semantic-sse-capture-limit | #300 branch | Diverged, 105 ahead / 166 behind main | Do not port obsolete limit |
+| #302 | fix/adaptive-chatgpt-sse-capture | #300 branch | Diverged, 593 ahead / 166 behind main | Split into bounded slices |
+| #304 | phase28-product-capability-correctness-acceptance | main | Diverged, 7 ahead / 712 behind main | Targeted docs reconciliation only when gates allow |
+| #305 | fix/provider-capability-alias-routing-2026-10-15 | main | Diverged, 369 ahead / 166 behind main | Bounded slices already ported; remaining delta not assumed present |
+
+Ahead/behind values are ancestry metadata, not counts of useful unique changes or proof of equivalence. Mergeability metadata is not a safety verdict. No PR/branch was merged, closed, reset, force-pushed or deleted during this audit.
+
+## Validation evidence
+
+- The PORTED entries above have source/target provenance and regression tests, but validation is pending unless a later entry records exact local commands and results.
+- No tests, analyzer, formatter, build or Desktop E2E were executed for this inventory update.
+- Local execution is required for acceptance; CI alone is insufficient.
+- Do not infer Phase 25.7 acceptance, Phase 26 completion or Phase 28 activation from these ports.
+
+## Next migration order
+
+1. PR #300: semantic verification admission — review current-main NLU behavior and port only missing rules/diagnostics with direct regression coverage.
+2. PR #302: SSE capture/terminal detection — isolate from fallback and Workspace verification; preserve current-main capture limits and lifecycle contracts.
+3. PR #302: Workspace visibility verification — review backend verifier, API/service path, UI refresh and evidence lifecycle as one slice.
+4. PR #298: reconcile remaining existing-workspace admission behavior against current main and prior PR #305 ports.
+5. PR #304: defer Phase 28 contract activation; later reconcile unique documentation without changing gate status.
+6. Re-audit remaining unique changes in #299, #301 and #305 before any PR closure decision.
+
+Every future migration entry must include source PR/branch/head SHA, source commits, component boundary, exact files, dependencies, tests added/changed, commands actually run, results, target commit SHA, known gaps and follow-up action.
