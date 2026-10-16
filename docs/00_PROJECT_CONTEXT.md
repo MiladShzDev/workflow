@@ -1,3 +1,9 @@
+## 2026-10-16 — Workspace visibility verification transferred (validation pending)
+
+- PR #302 Workspace Visibility Verification is now wired across Backend verifier/API/ExecutionEngine and Desktop WorkspaceService/Workspace Explorer/main request lifecycle. It requires request-correlated rendered-row evidence for every expected path and fails closed after a 25-second timeout; exact file-content read-back remains independent.
+- Regression tests were added but not run. The implementation is PORTED — NOT VALIDATED; local backend/Flutter tests, formatter/analyzer and real Desktop E2E remain pending. The full file/commit ledger and known gaps are in `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — Atomic no-replace move where supported (tests NOT RUN)
 
 - Branch migration ledger: `docs/history/BRANCH_MIGRATION_REGISTER.md` records source PRs, transferred components, commit provenance, validation state, known gaps and next steps.
