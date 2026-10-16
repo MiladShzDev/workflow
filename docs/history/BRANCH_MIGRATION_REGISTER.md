@@ -47,15 +47,15 @@ The following PR #298 and #302 slices were already transferred directly to main.
 
 ## Current GitHub comparison snapshot (2026-10-16)
 
-| PR | Head branch | Declared base | Comparison with main | Decision |
+| PR | Head branch | Source head SHA | Declared base | Comparison with main | Decision |
 |---|---|---|---|---|
-| #298 | fix/existing-workspace-task-admission | main | Diverged, 207 ahead / 166 behind | Keep open; no wholesale merge |
-| #299 | fix/workspace-ui-auto-refresh | #298 branch | Diverged, 82 ahead / 166 behind main | Keep open until unique deltas are reconciled |
-| #300 | fix/semantic-admission-verification-operations | #298 branch | Diverged, 103 ahead / 166 behind main | Review semantic slice |
-| #301 | fix/phase25-7-semantic-sse-capture-limit | #300 branch | Diverged, 105 ahead / 166 behind main | Do not port obsolete limit |
-| #302 | fix/adaptive-chatgpt-sse-capture | #300 branch | Diverged, 593 ahead / 166 behind main | Split into bounded slices |
-| #304 | phase28-product-capability-correctness-acceptance | main | Diverged, 7 ahead / 712 behind main | Targeted docs reconciliation only when gates allow |
-| #305 | fix/provider-capability-alias-routing-2026-10-15 | main | Diverged, 369 ahead / 166 behind main | Bounded slices already ported; remaining delta not assumed present |
+| #298 | fix/existing-workspace-task-admission | 7b14f04bcd34ea92fc9ab8302512925cdf448ea4 | main | Diverged, 207 ahead / 166 behind | Keep open; no wholesale merge |
+| #299 | fix/workspace-ui-auto-refresh | 1d378bb4c699c5d94c5be7c15fd3705731ff8816 | #298 branch | Diverged, 82 ahead / 166 behind main | Keep open until unique deltas are reconciled |
+| #300 | fix/semantic-admission-verification-operations | 18da74cae6436f1a354657f6683b8abc7e91a390 | #298 branch | Diverged, 103 ahead / 166 behind main | Review remaining semantic slice |
+| #301 | fix/phase25-7-semantic-sse-capture-limit | d143a5f8dcb175b663663cf112fdc4e38510d9da | #300 branch | Diverged, 105 ahead / 166 behind main | Do not port obsolete limit |
+| #302 | fix/adaptive-chatgpt-sse-capture | b37533d2c4a7930f6d138ddc7c150f63105609d7 | #300 branch | Diverged, 593 ahead / 166 behind main | Split into bounded slices |
+| #304 | phase28-product-capability-correctness-acceptance | a8d20e0de93765b55f1e00a144659ac84ed1549d | main | Diverged, 7 ahead / 712 behind main | Targeted docs reconciliation only when gates allow |
+| #305 | fix/provider-capability-alias-routing-2026-10-15 | 0a24773588e9f27931ad4626ae06b675a9392592 | main | Diverged, 369 ahead / 166 behind main | Bounded slices already ported; remaining delta not assumed present |
 
 Ahead/behind values are ancestry metadata, not counts of useful unique changes or proof of equivalence. Mergeability metadata is not a safety verdict. No PR/branch was merged, closed, reset, force-pushed or deleted during this audit.
 
