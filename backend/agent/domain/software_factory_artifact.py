@@ -151,6 +151,7 @@ class SoftwareFactoryArtifactBoundary:
                     raise ValueError("artifact byte size changed during Workspace read-back")
                 if expected_metadata.get("sha256") != expected_sha256:
                     raise ValueError("artifact SHA-256 does not match Workspace read-back content")
+            prior_artifact = self._artifact_manager.get(artifact_id)
             artifact = self._artifact_manager.register(
                 artifact_id,
                 operation_id,
@@ -161,8 +162,8 @@ class SoftwareFactoryArtifactBoundary:
                 artifact.byte_size != expected_metadata["size"]
                 or artifact.sha256 != expected_metadata["sha256"]
             ):
-                # Roll back only the exact record created/returned by this call.
-                if self._artifact_manager.get(artifact_id) == artifact:
+                # Never remove a record that existed before this registration attempt.
+                if prior_artifact is None and self._artifact_manager.get(artifact_id) == artifact:
                     self._artifact_manager.remove(artifact_id)
                 raise ValueError("artifact metadata changed during registration")
         except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
