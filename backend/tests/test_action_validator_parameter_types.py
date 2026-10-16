@@ -75,6 +75,28 @@ class ActionValidatorParameterTypeTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertIn("path must be a string", result.message)
 
+    def test_create_file_requires_explicit_content(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="create_file",
+                parameters={"path": "file.txt"},
+            )
+        )
+
+        self.assertFalse(result.success)
+        self.assertEqual(result.message, "File content is required")
+
+    def test_create_file_rejects_null_content(self):
+        result = self.validator.validate(
+            ActionRequest(
+                name="create_file",
+                parameters={"path": "file.txt", "content": None},
+            )
+        )
+
+        self.assertFalse(result.success)
+        self.assertEqual(result.message, "File content must be a string")
+
     def test_command_rejects_non_string_command(self):
         result = self.validator.validate(
             ActionRequest(
