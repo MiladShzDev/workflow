@@ -655,3 +655,10 @@
 ### 2026-10-16 — PR #300 semantic admission and PR #302 visibility follow-up
 
 - Confirmed semantic NLU and workspace scan endpoint already match main. Retained main's stricter duplicate-path and terminal-request guards in workspace visibility verification. Did not port native WebView exception details into logs because their sensitivity is not established. No code or validation run.
+
+
+### 2026-10-16 — PR #298/#299 live residual review
+
+- Rechecked live PR heads and the remaining patches. PR #299's Workspace refresh implementation/test already exist on main; avoided overwriting the evolved Explorer with its older branch version.
+- PR #298's remaining changes span semantic admission, explicit-provider fallback, provider planning, Action execution and secure Workspace/verification boundaries. Exception-detail logging is not proven privacy-safe; no isolated code hunk was transferred.
+- Static review only; no tests or validation commands were run. PRs #298/#299 remain open/Draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
