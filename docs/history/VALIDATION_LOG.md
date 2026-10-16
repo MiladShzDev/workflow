@@ -2,9 +2,9 @@
 
 - Scope: bounded one-shot pending cancellation in `WebViewBridgeService`; test added in `desktop/test/services/webview_bridge_service_test.dart`.
 - Contract: ADR-047, `docs/protocols/REQUEST_LIFECYCLE.md`, and `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
-- Evidence: source and regression test were written to main; no command was executed and no test result is claimed.
+- Evidence: source and regression tests were written to main for one-shot consumption, bounded-capacity overflow, and capacity reuse; no command was executed and no test result is claimed.
 - Status: NOT VALIDATED / NOT ACCEPTED. Active provider interruption and real Desktop E2E remain unverified.
-- Commits: implementation `b233a8a6fcbdd23e24fb1c712aba9b24ab202703`; regression test `0d90f0d9342bce6573db6916b3e3f86bb0d65262`.
+- Commits: implementation `b233a8a6fcbdd23e24fb1c712aba9b24ab202703`; regression test commits `0d90f0d9342bce6573db6916b3e3f86bb0d65262`, `9951bd91d1ec79ad373e404311672e98df089717`.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
 
