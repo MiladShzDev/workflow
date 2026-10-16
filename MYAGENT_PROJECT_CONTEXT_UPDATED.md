@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #301/#304 live recheck (no new code port)
+
+- PR #301 remains OPEN / Draft / NOT MERGED. No code ported: its 256 KiB capture limit is lower than main's existing 1 MiB bound, and its diagnostic-source changes require capture-semantics evidence. PR #304's Phase 28 documentation is already on main; no duplicate port.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. Details: `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #300 / #302 follow-up checkpoint
 
 - Confirmed PR #300 semantic NLU and PR #302 workspace scan endpoint are byte-identical to main. Retained main's stricter duplicate-path rejection and terminal-request guards in workspace visibility verification. Did not port native WebView exception-detail logging due unresolved sensitive-data risk.
