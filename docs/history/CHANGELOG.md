@@ -1,3 +1,13 @@
+## 2026-10-16 — Closed-PR capability disposition review (NOT VALIDATED)
+
+- Reconciled #299 and #304 against exact live file contents on `main`: #299's refresh regression test is identical and the older UI implementation is superseded by current main; #304's Phase 28 definition and acceptance contract have exact matching blobs on main.
+- Recorded capability-level dispositions in Migration Register commit `3d68b7ca876c560a252b8c3c38edcbfcc8fd1229` and verified GitHub read-back.
+- #299/#300/#301/#304/#306 are already closed (with #306 merged into #305, not main). #298/#302/#305 remain open because their full cross-layer scope is incomplete.
+- No branch refs deleted; this session has no branch-ref deletion action, and stacked-history refs require dependency audit. No runtime code changed.
+- Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — File-level branch reconciliation (NOT VALIDATED)
 
 - Compared selected live source/test files between open PR heads and `main`. Confirmed exact shared blobs for #298 scheduler + scheduler tests, #302 Workspace Explorer + widget tests, and #305 artifact capability registry. These slices were already in main and were not copied again.
