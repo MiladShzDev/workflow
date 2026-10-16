@@ -1,3 +1,9 @@
+## 2026-10-16 — Real Workspace artifact write/read-back regression migrated
+
+Merged [PR #310](https://github.com/MiladShzDev/workflow/pull/310) at `f1e8d17bb79d1281cad08b4adb6b29c71b7b9034`. Added one test to `backend/tests/test_execution_engine_local_actions.py` that exercises the existing local `create_file` path in an isolated temporary Workspace, then reads both created artifacts back through `FileSystemManager`. No runtime code was changed. The source test was read back and verified on the migration branch before PR creation. Tests and other validation were NOT RUN under the active project constraint.
+
+---
+
 ## 2026-10-16 — Provider planning regression coverage
 
 Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b1ad3b293951e4fb6f1c291fcbf17b7d`. Added five tests covering bounded correction retry, fail-closed behavior, and privacy-safe logs for provider-planning correction success/failure. Runtime implementation already existed on main. Tests NOT RUN; source branch ref not deleted.
