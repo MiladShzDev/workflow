@@ -1,3 +1,10 @@
+## 2026-10-16 — PR #302 SSE capture reconciliation checkpoint (no additional code ported)
+
+- Live source review: PR #302 remains OPEN / Draft / NOT MERGED at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`, targeting `fix/semantic-admission-verification-operations`; the PR is broad (34 files, 7,163 additions, 283 deletions) and is not a safe unit to merge wholesale.
+- Re-read current `main` and source `desktop/lib/services/task_service.dart`. The status compatibility slice (`intelligence_proposed`, `clarify`, `rejected`) is already present on main. The remaining source delta is primarily poll/terminal diagnostic logging and `terminalDiagnosticSummary`; it formats task messages/reasons/errors into logs. This was not ported because those fields can contain uncontrolled execution/provider-derived text and the extra logging is not required for the status-state fix.
+- Compared `desktop/lib/services/webview_bridge_service.dart`: main retains a fixed 1 MiB SSE cap, 64 KiB WebKit/network payload cap, request-generation isolation, and explicit `data: [DONE]` completion/cancellation. Source proposes a 4 MiB fallback and adaptive 1–8 MiB cap, plus broader status/end-turn terminal heuristics. No adaptive cap or heuristic terminal detector was ported: the source changes need further request-scoped provenance/false-positive analysis and must not weaken current bounds.
+- Outcome: no new code transfer in this review pass; keep PR #302 PARTIAL / RECONCILIATION REQUIRED. Existing bounded slices remain PORTED — NOT VALIDATED. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 
 
 ## 2026-10-16 — PR #302 terminal admission-state polling slice (NOT VALIDATED)
