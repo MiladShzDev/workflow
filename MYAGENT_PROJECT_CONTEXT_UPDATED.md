@@ -1,7 +1,7 @@
 ## 2026-10-16 — PR #300 WebView failure diagnostics transferred (validation pending)
 
 - Added bounded native/non-native diagnostic details when ChatGPT semantic JavaScript observation fails. This is diagnostic hardening only, not a fix for WebKit content-process termination.
-- Code commit: `5b2928262bb7448dfd6dbe07112217e24dfc2716`; full provenance and status are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` and `docs/history/CHANGELOG.md`.
+- Code commit: `5b2928262bb7448dfd6dbe07112217e24dfc2716`, correction `054704f1e22d6fc421d528259bca0ad441fe4a31`; full provenance and status are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` and `docs/history/CHANGELOG.md`.
 - Tests, formatter, analyzer, build and Desktop E2E were NOT run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 ## 2026-10-16 — Workspace visibility verification transferred (validation pending)
