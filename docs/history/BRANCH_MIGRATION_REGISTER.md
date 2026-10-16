@@ -1,3 +1,13 @@
+## 2026-10-16 — PR #305 bounded provider-alias slice rechecked
+
+- Compared the exact #305 head `0a24773588e9f27931ad4626ae06b675a9392592` against current `main` for `backend/agent/providers/capabilities.py`, `backend/agent/providers/routing.py`, and `backend/tests/test_provider_routing.py`.
+- The provider capability alias implementation is already present on `main`: `CAPABILITY_ALIASES`, `canonical_capability()`, and `matching_capability_confidence()` exist in both main and the branch. The branch's changed comment wording is not a missing capability; do not port it as a duplicate. The routing and routing test files are identical at the inspected blob SHAs.
+- The genuinely missing #305 slice is not a safe alias-only transfer: `backend/agent/domain/artifact_capability.py` exists only on the branch, and its consumers are coupled to `TaskOutputContract.format_id`, generic and production execution paths, artifact verification/read-back, rollback, and tests. The branch also changes many unrelated runtime, Desktop and documentation files. Do not port this registry or contract field in isolation.
+- Current decision: no further code port and no branch-wide merge/closure. #305 remains OPEN / UNMERGED until the artifact-production integration is reconciled as a cohesive batch. #298 and #302 likewise remain OPEN / UNMERGED for their previously recorded coupled execution/lifecycle changes. Closed PRs #299, #300, #301 and #304 remain closed unmerged; #306 remains merged into its non-main base, with its isolated execution-response gate now on main.
+- Static source comparison and read-back only. No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Post-transfer branch-state reconciliation
 
 - Refreshed all eight tracked PR metadata records after the #306 slice transfer. Exact open heads remain unchanged: #298 `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`, #302 `b37533d2c4a7930f6d138ddc7c150f63105609d7`, #305 `0a24773588e9f27931ad4626ae06b675a9392592`. All three remain OPEN / UNMERGED.
