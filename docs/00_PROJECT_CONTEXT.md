@@ -1,3 +1,9 @@
+## 2026-10-16 — ActionValidator create_file content contract aligned (tests NOT RUN)
+
+- ActionValidator rejects missing or null create_file.content before execution, matching CreateFileAction; explicit empty-string content remains valid.
+- Added regression cases for missing and null content and clarified the requirement in docs/protocols/ACTION_PROTOCOL.md.
+- Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN. Validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — Narrow Markdown/plain-text artifact extraction slice transferred to main (tests NOT RUN)
 
 - Applied only the artifact-generation changes needed for `.md` and `.txt` provider outputs; no PR or branch was merged or closed.
