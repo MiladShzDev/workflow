@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #305 guarded optional routing diagnostics (validation pending)
+
+- Transferred the narrow defensive-logging change to `backend/agent/domain/project_execution_loop.py`; absent routing outcome/session/decision values no longer cause unsafe nested diagnostic access.
+- Target commit: `b18efc2fdf4935c88dde6d4e06f0c1b33a049170`. Diagnostic-only change; no routing or execution semantics changed. Tests and validation commands were not run. Phase gates remain unchanged.
+
 ## 2026-10-16 — PR #300 WebView failure diagnostics transferred (validation pending)
 
 - Added bounded native/non-native diagnostic details when ChatGPT semantic JavaScript observation fails. This is diagnostic hardening only, not a fix for WebKit content-process termination.
