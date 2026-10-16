@@ -1,6 +1,7 @@
 import ctypes
 import errno
 import os
+import sys
 import hashlib
 import stat
 import uuid
@@ -358,7 +359,7 @@ class FileSystemManager:
     @staticmethod
     def _rename_no_replace(source_name: str, destination_name: str, source_parent_fd: int, destination_parent_fd: int, destination: str) -> None:
         """Rename without replacing an existing entry when the OS supports it atomically."""
-        if os.name == "posix" and hasattr(os, "O_DIRECTORY"):
+        if sys.platform == "linux" and hasattr(os, "O_DIRECTORY"):
             try:
                 renameat2 = getattr(ctypes.CDLL(None, use_errno=True), "renameat2")
             except (AttributeError, OSError):
