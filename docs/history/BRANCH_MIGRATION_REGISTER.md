@@ -1,3 +1,14 @@
+## 2026-10-16 — PR #305 artifact-path dependency audit (no partial port)
+
+- Re-read canonical project rules/context and refreshed live PR metadata before this review. PRs #298, #299, #300, #301, #302, #304, #305 are still OPEN / Draft / NOT MERGED; no new open PR was returned by the live search.
+- Reviewed the current-main versions and PR #305 patches for `software_factory_artifact.py`, `task_output_contract.py`, `task_output_contract_executor.py`, `generic_project_execution_composition.py`, `project_execution_loop.py`, `provider_project_planning.py`, `coding_task_decomposer.py`, and `runtime/project_execution_application.py`; also reviewed the proposed new `artifact_capability.py`.
+- New dependency finding: the proposed registry/read-back checks are wired into both the generic `TaskOutputContractExecutor` path and the existing runtime `_ProductionTaskExecutor` path. The former adds an optional `FileSystemManager` gate in generic composition, while the latter constructs/uses its own default registry and filesystem boundary. The software-factory registration boundary also performs format inference and read-back/hash checks independently. This needs an explicit single validation/format authority and production composition review before any subset can safely land.
+- The new `backend/agent/domain/artifact_capability.py` does not exist on current `main`; its consumers change existing output-contract, execution, artifact registration, planning, and composition code. Porting the module alone would not activate it; porting consumers without the module breaks imports; porting only one executor path would leave inconsistent format-validation/read-back guarantees. No independently safe code slice was established.
+- #305 remains BLOCKED FOR PORTING as a cohesive artifact-capability batch. Provider alias/routing remains already present on main. No code port, no PR merged/closed, no branch deleted, and no new branch created.
+- Static source review only. No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #304 stale-diff reconciliation and next safe-port decision
 
 - Re-read the three canonical files on live `main`. Current blobs: `MYAGENT_PROJECT_RULES.md` `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; `MYAGENT_PROJECT_CONTEXT_UPDATED.md` `bf4b92a0b93ceae7d636214bc79e3cb66616d8d2`; this register was `58ee16bb44c919b89d3ced271ad5b3a7325c2b5e` before this checkpoint.
