@@ -1,3 +1,14 @@
+## 2026-10-16 — Fail closed after terminal semantic fallback misses (NOT VALIDATED)
+
+- Ported the narrow PR #302 semantic-admission terminal-failure gate. When SSE is terminal but no network payload is extractable, the bridge allows three consecutive one-second samples for a fresh DOM/body fallback; three missing/rejected samples return a deterministic semantic payload failure instead of waiting for the generic 60-second timeout.
+- Valid fallback resets the counter; incomplete streams and other interaction kinds do not trigger this gate. The 1 MiB SSE cap remains unchanged; adaptive capture was not adopted.
+- Added regression tests for the three-miss threshold, incomplete stream, valid fallback, and rejected fallback. Tests and Desktop E2E were NOT RUN.
+- Commits: `f598570da2988753dd68ce6a371b7b7960920efa`, `94cf79443b6c64f596407710b74635330ea52df7`, `2f82aa90e4d67113c80b8b0766fe1ead4c89e4de`, `333cdf9d8cdedd126b6c1820d55d8524826db8dc`, `0bac76688f21eaebb0da7e7610afa7351be3e7bb`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Open-PR capability reconciliation
 
 - Re-read canonical provider planning, generic Project orchestration, request lifecycle, Desktop Bridge and Action Protocol contracts against current main and the three open PR branches.
