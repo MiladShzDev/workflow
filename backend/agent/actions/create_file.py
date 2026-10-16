@@ -47,7 +47,7 @@ class CreateFileAction(Action):
             )
 
         try:
-            self._filesystem.write_text(
+            self._filesystem.create_file(
                 path,
                 content,
             )
