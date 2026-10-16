@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #302 workspace API scoped directory listing (validation pending)
+
+- `backend/api/workspace.py` now accepts an optional workspace-relative `path` on `GET /api/v1/workspace/scan`, defaulting to `.`. Delegation remains through the existing secure `filesystem.scan(path)` implementation; path containment and symlink protections remain in that boundary.
+- Target commit `10b047b6c3d65d0632724b8ffd0faf26f3ea4028`; source PR #302 head `b37533d2c4a7930f6d138ddc7c150f63105609d`.
+- PORTED — NOT VALIDATED. No tests, formatter, analyzer, build or Desktop E2E were run. PR #302 remains unmerged and all phase gates remain unchanged.
+
 ## 2026-10-16 — PR #305 defensive provider capability metadata handling (validation pending)
 
 - Added `_declared_provider_capabilities` to safely normalize optional provider capability metadata for ranking and prompt vocabulary generation. Missing/non-callable readers and malformed containers are treated as unavailable metadata; reader exceptions are not suppressed.
