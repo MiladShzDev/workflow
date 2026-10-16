@@ -58,7 +58,7 @@ ChatGPT streamed structured output may split one JSON document across multiple s
 
 Synthetic nested JSON tests are regression coverage for the decoder; real Desktop E2E remains the acceptance authority for the external Provider transport boundary.
 
-If a bounded semantic capture has been finalized but cannot be canonicalized, `semantic_admission` fails closed with `semantic_resolution_failed`; it must not wait for the generic 60-second response timeout and must not enter execution.
+If a bounded semantic capture has been finalized but cannot be canonicalized, `semantic_admission` fails closed and must not enter execution. When the stream is terminal but has no extractable network payload, the bridge allows at most three consecutive one-second samples for a fresh, valid DOM/body fallback. Three consecutive missing or rejected candidates return `semantic_payload_missing` or `semantic_fallback_rejected` instead of waiting for the generic 60-second response timeout. An incomplete stream or a valid fallback resets/avoids this terminal-failure counter.
 
 
 
