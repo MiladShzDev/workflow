@@ -1,3 +1,34 @@
+## ADR-046 — Artifact Format Validation at the ArtifactManager Boundary
+
+**Status:** Implemented on main; local validation and end-to-end artifact publication acceptance pending.
+
+**Context**
+
+Artifact registration is reachable through more than one lifecycle path. Validating formats only in `SoftwareFactoryArtifactBoundary` allows direct `ArtifactManager.register` callers, including `ProjectLifecycleComposer.register_artifact`, to bypass registered text-format checks. Generic Task output execution also needs the same format registry and exact Workspace read-back rules without creating a second mutation authority.
+
+**Decision**
+
+- `ArtifactManager.register` is the shared format-validation boundary for registered artifact metadata.
+- For known registered text extensions, registration reads the actual Workspace content through the bound `FileSystemManager`, validates the content using the canonical artifact registry, then checks byte size and SHA-256 against filesystem metadata before storing the record.
+- Unsupported binary artifact registration fails closed until a byte-oriented production/read-back path is supported.
+- Unknown legacy extensions remain compatible and do not imply a format capability.
+- Workspace mutation still must pass through `ActionProtocol → ActionValidator → ActionExecutor`; `ArtifactManager` is registration/evidence authority, not a mutation authority.
+- Generic `TaskOutputContractExecutor` validates candidates before mutation and checks exact read-back after Action success using the same Workspace manager as `ActionExecutor`.
+
+**Rationale**
+
+A single registration boundary prevents direct lifecycle callers from bypassing format validation and keeps validation rules consistent. Comparing actual content, byte size and digest prevents a metadata record from being accepted when the file read-back does not match the registered format/content.
+
+**Consequences / Remaining gaps**
+
+- A failed post-mutation read-back can still leave a Workspace mutation behind. Concurrency-safe expected-prior-state checks, transactional publication and rollback/reconciliation are not implemented.
+- The production provider-task path is not yet automatically wired to register its verified read-back with `ArtifactManager`.
+- Unknown extensions remain a compatibility path, not evidence of registered-format validity.
+- This ADR does not claim arbitrary binary/media production support.
+- Tests were added but NOT RUN; local validation and real Workspace/Desktop acceptance remain required.
+
+---
+
 ## ADR-045 — Request-scoped Desktop Workspace Visibility Verification
 
 **Status:** Implemented on main; local validation and real Desktop acceptance pending.
