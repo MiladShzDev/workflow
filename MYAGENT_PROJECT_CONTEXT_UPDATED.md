@@ -2106,3 +2106,8 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - Commits on main: implementation `5a2986e6c37dad4b5d59c25df2bb3b5c4e97074b`; regression assertion `193c10fb5978ad19534c60554e53445eb1b5628a`; migration-register entry `a1bc6e80a3e8965ec0d9d0288b9f8ba365a9eef7`.
 - Files were read back from main and the expected markers/blobs were confirmed. Static review only: the new assertion and all other tests remain NOT RUN; no formatter, analyzer, build, CI, or Desktop E2E was run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
 
+
+
+## 2026-10-16 — PR #302 cancellation response contract mismatch
+
+Static review found that PR #302 renames the inactive-request response reason for `POST /cancel` from `request_not_active` to `cancellation_not_registered`, while the current Desktop WebView Bridge contract still specifies `request_not_active`. The one-line change was not ported because changing the wire-level reason without reconciling the contract and consumers would be inconsistent. No code was changed for this finding. Static inspection only; no tests, formatter, analyzer, build, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
