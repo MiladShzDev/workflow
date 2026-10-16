@@ -1,14 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
 
 from agent.domain.models import Task
-from agent.domain.artifact_capability import (
-    ArtifactContentKind,
-    ArtifactRequirement,
-    default_text_artifact_registry,
-)
 from agent.domain.project_artifact import (
     ArtifactManager,
     ProjectArtifact,
@@ -78,7 +72,6 @@ class SoftwareFactoryArtifactBoundary:
         if not isinstance(artifact_manager, ArtifactManager):
             raise ValueError("artifact_manager must be an ArtifactManager")
         self._artifact_manager = artifact_manager
-        self._artifact_registry = default_text_artifact_registry()
 
     def register_artifact(
         self,
@@ -123,49 +116,13 @@ class SoftwareFactoryArtifactBoundary:
 
         operation_id = lifecycle.operation.operation_id
         try:
-            # Keep artifact metadata under ArtifactManager authority, while
-            # validating registered text formats against the actual Workspace file.
-            format_id = self._artifact_registry.infer_format(relative_path)
-            expected_metadata = None
-            if format_id is not None:
-                capability = self._artifact_registry.resolve(format_id, relative_path)
-                if capability.content_kind is not ArtifactContentKind.TEXT:
-                    raise ValueError(
-                        "binary artifact read-back is not supported by the current filesystem text boundary"
-                    )
-                filesystem = self._artifact_manager.filesystem
-                observed = filesystem.read_file(relative_path)
-                expected_metadata = filesystem.file_metadata(relative_path)
-                content = observed.get("content")
-                validation = self._artifact_registry.validate(
-                    ArtifactRequirement(
-                        task_id=task.id,
-                        artifact_id=artifact_id,
-                        relative_path=relative_path,
-                        format_id=format_id,
-                    ),
-                    content,
-                )
-                expected_sha256 = hashlib.sha256(content.encode("utf-8")).hexdigest()
-                if expected_metadata.get("size") != validation.size_bytes:
-                    raise ValueError("artifact byte size changed during Workspace read-back")
-                if expected_metadata.get("sha256") != expected_sha256:
-                    raise ValueError("artifact SHA-256 does not match Workspace read-back content")
-            prior_artifact = self._artifact_manager.get(artifact_id)
+            # ArtifactManager is the shared format-validation and metadata authority.
             artifact = self._artifact_manager.register(
                 artifact_id,
                 operation_id,
                 kind,
                 relative_path,
             )
-            if expected_metadata is not None and (
-                artifact.byte_size != expected_metadata["size"]
-                or artifact.sha256 != expected_metadata["sha256"]
-            ):
-                # Never remove a record that existed before this registration attempt.
-                if prior_artifact is None and self._artifact_manager.get(artifact_id) == artifact:
-                    self._artifact_manager.remove(artifact_id)
-                raise ValueError("artifact metadata changed during registration")
         except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
             reason = f"artifact_registration_failed:{exc}"
             if len(reason) > 256:
