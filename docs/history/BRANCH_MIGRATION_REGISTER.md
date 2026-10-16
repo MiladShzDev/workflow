@@ -1,3 +1,15 @@
+## 2026-10-16 — Fresh migration audit of remaining open heads
+
+- Re-read `MYAGENT_PROJECT_RULES.md`, the project context, and this register from `main`; re-fetched live PR metadata and compared each remaining tracked head against `main`. Exact heads at this audit:
+  - #298 `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` — 207 commits ahead, 385 behind at compare time; 37 changed files. Its existing-workspace admission change touches provider planning, intent integration, execution engine, scheduler and Desktop WebView; no isolated safe slice was proven by static inspection.
+  - #302 `b37533d2c4a7930f6d138ddc7c150f63105609d7` — 490 commits on PR metadata; compare against `main` reports 593 ahead / 385 behind because of diverged ancestry. Its SSE capture, terminal detection, semantic fallback freshness/correlation and Desktop/backend lifecycle changes are coupled. Do not merge wholesale or transfer a fragment before reconciling contracts, including the cancellation reason mismatch documented above.
+  - #305 `0a24773588e9f27931ad4626ae06b675a9392592` — 369 commits ahead, 385 behind at compare time; 65 changed files. Alias routing and extension-aware Markdown/plain-text extraction are already on `main`, but the remaining artifact capability work spans output contracts, producer eligibility, semantic acceptance checks, Action binding, Workspace read-back/hash, rollback and composition. No safe independent port was established.
+- Decision: do not merge or close #298, #302 or #305 at these unchanged heads. The requested closure rule applies when the full branch capability is already represented on `main`; that condition is not met for these three. Their source refs remain intact. #299, #300, #301 and #304 are already closed unmerged for their recorded dispositions.
+- No code was transferred in this audit because the candidate diffs are coupled and the project rules require repository-first contract/safety reconciliation. Static inspection only; no tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run.
+- Phase gates unchanged: Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Explicit closure of superseded SSE cap PR #301
 
 - Closed PR #301 (head `d143a5f8dcb175b663663cf112fdc4e38510d9da`) without merging. Its proposed 256 KiB SSE capture cap is not accepted: `main` retains the finite 1 MiB cap, and the safe content-free diagnostics subset has already been ported separately.
