@@ -1,3 +1,14 @@
+## 2026-10-16 — Latest branch disposition checkpoint
+
+- Re-read live metadata for open PRs #298, #302 and #305; all remain OPEN / DRAFT / `merged=false`. Against main baseline `78bc16aa9133298796ea02f1222afa1f9e887cdb`, comparisons are 207/579, 593/579 and 369/579 commits ahead/behind, with 37, 51 and 65 changed files. Counts describe history divergence, not feature completion.
+- Scoped execution-result, provider-request identity, Persian literal-content and provider failure-reason capabilities are present or superseded on main; detailed dispositions are in the Migration Register. No PR was closed and no branch ref was deleted.
+- Artifact registry format validation is now centralized; the capability remains incomplete pending concurrency-safe mutation/rollback and automatic verified-artifact registration.
+- Additional test-fixture correction commit: `78bc16aa9133298796ea02f1222afa1f9e887cdb`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Centralized registered-format checks at ArtifactManager
 
 - Moved registered text-format validation into `ArtifactManager.register`, so direct lifecycle registration inherits the same checks. The registry reads actual Workspace text, validates the registered format, and compares actual byte size and SHA-256 before storing metadata.
