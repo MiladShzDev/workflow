@@ -1,3 +1,14 @@
+## Migration status update — 2026-10-16 (ArtifactManager validation centralized)
+
+Registered-format validation is now centralized in `ArtifactManager.register`, so direct lifecycle registration inherits it. Known registered text files are read from Workspace, format-validated, and checked against actual byte-size/SHA-256 metadata before registration. `SoftwareFactoryArtifactBoundary` delegates to this authority, and binary artifact registration fails closed. ADR-046 records the decision.
+
+The artifact capability remains PARTIAL / NOT VALIDATED / NOT ACCEPTED: Workspace mutation, read-back and registration are not transactional; concurrency-safe prior-state protection/rollback are missing; and production provider-task plus generic execution paths do not yet automatically register verified output. PR #305 remains open. See the Migration Register for next batch and branch dispositions.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (generic-composition artifact read-back partially ported)
 
 The generic-composition `TaskOutputContractExecutor` now validates registered text formats before canonical Action execution and verifies exact Workspace read-back content, byte size, SHA-256 and format afterward. The secure `FileSystemManager` must share the exact same `WorkspaceManager` as `ActionExecutor`. Generic composition wires this dependency; unknown legacy source extensions remain supported and binary artifact production fails closed. Regression tests were added but NOT RUN.
