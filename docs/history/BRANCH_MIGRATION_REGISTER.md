@@ -1021,3 +1021,32 @@ Ahead/behind figures describe Git history, not the number of missing features. N
 
 - Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were **NOT RUN** per project restrictions.
 - No branch refs were deleted or force-updated. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Live reconciliation against current main b7cb344ae728605ca6436a41cbf4a24096af394a (NOT VALIDATED)
+
+### Live GitHub evidence
+
+- Audit baseline: `main` HEAD `b7cb344ae728605ca6436a41cbf4a24096af394a`, fetched from the live branch ref before documentation updates.
+- #298 `fix/existing-workspace-task-admission`: OPEN, unmerged, draft, non-mergeable; head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`; compare is DIVERGED, 207 ahead / 490 behind, merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`. The current diff still spans provider planning, execution engine, application-intent integration, semantic intent conversion, TaskRunner, Desktop bridge, and dependent tests. Output-contract-related test changes depend on runtime/data-contract changes in the same branch; no independent safe slice was proven in this review. **Disposition: Partially migrated / unresolved; KEEP PR OPEN.**
+- #302 `fix/adaptive-chatgpt-sse-capture`: OPEN, unmerged, draft; base is stacked branch `fix/semantic-admission-verification-operations`, head `b37533d2c4a7930f6d138ddc7c150f63105609d7`; compare to main is DIVERGED, 593 ahead / 490 behind, merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`. The branch still combines adaptive SSE capture, terminal-marker handling, semantic fallback, TaskRunner deferred lifecycle/cancellation, verifier integration, and Desktop bridge/service changes. The deferred TaskRunner test depends on lifecycle behavior changed in the same branch; copying the test alone is not safe. **Disposition: Partially migrated / unresolved; KEEP PR OPEN.**
+- #305 `fix/provider-capability-alias-routing-2026-10-15`: OPEN, unmerged, draft, non-mergeable; head `0a24773588e9f27931ad4626ae06b675a9392592`; compare is DIVERGED, 369 ahead / 490 behind, merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`. Capability registry foundations are present on main, but the branch's production output-contract executor adds format validation and read-back after mutation without proving concurrency-safe conditional publication, prior-state preservation, atomic commit, safe rollback, and ArtifactManager registration/failure semantics as one complete transaction. The branch's executor regression test also expects the missing filesystem-manager/read-back behavior and cannot be transplanted alone. **Disposition: Partially migrated / unresolved; KEEP PR OPEN.**
+
+Ahead/behind values are Git-history divergence, not feature counts. The compare results include documentation drift from the stacked histories; do not copy branch-wide context/changelog/validation files over current main.
+
+### Closed and stacked PRs
+
+- #306 is CLOSED / MERGED at `f14989b4676315c800b068bb76baca897807225c`, but its base is #305's non-main branch. This does **not** prove that #306's change reached main; its execution-response contract behavior must be reconciled against current main before marking it transferred.
+- #307 CLOSED / MERGED into main at `169121aed7c2b5fd74b227bb8715bf9003ff8cde` (isolated WebKit recovery only).
+- #308 CLOSED / MERGED into main at `8cf8b336a2ea5c088cfe2ce54917831fc423485e` (visibility verifier regression tests only).
+- #309 CLOSED / MERGED into main at `8f79c285b1ad3b293951e4fb6f1c291fcbf17b7d` (provider planning regression tests only).
+- #310 CLOSED / MERGED into main at `f1e8d17bb79d1281cad08b4adb6b29c71b7b9034` (real Workspace write/read-back regression test only).
+- #299, #300, #301 and #304 are CLOSED / UNMERGED according to live PR metadata. Existing register entries describe their reviewed dispositions; closure alone is not evidence of merge. #301 has a non-null merge_commit_sha in metadata despite `merged=false`; do not classify it as merged without confirming commit ancestry/content on main.
+
+### Decision and limits
+
+- No additional runtime/test slice was transferred in this pass: the candidate changes inspected were coupled to untransferred runtime contracts or request lifecycle, and copying them independently would be unsafe. No whole divergent branch was merged.
+- Keep #298, #302 and #305 open. No branch is proven fully Transferred or fully Superseded across its entire intended capability scope, so none of these open PRs qualifies for closure.
+- PRs already closed remain closed; source branch-ref deletion was not performed. The available connector exposes no branch-ref deletion operation. Do not claim remote branch refs were deleted.
+- This reconciliation updates evidence only; no runtime code was changed. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E: **NOT RUN (project constraint)**.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
