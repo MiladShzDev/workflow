@@ -1,3 +1,14 @@
+## 2026-10-16 — Live branch migration disposition refreshed
+
+- Current audit-start `main` SHA: `12333abeaccc9f99e7f4835cad58b6db1d05904a` (before this documentation update).
+- Authoritative per-PR migration status refreshed in `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `ba2c29550aa07e6f2c5917e4dd7c3db398689220`; changelog entry committed as `3e1084a50891fa5fbfd87e95daf6f4e9823de10d`. Both were read back from main.
+- #298 (207 ahead / 441 behind; 37 compared files), #302 (593 / 441; 51), and #305 (369 / 441; 65) remain OPEN because residual scope is not fully and safely migrated. These are history divergence counts, not missing-capability totals.
+- #299/#300/#301/#304 are already CLOSED / UNMERGED; #306 is CLOSED / MERGED into #305's non-main base. Their reviewed capability dispositions are documented in the register. No PR was newly closed and no branch ref was deleted; stacked refs are retained.
+- #305's artifact registry/test foundation is on main, but production contract enforcement, secure read-back, concurrency-safe prior-state protection, and ArtifactManager registration/failure semantics remain incomplete. Do not close #305 until that production boundary is integrated and reviewed.
+- No runtime code was changed in this audit. Tests, formatter, analyzer, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Artifact registry foundation ported from PR #305
 
 - Added `backend/agent/domain/artifact_capability.py` and `backend/tests/test_artifact_capability_registry.py` from the reviewed #305 source blobs; commits `9e7433274448e15508ff476a87d5bb34951a91e4` and `85395cc7c6264976803a814ebe2abe325697f319`. Exact content was verified by reading both files back from `main`.
