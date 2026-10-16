@@ -1,3 +1,29 @@
+## ADR-048 — Bounded Failure After Terminal Semantic SSE
+
+**Status:** Implemented on main; regression tests added but NOT RUN.
+
+**Context**
+
+The Request Lifecycle and Desktop Bridge contracts require finalized semantic-admission payloads to fail closed when they cannot be canonicalized. Waiting for the generic 60-second response timeout after the provider stream has already reached a terminal marker obscures a known payload failure as a transport timeout.
+
+**Decision**
+
+- For `semantic_admission`, if capture is available, the SSE stream is terminal, and no extractable network semantic response exists, the bridge may inspect a fresh DOM/body fallback for a short bounded window.
+- Count consecutive samples whose fallback is missing or rejected. After three consecutive misses, return `semantic_payload_missing` when no candidate exists, or `semantic_fallback_rejected` when a candidate exists but fails freshness/shape checks.
+- A valid fallback resets the miss counter; incomplete streams and other interaction kinds do not trigger this terminal gate.
+- Do not enlarge the SSE capture budget as part of this behavior. The existing 1 MiB cap remains.
+
+**Rationale**
+
+Terminal network evidence distinguishes a completed-but-unusable semantic response from an interaction that is still in progress. A short bounded fallback window preserves the opportunity for UI rendering without masking a known failure as a 60-second timeout.
+
+**Consequences**
+
+- Added an explicit helper and observer integration plus regression coverage for the three-miss threshold, incomplete streams, valid fallback, and rejected fallback.
+- Tests and real Desktop E2E were NOT RUN; this is not Phase 25.7 acceptance evidence.
+
+---
+
 ## ADR-047 — Bounded Desktop Bridge Cancellation Before Activation
 
 **Status:** Implemented on main; regression tests added but NOT RUN.
