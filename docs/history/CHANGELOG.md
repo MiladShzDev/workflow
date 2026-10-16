@@ -1,12 +1,12 @@
 ## 2026-10-16 — Partial artifact-format validation and Workspace read-back
 
-- Added optional `TaskOutputContract.format_id` with normalized syntax validation.
+- Added optional `TaskOutputContract.format_id` with normalized syntax validation and propagated it through the provider planning prompt/schema normalization.
 - Production provider-task execution now validates known registered text formats before canonical Action mutation and verifies exact Workspace read-back content, byte size, SHA-256, and format using the shared `FileSystemManager`.
 - Added regression coverage for format ID handling and rejecting malformed registered JSON before Action execution. Tests were NOT RUN.
 - This is an incomplete Phase 25.8 capability: read-back failure can occur after mutation and rollback/concurrent prior-state protection is absent. The separate `SoftwareFactoryArtifactBoundary` now validates known registered text formats before `ArtifactManager` registration, but production execution is not automatically wired to that boundary and `ProjectLifecycleComposer.register_artifact` still bypasses format validation. Generic-composition execution also lacks equivalent checks. Batch 25.8 remains NOT ACCEPTED.
 - `SoftwareFactoryArtifactBoundary` now validates registered text formats against the actual Workspace content and metadata before `ArtifactManager` registration; malformed JSON produces a failed ARTIFACT stage without registry insertion. A read-only `ArtifactManager.filesystem` accessor exposes the existing secure filesystem boundary. Metadata-mismatch cleanup preserves any registry record that predated the current attempt.
 - Remaining gaps: production read-back is not automatically connected to artifact registration, `ProjectLifecycleComposer.register_artifact` bypasses format validation, generic-composition `TaskOutputContractExecutor` lacks equivalent checks, and post-mutation read-back failure is not rollback-safe.
-- Commits: `ed638ca4d03e2977f5c71d4c3d73ba2b7e738a4f`, `74e96e9ad869119913dfde28de36f6daf46e4409`, `4c48943c0f31bef2f8d93e0f6f2da69e84caf367`, `295340a9e16b4735893e6f7ee95c35de2160795f`, `3a145312a5e8a8a7f72ca44e5fb179deb98006d3`, `60d95c5245bd4ff8b65f0b92a4045674c53b39d6`, `fda5659fd1e5c6aaad4b175fee68165c7c4c81a4`, `6dc27b932359ba68c5d636e669e12b1fc80384bb`.
+- Commits: `ed638ca4d03e2977f5c71d4c3d73ba2b7e738a4f`, `74e96e9ad869119913dfde28de36f6daf46e4409`, `4c48943c0f31bef2f8d93e0f6f2da69e84caf367`, `295340a9e16b4735893e6f7ee95c35de2160795f`, `3a145312a5e8a8a7f72ca44e5fb179deb98006d3`, `60d95c5245bd4ff8b65f0b92a4045674c53b39d6`, `fda5659fd1e5c6aaad4b175fee68165c7c4c81a4`, `6dc27b932359ba68c5d636e669e12b1fc80384bb`, `a4f7ef62140201f2fa91c2b89fb3bde3eab07e9e`, `0a182856b188303e81b43985f10e6e08a4a71406`.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
 
