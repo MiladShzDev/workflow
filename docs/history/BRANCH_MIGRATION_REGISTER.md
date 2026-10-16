@@ -85,3 +85,9 @@ Ahead/behind values are ancestry metadata, not counts of useful unique changes o
 5. Re-audit remaining unique changes in #299, #301 and #305 before any PR closure decision.
 
 Every future migration entry must include source PR/branch/head SHA, source commits, component boundary, exact files, dependencies, tests added/changed, commands actually run, results, target commit SHA, known gaps and follow-up action.
+
+## 2026-10-16 — PR #298 residual-slice reconciliation (no new code port)
+
+- Re-read the open Draft PR #298 at source head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` (base `main`) and compared its remaining patches in `backend/agent/runtime/application_intent_integration.py` and `backend/agent/execution/execution_engine.py` with current `main`.
+- The canonical execution-intent adaptation, existing-workspace routing, local ActionMapper/ActionProtocol path, and explicit-provider fallback logic are already present in current `main`; transferring the same hunks again would duplicate existing behavior. The existing-workspace flow remains NOT ACCEPTED until the full acceptance/validation gates are met.
+- No code commit was warranted by this comparison. PR #298 remains OPEN / Draft / NOT MERGED. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
