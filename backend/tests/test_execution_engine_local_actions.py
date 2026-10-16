@@ -89,5 +89,65 @@ class ExecutionEngineLocalActionsTests(unittest.TestCase):
         engine.action_mapper.map.assert_called_once_with(structured_intent)
 
 
+    def test_batch25_acceptance_artifacts_are_written_and_read_back_through_real_actions(self):
+        import tempfile
+        from pathlib import Path
+
+        from agent.actions.create_file import CreateFileAction
+        from agent.actions.executor import ActionExecutor
+        from agent.actions.registry import ActionRegistry
+        from agent.context.project_context import ProjectContext
+        from agent.filesystem import FileSystemManager
+        from agent.planner.planner import ActionPlanner
+        from agent.workspace import WorkspaceManager
+
+        expected = {
+            "Batch25Acceptance/README.md": "Batch 25.7 acceptance artifact.",
+            "Batch25Acceptance/acceptance.txt": "PROJECT_E2E_OK",
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace_manager = WorkspaceManager(project_workspaces_root=root)
+            # Keep this isolated test from persisting a workspace choice in user settings.
+            workspace_manager._workspace = root
+            filesystem = FileSystemManager(workspace_manager)
+            registry = ActionRegistry()
+            registry.register(CreateFileAction(filesystem))
+            executor = ActionExecutor(registry, workspace_manager)
+            orchestrator = Orchestrator(executor, ActionPlanner())
+            engine = ExecutionEngine(orchestrator, ProjectContext("batch25_acceptance"))
+
+            operations = [
+                SemanticOperation(name="create_file", parameters={"path": path, "content": content})
+                for path, content in expected.items()
+            ]
+            intent = StructuredIntent(
+                intent="create_file",
+                requires_execution=True,
+                operations=operations,
+                metadata={"intent_resolution": "provider_nlu"},
+            )
+
+            result = asyncio.run(
+                engine.execute(
+                    project_id="default",
+                    capability="text-generation",
+                    task="Create both Batch 25.7 acceptance artifacts with their exact required contents.",
+                    request_id="batch25-acceptance-real-actions",
+                    semantic_intent=intent,
+                )
+            )
+
+            self.assertTrue(result["success"], result)
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(len(result["execution"]["actions"]), 2)
+            for path, expected_content in expected.items():
+                read_back = filesystem.read_file(path)
+                self.assertEqual(read_back["path"], path)
+                self.assertEqual(read_back["content"], expected_content)
+                self.assertTrue((root / path).is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
