@@ -824,3 +824,27 @@ No branch ref was deleted. The available GitHub connector exposes PR close/updat
 ### Validation and phase gates
 
 No tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Final live disposition snapshot (main fe8accc89a2f21c9d2dd680f49a5cd89b48ea1e8)
+
+Live GitHub metadata and compare endpoints were re-read for PRs #298–#306 in this migration set. These counts are current Git-history divergence against `main`, not a count of missing features.
+
+| PR | Live state | Head branch / SHA | Compare against main | Decision |
+|---|---|---|---|---|
+| #298 | OPEN, not merged; GitHub reports non-mergeable | `fix/existing-workspace-task-admission` / `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | DIVERGED; 207 ahead, 453 behind; 37 files | KEEP OPEN. Existing-workspace admission and scheduler slices are already present, but provider planning, execution, application integration, diagnostics, Desktop bridge and tests are not proven complete as an independent safe patch. |
+| #299 | CLOSED, not merged | `fix/workspace-ui-auto-refresh` / `1d378bb4c699c5d94c5be7c15fd3705731ff8816` | Stacked on #298 | PR already closed. Refresh test is identical on main; old UI implementation is superseded. Capability disposition: PRESENT/SUPERSEDED, not merged. |
+| #300 | CLOSED, not merged | `fix/semantic-admission-verification-operations` / `18da74cae6436f1a354657f6683b8abc7e91a390` | Stacked on #298 | PR already closed. Reviewed operation/diagnostic capability is present or superseded by current main behavior; do not transplant its old branch snapshot wholesale. |
+| #301 | CLOSED, not merged | `fix/phase25-7-semantic-sse-capture-limit` / `d143a5f8dcb175b663663cf112fdc4e38510d9da` | Stacked on #300 | PR already closed. Its 256 KiB capture-limit proposal is superseded by the current main policy; do not restore it. |
+| #302 | OPEN, not merged; GitHub reports mergeable to its current non-main base | `fix/adaptive-chatgpt-sse-capture` / `b37533d2c4a7930f6d138ddc7c150f63105609d7` | DIVERGED from main; 593 ahead, 453 behind; 51 files | KEEP OPEN. The PR is stacked on closed #300, and the remainder spans capture, cancellation/request lifecycle, execution engine, visibility verification, WebKit recovery and Desktop integration. Do not merge to main directly. |
+| #304 | CLOSED, not merged | `phase28-product-capability-correctness-acceptance` / `a8d20e0de93765b55f1e00a144659ac84ed1549d` | Documentation branch | PR already closed. Phase 28 definition and acceptance contract match main exactly; capability present. Phase 28 remains RESERVED / NOT ACTIVE. |
+| #305 | OPEN, not merged; GitHub reports non-mergeable | `fix/provider-capability-alias-routing-2026-10-15` / `0a24773588e9f27931ad4626ae06b675a9392592` | DIVERGED; 369 ahead, 453 behind; 65 files | KEEP OPEN. Routing/registry foundations are present. Output contract format binding and safe publication/read-back/ArtifactManager registration transaction remain incomplete. |
+| #306 | CLOSED, merged into #305 (not main) | `fix/execution-response-contract-2026-10-15` / `f14989b4676315c800b068bb76baca897807225c` | Base is #305 branch | PR already closed and merged to a non-main base. Its canonical execution-response gate is represented on main; this does not complete #305. |
+
+### Final disposition for this migration pass
+
+- **No open PR is eligible for closure**: #298, #302 and #305 each retain untransferred cross-layer capability or unresolved acceptance invariants. Closing any now would falsely imply completion.
+- **Closed PRs stay closed**: #299, #300, #301, #304 and #306 already have their correct GitHub PR states. Their capability-level status is recorded above; closing a PR does not delete its source branch ref.
+- **No branch ref was deleted or force-updated.** This connector session exposes branch creation/ref update but no branch deletion operation. Do not emulate deletion by moving refs or rewriting history. Preserve stacked refs until an authorized delete path and dependency audit are available.
+- **No additional runtime code was transferred in this pass.** The remaining candidate changes were rechecked against current main and still require either a broader cross-layer reconciliation or the concurrency-safe artifact transaction contract; a partial transplant would risk incorrect completion reporting or overwrite/rollback races.
+- **Validation:** tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN, in accordance with project restrictions. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
