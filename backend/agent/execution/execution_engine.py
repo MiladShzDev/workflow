@@ -277,7 +277,9 @@ class ExecutionEngine:
 
         if coding_plan is not None and not provider_actions_payload:
             source = self.coding_task_decomposer.extract_source(
-                bridge_result["result"]
+                bridge_result["result"],
+                path=coding_plan.path,
+                task=task,
             )
             if source is not None:
                 provider_actions_payload = [{
