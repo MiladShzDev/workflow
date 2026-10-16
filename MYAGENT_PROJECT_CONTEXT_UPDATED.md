@@ -1,3 +1,9 @@
+## Migration status update — 2026-10-16 (source-level branch re-audit)
+
+Follow-up audit on main baseline `891967ba5bb1032e8303b8e9dd4cd8c9dd5bc25b`: #298/#302/#305 compare at 207/508, 593/508, 369/508 commits ahead/behind, respectively. Shared ActionExecutor is identical across all three branch refs and main; divergent provider-planning, execution-engine and artifact output-contract components remain coupled. No safe independent runtime slice was established; no runtime code changed. Register commit `4a51a6965cfdc41eea9b92be7ce245ef7af1ebb6`; changelog commit `b88f0802ad0962d0124bb223eaefe21ccbe2b2a1`. All three PRs remain OPEN / PARTIALLY MIGRATED / UNRESOLVED; no branch refs deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (live branch disposition)
 
 Migration Register refreshed against audit baseline `main` `f10b70d8b913f288d1c790fafc692094f8b8d026` (register commit `6c310c3aafc37b6f98544fdd7dde894c707686cd`; changelog commit `5bae6d785424c1dc4431b7d2a230358d70340a87`). At that baseline #298 was 207 ahead / 505 behind, #302 593 / 505 (stacked on a non-main base), and #305 369 / 505; these are Git-history divergence counts, not capability counts. #298/#302/#305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED because their complete scopes are not proven transferred or superseded. No independent safe runtime slice was established; no runtime code changed. #307–#310 are merged for bounded slices; prior closed-PR dispositions remain in the register. No branch refs deleted or force-updated. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
