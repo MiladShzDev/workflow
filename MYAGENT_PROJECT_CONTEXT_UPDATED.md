@@ -1,3 +1,9 @@
+## Migration status update — 2026-10-16
+
+Latest live compare against main `f116f2a8257134b4c495a2182062939b0aab24b1`: #298 is 207 ahead / 487 behind (37 files), #302 is 593 ahead / 487 behind (51 files; stacked on a non-main base), and #305 is 369 ahead / 487 behind (65 files). All three remain open because their remaining cross-layer scope is incomplete. #307, #308, #309, #310 are merged. #305's output-contract executor test cannot be transplanted alone: current main lacks the secure Workspace read-back constructor/API it expects. No runtime code changed in this pass. Validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Branch migration update — 2026-10-16 (PR #310)
 
 PR #310 is CLOSED / MERGED into main at `f1e8d17bb79d1281cad08b4adb6b29c71b7b9034`. It adds a single real-action Workspace write/read-back regression test; runtime code was already present on main. This is only a test slice, not completion of #298 or #305. #298, #302 and #305 remain open with unresolved cross-layer scope. Tests and validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
