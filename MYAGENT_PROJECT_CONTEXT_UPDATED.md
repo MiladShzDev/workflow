@@ -1,3 +1,12 @@
+## 2026-10-16 — Final live branch disposition snapshot
+
+- Migration Register commit: `0c007e0d645e0087e415a599ff731be6a50cc782`; Changelog commit: `323378d365cb676a20a407c6a04818d658c6a2af`. Both files were read back from GitHub.
+- Current migration set: #298/#302/#305 OPEN with incomplete cross-layer scope; #299/#300/#301/#304 already CLOSED/UNMERGED with capabilities present/superseded as recorded; #306 already CLOSED/MERGED into #305, not main.
+- No branch ref deleted and no PR state changed. No new runtime code was transferred in this pass because no independent safe slice was established.
+- Validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Closed-PR capability disposition review
 
 - Migration Register updated in commit `3d68b7ca876c560a252b8c3c38edcbfcc8fd1229`; changelog commit `fa09dfa78a7102ca6eee62d205d52801342d17e8`. Both were read back from GitHub.
