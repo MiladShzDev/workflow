@@ -1,3 +1,14 @@
+## 2026-10-16 — Bounded Desktop cancellation before activation (NOT VALIDATED)
+
+- Ported the narrow queued-cancellation behavior from PR #302: a bounded 256-entry one-shot pending cancellation registry closes the race where `/cancel` arrives before `/send` activates.
+- The pending marker is consumed before controller lookup or any await; a cancelled request is not submitted. Blank IDs and capacity overflow are rejected.
+- Added regression coverage for one-shot consumption. Tests and all validation commands were NOT RUN. This does not validate active WebView/provider interruption or close PR #302.
+- Commits: `b233a8a6fcbdd23e24fb1c712aba9b24ab202703`, `0d90f0d9342bce6573db6916b3e3f86bb0d65262`, `59d0eace79c9dc35bc21748f96a623247206bc46`, `481f2233958ae3ab5f2bb00eb0c88fcfee294e10`, `d724f1a4b643ff7ecd4db93a4f05b21222403835`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Latest branch disposition checkpoint
 
 - Re-read live metadata for open PRs #298, #302 and #305; all remain OPEN / DRAFT / `merged=false`. Against main baseline `78bc16aa9133298796ea02f1222afa1f9e887cdb`, comparisons are 207/579, 593/579 and 369/579 commits ahead/behind, with 37, 51 and 65 changed files. Counts describe history divergence, not feature completion.
