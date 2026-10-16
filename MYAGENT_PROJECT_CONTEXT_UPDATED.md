@@ -1,3 +1,13 @@
+## 2026-10-16 — Follow-up branch migration audit
+
+- Audit-start `main`: `11d75f4febd60f5de7411e24828a8a5f47285ce9`.
+- Latest per-PR decision is recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `a977bfa6101626650a7409aadb25047328affdbd`; follow-up changelog commit `430b23f96b662176ce13fc6948c7f09d4de48b11`. Both were read back from GitHub.
+- #298: OPEN, 207 ahead / 444 behind, 37 files; #302: OPEN, 593 ahead / 444 behind, 51 files; #305: OPEN, 369 ahead / 444 behind, 65 files. The remaining cross-layer scope is not proven fully migrated or safe to transplant as isolated slices.
+- #299/#300/#301/#304 remain already CLOSED / UNMERGED; #306 remains already CLOSED / MERGED into #305, not main. No PR newly closed and no branch ref deleted.
+- No runtime code changed in this pass. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live branch migration disposition refreshed
 
 - Current audit-start `main` SHA: `12333abeaccc9f99e7f4835cad58b6db1d05904a` (before this documentation update).
