@@ -1654,3 +1654,39 @@ First implementation work on main remains ordered as: (1) ownership/expected-pri
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Additional branch-ref capability triage (NOT VALIDATED)
+
+This pass extended the source review beyond the three open PRs to selected existing refs that have execution-response, literal-file-content, provider-failure, or WebKit recovery scope. The canonical project entrypoint and current main context, system architecture, ADRs, Provider Contract, Request Lifecycle, and Action Protocol were read before disposition. Compare ahead/behind counts were used only to identify candidates; they were not treated as proof of implementation or closure.
+
+### Selected branch evidence and decisions
+
+- **fix/execution-response-success-contract — no transfer.** The branch's backend/agent/tests/test_execution_engine_action_results_contract.py is byte-identical to main (blob 59451ac8a0cf6bfa15793dae81238f2b7c806e1c). The branch's backend/agent/execution/execution_engine.py blob 759cc91e286a983212a10b7008a6c78e226d2063 is a 303-line older source snapshot, while main's blob c3a0f2acda6ee96b4c4be0f946cdcf3bac84376d is 744 lines and already contains explicit validation for result collection shape/count, request identity, action-result success, acceptance checks, and visibility verification. Do not transplant the older source file.
+- **fix/mpa05-literal-file-content-routing — no transfer.** Its coding_task_decomposer.py blob 94774edef2d028505118f9e4673454fef679cd77 is an older/shorter implementation than main blob 3f4ae13c6c7dfcee1351f9378b7c8f4d7272e14d. Main already contains explicit literal-content routing plus newer document-artifact and Markdown/plain-text handling. Its remaining semantic/execution diffs are not a proven independent missing capability; preserve main.
+- **fix/real-product-persian-file-content — no transfer.** Its backend/agent/semantic/action_mapper.py is identical to main (blob b8b1d9e45797ae926e20f92512dfab8204b1dfc8). No source change is needed for that file.
+- **fix/phase25-7-semantic-sse-capture-limit — partial, do not transplant wholesale.** Its diff spans execution engine, semantic admission/NLU, application integration, task runner, Desktop bridge and documentation. This is lifecycle- and Action-boundary-coupled and overlaps the unresolved #298/#302 acceptance scope; no isolated, safe improvement was established in this pass. The related fix/phase25-7-semantic-sse-capture-main ref is behind-only against main.
+- **fix/execution-response-contract-2026-10-15 and fix/execution-response-envelope-regression-2026-10-16 — partial, do not transplant wholesale.** Both contain a broad, heavily diverged multi-layer snapshot including a proposed artifact capability registry, provider planning, output-contract execution and a large Desktop bridge diff. The source-level changes are not isolated from Provider trust, Action execution, artifact registration/read-back and lifecycle contracts; no whole-file or broad patch transfer is safe.
+- **fix/provider-planning-json-only-response, fix/provider-bridge-preserve-provider-failure-reason, fix/task-routing-result-lifecycle, fix/natural-language-provider-admission, and fix/phase25-7-semantic-sse-capture-main — no transfer indicated by current compare.** These refs are behind-only against main with zero branch-only changed files in the compare response. This does not independently authorize deletion of the remote refs.
+- **migration/phase25-7-webkit-process-recovery-2026-10-16 — partial, keep ref.** Four branch-only commits touch WebView lifecycle/recovery and tests. This remains coupled to process ownership, request cancellation and terminal-state correctness; no safe isolated source slice was established.
+
+### Disposition and work queue
+
+No runtime source code was changed in this pass: reviewed candidates were already represented by newer main code, byte-identical to main, behind-only, or cross-layer/lifecycle-coupled without a safely isolated improvement. This is a source-comparison decision, not a claim that all those branch refs are complete.
+
+The three current open PRs remain:
+- #298 PARTIAL / NOT ACCEPTED / KEEP OPEN.
+- #302 PARTIAL / NOT ACCEPTED / KEEP OPEN.
+- #305 PARTIAL / NOT ACCEPTED / KEEP OPEN.
+
+No PR was closed and no remote branch was deleted. The available connector does not expose a remote branch-ref deletion operation. Do not close or delete any ref until its complete intended capability is demonstrably on main or explicitly superseded with source-level evidence.
+
+First implementation priorities on main remain:
+1. Ownership/expected-prior-state fingerprint-aware Workspace publication and safe reconciliation, without overwriting concurrent user changes.
+2. ArtifactManager registration for production and generic output only after exact Workspace read-back, preserving request/operation identity.
+3. Complete #298 admission-to-execution and exact artifact acceptance.
+4. Complete #302 lifecycle/freshness/recovery/active-provider cancellation evidence and real Desktop acceptance.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
