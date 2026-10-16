@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #305 provider/artifact review
+
+- Confirmed selected execution, semantic conversion, and capability-routing files are already identical or already reconciled on main. Deferred coupled planning retry/documentation-contract differences and the Phase 25.8 artifact capability registry; source forwards raw validation feedback whereas main bounds it to exception type/length.
+- No code ported and no validation commands run. Phase gates unchanged.
+
 ## 2026-10-16 — PR #302 workspace-verification delta review
 
 - Kept main's stricter duplicate-path rejection in the visibility verifier and terminal-request guards in task evidence endpoints; source does not preserve both protections in the corresponding code.
