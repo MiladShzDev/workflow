@@ -1,3 +1,25 @@
+## 2026-10-16 — Partial Phase 25.8 artifact-production capability ported to main (NOT VALIDATED)
+
+### Contract-to-code reconciliation
+The Phase 25.8 artifact contract requires declared format validation before mutation, canonical Action execution, exact Workspace read-back, and artifact evidence/registration. This audit compared PR #305's artifact path with current main and ported the bounded validation/read-back portion without merging the divergent branch.
+
+- `backend/agent/domain/task_output_contract.py`: added optional, normalized `format_id` with syntax validation. Existing contracts without `format_id` remain source-compatible.
+- `backend/agent/runtime/project_execution_application.py`: the production provider-task path now infers registered formats from the destination extension (or uses explicit `format_id`), validates candidate content before Action execution, and verifies exact content, byte size, SHA-256, and format again through the shared `FileSystemManager` after the canonical Action succeeds. Filesystem Actions and the side-effect reconciler now reuse that same manager.
+- Regression coverage added in `backend/tests/test_task_output_contract.py` and `backend/tests/test_provider_project_execution.py`. These tests are added but NOT RUN.
+- Commits: contract `ed638ca4d03e2977f5c71d4c3d73ba2b7e738a4f`; production validation/read-back `74e96e9ad869119913dfde28de36f6daf46e4409`; contract tests `4c48943c0f31bef2f8d93e0f6f2da69e84caf367`; fail-closed regression `295340a9e16b4735893e6f7ee95c35de2160795f`.
+
+### Explicit incomplete status / next batch
+This is **PARTIALLY PORTED — NOT VALIDATED — NOT ACCEPTED**. Read-back failure occurs after the canonical Action may already have mutated the Workspace; this change does not yet provide a concurrency-safe transaction, prior-state compare-and-swap, or rollback that cannot overwrite intervening user changes. It also does not register the verified file in the project `ArtifactManager`, and the separate `TaskOutputContractExecutor` used by generic composition still lacks this production validation/read-back integration. Binary artifact production remains unsupported; format registry validation is not a claim of general media production.
+
+Next bounded batch: design and implement a Workspace mutation transaction with expected prior-state/fingerprint protection, fail-safe rollback/reconciliation, and ArtifactManager registration only after verified read-back; wire the same contract into generic composition; add regression cases for create/replace, read-back failure, concurrent modification, registration failure, and binary-format rejection. Do not claim Batch 25.8 complete until validation and the required real Workspace/Desktop acceptance evidence exist.
+
+PR #305 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED; no wholesale merge or branch deletion occurred. #298 and #302 remain open for their independent execution-admission and Desktop request-lifecycle gaps.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Follow-up source-level migration audit (baseline main 891967ba5bb1032e8303b8e9dd4cd8c9dd5bc25b)
 
 ### Fresh compare and PR state
