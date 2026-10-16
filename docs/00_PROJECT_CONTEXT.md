@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #305 provider/artifact review checkpoint
+
+Selected PR source files for action logging, project execution loop, semantic conversion, and task runner are already identical to main; capability aliases are already present. Planning retry/documentation-intent changes and Phase 25.8 artifact registry remain deferred because they change coupled contracts, and source retry feedback includes raw validation error content. No code or validation evidence added. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 workspace-verification review checkpoint
 
 Main retains stricter validation than the PR source for duplicate normalized expected paths and terminal-request guards on visibility-evidence endpoints. These protections were not replaced by source behavior. Execution-engine changes remain deferred; workspace service/UI files reviewed here are already identical. No code or validation evidence added. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
