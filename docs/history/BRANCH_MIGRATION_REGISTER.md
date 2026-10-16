@@ -1873,3 +1873,26 @@ This pass re-fetched all three live PR heads and compared remaining implementati
 - Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+## 2026-10-16 — Live GitHub recheck after handoff (source-only; NOT ACCEPTED)
+
+Live metadata and scoped file-content checks were refreshed against GitHub. This confirms the previous disposition; it does not provide runtime or Desktop acceptance evidence.
+
+| PR | State | Draft | Merged | Base SHA | Head SHA | Current disposition |
+| --- | --- | --- | --- | --- | --- | --- |
+| #298 | OPEN | true | false | `ad340a803a1ca7851b1880b881a3661a40a3850d` | `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | Keep open; no safe isolated runtime transfer established |
+| #302 | OPEN | true | false | `18da74cae6436f1a354657f6683b8abc7e91a390` | `b37533d2c4a7930f6d138ddc7c150f63105609d7` | Keep open; retain fixed 1 MiB cap; coupled lifecycle work remains unaccepted |
+| #305 | OPEN | true | false | `cd3de6591e099b73c0ce258d38d204a7f469463b` | `0a24773588e9f27931ad4626ae06b675a9392592` | Keep open; alias/extraction overlap main; publication gap remains blocked |
+
+Fresh content-SHA comparisons confirm the exact scoped files below are identical between main and the respective head:
+- #298: `backend/agent/domain/task_scheduler.py` — blob `bf933a8212c7560bf87468b9df8cdc2d3714f7f3`.
+- #305: `backend/agent/domain/artifact_capability.py` — blob `53c8805b8f09fb44d1206e4063b6b8de933dce95`.
+
+Fresh content-SHA checks also confirm the following files remain different and must not be replaced wholesale:
+- #298: `backend/agent/runtime/application_intent_integration.py` — main `16f301cbbf356f13acc2382b7062bb3fb32e78f9`; head `90aaa0be2d2d19a319965521611389f8a83825ce`.
+- #305: `backend/agent/project/task_output_contract_executor.py` — main `5f2fc5cddf5df040189c008acd92a3004c1c11e1`; head `0b1d24cfd6ae61e7ab204a6057c69b32dd240739`.
+- #302: `desktop/lib/services/webview_bridge_service.dart` — main `3e2f5da7237547303df5b455c71c7092cc1c1d37`; head `6d0e6ca53441da015650575c98fffc6e22eda52e`.
+
+The refreshed patch inventory still shows broad, divergent changes (#298: 37 files; #302: 34 files; #305: 65 files). No runtime code was transferred. The existing P0 priorities remain (1) ownership/expected-prior-state-aware Workspace publication and reconciliation, and (2) verified Artifact registration through the existing ArtifactManager only after exact secure read-back, preserving request/project/task/operation identity. Do not close any PR: every PR still has unresolved capability or acceptance requirements. No remote branch deletion was performed or claimed.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
