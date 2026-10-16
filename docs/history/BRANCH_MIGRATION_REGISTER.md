@@ -1105,3 +1105,27 @@ This follow-up checks actual source blobs at current `main` and the live heads o
 - #305 = **PARTIALLY MIGRATED / UNRESOLVED — KEEP OPEN**.
 - #299/#300/#301/#304 remain closed as recorded above; #306's PR-specific response guard is present on main by content inspection; #307–#310 remain complete only for their explicitly scoped slices. No branch-ref deletion is claimed.
 - Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Final live migration disposition refresh (NOT VALIDATED)
+
+Audit baseline: `main` `5d17e237f086ab1513e562bbfc29eb29cb515578`. Live GitHub PR metadata and compare endpoints were re-read before this update.
+
+| PR | Current state | Final feature-level disposition | Decision |
+|---|---|---|---|
+| #298 | OPEN, unmerged, draft, non-mergeable; head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | **Partially migrated / unresolved.** Scheduler and scheduler tests plus semantic intent-converter content match main; execution-intent handoff and bounded planning correction are already present. Main intentionally preserves exception-type-only correction feedback. Execution engine, project execution application, Desktop bridge and related tests remain materially divergent/coupled. | KEEP OPEN. Do not merge the divergent branch wholesale or close it. |
+| #302 | OPEN, unmerged, draft; base is stacked branch `fix/semantic-admission-verification-operations`, head `b37533d2c4a7930f6d138ddc7c150f63105609d7` | **Partially migrated / unresolved.** WebKit process recovery is on main through #307; canonical Action-envelope validation/DOM-fallback rejection and some Workspace/terminal behavior are already present. Adaptive SSE, terminal/fallback edge cases, deferred request/cancellation lifecycle, verifier integration and Desktop bridge changes remain coupled. The current PR base is not main. | KEEP OPEN. Do not merge or retarget blindly. |
+| #305 | OPEN, unmerged, draft, non-mergeable; head `0a24773588e9f27931ad4626ae06b675a9392592` | **Partially migrated / unresolved.** Capability alias normalization and artifact capability-registry foundation are on main. The format-aware executor and output contract are materially divergent; atomic/conditional publication, prior-state preservation, real read-back, ArtifactManager registration/failure handling, rollback safety and retry/idempotency are not proven as one complete transaction. Its executor test depends on missing runtime/API behavior and is not portable alone. | KEEP OPEN. Do not merge the divergent branch wholesale or close it. |
+
+### Current comparison facts
+
+Against the audit baseline above, live compare results are DIVERGED: #298 = 207 ahead / 499 behind (37 compared files); #302 = 593 ahead / 499 behind (51 compared files); #305 = 369 ahead / 499 behind (65 compared files). These are Git-history divergence figures, not missing-feature counts. #302's compare was against main for audit purposes even though the PR itself is stacked on a non-main base.
+
+### Closed PRs and branch cleanup
+
+- #299, #300, #301 and #304 remain CLOSED / UNMERGED; retain their scoped superseded/partial dispositions above. Closure is not proof of full branch transfer.
+- #306 remains CLOSED / MERGED into #305's non-main base; its reviewed canonical Action-envelope/fallback guard and equivalent regression coverage are present on main by content inspection. This is not a claim that the #306 merge commit is an ancestor of main.
+- #307, #308, #309 and #310 remain CLOSED / MERGED to main for their explicitly bounded recovery/test slices only.
+- No currently open PR has its entire intended capability scope proven transferred or formally superseded. Therefore no open PR qualifies for closure in this audit. No remote branch ref was deleted; branch-ref deletion is unavailable through the current connector.
+
+No runtime code was changed during this refresh because the remaining candidate changes depend on coupled runtime contracts and, for #305, a transaction-safety boundary that is not yet proven. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7: OPEN / NOT ACCEPTED; Phase 26: BLOCKED; Phase 28: RESERVED / NOT ACTIVE.
