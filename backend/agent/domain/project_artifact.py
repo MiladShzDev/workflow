@@ -147,6 +147,10 @@ class ArtifactManager:
 
         if len(self._artifacts) >= MAX_ARTIFACTS_PER_MANAGER and artifact_id not in self._artifacts:
             raise ValueError("artifact registry capacity exceeded")
+        if kind is ProjectArtifactKind.BINARY:
+            raise ValueError(
+                "binary artifact registration is not supported by the current text filesystem boundary"
+            )
 
         format_id = self._artifact_registry.infer_format(relative_path)
         if format_id is not None:
