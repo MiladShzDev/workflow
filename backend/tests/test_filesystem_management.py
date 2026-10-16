@@ -151,6 +151,23 @@ class FileSystemManagementTests(unittest.TestCase):
             self.assertEqual(source.read_text(encoding="utf-8"), "source content")
             self.assertEqual(destination.read_text(encoding="utf-8"), "destination content")
 
+    def test_move_fallback_rejects_existing_destination_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            source = root / "source.txt"
+            destination = root / "destination.txt"
+            source.write_text("source content", encoding="utf-8")
+            destination.write_text("destination content", encoding="utf-8")
+            filesystem = self._filesystem(root)
+
+            with patch("agent.filesystem.ctypes.CDLL", return_value=object()):
+                with self.assertRaises(FileExistsError):
+                    filesystem.move_file("source.txt", "destination.txt")
+
+            self.assertEqual(source.read_text(encoding="utf-8"), "source content")
+            self.assertEqual(destination.read_text(encoding="utf-8"), "destination content")
+
     def test_move_rejects_existing_destination_directory(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
