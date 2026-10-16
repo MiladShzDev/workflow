@@ -1,3 +1,9 @@
+## 2026-10-16 — Migration re-audit
+
+Re-audited live PRs #298, #302, and #305 against main `f116f2a8257134b4c495a2182062939b0aab24b1`. No additional runtime slice was transferred: #305's output-contract executor test assumes a secure Workspace read-back API not yet implemented on main, and transplanting the test or branch executor alone would be unsafe. #298, #302, and #305 remain open; #307–#310 are merged; older closed PR dispositions remain as recorded in the Migration Register. Validation NOT RUN.
+
+---
+
 ## 2026-10-16 — Real Workspace artifact write/read-back regression migrated
 
 Merged [PR #310](https://github.com/MiladShzDev/workflow/pull/310) at `f1e8d17bb79d1281cad08b4adb6b29c71b7b9034`. Added one test to `backend/tests/test_execution_engine_local_actions.py` that exercises the existing local `create_file` path in an isolated temporary Workspace, then reads both created artifacts back through `FileSystemManager`. No runtime code was changed. The source test was read back and verified on the migration branch before PR creation. Tests and other validation were NOT RUN under the active project constraint.
