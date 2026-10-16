@@ -1,3 +1,11 @@
+## 2026-10-16 — Follow-up source-level migration audit
+
+Recompared open PRs #298/#302/#305 against main `891967ba5bb1032e8303b8e9dd4cd8c9dd5bc25b`: 207/508, 593/508, and 369/508 commits ahead/behind, respectively (history divergence, not missing-feature counts). Shared `backend/agent/actions/executor.py` is blob-identical across main and all three branches. Planner and execution-engine code still diverges; main has defensive provider capability handling and privacy-safe correction diagnostics. #305's output-contract executor needs a complete secure Workspace read-back/publication/rollback boundary, so it was not transplanted alone. No runtime code changed; #298/#302/#305 remain open. No branch refs deleted. See the Migration Register for per-branch disposition.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live branch migration disposition
 
 Audited live PR metadata and compared #298, #302 and #305 against `main` `f10b70d8b913f288d1c790fafc692094f8b8d026`: respectively 207/505 (37 files), 593/505 (51 files; #302 is stacked on a non-main base), and 369/505 (65 files) ahead/behind. These are Git-history counts, not missing-capability counts. No open branch has its full intended scope proven transferred or superseded, so #298/#302/#305 remain open. No independent safe runtime slice was found in this pass; no runtime code changed. #307–#310 are merged for bounded scopes; older closed PR dispositions remain in the Migration Register. No branch refs deleted or force-updated.
