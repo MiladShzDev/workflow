@@ -78,6 +78,33 @@ void main() {
     expect(WebViewBridgeService.isChatGPTSseTerminal('data: {"p":"/message/status","o":"replace","v":"in_progress"}\n'), isFalse);
   });
 
+  test('recognizes root and nested terminal metadata fields', () {
+    expect(
+      WebViewBridgeService.isChatGPTSseTerminal(
+        'data: \${jsonEncode({'status': 'finished_successfully'})}\n',
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isChatGPTSseTerminal(
+        'data: \${jsonEncode({'message': {'end_turn': true}})}\n',
+      ),
+      isTrue,
+    );
+  });
+
+  test('bounds terminal metadata traversal for deeply nested provider payloads', () {
+    dynamic nested = {'status': 'finished_successfully'};
+    for (var depth = 0; depth < 40; depth++) {
+      nested = {'message': nested};
+    }
+    expect(
+      WebViewBridgeService.isChatGPTSseTerminal('data: \${jsonEncode(nested)}\n'),
+      isFalse,
+    );
+  });
+
+
   test('extracts response from an open SSE snapshot with a terminal event', () {
     final response = '{"schema_version":"1","plan_id":"plan-1"}';
     final sse = [
