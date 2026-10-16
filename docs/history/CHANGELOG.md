@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #302 workspace API scoped directory listing (NOT VALIDATED)
+
+- Ported the isolated `GET /api/v1/workspace/scan` change in `backend/api/workspace.py`: an optional `path` query parameter defaults to `.` and is passed to the existing `filesystem.scan(path)` boundary.
+- Source PR #302 branch `fix/adaptive-chatgpt-sse-capture`, head `b37533d2c4a7930f6d138ddc7c150f63105609d`; target commit `10b047b6c3d65d0632724b8ffd0faf26f3ea4028`.
+- Existing path containment, symlink rejection and HTTP error mapping are retained. This is only a single endpoint slice; PR #302 is not merged. Tests, formatter, analyzer, build and Desktop E2E were NOT run.
+
 ## 2026-10-16 — PR #305 defensive provider capability metadata handling (NOT VALIDATED)
 
 - Ported a bounded guard to `backend/agent/domain/provider_project_planning.py`: absent/non-callable capability readers and malformed capability containers no longer break provider ranking or prompt capability vocabulary generation.
