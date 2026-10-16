@@ -2046,3 +2046,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - `backend/agent/semantic/nlu.py` is byte-identical on main and PR #300; the semantic admission/verification operation names and the regression-test path already exist on main.
 - Did not port PR #300's native `PlatformException` details logging because code/message/details are not proven free of sensitive or page-derived content. Did not port PR #301's 256 KiB capture cap because main already has a 1 MiB cap and explicit `[DONE]` detection.
 - No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302/#305 bounded residual review
+
+- Re-read project rules/context/register from `main` and refreshed live PR #302/#305 metadata and patches. Both remain OPEN / Draft / NOT MERGED; GitHub reports #305 non-mergeable at its checked head.
+- PR #302's residual changes remain coupled across deferred task lifecycle/cancellation, semantic admission, Workspace verification evidence, terminal-state guards and WebView lifecycle. No additional isolated safe hunk was justified; previously ported defensive behavior must not be overwritten.
+- PR #305's artifact-capability work remains a cross-file implementation spanning registry, output contract, production executor, canonical Workspace read-back/hash verification, artifact registration/rollback and regression coverage. No partial transfer was made; binary production remains fail-closed and fenced Markdown literals remain protected.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
