@@ -1,3 +1,16 @@
+## Migration status update — 2026-10-16 (Open PRs reconciled against contracts)
+
+The latest contract-to-code audit found no reason to wholesale-merge any of the three open PRs. PR #298's scoped execution-intent handoff, scheduler checkpoint/resume and path/content matching are already on main; its raw provider-planning exception feedback was not copied because main uses privacy-safe exception-type feedback. PR #305's capability alias routing, Markdown/plain-text generation, output-format contract, and generic executor format/read-back checks are already on main. PR #302's bounded pre-activation cancellation is now ported as ADR-047; adaptive 4–8 MiB SSE capture and the remaining coupled Desktop lifecycle work remain unaccepted.
+
+PR #298, #302 and #305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED because each has remaining integration or acceptance gaps. Their divergent commit counts are not feature-completeness evidence. No branch was deleted; the available GitHub operation set has no branch-ref deletion action.
+
+See [Migration Register](docs/history/BRANCH_MIGRATION_REGISTER.md) for current evidence and first-priority follow-up items.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (Desktop Bridge cancellation slice ported; NOT VALIDATED)
 
 A bounded one-shot pending-cancellation registry was ported from PR #302. Cancellation arriving before `send` activation is consumed synchronously before provider lookup or asynchronous work, so the prompt is not submitted. ADR-047 and the protocol documents now specify the semantics. Regression coverage was added but NOT RUN. This does not prove cancellation interrupts an already active Provider interaction; PR #302 remains open for its remaining coupled SSE/request-lifecycle/Desktop acceptance gaps.
