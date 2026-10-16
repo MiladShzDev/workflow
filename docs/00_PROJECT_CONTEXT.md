@@ -1,3 +1,14 @@
+## 2026-10-16 — ArtifactManager owns registered-format validation (PARTIAL / NOT VALIDATED)
+
+Registered-format checks now live in `ArtifactManager.register`. Known text extensions are validated from actual Workspace read-back and their byte-size/SHA-256 metadata is checked before a registry record is stored. Direct `ProjectLifecycleComposer.register_artifact` calls inherit the same checks. `SoftwareFactoryArtifactBoundary` delegates to ArtifactManager, avoiding duplicate validators. Binary artifact registration fails closed; unknown extensions remain a compatibility path, not proof of format validity. ADR-046 records this boundary.
+
+Still incomplete: Workspace mutation, read-back and registration are not one transaction; failure can leave a changed file without registered metadata. Production provider-task execution and generic TaskOutputContractExecutor do not yet automatically register verified output. Concurrency-safe expected-prior-state protection and rollback/reconciliation remain required. PR #305 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Generic-composition artifact read-back added (PARTIAL / NOT VALIDATED)
 
 The generic-composition `TaskOutputContractExecutor` now validates registered text-format candidates before canonical Action execution and verifies exact Workspace read-back content, byte size, SHA-256 and format after Action success. Registered formats require a `FileSystemManager` bound to the same `WorkspaceManager` as `ActionExecutor`; `GenericProjectExecutionComposition` wires this dependency. Unknown legacy source extensions retain their existing path; binary artifact production fails closed.
