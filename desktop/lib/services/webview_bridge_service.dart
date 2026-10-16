@@ -736,6 +736,20 @@ class WebViewBridgeService {
           continue;
         }
 
+        // The DOM fallback is observational only. Never publish a terminal
+        // execution event unless the stable response satisfies the same
+        // canonical Action contract as a completed network capture.
+        if (emitsExecutionCompletion(interactionKind) &&
+            !isAcceptableChatGPTExecutionResponse(finalResponse, true)) {
+          debugPrint(
+            'E2E EXECUTION_RESPONSE_REJECTED provider=$provider '
+            'request=$requestId reason=dom_execution_response_invalid',
+          );
+          return const _ObservationResult(
+            reason: 'execution_response_invalid',
+          );
+        }
+
         debugPrint(
           'E2E RESPONSE_ACCEPTED provider=$provider request=$requestId '
           'kind=$interactionKind bytes=${finalResponse.length}',
@@ -975,6 +989,33 @@ class WebViewBridgeService {
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
     return true;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableChatGPTExecutionResponse(
+    String response,
+    bool streamComplete,
+  ) {
+    // Execution responses must be complete canonical Action envelopes. A
+    // completed provider stream or stable DOM string alone is not evidence
+    // that the response can be executed.
+    if (!streamComplete || !isAcceptableChatGPTNetworkResponse(response)) {
+      return false;
+    }
+
+    try {
+      final decoded = jsonDecode(response.trim());
+      if (decoded is! Map || decoded['actions'] is! List) return false;
+      final actions = decoded['actions'] as List;
+      if (actions.isEmpty) return false;
+      return actions.every((action) =>
+          action is Map &&
+          action['name'] is String &&
+          (action['name'] as String).trim().isNotEmpty &&
+          action['parameters'] is Map);
+    } catch (_) {
+      return false;
+    }
   }
 
   @visibleForTesting
