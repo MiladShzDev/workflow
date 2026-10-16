@@ -1,3 +1,9 @@
+## 2026-10-16 — Provider planning regression coverage
+
+Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b1ad3b293951e4fb6f1c291fcbf17b7d`. Added five tests covering bounded correction retry, fail-closed behavior, and privacy-safe logs for provider-planning correction success/failure. Runtime implementation already existed on main. Tests NOT RUN; source branch ref not deleted.
+
+---
+
 ## 2026-10-16 — Live migration review against main `e83a3d240cc3157b32d278bcc7ce915b61b46988`
 
 - Refreshed live comparisons for #298, #302 and #305: respectively 207/475 (37 files), 593/475 (51 files), and 369/475 (65 files) ahead/behind. These are Git-history counts, not missing-feature counts.
