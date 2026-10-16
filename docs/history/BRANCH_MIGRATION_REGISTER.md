@@ -1611,3 +1611,19 @@ Canonical contracts were freshly re-read from `main` before deciding whether any
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Open-PR patch-level safety review (NOT VALIDATED)
+
+The current open-PR patches were fetched and reviewed beyond the prior filename/SHA comparison. Current metadata still shows #298 OPEN / unmerged, #302 OPEN / unmerged (stacked on `fix/semantic-admission-verification-operations`), and #305 OPEN / unmerged. No merge/close decision is inferred from ahead/behind counts.
+
+- **#298 planning correction is not safe to transplant as written.** `backend/agent/domain/provider_project_planning.py` passes `str(first_error)[:240]` as correction feedback to the Provider. Exception messages can include rejected content or user-controlled details; this conflicts with the privacy-safe rule to send only content-free, bounded error categories. A future repair should use an allowlisted stable reason code and keep the single bounded retry and strict normalization/materialization checks. This finding is recorded as an incomplete safety requirement, not imported.
+- **#298 execution/admission changes are cross-layer, not an isolated helper.** The patch changes `execution_engine.py`, application intent integration, runtime composition, task runner, semantic conversion and Desktop bridge alongside tests/docs. It therefore cannot be safely cherry-picked as a small capability slice without proving the full request identity, Action boundary and exact Workspace read-back chain. Existing Scheduler change is already identical on main. Keep #298 PARTIAL / NOT ACCEPTED.
+- **#302 is a broad cross-layer patch, not just adaptive SSE capture.** Its changed files include execution engine, application integration, task runner, APIs, workspace services, Desktop bridge/WebViews, lifecycle/action contracts and tests. The bridge-specific adaptive cap conflicts with ADR-048's explicit 1 MiB budget. Do not transplant the patch wholesale or retarget/close the stacked PR before reviewing and resolving the complete dependency chain. Keep #302 PARTIAL / NOT ACCEPTED.
+- **#305 repeats the same unsafe planning-feedback change** (`str(first_error)` in the correction prompt), and its routing/artifact changes span the execution loop, output contract, registry, executor, runtime and Desktop bridge. Previously identified main improvements in Markdown fenced-content handling and exact registered-format read-back must be preserved. No broad cherry-pick is safe; keep #305 PARTIAL / NOT ACCEPTED.
+- **No capability is declared complete from patch volume, tests added, or a mergeability flag.** The project rule forbids running tests, analyzers, builds, CI or Desktop E2E here; consequently these branches cannot gain validation/acceptance status in this pass.
+- **Final disposition this pass:** no runtime source change, no PR closed, no remote branch deleted. The connector has no branch-ref deletion operation. Open-PR capability work remains prioritized on main in the order already specified above, with the privacy-safe planning correction requirement added explicitly.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
