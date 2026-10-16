@@ -1517,3 +1517,19 @@ Follow-up inspection compared actual current main source files against PR head v
 Next main implementation remains the previously ordered unfinished work: ownership- and prior-state-aware Workspace publication/reconciliation; post-read-back ArtifactManager registration with preserved lifecycle identity; the full #298 admission-to-execution acceptance chain; then the #302 lifecycle/recovery/cancellation/Desktop acceptance gaps.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Fresh open-PR contract disposition (NOT VALIDATED)
+
+Fresh GitHub metadata and current canonical contracts were re-read for the open migration set. This is a source-level review only; no validation commands were run.
+
+- **PR #298** remains OPEN and unmerged; head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`, base `main`. Scheduler behavior is already identical on main. Remaining admission-to-execution/path reconciliation is not isolated from semantic admission, Action validation, Workspace security, and verification. Status: **PARTIAL / NOT ACCEPTED; KEEP OPEN**.
+- **PR #302** remains OPEN and unmerged; head `b37533d2c4a7930f6d138ddc7c150f63105609d7`, base `fix/semantic-admission-verification-operations`. Main already contains the bounded 1 MiB SSE capture limit and earlier cancellation safeguards, but complete adaptive capture, lifecycle/recovery, active provider cancellation evidence, and real Desktop acceptance remain unresolved. Status: **PARTIAL / NOT ACCEPTED; KEEP OPEN**.
+- **PR #305** remains OPEN and unmerged; head `0a24773588e9f27931ad4626ae06b675a9392592`, base `main`. Main already has `TaskOutputContract.format_id` and registered-format validation/read-back in `TaskOutputContractExecutor`. The branch's planning retry proposes passing `str(first_error)` as provider correction feedback; this was not copied because exception detail may contain untrusted/user-derived content. The software-factory artifact hunk checks metadata but does not establish ownership-aware transactional publication or safe reconciliation under concurrent Workspace changes. Status: **PARTIAL / NOT ACCEPTED; KEEP OPEN**.
+- Current canonical `ACTION_PROTOCOL.md` requires atomic target replacement after complete write and no-replace move semantics, while explicitly not claiming race closure for guarded fallback. Any future artifact lifecycle change must use existing Action/Workspace authorities and must not add blind rollback that overwrites concurrent user changes.
+- **No runtime code was ported in this pass.** Reviewed candidates are already present on main, unsafe to transplant as written, or coupled to unresolved architectural work. This is a deliberate no-port decision, not a claim of branch completion.
+- No PR was closed and no branch ref was deleted. Do not close/delete any of these branches until all capability scope is migrated or explicitly superseded with source-level evidence.
+- Priority for initial implementation work on main remains: (1) ownership/prior-state-aware Workspace publication and reconciliation; (2) ArtifactManager registration only after exact Workspace read-back, preserving operation identity; (3) complete #298 admission-to-execution acceptance chain; (4) #302 lifecycle/recovery/provider cancellation and real Desktop acceptance.
+- Phase status remains Phase 25.7 **OPEN / NOT ACCEPTED**, Phase 26 **BLOCKED**, Phase 28 **RESERVED / NOT ACTIVE**.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
