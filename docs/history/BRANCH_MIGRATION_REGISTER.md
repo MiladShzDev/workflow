@@ -23,13 +23,13 @@ Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE
 Reviewed the live Request Lifecycle and Desktop Bridge contracts plus PR #302's cancellation changes. The prior main contract rejected cancellation for any inactive Desktop request, while the outer lifecycle requires queued cancellation to prevent execution. A narrow change is now on main:
 
 - `desktop/lib/services/webview_bridge_service.dart`: `cancel` accepts a non-empty inactive request ID into a one-shot pending cancellation set bounded to 256 IDs. `send` consumes the marker synchronously before controller lookup, activation, or any await and returns `cancelled` without submitting the prompt. Blank IDs and capacity overflow fail closed.
-- `desktop/test/services/webview_bridge_service_test.dart`: added regression coverage for one-shot consumption and for preventing a later same-ID send from inheriting the old cancellation.
+- `desktop/test/services/webview_bridge_service_test.dart`: added regression coverage for one-shot consumption, preventing a later same-ID send from inheriting the old cancellation, and capacity overflow/reuse after tombstones are consumed.
 - `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`, and ADR-047 in `docs/03_ARCHITECTURE_DECISIONS.md` now document the contract.
 - Source branch: `fix/adaptive-chatgpt-sse-capture` (PR #302). This is a scoped port only; adaptive 4–8 MiB SSE capture and the other coupled WebView lifecycle changes were NOT ported.
 
 Status: **PARTIALLY PORTED — NOT VALIDATED — NOT ACCEPTED**. The regression test was added but not run. This does not establish that an active provider interaction is interrupted by page-level cancellation, and it is not real Desktop acceptance evidence. PR #302 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED; its remaining SSE freshness/capture, lifecycle, recovery, and E2E gaps stay open. No branch ref was deleted.
 
-Implementation commit: `b233a8a6fcbdd23e24fb1c712aba9b24ab202703`; regression test commit: `0d90f0d9342bce6573db6916b3e3f86bb0d65262`; lifecycle contract: `59d0eace79c9dc35bc21748f96a623247206bc46`; Desktop contract: `481f2233958ae3ab5f2bb00eb0c88fcfee294e10`; ADR-047: `d724f1a4b643ff7ecd4db93a4f05b21222403835`.
+Implementation commit: `b233a8a6fcbdd23e24fb1c712aba9b24ab202703`; regression test commits: `0d90f0d9342bce6573db6916b3e3f86bb0d65262`, `9951bd91d1ec79ad373e404311672e98df089717`; lifecycle contract: `59d0eace79c9dc35bc21748f96a623247206bc46`; Desktop contract: `481f2233958ae3ab5f2bb00eb0c88fcfee294e10`; ADR-047: `d724f1a4b643ff7ecd4db93a4f05b21222403835`.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
