@@ -1970,3 +1970,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 
 - Main already has the PR's Markdown/plain-text generation checks and adds a literal-content-request guard plus preservation of fenced examples in document artifacts. The PR source globally strips fences, so no code was ported.
 - Selected scheduler/execution/semantic files are identical between main and source. No tests or validation commands were run. PR #305 remains open/draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+
+## 2026-10-16 — PR #305 provider capability-reader review checkpoint
+
+- Did not port the source's missing/malformed capability-reader fallback in semantic NLU: it can mask a provider contract failure and still select the provider. Capability alias matching is already on main.
+- No tests or validation commands were run. PR #305 remains open/Draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
