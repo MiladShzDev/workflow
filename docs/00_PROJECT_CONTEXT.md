@@ -1,3 +1,16 @@
+## 2026-10-16 — Live branch capability audit refresh (NOT VALIDATED)
+
+Live metadata reconfirmed PR #298, #302 and #305 are OPEN / DRAFT / `merged=false`; #302 remains stacked on `fix/semantic-admission-verification-operations`. The current Migration Register now records refreshed branch compares, contract findings, and explicit closure decisions. Scoped capabilities already present on main were not duplicated. Broad divergent execution-response and SSE branches were not merged wholesale.
+
+Next implementation priority before new feature work: design ownership- and prior-state-fingerprint-aware Workspace publication/reconciliation, then wire verified production and generic output through the existing ArtifactManager only after exact Workspace read-back. Do not implement blind rollback or introduce a second execution/artifact authority. Current status remains PARTIAL / NOT VALIDATED / NOT ACCEPTED.
+
+No runtime code was changed in this documentation batch. No PR was closed; no branch ref was deleted.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Terminal semantic-admission fallback is now bounded (PARTIAL / NOT VALIDATED)
 
 For a terminal SSE capture with no extractable semantic network payload, Desktop now allows three consecutive one-second samples for a fresh valid DOM/body fallback. Missing/rejected candidates then fail with a deterministic semantic payload reason rather than the generic 60-second timeout. Incomplete streams and valid fallbacks do not trigger failure; the 1 MiB capture cap is unchanged. ADR-048 records the decision.
