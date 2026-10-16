@@ -1906,7 +1906,7 @@ Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E:
 - File: `desktop/lib/services/webview_bridge_service.dart`.
 - Change: moved the initial Provider response snapshot into the request's existing `try/finally`. If WebView/JavaScript snapshot acquisition throws, the existing `_finishRequest(requestId)` cleanup now runs rather than leaving the request marked active. This is a narrow lifecycle-safety improvement and does not change SSE limits or execution authority.
 - Source was taken from the independently useful cleanup invariant in PR #302, not from its full divergent file. Main retains the 1 MiB SSE cap and the existing terminal semantic fallback.
-- Post-write fetch/SHA verification is required before considering the migration record complete. No test, formatter, analyzer, build, CI, link checker, or Desktop E2E was run (project constraint).
+- Post-write verification completed: fetched `main` file SHA is `ca31565320335a5743a8ffd2c8e1e61269da2a1f`; exact expected cleanup placement and 1 MiB SSE cap were confirmed. This verifies source content only, not runtime correctness. No test, formatter, analyzer, build, CI, link checker, or Desktop E2E was run (project constraint).
 
 ### Branch capability completeness and disposition
 
