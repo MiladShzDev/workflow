@@ -1,3 +1,45 @@
+## 2026-10-16 — Contract-driven branch reconciliation: execution result, provider identity, and literal-content routing
+
+### Canonical sources read
+- `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, `docs/00_PROJECT_CONTEXT.md`, `docs/01_PRODUCT_VISION.md`, `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/03_ARCHITECTURE_DECISIONS.md`.
+- `docs/protocols/ACTION_PROTOCOL.md`, `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/protocols/PROVIDER_CONTRACT.md`, `docs/backend/GENERIC_PROJECT_ORCHESTRATION_ARCHITECTURE.md`, `docs/backend/PHASE25_BATCH25_2A_PROVIDER_PLANNING_CONTRACT.md`.
+- Current code inspected for ExecutionEngine ActionResult validation, ProviderService request identity, ProviderBridge failure-reason preservation, provider-planning JSON-only normalization, IntentConverter, and CodingTaskDecomposer.
+
+### Bounded code/test migration
+- Added `test_natural_language_literal_content_request_stays_on_local_semantic_path` to `backend/tests/test_coding_task_decomposer.py` from the scoped regression intent of `fix/mpa05-literal-file-content-routing`. Main already has the literal-content guard; the branch's older decomposer/execution code was not transplanted because main has stronger Markdown/plain-text shape validation and preserves fenced literal examples.
+- Commit: `4ae9faf1e1bfada0b0cf95e3a0317dabb6fa4fce`.
+- The test was added but NOT RUN.
+
+### Scoped branch dispositions
+| Branch | Capability status on main | Disposition |
+|---|---|---|
+| `fix/execution-response-success-contract` | COMPLETE / SUPERSEDED. Main validates Orchestrator result collection, per-action result shape, ActionRequest correlation and request identity before publishing per-action events; `backend/tests/test_execution_engine_action_results_contract.py` is byte-identical on branch and main. | No runtime transplant; no PR exists for this branch. |
+| `fix/provider-request-identity-contract` | COMPLETE / SUPERSEDED. Main ProviderService validates exact queue success and non-empty request ID, validates returned status identity, and uses the 180-second polling budget; its regression test file is identical. The branch's older service reduces polling to 30 seconds and drops current lifecycle diagnostics, so that implementation is not copied. | No runtime transplant; no PR exists for this branch. |
+| `fix/intent-converter-persian-file-content` | COMPLETE / SUPERSEDED. Its Persian file-content regression test is identical on main; main's IntentConverter additionally supports the canonical computer-use and other operation types that the older branch omits. | No runtime transplant; no PR exists for this branch. |
+| `fix/mpa05-literal-file-content-routing` | SCOPED CAPABILITY COMPLETE / REGRESSION COVERAGE AUGMENTED. Literal-content requests are already excluded from provider artifact decomposition on main; added the missing English natural-language regression. Other older branch hunks were not transplanted. | Feature scope superseded; branch has no open PR. |
+| `fix/provider-bridge-preserve-provider-failure-reason` | COMPLETE / PRESENT IN MAIN. Main preserves a provider's explicit `reason`, then `error`, and uses a stable fallback. Compare reports zero commits ahead of main. | No transplant needed; no PR exists. |
+| `fix/provider-planning-json-only-response` | COMPLETE / PRESENT IN MAIN. Current provider planner explicitly requires a JSON object only and parses/validates structured responses. Compare reports zero commits ahead of main. | No transplant needed; no PR exists. |
+| `fix/provider-definition-api-tests` | NO BRANCH-ONLY COMMITS. Branch head is behind main and has zero commits ahead. | Main already contains its history; no PR exists. |
+| `fix/task-routing-result-lifecycle` | NO BRANCH-ONLY COMMITS. Branch head is behind main and has zero commits ahead. | Main already contains its history; no PR exists. |
+| `fix/natural-language-provider-admission` | NO BRANCH-ONLY COMMITS. Branch head is behind main and has zero commits ahead. | Main already contains its history; no PR exists. |
+| `fix/phase25-7-semantic-sse-capture-main` | NO BRANCH-ONLY COMMITS. Branch head is behind main and has zero commits ahead. | Main already contains its history; no PR exists. |
+
+These are scoped feature dispositions, not claims that every historical commit in similarly named broad branches is semantically identical. The older broad branches `fix/execution-response-contract-2026-10-15` and `fix/execution-response-envelope-regression-2026-10-16` remain DIVERGED / UNRESOLVED as whole refs because they also contain coupled provider-planning, routing, artifact and execution changes; only their execution-result-contract slice is superseded by current main.
+
+### Open PR disposition (live metadata + fresh compare against main)
+- #298 — OPEN / DRAFT / `merged=false`; base `main`; 207 ahead / 546 behind / 37 changed files.
+- #302 — OPEN / DRAFT / `merged=false`; base `fix/semantic-admission-verification-operations` (stacked, not main); 593 ahead / 546 behind / 51 changed files.
+- #305 — OPEN / DRAFT / `merged=false`; base `main`; 369 ahead / 546 behind / 65 changed files.
+These are Git-history divergence counts, not feature-completion counts. Keep all three open: their full cross-layer scopes are not proven complete or wholly superseded. #305's artifact-production slice remains PARTIAL / NOT VALIDATED as documented above; #298's admission/execution integration and #302's SSE/request-lifecycle/Desktop evidence remain unresolved.
+
+### Branch/PR closure rule and current limitation
+No PR exists for the scoped completed branches listed above, so there is no PR to close. The available GitHub connector does not expose a remote branch-ref deletion operation; branch refs are therefore retained rather than falsely reported deleted. Do not use a ref update to simulate deletion. If a future live PR is shown to contain only a fully migrated/superseded scope, close that PR only after rechecking its complete changed-file set and final merge status.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Partial PR #305 artifact-production capability ported (phase label unresolved; NOT VALIDATED)
 
 ### Contract-to-code reconciliation
