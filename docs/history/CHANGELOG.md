@@ -1,3 +1,11 @@
+## 2026-10-16 — Live migration review against main `e83a3d240cc3157b32d278bcc7ce915b61b46988`
+
+- Refreshed live comparisons for #298, #302 and #305: respectively 207/475 (37 files), 593/475 (51 files), and 369/475 (65 files) ahead/behind. These are Git-history counts, not missing-feature counts.
+- No new runtime slice passed the dependency-completeness review. Scheduler and artifact registry slices already match main exactly. Deferred TaskRunner cancellation/diagnostics remain coupled to request lifecycle changes.
+- Keep #298, #302 and #305 open. #307/#308 remain closed/merged. No branch refs deleted. Tests and all other validation commands NOT RUN.
+
+---
+
 ## 2026-10-16 — Final disposition after safe-slice review
 
 - Rechecked #298, #302 and #305 against main `a86450ff2a5c7d65078ee73bff05b3278c7e3e81`. They remain open; no whole divergent branch was merged. Current history comparisons: #298 207/472 (37 files), #302 593/472 (51 files), #305 369/472 (65 files) ahead/behind.
