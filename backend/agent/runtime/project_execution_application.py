@@ -50,6 +50,10 @@ from agent.storage.project_revision_store import ProjectRevisionStore
 from agent.domain.semantic_planner import SemanticPlanner
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.task_output_contract import TaskOutputContractBinding
+from agent.domain.artifact_capability import (
+    ArtifactRequirement,
+    default_text_artifact_registry,
+)
 from agent.domain.project_execution_state import ProjectExecutionVerificationStatus
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.recovery import MAX_RECOVERY_ATTEMPTS, RecoveryPolicy
@@ -90,6 +94,7 @@ class _ProductionTaskExecutor:
         project_name: str | None = None,
         mission_acceptance_criteria: tuple[str, ...] = (),
         output_contract_binding: TaskOutputContractBinding | None = None,
+        filesystem_manager: FileSystemManager | None = None,
     ) -> None:
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
@@ -103,6 +108,10 @@ class _ProductionTaskExecutor:
         if output_contract_binding is not None and not isinstance(output_contract_binding, TaskOutputContractBinding):
             raise ValueError("output_contract_binding must be TaskOutputContractBinding")
         self._output_contract_binding = output_contract_binding
+        if filesystem_manager is not None and not isinstance(filesystem_manager, FileSystemManager):
+            raise TypeError("filesystem_manager must be FileSystemManager")
+        self._artifact_registry = default_text_artifact_registry()
+        self._filesystem = filesystem_manager or FileSystemManager(workspace_manager)
         self._last_results: dict[str, ActionResult] = {}
         self._provider_results: dict[str, dict] = {}
         self._application_run_succeeded = False
@@ -163,10 +172,26 @@ class _ProductionTaskExecutor:
             )
 
         self._logger.info("E2E ACTION_PROTOCOL START task=%s provider=%s", task.id, result.selected_provider_id)
+        contract = None
+        content = None
+        artifact_format_id = None
         try:
             if self._output_contract_binding is not None:
                 contract = self._output_contract_binding.resolve(task.id)
                 content = result.response.get("result")
+                artifact_format_id = contract.format_id or self._artifact_registry.infer_format(
+                    contract.relative_path
+                )
+                if artifact_format_id is not None:
+                    self._artifact_registry.validate(
+                        ArtifactRequirement(
+                            task_id=task.id,
+                            artifact_id=task.id,
+                            relative_path=contract.relative_path,
+                            format_id=artifact_format_id,
+                        ),
+                        content,
+                    )
                 action = contract.bind_provider_output(content)
                 actions = (action,)
             else:
@@ -194,6 +219,32 @@ class _ProductionTaskExecutor:
                 return ProjectTaskExecutionResult(
                     TaskStatus.FAILED,
                     action_result.message or f"provider action failed: {action.name}",
+                )
+
+        if contract is not None and artifact_format_id is not None:
+            try:
+                observed = self._filesystem.read_file(contract.relative_path)
+                expected_bytes = content.encode("utf-8")
+                metadata = self._filesystem.file_metadata(contract.relative_path)
+                if observed.get("content") != content:
+                    raise ValueError("Workspace read-back content does not match produced artifact")
+                if metadata.get("size") != len(expected_bytes):
+                    raise ValueError("Workspace read-back size does not match produced artifact")
+                if metadata.get("sha256") != hashlib.sha256(expected_bytes).hexdigest():
+                    raise ValueError("Workspace read-back SHA-256 does not match produced artifact")
+                self._artifact_registry.validate(
+                    ArtifactRequirement(
+                        task_id=task.id,
+                        artifact_id=task.id,
+                        relative_path=contract.relative_path,
+                        format_id=artifact_format_id,
+                    ),
+                    observed["content"],
+                )
+            except Exception as exc:
+                return ProjectTaskExecutionResult(
+                    TaskStatus.FAILED,
+                    f"Workspace artifact read-back verification failed: {exc}"[:2048],
                 )
 
         self._logger.info("E2E WORKSPACE_MUTATION task=%s action_names=%s", task.id, [action.name for action in actions])
@@ -735,17 +786,18 @@ class ProjectExecutionApplicationBoundary:
             project_workspaces_root=workspace.root_path.parent,
         )
         execution_workspace.set_workspace(str(workspace.root_path))
+        filesystem = FileSystemManager(execution_workspace)
         action_registry = ActionRegistry()
         command_executor = CommandExecutor()
         action_registry.register(ProcessAction(self._process_manager, execution_workspace))
         action_registry.register(CommandAction(command_executor, execution_workspace))
         action_registry.register(IdeAction(self._process_manager, execution_workspace))
         filesystem_actions = (
-            CreateFileAction(FileSystemManager(execution_workspace)),
-            ReadFileAction(FileSystemManager(execution_workspace)),
-            WriteFileAction(FileSystemManager(execution_workspace)),
-            DeleteFileAction(FileSystemManager(execution_workspace)),
-            MoveFileAction(FileSystemManager(execution_workspace)),
+            CreateFileAction(filesystem),
+            ReadFileAction(filesystem),
+            WriteFileAction(filesystem),
+            DeleteFileAction(filesystem),
+            MoveFileAction(filesystem),
         )
         for action in filesystem_actions:
             action_registry.register(action)
@@ -834,6 +886,7 @@ class ProjectExecutionApplicationBoundary:
                 if plan.output_contracts
                 else None
             ),
+            filesystem_manager=filesystem,
         )
         if self._provider_bridge is not None:
             executor.configure_provider_bridge(self._provider_bridge)
@@ -843,7 +896,6 @@ class ProjectExecutionApplicationBoundary:
         outcome_store = OperationOutcomeStore(
             workspace.state_path / "operation-outcomes.json"
         )
-        filesystem = FileSystemManager(execution_workspace)
         filesystem_reconciler = FilesystemSideEffectReconciler(filesystem)
 
         def snapshot_filesystem_precondition(intent: OperationIntent) -> FilePrecondition | DirectoryPrecondition | MovePrecondition | None:
