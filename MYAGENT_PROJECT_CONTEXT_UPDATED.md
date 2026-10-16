@@ -1,3 +1,12 @@
+## 2026-10-16 — Refreshed branch migration disposition (NOT VALIDATED)
+
+- Latest audit baseline: `main` `70150d41094eb4902be83e2787c373358cb64785`.
+- #307 remains CLOSED / MERGED; its source branch ref still exists because branch deletion is unavailable through this connector.
+- #298, #302 and #305 remain OPEN because their full scopes are incomplete. Current comparisons: #298 207 ahead / 463 behind (37 files); #302 593 / 463 (51 files); #305 369 / 463 (65 files). These are Git history counts, not feature gap counts.
+- No additional safe runtime slice was proven; no runtime code changed. Tests/formatter/analyzer/build/CI/Desktop E2E NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Latest branch migration disposition (NOT VALIDATED)
 
 - Current main at audit start: `6eaab0b210dc81e2e71c8c306185f7a566a073b8`.
