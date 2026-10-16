@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #300 / #302 follow-up
+
+- PR #300 semantic NLU and PR #302 workspace scan endpoint match main. Main's visibility verifier keeps stricter duplicate-path rejection; main's task API keeps terminal-request guards. WebView native exception detail logging remains deferred because safe diagnostic content is unproven. No code ported; static review only. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #305 artifact production seam follow-up
 
 - Provider alias/routing behavior is already present on main. The PR's global fenced-block unwrapping is less safe for literal Markdown/text examples; current main behavior is retained.
