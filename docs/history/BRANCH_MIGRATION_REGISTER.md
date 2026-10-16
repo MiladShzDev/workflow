@@ -1,3 +1,11 @@
+## 2026-10-16 — PR #302 remaining SSE/semantic capture review (no code ported)
+
+- Re-read live project rules, root context, migration register, and PR #302 status. PR #302 remains OPEN / Draft / unmerged at head b37533d2c4a7930f6d138ddc7c150f63105609d7.
+- Recompared desktop/lib/services/webview_bridge_service.dart, desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart, desktop/test/services/webview_bridge_service_test.dart, and docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md on main versus the PR source.
+- No additional source-only code was transferred. Remaining source changes include semantic fallback freshness/correlation, completed-stream failure classification, cancellation-before-activation, and broader SSE capture diagnostics. These are coupled to provider capture lifecycle, request cancellation, candidate ownership/freshness, and semantic admission. Static review alone does not establish that they preserve current request-generation and fail-closed invariants.
+- The source's adaptive capture and broader terminal-detection changes remain unadopted; main retains the 1 MiB capture limit and explicit [DONE] completion handling. No tests or validation commands were run, per project rules.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #305 provider/artifact review (no code ported)
 
 - Re-read live project rules, canonical root context, migration register, and PR metadata before review. PR #305 remains OPEN / Draft / unmerged at head `0a24773588e9f27931ad4626ae06b675a9392592`.
