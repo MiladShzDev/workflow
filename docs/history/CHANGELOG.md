@@ -1,3 +1,13 @@
+## 2026-10-16 — Live branch migration disposition refreshed (NOT VALIDATED)
+
+- Re-read live GitHub pull-request state and compared #298, #302, #305 against audit-start `main` `12333abeaccc9f99e7f4835cad58b6db1d05904a`: #298 207 ahead / 441 behind (37 compared files); #302 593 / 441 (51); #305 369 / 441 (65). These counts describe divergent commit history, not missing capability counts.
+- Refreshed `docs/history/BRANCH_MIGRATION_REGISTER.md` with the current per-PR capability disposition; commit `ba2c29550aa07e6f2c5917e4dd7c3db398689220`. Read-back verified.
+- #298, #302, and #305 remain OPEN because their remaining scope is not dependency-complete/safely reconciled. #299/#300/#301/#304 are already CLOSED/UNMERGED; #306 is already CLOSED/MERGED into #305's non-main base. No PR was newly closed and no branch ref was deleted.
+- The artifact registry and focused tests previously ported from #305 remain a foundation only. Production format-bound contract enforcement, secure read-back, concurrency-safe prior-state protection, and ArtifactManager registration/failure semantics remain unresolved; do not close #305.
+- No runtime code was changed in this pass. Tests, formatter, analyzer, build, link checker, CI/GitHub Actions, and Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #305 artifact registry foundation transferred (NOT VALIDATED)
 
 - Added the side-effect-free artifact format registry and its focused regression tests to `main`; source blobs were read-back verified exactly. Commits: `9e7433274448e15508ff476a87d5bb34951a91e4` (registry), `85395cc7c6264976803a814ebe2abe325697f319` (tests).
