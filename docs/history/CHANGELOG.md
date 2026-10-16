@@ -1,3 +1,12 @@
+## 2026-10-16 — Live branch migration disposition refresh
+
+- Reconciled current PR states and exact heads in `docs/history/BRANCH_MIGRATION_REGISTER.md`. #298, #302 and #305 remain open because their unreconciled execution/lifecycle/artifact-production changes are cross-cutting; no safe whole-branch merge or closure was justified.
+- #299, #300, #301 and #304 remain closed unmerged for their reviewed duplicate/superseded scopes. #306 is closed and merged into its non-main base; its bounded execution-response gate is independently present on `main`. Source branch refs remain preserved.
+- Compare snapshot: #298 207 ahead / 398 behind (37 files); #302 593 ahead / 398 behind (51 files); #305 369 ahead / 398 behind (65 files). Static inspection only; no tests/build/CI/Desktop E2E were run.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Safe transfer of execution response acceptance gate
 
 - Ported the isolated execution-response contract from PR #306 to `main` without merging the divergent #305 branch: execution completion now requires a complete JSON Action envelope with a non-empty `actions` list and named actions with parameter maps, including for stable DOM fallback responses.
