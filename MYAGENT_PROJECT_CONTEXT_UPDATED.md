@@ -2377,3 +2377,12 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 ## 2026-10-16 — PR #302 cancellation response contract mismatch
 
 Static review found that PR #302 renames the inactive-request response reason for `POST /cancel` from `request_not_active` to `cancellation_not_registered`, while the current Desktop WebView Bridge contract still specifies `request_not_active`. The one-line change was not ported because changing the wire-level reason without reconciling the contract and consumers would be inconsistent. No code was changed for this finding. Static inspection only; no tests, formatter, analyzer, build, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Live branch migration reconciliation
+
+- Current audit baseline before documentation updates: `b7cb344ae728605ca6436a41cbf4a24096af394a`. Fresh GitHub comparisons: #298 207 ahead / 490 behind, #302 593 / 490 (stacked on a non-main base), #305 369 / 490. These counts measure history divergence, not capability completion.
+- #298/#302/#305 remain OPEN, Partially migrated / Unresolved. Candidate tests inspected depend on runtime contract or request-lifecycle changes not independently present on main; no additional safe slice was transferred and no whole branch was merged.
+- #306 is merged into #305's branch, not proven merged into main. #307/#308/#309/#310 are merged to main for bounded slices only. #299/#300/#301/#304 are closed/unmerged per live metadata; #301's merge SHA metadata is inconsistent with `merged=false` and needs ancestry/content proof before classification.
+- Migration Register refreshed and committed: `81dc236a662ecbf538865f34af434ee4596af9aa`. Changelog refreshed in commit `7b3e830d682258de68a47bc618604bf53f7fc840`.
+- No runtime code changed, no open PR closed, and no branch ref deleted. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
