@@ -2520,3 +2520,14 @@ Static review found that PR #302 renames the inactive-request response reason fo
 - #298 scheduler code/tests and semantic intent converter are byte-identical between the live PR head and main; bounded planning correction and execution-intent handoff are also already represented on main. Main retains a safer exception-type-only correction feedback policy. Remaining execution/application changes are divergent and not safe to replace.
 - #302's DOM canonical-response guard is on main; remaining SSE/request-lifecycle/bridge changes are coupled. #305's capability alias mapping is already on main, but its format-aware executor/read-back/registration changes are not equivalent and complete transaction safety remains unproven.
 - Keep #298, #302 and #305 open. No new runtime code was transferred because the independent safe slices are already present and remaining changes are not proven safe as isolated patches. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## Migration status update — 2026-10-16 (artifact publication source review; NOT VALIDATED)
+
+Re-read the canonical Provider, Request Lifecycle, Action Protocol and ADR contracts, then compared the open PR heads and execution-response branches with current main. No safe missing runtime/test slice was established: the branch capability-registry module is identical to main, and branch task-output/artifact-boundary code is older or duplicates current centralized checks without solving transactional publication. No broad transplant was made.
+
+Current main already performs registered-text format validation and exact Workspace read-back (content, byte size, SHA-256, format) in production and generic Task-output paths; `ArtifactManager.register` centralizes registered-format validation. These are source-level findings only, not runtime acceptance. Remaining P0 gaps are expected-prior-state/ownership-aware Workspace publication and automatic ArtifactManager registration after exact read-back in production and generic paths. Never blindly roll back concurrent user edits.
+
+Live PR disposition remains #298 OPEN / PARTIALLY MIGRATED / NOT ACCEPTED; #302 OPEN / PARTIALLY MIGRATED / NOT ACCEPTED (retain ADR-048's fixed 1 MiB capture cap); #305 OPEN / PARTIALLY MIGRATED / NOT ACCEPTED. No PR qualifies for closure; remote branch deletion is unavailable. The Migration Register contains the branch-by-branch evidence and updated implementation-first queue.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
