@@ -1,3 +1,11 @@
+
+
+## 2026-10-16 — PR #304 Phase 28 contract and roadmap slice transferred (gated; not validated)
+
+- Source PR #304 remains OPEN / Draft / NOT MERGED at head `a8d20e0de93765b55f1e00a144659ac84ed1549d` (base `main`). The existing definition document was already byte-identical on main; the missing `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and Phase 28 roadmap registration were the remaining safe documentation slice.
+- Transferred the source contract verbatim, registered Phase 28 in `docs/roadmap/ROADMAP.md`, and added a concise Phase 28 status entry to `docs/00_PROJECT_CONTEXT.md`. This is planning/contract documentation only; no implementation code or activation gate changed.
+- Target commits: contract `5e9e72844334cbbb1a002c27c68305a5e0cfd2cf`; roadmap `93b01b6349a53e29c1e645706878c30b13db95c7`. Other docs/context/register updates are recorded in their individual commit history.
+- No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 28 remains RESERVED / NOT ACTIVE until Phase 25 accepted and merged, Phase 26 complete, and Phase 27 complete; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED.
 # Branch-to-main Migration Register
 
 Last reviewed: 2026-10-16
