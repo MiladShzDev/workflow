@@ -137,15 +137,22 @@ class CodingTaskDecomposer:
         if not text:
             return None
 
-        fenced = re.findall(
-            r"```(?:[A-Za-z0-9_+-]+)?\s*\n?(.*?)```",
-            text,
-            flags=re.DOTALL,
+        # Markdown and plain-text artifacts may legitimately contain fenced
+        # examples. Preserve their complete document content; only source-code
+        # artifacts should unwrap a provider's outer code fence.
+        is_document_artifact = bool(
+            path and path.lower().endswith((".md", ".txt"))
         )
-        if fenced:
-            candidates = [candidate.strip() for candidate in fenced if candidate.strip()]
-            if candidates:
-                text = max(candidates, key=len)
+        if not is_document_artifact:
+            fenced = re.findall(
+                r"\x60\x60\x60(?:[A-Za-z0-9_+-]+)?\\s*\\n?(.*?)\x60\x60\x60",
+                text,
+                flags=re.DOTALL,
+            )
+            if fenced:
+                candidates = [candidate.strip() for candidate in fenced if candidate.strip()]
+                if candidates:
+                    text = max(candidates, key=len)
 
         if "cannot" in text.lower() and "local" in text.lower():
             return None
