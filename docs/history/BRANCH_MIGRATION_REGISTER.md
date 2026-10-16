@@ -1738,3 +1738,25 @@ Re-read the current open PR descriptions and metadata against the architecture c
 No PR has a complete, independently safe missing capability slice proven ready for transfer in this pass. No runtime source change, PR closure, or branch deletion was performed. Preserve the four implementation priorities listed above. Do not close branches merely because a merge SHA exists, and do not interpret compare ahead/behind counts as completion evidence. The remote branch deletion operation remains unavailable through the connected GitHub actions.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Exact-ref verification of previously isolated migration branches (NOT VALIDATED)
+
+This pass checked exact file blob identities on each migration ref against current `main`, not just commit ancestry or compare counts. Canonical Action/Request Lifecycle/Provider contracts remain in force.
+
+### Refs with all scoped files already identical to main
+
+- `migration/phase25-7-webkit-process-recovery-2026-10-16`: all four compare-listed files are identical by blob to main: `desktop/lib/webviews/ai_webview.dart` (`4552ebb048a903999993e3ef8b4d2e22d412748e`), `desktop/lib/webviews/ai_webview_manager.dart` (`4591d85a50ade0246bfb2ae801273c14e101029a`), `desktop/lib/webviews/provider_runtime.dart` (`4e2fbbb0b15bad767892f05bd751b04f1ab5d366`), and `desktop/test/webviews/ai_webview_manager_test.dart` (`2229bb29c4bc233736b7acb2db96d50e0f2b02eb`). The four commits are therefore superseded in content on main; no code transfer is needed.
+- `migration/existing-workspace-real-action-readback-test-2026-10-16`: the only changed file `backend/tests/test_execution_engine_local_actions.py` is identical to main (blob `4a2a11902b129fd3277a7e47e3f00cc2e128cbd1`). Scoped test capability already exists on main.
+- `migration/phase25-7-visibility-verifier-regressions-2026-10-16`: the only changed file `backend/tests/test_workspace_visibility_verifier.py` is identical to main (blob `eda48c72aadaa1ec3e72fc128afd2ad951bd4870`). Scoped regression coverage already exists on main.
+
+**Disposition:** these three refs are `SUPERSEDED BY MAIN CONTENT`; no PR was identified for these refs in the live open-PR inventory, so there is no PR to close. The available GitHub connector still has no remote branch-ref deletion operation; their remote refs have not been deleted. Do not claim branch deletion. Exact blob equality establishes content presence only, not test execution or acceptance.
+
+### Refs deliberately retained
+
+- `migration/provider-planning-repair-regression-tests-2026-10-16`: one test file has a branch-only change relative to the merge base, but prior/current main contains stronger privacy-safe correction assertions and the branch version is older/narrower. No test transplant made without validating its assertions against current production behavior.
+- `migration/phase25-7-webkit-process-recovery-2026-10-16` process recovery is not considered validated merely because its scoped files match main; lifecycle/cancellation/Desktop acceptance remains pending under Phase 25.7.
+
+No runtime source code was changed. No PR was closed. The three refs proven content-identical are documented as superseded, but remote branch deletion is unavailable through the connected actions. Keep the four implementation priorities above and the overall Phase 25.7 OPEN / NOT ACCEPTED state.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
