@@ -19,11 +19,39 @@ class ProviderRuntime extends StatefulWidget {
 class _ProviderRuntimeState extends State<ProviderRuntime> {
   List<Map<String, dynamic>> _providers = const [];
   bool _loading = true;
+  AIWebViewManager? _manager;
 
   @override
   void initState() {
     super.initState();
     _restoreEnabledProviders();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final manager = context.read<AIWebViewManager>();
+    if (identical(manager, _manager)) return;
+
+    _manager?.removeListener(_handleManagerChanged);
+    _manager = manager;
+    manager.addListener(_handleManagerChanged);
+  }
+
+  void _handleManagerChanged() {
+    if (!mounted || _manager == null) return;
+
+    final recoveryNeeded = _providers.any((provider) {
+      final id = provider['id'];
+      return id is String && _manager!.needsRuntimeRebuild(id);
+    });
+    if (recoveryNeeded) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _manager?.removeListener(_handleManagerChanged);
+    super.dispose();
   }
 
   Future<void> _restoreEnabledProviders() async {
