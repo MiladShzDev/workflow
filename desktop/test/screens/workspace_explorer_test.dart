@@ -119,29 +119,71 @@ void main() {
     expect(client.requests[1].url.path, '/api/v1/workspace/file/read');
   });
 
-  testWidgets('does not open directories', (tester) async {
+  testWidgets('opens a directory without trying to read it as a file', (tester) async {
     final client = _FakeHttpClient([
       _jsonResponse({
         'files': [
           {'path': 'lib', 'type': 'directory'},
         ],
       }),
+      _jsonResponse({
+        'files': [
+          {'path': 'lib/main.dart', 'type': 'file'},
+        ],
+      }),
     ]);
     WorkspaceService.setHttpClient(client);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: WorkspaceExplorer(),
-        ),
-      ),
+      const MaterialApp(home: Scaffold(body: WorkspaceExplorer())),
     );
 
     await tester.pumpAndSettle();
     await tester.tap(find.text('lib'));
     await tester.pumpAndSettle();
 
-    expect(client.requests, hasLength(1));
+    expect(client.requests, hasLength(2));
+    expect(client.requests[1].method, 'GET');
+    expect(client.requests[1].url.queryParameters, {'path': 'lib'});
+    expect(find.text('lib/main.dart'), findsOneWidget);
+  });
+
+  testWidgets('opens a directory and navigates back to its parent', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance/README.md', 'type': 'file'},
+        ],
+      }),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: WorkspaceExplorer())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Batch25Acceptance'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Batch25Acceptance/README.md'), findsOneWidget);
+    expect(client.requests[1].url.queryParameters, {'path': 'Batch25Acceptance'});
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Batch25Acceptance'), findsOneWidget);
+    expect(client.requests[2].url.queryParameters, {'path': '.'});
   });
 
   testWidgets('ignores stale scan response after a newer refresh', (tester) async {
@@ -188,6 +230,42 @@ void main() {
 
     expect(find.text('new.txt'), findsOneWidget);
     expect(find.text('stale.txt'), findsNothing);
+  });
+
+  testWidgets('reloads workspace when the parent refresh token changes', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'files': []}),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(refreshToken: 0),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(client.requests, hasLength(1));
+    expect(find.text('Batch25Acceptance'), findsNothing);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(refreshToken: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(client.requests, hasLength(2));
+    expect(find.text('Batch25Acceptance'), findsOneWidget);
   });
 
   testWidgets('ignores stale file response after a newer file selection', (tester) async {
@@ -252,4 +330,227 @@ void main() {
     expect(openedPath, 'second.txt');
     expect(openedContent, 'second');
   });
+
+  test('loads a request-correlated visibility challenge from Backend', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': {
+          'request_id': 'request-visibility',
+          'token': 'opaque-token',
+          'paths': ['Batch25Acceptance/README.md'],
+          'reported_paths': [],
+        },
+      }),
+      _jsonResponse({
+        'success': true,
+        'status': 'verified',
+        'accepted_paths': ['Batch25Acceptance/README.md'],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    final challenge = await WorkspaceService.getVisibilityChallenge('request-visibility');
+    expect(challenge?['request_id'], 'request-visibility');
+    expect(challenge?['token'], 'opaque-token');
+    expect(challenge?['paths'], ['Batch25Acceptance/README.md']);
+    expect(client.requests.single.method, 'GET');
+    expect(
+      client.requests.single.url.path,
+      '/api/v1/task/request-visibility/workspace-visibility',
+    );
+
+    final report = await WorkspaceService.reportVisibilityEvidence(
+      requestId: 'request-visibility',
+      token: 'opaque-token',
+      renderedPaths: ['Batch25Acceptance/README.md'],
+    );
+    expect(report?['status'], 'verified');
+    expect(client.requests[1].method, 'POST');
+    expect(
+      jsonDecode((client.requests[1] as http.Request).body),
+      {
+        'token': 'opaque-token',
+        'rendered_paths': ['Batch25Acceptance/README.md'],
+      },
+    );
+  });
+
+  test('does not expose a malformed visibility challenge', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': [],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    expect(
+      await WorkspaceService.getVisibilityChallenge('request-visibility'),
+      isNull,
+    );
+  });
+
+
+  testWidgets('reports only expected paths present in a rendered Workspace listing', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': {
+          'request_id': 'request-visibility',
+          'token': 'opaque-token',
+          'paths': [
+            'Batch25Acceptance/README.md',
+            'Batch25Acceptance/acceptance.txt',
+          ],
+          'reported_paths': [],
+        },
+      }),
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance/README.md', 'type': 'file'},
+          {'path': 'Batch25Acceptance/acceptance.txt', 'type': 'file'},
+        ],
+      }),
+      _jsonResponse({
+        'success': true,
+        'status': 'verified',
+        'accepted_paths': [
+          'Batch25Acceptance/README.md',
+          'Batch25Acceptance/acceptance.txt',
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(requestId: 'request-visibility'),
+        ),
+      ),
+    );
+
+    for (var i = 0; i < 30 && client.requests.length < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    expect(client.requests.length, 4);
+    expect(client.requests[2].method, 'GET');
+    expect(client.requests[2].url.queryParameters, {'path': 'Batch25Acceptance'});
+    expect(find.text('Batch25Acceptance/README.md'), findsOneWidget);
+    expect(find.text('Batch25Acceptance/acceptance.txt'), findsOneWidget);
+    expect(client.requests[3].method, 'POST');
+    expect(
+      jsonDecode((client.requests[3] as http.Request).body),
+      {
+        'token': 'opaque-token',
+        'rendered_paths': [
+          'Batch25Acceptance/README.md',
+          'Batch25Acceptance/acceptance.txt',
+        ],
+      },
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('ignores an in-flight visibility challenge after request becomes terminal', (tester) async {
+    final client = _ControlledHttpClient();
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(requestId: 'request-visibility'),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(client.requests, hasLength(2));
+    expect(client.requests[0].url.path, '/api/v1/workspace/scan');
+    expect(
+      client.requests[1].url.path,
+      '/api/v1/task/request-visibility/workspace-visibility',
+    );
+
+    client.complete(
+      0,
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    );
+    await tester.pump();
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(requestId: null),
+        ),
+      ),
+    );
+
+    client.complete(
+      1,
+      _jsonResponse({
+        'success': true,
+        'status': 'pending',
+        'challenge': {
+          'request_id': 'request-visibility',
+          'token': 'opaque-token',
+          'paths': ['Batch25Acceptance/README.md'],
+          'reported_paths': [],
+        },
+      }),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(client.requests, hasLength(2));
+    expect(
+      client.requests.where((request) => request.method == 'POST'),
+      isEmpty,
+    );
+  });
+
+
+  testWidgets('does not overflow the narrow Workspace Explorer header', (tester) async {
+    tester.view.physicalSize = const Size(331, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'files': [
+          {'path': 'Batch25Acceptance', 'type': 'directory'},
+        ],
+      }),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkspaceExplorer(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
