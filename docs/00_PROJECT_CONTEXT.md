@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #301/#304 live recheck (no new code port)
+
+- Latest branch migration review found no additional safe code delta in PR #301; main's bounded 1 MiB SSE capture remains preferable to the PR's 256 KiB cap. PR #304's Phase 28 planning contract is already registered on main. No tests or validation commands were run; no acceptance status changed. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+---
+
 ## 2026-10-16 — PR #300 / #302 follow-up
 
 - PR #300 semantic NLU and PR #302 workspace scan endpoint match main. Main's visibility verifier keeps stricter duplicate-path rejection; main's task API keeps terminal-request guards. WebView native exception detail logging remains deferred because safe diagnostic content is unproven. No code ported; static review only. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
