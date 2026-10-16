@@ -1,3 +1,12 @@
+## 2026-10-16 — File-level branch reconciliation
+
+- File-level exact matches were verified against live GitHub content and recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `42e70cb14b5bd5e80a8fe67e1e78053c9c47ddea`; changelog commit `9a40bfe4444297183af8db8c54147dc0027b9697`. Both were read back.
+- Already-present slices: #298 scheduler + tests; #302 Workspace Explorer + widget tests; #305 artifact capability registry. Do not copy these again. Main's Markdown/plain-text fence-preservation guard is newer than the #305 branch and must not be overwritten.
+- #298, #302, #305 remain OPEN; their remaining scope is not fully migrated. Other reviewed PRs are already closed with dispositions in the Migration Register. No PR or branch ref was newly closed/deleted.
+- Validation commands remain NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Follow-up branch migration audit
 
 - Audit-start `main`: `11d75f4febd60f5de7411e24828a8a5f47285ce9`.
