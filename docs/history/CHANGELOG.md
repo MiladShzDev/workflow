@@ -1,3 +1,13 @@
+## 2026-10-16 — Safe-port audit: artifact transaction gap confirmed
+
+- Compared live open PR heads against main snapshot `4d6ef4373410c32b01d43f43d3ce747a5a693f0b`: #298 207 ahead / 412 behind (37 files), #302 593 / 412 (51 files), #305 369 / 412 (65 files).
+- Reconfirmed that #298 existing-workspace admission and #302 workspace visibility verification already exist on main. #305 provider aliases and Markdown/plain-text extraction are also represented on main.
+- The remaining #305 artifact registry/executor path is not safe to transplant unchanged: the branch executor validates output and reads it back, but a post-write mismatch reports failure without restoring the prior Workspace file. Keep #305 open pending an atomic/rollback-safe integration across output contracts, registry, filesystem boundary and production composition.
+- #298/#302/#305 remain open; #299/#300/#301/#304 remain closed unmerged for reviewed scopes; #306 remains closed/merged into a non-main base with its bounded response gate on main. No branch refs deleted.
+- Register commit: `0b5dd3b60046f7c9c66af5a46bc94cb5ac73d60d`. Static review only; no tests/analyzers/build/CI/Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Continued safe branch migration review
 
 - Recompared open migration heads against the audit-start `main` snapshot `41c5b339ee62f88013734512b1ae63100680d015`: #298 207 ahead / 409 behind (37 files); #302 593 / 409 (51 files); #305 369 / 409 (65 files). Counts describe diverged history, not missing capabilities by themselves.
