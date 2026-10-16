@@ -23,6 +23,11 @@ runner = TaskRunner(
 )
 
 
+class WorkspaceVisibilityEvidenceRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=256)
+    rendered_paths: list[str] = Field(min_length=1, max_length=64)
+
+
 class HistoryMetadataRequest(BaseModel):
     title: str | None = Field(default=None, max_length=200)
     annotation: str | None = Field(default=None, max_length=2000)
@@ -81,6 +86,40 @@ async def create_task(
         task,
         provider_name=provider_name,
         provider_names=provider_names,
+    )
+
+
+@router.get("/task/{request_id}/workspace-visibility")
+async def get_workspace_visibility_challenge(request_id: str):
+    state = runner.get_status(request_id)
+    if state is None:
+        return {"success": False, "status": "not_found", "request_id": request_id}
+    if state.get("status") in runner.request_manager.TERMINAL_STATUSES:
+        return {"success": True, "status": "not_pending", "request_id": request_id}
+    challenge = container.workspace_visibility_verifier.get_challenge(request_id)
+    if challenge is None:
+        return {"success": True, "status": "not_pending", "request_id": request_id}
+    return {"success": True, "status": "pending", "challenge": challenge}
+
+
+@router.post("/task/{request_id}/workspace-visibility")
+async def submit_workspace_visibility_evidence(
+    request_id: str,
+    payload: WorkspaceVisibilityEvidenceRequest,
+):
+    state = runner.get_status(request_id)
+    if state is None:
+        return {"success": False, "status": "not_found", "request_id": request_id}
+    if state.get("status") in runner.request_manager.TERMINAL_STATUSES:
+        return {
+            "success": False,
+            "status": "terminal",
+            "reason": "request_already_terminal",
+        }
+    return container.workspace_visibility_verifier.submit_evidence(
+        request_id,
+        payload.token,
+        payload.rendered_paths,
     )
 
 
