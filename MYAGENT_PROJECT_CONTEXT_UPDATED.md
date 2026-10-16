@@ -2386,3 +2386,11 @@ Static review found that PR #302 renames the inactive-request response reason fo
 - #306 is merged into #305's branch, not proven merged into main. #307/#308/#309/#310 are merged to main for bounded slices only. #299/#300/#301/#304 are closed/unmerged per live metadata; #301's merge SHA metadata is inconsistent with `merged=false` and needs ancestry/content proof before classification.
 - Migration Register refreshed and committed: `81dc236a662ecbf538865f34af434ee4596af9aa`. Changelog refreshed in commit `7b3e830d682258de68a47bc618604bf53f7fc840`.
 - No runtime code changed, no open PR closed, and no branch ref deleted. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Final branch migration disposition
+
+- The canonical feature-level status is in `docs/history/BRANCH_MIGRATION_REGISTER.md`; latest reconciliation commit: `6b459b2f20a67cb4f1143b28d4a42b11af4bd43e`. Changelog follow-up: `4174961e1bfa368e8db6e3d1484dcf13e1adf2eb`.
+- Keep PRs #298, #302 and #305 open: the remaining feature scopes are coupled and not proven fully transferred/superseded. Do not merge divergent branch histories wholesale.
+- PR-specific #306 behavior is confirmed present on main by source-content inspection (canonical Action envelope validation, DOM fallback guard, and equivalent regression test); this does not imply its merge commit is an ancestor of main. #299 and #304 are superseded at their scoped feature/documentation level. #301's diagnostic slice is present but its 256 KiB limit was not adopted. See the register for the exact per-PR evidence and limitations.
+- No runtime code changed in this reconciliation; no branch ref deletion is claimed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
