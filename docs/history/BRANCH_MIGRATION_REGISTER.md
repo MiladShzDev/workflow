@@ -238,3 +238,11 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - PR #299's Workspace refresh behavior and regression test are already represented on main; the source Explorer implementation is older than current main and was not copied over it.
 - Rechecked the remaining PR #298/#305 production-path differences. Execution-engine/provider routing and application-intent changes interact with action admission, durable operation intent/outcome reconciliation, verification, and provider-planned routing. The Batch 25.8 artifact-capability changes span a new registry, output-contract format IDs, production executor checks, canonical Workspace read-back, artifact metadata/rollback, and tests. No independent safe hunk was established without introducing partial contract behavior.
 - No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #298 explicit-provider fallback and admitted-intent execution review
+
+- Re-read project rules, root context and register from `main`; PR #298 remains OPEN / Draft / NOT MERGED at `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`.
+- Inspected its remaining execution-engine and application-intent patches. The source adds direct execution of pre-admitted structured local intents and broadens fallback to an explicitly selected provider when local semantic resolution raises. These changes interact with the admission-to-execution contract, provider selection semantics, action validation, and the existing execution path; the fallback also logs exception text, which is not established as safe for logs. No partial hunk was ported.
+- The proposed existing-workspace predicate accepts a bounded operation vocabulary and path strings, but a static patch review alone does not establish full safety across canonical path resolution, symlink/workspace boundaries, action validation, and UI evidence. No code was transferred.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
