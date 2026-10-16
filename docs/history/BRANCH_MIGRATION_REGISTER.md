@@ -1803,3 +1803,39 @@ Implementation-first queue for the next main work session remains:
 Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE. This register is an evidence/status update, not an acceptance claim.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+## 2026-10-16 — Follow-up source review: artifact publication and execution-response branches (NOT VALIDATED)
+
+Re-read the current canonical entrypoint, system architecture, ADRs, Provider Contract, Request Lifecycle, and Action Protocol before comparing the latest open PR heads and the divergent execution-response branches. Current source was inspected directly on `main`; this section supersedes older statements below wherever they imply that production/generic Workspace read-back is absent.
+
+### Current main capability baseline (source-verified, not runtime-validated)
+
+- `backend/agent/runtime/project_execution_application.py` already validates registered text-format provider output before canonical Action binding and verifies exact Workspace read-back content, byte size, SHA-256, and format after Action success through the shared secure `FileSystemManager`.
+- `backend/agent/project/task_output_contract_executor.py` already performs registered-format validation plus exact Workspace read-back and metadata checks. It requires `FileSystemManager` and `ActionExecutor` to share the same `WorkspaceManager`; identity mismatches fail closed.
+- `ArtifactManager.register` is the central registered-format validation authority, and direct lifecycle registration inherits that check. `SoftwareFactoryArtifactBoundary` delegates to this authority; unsupported binary registration fails closed.
+- These checks do **not** make Workspace mutation + read-back + metadata registration one transaction. A post-mutation read-back failure can leave the file changed. Production and generic Task execution are still not automatically wired to register a verified artifact in `ArtifactManager` after exact read-back.
+- The canonical Action boundary remains `ActionProtocol → ActionValidator → ActionExecutor`; `ProjectExecutionLoop` remains the sole project execution authority. No parallel writer, executor, scheduler, or recovery authority is permitted.
+
+### Additional branch delta disposition
+
+- `fix/execution-response-envelope-regression-2026-10-16` and `fix/execution-response-contract-2026-10-15` remain broad, heavily diverged cross-layer snapshots. Their `artifact_capability.py` is byte-identical to current main. Their `task_output_contract_executor.py` is older/weaker than main: it does not enforce the same WorkspaceManager identity binding and has less strict constructor-time format/workspace checks. No file transplant or wholesale merge is justified.
+- The branch's additional `SoftwareFactoryArtifactBoundary` read-back code duplicates checks now centralized by `ArtifactManager.register`; its metadata cleanup does not make the preceding Workspace mutation transactional or provide expected-prior-state ownership/reconciliation. Do not transplant it as a concurrency-safety fix.
+- `fix/execution-response-success-contract` remains unsuitable for source transplant: its execution-engine snapshot is older than main and its focused result-contract test is already identical to main.
+- `migration/provider-planning-repair-regression-tests-2026-10-16` remains untransferred because its branch-only test is older/narrower than main's privacy-safe correction assertions.
+- PR #298 remains PARTIAL / NOT ACCEPTED: no proven complete real Desktop admission → provider execution → canonical Action → exact file content → read-back chain. Raw `str(first_error)` correction feedback is not safe.
+- PR #302 remains PARTIAL / NOT ACCEPTED: adaptive 1–8 MiB capture conflicts with ADR-048's fixed 1 MiB cap. Terminal semantic fallback and pre-activation cancellation are already on main; freshness/correlation, full lifecycle recovery, active-provider cancellation evidence and real Desktop acceptance remain open.
+- PR #305 remains PARTIAL / NOT ACCEPTED: capability aliases, Markdown/plain-text extraction, explicit format contract, format validation and Workspace read-back already exist on main in equal or stronger form. Missing work is transaction/ownership-safe publication and automatic ArtifactManager registration after read-back, preserving request/operation identity.
+
+### Updated implementation-first queue
+
+1. **P0 — Workspace publication ownership and concurrency safety:** define expected-prior-state fingerprint/ownership and reconciliation; never blindly roll back over concurrent user edits.
+2. **P0 — Verified Artifact registration:** wire production and generic execution to the existing `ArtifactManager` only after exact secure Workspace read-back, preserving project/task/operation identity and failure semantics.
+3. **P1 — #298 acceptance:** close the full admission-to-exact-artifact evidence chain with real unprefixed PROJECT/Desktop evidence.
+4. **P1 — #302 lifecycle:** complete freshness correlation, bounded recovery and active-provider cancellation proof while preserving ADR-048's 1 MiB cap; obtain real Desktop acceptance.
+5. **P1 — execution-response branches:** only reconsider a narrowly isolated delta if it is absent from current main and independently satisfies the response/terminal-state contracts; do not transplant the divergent snapshots.
+
+### Final disposition for this pass
+
+No new runtime or test code was transferred because each newly inspected candidate was already present in stronger form on main or coupled to unproven transaction/lifecycle contracts. PRs #298, #302 and #305 remain OPEN / DRAFT / PARTIALLY MIGRATED / NOT ACCEPTED. No PR qualifies for closure because its full intended capability set is neither proven transferred nor formally superseded. Remote branch-ref deletion remains unavailable through the connected GitHub actions; no branch deletion is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
