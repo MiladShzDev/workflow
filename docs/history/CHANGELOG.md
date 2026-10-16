@@ -1016,3 +1016,12 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - #306 is merged into #305's branch, not proven merged into main. #307/#308/#309/#310 are merged into main for their explicitly bounded slices only. #299/#300/#301/#304 are closed/unmerged per live metadata; #301's non-null merge SHA conflicts with merged=false and must not be treated as merged without ancestry/content proof.
 - Migration Register updated: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `81dc236a662ecbf538865f34af434ee4596af9aa`; this commit records the fresh evidence and decisions.
 - No runtime code changed; no PR was newly closed; no branch ref was deleted. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+### 2026-10-16 — Final feature-level branch migration reconciliation (NOT VALIDATED)
+
+- Reconciled the register against live PR metadata and current main file contents. PR #306's PR-specific behavior is present on main: canonical Action-envelope validation and DOM-fallback rejection in the bridge service, with equivalent regression coverage in the main service test suite. This is a content-level confirmation; #306's merge commit remains on #305's branch and was not treated as an ancestor of main.
+- #299's Workspace refresh feature and #304's Phase 28 documentation scope are superseded/present on main. #301's safe semantic-SSE diagnostic changes are present, while its 256 KiB capture-limit change remains intentionally unadopted in favor of main's 1 MiB bound. #300's scoped semantic-verification guidance is present; no claim is made that every historical commit on that branch was transferred.
+- #298, #302, and #305 remain OPEN / Partially migrated / Unresolved. No full feature-scope proof justifies closing them: #298 crosses admission/planning/execution/semantic/Desktop boundaries; #302 still couples SSE and request lifecycle/verification changes; #305's artifact publication/read-back/registration/rollback transaction remains unproven.
+- Updated and read back `docs/history/BRANCH_MIGRATION_REGISTER.md` in commit `6b459b2f20a67cb4f1143b28d4a42b11af4bd43e`.
+- No runtime code changed in this reconciliation. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
