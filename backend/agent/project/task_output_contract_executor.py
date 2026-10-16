@@ -7,8 +7,8 @@ existing ActionExecutor (ActionProtocol -> ActionValidator -> ActionExecutor).
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
 import hashlib
+from typing import Protocol, runtime_checkable
 
 from agent.actions.executor import ActionExecutor
 from agent.domain.artifact_capability import (
@@ -61,6 +61,8 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
             raise TypeError("content_provider must implement ProjectTaskContentProvider")
         if not isinstance(action_executor, ActionExecutor):
             raise TypeError("action_executor must be ActionExecutor")
+        if filesystem_manager is not None and not isinstance(filesystem_manager, FileSystemManager):
+            raise TypeError("filesystem_manager must be FileSystemManager")
         self._contracts = {item.task_id: item for item in contracts}
         if len(self._contracts) != len(contracts):
             raise ValueError("each Task must have exactly one output contract")
@@ -178,8 +180,11 @@ class TaskOutputContractExecutor(ProjectTaskExecutor):
 
         if requirement is not None:
             try:
-                observed = self._filesystem_manager.read_file(contract.relative_path)
-                metadata = self._filesystem_manager.file_metadata(contract.relative_path)
+                filesystem_manager = self._filesystem_manager
+                if filesystem_manager is None:
+                    raise ValueError("registered artifact formats require FileSystemManager for secure Workspace read-back")
+                observed = filesystem_manager.read_file(contract.relative_path)
+                metadata = filesystem_manager.file_metadata(contract.relative_path)
                 expected_bytes = content.encode("utf-8")
                 expected_sha256 = hashlib.sha256(expected_bytes).hexdigest()
                 if observed.get("content") != content:
