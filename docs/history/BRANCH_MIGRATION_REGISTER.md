@@ -1,3 +1,24 @@
+## 2026-10-16 — Live state recheck and final branch disposition
+
+Audit-start `main` SHA: `f67c96331e2d5d04bf4091726f468d66e35b27e2`. Live GitHub PR metadata was re-read for #298, #299, #300, #301, #302, #304, #305 and #306; open-branch comparisons were refreshed against that exact main snapshot. Ahead/behind counts describe divergent commit history, not missing capability counts.
+
+| PR | Live state at recheck | Head SHA | Disposition |
+|---|---|---|---|
+| #298 `fix/existing-workspace-task-admission` | OPEN, unmerged, non-mergeable; 207 ahead / 433 behind; 37 files | `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | KEEP OPEN. Existing-workspace admission and several execution-path slices are already on main; remaining planning, scheduler/checkpoint, semantic execution and Desktop changes are not proven as one safe, dependency-complete transfer. |
+| #299 `fix/workspace-ui-auto-refresh` | CLOSED, unmerged | `1d378bb4c699c5d94c5be7c15fd3705731ff8816` | PR already closed. Reviewed refresh capability and regression test are on main. Retain branch ref as stacked history depends on it. |
+| #300 `fix/semantic-admission-verification-operations` | CLOSED, unmerged | `18da74cae6436f1a354657f6683b8abc7e91a390` | PR already closed. Reviewed semantic admission/verification and bounded diagnostics are on main. Retain branch ref because #302 is based on it. |
+| #301 `fix/phase25-7-semantic-sse-capture-limit` | CLOSED, unmerged | `d143a5f8dcb175b663663cf112fdc4e38510d9da` | PR already closed. Diagnostic capability is represented; its 256 KiB cap is superseded by main's finite 1 MiB cap. Retain branch ref because stacked history depends on it. |
+| #302 `fix/adaptive-chatgpt-sse-capture` | OPEN, unmerged; 593 ahead / 433 behind; 51 files | `b37533d2c4a7930f6d138ddc7c150f63105609d7` | KEEP OPEN. Adaptive capture, cancellation/request lifecycle, fallback freshness and WebKit recovery remain coupled. Preserve the 1 MiB cap and current cancellation contract until lifecycle reconciliation. |
+| #304 `phase28-product-capability-correctness-acceptance` | CLOSED, unmerged | `a8d20e0de93765b55f1e00a144659ac84ed1549d` | PR already closed. Reviewed Phase 28 contract/docs are present. Phase 28 stays RESERVED / NOT ACTIVE. Retain source ref. |
+| #305 `fix/provider-capability-alias-routing-2026-10-15` | OPEN, unmerged, non-mergeable; 369 ahead / 433 behind; 65 files | `0a24773588e9f27931ad4626ae06b675a9392592` | KEEP OPEN. Alias routing and safer Markdown/text extraction are on main. Format registry + format-bound output contract + production read-back + artifact registration still lack one concurrency-safe transaction. The source executor can report read-back failure after mutation without restoring prior state; naive rollback could overwrite concurrent user changes. |
+| #306 `fix/execution-response-contract-2026-10-15` | CLOSED, merged into #305's non-main base | `f14989b4676315c800b068bb76baca897807225c` | Reviewed response-shape gate, regression cases and Desktop contract are represented on main. Capability transfer is complete for this scope; PR already closed. Preserve source ref unless a separate dependency audit proves deletion safe. |
+
+**Branch closure rule:** no PR close action remains for #299/#300/#301/#304/#306 because they are already closed. Do not delete those Git refs: stacked-history dependencies remain. Keep #298/#302/#305 open until their remaining capability scopes are transferred and reviewed. No open PR was merged or closed in this recheck.
+
+**Implementation result:** no new runtime code was ported in this pass. The only plausible remaining #305 artifact slice is not safe to transplant as isolated registry/executor code without the cross-boundary concurrency/rollback and artifact-registration contract. No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Reconciled final disposition against current main
 
 Audit baseline: `main` `3879b712525d5a9135d4addf4b6919b0df48c2b5`. Live PR metadata and compare results were refreshed again. Ahead/behind counts are divergent Git history, not missing-capability counts.
