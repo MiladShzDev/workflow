@@ -33,6 +33,18 @@ from agent.router.provider_registry import get_all_providers
 
 logger = logging.getLogger(__name__)
 
+
+def _declared_provider_capabilities(provider: Any) -> tuple[str, ...]:
+    """Read optional provider capability metadata without trusting its shape."""
+    capability_reader = getattr(provider, "capabilities", None)
+    if not callable(capability_reader):
+        return ()
+    declared = capability_reader()
+    if not isinstance(declared, (list, tuple, set, frozenset)):
+        return ()
+    return tuple(capability for capability in declared if isinstance(capability, str))
+
+
 SUPPORTED_PROVIDER_PLANNING_VERSION = "1"
 MAX_PHASES = 32
 MAX_BATCHES = 256
@@ -205,7 +217,7 @@ class ProviderProjectPlanningAdapter:
             raise RuntimeError("no connected provider is available for project planning")
 
         def rank(provider: Any) -> tuple[int, str]:
-            capabilities = set(provider.capabilities())
+            capabilities = set(_declared_provider_capabilities(provider))
             index = next(
                 (i for i, capability in enumerate(self._CAPABILITY_PREFERENCE) if capability in capabilities),
                 len(self._CAPABILITY_PREFERENCE),
@@ -247,7 +259,7 @@ class ProviderProjectPlanningAdapter:
                 "provider_capability_vocabulary": sorted({
                     capability
                     for provider in get_all_providers()
-                    for capability in provider.capabilities()
+                    for capability in _declared_provider_capabilities(provider)
                 }),
                 "routing_guidance": {
                     "rule": "required_capabilities must use provider capability vocabulary; do not use Workspace action names.",
