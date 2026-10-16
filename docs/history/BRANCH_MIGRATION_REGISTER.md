@@ -1760,3 +1760,46 @@ This pass checked exact file blob identities on each migration ref against curre
 No runtime source code was changed. No PR was closed. The three refs proven content-identical are documented as superseded, but remote branch deletion is unavailable through the connected actions. Keep the four implementation priorities above and the overall Phase 25.7 OPEN / NOT ACCEPTED state.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Open-PR source-delta review and safe-transfer decision (NOT VALIDATED)
+
+Refreshed the live open-PR inventory and reviewed changed runtime hunks for #298, #302 and #305 against the canonical Provider, Request Lifecycle and Action Protocol contracts. The inventory still contains these three open draft PRs; no additional open PR appeared.
+
+### PR #298 — existing-workspace admission: PARTIAL / KEEP OPEN
+
+- The branch proposes routing bounded existing-workspace operations through the established execution path, but Phase 25.7 acceptance still requires real Desktop provider-planning/execution, canonical Action validation, exact file-content read-back and visible Workspace evidence.
+- Source delta includes passing str(first_error)[:240] from Provider planning normalization into the correction prompt. This can disclose provider-derived/user-controlled validation text and is not a safe slice to transplant. Correction feedback must be an allowlisted reason code, not raw exception text.
+- The admission changes are coupled to NLU adaptation and require proof that unsupported operation graphs fail closed and explicit Project identity still uses the ProjectExecutionLoop. No runtime slice transferred.
+
+### PR #302 — SSE and lifecycle: PARTIAL / KEEP OPEN
+
+- The adaptive 1–8 MiB capture budget remains incompatible with ADR-048's fixed 1 MiB ceiling; do not transplant it.
+- The patch also introduces extra verification-operation adaptation (verify_file_content, UI visibility and reporting) inside application intent integration. This is not a safe isolated change: exact read-back, UI evidence, operation-result semantics and lifecycle terminal-state handling must remain aligned with the existing verification protocol. Do not transplant these operations as a partial shortcut.
+- Generation-keyed WebKit process recovery and related manager tests were independently compared with the migration recovery ref; the scoped file blobs already match current main. No duplicate transfer is needed, but that does not validate process recovery end-to-end.
+- Freshness-gated semantic fallback still does not establish complete request correlation, active-provider cancellation, bounded recovery and actual Desktop acceptance.
+
+### PR #305 — routing and Markdown artifact output: PARTIAL / KEEP OPEN
+
+- Capability alias matching and extension-aware Markdown/plain-text extraction are already present in main or overlap stronger current behavior. The remaining ArtifactManager publication/read-back and concurrency-safe Workspace publication are coupled to artifact lifecycle and failure semantics; no independent missing safe slice was established.
+- Generic transplant is prohibited because the branch is broad and heavily diverged.
+
+### Additional branch comparison
+
+- fix/execution-response-success-contract is substantially behind and diverged, touching the execution response contract and its regression test. No transplant was made because the exact historical delta must be reconciled with current response/terminal-state contracts before reuse.
+- fix/phase25-7-semantic-sse-capture-main and fix/provider-bridge-preserve-provider-failure-reason are behind main with no branch-only file delta reported by the compare operation; no transfer is required from those refs based on this evidence.
+
+### Final disposition for this pass
+
+No runtime code or test code was changed: every newly inspected candidate either already exists in main, conflicts with a binding architecture decision, or is coupled to an unproven end-to-end contract. PR #298, #302 and #305 remain OPEN / DRAFT / NOT ACCEPTED. No PR was closed because no PR has all intended capability slices transferred or explicitly superseded. Remote branch deletion remains unavailable through the connected GitHub actions, so no branch deletion is claimed.
+
+Implementation-first queue for the next main work session remains:
+1. P0 — Workspace publication ownership/concurrency safety and expected-prior-state reconciliation; never blindly roll back over concurrent user edits.
+2. P0 — Verified Artifact registration only after exact secure Workspace read-back, preserving request/operation identity and failure semantics.
+3. P1 — #298 full admission → provider execution → canonical Action path → exact requested file → read-back and real Desktop evidence.
+4. P1 — #302 freshness correlation, bounded lifecycle recovery, active-provider cancellation proof, fixed ADR-048 capture budget and Desktop acceptance.
+5. P1 — #305 routing/artifact behavior only where current main lacks it, followed by transaction-safe publication/reconciliation.
+
+Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE. This register is an evidence/status update, not an acceptance claim.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
