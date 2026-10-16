@@ -1,3 +1,11 @@
+## 2026-10-16 — Artifact registry foundation ported from PR #305
+
+- Added `backend/agent/domain/artifact_capability.py` and `backend/tests/test_artifact_capability_registry.py` from the reviewed #305 source blobs; commits `9e7433274448e15508ff476a87d5bb34951a91e4` and `85395cc7c6264976803a814ebe2abe325697f319`. Exact content was verified by reading both files back from `main`.
+- This is only a pure-registry foundation, not complete artifact production: production executor wiring, secure read-back, concurrency-safe prior-state checks and ArtifactManager registration remain. Keep #305 open; #298/#302 also remain open. Preserve closed stacked source refs.
+- Tests are NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. Authoritative status: `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+---
+
 ## 2026-10-16 — Live branch migration disposition verified
 
 - Authoritative register refreshed and read-back verified: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `81add99b4100aff36d54a67b13396549abcad69d`; changelog commit `38b8ae3cf512452163ae93859600fbc1e12b6efc`.
