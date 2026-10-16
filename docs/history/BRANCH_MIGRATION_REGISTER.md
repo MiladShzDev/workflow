@@ -1580,3 +1580,34 @@ These refs do not currently appear as open PRs in the fresh repository-wide open
 Closure/deletion rule remains: preserve refs until every capability is either present on main or explicitly superseded with source-level evidence. Current open PRs #298, #302 and #305 remain PARTIAL / NOT ACCEPTED / KEEP OPEN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Contract-first source reconciliation (NOT VALIDATED)
+
+Canonical contracts were freshly re-read from `main` before deciding whether any branch-only code could be safely transferred. Source-level evidence for this pass:
+
+- `docs/protocols/PROVIDER_CONTRACT.md` blob `0ab6d2e80ae4648d079707b882006e5e1b7b17b0`: provider output is untrusted; artifact output must pass the canonical Action boundary; registered text formats require exact Workspace read-back, byte-size, SHA-256 and format checks. The document explicitly marks transactional publication and production/generic ArtifactManager registration as incomplete.
+- `docs/protocols/REQUEST_LIFECYCLE.md` blob `e6e1f65711c408faf63877aed4b42e7eae613da3`: queued cancellation must prevent execution; terminal states cannot be overwritten by late responses; cancellation acknowledgement must not claim an already-active provider was stopped without evidence.
+- `docs/protocols/ACTION_PROTOCOL.md` blob `7d04762eaad37df1985436fe233cc5795353fad8`: mutations remain behind ActionProtocol → ActionValidator → ActionExecutor; writes must preserve existing targets on failed publication; no-replace and race limitations must be represented honestly.
+- `docs/03_ARCHITECTURE_DECISIONS.md` blob `10b977b31738ed52bcf9050dd8a6a43b5dd6d5e3`: ADR-046 keeps ArtifactManager as shared registration/format-validation authority; ADR-047 covers bounded pre-activation cancellation; ADR-048 explicitly keeps the SSE capture budget bounded and does not authorize increasing it.
+
+### File-level transfer decisions
+
+- **#298 / `backend/agent/domain/task_scheduler.py`: already complete on main.** Current main and PR head both resolve to blob `bf933a8212c7560bf87468b9df8cdc2d3714f7f3`, including `initial_completed_task_ids`. No transplant.
+- **#302 / `desktop/lib/services/webview_bridge_service.dart`: partial and not safe to transplant wholesale.** Main blob `3e2f5da7237547303df5b455c71c7092cc1c1d37` preserves the 1 MiB cap, bounded terminal fallback and cancellation tombstones. PR head blob `6d0e6ca53441da015650575c98fffc6e22eda52e` changes the cap to 4 MiB and introduces 1–8 MiB adaptive limits. This conflicts with ADR-048's explicit bounded-capture decision and is coupled to freshness, terminal detection, fallback choice and lifecycle handling. Do not import the bridge wholesale or raise the cap. Keep #302 open.
+- **WebKit recovery migration ref:** `desktop/lib/webviews/ai_webview_manager.dart` is identical on main and `migration/phase25-7-webkit-process-recovery-2026-10-16` (blob `4591d85a50ade0246bfb2ae801273c14e101029a`); `desktop/lib/webviews/provider_runtime.dart` is also identical (blob `4e2fbbb0b15bad767892f05bd751b04f1ab5d366`). This does not prove the entire branch is superseded: its remaining WebView/test diffs are lifecycle-coupled and remain unresolved. Preserve the ref.
+- **#305 / output contract:** `backend/agent/domain/task_output_contract.py` differs, but the branch version (`f9012f67f79a50d8b5f72fe3d6e032f6828f7b8b`) is older/less readable than main (`9a3a4af7bbb101c2a792a607867b4ff0e7e11a19)); both have `format_id`. `backend/agent/project/task_output_contract_executor.py` also differs (main `5f2fc5cdd5fdf040189c008acd92a3004c1c11e1`, branch `0b1d24cfd6ae61e7ab204a6057c69b32dd240739`), but main already performs registered-format validation and exact Workspace read-back. Do not replace main with the branch version.
+- **#305 / `coding_task_decomposer.py`: keep main.** Main blob `3f4ae13c6c7dfcee1351f9378b7c8f4d7272e14d` preserves the newer document-artifact handling that avoids stripping legitimate Markdown/plain-text fenced content. Branch blob `91e1e6bc623ecb6128009f5b39bb151ce363d079` does not preserve that behavior.
+- **#305 / `software_factory_artifact.py`: no wholesale transplant.** Main blob `6faee019c21e242380a74eb7ce5198d796d30819` uses the shared ArtifactManager boundary. The branch version (`f6786bdea7294f1c6db1e94ab1979c722616cefa`) adds format/read-back handling but does not establish transactional Workspace publication, ownership/prior-state fingerprint checks, or concurrency-safe reconciliation.
+
+### Current dispositions and next work
+
+- **#298 — PARTIAL / NOT ACCEPTED / KEEP OPEN.** Finish the admission-to-execution chain only through explicit Project identity policy, allowlisted operation kinds, canonical relative path/content validation, canonical Action execution and exact Workspace read-back evidence. Do not admit arbitrary provider-supplied operations.
+- **#302 — PARTIAL / NOT ACCEPTED / KEEP OPEN.** Complete bounded capture/freshness/lifecycle/recovery and active-provider cancellation evidence without violating ADR-048; real Desktop acceptance is still missing.
+- **#305 — PARTIAL / NOT ACCEPTED / KEEP OPEN.** Capability aliases, Markdown/plain-text handling and output-contract/read-back pieces are represented on main; remaining work is ownership/prior-state-aware transactional publication/reconciliation and ArtifactManager registration after exact read-back with request/operation identity preserved. Do not pass raw exception strings/provider content into correction prompts or diagnostics.
+- **No branch or PR is declared complete by this audit.** No PR was closed and no remote branch ref was deleted. The available connector does not expose a branch-ref deletion operation, and open PR closure would be premature while the cross-layer scopes remain incomplete.
+- **Initial main implementation order:** (1) ownership + expected-prior-state fingerprint-aware Workspace publication/reconciliation; (2) register verified production and generic artifacts through the existing ArtifactManager after exact read-back, preserving operation/lifecycle identity; (3) complete #298 admission-to-execution acceptance; (4) finish #302 lifecycle/freshness/recovery/cancellation and real Desktop acceptance.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
