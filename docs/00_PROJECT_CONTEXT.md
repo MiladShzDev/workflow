@@ -913,3 +913,10 @@ Main retains stricter coding-task extraction behavior than the PR source: litera
 ## 2026-10-16 — PR #305 provider capability-reader review checkpoint
 
 The PR source tolerates missing or malformed provider capability metadata in semantic NLU, whereas main calls the capability method directly. This defensive fallback was not ported because it can mask provider contract failures and still select the provider. Capability alias normalization is already present on main. No validation evidence added; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+
+## 2026-10-16 — PR #298/#299 migration checkpoint
+
+- PR #299's Workspace refresh-token behavior and regression test are already present on main; its older WorkspaceExplorer implementation was not copied over the evolved current version.
+- PR #298's residual changes remain coupled across semantic admission, provider fallback/planning, canonical Action execution, secure Workspace boundaries and verification. No additional isolated code change was transferred.
+- This was static reconciliation only; no tests or validation commands were run. PRs #298/#299 remain open/Draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. Details: `docs/history/BRANCH_MIGRATION_REGISTER.md`.
