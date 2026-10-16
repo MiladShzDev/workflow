@@ -1194,3 +1194,11 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - Main keeps the existing 1 MiB SSE capture cap; no broad PR merge or adaptive capture-budget change was made.
 - Commit: `3e03d00fa84a1c5879176c30c707703b40e5c5ae`. Migration disposition and remaining branch gaps: `docs/history/BRANCH_MIGRATION_REGISTER.md`.
 - Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Branch migration closure-gate refresh (source-only; NOT VALIDATED)
+
+- Recompared PR #305's TaskOutputContractExecutor with main. The branch snapshot lacks main's WorkspaceManager binding/identity guards and does not solve transaction-safe publication or ArtifactManager registration after exact secure read-back; no runtime code was transferred.
+- #298, #302 and #305 remain OPEN / PARTIALLY MIGRATED / NOT ACCEPTED because unresolved capabilities remain. The Migration Register now records current source blob evidence and closure rationale.
+- No branch deletion was performed. The available connected GitHub operations do not expose a remote branch-delete action in this session.
+- Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
