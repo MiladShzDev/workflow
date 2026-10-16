@@ -31,6 +31,13 @@ A semantic_admission interaction is internal NLU control-plane data only. It mus
 
 Provider calls carry an explicit interaction kind across the ProviderSession → WebView bridge boundary. semantic_admission is non-executing NLU interpretation; execution is user-facing provider response generation. The same outer request_id may correlate both interactions, but interaction_kind is the lifecycle discriminator.
 
+## Artifact Content Generation
+
+- Coding-artifact decomposition must use an output contract appropriate to the requested file type. Markdown (`.md`) requests require the actual Markdown document, not a description of Markdown formatting; plain-text (`.txt`) requests require the requested text content.
+- The backend must pass the requested artifact path and original task into extraction so the extractor can apply the relevant content-shape checks before creating a canonical `create_file` Action.
+- For a request that specifies a Markdown heading and a bullet count, extraction must reject responses that omit the heading or do not match the requested number of list items. Rejected output must fail closed; it must never be written as an artifact.
+- Provider output remains untrusted. A valid extracted artifact is still converted to an Action and must pass the existing ActionProtocol, ActionValidator, and ActionExecutor boundaries before Workspace mutation.
+
 ## Routing
 Provider selection باید policy-driven باشد و fan-out ناخواسته ایجاد نکند.
 
