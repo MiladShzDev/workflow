@@ -2025,3 +2025,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 - PR #304's Phase 28 contract, definition, roadmap registration and NOT RUN validation entry are already on main; no duplicate documentation was copied. Phase 28 remains RESERVED / NOT ACTIVE.
 - PR #305's remaining artifact-capability cluster spans registry, output format contract, production executor, secure Workspace read-back/hash checks, artifact metadata/rollback and regression tests. No isolated complete safe slice was established. Main's Markdown/text artifact handling preserves fenced examples; the source's global fence removal remains unsuitable.
 - No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See docs/history/BRANCH_MIGRATION_REGISTER.md.
+
+## 2026-10-16 — PR #302 terminal-status and SSE boundary recheck
+
+- Re-read canonical project rules/context and migration register from main and reviewed the live PR #302 patch at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`; PR remains OPEN / Draft / NOT MERGED.
+- Main already recognizes `intelligence_proposed`, `clarify`, and `rejected` terminal request states. Main's WebView bridge already uses a bounded 1 MiB capture limit and explicit SSE `[DONE]` detection. No duplicate changes were copied.
+- Adaptive capture/terminal heuristics and cancellation-reason rename were deferred because request-generation correlation, cancellation, late-result handling and consumer compatibility remain coupled. No additional code hunk was transferred.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
