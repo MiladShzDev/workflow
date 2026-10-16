@@ -1,3 +1,10 @@
+## 2026-10-16 — PR #302 SSE terminal metadata delta transferred (NOT VALIDATED)
+
+- Compared the PR #302 terminal detector with current main. Added bounded recognition of root/nested `status: finished_successfully` and `end_turn: true` fields with maximum JSON traversal depth 32; retained JSON-patch terminal markers and the existing explicit `data: [DONE]` marker.
+- Preserved the established 1 MiB SSE capture bound, 64 KiB per-field WebKit transfer cap, chunked transfer completeness checks, and request-generation isolation. Did NOT port the source branch's adaptive 4–8 MiB capture budget or add status/end-turn heuristics.
+- Files: `desktop/lib/services/webview_bridge_service.dart`, `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`. Commits: implementation `d503d05562eeec754b2ca67d0d324a555d2ce3cd`; regression tests `15258d32bee72fcb262d821a83a9208929b632a6`.
+- Tests, formatter, analyzer, build, and Desktop E2E were NOT run. Status: PORTED — NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 Workspace Visibility Verification transferred to main (NOT VALIDATED)
 
 - Transferred the bounded Workspace visibility system from PR #302 without merging its divergent branch: request-scoped verifier with opaque token and 25-second timeout; GET/POST challenge/evidence API; ExecutionEngine fail-closed verification and independent exact-content read-back reporting; Desktop WorkspaceService API calls; Workspace Explorer nested-directory navigation, viewport/render evidence, polling cancellation on request change/dispose; main shell passes the active request ID.
