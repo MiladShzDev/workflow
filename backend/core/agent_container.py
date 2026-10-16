@@ -88,6 +88,7 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
+from agent.execution.workspace_visibility_verifier import WorkspaceVisibilityVerifier
 from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
 from agent.execution.request_worker import RequestWorker
 from agent.filesystem import FileSystemManager
@@ -258,12 +259,14 @@ class AgentContainer:
             self.process_manager,
         )
         self.capability_profile_service = default_capability_profile_service()
+        self.workspace_visibility_verifier = WorkspaceVisibilityVerifier(timeout_seconds=25.0)
         self.execution_engine = ExecutionEngine(
             self.orchestrator,
             self.project_context,
             self.process_manager,
             provider_registry=self.provider_registry,
             capability_profile_service=self.capability_profile_service,
+            workspace_visibility_verifier=self.workspace_visibility_verifier,
         )
 
         self.request_manager = RequestStateManager()
