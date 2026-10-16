@@ -1,3 +1,9 @@
+## Branch migration update — 2026-10-16 (PR #310)
+
+PR #310 is CLOSED / MERGED into main at `f1e8d17bb79d1281cad08b4adb6b29c71b7b9034`. It adds a single real-action Workspace write/read-back regression test; runtime code was already present on main. This is only a test slice, not completion of #298 or #305. #298, #302 and #305 remain open with unresolved cross-layer scope. Tests and validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Branch migration update — 2026-10-16
 
 PR #309 is CLOSED / MERGED into main at `8f79c285b1ad3b293951e4fb6f1c291fcbf17b7d`, transferring five provider-planning correction regression tests only. Runtime retry/privacy-safe logging behavior was already present on main. This does not complete #298; #298, #302 and #305 remain open with unresolved cross-layer scope. Tests and validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
