@@ -14,6 +14,11 @@ class FileSystemManager:
     def __init__(self, workspace_manager: WorkspaceManager):
         self._workspace_manager = workspace_manager
 
+    @property
+    def workspace_manager(self) -> WorkspaceManager:
+        """Expose the bound Workspace manager for identity checks at integration boundaries."""
+        return self._workspace_manager
+
     def _workspace_root(self) -> Path:
         workspace = self._workspace_manager.get_workspace()
         if workspace is None:
