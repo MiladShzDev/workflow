@@ -1,3 +1,10 @@
+## 2026-10-16 — PR #305 defensive provider capability metadata handling (NOT VALIDATED)
+
+- Ported a bounded guard to `backend/agent/domain/provider_project_planning.py`: absent/non-callable capability readers and malformed capability containers no longer break provider ranking or prompt capability vocabulary generation.
+- Source: PR #305, branch `fix/provider-capability-alias-routing-2026-10-15`, head `0a24773588e9f27931ad4626ae06b675a9392592`; target commit `68c717ac6bce33f6c351e6c8bc4b95148fe08616`.
+- A callable capability reader that itself raises is not swallowed. Provider selection preference, response normalization and materialization contracts are unchanged.
+- Tests, formatter, analyzer, build and Desktop E2E were NOT run. Status: PORTED — NOT VALIDATED.
+
 ## 2026-10-16 — PR #304 Phase 28 acceptance definition transferred (RESERVED / NOT ACTIVE)
 
 - Ported the documentation-only Phase 28 acceptance definition to `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`.
