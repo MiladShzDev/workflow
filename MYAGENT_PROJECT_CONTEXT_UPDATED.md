@@ -2093,7 +2093,9 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 
 ## 2026-10-16 — PR #302 WebKit process-recovery follow-up
 
-- Compared live PR #302 with `main`: main has no `webContentProcessTerminated` recovery handler. PR #302's proposed recovery spans `ai_webview.dart`, `ai_webview_manager.dart`, and `provider_runtime.dart`, and uses controller identity plus lifecycle generation to avoid invalidating a replacement controller.
-- No code was ported because static review does not establish that `needsRuntimeRebuild` cannot also fire during initial provider loading; current focused tests cover manager transitions but not the complete ProviderRuntime/widget lifecycle. Backend deferred cancellation and SSE/semantic fallback remain coupled changes.
-- Updated migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `665835a793fa54f30b822590c23791d93bcf54c7`, read-back blob SHA `4883d2ec9a69cbc6db3314d49a11b30a5071588a`.
-- No code port, PR merge/closure, branch creation/deletion, or destructive Git operation. No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+- Compared live PR #302 with `main`: main has no `webContentProcessTerminated` recovery handler. PR #302's proposed recovery spans `ai_webview.dart`, `ai_webview_manager.dart`, and `provider_runtime.dart`, using controller identity plus lifecycle generation to avoid invalidating a replacement controller.
+- Follow-up static tracing resolves the earlier initial-load concern: `buildView()` synchronously marks the provider created before returning the view and does not notify listeners on ordinary initial loading. The remaining gap is missing full ProviderRuntime/widget lifecycle and real WebKit recovery evidence; local Flutter validation remains pending, so no code port was accepted.
+- Deferred backend cancellation and SSE/semantic fallback remain coupled changes. No PR merge/closure, branch creation/deletion, or destructive Git operation was performed.
+- Migration register updated and read back: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `d0c39940b7deeaaaf16deeff2a44561713c29fdb`, blob SHA `7dd7d82adc47c60c7e5c849425adae4db42343d7`.
+- No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
