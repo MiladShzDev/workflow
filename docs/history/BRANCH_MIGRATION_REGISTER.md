@@ -1,3 +1,14 @@
+## 2026-10-16 — PR #304 stale-diff reconciliation and next safe-port decision
+
+- Re-read the three canonical files on live `main`. Current blobs: `MYAGENT_PROJECT_RULES.md` `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; `MYAGENT_PROJECT_CONTEXT_UPDATED.md` `bf4b92a0b93ceae7d636214bc79e3cb66616d8d2`; this register was `58ee16bb44c919b89d3ced271ad5b3a7325c2b5e` before this checkpoint.
+- Re-fetched live metadata for PRs #298, #299, #300, #301, #302, #304, and #305. All remain OPEN / Draft / NOT MERGED. Current heads match the previously recorded SHAs; bases remain #298/#304/#305 on `main`, #299/#300 on `fix/existing-workspace-task-admission`, and #301/#302 on `fix/semantic-admission-verification-operations`. The open-PR search still returns the same seven PRs.
+- Reconciled a misleading stale-base diff for #304: GitHub compare lists `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md` as additions relative to the old merge base, but both files exist on current `main` and already contain the Phase 28 contract/definition. No duplicate docs port is warranted. Current main blobs: contract `c1da3f954d8a27e89e5d5c0d836c9794e4d3fa4b`; definition `622170a8bcf4d562849064679b2c964bc5bfb54a`. Phase 28 remains RESERVED / NOT ACTIVE.
+- #305 remains unsuitable for a partial artifact port: the artifact registry, task output format contract, software-factory boundary, task-output executor, production execution/planning integration, canonical Action validation/execution, secure Workspace read-back, rollback/metadata, and tests are coupled. Provider capability alias matching is already on main. Preserve fenced literal handling and existing bounded execution/workspace invariants.
+- #298/#299/#300/#301/#302 remain REVIEWED — NOT PORTED for the previously recorded reasons; this recheck found no new bounded code change with sufficient evidence to port independently.
+- Outcome: no code port, no PR merged/closed, no source branch deleted, no new branch. Static GitHub/file review only; no tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #305 capability alias recheck (alias already on main; artifact path blocked)
 
 - Re-read current `main` provider capability/routing files. `backend/agent/providers/capabilities.py` (blob `1de895a0f4c9ca6ded3c66ad9b78a0d2fb22759f`) already defines `CAPABILITY_ALIASES`, `canonical_capability`, and `matching_capability_confidence`; `backend/agent/providers/routing.py` (blob `b1fba358bee2ac8f4733d36cf64a4a46ed1110c6`) already uses `matching_capability_confidence`. Do not port these changes again.
