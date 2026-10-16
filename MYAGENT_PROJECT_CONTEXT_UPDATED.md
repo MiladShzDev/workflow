@@ -1,3 +1,9 @@
+## Migration status update — 2026-10-16 (live audit)
+
+Audit baseline `main`: `5d17e237f086ab1513e562bbfc29eb29cb515578`. Migration Register refreshed in commit `6e50e3b5a46992d6a69542a90e06969f64cf7c41`. Live comparisons: #298 207 ahead / 499 behind (37 files), #302 593 ahead / 499 behind (51 files; PR base is a stacked non-main branch), #305 369 ahead / 499 behind (65 files). All three remain OPEN / PARTIALLY MIGRATED / UNRESOLVED; their remaining cross-layer scopes are not proven fully transferred or superseded, so none qualifies for closure. #299/#300/#301/#304 remain closed/unmerged; #306 is merged into #305's non-main base; #307–#310 are merged to main for bounded scopes. No runtime code changed and no remote branch ref was deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16
 
 Latest live compare against main `f116f2a8257134b4c495a2182062939b0aab24b1`: #298 is 207 ahead / 487 behind (37 files), #302 is 593 ahead / 487 behind (51 files; stacked on a non-main base), and #305 is 369 ahead / 487 behind (65 files). All three remain open because their remaining cross-layer scope is incomplete. #307, #308, #309, #310 are merged. #305's output-contract executor test cannot be transplanted alone: current main lacks the secure Workspace read-back constructor/API it expects. No runtime code changed in this pass. Validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
