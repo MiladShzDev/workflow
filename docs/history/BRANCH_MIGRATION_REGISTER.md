@@ -68,10 +68,10 @@ Ahead/behind values are ancestry metadata, not counts of useful unique changes o
 
 ## Next migration order
 
-1. PR #300: semantic verification admission — review current-main NLU behavior and port only missing rules/diagnostics with direct regression coverage.
-2. PR #302: SSE capture/terminal detection — isolate from fallback and Workspace verification; preserve current-main capture limits and lifecycle contracts.
-3. PR #302: Workspace visibility verification — review backend verifier, API/service path, UI refresh and evidence lifecycle as one slice.
-4. PR #298: reconcile remaining existing-workspace admission behavior against current main and prior PR #305 ports.
+1. PR #302: Workspace visibility verification — review the backend verifier, API/service path, Desktop polling/render evidence, UI refresh and request lifecycle together. This is the next candidate system; do not transfer only the verifier class without the wiring and failure-path review.
+2. PR #302: audit remaining SSE capture/terminal-detection deltas against main. Preserve the current 1 MiB bound and already-ported explicit [DONE] handling; do not transplant the branch wholesale.
+3. PR #300: reconcile any remaining semantic-admission diagnostics after accounting for the read-back/exact-content/visibility operation slice already ported.
+4. PR #298: reconcile remaining existing-workspace admission behavior against current main and the prior PR #305 ports.
 5. PR #304: defer Phase 28 contract activation; later reconcile unique documentation without changing gate status.
 6. Re-audit remaining unique changes in #299, #301 and #305 before any PR closure decision.
 
