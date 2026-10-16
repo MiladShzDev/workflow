@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 workspace-verification review checkpoint
+
+- Retained main's stricter duplicate-path validation and terminal-request guards; no code ported. Workspace UI/service files checked are already identical to source.
+- No validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 cancellation-race review checkpoint
 
 - Deferred early-cancellation and page-signal changes because request-ID reuse and lifecycle race safety are not established by static review.
