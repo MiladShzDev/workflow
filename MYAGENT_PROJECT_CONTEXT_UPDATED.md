@@ -1,3 +1,12 @@
+## 2026-10-16 — Live branch migration disposition reconciled
+
+- Migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, latest reconciliation commit `44f5c1d1d1b09046e78e5b2e24b0cb71b184e072`; changelog entry commit `5f537ae66e2349c8611d6e74f06ee7c919908f16`.
+- Reviewed capability scopes on `main` or explicitly superseded: PRs #299, #300, #301, #304 and #306 (all already closed). Their source refs remain preserved; some are stacked bases.
+- Keep #298, #302 and #305 open: remaining capabilities are not fully reconciled. #305 needs an atomic/rollback-safe artifact mutation and registration boundary before its format-aware production path can be transferred safely.
+- No branch refs deleted and no runtime code changed in this audit. No tests, formatter, analyzer, build, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Branch migration capability reconciliation
 
 - Authoritative migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `b3e98711f09e0478c3103232076c95dd88518823`; changelog: commit `b5522e718c8d9db395530ffd501d53bd6c07a812`.
