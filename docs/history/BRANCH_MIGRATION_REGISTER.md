@@ -848,3 +848,28 @@ Live GitHub metadata and compare endpoints were re-read for PRs #298–#306 in t
 - **No branch ref was deleted or force-updated.** This connector session exposes branch creation/ref update but no branch deletion operation. Do not emulate deletion by moving refs or rewriting history. Preserve stacked refs until an authorized delete path and dependency audit are available.
 - **No additional runtime code was transferred in this pass.** The remaining candidate changes were rechecked against current main and still require either a broader cross-layer reconciliation or the concurrency-safe artifact transaction contract; a partial transplant would risk incorrect completion reporting or overwrite/rollback races.
 - **Validation:** tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN, in accordance with project restrictions. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Isolated WebKit recovery slice migrated
+
+### Transfer completed
+
+- **PR #307** — [Recover provider WebViews after WebKit termination](https://github.com/MiladShzDev/workflow/pull/307): **CLOSED / MERGED** into `main` at `169121aed7c2b5fd74b227bb8715bf9003ff8cde`.
+- The PR was cut from the current `main` and transferred only the isolated WebKit content-process recovery capability from the stacked #302 work. It changes four files: `desktop/lib/webviews/ai_webview.dart`, `desktop/lib/webviews/ai_webview_manager.dart`, `desktop/lib/webviews/provider_runtime.dart`, and `desktop/test/webviews/ai_webview_manager_test.dart`.
+- The change detects WebKit process termination, invalidates only the matching controller generation, rebuilds the hidden provider WebView, and rejects stale termination callbacks that could tear down a replacement controller. All four files were read back from GitHub after writes; the focused PR compare showed exactly these four files.
+- PR #307 is already closed by merge. The source branch ref was not deleted because this connector does not expose branch deletion. This transfer does **not** mean the whole source PR #302 is complete.
+
+### Current open-PR snapshot against main `169121aed7c2b5fd74b227bb8715bf9003ff8cde`
+
+| PR | State | Compare against current main | Decision |
+|---|---|---|---|
+| #298 | OPEN, not merged, non-mergeable | DIVERGED; 207 ahead, 457 behind; 37 files | KEEP OPEN; provider planning/execution/application/diagnostics/Desktop scope remains cross-layer. |
+| #302 | OPEN, not merged; stacked on closed #300 | DIVERGED; 593 ahead, 457 behind; 51 files | KEEP OPEN; WebKit recovery slice is now on main via #307, but adaptive SSE, request/cancellation lifecycle, visibility verification and remaining Desktop bridge/runtime changes are not fully reconciled. Do not merge this stacked branch wholesale. |
+| #305 | OPEN, not merged, non-mergeable | DIVERGED; 369 ahead, 457 behind; 65 files | KEEP OPEN; format-bound contract enforcement and concurrency-safe artifact publication/read-back/registration remain incomplete. |
+
+Ahead/behind figures describe Git history, not the number of missing features. No remaining open PR has its full intended capability scope migrated or formally superseded. Closed PRs #299/#300/#301/#304 remain closed; #306 remains merged into #305, not main.
+
+### Validation and cleanup
+
+- Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were **NOT RUN** per project restrictions.
+- No branch refs were deleted or force-updated. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
