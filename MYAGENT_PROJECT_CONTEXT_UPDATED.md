@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #302 residual lifecycle review and PR #304 reconciliation
+
+- Re-reviewed remaining PR #302 patches for execution-engine verification, API visibility evidence, semantic routing, deferred-run ownership/cancellation, and Desktop/WebView lifecycle. These cross request identity, cancellation, and UI-evidence boundaries; no additional safe isolated hunk was established. Main retains stricter duplicate normalized-path rejection.
+- PR #304's Phase 28 documentation registration is already represented on main; no duplicate transfer or phase-status change.
+- No code transferred and no tests, formatter, analyzer, build, link checker, CI, or Desktop E2E run. PRs #302 and #304 remain open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 remaining capture review checkpoint
 
 - No additional code ported: remaining semantic fallback, freshness, cancellation, and SSE diagnostic changes are lifecycle-coupled and not established safe by static review alone.
