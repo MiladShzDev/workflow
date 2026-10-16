@@ -1,3 +1,9 @@
+## Branch migration disposition — 2026-10-16 (NOT VALIDATED)
+
+Audit baseline `a86450ff2a5c7d65078ee73bff05b3278c7e3e81`. #307 and #308 are closed/merged. #298, #302 and #305 remain open with unresolved cross-layer scope. History comparisons are #298 207 ahead / 472 behind (37 files), #302 593 / 472 (51 files), #305 369 / 472 (65 files); these are not capability counts. No further safe code slice was established in the latest review. Tests and validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Branch migration update
 
 - PR #308 merged test-only visibility verifier regressions at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`; the changed test file was read back from main. Tests were NOT RUN.
