@@ -1,3 +1,8 @@
+## 2026-10-16 — Residual review of PRs #298, #300 and #301
+
+- Remaining selected executor, scheduler, semantic conversion/resolution and task-runner candidates were compared with their source refs; inspected files are already identical to main. PR #301's smaller capture cap remains rejected, and native exception-detail logging was not transplanted because sensitive-content exclusion is not established.
+- No code transfer or validation run occurred. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — Branch migration checkpoint: PR #302 / #304
 
 - PR #302 remaining lifecycle/security/UI-evidence patches were reviewed against main; no additional isolated safe code change was found. PR #304 Phase 28 registration is already represented in the repository.
