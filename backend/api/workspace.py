@@ -73,9 +73,9 @@ async def set_default_workspace(request: WorkspaceRequest):
 
 
 @router.get("/scan")
-async def scan_workspace():
+async def scan_workspace(path: str = "."):
     try:
-        entries = filesystem.scan()
+        entries = filesystem.scan(path)
     except RuntimeError:
         raise HTTPException(status_code=409, detail="Workspace is not configured")
     except FileNotFoundError:
