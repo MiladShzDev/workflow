@@ -1,5 +1,13 @@
 ## Branch migration status — 2026-10-16 (NOT VALIDATED)
 
+- PR #308 merged test-only workspace visibility verifier regression coverage at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`. Source branch ref remains; branch deletion is unavailable through the connector.
+- Audit baseline: `main` `8cf8b336a2ea5c088cfe2ce54917831fc423485e`. PRs #298, #302 and #305 remain open with unresolved cross-layer scope. Compare counts: #298 207 ahead / 468 behind (37 files); #302 593 / 468 (51 files); #305 369 / 468 (65 files). These are history divergence metrics, not feature-completion metrics.
+- Tests and validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Branch migration status — 2026-10-16 (NOT VALIDATED)
+
 - Audited against `main` `70150d41094eb4902be83e2787c373358cb64785`.
 - #307 is closed/merged; only its isolated WebKit process-recovery slice was transferred from #302.
 - #298, #302 and #305 remain open because full feature scope is not yet reconciled. Current history comparison: #298 207 ahead / 463 behind (37 files), #302 593 / 463 (51 files), #305 369 / 463 (65 files). These counts are not feature-completion metrics.
