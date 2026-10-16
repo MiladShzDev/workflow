@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #301/#304 live recheck (no new code port)
+
+- Rechecked live PR #301 and #304. No code was ported: PR #301's 256 KiB limit is below main's existing 1 MiB cap and its diagnostics source change depends on capture semantics; PR #304's contract/registration slice is already represented on main.
+- No validation commands run. PRs remain open; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 remaining capture review
 
 - Reviewed remaining bridge/service tests and documentation for semantic fallback freshness, completed-stream classification, cancellation, and SSE diagnostics. No further code ported because the changes are coupled to request lifecycle and fail-closed admission invariants.
