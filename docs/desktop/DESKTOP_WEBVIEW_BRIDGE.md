@@ -78,3 +78,6 @@ The bridge returns only the stream relevant to the current interaction: semantic
 
 The terminal detector accepts the explicit `data: [DONE]` marker and existing JSON-patch terminal fields. It also recognizes `status: finished_successfully` and `end_turn: true` fields nested in provider message envelopes, with a maximum traversal depth of 32. The capture remains capped at 1 MiB; each WebKit-to-Dart payload field remains capped at 64 KiB and partial chunk transfers are rejected. The adaptive 4–8 MiB budget from PR #302 was not ported. Regression tests were added but not run; this change is not acceptance evidence.
 
+### WebKit process termination diagnostics
+
+When a semantic response read fails with a `PlatformException`, the bridge logs bounded native error metadata (code/message/details) but never the prompt or response body. The backend rejection diagnostic retains the Provider's bounded `reason` field, allowing a failure such as `chatgpt_webview_javascript_unavailable` to remain distinguishable from an invalid semantic graph. These changes improve observability only; a WebKit content-process termination remains an E2E failure until a local macOS reproduction demonstrates recovery and acceptance artifacts are verified.
