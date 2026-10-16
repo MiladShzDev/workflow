@@ -1726,3 +1726,15 @@ No open PR has all intended capability slices proven transferred or explicitly s
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Continuation pass: live PR metadata and acceptance evidence (NOT VALIDATED)
+
+Re-read the current open PR descriptions and metadata against the architecture contracts. The three open PRs remain drafts and unmerged:
+- #298: `state=open`, `draft=true`, `merged=false`; latest stated diagnosis is PROJECT-classified root-relative file operations without resolvable Project identity, rejected before provider planning. The proposed narrow fallback is still not proven through real Desktop exact-content read-back.
+- #302: `state=open`, `draft=true`, `merged=false`; the PR metadata includes a non-null `merge_commit_sha`, but this is not evidence of a merged PR and must not be treated as acceptance. The proposal still conflicts with ADR-048 where it enlarges the fixed 1 MiB capture budget. Fresh fallback freshness checks do not replace complete lifecycle/recovery/cancellation acceptance.
+- #305: `state=open`, `draft=true`, `merged=false`; its description confirms the original provider routing / Markdown extraction issue and later privacy-safe diagnostics. Current main already contains the alias and extension-aware extraction behavior; diagnostics alone do not prove the exact artifact path works end to end.
+
+No PR has a complete, independently safe missing capability slice proven ready for transfer in this pass. No runtime source change, PR closure, or branch deletion was performed. Preserve the four implementation priorities listed above. Do not close branches merely because a merge SHA exists, and do not interpret compare ahead/behind counts as completion evidence. The remote branch deletion operation remains unavailable through the connected GitHub actions.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
