@@ -1,7 +1,7 @@
 ## 2026-10-16 — Final live-head reconciliation for branch migration
 
 - Authoritative register refreshed and read-back verified: `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `eb1afaf76a9443777936af34556213b3ea5074a7`); changelog checkpoint `811f5572617a2ca10f79ef42e118c0cc1df957ba`.
-- Current `main` tip at comparison: `292c2b30e716f1b3346df7541a2df59843fe8f86`. #298, #302 and #305 remain open because cross-cutting execution/admission, transport/lifecycle, and artifact-production capabilities are not fully transferred. #299/#300/#301/#304 remain closed unmerged for reviewed duplicate/superseded scopes. #306 is closed/merged into a non-main base; its bounded execution-response gate is independently present on main.
+- Audit-start `main` comparison baseline: `292c2b30e716f1b3346df7541a2df59843fe8f86`. #298, #302 and #305 remain open because cross-cutting execution/admission, transport/lifecycle, and artifact-production capabilities are not fully transferred. #299/#300/#301/#304 remain closed unmerged for reviewed duplicate/superseded scopes. #306 is closed/merged into a non-main base; its bounded execution-response gate is independently present on main.
 - No branch refs deleted and no tests, analyzers, builds, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 ---
