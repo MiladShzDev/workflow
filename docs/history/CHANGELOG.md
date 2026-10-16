@@ -698,3 +698,10 @@
 - PR #299's refresh test is already on main. Main also has the refresh-token flow plus stronger file-load generation/race handling than the older PR source; no overwrite or duplicate transfer was made.
 - PR #304's Phase 28 contract and definition are already present byte-identically on main. Phase 28 remains RESERVED / NOT ACTIVE.
 - Static review only; no validation commands were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED.
+
+### 2026-10-16 — PR #298/#300 execution and semantic-boundary audit
+
+- PR #298 scheduler, scheduler regression test, and defensive ActionExecutor validation logging are already present byte-identically on main. Main's provider-planning correction deliberately sends exception type only (bounded to 120 characters), unlike the source's raw exception text; that safer behavior was preserved.
+- PR #298 remaining semantic execution/path/action reconciliation is coupled across admission, contracts, Workspace security and verification; no isolated safe code transfer was justified.
+- PR #300's semantic operation guidance is already on main. Native WebKit error-detail logging was not copied because its content is not proven safe for logs and would not itself repair process termination.
+- Static review only; no validation commands run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
